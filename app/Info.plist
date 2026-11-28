@@ -52,11 +52,12 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>26H02</string>
+	<string>26H03</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>weixin</string>
 		<string>snssdk1128</string>
+		<string>cn.12306</string>
 	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>

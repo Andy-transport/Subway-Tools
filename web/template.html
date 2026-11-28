@@ -177,6 +177,8 @@
 			window.TJ_TRANSFERS = /*__TJ_TRANSFERS__*/{};
 			window.WALK_ICON = "data:image/png;base64,/*__WALK_ICON__*/";
 			window.WALK_ICON_INK = "data:image/png;base64,/*__WALK_ICON_INK__*/";
+			window.TRAVELER_ICON = "data:image/png;base64,/*__TRAVELER_ICON__*/";
+			window.TRAVELER_ICON_INK = "data:image/png;base64,/*__TRAVELER_ICON_INK__*/";
 			window.PIN_ICON = "data:image/png;base64,/*__PIN_ICON__*/";
 			window.PIN_ICON_INK = "data:image/png;base64,/*__PIN_ICON_INK__*/";
 			window.FARE_ICON = "data:image/png;base64,/*__FARE_ICON__*/";
@@ -651,20 +653,21 @@
 		.ropt-badge.early { background: #fde8e8; color: #d33; }
 		.ropt-badge.few { background: #e3f2fd; color: #1976d2; }
 		.ropt-badge.cheap { background: #fff3cd; color: #8a6d00; }
-		.tr-sug-lines { display: flex; gap: 4px; flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
+		.tr-sug-lines { display: flex; gap: 4px; flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
 		.tr-sug-lines .ln-badge { height: auto; }
 		.tr-sug-line { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 6px; color: #fff; font-size: 12px; font-weight: 700; }
 		.tr-line-pick { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 6px; color: #fff; font-size: 12px; font-weight: 700; flex: none; cursor: pointer; }
-		/* 26E121 G: a pinned line's badge carries a green check disc
-		   (the suggestion row's badge for the locked line, and the
-		   field badge itself, which only renders while a line is
-		   pinned). The native glass pills mirror the same state
-		   with a check in their title (AppDelegate applyBadges). */
-		.ln-badge.locked { position: relative; }
-		.ln-badge.locked::after { content: '✓'; position: absolute; top: -7px; right: -7px; width: 15px; height: 15px; border-radius: 50%; background: #34c759; color: #ffffff; font-size: 10px; font-weight: 800; line-height: 15px; text-align: center; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); z-index: 2; }
+		/* 26E121 G: a pinned line's badge is marked (the suggestion
+		   row's badge for the locked line, and the field badge
+		   itself, which only renders while a line is pinned).
+		   26H03 (user 2026-11-29): the mark is ONLY an outline
+		   ring in the badge's own text colour — the green ✓ disc
+		   is gone. The native pills mirror it with a border ring
+		   (AppDelegate applyBadges / makeMapBadge). */
+		.ln-badge.locked { box-shadow: inset 0 0 0 2px currentColor; }
 		/* 26E123 ⑧: the line-map station card (tap a station on the
 		   map). Its line pills are the suggestion-row badges verbatim
-		   (same .ln-badge markup, same .locked check disc). */
+		   (same .ln-badge markup, same .locked outline ring). */
 		.map-st-card { position: fixed; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 84px); z-index: 99920; background: #ffffff; border-radius: 20px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25); padding: 14px 16px; }
 		html.dark .map-st-card { background: #1c1c1e; }
 		.map-st-name { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
@@ -880,8 +883,8 @@
 		   UISearchTextFields overlaid by the shell (searchFieldFrame
 		   bridge) — the web pill keeps only its layout box so the
 		   native field lands exactly on it. The 取消 button stays web. */
-		.native-app #stationPanel .sp-search, .native-app #timetablePanel .sp-search { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
-		.native-app #stationPanel .sp-search > *, .native-app #timetablePanel .sp-search > * { visibility: hidden !important; }
+		.native-app #stationPanel .sp-search, .native-app #timetablePanel .sp-search, .native-app #structurePanel .sp-search { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+		.native-app #stationPanel .sp-search > *, .native-app #timetablePanel .sp-search > *, .native-app #structurePanel .sp-search > * { visibility: hidden !important; }
 		/* 26F132: the 车型检索 input is overlaid by the native
 		   UISearchTextField (same bridge as the tabs) — hide the web
 		   input's own rendering in native mode so it never
@@ -1744,12 +1747,25 @@
 		.tr-field-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 		.tr-field-line1 { display: flex; align-items: center; gap: 10px; }
 		.tr-field-lines { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
-		.tr-field-lines .ln-badge { padding: 5px 10px 5px 9px; gap: 6px; border-radius: 8px; height: auto; }
+		.tr-field-lines .ln-badge { padding: 5px 10px 5px 9px; gap: 6px; border-radius: 8px; height: auto; flex: none; }
 		.tr-field-lines .ln-num { font-size: 16px; }
 		.tr-field-lines .ln-zh { font-size: 10.5px; }
 		.tr-field-lines .ln-en { font-size: 7.5px; }
 		.tr-field-lines .ln-badge.named { padding: 6px 10px; }
 		.tr-field-lines .ln-badge.named .ln-zh { font-size: 16px; }
+		/* 26H03 (user 2026-11-29, 草桥 3 lines): stations with 3+
+		   lines keep ALL badges on ONE row — no wrap — at a
+		   compact size with the Line X subtext dropped, so the
+		   row never breaks into two badge rows. 1-2 line stations
+		   keep the layout above unchanged. Height ≈26px tracks
+		   the native pills (26pt). */
+		.tr-field-lines.many { flex-wrap: nowrap; }
+		.tr-field-lines.many .ln-badge { padding: 6px 8px 6px 7px; gap: 5px; }
+		.tr-field-lines.many .ln-num { font-size: 14px; }
+		.tr-field-lines.many .ln-zh { font-size: 10px; }
+		.tr-field-lines.many .ln-en { display: none; }
+		.tr-field-lines.many .ln-badge.named { padding: 6px 8px; }
+		.tr-field-lines.many .ln-badge.named .ln-zh { font-size: 14px; }
 		.tr-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; margin-top: 6px; }
 		.tr-dot.from { background: #22a06b; }
 		.tr-dot.to { background: #e5484d; }
@@ -1767,10 +1783,40 @@
 		   space to .tr-scroll. Keep the internal scroll for >6
 		   rows: max-height caps it, the rows scroll inside. */
 		.tr-suggest { flex: none; margin: 8px 16px 0; border-radius: 16px; max-height: 264px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+		/* 26H03: layout slot for the native UISearchTextField at the
+		   top of the suggestion panel (native mode only — the field
+		   itself is drawn by the shell over this box; 36px matches
+		   the system search field's height). */
+		.tr-sug-search { height: 36px; margin: 10px 12px 4px; }
 		.tr-sug-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; }
 		.tr-sug-row + .tr-sug-row { border-top: 1px solid rgba(0, 0, 0, 0.06); }
-		.tr-sug-name { font-size: 16px; font-weight: 600; color: #111; }
-		.tr-sug-py { font-size: 13px; color: #888; }
+		/* 26H03 (user 2026-11-29, 浦东1号2号航站楼）: a long name +
+		   pinyin must never squeeze the line badges — badges keep
+		   their intrinsic size (flex:none on .tr-sug-lines and the
+		   badges, nowrap text); the name and pinyin truncate with
+		   an ellipsis instead. */
+		.tr-sug-name { font-size: 16px; font-weight: 600; color: #111; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+		.tr-sug-py { font-size: 13px; color: #888; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+		.tr-sug-lines .ln-badge { flex: none; }
+		.tr-sug-lines .ln-zh, .tr-sug-lines .ln-en { white-space: nowrap; }
+		/* 26H03 (user 2026-11-29, 草桥 3 lines): 3+ line stations
+		   get a two-line row — name + pinyin on line 1, ALL badges
+		   in ONE row on line 2 (compact, no Line X subtext, no
+		   wrap). 1-2 line stations keep the single-line row. */
+		.tr-sug-row.many { flex-wrap: wrap; justify-content: flex-start; row-gap: 6px; }
+		.tr-sug-row.many .tr-sug-name { order: 1; flex: 0 1 auto; }
+		.tr-sug-row.many .tr-sug-py { order: 2; }
+		.tr-sug-row.many .tr-sug-lines { order: 3; flex-basis: 100%; justify-content: flex-start; flex-wrap: nowrap; }
+		.tr-sug-row.many .ln-badge { padding: 6px 8px 6px 7px; gap: 5px; }
+		.tr-sug-row.many .ln-num { font-size: 14px; }
+		.tr-sug-row.many .ln-zh { font-size: 10px; }
+		.tr-sug-row.many .ln-en { display: none; }
+		.tr-sug-row.many .ln-badge.named { padding: 6px 8px; }
+		.tr-sug-row.many .ln-badge.named .ln-zh { font-size: 14px; }
+		/* 26H03: transient toast pill (browser fallback for the
+		   native note bridge) — centred, non-interactive. */
+		.note-toast { position: fixed; left: 50%; top: 45%; transform: translate(-50%, -50%); background: rgba(0, 0, 0, 0.82); color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 15px; font-weight: 600; z-index: 99999; pointer-events: none; white-space: nowrap; }
+		html.dark .note-toast { background: rgba(255, 255, 255, 0.92); color: #111; }
 		.tr-sug-hint { padding: 12px 16px; font-size: 14px; color: #888; }
 		.tr-swap { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(0, 51, 128, 0.28); background: #ffffff; color: #003380; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12); display: flex; align-items: center; justify-content: center; padding: 0; }
 		.tr-swap svg { width: 22px; height: 22px; }
@@ -1825,7 +1871,19 @@
 		html.dark .trd-summary { background: #1c1c1e; }
 		.trd-summary .ropt-time { font-size: 17px; font-weight: 700; }
 		.trd-summary .ropt-time span { font-size: 13px; font-weight: 500; margin-left: 8px; color: var(--muted, #8e8e93); }
-		.trd-summary-badges { margin-top: 8px; display: flex; gap: 6px; }
+		.trd-summary-badges { margin-top: 8px; display: flex; gap: 6px; align-items: center; }
+		/* 26H03 Item L: native 中国铁路 button slot (right end of
+		   the badges row); in native mode the UIButton overlays
+		   this empty box, in browser mode the .rail-btn shows. */
+		.trd-ext-btns { margin-left: auto; display: flex; gap: 6px; flex: none; align-items: center; }
+		#railBtnSlot { width: 88px; height: 28px; display: block; flex: none; }
+		#airportBtnSlot { width: 88px; height: 28px; display: block; flex: none; }
+		.rail-btn { width: 100%; height: 100%; border: none; border-radius: 14px; background: rgba(0, 122, 255, 0.12); color: #007aff; font-size: 13px; font-weight: 600; cursor: pointer; }
+		.trd-dest-label { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; color: var(--text2, #6e6e73); }
+		.trd-dest-label img { width: 18px; height: 18px; flex: none; }
+		.trd-dest-labels { display: flex; flex-direction: column; gap: 2px; }
+		.air-menu { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+		.air-menu-item { border: none; border-radius: 14px; background: rgba(0, 122, 255, 0.12); color: #007aff; font-size: 13px; font-weight: 600; padding: 5px 12px; cursor: pointer; }
 		.trd-trip-start { width: 100%; border: none; border-radius: 14px; padding: 13px 0; font-size: 16px; font-weight: 600; background: #007aff; color: #fff; cursor: pointer; margin-bottom: 12px; font-family: inherit; }
 		.trd-tripbar { display: flex; align-items: center; gap: 10px; background: var(--card, #ffffff); border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; }
 		html.dark .trd-tripbar { background: #1c1c1e; }
@@ -2056,6 +2114,7 @@
 		.tt-badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 14px; font-weight: 700; }
 		/* 26F130 (fold-in 10): line badges on timetable station-search rows. */
 		.tt-list-wrap .tt-st-badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; text-transform: none; }
+		.tt-list-wrap .tt-st-badges .ln-badge { flex: none; }
 		/* Line badge (Beijing Line 2 station-sign reference): wide rounded
 		   rectangle in the line's own colour, number large on the left,
 		   号线 / Line X stacked on the right. Background + text colour
@@ -2295,6 +2354,7 @@
 			</div> 'sh-theme': city === 'sh', 'hb-theme': city === 'hb', 'dl-theme': city === 'dl', 'jh-theme': city === 'jh', 'cz-theme': city === 'cz', 'cq-theme': city === 'cq', 'cc-theme': city === 'cc', 'sz-theme': city === 'sz', 'cd-theme': city === 'cd', 'qd-theme': city === 'qd', 'sjz-theme': city === 'sjz', 'tj-theme': city === 'tj', 'wx-theme': city === 'wx', 'ly-theme': city === 'ly', 'gz-theme': city === 'gz', 'nj-theme': city === 'nj', 'wh-theme': city === 'wh', 'hz-theme': city === 'hz', 'zz-theme': city === 'zz', 'xa-theme': city === 'xa', 'su-theme': city === 'su', 'hf-theme': city === 'hf', 'jn-theme': city === 'jn', 'cs-theme': city === 'cs', 'fz-theme': city === 'fz', 'km-theme': city === 'km', 'nc-theme': city === 'nc', 'native-app': nativeApp, ['lang-' + lang]: true }">
 			<div id="splashOverlay" :class="{ hidden: !showSplash }"><img :src="splashImg" alt=""></div>
 			<div id="mapLoadingOverlay" :class="{ hidden: !mapLoading }"><div class="map-loading-box"><div class="map-loading-spin"></div><div class="map-loading-city">{{ cityName }}</div></div></div>
+			<div class="note-toast" v-if="noteToast">{{ noteToast }}</div>
 			<div id="sideMenuDiv">
 				<div class="sideMenuCard" v-for="sMenu in sideMenu" :onclick="sMenu.onclick">
 					<div class="sideMenuImg" :style="{'background-image':'url('+sMenu.icon+')'}"></div>
@@ -2518,7 +2578,7 @@
 								<input class="tr-input" type="text" v-model="fromQuery" @focus="suggestFor = 'from'" @input="onQueryInput('from', $event)" @blur="hideSuggest" :placeholder="t('tr.phFrom')" autocomplete="off" autocapitalize="off" spellcheck="false">
 								<button class="tr-clear" v-if="fromQuery" @click="clearStation('from')">✕</button>
 							</span>
-							<span class="tr-field-lines" v-if="fromStation && (nativeApp || fromLine)">
+							<span class="tr-field-lines" v-if="fromStation && (nativeApp || fromLine)" :class="{ many: stationLines(fromStation.n).length >= 3 }">
 								<template v-if="nativeApp"><span class="tr-line-pick ln-badge" v-for="ln in stationLines(fromStation.n)" :key="ln.key" :class="{ named: badgeParts(ln).named, locked: fromLine && fromLine.key === ln.key }" :style="{ background: '#' + ln.color, color: ln.text }"><span class="ln-num">{{ badgeParts(ln).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(ln).top }}</span><span class="ln-en">{{ badgeParts(ln).bottom }}</span></span></span></template>
 								<span class="tr-line-pick ln-badge" v-else :class="{ named: badgeParts(fromLine).named, locked: true }" :style="{ background: '#' + fromLine.color, color: fromLine.text }" @click="clearLine('from')"><span class="ln-num">{{ badgeParts(fromLine).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(fromLine).top }}</span><span class="ln-en">{{ badgeParts(fromLine).bottom }}</span></span></span>
 							</span>
@@ -2532,7 +2592,7 @@
 								<input class="tr-input" type="text" v-model="toQuery" @focus="suggestFor = 'to'" @input="onQueryInput('to', $event)" @blur="hideSuggest" :placeholder="t('tr.phTo')" autocomplete="off" autocapitalize="off" spellcheck="false">
 								<button class="tr-clear" v-if="toQuery" @click="clearStation('to')">✕</button>
 							</span>
-							<span class="tr-field-lines" v-if="toStation && (nativeApp || toLine)">
+							<span class="tr-field-lines" v-if="toStation && (nativeApp || toLine)" :class="{ many: stationLines(toStation.n).length >= 3 }">
 								<template v-if="nativeApp"><span class="tr-line-pick ln-badge" v-for="ln in stationLines(toStation.n)" :key="ln.key" :class="{ named: badgeParts(ln).named, locked: toLine && toLine.key === ln.key }" :style="{ background: '#' + ln.color, color: ln.text }"><span class="ln-num">{{ badgeParts(ln).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(ln).top }}</span><span class="ln-en">{{ badgeParts(ln).bottom }}</span></span></span></template>
 								<span class="tr-line-pick ln-badge" v-else :class="{ named: badgeParts(toLine).named, locked: true }" :style="{ background: '#' + toLine.color, color: toLine.text }" @click="clearLine('to')"><span class="ln-num">{{ badgeParts(toLine).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(toLine).top }}</span><span class="ln-en">{{ badgeParts(toLine).bottom }}</span></span></span>
 							</span>
@@ -2543,12 +2603,14 @@
 					</button>
 				</div>
 				<div class="tr-suggest glass" v-if="suggestFor">
-					<div class="tr-sug-row" v-for="opt in suggestList" :key="opt.st.n" @click="pickSuggest(opt)">
+					<!-- 26H03: slot for the native UISearchTextField (SDK 27.2 system appearance, no glass) at the top of the suggestion panel — user 2026-11-28 circled the hint box below the card ("改成Apple UI SDK27.2"): the box that only LOOKED like a search field becomes a real one. Native mode only: the web keeps the layout box and reports its frame (searchFieldFrame bridge, id 'transferSuggest'); typing there drives the same setNativeQuery path as the card fields. Browser mode renders no slot — typing stays in the card inputs, exactly as before. -->
+					<div class="tr-sug-search" v-if="nativeApp"></div>
+					<div class="tr-sug-row" v-for="opt in suggestList" :key="opt.st.n" :class="{ many: opt.lines.length >= 3 }" @click="pickSuggest(opt)">
 						<span class="tr-sug-name">{{ stName(opt.st) }}</span>
 						<span class="tr-sug-lines"><span class="ln-badge" v-for="ln in opt.lines" :key="ln.key" :class="{ named: badgeParts(ln).named, locked: sugLineLocked(opt, ln) }" :style="{ background: '#' + ln.color, color: ln.text }" @click.stop="pickSuggestLine(opt, ln)"><span class="ln-num">{{ badgeParts(ln).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(ln).top }}</span><span class="ln-en">{{ badgeParts(ln).bottom }}</span></span></span></span>
 						<span class="tr-sug-py">{{ opt.st.py }}</span>
 					</div>
-					<div class="tr-sug-hint" v-if="suggestList.length === 0">{{ (suggestFor === 'from' ? (fromQueryLive || fromQuery) : (toQueryLive || toQuery)) ? t('tr.noStation') : t('tr.typeHint') }}</div>
+					<div class="tr-sug-hint" v-if="suggestList.length === 0 && (!nativeApp || (suggestFor === 'from' ? (fromQueryLive || fromQuery) : (toQueryLive || toQuery)))">{{ (suggestFor === 'from' ? (fromQueryLive || fromQuery) : (toQueryLive || toQuery)) ? t('tr.noStation') : t('tr.typeHint') }}</div>
 				</div>
 				<div class="tr-tabs" v-if="routeList.length && !noOperableRoute">
 					<button :class="{ on: routeTab === 'rec' }" @click="setRouteTab('rec')">{{ t('tr.tab.rec') }}</button>
@@ -2624,7 +2686,9 @@
 							<div class="ropt-meta"><span v-if="routeResult.fare != null">{{ fareRangeText(routeResult.fare) }} · </span>{{ t('tr.transfers', {n: routeResult.transfers}) }}<span v-if="routeResult.km != null"> · {{ t('tr.km', {n: routeResult.km}) }}</span></div>
 							<div class="ropt-opwarn" v-if="routeOpWarning(routeResult)">⚠ {{ routeOpWarning(routeResult) }}</div>
 							<div class="ropt-chain"><template v-for="(seg, si) in routeResult.segments" :key="seg.line + seg.from"><span v-if="seg.virtual" class="ropt-walkseg"><img :src="walkIconThemed" alt=""><span v-if="si === 0" class="ropt-virtual">{{ t('tr.virtualTag') }}</span></span><span v-else class="ropt-line ln-badge" :class="{ named: badgeParts(seg.line).named }" :style="{ background: '#' + seg.color, color: seg.text }"><span class="ln-num">{{ badgeParts(seg.line).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(seg.line).top }}</span><span class="ln-en">{{ badgeParts(seg.line).bottom }}</span></span></span><span v-if="si < routeResult.segments.length - 1" class="ropt-arrow">▸ <span class="ropt-transfer" @click.stop="showTransferAt(routeResult, si)">{{ stNameStr(seg.to) }}</span><span v-if="isVirtualAt(routeResult, si+1)" class="ropt-virtual">{{ t('tr.virtualTag') }}</span><span v-if="fastTransferAt(routeResult, si+1)" class="ropt-fast" @click.stop="showFastTransfer(routeResult, si+1)">{{ t('tr.fastTag') }}</span><span v-if="tidalBlockedAtRoute(routeResult, si+1)" class="ropt-tidal">{{ t('tr.tidalBan') }}</span><span v-if="virtualDistFor(routeResult, si+1)" class="ropt-walk"><img :src="walkIconThemed" alt="">{{ t('tr.transferWalk', {dist: virtualDistFor(routeResult, si+1)}) }}</span><span v-else-if="transferEstFor(routeResult, si+1) && transferEstFor(routeResult, si+1).out" class="ropt-walk"><img :src="walkIconThemed" alt="">{{ t('tr.transferOut', transferEstFor(routeResult, si+1)) }}</span></span></template></div>
-							<div class="ropt-badges trd-summary-badges"><span class="ropt-badge early" v-if="routeResult.isEarly">{{ t('tr.badge.early') }}</span><span class="ropt-badge few" v-if="routeResult.isShortest">{{ t('tr.badge.few') }}</span><span class="ropt-badge cheap" v-if="routeResult.isCheap">{{ t('tr.badge.cheap') }}</span></div>
+							<div class="ropt-badges trd-summary-badges"><span class="ropt-badge early" v-if="routeResult.isEarly">{{ t('tr.badge.early') }}</span><span class="ropt-badge few" v-if="routeResult.isShortest">{{ t('tr.badge.few') }}</span><span class="ropt-badge cheap" v-if="routeResult.isCheap">{{ t('tr.badge.cheap') }}</span><span class="trd-ext-btns" v-if="destIsRailway || destIsAirport"><span id="railBtnSlot" v-if="destIsRailway"><button class="rail-btn" v-if="!nativeApp" @click="openRailApp">{{ t('tr.railway') }}</button></span><span id="airportBtnSlot" v-if="destIsAirport"><button class="rail-btn" v-if="!nativeApp" @click="showAirMenu = !showAirMenu">{{ t('tr.airlines') }}</button></span></span></div>
+							<div class="trd-dest-label" v-if="destIsRailway || destIsAirport"><img :src="travelerIconThemed" alt=""><span class="trd-dest-labels"><span v-if="destIsRailway">{{ railDestLabel }}</span><span v-if="destIsAirport">{{ airportDestLabel }}</span></span></div>
+							<div class="air-menu" v-if="!nativeApp && destIsAirport && showAirMenu"><button class="air-menu-item" v-for="(a, ai) in airlineApps" :key="a.name" @click="openAirlineApp(ai)">{{ a.name }}</button></div>
 						</div>
 						<button class="trd-trip-start" v-if="!pageTrip" @click="startPageTrip()">{{ t('trip.start') }}</button>
 						<div class="trd-tripbar" v-if="pageTrip && tripInfo">
@@ -2816,6 +2880,10 @@
 							<div class="flow-detail" v-if="flowSel === f.key">
 								<div class="flow-kv"><span class="flow-k">{{ t('flow.daily') }}</span><span class="flow-v">{{ t('flow.wanDay', {n: f.dailyAvgWan}) }}</span><span class="flow-derived" v-if="f.dailyAvgDerived">{{ t('flow.derived') }}</span><span class="flow-sub">{{ f.dailyAvgPeriod }}</span></div>
 								<div class="flow-kv" v-if="flowDailyFor(f.key)"><span class="flow-k">{{ t('flow.yesterday') }}</span><span class="flow-v">{{ t('flow.wanDay', {n: flowDailyFor(f.key).dailyWan}) }}</span><span class="flow-sub">{{ flowDailyDateText(flowDailyFor(f.key)) }}</span></div>
+								<template v-if="flowDailyLinesFor(f.key).length">
+									<div class="flow-sec">{{ t('flow.yesterdayLines') }}</div>
+									<div class="flow-line-row" v-for="ln in flowDailyLinesFor(f.key)" :key="ln.line"><span class="flow-line-name">{{ ln.line }}</span><span class="flow-line-v">{{ t('flow.wan', {n: ln.dailyWan}) }}</span></div>
+								</template>
 								<div class="flow-kv" v-if="f.annualYi != null"><span class="flow-k">{{ t('flow.annual') }}</span><span class="flow-v">{{ t('flow.yi', {n: f.annualYi}) }}</span><span class="flow-sub">{{ f.annualYear }}</span></div>
 								<div class="flow-kv" v-if="f.peakDayWan != null"><span class="flow-k">{{ t('flow.peak') }}</span><span class="flow-v">{{ t('flow.wan', {n: f.peakDayWan}) }}</span><span class="flow-sub">{{ f.peakDayDate }}</span></div>
 								<template v-if="f.lines && f.lines.length">
@@ -2907,7 +2975,7 @@
 						 tap-to-reveal-build behaviour. -->
 					<div class="more-card">
 						<div class="more-row"><span>{{ t('app.name') }}</span></div>
-						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.1.0 (26H02)' : '1.1.0'}) }}</span></div>
+						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.1.0 (26H03)' : '1.1.0'}) }}</span></div>
 					</div>
 					<div class="more-card">
 						<div class="more-row" @click="openAppearance"><span class="more-glyph-icon" :style="{ '--gi': 'url(' + appearanceIcon + ')' }"></span><span>{{ t('more.appearance') }}</span><span class="more-chev">›</span></div>
@@ -2951,7 +3019,7 @@
 						<img class="more-about-icon" :src="appIconNow" alt="">
 						<div class="more-about-name">{{ t('app.name') }}</div>
 						<div class="more-about-tag">{{ t('more.about.desc') }}</div>
-						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.1.0 (26H02)' : '1.1.0'}) }}</div>
+						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.1.0 (26H03)' : '1.1.0'}) }}</div>
 					</div>
 					<div class="more-disclaimer">{{ t('more.about.disclaimer') }}</div>
 					<div class="more-card">
@@ -3106,9 +3174,9 @@ var I18N = {
   'tab.structure': ['结构', '結構', 'Structure'],
   'struct.spatial': ['空间结构', '空間結構', 'Spatial Layout'],
   'struct.plan': ['平面示意', '平面示意', 'Plan Diagram'],
-  'struct.pendingSpatial': ['该站空间结构图正在整理', '該站空間結構圖正在整理', 'The spatial layout for this station is being prepared'],
-  'struct.pendingPlan': ['该站平面示意图正在整理', '該站平面示意圖正在整理', 'The plan diagram for this station is being prepared'],
-  'struct.pendingShort': ['正在整理', '正在整理', 'In preparation'],
+  'struct.pendingSpatial': ['暂无该站空间结构图', '暫無該站空間結構圖', 'No spatial layout for this station yet'],
+  'struct.pendingPlan': ['暂无该站平面图', '暫無該站平面圖', 'No plan diagram for this station yet'],
+  'struct.pendingShort': ['暂无该站资料', '暫無該站資料', 'No info for this station yet'],
   'struct.source': ['来源', '來源', 'Source'],
   'struct.view': ['查看结构图', '查看結構圖', 'View Station Layout'],
   'struct.src.userphoto': ['用户提供照片', '用戶提供照片', 'Photo provided by the user'],
@@ -3174,6 +3242,12 @@ var I18N = {
   'tr.departAt': ['{t} 出发', '{t} 出發', 'Depart at {t}'],
   'tr.swap': ['交换出发和到达', '交換出發和到達', 'Swap departure and arrival'],
   'tr.search': ['搜索', '搜索', 'Search'],
+  'tr.railway': ['中国铁路', '中國鐵路', 'China Railway'],
+  'tr.airlines': ['航空公司', '航空公司', 'Airlines'],
+  'tr.toStation': ['前往{st}', '前往{st}', 'To {st}'],
+  'tr.railH': ['高速', '高速', 'high-speed'],
+  'tr.railP': ['普速', '普速', 'conventional'],
+  'tr.railB': ['普速/高速', '普速/高速', 'conventional/high-speed'],
   'tr.noStation': ['没有找到相关车站', '沒有找到相關車站', 'No matching stations'],
   'tr.typeHint': ['输入站名、拼音或首字母', '輸入站名、拼音或首字母', 'Type a station name, pinyin or initials'],
   'tr.tab.rec': ['推荐', '推薦', 'Recommended'],
@@ -3480,6 +3554,7 @@ var I18N = {
   'more.flow': ['客流数据', '客流數據', 'Passenger Flow'],
   'flow.daily': ['日均客流', '日均客流', 'Daily average'],
   'flow.yesterday': ['昨日客流', '昨日客流', 'Yesterday'],
+  'flow.yesterdayLines': ['昨日各线客流', '昨日各線客流', 'Yesterday by line'],
   'flow.annual': ['年客流', '年客流', 'Annual ridership'],
   'flow.peak': ['单日最高', '單日最高', 'Single-day record'],
   'flow.wanDay': ['{n} 万人次/日', '{n} 萬人次/日', '{n}×10k rides/day'],
@@ -3546,6 +3621,166 @@ var I18N = {
   'loc.retry': ['定位失败，请稍后重试。', '定位失敗，請稍後再試。', 'Location failed. Please try again.'],
 };
 var LANGS = ['zh-Hans', 'zh-Hant', 'en'];
+// 26H03 Item L: metro stations that are also national-railway
+// (高铁/动车) stations, per city key. Drives the 中国铁路
+// button on the route-detail summary card (shown only when the
+// final destination is one of these). Names are the APP's
+// station names, verified against each city's data files
+// 2026-11-29. Deliberately conservative — when in doubt a
+// station is left out (e.g. 北京北站/西直门, 西安南站 whose
+// railway station is not in service, 昆明火车北站 which is not
+// an HSR stop). Edit this one table to correct the set.
+var RAILWAY_STATIONS = {
+  bj: ['北京南站', '北京西站', '北京站', '朝阳站', '清河站', '丰台站', '大兴机场'],
+  sh: ['虹桥火车站', '上海火车站', '上海南站', '上海西站', '虹桥1号航站楼', '虹桥2号航站楼'],
+  gz: ['广州南站', '广州火车站', '广州东站', '广州北站', '广州白云站', '新塘', '庆盛', '机场北'],
+  sz: ['深圳北站', '罗湖', '福田', '布吉', '光明城', '坪山围', '机场', '机场东', '机场北'],
+  cd: ['成都东客站', '火车南站', '成都西站', '犀浦', '双流西站', '双流机场1航站楼', '双流机场2航站楼', '双流机场2航站楼东', '天府机场1号2号航站楼', '天府机场北'],
+  cq: ['重庆北站南广场', '重庆北站北广场', '重庆西站', '沙坪坝', '江北机场T2航站楼', '江北机场T3航站楼'],
+  tj: ['天津站', '西站', '南站'],
+  nj: ['南京站', '南京南站'],
+  wh: ['武汉火车站', '汉口火车站', '武昌火车站', '武汉东站', '天河机场'],
+  hz: ['火车东站', '城站'],
+  zz: ['郑州东站', '郑州火车站', '郑州西站', '新郑机场', '机场东'],
+  xa: ['西安北站', '西安站'],
+  su: ['苏州火车站', '高铁苏州北站', '苏州园区火车站', '苏州新区火车站'],
+  hf: ['合肥南站', '合肥火车站'],
+  qd: ['青岛站', '青岛北站', '胶东机场'],
+  cs: ['长沙火车南站', '长沙火车站', '磁浮高铁站'],
+  sy: ['沈阳站', '沈阳北站', '沈阳南站'],
+  cc: ['长春站', '长春西站'],
+  fz: ['福州火车站', '福州火车南站'],
+  jn: ['济南西站', '济南东站'],
+  km: ['昆明火车站', '昆明南火车站'],
+  nc: ['南昌火车站', '南昌西站', '南昌东站'],
+  dl: ['大连站', '大连北站'],
+  wx: ['无锡火车站', '无锡东站'],
+  hb: ['哈尔滨站', '哈尔滨西站', '哈尔滨东站'],
+  sjz: ['石家庄站'],
+  cz: ['常州火车站', '常州北站'],
+  jh: ['金华站', '金华南站', '义乌高铁站'],
+  ly: ['洛阳火车站', '龙门高铁站']
+};
+// 26H03 Item N: actual services at each railway station —
+// 'H' high-speed/EMU only, 'P' conventional only, 'B' both.
+// Verified 2026-11-29 against station articles / current
+// timetables (notable 2025 changes: 上海南站 and 广州东站
+// dropped conventional trains in 2025; 广州火车站 kept 3
+// pairs). 火车南站 (cd) is deliberately absent: its regular
+// timetable is all-EMU but seasonal T8869/8870 conventional
+// extras appear in some listings, so no parenthetical is
+// shown rather than guess. 西安站 = 'P': no high-speed line
+// serves it (CR200J intercity EMUs run on conventional
+// lines only).
+var RAILWAY_CLASS = {
+  bj: { '北京南站': 'H', '北京西站': 'B', '北京站': 'B', '朝阳站': 'H', '清河站': 'H', '丰台站': 'B', '大兴机场': 'H' },
+  sh: { '虹桥火车站': 'H', '上海火车站': 'B', '上海南站': 'H', '上海西站': 'H', '虹桥1号航站楼': 'H', '虹桥2号航站楼': 'H' },
+  gz: { '广州南站': 'H', '广州火车站': 'B', '广州东站': 'H', '广州北站': 'B', '广州白云站': 'B', '新塘': 'B', '庆盛': 'H', '机场北': 'H' },
+  sz: { '深圳北站': 'H', '罗湖': 'B', '福田': 'H', '布吉': 'P', '光明城': 'H', '坪山围': 'H', '机场': 'H', '机场东': 'H', '机场北': 'H' },
+  cd: { '成都东客站': 'H', '成都西站': 'B', '犀浦': 'H', '双流西站': 'H', '双流机场1航站楼': 'H', '双流机场2航站楼': 'H', '双流机场2航站楼东': 'H', '天府机场1号2号航站楼': 'H', '天府机场北': 'H' },
+  cq: { '重庆北站南广场': 'B', '重庆北站北广场': 'B', '重庆西站': 'B', '沙坪坝': 'H', '江北机场T2航站楼': 'H', '江北机场T3航站楼': 'H' },
+  tj: { '天津站': 'B', '西站': 'B', '南站': 'H' },
+  nj: { '南京站': 'B', '南京南站': 'H' },
+  wh: { '武汉火车站': 'H', '汉口火车站': 'B', '武昌火车站': 'B', '武汉东站': 'H', '天河机场': 'H' },
+  hz: { '火车东站': 'H', '城站': 'B' },
+  zz: { '郑州东站': 'H', '郑州火车站': 'B', '郑州西站': 'H', '新郑机场': 'H', '机场东': 'H' },
+  xa: { '西安北站': 'H', '西安站': 'P' },
+  su: { '苏州火车站': 'B', '高铁苏州北站': 'H', '苏州园区火车站': 'H', '苏州新区火车站': 'H' },
+  hf: { '合肥南站': 'H', '合肥火车站': 'B' },
+  qd: { '青岛站': 'H', '青岛北站': 'B', '胶东机场': 'H' },
+  cs: { '长沙火车南站': 'H', '长沙火车站': 'B', '磁浮高铁站': 'H' },
+  sy: { '沈阳站': 'B', '沈阳北站': 'B', '沈阳南站': 'H' },
+  cc: { '长春站': 'B', '长春西站': 'H' },
+  fz: { '福州火车站': 'B', '福州火车南站': 'H' },
+  jn: { '济南西站': 'H', '济南东站': 'H' },
+  km: { '昆明火车站': 'B', '昆明南火车站': 'H' },
+  nc: { '南昌火车站': 'B', '南昌西站': 'H', '南昌东站': 'H' },
+  dl: { '大连站': 'B', '大连北站': 'B' },
+  wx: { '无锡火车站': 'B', '无锡东站': 'H' },
+  hb: { '哈尔滨站': 'B', '哈尔滨西站': 'H', '哈尔滨东站': 'P' },
+  sjz: { '石家庄站': 'B' },
+  cz: { '常州火车站': 'B', '常州北站': 'H' },
+  jh: { '金华站': 'B', '金华南站': 'B', '义乌高铁站': 'B' },
+  ly: { '洛阳火车站': 'P', '龙门高铁站': 'H' }
+};
+// 26H03 Item M: metro stations serving an airport — final
+// destination in this set shows the 航空公司 menu button on
+// the route-detail summary card. Names are the APP's station
+// names, verified against each city's data files 2026-11-29
+// (机场跑道旧址 and 通航机场 excluded — not passenger
+// airports). Edit this one table to correct the set.
+var AIRPORT_STATIONS = {
+  bj: ['2号航站楼', '3号航站楼', '大兴机场'],
+  sh: ['浦东1号2号航站楼', '虹桥1号航站楼', '虹桥2号航站楼', '虹桥火车站'],
+  gz: ['机场北'],
+  sz: ['机场', '机场东', '机场北'],
+  cd: ['双流机场1航站楼', '双流机场2航站楼', '双流机场2航站楼东', '天府机场1号2号航站楼', '天府机场北'],
+  cq: ['江北机场T2航站楼', '江北机场T3航站楼'],
+  tj: ['滨海国际机场'],
+  nj: ['禄口机场'],
+  wh: ['天河机场'],
+  hz: ['萧山国际机场'],
+  zz: ['新郑机场', '机场东'],
+  xa: ['机场西（T1、T2、T3）', '机场（T5）'],
+  hf: ['新桥2号航站楼'],
+  qd: ['胶东机场'],
+  cs: ['磁浮机场站', '黄花机场T1T2'],
+  sy: ['桃仙机场'],
+  fz: ['机场'],
+  jn: ['机场南'],
+  km: ['机场中心', '机场前'],
+  nc: ['昌北机场'],
+  dl: ['机场'],
+  wx: ['硕放机场']
+};
+// 26H03 Item N: airport full name + IATA code + flight-area
+// grade per airport station (CAAC aerodrome reference code,
+// verified 2026-11-29). Rendered as 机场全名（IATA）（等级）.
+var AIRPORT_INFO = {
+  bj: { '2号航站楼': ['北京首都国际机场', 'PEK', '4F'], '3号航站楼': ['北京首都国际机场', 'PEK', '4F'], '大兴机场': ['北京大兴国际机场', 'PKX', '4F'] },
+  sh: { '浦东1号2号航站楼': ['上海浦东国际机场', 'PVG', '4F'], '虹桥1号航站楼': ['上海虹桥国际机场', 'SHA', '4E'], '虹桥2号航站楼': ['上海虹桥国际机场', 'SHA', '4E'], '虹桥火车站': ['上海虹桥国际机场', 'SHA', '4E'] },
+  gz: { '机场北': ['广州白云国际机场', 'CAN', '4F'] },
+  sz: { '机场': ['深圳宝安国际机场', 'SZX', '4F'], '机场东': ['深圳宝安国际机场', 'SZX', '4F'], '机场北': ['深圳宝安国际机场', 'SZX', '4F'] },
+  cd: { '双流机场1航站楼': ['成都双流国际机场', 'CTU', '4F'], '双流机场2航站楼': ['成都双流国际机场', 'CTU', '4F'], '双流机场2航站楼东': ['成都双流国际机场', 'CTU', '4F'], '天府机场1号2号航站楼': ['成都天府国际机场', 'TFU', '4F'], '天府机场北': ['成都天府国际机场', 'TFU', '4F'] },
+  cq: { '江北机场T2航站楼': ['重庆江北国际机场', 'CKG', '4F'], '江北机场T3航站楼': ['重庆江北国际机场', 'CKG', '4F'] },
+  tj: { '滨海国际机场': ['天津滨海国际机场', 'TSN', '4E'] },
+  nj: { '禄口机场': ['南京禄口国际机场', 'NKG', '4F'] },
+  wh: { '天河机场': ['武汉天河国际机场', 'WUH', '4F'] },
+  hz: { '萧山国际机场': ['杭州萧山国际机场', 'HGH', '4F'] },
+  zz: { '新郑机场': ['郑州新郑国际机场', 'CGO', '4F'], '机场东': ['郑州新郑国际机场', 'CGO', '4F'] },
+  xa: { '机场西（T1、T2、T3）': ['西安咸阳国际机场', 'XIY', '4F'], '机场（T5）': ['西安咸阳国际机场', 'XIY', '4F'] },
+  hf: { '新桥2号航站楼': ['合肥新桥国际机场', 'HFE', '4E'] },
+  qd: { '胶东机场': ['青岛胶东国际机场', 'TAO', '4F'] },
+  cs: { '磁浮机场站': ['长沙黄花国际机场', 'CSX', '4E'], '黄花机场T1T2': ['长沙黄花国际机场', 'CSX', '4E'] },
+  sy: { '桃仙机场': ['沈阳桃仙国际机场', 'SHE', '4E'] },
+  fz: { '机场': ['福州长乐国际机场', 'FOC', '4E'] },
+  jn: { '机场南': ['济南遥墙国际机场', 'TNA', '4E'] },
+  km: { '机场中心': ['昆明长水国际机场', 'KMG', '4F'], '机场前': ['昆明长水国际机场', 'KMG', '4F'] },
+  nc: { '昌北机场': ['南昌昌北国际机场', 'KHN', '4E'] },
+  dl: { '机场': ['大连周水子国际机场', 'DLC', '4E'] },
+  wx: { '硕放机场': ['苏南硕放国际机场', 'WUX', '4E'] }
+};
+// 26H03 Item M: Chinese airlines with an official iOS app
+// (seller = the airline itself; App Store ids verified via
+// the iTunes Search API, CN store, 2026-11-29). No URL
+// schemes are used — none could be verified from a reliable
+// source, so every entry opens its App Store product page.
+// Airlines without a verifiable official app are left out.
+var AIRLINE_APPS = [
+  { name: '中国国航', url: 'https://apps.apple.com/cn/app/id361964929' },
+  { name: '东方航空', url: 'https://apps.apple.com/cn/app/id419275564' },
+  { name: '南方航空', url: 'https://apps.apple.com/cn/app/id460310138' },
+  { name: '海南航空', url: 'https://apps.apple.com/cn/app/id465617429' },
+  { name: '厦门航空', url: 'https://apps.apple.com/cn/app/id903408156' },
+  { name: '四川航空', url: 'https://apps.apple.com/cn/app/id1396362214' },
+  { name: '春秋航空', url: 'https://apps.apple.com/cn/app/id460033035' },
+  { name: '吉祥航空', url: 'https://apps.apple.com/cn/app/id639531062' },
+  { name: '山东航空', url: 'https://apps.apple.com/cn/app/id437502959' },
+  { name: '深圳航空', url: 'https://apps.apple.com/cn/app/id437741433' },
+  { name: '长龙航空', url: 'https://apps.apple.com/cn/app/id1048828178' },
+  { name: '河北航空', url: 'https://apps.apple.com/cn/app/id1441284761' },
+  { name: '西藏航空', url: 'https://apps.apple.com/cn/app/id1632863748' }
+];
 function systemLangValid(l) { return l === 'zh-Hans' || l === 'zh-Hant' || l === 'en'; }
 function savedLangPref() { try { var l = window.localStorage.getItem('metro-lang'); return systemLangValid(l) ? l : 'system'; } catch (e) { return 'system'; } }
 function savedLang() { try { var l = window.localStorage.getItem('metro-lang'); if (systemLangValid(l)) return l; var s = window._metroSystemLang; if (systemLangValid(s)) return s; return 'zh-Hans'; } catch (e) { return 'zh-Hans'; } }
@@ -4067,6 +4302,9 @@ function titlePy(py) {
 						bjTransferDoors: (window.BJ_TRANSFER_DOORS || {}),
 						walkIcon: (window.WALK_ICON || ''),
 						walkIconInk: (window.WALK_ICON_INK || ''),
+						travelerIcon: (window.TRAVELER_ICON || ''),
+						travelerIconInk: (window.TRAVELER_ICON_INK || ''),
+						showAirMenu: false,
 						departIcon: (window.DEPART_ICON || ''),
 						departIconDark: (window.DEPART_ICON_DARK || ''),
 						pinIcon: (window.PIN_ICON || ''),
@@ -4495,6 +4733,7 @@ function titlePy(py) {
 						cellularBlocked: false,
 						nearbyList: [],
 						nearbyMsg: '',
+						noteToast: '',
 						nearbyLoading: false,
 						nearbyNote: '',
 						locPerm: 'unknown',
@@ -4512,6 +4751,14 @@ function titlePy(py) {
 						relSel: -1,
 						verFull: false,
 						releaseNotes: [
+							{ v: '1.1.0 (26H03)', date: '2026-11-29', lines: [
+								['换乘页选站时，卡片下方的提示框换成了系统搜索框，可以直接在里面输入站名、拼音或首字母选站', '換乘頁選站時，卡片下方的提示框換成了系統搜索框，可以直接在裏面輸入站名、拼音或首字母選站', 'When picking a station on the transfer page, the hint box below the card is now a system search field — type a station name, pinyin or initials right in it'],
+								['客流数据新增昨日各线客流：有官方分线数据的城市（如北京）可看每条线昨天的客流', '客流數據新增昨日各線客流：有官方分線數據的城市（如北京）可看每條線昨天的客流', 'Passenger Flow now breaks yesterday’s ridership down by line where official per-line figures exist (e.g. Beijing)'],
+								['修复了路线详情页顶部标题可能显示成上一页标题的问题', '修復了路線詳情頁頂部標題可能顯示成上一頁標題的問題', 'Fixed the route detail page sometimes showing the previous page’s title at the top'],
+								['路线详情新增「中国铁路」按钮：终点是火车站时，点一下就能打开铁路12306', '路線詳情新增「中國鐵路」按鈕：終點是火車站時，點一下就能打開鐵路12306', 'Route details now have a China Railway button when the destination is a railway station — one tap opens the 12306 app'],
+								['3条线以上的车站，选站时线路徽章改成一整行排在站名下方，不再挤成两行', '3條線以上的車站，選站時線路徽章改成一整行排在站名下方，不再擠成兩行', 'Stations with 3 or more lines now show all their line badges in one row under the name when picking a station'],
+								['终点是机场时新增「航空公司」菜单，可打开各航空公司App；终点是火车站或机场时还会显示图标和车站/机场信息', '終點是機場時新增「航空公司」菜單，可打開各航空公司App；終點是火車站或機場時還會顯示圖標和車站/機場資訊', 'Airport destinations now get an Airlines menu opening each airline’s app, and railway/airport destinations show an icon with station/airport details']
+							] },
 							{ v: '1.1.0 (26H02)', date: '2026-11-28', lines: [
 								['车站结构图又扩充了：北京再新增 3 座车站的结构图（上地、宋家庄、三元桥），来源标为「网络平台」', '車站結構圖又擴充了：北京再新增 3 座車站的結構圖（上地、宋家庄、三元桥），來源標為「網絡平台」', 'Station structure diagrams expanded again — 3 more Beijing stations added (Shangdi, Songjiazhuang, Sanyuanqiao), sourced from online platforms'],
 								['设置里的客流数据图标换新了', '設定裏的客流數據圖標換新了', 'The Passenger Flow icon in Settings has a new look'],
@@ -5426,6 +5673,39 @@ function titlePy(py) {
 						else window._lastStructBtnIcon = icon;
 						h.postMessage({ x: x, y: y, width: w, height: hh, stations: stations, title: this.t('struct.view'), cancel: this.t('search.cancel'), icon: icon });
 					},
+					// 26H03 Item L: native 中国铁路 button on the
+					// route-detail summary card (right end of the
+					// badges row). Zero rect hides it — posted
+					// whenever the detail is closed, the structure
+					// viewer is open, or the destination is not a
+					// railway station (destIsRailway).
+					reportRailBtnFrame() {
+						var h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.railBtnFrame;
+						if (!h) return;
+						var el = document.getElementById('railBtnSlot');
+						if (!this.routeDetailOpen || !this.routeResult || this.showStructure || !el || !this.destIsRailway) { h.postMessage({ x: 0, y: 0, width: 0, height: 0, title: '' }); return; }
+						var _r = this.dragBaseRect(el, 'railBtn');
+						var x = _r.x, y = _r.y, w = _r.width, hh = _r.height;
+						if (!w || y + hh < 0 || y > window.innerHeight) { h.postMessage({ x: 0, y: 0, width: 0, height: 0, title: '' }); return; }
+						x += (this._edgeDragDx || 0);
+						h.postMessage({ x: x, y: y, width: w, height: hh, title: this.t('tr.railway') });
+					},
+					// 26H03 Item M: native 航空公司 menu button on
+					// the route-detail summary card (right of the
+					// 中国铁路 button when both apply). The menu
+					// entries ride along in the frame post; the
+					// native side builds a UIMenu from them.
+					reportAirportBtnFrame() {
+						var h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.airportBtnFrame;
+						if (!h) return;
+						var el = document.getElementById('airportBtnSlot');
+						if (!this.routeDetailOpen || !this.routeResult || this.showStructure || !el || !this.destIsAirport) { h.postMessage({ x: 0, y: 0, width: 0, height: 0, title: '', items: [] }); return; }
+						var _r = this.dragBaseRect(el, 'airportBtn');
+						var x = _r.x, y = _r.y, w = _r.width, hh = _r.height;
+						if (!w || y + hh < 0 || y > window.innerHeight) { h.postMessage({ x: 0, y: 0, width: 0, height: 0, title: '', items: [] }); return; }
+						x += (this._edgeDragDx || 0);
+						h.postMessage({ x: x, y: y, width: w, height: hh, title: this.t('tr.airlines'), items: AIRLINE_APPS.map(function (a) { return { name: a.name, url: a.url }; }) });
+					},
 					switchCity(c, force) {
 						// force (build 63): relaunch restore passes true so
 						// the saved city's map/stations/routes are applied
@@ -5719,6 +5999,27 @@ function titlePy(py) {
 						var idx = window.STRUCTURE_INDEX || {};
 						return idx[this.city + ':' + name] || null;
 					},
+					// 26H03: transient toast prompt (e.g. ⚠️ 暂无该站资料）.
+					// Native mode: the shell draws the pill (note bridge);
+					// browser mode: the .note-toast DOM pill, auto-hidden.
+					showNote(text) {
+						var h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.note;
+						if (h) { h.postMessage({ text: text }); return; }
+						this.noteToast = text;
+						var self = this;
+						if (this._noteToastTimer) clearTimeout(this._noteToastTimer);
+						this._noteToastTimer = setTimeout(function () { self.noteToast = ''; }, 1800);
+					},
+					// 26H03: does this station actually have a diagram?
+					// (same test as routeStructStations: a real image,
+					// flat or in any per-line set).
+					structHasData(name) {
+						var e = this.structEntryFor(name);
+						if (!e) return false;
+						if (e.spatial || e.plan) return true;
+						if (e.sets && e.sets.length) return e.sets.some(function (s) { return s.spatial || s.plan; });
+						return false;
+					},
 					structBadge(st) {
 						var e = this.structEntryFor(st.n);
 						if (!e) return this.t('struct.pendingShort');
@@ -5728,6 +6029,10 @@ function titlePy(py) {
 						return parts.length ? parts.join(' · ') : this.t('struct.pendingShort');
 					},
 					openStructStation(st) {
+						// 26H03 (user 2026-11-29): a station without
+						// diagrams gets the ⚠️ 暂无该站资料 prompt
+						// instead of the empty viewer.
+						if (!this.structHasData(st.n)) { this.showNote('⚠️ ' + this.t('struct.pendingShort')); return; }
 						this.structStation = st;
 						this.structSetIdx = 0;
 						var set0 = this.structSets[0];
@@ -5738,6 +6043,9 @@ function titlePy(py) {
 					// (native) opens the existing structure viewer
 					// for one of the route's stations.
 					openStructFromRoute(name) {
+						// 26H03: same no-data prompt as the list tap —
+						// never open the panel for an empty viewer.
+						if (!this.structHasData(name)) { this.showNote('⚠️ ' + this.t('struct.pendingShort')); return; }
 						var st = null;
 						for (var i = 0; i < this.stations.length; i++) { if (this.stations[i].n === name) { st = this.stations[i]; break; } }
 						if (!st) st = { n: name };
@@ -6104,7 +6412,19 @@ function titlePy(py) {
 							var c = data.cities[k] || {};
 							if (typeof c.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(c.date)) continue;
 							if (typeof c.dailyWan !== 'number' || !(c.dailyWan > 0)) continue;
-							clean[k] = { date: c.date, dailyWan: c.dailyWan, source: typeof c.source === 'string' ? c.source : '' };
+							var entry = { date: c.date, dailyWan: c.dailyWan, source: typeof c.source === 'string' ? c.source : '' };
+							// 26H03: keep per-line yesterday figures when the
+							// feed carries a complete official table; invalid
+							// rows are dropped, the rest render as-is.
+							if (Array.isArray(c.lines)) {
+								var ls = [];
+								for (var j = 0; j < c.lines.length; j++) {
+									var L = c.lines[j] || {};
+									if (typeof L.line === 'string' && L.line && typeof L.dailyWan === 'number' && isFinite(L.dailyWan) && L.dailyWan >= 0) ls.push({ line: L.line, dailyWan: L.dailyWan });
+								}
+								if (ls.length) entry.lines = ls;
+							}
+							clean[k] = entry;
 						}
 						this.flowDaily = clean;
 						try { window.localStorage.setItem('metro-flow-daily', JSON.stringify(clean)); } catch (e) {}
@@ -6131,6 +6451,21 @@ function titlePy(py) {
 					flowDailyFor(key) {
 						var e = (this.flowDaily || {})[key];
 						return (e && typeof e.dailyWan === 'number' && typeof e.date === 'string') ? e : null;
+					},
+					// 26H03: per-line yesterday figures (flow-daily `lines`),
+					// re-validated + sorted desc at render so a stale or
+					// malformed cache can never break the detail; empty
+					// array = no section.
+					flowDailyLinesFor(key) {
+						var e = this.flowDailyFor(key);
+						if (!e || !Array.isArray(e.lines)) return [];
+						var out = [];
+						for (var i = 0; i < e.lines.length; i++) {
+							var L = e.lines[i] || {};
+							if (typeof L.line === 'string' && L.line && typeof L.dailyWan === 'number' && isFinite(L.dailyWan) && L.dailyWan >= 0) out.push(L);
+						}
+						out.sort(function (a, b) { return b.dailyWan - a.dailyWan; });
+						return out;
 					},
 					flowDailyDateText(e) {
 						if (!e || typeof e.date !== 'string') return '';
@@ -6239,28 +6574,39 @@ function titlePy(py) {
 							// transparent on them (no strip, no top band).
 							var expT = null;
 							try {
-								if (this.showWhatsNewSub) expT = (this.relSel >= 0) ? this.t('more.whatsnew.title') : this.t('more.whatsnew', {v: '1.1.0'});
-								else if (this.showLocSub) expT = this.t('more.loc');
-								else if (this.showAboutSub) expT = this.t('more.about');
-							else if (this.showProfileSub) expT = this.t('profile.title');
-								else if (this.showGeneralSub) expT = this.t('more.general');
-								else if (this.showBriefingSub) expT = this.t('more.briefing');
-								else if (this.showUpcomingSub) expT = this.t('more.upcoming');
-								else if (this.showTrainSub) expT = this.t('more.trains');
-								else if (this.showRankingSub) expT = this.t('more.ranking');
-								else if (this.showFlowSub) expT = this.t('more.flow');
-								else if (this.showAppearanceSub) expT = this.t('more.appearance');
-								else if (this.showLangSub) expT = this.t('more.lang');
+								// 26H03: resolve the title within the CURRENT
+								// tab's scope, mirroring anySubViewOpen.
+								// Settings sub-page flags (showFlowSub etc.)
+								// persist across tab switches by design, so
+								// an unscoped chain let a stale Settings
+								// title win over the route detail's (user
+								// 2026-11-29: route detail titled 客流数据).
 								// 26G138: the structure viewer carries its
 								// own title row (station name) — the strip
 								// shows no centred title for it
 								// (timetable-style) and must not keep the
 								// route-detail title while the panel
-								// covers the detail.
-								else if (this.showStructure) { /* no strip title */ }
+								// covers the detail. Checked FIRST so the
+								// viewer never inherits any page's title
+								// (26H03: it showed 客流数据 too).
+								if (this.showStructure) { /* no strip title */ }
+								else if (this.tab === 'more') {
+									if (this.showWhatsNewSub) expT = (this.relSel >= 0) ? this.t('more.whatsnew.title') : this.t('more.whatsnew', {v: '1.1.0'});
+									else if (this.showLocSub) expT = this.t('more.loc');
+									else if (this.showAboutSub) expT = this.t('more.about');
+									else if (this.showProfileSub) expT = this.t('profile.title');
+									else if (this.showGeneralSub) expT = this.t('more.general');
+									else if (this.showBriefingSub) expT = this.t('more.briefing');
+									else if (this.showUpcomingSub) expT = this.t('more.upcoming');
+									else if (this.showTrainSub) expT = this.t('more.trains');
+									else if (this.showRankingSub) expT = this.t('more.ranking');
+									else if (this.showFlowSub) expT = this.t('more.flow');
+									else if (this.showAppearanceSub) expT = this.t('more.appearance');
+									else if (this.showLangSub) expT = this.t('more.lang');
+								}
 								// 26E127 fix 3: route detail page (transfer tab) —
 								// its title rides in the same native strip.
-								else if (this.routeDetailOpen) expT = this.t('trd.title');
+								else if (this.tab === 'transfer' && this.routeDetailOpen) expT = this.t('trd.title');
 							} catch (e) {}
 							var expStatic = !!(this.showAboutSub || this.showGeneralSub || this.showAppearanceSub || this.showLangSub || this.showProfileSub || this.showLocSub);
 							// 26E126: the open post is deferred a tick (the
@@ -6922,7 +7268,13 @@ function titlePy(py) {
 					},
 					hideSuggest() {
 						var self = this;
-						setTimeout(function() { self.suggestFor = null; self.fromQueryLive = ''; self.toQueryLive = ''; }, 200);
+						// 26H03: keep the timer handle so a focus move
+						// into another field (card <-> the panel's
+						// native search field) can cancel the pending
+						// hide — the 200 ms grace is for suggestion
+						// taps, not for field-to-field focus moves.
+						if (this._hideSuggestTimer) clearTimeout(this._hideSuggestTimer);
+						this._hideSuggestTimer = setTimeout(function() { self._hideSuggestTimer = null; self.suggestFor = null; self.fromQueryLive = ''; self.toQueryLive = ''; }, 200);
 					},
 					clearStation(which) {
 						if (which === 'from') { this.fromStation = null; this.fromQuery = ''; this.fromQueryLive = ''; this.fromLine = null; }
@@ -9105,6 +9457,25 @@ function titlePy(py) {
 						// openURL handler (openExternal).
 						openExternal('wallet://');
 					},
+					// 26H03 Item L: 中国铁路 button (route detail, only
+					// when the destination is a railway station).
+					// Scheme first (cn.12306://, listed in the public
+					// iOS URL-scheme registries), App Store fallback
+					// (id 564818797, verified on the App Store
+					// 2026-11-29). Native openExternalURL falls back
+					// automatically when the scheme can't open.
+					openRailApp() {
+						openExternal('cn.12306://', 'https://apps.apple.com/cn/app/id564818797');
+					},
+					// 26H03 Item M: open an airline's App Store
+					// page (native UIMenu and the web fallback
+					// menu both land here).
+					openAirlineApp(idx) {
+						var a = AIRLINE_APPS[idx];
+						if (!a) return;
+						this.showAirMenu = false;
+						openExternal(a.url);
+					},
 					// 附近车站 (build 63): ask the native shell for one location fix
 					// (permission prompt appears only here, never at launch), or use
 					// HTML5 geolocation in a plain browser. The native side calls
@@ -9198,12 +9569,28 @@ function titlePy(py) {
 						var h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.searchFieldFrame;
 						if (!h) return;
 						this.reportOneSearchField(h, 'stations', document.querySelector('#stationPanel .sp-search'), this.showStations, this.query, this.t('search.ph'));
+					// 26H03: the structure station list search joins the
+					// same native-field pattern (user 2026-11-29: 改成
+					// Apple UI SDK27.2 — it was the one .sp-search left
+					// web-drawn). Visible only on the list view (a
+					// picked station swaps the panel to the viewer).
+					this.reportOneSearchField(h, 'structure', document.querySelector('#structurePanel .sp-search'), this.showStructure && !this.structStation, this.structQuery, this.t('search.ph'));
 						this.reportOneSearchField(h, 'timetable', document.querySelector('#timetablePanel .sp-search'), this.showTimetable, this.ttQuery, this.ttLine ? this.t('tt.phStation') : this.t('tt.phLine'));
 						// 26F132: 车型检索 sub-page gets the same native
 						// field over its .more-search-input pill; visible
 						// only while the sub-page is open (zero frame ->
 						// native hides + resigns, no auto-focus).
 						this.reportOneSearchField(h, 'trains', document.querySelector('#moreSheet .more-search-input'), this.showMore && this.showTrainSub, this.trainQuery, this.t('more.trains.ph'));
+						// 26H03: the transfer suggestion panel's native
+						// search field (user 2026-11-28: the hint box
+						// below the card becomes a real native field).
+						// Visible exactly while the panel is open — the
+						// same state that renders .tr-suggest (transfer
+						// tab + suggestFor, never under route detail);
+						// zero frame hides + resigns it. Text = the
+						// active side's query; placeholder = the old
+						// hint text.
+						this.reportOneSearchField(h, 'transferSuggest', document.querySelector('#transferPanel .tr-sug-search'), this.showTransfer && !!this.suggestFor && !this.routeDetailOpen, this.suggestFor === 'to' ? this.toQuery : this.fromQuery, this.t('tr.typeHint'));
 					},
 					reportOneSearchField(h, id, el, visible, text, placeholder) {
 						if (!visible || !el) { h.postMessage({ id: id, x: 0, y: 0, width: 0, height: 0, text: text || '', placeholder: placeholder || '' }); return; }
@@ -9222,8 +9609,19 @@ function titlePy(py) {
 					// the existing filtering runs unchanged.
 					nativeSearchText(id, text) {
 						if (id === 'stations') { if (this.query !== text) this.query = text; }
+						else if (id === 'structure') { if (this.structQuery !== text) this.structQuery = text; }
 						else if (id === 'timetable') { if (this.ttQuery !== text) this.ttQuery = text; }
 						else if (id === 'trains') { if (this.trainQuery !== text) this.trainQuery = text; }
+						// 26H03: typing in the suggestion panel's native
+						// search field drives the ACTIVE side through
+						// the exact same path as the native card fields
+						// (setNativeQuery -> onQueryInput: clears a
+						// stale picked station/line, live-filters the
+						// suggestions, clears routes).
+						else if (id === 'transferSuggest') {
+							var which = this.suggestFor === 'to' ? 'to' : (this.suggestFor === 'from' ? 'from' : null);
+							if (which) this.setNativeQuery(which, text);
+						}
 					},
 					requestNearbyStations() {
 						this.nearbyMsg = '';
@@ -9632,7 +10030,19 @@ function titlePy(py) {
 						else this.toQuery = text || '';
 						this.onQueryInput(which);
 					},
-					setNativeFocus(which) { this.suggestFor = which; },
+					setNativeFocus(which) {
+						// 26H03: a focus move into a card field cancels
+						// any pending hide (see hideSuggest).
+						if (this._hideSuggestTimer) { clearTimeout(this._hideSuggestTimer); this._hideSuggestTimer = null; }
+						this.suggestFor = which;
+					},
+					// 26H03: the suggestion panel's native search
+					// field took focus (from a card field) — keep
+					// the panel open on the same side; the card
+					// field's blur must not hide it.
+					suggestSearchFocus() {
+						if (this._hideSuggestTimer) { clearTimeout(this._hideSuggestTimer); this._hideSuggestTimer = null; }
+					},
 					setNativeBlur() { this.hideSuggest(); },
 					// Base departure moment: today at departTime, or right now.
 					// Native Search Conditions screen receiver. The native
@@ -10007,6 +10417,7 @@ function titlePy(py) {
 						this.pageTrip = null;
 						this.editAltFor = -1;
 						this.editMsg = '';
+						this.showAirMenu = false;
 					},
 					// 26E125: first-launch What's New is a NATIVE
 					// full-screen page now (the 26E124 web overlay's
@@ -10022,7 +10433,7 @@ function titlePy(py) {
 						if (!h || !this.releaseNotes.length) return;
 						var seen = null;
 						try { seen = window.localStorage.getItem('metro-lastSeenVersion'); } catch (e) {}
-						if (seen === '26H02') return;
+						if (seen === '26H03') return;
 						var self = this;
 						var entry = this.releaseNotes[0];
 						h.postMessage({
@@ -10033,6 +10444,7 @@ function titlePy(py) {
 					},
 					closeRouteDetail() {
 						this.routeDetailOpen = false;
+						this.showAirMenu = false;
 						// 26F132: no detail page to return to — leave
 						// the map jump mode too.
 						if (this._mapJump) { this._mapJump = false; this.postMapJumpMode(); }
@@ -11221,6 +11633,57 @@ function titlePy(py) {
 							return false;
 						});
 					},
+					// 26H03 Item L: final destination is a national-
+					// railway station → show the 中国铁路 button on
+					// the route-detail summary card.
+					destIsRailway() {
+						var r = this.routeResult;
+						if (!r || !r.segments || !r.segments.length) return false;
+						var dest = r.segments[r.segments.length - 1].to;
+						var list = RAILWAY_STATIONS[this.city] || [];
+						return list.indexOf(dest) >= 0;
+					},
+					// 26H03 Item M: final destination serves an
+					// airport → show the 航空公司 menu button.
+					destIsAirport() {
+						var r = this.routeResult;
+						if (!r || !r.segments || !r.segments.length) return false;
+						var dest = r.segments[r.segments.length - 1].to;
+						var list = AIRPORT_STATIONS[this.city] || [];
+						return list.indexOf(dest) >= 0;
+					},
+					// 26H03 Item N: airport full name / IATA /
+					// grade for the destination, or null.
+					destAirportInfo() {
+						var r = this.routeResult;
+						if (!r || !r.segments || !r.segments.length) return null;
+						var dest = r.segments[r.segments.length - 1].to;
+						var map = AIRPORT_INFO[this.city] || {};
+						return map[dest] || null;
+					},
+					// 26H03 Item N: 前往{站名}（普速/高速） — the
+					// parenthetical comes from RAILWAY_CLASS and
+					// is omitted when the class is unverified.
+					railDestLabel() {
+						var r = this.routeResult;
+						if (!r || !r.segments || !r.segments.length) return '';
+						var dest = r.segments[r.segments.length - 1].to;
+						var cls = (RAILWAY_CLASS[this.city] || {})[dest] || '';
+						var s = this.t('tr.toStation', { st: this.stNameStr(dest) });
+						var en = this.lang === 'en';
+						if (cls === 'H') s += (en ? ' (' : '（') + this.t('tr.railH') + (en ? ')' : '）');
+						else if (cls === 'P') s += (en ? ' (' : '（') + this.t('tr.railP') + (en ? ')' : '）');
+						else if (cls === 'B') s += (en ? ' (' : '（') + this.t('tr.railB') + (en ? ')' : '）');
+						return s;
+					},
+					// 26H03 Item N: 机场全名（IATA）（等级）.
+					airportDestLabel() {
+						var info = this.destAirportInfo;
+						if (!info) return '';
+						return info[0] + '（' + info[1] + '）（' + info[2] + '）';
+					},
+					travelerIconThemed() { return this.darkNow ? this.travelerIcon : this.travelerIconInk; },
+					airlineApps() { return AIRLINE_APPS; },
 					structSetEntry() {
 						var sets = this.structSets;
 						if (!sets.length) return null;
@@ -11472,9 +11935,9 @@ function titlePy(py) {
 					}
 					if (this.nativeApp) {
 						var self = this;
-						window.requestAnimationFrame(function() { self.reportTabsFrame(); self.reportTransferFrame(); self.reportDepartFrame(); self.reportStructBtnFrame(); self.reportProfileFrame(); self.reportThemeFrame(); self.reportSwitchFrame(); self.reportCellularFrame(); self.reportStructFrame(); self.reportProfileFrame(); self.reportMapsDownloadFrame(); self.reportCityDownloadFrames(); self.reportSearchFieldFrames(); });
+						window.requestAnimationFrame(function() { self.reportTabsFrame(); self.reportTransferFrame(); self.reportDepartFrame(); self.reportStructBtnFrame(); self.reportRailBtnFrame(); self.reportAirportBtnFrame(); self.reportProfileFrame(); self.reportThemeFrame(); self.reportSwitchFrame(); self.reportCellularFrame(); self.reportStructFrame(); self.reportProfileFrame(); self.reportMapsDownloadFrame(); self.reportCityDownloadFrames(); self.reportSearchFieldFrames(); });
 						clearTimeout(window._metroTabsTimer);
-						window._metroTabsTimer = setTimeout(function() { self.reportTabsFrame(); self.reportTransferFrame(); self.reportDepartFrame(); self.reportStructBtnFrame(); self.reportProfileFrame(); self.reportThemeFrame(); self.reportSwitchFrame(); self.reportCellularFrame(); self.reportStructFrame(); self.reportProfileFrame(); self.reportMapsDownloadFrame(); self.reportCityDownloadFrames(); self.reportSearchFieldFrames(); }, 300);
+						window._metroTabsTimer = setTimeout(function() { self.reportTabsFrame(); self.reportTransferFrame(); self.reportDepartFrame(); self.reportStructBtnFrame(); self.reportRailBtnFrame(); self.reportAirportBtnFrame(); self.reportProfileFrame(); self.reportThemeFrame(); self.reportSwitchFrame(); self.reportCellularFrame(); self.reportStructFrame(); self.reportProfileFrame(); self.reportMapsDownloadFrame(); self.reportCityDownloadFrames(); self.reportSearchFieldFrames(); }, 300);
 					}
 				},
 				mounted: function() {
@@ -11666,7 +12129,7 @@ function titlePy(py) {
 						if (!t || !t.id) return;
 						if (t.id !== 'moreSheet' && t.id !== 'timetablePanel' && t.id !== 'trdScroll') return;
 						_app.notifySubScroll(t.scrollTop > 8);
-						if (t.id === 'trdScroll') _app.reportStructBtnFrame();
+						if (t.id === 'trdScroll') { _app.reportStructBtnFrame(); _app.reportRailBtnFrame(); _app.reportAirportBtnFrame(); }
 					}, true);
 					// Edge-swipe back (26C101): while a sub-view is open
 					// (the same anySubViewOpen state that shows the
@@ -11821,6 +12284,8 @@ function titlePy(py) {
 							// rides the panel drag the same way (its
 							// reporter adds _edgeDragDx to x).
 							self.reportStructBtnFrame();
+							self.reportRailBtnFrame();
+							self.reportAirportBtnFrame();
 						} catch (e) {}
 					}
 					// 26G142: drag-frame fast path. The full set above
@@ -11840,7 +12305,7 @@ function titlePy(py) {
 							self.reportSubDragFrame();
 							if (_dp) _dp.posts++;
 							if (_edgeKind === 'panel') {
-								if (self.routeDetailOpen) { self.reportStructBtnFrame(); if (_dp) _dp.posts++; }
+								if (self.routeDetailOpen) { self.reportStructBtnFrame(); self.reportRailBtnFrame(); self.reportAirportBtnFrame(); if (_dp) _dp.posts++; }
 								return;
 							}
 							if (self.showCitySub) { self.reportMapsDownloadFrame(); self.reportCityDownloadFrames(); if (_dp) _dp.posts += 2; }
@@ -12759,6 +13224,8 @@ function titlePy(py) {
 					if (window.metroApp && window.metroApp.reportTransferFrame) window.metroApp.reportTransferFrame();
 					if (window.metroApp && window.metroApp.reportDepartFrame) window.metroApp.reportDepartFrame();
 			if (window.metroApp && window.metroApp.reportStructBtnFrame) window.metroApp.reportStructBtnFrame();
+					if (window.metroApp && window.metroApp.reportRailBtnFrame) window.metroApp.reportRailBtnFrame();
+					if (window.metroApp && window.metroApp.reportAirportBtnFrame) window.metroApp.reportAirportBtnFrame();
 					if (window.metroApp && window.metroApp.reportProfileFrame) window.metroApp.reportProfileFrame();
 					if (window.metroApp && window.metroApp.reportThemeFrame) window.metroApp.reportThemeFrame();
 					if (window.metroApp && window.metroApp.reportSwitchFrame) window.metroApp.reportSwitchFrame();

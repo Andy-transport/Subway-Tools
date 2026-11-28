@@ -285,6 +285,22 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     var timetableSearchField: UISearchTextField!
     // 26F132: 车型检索 sub-page search field (same bridge as the tabs).
     var trainsSearchField: UISearchTextField!
+    // 26H03: the transfer suggestion panel's search field (user
+    // 2026-11-28: the hint box below the card -> native Apple UI).
+    // Same searchFieldFrame bridge, id 'transferSuggest'; visible
+    // exactly while the web panel is open (the web reports a zero
+    // frame otherwise). Unlike the tab fields it DOES take focus
+    // when the panel opens from a card-field tap (the typing
+    // surface moves into the panel); edits go back through
+    // __nativeSearchText -> setNativeQuery, the card fields' path.
+    var suggestSearchField: UISearchTextField!
+    // 26H03: the structure station list search field (same
+    // bridge, id 'structure'; user 2026-11-29 — it was the one
+    // .sp-search left web-drawn).
+    var structureSearchField: UISearchTextField!
+    // 26H03: transient toast pill (note bridge).
+    var toastPill: UILabel?
+    var toastTimer: Timer?
     var cellularApplying = false
     var nearbySmartApplying = false
     // 26E122: the last Home City picker payload, kept so the
@@ -1058,6 +1074,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         config.userContentController.add(self, name: "mapCardFrame")
         config.userContentController.add(self, name: "stationPicked")
         config.userContentController.add(self, name: "fastNote")
+        config.userContentController.add(self, name: "note")
         config.userContentController.add(self, name: "redeemCode")
         config.userContentController.add(self, name: "redeemNote")
         config.userContentController.add(self, name: "commonCityPick")
@@ -1085,6 +1102,8 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         config.userContentController.add(self, name: "cityDownloadFrame")
         config.userContentController.add(self, name: "departFrame") // 26E127 fix 11
         config.userContentController.add(self, name: "structBtnFrame") // 26F129 J
+        config.userContentController.add(self, name: "railBtnFrame") // 26H03 Item L
+        config.userContentController.add(self, name: "airportBtnFrame") // 26H03 Item M
         config.userContentController.add(self, name: "searchFieldFrame") // 26F130 fold-in 8
         config.userContentController.add(self, name: "mapProgress")
         config.userContentController.add(self, name: "openAppearance")
@@ -2819,6 +2838,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // sub-view back button — Configuration.glass() capsule on
     // iOS 26+, glass-effect subview fallback below.
     var structRouteButton: UIButton?
+    var railButton: UIButton? // 26H03 Item L: 中国铁路 button on the route detail
+    var airportButton: UIButton? // 26H03 Item M: 航空公司 menu button on the route detail
+    var airportMenuSig = "" // 26H03 Item M: skip UIMenu rebuild when items unchanged
     var structRouteUsesGlass = false
     var structRouteStations: [String] = []
     var structRouteTitle = ""
@@ -2927,6 +2949,107 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             if btn.tintColor != tint { btn.tintColor = tint }
         }
         if btn.accessibilityLabel != structRouteTitle { btn.accessibilityLabel = structRouteTitle }
+        btn.frame = CGRect(x: CGFloat(x), y: CGFloat(y), width: CGFloat(w), height: CGFloat(h))
+        if btn.isHidden { btn.isHidden = false; view.bringSubviewToFront(btn) }
+    }
+    // 26H03 Item L: 中国铁路 button — native system UIButton
+    // (tinted capsule, SDK 27.2 style) over the #railBtnSlot box
+    // at the right end of the route-detail badges row. Shown
+    // only when the web reports a non-zero frame (destination
+    // is a railway station); tap hands back to the web's
+    // openRailApp (scheme-first 12306 jump).
+    func makeRailButton() -> UIButton {
+        var cfg = UIButton.Configuration.tinted()
+        cfg.cornerStyle = .capsule
+        cfg.contentInsets = NSDirectionalEdgeInsets(top: 4, leading: 10, bottom: 4, trailing: 10)
+        cfg.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attrs in
+            var a = attrs
+            a.font = .systemFont(ofSize: 13, weight: .semibold)
+            return a
+        }
+        let btn = UIButton(configuration: cfg)
+        btn.translatesAutoresizingMaskIntoConstraints = true
+        btn.accessibilityIdentifier = "railButton"
+        btn.addTarget(self, action: #selector(railButtonTapped), for: .touchUpInside)
+        btn.isHidden = true
+        view.addSubview(btn)
+        railButton = btn
+        return btn
+    }
+    @objc func railButtonTapped() {
+        webView.evaluateJavaScript("window.metroApp && window.metroApp.openRailApp()", completionHandler: nil)
+    }
+    func placeRailBtn(frame dict: [String: Any]) {
+        let x = ((dict["x"] as? Double) ?? 0) + webOffset.x
+        let y = ((dict["y"] as? Double) ?? 0) + webOffset.y
+        let w = (dict["width"] as? Double) ?? 0
+        let h = (dict["height"] as? Double) ?? 0
+        guard w > 0 && h > 0 && currentTab == "transfer" && !splashShowing && !whatsNewShowing else {
+            railButton?.isHidden = true
+            return
+        }
+        let btn = railButton ?? makeRailButton()
+        // 26G142 cheap path: write the title only on change.
+        if let t = dict["title"] as? String, !t.isEmpty, btn.configuration?.title != t {
+            btn.configuration?.title = t
+        }
+        btn.frame = CGRect(x: CGFloat(x), y: CGFloat(y), width: CGFloat(w), height: CGFloat(h))
+        if btn.isHidden { btn.isHidden = false; view.bringSubviewToFront(btn) }
+    }
+    // 26H03 Item M: 航空公司 button — native system UIButton
+    // (same tinted capsule as the 中国铁路 button) whose tap
+    // opens a UIMenu of airline apps. The web sends the menu
+    // entries with every frame post; the menu is rebuilt only
+    // when the entry list changes (drag frames post often).
+    // A menu tap hands the entry index back to the web's
+    // openAirlineApp, which owns the App Store jump.
+    func makeAirportButton() -> UIButton {
+        var cfg = UIButton.Configuration.tinted()
+        cfg.cornerStyle = .capsule
+        cfg.contentInsets = NSDirectionalEdgeInsets(top: 4, leading: 10, bottom: 4, trailing: 10)
+        cfg.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attrs in
+            var a = attrs
+            a.font = .systemFont(ofSize: 13, weight: .semibold)
+            return a
+        }
+        let btn = UIButton(configuration: cfg)
+        btn.translatesAutoresizingMaskIntoConstraints = true
+        btn.accessibilityIdentifier = "airportButton"
+        btn.showsMenuAsPrimaryAction = true
+        btn.isHidden = true
+        view.addSubview(btn)
+        airportButton = btn
+        return btn
+    }
+    func placeAirportBtn(frame dict: [String: Any]) {
+        let x = ((dict["x"] as? Double) ?? 0) + webOffset.x
+        let y = ((dict["y"] as? Double) ?? 0) + webOffset.y
+        let w = (dict["width"] as? Double) ?? 0
+        let h = (dict["height"] as? Double) ?? 0
+        guard w > 0 && h > 0 && currentTab == "transfer" && !splashShowing && !whatsNewShowing else {
+            airportButton?.isHidden = true
+            return
+        }
+        let btn = airportButton ?? makeAirportButton()
+        if let t = dict["title"] as? String, !t.isEmpty, btn.configuration?.title != t {
+            btn.configuration?.title = t
+        }
+        if let items = dict["items"] as? [[String: Any]], !items.isEmpty {
+            let sig = items.compactMap { $0["name"] as? String }.joined(separator: "|")
+            if sig != airportMenuSig {
+                airportMenuSig = sig
+                var actions: [UIAction] = []
+                for (i, item) in items.enumerated() {
+                    let name = (item["name"] as? String) ?? ""
+                    if name.isEmpty { continue }
+                    let idx = i
+                    actions.append(UIAction(title: name) { [weak self] _ in
+                        self?.webView.evaluateJavaScript("window.metroApp && window.metroApp.openAirlineApp(\(idx))", completionHandler: nil)
+                    })
+                }
+                btn.menu = UIMenu(children: actions)
+            }
+        }
         btn.frame = CGRect(x: CGFloat(x), y: CGFloat(y), width: CGFloat(w), height: CGFloat(h))
         if btn.isHidden { btn.isHidden = false; view.bringSubviewToFront(btn) }
     }
@@ -3666,9 +3789,48 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         stationsSearchField = makeSearchField()
         timetableSearchField = makeSearchField()
         trainsSearchField = makeSearchField()
+        suggestSearchField = makeSearchField()
+        structureSearchField = makeSearchField()
         view.addSubview(stationsSearchField)
         view.addSubview(timetableSearchField)
         view.addSubview(trainsSearchField)
+        view.addSubview(suggestSearchField)
+        view.addSubview(structureSearchField)
+    }
+
+    // 26H03: transient toast — a centred pill that fades out on
+    // its own (note bridge; e.g. ⚠️ 暂无该站资料）. Reused across
+    // shows; a new show restarts the fade timer.
+    func showToast(_ text: String) {
+        let pill: UILabel
+        if let existing = toastPill {
+            pill = existing
+        } else {
+            pill = UILabel()
+            pill.font = .systemFont(ofSize: 15, weight: .semibold)
+            pill.textAlignment = .center
+            pill.layer.cornerRadius = 12
+            pill.layer.masksToBounds = true
+            pill.isUserInteractionEnabled = false
+            view.addSubview(pill)
+            toastPill = pill
+        }
+        let dark = traitCollection.userInterfaceStyle == .dark
+        pill.backgroundColor = dark ? UIColor(white: 1, alpha: 0.92) : UIColor(white: 0, alpha: 0.82)
+        pill.textColor = dark ? .black : .white
+        pill.text = text
+        pill.sizeToFit()
+        let w = pill.frame.width + 36
+        let h = pill.frame.height + 24
+        pill.frame = CGRect(x: (view.bounds.width - w) / 2, y: view.bounds.height * 0.45 - h / 2, width: w, height: h)
+        pill.alpha = 1
+        pill.isHidden = false
+        view.bringSubviewToFront(pill)
+        toastTimer?.invalidate()
+        toastTimer = Timer.scheduledTimer(withTimeInterval: 1.8, repeats: false) { [weak self] _ in
+            guard let self = self, let p = self.toastPill else { return }
+            UIView.animate(withDuration: 0.3, animations: { p.alpha = 0 }, completion: { _ in p.isHidden = true })
+        }
     }
 
     func makeSearchField() -> UISearchTextField {
@@ -3686,11 +3848,22 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
 
     func placeSearchField(frame dict: [String: Any]) {
         guard let id = dict["id"] as? String else { return }
-        let field = (id == "stations") ? stationsSearchField : ((id == "trains") ? trainsSearchField : timetableSearchField)
+        let field: UISearchTextField?
+        switch id {
+        case "stations": field = stationsSearchField
+        case "trains": field = trainsSearchField
+        case "transferSuggest": field = suggestSearchField
+        case "structure": field = structureSearchField
+        default: field = timetableSearchField
+        }
         guard let f = field else { return }
         // 26F131 D: placement only — never becomeFirstResponder
         // here (no keyboard pop on tab entry; tapping the field
-        // itself still focuses it natively).
+        // itself still focuses it natively). 26H03 exception:
+        // 'transferSuggest' takes focus on its hidden->shown
+        // transition when a card field already holds the keyboard
+        // (see below) — the keyboard is already up, so nothing
+        // pops; the typing surface just moves into the panel.
         let x = ((dict["x"] as? Double) ?? 0) + webOffset.x
         let y = ((dict["y"] as? Double) ?? 0) + webOffset.y
         let w = (dict["width"] as? Double) ?? 0
@@ -3704,7 +3877,21 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             // 26G142: front only on the hidden->shown transition
             // (per-frame hierarchy churn during drags — see
             // placeProfile).
-            if f.isHidden { f.isHidden = false; view.bringSubviewToFront(f) }
+            if f.isHidden {
+                f.isHidden = false
+                view.bringSubviewToFront(f)
+                // 26H03: the suggestion panel just opened — if a
+                // card field holds the keyboard (the user tapped
+                // 出发/到达）, move the typing surface into the
+                // panel's search field, exactly where the web
+                // hint box used to sit. Never pops the keyboard
+                // on its own: with no card field first responder
+                // (panel opened programmatically) focus stays put.
+                if id == "transferSuggest",
+                   (fromField?.isFirstResponder == true) || (toField?.isFirstResponder == true) {
+                    f.becomeFirstResponder()
+                }
+            }
         } else {
             if f.isFirstResponder { f.resignFirstResponder() }
             f.isHidden = true
@@ -3716,6 +3903,8 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         if let sf = stationsSearchField, tf === sf { id = "stations" }
         else if let trf = trainsSearchField, tf === trf { id = "trains" }
         else if let ttf = timetableSearchField, tf === ttf { id = "timetable" }
+        else if let sgf = suggestSearchField, tf === sgf { id = "transferSuggest" }
+        else if let stf = structureSearchField, tf === stf { id = "structure" }
         else { return }
         let esc = (tf.text ?? "").replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "'", with: "\\'")
         webView?.evaluateJavaScript("window.__nativeSearchText && window.__nativeSearchText('\(id)', '\(esc)')", completionHandler: nil)
@@ -4239,18 +4428,11 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             badge.addSubview(en)
         }
         if (line["pinned"] as? Bool) == true {
-            let disc = UIView()
-            disc.backgroundColor = UIColor(red: 52.0 / 255.0, green: 199.0 / 255.0, blue: 89.0 / 255.0, alpha: 1)
-            disc.layer.cornerRadius = 6
-            disc.frame = CGRect(x: w - 8, y: -4, width: 12, height: 12)
-            let check = UILabel()
-            check.text = "✓"
-            check.font = .systemFont(ofSize: 8, weight: .heavy)
-            check.textColor = .white
-            check.textAlignment = .center
-            check.frame = disc.bounds
-            disc.addSubview(check)
-            badge.addSubview(disc)
+            // 26H03 (user 2026-11-29): pinned = outline ring in
+            // the badge's own text colour only — the green ✓
+            // disc is gone (mirrors applyBadges + web .locked).
+            badge.layer.borderWidth = 2
+            badge.layer.borderColor = fg.cgColor
         }
         let tap = UIButton(type: .custom)
         tap.frame = badge.bounds
@@ -5118,14 +5300,23 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             }
             // 26E121 G: each pill remembers its line key (the tap
             // handler pins/unpins by key), and the PINNED line's
-            // pill carries the check — a check prefix in the title
-            // plus a ring in the pill's own text colour, so the
-            // lock reads at a glance in the field, mirroring the
-            // web badges' check disc.
+            // pill carries a ring in the pill's own text colour,
+            // so the lock reads at a glance in the field,
+            // mirroring the web badges' outline ring. (26H03:
+            // the ✓ title prefix is gone — ring only, per user.)
             let key = lines[i]["key"] as? String
             b.accessibilityIdentifier = key
             let pinned = pinnedKey != nil && key != nil && key == pinnedKey
-            b.setTitle(pinned ? "✓ " + name : name, for: .normal)
+            // 26H03 (user 2026-11-29, 草桥 3 lines): with 3+ lines
+            // the pills shrink (11pt, tighter insets) so ALL of
+            // them fit the single badge row; 1-2 lines keep the
+            // standard size. Set on every apply — the pool is
+            // reused across stations. Mirrors the web
+            // .tr-field-lines.many compact spec.
+            let compact = lines.count >= 3
+            b.titleLabel?.font = .systemFont(ofSize: compact ? 11 : 12, weight: .bold)
+            b.contentEdgeInsets = UIEdgeInsets(top: 0, left: compact ? 4 : 6, bottom: 0, right: compact ? 4 : 6)
+            b.setTitle(name, for: .normal)
             b.layer.borderWidth = pinned ? 2 : 0
             b.layer.borderColor = fg.cgColor
             b.backgroundColor = bg
@@ -5190,6 +5381,15 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             webView.evaluateJavaScript("window.__profileNameFocus && window.__profileNameFocus(true)", completionHandler: nil)
             return
         }
+        // 26H03: the suggestion panel's search field took focus
+        // (from a card field, or by direct tap) — keep the panel
+        // open on the same side; the card field's blur must not
+        // hide it. (Identity check BEFORE the tag logic: this
+        // field's tag is 0 and would otherwise read as 'from'.)
+        if let sgf = suggestSearchField, textField === sgf {
+            webView.evaluateJavaScript("window.metroApp && window.metroApp.suggestSearchFocus()", completionHandler: nil)
+            return
+        }
         let which = textField.tag == 0 ? "from" : "to"
         webView.evaluateJavaScript("window.metroApp && window.metroApp.setNativeFocus('\(which)')", completionHandler: nil)
     }
@@ -5211,6 +5411,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         if let sf = stationsSearchField, textField === sf { textField.resignFirstResponder(); return true }
         if let tf = timetableSearchField, textField === tf { textField.resignFirstResponder(); return true }
         if let trf = trainsSearchField, textField === trf { textField.resignFirstResponder(); return true }
+        if let stf = structureSearchField, textField === stf { textField.resignFirstResponder(); return true }
         // 26E124: Done on the nickname field just resigns (the
         // transfer fields keep their search-on-return behaviour).
         if let pf = profileNameField, textField === pf {
@@ -5556,7 +5757,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     @objc func dismissWhatsNewPage() {
         guard whatsNewShowing else { return }
         whatsNewShowing = false
-        webView.evaluateJavaScript("try{localStorage.setItem('metro-lastSeenVersion','26H02')}catch(e){}", completionHandler: nil)
+        webView.evaluateJavaScript("try{localStorage.setItem('metro-lastSeenVersion','26H03')}catch(e){}", completionHandler: nil)
         whatsNewView?.removeFromSuperview()
         whatsNewView = nil
         updateSideBarLayout()
@@ -6597,6 +6798,13 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
                 alert.addAction(UIAlertAction(title: ok, style: .default, handler: nil))
                 present(alert, animated: true, completion: nil)
             }
+        } else if message.name == "note",
+                  let dict = message.body as? [String: Any] {
+            // 26H03: transient toast prompt (e.g. ⚠️ 暂无该站资料
+            // when a no-diagram station is tapped) — a centred
+            // pill that fades on its own, never modal. The web
+            // fallback draws the same pill in the DOM.
+            if let text = dict["text"] as? String, !text.isEmpty { showToast(text) }
         } else if message.name == "redeemCode",
                   let dict = message.body as? [String: Any] {
             // 26E122: creator redemption input — a native
@@ -6774,6 +6982,12 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         } else if message.name == "structBtnFrame",
                   let dict = message.body as? [String: Any] {
             placeStructBtn(frame: dict)
+        } else if message.name == "railBtnFrame",
+                  let dict = message.body as? [String: Any] {
+            placeRailBtn(frame: dict)
+        } else if message.name == "airportBtnFrame",
+                  let dict = message.body as? [String: Any] {
+            placeAirportBtn(frame: dict)
         } else if message.name == "mapProgress",
                   let dict = message.body as? [String: Any],
                   let done = dict["done"] as? Int,
