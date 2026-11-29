@@ -5690,6 +5690,11 @@ function titlePy(py) {
 							this.showMore = false;
 							this.showTransfer = false;
 							this.showTimetable = false;
+							// #36: a map whose download landed while the
+							// user was elsewhere was kept out of the pane
+							// (see switchCity / downloadCityMap) — put it
+							// in now, from the cache.
+							this.fillMapPane();
 						}
 						// Tell the native tab bar which tab is showing.
 						// 26F132: any tab switch leaves the detail→map
@@ -5832,6 +5837,50 @@ function titlePy(py) {
 						this._mapInflight[c] = p;
 						return p;
 					},
+					// Deferred map-pane fill (#36, Android 2026-11-29):
+					// a map SVG is only parsed into the pane while the map
+					// tab is showing. A download that lands while the user is
+					// on another tab only warms the cache (per-city field +
+					// _mapMem); this fills the pane from that cache when the
+					// map tab is entered, so a background load can never freeze
+					// the page the user is actually on with a multi-MB
+					// synchronous innerHTML parse + panzoom init, and the map
+					// layer can never flash a stale map mid-switch.
+					fillMapPane() {
+						if (this.tab !== 'map' || !this.curr || this.curr.svgDom) return;
+						if (this.city === 'bj' && this.bjMapType !== 'line') {
+							// The track map install was deferred from switchCity
+							// (parsing the 4.6 MB inlined 配线图 on the main
+							// thread froze scrolling on every other page) — install
+							// it now that the map tab is showing, under the loading
+							// cover.
+							this.mapLoading = true;
+							this.curr = env.prod;
+							return;
+						}
+						var field = this.mapFieldFor(this.city);
+						var svg = (field && this[field]) || (this._mapMem && this._mapMem[this.city]) || '';
+						if (svg) { this.mapLoading = true; this.curr.svgDom = svg; return; }
+						// Still downloading: fill the pane when it lands, but only
+						// while the map tab is still showing (same #36 gate — a
+						// landing must never parse a multi-MB SVG under another
+						// page).
+						var self = this, c = this.city;
+						this.mapLoading = true;
+						// Same 8 s fallback as switchCity: the cover must never stick
+						// over the map tab if the download hangs (mapIdbGet has no
+						// timeout of its own).
+						if (this._mapLoadingTimer) clearTimeout(this._mapLoadingTimer);
+						var _fl = this;
+						this._mapLoadingTimer = setTimeout(function() { _fl.mapLoading = false; }, 8000);
+						this.ensureMap(c).then(function(svg2) {
+							// A failed download must drop the cover too, or it sits over
+							// the map-state error prompt (with its retry button) forever.
+							if (!svg2 || self.city !== c) { self.mapLoading = false; return; }
+							if (self.tab !== 'map') { self.mapLoading = false; return; }
+							if (self.curr) self.curr.svgDom = svg2;
+						});
+					},
 					// Called from the city list / native city menu for an
 					// undownloaded city: download first, then switch —
 					// never a dead end. When already on that city (retry
@@ -5840,7 +5889,16 @@ function titlePy(py) {
 						var self = this;
 						return this.ensureMap(key).then(function(svg) {
 							if (!svg) return false;
-							if (self.city === key) { if (self.curr) self.curr.svgDom = svg; }
+							if (self.city === key) {
+								// #36: same gate as switchCity — only parse
+								// the SVG into the pane while the map tab is
+								// showing. A download started from the city
+								// list (or the map prompt) must not freeze
+								// the page the user is on when it lands;
+								// fillMapPane() puts it in when the map tab
+								// opens.
+								if (self.tab === 'map' && self.curr) self.curr.svgDom = svg;
+							}
 							else self.switchCityKeepSettings(key);
 							return true;
 						});
@@ -6352,9 +6410,39 @@ function titlePy(py) {
 								this.stations = (window.METRO_STATIONS || []);
 								this.routes = (window.METRO_ROUTES || null);
 								this.transfers = (window.METRO_TRANSFERS || {});
-								this.curr = env.prod;
+								// #36 (Android 2026-11-29): do NOT install the
+								// inlined 配线图 here. switchCity always lands on
+								// the transfer tab, so parsing the 4.6 MB SVG into
+								// the pane now — synchronously, on the main thread,
+								// while the user is on another page — froze
+								// scrolling on every other page (city list,
+								// transfer, stations...) until the parse + panzoom
+								// init + first raster finished. Install a
+								// placeholder with the same shape (env.prod itself
+								// is never mutated); fillMapPane() installs env.prod
+								// when the map tab opens.
+								this.curr = Object.assign({}, env.prod, { svgDom: '' });
 							}
 						}
+						// #36 (Android 2026-11-29): never parse a map SVG
+						// into the pane here. switchCity always lands on the
+						// transfer tab, so the pane is not visible during the
+						// switch — but #svgDiv is always mounted, and the
+						// synchronous innerHTML parse of a multi-MB SVG (4.6 MB
+						// track map, ~1.5 MB Beijing line map) plus panzoom init
+						// plus first raster blocks the main thread, freezing
+						// scrolling on every other page (city list, transfer,
+						// stations...) for the whole parse. Keep the pane empty
+						// — the SVG string is already in its per-city field (or
+						// _mapMem) — and let fillMapPane() put it in when the map
+						// tab opens. (Beijing track already installs a
+						// placeholder above; env.prod itself is never mutated.)
+						// No parse is pending on this tab, so drop the switch
+						// cover now instead of leaving it over the transfer page
+						// until the 8 s fallback.
+						if (this.curr && this.curr !== env.prod) this.curr.svgDom = '';
+						this.mapLoading = false;
+						if (this._mapLoadingTimer) { clearTimeout(this._mapLoadingTimer); this._mapLoadingTimer = null; }
 						// 26E126 J: the map for the new city downloads on
 						// demand; when it lands, fill the map pane in place
 						// (updated() re-inits panzoom when svgDom appears).
@@ -6364,6 +6452,22 @@ function titlePy(py) {
 						if (!(c === 'bj' && this.bjMapType !== 'line')) {
 							this.ensureMap(c).then(function(svg) {
 								if (!svg || _mc.city !== c) return;
+								// #36 (Android 2026-11-29): the SVG is only
+								// parsed into the pane while the map tab is
+								// showing. switchCity always lands on the
+								// transfer tab, so an unguarded insert here
+								// ran the multi-MB synchronous innerHTML
+								// parse + panzoom init + first raster on the
+								// main thread while the user was already on
+								// another page — the reported freeze / FPS
+								// < 10 — and, mid-switch, the map layer
+								// could flash the wrong map for a frame or
+								// two. The SVG is already cached in the
+								// per-city field / _mapMem, so nothing is
+								// lost: fillMapPane() puts it in when the
+								// map tab opens. Drop the switch cover too
+								// — there is no parse to cover any more.
+								if (_mc.tab !== 'map') { _mc.mapLoading = false; return; }
 								if (_mc.curr) _mc.curr.svgDom = svg;
 								// 26E127 fix 10: the map landing is a state change, but re-assert the transfer frame explicitly — the native card must come back the moment the new city is in, not whenever the next update happens to fire.
 								_mc.reportTransferFrame();
@@ -14022,7 +14126,14 @@ function titlePy(py) {
 					xhr.open("GET", uList.mpVars, true);
 					xhr.send();
 				} else {
-					if (vm.city === 'bj') { vm.curr = env.prod; }
+					// #36 (Android 2026-11-29): the XHR branch above
+					// guards on bjMapType !== 'line' (26H04) — the
+					// inlined-success branch must too. Without it, every
+					// loadProd() call installs the 配线图 over a
+					// selected 线路图, which then flashes for a
+					// frame or two until the restore re-asserts the
+					// line map.
+					if (vm.city === 'bj' && vm.bjMapType !== 'line') { vm.curr = env.prod; }
 					//setPanZoom();
 				}
 				vm.sideMenu[3].text = "查看开发版";

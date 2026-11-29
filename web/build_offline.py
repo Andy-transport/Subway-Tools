@@ -104,7 +104,11 @@ new_loader = '''\t\t\tfunction loadProd() {
 \t\t\t\tenv.prod.svgDom = raw.slice(raw.indexOf("<svg"));
 \t\t\t\tenv.prod.success = true;
 \t\t\t\tenv.curr = "PROD";
-\t\t\t\tvm.curr = env.prod;
+\t\t\t\t// #36 (Android 2026-11-29): do not install the 配线图 over a
+\t\t\t\t// selected Beijing 线路图 (26H04 parity with the XHR branch in
+\t\t\t\t// template.html) — every loadProd() call used to clobber the line
+\t\t\t\t// map, which then flashed back a frame or two later.
+\t\t\t\tif (!(vm.city === 'bj' && vm.bjMapType === 'line')) vm.curr = env.prod;
 \t\t\t};
 '''
 html = sub_once(r'\n\t\t\tfunction loadProd\(u\) \{.*?\n\t\t\tfunction setPanZoom\(\) \{',
