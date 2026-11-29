@@ -564,6 +564,14 @@ find "$APP_ROOT/transfer" -name "*.json" | wc -l
 
 cp app/BeijingLogo.png app/ShenyangLogo.png app/ShanghaiLogo.png "build/Payload/Subway Tools.app/"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/Rail12306Icon.png','wb').write(base64.b64decode(open('app/rail12306-icon.b64').read()))" # 26H04: official 铁路12306 app icon shown inside the native 中国铁路 glass button (UIImage(named:) resolves the .png name)
+# 26H08: traveler icon before the route-detail destination label
+# （前往{站}（高速）/ airport label) — same artwork the web inlines as
+# TRAVELER_ICON (dark) / TRAVELER_ICON_INK (light), 18px in web CSS.
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TravelerIcon.png','wb').write(base64.b64decode(open('web/traveler-icon.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TravelerIconInk.png','wb').write(base64.b64decode(open('web/traveler-icon-ink.b64').read()))"
+# 26H08: fare-note icon before 预计 ¥X · 票价连续计费 — same artwork
+# the web inlines as FARE_ICON (web/wallet-icon.b64), 18px in web CSS.
+python3 -c "import base64; open('build/Payload/Subway Tools.app/FareIcon.png','wb').write(base64.b64decode(open('web/wallet-icon.b64').read()))"
 # 26H08: per-city transit-app icons for the native transfer page's
 # 一卡通 buttons — the same App Store artwork the web inlines as
 # transitIcon (web/*-icon.b64), decoded to TransitIcon<CITY>.png.

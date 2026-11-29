@@ -1065,6 +1065,22 @@
 		   sits fully below the glass and stays tappable. Without it
 		   the search row hid behind the strip (user 2026-11-22). */
 		html.native-app #structurePanel { padding-top: calc(env(safe-area-inset-top) + 52px); }
+		/* 26H08 (user 2026-11-29 '这两个图标应该上移，和其他页面图标
+		   保持一样的高度'): in the DETAIL state the panel carries
+		   its own exit/search circles and the strip above it shows
+		   no title and no back button (26H06), so the 52px strip
+		   clearance only pushed the header row ~52px below every
+		   other page's top buttons. Drop it in detail state: with
+		   the .tt-title vertical padding tightened to 2px (below),
+		   the .tt-back / .struct-actions slot centres land at
+		   safe + 22 — exactly the docked sub-view back button's
+		   centre (safe + 2 top, 40pt, AppDelegate
+		   dockSubViewBackButton). The LIST state keeps the 52px
+		   clearance (26E114: its search head must stay below the
+		   strip). iPad keeps its safe + 72 (tab bar at the top;
+		   the same 2px title padding centres its slots on the
+		   iPad docked button at tabBarBottom + 22). */
+		html.native-app:not(.is-pad) #structurePanel.struct-detail { padding-top: env(safe-area-inset-top); }
 		/* 26E114: the structure list claims vertical pans itself and
 		   never chains them to the Settings sheet scroller beneath
 		   the panel — this panel is the only station list that lives
@@ -1091,6 +1107,13 @@
 		   inset the placeholder spans x 16-50 and the circle lands
 		   at x 13-53, fully on screen like the settings sub-pages. */
 		#structurePanel .tt-title { padding: 8px 52px 12px 60px; }
+		/* 26H08: native-app detail header — 2px vertical padding so
+		   the 40px actions slot and the .tt-back placeholder
+		   (top: 50% of the 44px padding box) both centre at
+		   safe + 22, level with every other page's docked top
+		   buttons (see the .struct-detail rule above). The pure-web
+		   fallback keeps the roomier 8/12. */
+		html.native-app #structurePanel .tt-title { padding: 2px 52px 2px 60px; }
 		/* 26H05 (user 2026-11-29 '删除这个按钮'): the structure
 		   detail's back placeholder sat at the RIGHT (base .tt-back
 		   rule), so the native exit chevron docked top-right as a
@@ -2634,7 +2657,7 @@
 				</div>
 			</div>
 
-			<div id="structurePanel" v-show="showStructure">
+			<div id="structurePanel" v-show="showStructure" :class="{ 'struct-detail': !!structStation }">
 				<template v-if="!structStation">
 					<div class="sp-head">
 						<div class="sp-search">

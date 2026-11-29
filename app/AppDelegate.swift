@@ -2198,7 +2198,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             button.layer.removeAllAnimations()
             subTopCover?.layer.removeAllAnimations()
             let wasHidden = glass.isHidden && button.isHidden
-            glass.isHidden = false
+            glass.isHidden = structPanelOpen // 26H08: no strip band over the structure panel (its header sits at docked height now)
             button.isHidden = structPanelOpen // 26H06: structure has its own exit chevron
             // 26H04: the flow-page refresh button joins the chrome
             // only while the flow page is the open sub-view
@@ -4232,6 +4232,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // is the web-reported panel state ("panel" in every post),
         // no longer currentTab == "structure" (that tab is gone).
         let active = isTestBuild && ((dict["panel"] as? Bool) ?? false)
+        let structWasOpen = structPanelOpen
         structPanelOpen = active
         // Native Transfer page (26H08): the structure panel was
         // raised over the native page — when it closes, drop the
@@ -4246,8 +4247,18 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // sub-view (route detail / station page beneath).
         if active {
             subViewBackButton?.isHidden = true
+            // 26H08: the detail header now sits at the docked
+            // buttons' height (safe + 22 centre, web .struct-detail
+            // rule) — inside the strip's zone. The strip carries
+            // no title and no button over this panel, so hide its
+            // glass while the panel is up: otherwise a scrolled
+            // strip would blur the raised title row and its glass
+            // could swallow the circles' taps. Restored on close
+            // below via applySubScrollState.
+            if !structWasOpen { subHeaderGlass?.isHidden = true }
         } else if subChromeOpen {
             subViewBackButton?.isHidden = false
+            if structWasOpen { applySubScrollState(animated: false) }
         }
         // Segmented control: full-width header row under the title.
         let segOK = active && plausible(segR, 120, max(bounds.width, 120), 24, 64)
@@ -4289,6 +4300,14 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         } else {
             structExitButton.isHidden = true
         }
+        // 26H08: keep the structure chrome above the strip glass
+        // and the top pills — applySubScrollState /
+        // setSubChromeVisible bring the glass to front on every
+        // sub-view post, which would otherwise bury these
+        // controls (and their taps) under it.
+        if segOK { view.bringSubviewToFront(structSeg) }
+        if actOK { view.bringSubviewToFront(structSearchButton) }
+        if extOK { view.bringSubviewToFront(structExitButton) }
     }
 
     @objc func structSegChanged(_ sender: UISegmentedControl) {
@@ -5557,6 +5576,18 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // the iPhone bottom bar; the detail page itself keeps it).
     var routeDetailOpenNative = false
     func setRouteDetailOpenNative(_ open: Bool) {
+        // 26H08 (native transfer): jump mode only exists because
+        // the detail page jumped to the map, so the detail is
+        // open by definition while it lasts. The web's frame
+        // posts keep reporting ITS routeDetailOpen (always false
+        // in native mode — the web detail never opens) and land
+        // on the map tab after dismissNativeTransfer, which used
+        // to flip this mirror false a beat after the jump: the
+        // bar came back and the exit button vanished (user
+        // 2026-11-29). Ignore `false` while mapJumpMode is on;
+        // the legitimate closes (closeRouteDetail / city switch
+        // / tab switch) all clear jump mode first.
+        if !open && mapJumpMode { return }
         if open == routeDetailOpenNative { return }
         routeDetailOpenNative = open
         updateSideBarLayout()
@@ -6235,6 +6266,13 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // tapping it asks the web to return to the detail page.
     func setMapJumpMode(_ on: Bool) {
         mapJumpMode = on
+        // 26H08: entering jump mode implies the detail is open
+        // underneath — re-assert the mirror in case a frame post
+        // or a SwiftUI teardown write-back flipped it false in
+        // the beat between the tabChanged dismissal and this
+        // signal (the two posts are back-to-back, but the
+        // hosting teardown runs inside the first handler).
+        if on { setRouteDetailOpenNative(true) }
         refreshMapTopChrome()
         // 26G134: jump mode also owns the tab bar's hidden state
         // (detailHidesBar below) — settle it at toggle time
@@ -6277,7 +6315,17 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // only arise via the detail→map jump (the tab bar is
         // hidden while the detail is open, so the map tab
         // cannot be reached manually in that state).
-        let show = routeDetailOpenNative && currentTab == "map" && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing
+        // 26H08 AMENDMENT: that last premise died when the
+        // detail page got the floating capsule bar back — the
+        // map tab CAN now be reached manually with the detail
+        // open underneath, and that manual entry must not show
+        // the exit button (user 2026-11-29: the plain map tab
+        // stays untouched). mapJumpMode is back in the
+        // condition; it is safe now because setMapJumpMode
+        // re-runs this pass right after flipping the flag —
+        // 26G135's killer was the stale backUp term, not the
+        // jump signal itself.
+        let show = routeDetailOpenNative && mapJumpMode && currentTab == "map" && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing
         if let btn = mapExitButton {
             btn.isHidden = !show
             if show {
@@ -6853,6 +6901,12 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // Leaving the Transfer tab: same for the native Transfer page.
         if key != "transfer" && transferActive { dismissNativeTransfer() }
         currentTab = key
+        // 26H08: jump mode is a map-tab state — clear it on any
+        // other tab entry (backstop for paths where the web's
+        // setTab clear never runs: the native transfer/more tabs
+        // skip the web call). Without this a stuck-true flag
+        // would keep the bar hidden off the map.
+        if key != "map" && mapJumpMode { setMapJumpMode(false) }
         setTopChromeHidden(false) // 26E126 R: a tab switch always re-shows the top chrome.
         // 26F128 F: sub-view chrome (back button + strip) belongs to
         // the more/timetable tabs only. The re-show above can unhide
@@ -7451,6 +7505,8 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
            let tab = message.body as? String,
            let idx = tabKeys.firstIndex(of: tab) {
             currentTab = tab
+            // 26H08: same jump-mode backstop as setWebTab.
+            if tab != "map" && mapJumpMode { setMapJumpMode(false) }
             // Native Transfer page (26H08): web-initiated switches
             // INTO transfer (map-card endpoint set, stations-tab
             // pick, map-jump exit) present the native page and pull

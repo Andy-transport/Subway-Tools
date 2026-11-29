@@ -42,32 +42,81 @@ enum WidgetData {
     private static var lineNames: [String: [String: String]] = [:]
     private static var lineColors: [String: [String: String]] = [:]
     private static var cityStations: [String: [String]] = [:]
+    private static var allStationsCache: [(city: String, station: String)]? = nil
     private static var timetableCache: [String: [String: [String: [DirEntry]]]] = [:]
 
-    static func loadIndex() {
+    // Static city-name fallback (same names build.sh writes into
+    // index.json). Lets displayRepresentation / headers render
+    // WITHOUT triggering the index load — the AppIntents runtime
+    // may ask for display representations while constructing the
+    // configuration intent, and that path must never do file IO.
+    private static let fallbackCityNames: [String: String] = [
+        "bj": "北京", "sy": "沈阳", "sh": "上海", "hb": "哈尔滨",
+        "dl": "大连", "jh": "金华", "cz": "常州", "cq": "重庆",
+        "cc": "长春", "sz": "深圳", "cd": "成都", "qd": "青岛",
+        "sjz": "石家庄", "tj": "天津", "wx": "无锡", "gz": "广州",
+        "nj": "南京", "wh": "武汉", "hz": "杭州", "zz": "郑州",
+        "xa": "西安", "su": "苏州", "hf": "合肥", "jn": "济南",
+        "cs": "长沙", "fz": "福州", "km": "昆明", "nc": "南昌",
+        "ly": "洛阳",
+    ]
+
+    /// City display name WITHOUT loading the index (cached index
+    /// value if already loaded, else the static fallback, else
+    /// the key). Safe to call from intent/entity construction.
+    static func cityNameFast(_ city: String) -> String {
         lock.lock()
-        defer { lock.unlock() }
-        guard !indexLoaded else { return }
-        indexLoaded = true
-        guard let url = Bundle.main.url(forResource: "index", withExtension: "json", subdirectory: "timetable"),
-              let data = try? Data(contentsOf: url),
-              let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return }
-        for (city, raw) in root {
-            guard let entry = raw as? [String: Any] else { continue }
-            cityNames[city] = entry["name"] as? String ?? city
-            lineNames[city] = (entry["lines"] as? [String: String]) ?? [:]
-            lineColors[city] = (entry["colors"] as? [String: String]) ?? [:]
-            cityStations[city] = (entry["stations"] as? [String]) ?? []
+        let cached = cityNames[city]
+        lock.unlock()
+        return cached ?? fallbackCityNames[city] ?? city
+    }
+
+    static func loadIndex() {
+        // Double-checked locking: parse OUTSIDE the lock so a
+        // concurrent snapshot/timeline/query call is never stuck
+        // behind file IO + JSON parsing (chronod kills the whole
+        // extension session when a timeline request overruns its
+        // budget — 2026-11-29 grey-placeholder root-cause hunt).
+        lock.lock()
+        let already = indexLoaded
+        lock.unlock()
+        guard !already else { return }
+        var names: [String: String] = [:]
+        var lines: [String: [String: String]] = [:]
+        var colors: [String: [String: String]] = [:]
+        var stations: [String: [String]] = [:]
+        if let url = Bundle.main.url(forResource: "index", withExtension: "json", subdirectory: "timetable"),
+           let data = try? Data(contentsOf: url),
+           let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] {
+            for (city, raw) in root {
+                guard let entry = raw as? [String: Any] else { continue }
+                names[city] = entry["name"] as? String ?? city
+                lines[city] = (entry["lines"] as? [String: String]) ?? [:]
+                colors[city] = (entry["colors"] as? [String: String]) ?? [:]
+                stations[city] = (entry["stations"] as? [String]) ?? []
+            }
         }
+        lock.lock()
+        if !indexLoaded {
+            cityNames = names
+            lineNames = lines
+            lineColors = colors
+            cityStations = stations
+            indexLoaded = true
+        }
+        lock.unlock()
     }
 
     /// One city's timetable, loaded on demand (the widget only ever
     /// shows one station, so there is no reason to parse all 29
     /// files in the extension's tight memory budget).
     private static func timetable(city: String) -> [String: [String: [DirEntry]]] {
+        // Same double-checked pattern as loadIndex: never hold
+        // the lock across file IO / JSON parsing.
         lock.lock()
-        defer { lock.unlock() }
-        if let cached = timetableCache[city] { return cached }
+        let cached = timetableCache[city]
+        lock.unlock()
+        if let cached = cached { return cached }
         var stations: [String: [String: [DirEntry]]] = [:]
         if let url = Bundle.main.url(forResource: city, withExtension: "json", subdirectory: "timetable"),
            let data = try? Data(contentsOf: url),
@@ -86,36 +135,62 @@ enum WidgetData {
                 stations[station] = byLine
             }
         }
-        timetableCache[city] = stations
-        return stations
+        lock.lock()
+        if timetableCache[city] == nil { timetableCache[city] = stations }
+        let result = timetableCache[city] ?? stations
+        lock.unlock()
+        return result
     }
 
     static func cityName(_ city: String) -> String {
         loadIndex()
-        return cityNames[city] ?? city
+        lock.lock()
+        defer { lock.unlock() }
+        return cityNames[city] ?? fallbackCityNames[city] ?? city
     }
 
     static func lineName(city: String, key: String) -> String {
         loadIndex()
+        lock.lock()
+        defer { lock.unlock() }
         return lineNames[city]?[key] ?? key
     }
 
     static func lineColor(city: String, key: String) -> String {
         loadIndex()
+        lock.lock()
+        defer { lock.unlock() }
         return lineColors[city]?[key] ?? ""
     }
 
     static func allStations() -> [(city: String, station: String)] {
+        // Flattened once and cached: suggestedEntities() and
+        // entities(matching:) are called by the AppIntents
+        // runtime during intent construction / picker builds and
+        // must stay cheap on every call after the first.
+        lock.lock()
+        let cached = allStationsCache
+        lock.unlock()
+        if let cached = cached { return cached }
         loadIndex()
+        lock.lock()
+        let snapshot = cityStations
+        lock.unlock()
         var out: [(city: String, station: String)] = []
         for city in cityOrder {
-            for st in cityStations[city] ?? [] { out.append((city, st)) }
+            for st in snapshot[city] ?? [] { out.append((city, st)) }
         }
-        return out
+        lock.lock()
+        if allStationsCache == nil { allStationsCache = out }
+        let result = allStationsCache ?? out
+        lock.unlock()
+        return result
     }
 
     static func stationExists(city: String, station: String) -> Bool {
         loadIndex()
+        lock.lock()
+        defer { lock.unlock() }
         return (cityStations[city] ?? []).contains(station)
     }
 

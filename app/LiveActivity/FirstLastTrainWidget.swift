@@ -35,16 +35,26 @@ struct WidgetStationEntity: AppEntity {
     var name: String
     var cityKey: String
     var displayRepresentation: DisplayRepresentation {
-        DisplayRepresentation(title: "\(name)", subtitle: "\(WidgetData.cityName(cityKey))")
+        // cityNameFast never loads the index: the AppIntents
+        // runtime asks for display representations while
+        // constructing/resolving the configuration intent, and
+        // that path must do zero file IO (2026-11-29 hang fix).
+        DisplayRepresentation(title: "\(name)", subtitle: "\(WidgetData.cityNameFast(cityKey))")
     }
 }
 
 struct WidgetStationQuery: EntityStringQuery {
     func entities(for ids: [String]) async throws -> [WidgetStationEntity] {
         firstLastLog.notice("entities(for:) ids=\(ids.joined(separator: ","), privacy: .public)")
+        // Parse-only resolution: chronod/AppIntents call this to
+        // rehydrate the configured station while building the
+        // intent — it must never touch WidgetData (no index
+        // load, no lock). A stale/unknown id still resolves to
+        // an entity; the timeline then shows the no-data view
+        // instead of dropping the configuration.
         return ids.compactMap { id in
             let parts = id.split(separator: "|", maxSplits: 1).map(String.init)
-            guard parts.count == 2, WidgetData.stationExists(city: parts[0], station: parts[1]) else { return nil }
+            guard parts.count == 2 else { return nil }
             return WidgetStationEntity(id: id, name: parts[1], cityKey: parts[0])
         }
     }
@@ -137,7 +147,18 @@ struct FirstLastProvider: AppIntentTimelineProvider {
         if let midnight = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: now)) {
             dates.append(midnight)
         }
-        let entries = Array(Set(dates)).sorted().map { entry(for: configuration, at: $0) }
+        // Reuse the one computed entry's data for every date —
+        // only the timestamp changes between entries. (Was:
+        // entry(for:) per date, re-running WidgetData.lines()
+        // each time; harmless with the cache but needless work
+        // inside chronod's tight timeline budget.)
+        let entries = Array(Set(dates)).sorted().map { date in
+            FirstLastEntry(date: date,
+                           configured: base.configured,
+                           stationName: base.stationName,
+                           cityName: base.cityName,
+                           lines: base.lines)
+        }
         return Timeline(entries: entries, policy: .atEnd)
     }
 

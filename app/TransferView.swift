@@ -766,6 +766,41 @@ struct TransitAppIcon: View {
     }
 }
 
+/// Traveler icon before the route-detail destination label
+/// （前往{站}（高速）/ airport label) — mirrors the web
+/// .trd-dest-label img (18px, travelerIcon in dark /
+/// travelerIconInk in light). Falls back to the SF symbol if the
+/// bundled artwork is missing.
+struct TravelerDestIcon: View {
+    @Environment(\.colorScheme) private var colorScheme
+    var body: some View {
+        if let img = UIImage(named: colorScheme == .dark ? "TravelerIcon" : "TravelerIconInk") {
+            Image(uiImage: img)
+                .resizable().scaledToFit()
+                .frame(width: 18, height: 18)
+        } else {
+            Image(systemName: "person.fill.turn.right")
+                .foregroundColor(.secondary)
+        }
+    }
+}
+
+/// Fare-note icon before 预计 ¥X · 票价连续计费 — mirrors the web
+/// .tr-fare img (18px, wallet artwork, same in both modes).
+/// Falls back to the SF symbol if the bundled artwork is missing.
+struct FareNoteIcon: View {
+    var body: some View {
+        if let img = UIImage(named: "FareIcon") {
+            Image(uiImage: img)
+                .resizable().scaledToFit()
+                .frame(width: 18, height: 18)
+        } else {
+            Image(systemName: "banknote")
+                .font(.subheadline)
+        }
+    }
+}
+
 /// Line badge mirroring the web .ln-badge (original line colour +
 /// name parts from badgeParts; never redrawn artwork). Two sizes:
 /// field/suggestion (16pt number) and route-chain/chip (19pt).
@@ -1168,12 +1203,12 @@ struct TransferHomeView: View {
                 store.bridge?.transferOpenTransitApp()
             } label: {
                 HStack(spacing: 6) {
-                    TransitAppIcon(city: store.city, size: 22)
+                    TransitAppIcon(city: store.city, size: 17)
                     Text(settings.t("transit." + store.city))
                         .lineLimit(1)
                 }
                 .frame(maxWidth: .infinity)
-                .frame(height: 40)
+                .frame(height: 36)
             }
             .modifier(TransferActionButtonStyle())
             Button {
@@ -1181,6 +1216,7 @@ struct TransferHomeView: View {
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: "mappin.and.ellipse")
+                        .font(.system(size: 13))
                     Text(store.t("tr.nearby"))
                     if store.nearbyLoading {
                         Text(store.t("tr.nearby.locating"))
@@ -1188,7 +1224,7 @@ struct TransferHomeView: View {
                     }
                 }
                 .frame(maxWidth: .infinity)
-                .frame(height: 40)
+                .frame(height: 36)
             }
             .modifier(TransferActionButtonStyle())
             Button {
@@ -1196,7 +1232,7 @@ struct TransferHomeView: View {
             } label: {
                 Text(store.t("tr.applepay"))
                     .frame(maxWidth: .infinity)
-                    .frame(height: 40)
+                    .frame(height: 36)
             }
             .modifier(TransferActionButtonStyle())
         }
@@ -1643,7 +1679,7 @@ struct RouteDetailView: View {
                         store.bridge?.transferOpenTransitApp()
                     } label: {
                         HStack(spacing: 5) {
-                            TransitAppIcon(city: store.city, size: 16)
+                            TransitAppIcon(city: store.city, size: 12)
                             Text(settings.t("transit." + store.city))
                                 .font(.subheadline)
                         }
@@ -1686,8 +1722,7 @@ struct RouteDetailView: View {
                 }
                 if e.destIsRailway(r) || e.destIsAirport(r) {
                     HStack(spacing: 6) {
-                        Image(systemName: "person.fill.turn.right")
-                            .foregroundColor(.secondary)
+                        TravelerDestIcon()
                         VStack(alignment: .leading, spacing: 2) {
                             if e.destIsRailway(r) {
                                 Text(e.railDestLabel(r))
@@ -1833,8 +1868,7 @@ struct RouteDetailView: View {
                     .foregroundColor(.orange)
             }
             HStack(spacing: 6) {
-                Image(systemName: "banknote")
-                    .font(.subheadline)
+                FareNoteIcon()
                 Text(e.fareText(r))
                     .font(.subheadline.weight(.semibold))
             }

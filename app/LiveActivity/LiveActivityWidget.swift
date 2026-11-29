@@ -16,14 +16,17 @@ import ActivityKit
 struct SubwayWidgets: WidgetBundle {
     var body: some Widget {
         LiveActivityWidget()
-        // ISOLATION EXPERIMENT (2026-11-29 grey-placeholder
-        // investigation): FirstLastTrainWidget temporarily removed
-        // from the bundle to test whether the AppIntents widget is
-        // dragging down the whole extension process when the system
-        // launches it. Restore once the root cause is found.
-        // if #available(iOS 17.0, *) {
-        //     FirstLastTrainWidget()
-        // }
+        // Restored 2026-11-29 after the isolation experiment
+        // (#208: removing this widget let the diagnostic widget
+        // render, proving the fault was in this widget's
+        // AppIntents path). Fixes: intent/entity construction
+        // does zero file IO (parse-only entities(for:),
+        // cityNameFast in displayRepresentation), WidgetData
+        // parses outside its lock with cached station lists,
+        // and timeline computes station data once.
+        if #available(iOS 17.0, *) {
+            FirstLastTrainWidget()
+        }
         // TEMPORARY diagnostic (2026-11-29 grey-placeholder
         // investigation): StaticConfiguration widget to isolate
         // whether the fault is in the AppIntents/async layer.
@@ -181,7 +184,8 @@ struct TripIslandLeading: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(context.attributes.fromName + " → " + context.attributes.toName)
-                .font(.headline)
+                // Large-card expanded island: bigger, bolder title.
+                .font(.title3).fontWeight(.bold)
                 .lineLimit(1)
                 .minimumScaleFactor(0.55)
                 .allowsTightening(true)
@@ -199,6 +203,7 @@ struct TripIslandLeading: View {
         }
         // Keep the title clear of the island's rounded left edge.
         .padding(.leading, 4)
+        .padding(.top, 2)
     }
 }
 
@@ -209,7 +214,8 @@ struct TripIslandTrailing: View {
         // just the countdown beside the title; the remaining-stops
         // text moved to the bottom region's last row.
         Text(context.state.arrivalDate, style: .timer)
-            .font(.subheadline).fontWeight(.semibold)
+            // Large-card expanded island: timer matches the title size.
+            .font(.title3).fontWeight(.bold)
             .monospacedDigit()
             .lineLimit(1)
             .minimumScaleFactor(0.6)
@@ -232,16 +238,22 @@ struct TripIslandBottom: View {
         // sized expanded island with a line badge). Three stacked
         // rows make the island taller: next station + line badge,
         // progress bar, remaining stops + trip label.
-        VStack(alignment: .leading, spacing: 5) {
+        // Large-card pass: bigger fonts/badge/bar and wider row
+        // spacing so the expanded island reads as one big card.
+        // Growth is kept modest (~+20pt over the previous layout)
+        // so the content stays inside the system's expanded-area
+        // height cap — whitespace beats clipping (the earlier
+        // bottom-row occlusion was an overflow).
+        VStack(alignment: .leading, spacing: 7) {
             HStack(spacing: 6) {
                 if state.status == "arrived" {
                     Text(context.attributes.arrivedLabel)
-                        .font(.subheadline).fontWeight(.semibold)
+                        .font(.headline)
                         .foregroundColor(theme)
                         .lineLimit(1)
                 } else {
                     Label(context.attributes.nextLabel + " " + state.nextStation, systemImage: "tram.fill")
-                        .font(.subheadline)
+                        .font(.headline)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                         .allowsTightening(true)
@@ -251,9 +263,9 @@ struct TripIslandBottom: View {
                 // the lock-screen card.
                 if !state.lineName.isEmpty {
                     Text(state.lineName)
-                        .font(.caption2).fontWeight(.bold)
+                        .font(.caption).fontWeight(.bold)
                         .foregroundColor(.white)
-                        .padding(.horizontal, 6).padding(.vertical, 2)
+                        .padding(.horizontal, 8).padding(.vertical, 3)
                         .background(theme)
                         .clipShape(Capsule())
                         .fixedSize()
@@ -270,25 +282,24 @@ struct TripIslandBottom: View {
                             .frame(width: max(0, geo.size.width * CGFloat(fraction)))
                     }
                 }
-                .frame(height: 5)
+                .frame(height: 7)
             }
             HStack {
                 Text(stopsText(context.attributes.stopsFormat, state.remainingStops))
-                    .font(.caption2)
+                    .font(.caption)
                     .foregroundColor(.secondary)
                     .lineLimit(1)
                 Spacer()
                 Text(context.attributes.tripLabel)
-                    .font(.caption2)
+                    .font(.caption)
                     .foregroundColor(.secondary)
             }
         }
         // 26H08: device showed this last row hugging the island's
         // bottom rounded corner with a slight clipped look — give
         // it breathing room above the bottom edge. 6 was still too
-        // tight on device (#207 screenshot), raised to 12; the
-        // row spacing above was tightened 6→5 to keep the total
-        // height from growing much.
-        .padding(.bottom, 12)
+        // tight on device (#207 screenshot), raised to 12.
+        // Large-card pass: 14 to match the bigger type above.
+        .padding(.bottom, 14)
     }
 }

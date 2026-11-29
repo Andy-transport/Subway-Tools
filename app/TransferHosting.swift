@@ -309,6 +309,15 @@ extension MapViewController: TransferBridge {
         if webInitiated {
             pullWebEndpointsToTransferStore()
         }
+        // 26H08: returning from the detail→map jump — the mirror
+        // (routeDetailOpenNative) says the detail is still open,
+        // but the SwiftUI teardown during dismissNativeTransfer
+        // may have written detailOpen=false back through the
+        // navigationDestination binding. Restore it so the exit
+        // button lands back on the detail page, not the list.
+        if routeDetailOpenNative, !store.detailOpen, store.routeResult != nil {
+            store.detailOpen = true
+        }
         let host = TransferHostingController(store: store, settingsStore: settings)
         host.view.translatesAutoresizingMaskIntoConstraints = false
         addChild(host)
