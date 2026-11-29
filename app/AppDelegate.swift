@@ -5049,9 +5049,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // (0 = untouched system glass). The tint follows the
     // interface style (white in light, black in dark) so the
     // slider reads as opacity in both modes.
-    func tintedGlassEffect(style: UIGlassEffect.Style, opacity: Double) -> UIVisualEffect {
+    func tintedGlassEffect(clear: Bool, opacity: Double) -> UIVisualEffect {
         if #available(iOS 26.0, *) {
-            let e = UIGlassEffect(style: style)
+            let e = UIGlassEffect(style: clear ? .clear : .regular)
             if opacity > 0.001 {
                 let a = CGFloat(min(max(opacity, 0), 1))
                 e.tintColor = UIColor(dynamicProvider: { trait in
@@ -5060,7 +5060,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             }
             return e
         }
-        return UIBlurEffect(style: style == .clear ? .systemUltraThinMaterial : .systemMaterial)
+        return UIBlurEffect(style: clear ? .systemUltraThinMaterial : .systemMaterial)
     }
 
     // 26H05: apply the Liquid Glass slider values everywhere —
@@ -5080,8 +5080,8 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             tabBar.standardAppearance = ap
             tabBar.scrollEdgeAppearance = ap
         }
-        for v in generalGlassViews { v.effect = tintedGlassEffect(style: .regular, opacity: glassGeneral) }
-        for v in queryGlassViews { v.effect = tintedGlassEffect(style: .clear, opacity: glassQuery) }
+        for v in generalGlassViews { v.effect = tintedGlassEffect(clear: false, opacity: glassGeneral) }
+        for v in queryGlassViews { v.effect = tintedGlassEffect(clear: true, opacity: glassQuery) }
         if let g = subHeaderGlass { subHeaderEffect = g.effect }
         applySubScrollState(animated: false)
     }
@@ -5100,7 +5100,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     }
 
     func makeGlassEffectView() -> UIVisualEffectView {
-        let v = UIVisualEffectView(effect: tintedGlassEffect(style: .regular, opacity: glassGeneral))
+        let v = UIVisualEffectView(effect: tintedGlassEffect(clear: false, opacity: glassGeneral))
         generalGlassViews.append(v)
         return v
     }
@@ -5111,7 +5111,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // single solid colour comes only from the uniform accent tint overlay.
     // Fallback on older iOS is the thinnest material.
     func makeClearGlassEffectView() -> UIVisualEffectView {
-        let v = UIVisualEffectView(effect: tintedGlassEffect(style: .clear, opacity: glassQuery))
+        let v = UIVisualEffectView(effect: tintedGlassEffect(clear: true, opacity: glassQuery))
         queryGlassViews.append(v)
         return v
     }
