@@ -175,14 +175,28 @@ echo "App Intents metadata verified at canonical path (8 intents + provider)"
 # only; it is not part of the app bundle Xcode would ship.
 rm -f "build/Payload/Subway Tools.app"/*.swiftconstvalues
 
-echo "== 2b. Live Activity widget extension REMOVED (user 2026-11-18) =="
-# The Live Activity widget extension (LiveActivityWidget.appex) is
-# skipped: 全能签 cannot sign an app that contains an app extension,
-# so installs of 1.0.4 failed with "无法安装" while 1.0.3 (no extension)
-# installed fine. The AppDelegate Live Activity code stays and fails
-# silently without the extension (Activity.request() throws, caught),
-# so the "开始行程" button simply does nothing. Re-enable this step
-# if a signing method that handles extensions is used.
+echo "== 2b. Live Activity widget extension (LiveActivityWidget.appex) =="
+# Re-enabled for the separate appex test package (user 2026-11-29):
+# compile the WidgetKit extension with -application-extension (the
+# proven IslandCN / build-65 recipe) and embed it under PlugIns/ so
+# AppDelegate's Activity.request() has a real Dynamic Island / Lock
+# Screen UI. TripAttributes.swift is compiled into BOTH binaries.
+# Compatibility rules kept: no App Group, no push entitlement, and
+# AppDelegate still requests activities with pushType: nil.
+APPEX_DIR="build/Payload/Subway Tools.app/PlugIns/LiveActivityWidget.appex"
+mkdir -p "$APPEX_DIR"
+xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.1 -O -parse-as-library -application-extension \
+  -module-name LiveActivityWidget \
+  -framework SwiftUI -framework WidgetKit -framework ActivityKit \
+  app/LiveActivity/TripAttributes.swift app/LiveActivity/LiveActivityWidget.swift \
+  -o "$APPEX_DIR/LiveActivityWidget"
+cp app/LiveActivity/LiveActivity-Info.plist "$APPEX_DIR/Info.plist"
+chmod +x "$APPEX_DIR/LiveActivityWidget"
+test -f "$APPEX_DIR/LiveActivityWidget" || { echo "ERROR: LiveActivityWidget.appex binary missing" >&2; exit 1; }
+test -f "$APPEX_DIR/Info.plist" || { echo "ERROR: LiveActivityWidget.appex Info.plist missing" >&2; exit 1; }
+plutil -lint "$APPEX_DIR/Info.plist"
+plutil -extract CFBundleIdentifier raw "$APPEX_DIR/Info.plist"
+plutil -extract NSExtension.NSExtensionPointIdentifier raw "$APPEX_DIR/Info.plist"
 
 echo "== 3. bundle resources =="
 cp app/Info.plist "build/Payload/Subway Tools.app/Info.plist"
