@@ -2425,6 +2425,18 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         guard let picker = appearanceView else { return }
         appearanceView = nil
         setSubViewBackButtonVisible(false)
+        // Title-residue fix (native Settings, user screenshot
+        // 2026-11-29: 「外观」 floating over the Settings home):
+        // while the picker is up, applySubScrollState unhides the
+        // strip glass and onPageChange writes 外观 into
+        // subHeaderTitle. The web flow closes the strip via its
+        // subView(false) post, but the native Settings flow never
+        // posts one — so close it here the same way when no web
+        // sub-view is open underneath.
+        if !subChromeOpen {
+            setSubViewHeader(title: nil)
+            setSubChromeVisible(false)
+        }
         // 26H05: 0.25s, matching the shared back path.
         UIView.animate(withDuration: 0.25, delay: 0, options: [.curveEaseOut], animations: {
             picker.alpha = 0
@@ -2521,6 +2533,14 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         guard let picker = languageView else { return }
         languageView = nil
         setSubViewBackButtonVisible(false)
+        // Same strip-residue guard as dismissAppearance: the
+        // language picker never writes the strip title, but close
+        // the strip chrome here too when no web sub-view is open
+        // so it can never leak over the native Settings pages.
+        if !subChromeOpen {
+            setSubViewHeader(title: nil)
+            setSubChromeVisible(false)
+        }
         // 26H05: 0.25s, matching the shared back path.
         UIView.animate(withDuration: 0.25, delay: 0, options: [.curveEaseOut], animations: {
             picker.alpha = 0
