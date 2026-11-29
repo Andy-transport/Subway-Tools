@@ -129,12 +129,22 @@ struct TripIslandLeading: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.55)
                 .allowsTightening(true)
+                // 26H08: device showed the first glyph half-clipped —
+                // the scaled text still laid out at its unscaled
+                // width, centered, overflowing the leading region's
+                // left edge. Anchor it leading and let any residual
+                // overflow truncate at the TAIL (ellipsis), never
+                // clip the first character.
+                .truncationMode(.tail)
+                .frame(maxWidth: .infinity, alignment: .leading)
             if !context.attributes.lineName.isEmpty {
                 Text(context.attributes.lineName)
                     .font(.caption2)
                     .foregroundColor(.secondary)
             }
         }
+        // Keep the title clear of the island's rounded left edge.
+        .padding(.leading, 4)
     }
 }
 

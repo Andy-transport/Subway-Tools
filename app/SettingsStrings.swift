@@ -90,7 +90,6 @@ enum SettingsStrings {
         "more.cellularDl": ["蜂窝数据下载", "蜂窩數據下載", "Cellular downloads"],
         "more.citiesSoon": ["更多城市 · 即将支持", "更多城市 · 即將支持", "More Cities · Coming Soon"],
         "more.citiesSoonNote": ["{c} 即将支持，敬请期待", "{c} 即將支持，敬請期待", "{c} is coming soon — stay tuned"],
-        "more.credit": ["数据来源 {c}市交通委", "資料來源 {c}市交通委", "Source: {c} Municipal Transport Commission"],
         "more.dev": ["查看开发版", "查看開發版", "View dev version"],
         "more.douyin": ["作者抖音", "作者抖音", "Author on Douyin"],
         "more.fix.1": ["搜索按钮颜色不再溢出胶囊", "搜尋按鈕顏色不再溢出膠囊", "Search button colour no longer bleeds past the capsule"],

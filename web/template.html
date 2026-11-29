@@ -1297,7 +1297,6 @@
 		@media (orientation: portrait) and (min-height: 800px) {
 			#moreSheet.home-lock { overflow: hidden; padding-top: calc(env(safe-area-inset-top) + 10px); padding-bottom: calc(var(--bar-clear) + 14px); }
 			#moreSheet.home-lock .more-main { display: flex; flex-direction: column; height: 100%; }
-			#moreSheet.home-lock .more-main .more-credit { margin-top: auto; }
 		}
 		#moreSheet.home-lock .more-title { font-size: 30px; margin: 0 4px 2px; }
 		#moreSheet.home-lock .more-card { margin-bottom: 10px; border-radius: 32px; padding: 2px 16px; }
@@ -1313,7 +1312,6 @@
 		   no longer shrink the overflow:hidden fused card and clip
 		   its last row). */
 		#moreSheet.home-lock .more-main > * { flex: none; }
-		#moreSheet.home-lock .more-credit { padding-top: 0; }
 		/* Profile page no-scroll (26E123, item 12, user: 资料页
 		   不能滑动): the profile page fits one screen, so while
 		   it is open the sheet is locked exactly like the
@@ -1635,7 +1633,6 @@
 		.more-card > div:last-child > .more-city-row.pressing::after { bottom: -4px; }
 		html.dark .more-row.pressing::after, html.dark .more-city-row.pressing::after, html.dark .more-rel-row.pressing::after { background: rgba(120,120,128,0.28); }
 		html.dark .more-check { color: #fff; }
-		.more-credit { text-align: center; font-size: 12px; color: #aaa; padding: 8px 0 0; }
 		.more-new-row { display: flex; align-items: flex-start; gap: 8px; padding: 9px 2px; font-size: 14px; color: #333; border-bottom: 1px solid rgba(0,0,0,0.06); }
 		.more-new-row:last-child { border-bottom: none; }
 		.more-new-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: #003380; margin-top: 6px; }
@@ -3769,7 +3766,6 @@ var I18N = {
   'more.lang.system': ['跟随系统', '跟隨系統', 'Follow System'],
   'more.more': ['更多', '更多', 'More'],
   'more.version': ['版本 {v}', '版本 {v}', 'Version {v}'],
-  'more.credit': ['数据来源 {c}市交通委', '資料來源 {c}市交通委', 'Source: {c} Municipal Transport Commission'],
   'more.whatsnew': ['功能介绍 · {v}', '功能介紹 · {v}', 'Features · {v}'],
   'more.whatsnew.title': ['功能介绍', '功能介紹', 'Features'],
   'more.rel.title': ['城轨通 {v} 功能介绍', '城軌通 {v} 功能介紹', 'Subway Tools {v} — Features'],
