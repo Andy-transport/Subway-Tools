@@ -891,6 +891,7 @@ struct BriefingView: View {
 
 struct TrainsView: View {
     @EnvironmentObject var store: SettingsStore
+    @Environment(\.colorScheme) private var colorScheme
     @StateObject private var trains = TrainsStore()
     @State private var query = ""
 
@@ -904,6 +905,26 @@ struct TrainsView: View {
         "wx": "http://www.wxmetro.net", "hb": "http://www.harbin-metro.com",
     ]
 
+    // china-emu.cn city page slugs (checked against the site's city
+    // index 2026-11-29: capitalized pinyin — Beijing, Xian, Suzhou,
+    // Harbin, Shijiazhuang, Jinhua, Qingdao, Luoyang, Wuxi and
+    // Chongqing opened directly; the rest follow the same pattern).
+    private static let emuSlugs: [String: String] = [
+        "bj": "Beijing", "sy": "Shenyang", "sh": "Shanghai", "hb": "Harbin",
+        "dl": "Dalian", "jh": "Jinhua", "cz": "Changzhou", "cq": "Chongqing",
+        "cc": "Changchun", "sz": "Shenzhen", "cd": "Chengdu", "qd": "Qingdao",
+        "sjz": "Shijiazhuang", "tj": "Tianjin", "wx": "Wuxi", "ly": "Luoyang",
+        "gz": "Guangzhou", "nj": "Nanjing", "wh": "Wuhan", "hz": "Hangzhou",
+        "zz": "Zhengzhou", "xa": "Xian", "su": "Suzhou", "hf": "Hefei",
+        "jn": "Jinan", "cs": "Changsha", "fz": "Fuzhou", "km": "Kunming",
+        "nc": "Nanchang",
+    ]
+
+    private var emuURL: URL? {
+        let slug = Self.emuSlugs[store.city] ?? "Beijing"
+        return URL(string: "https://www.china-emu.cn/Trains/UrbanRails/City/\(slug)/")
+    }
+
     private var groups: [(city: TrainCity, trains: [TrainEntry])] {
         query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? [] : trains.results(for: query)
     }
@@ -915,9 +936,7 @@ struct TrainsView: View {
 
     var body: some View {
         List {
-            if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                Text(store.t("more.trains.hint")).foregroundColor(.secondary)
-            } else if groups.isEmpty {
+            if !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && groups.isEmpty {
                 Text(store.t("more.trains.none")).foregroundColor(.secondary)
             }
             if let site = officialSite {
@@ -958,8 +977,12 @@ struct TrainsView: View {
                     }
                 }
             }
-            Section {
-                Text(store.t("more.trains.source")).font(.footnote).foregroundColor(.secondary)
+            if let emu = emuURL {
+                Section {
+                    EmuCityWebView(url: emu, dark: colorScheme == .dark)
+                        .frame(height: 560)
+                        .listRowInsets(EdgeInsets())
+                }
             }
         }
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
@@ -1146,6 +1169,59 @@ struct ToolWebView: UIViewRepresentable {
     }
 }
 
+/// china-emu.cn city page embedded in TrainsView (user 2026-11-29).
+/// Same coordinator as the toolbox tools (download + in-place
+/// navigation handling), plus a dark-mode CSS filter: the site is
+/// light-only, so in dark mode the whole page gets invert +
+/// hue-rotate (the map's dark auto-correction approach) with images
+/// counter-filtered so photos keep their colors.
+struct EmuCityWebView: UIViewRepresentable {
+    let url: URL
+    let dark: Bool
+    func makeCoordinator() -> ToolWebCoordinator { ToolWebCoordinator() }
+    func makeUIView(context: Context) -> WKWebView {
+        let config = WKWebViewConfiguration()
+        let ucc = WKUserContentController()
+        let proxy = WeakScriptHandler()
+        proxy.target = context.coordinator
+        ucc.add(proxy, name: "toolDownload")
+        ucc.addUserScript(WKUserScript(source: ToolWebCoordinator.downloadScript,
+                                       injectionTime: .atDocumentStart,
+                                       forMainFrameOnly: false))
+        ucc.addUserScript(WKUserScript(source: ToolWebCoordinator.emuDarkScript,
+                                       injectionTime: .atDocumentStart,
+                                       forMainFrameOnly: true))
+        ucc.addUserScript(WKUserScript(source: "window.__emuDark && window.__emuDark(\(dark))",
+                                       injectionTime: .atDocumentEnd,
+                                       forMainFrameOnly: true))
+        config.userContentController = ucc
+        let wv = WKWebView(frame: .zero, configuration: config)
+        wv.navigationDelegate = context.coordinator
+        wv.uiDelegate = context.coordinator
+        wv.isOpaque = false
+        wv.backgroundColor = .systemBackground
+        wv.scrollView.backgroundColor = .systemBackground
+        context.coordinator.emuCityURL = url.absoluteString
+        context.coordinator.emuDarkWanted = dark
+        wv.load(URLRequest(url: url))
+        return wv
+    }
+    func updateUIView(_ uiView: WKWebView, context: Context) {
+        let c = context.coordinator
+        if c.emuCityURL != url.absoluteString {
+            c.emuCityURL = url.absoluteString
+            uiView.load(URLRequest(url: url))
+        }
+        if c.emuDarkWanted != dark {
+            c.emuDarkWanted = dark
+            uiView.evaluateJavaScript("window.__emuDark && window.__emuDark(\(dark))", completionHandler: nil)
+        }
+    }
+    static func dismantleUIView(_ uiView: WKWebView, coordinator: ToolWebCoordinator) {
+        uiView.configuration.userContentController.removeScriptMessageHandler(forName: "toolDownload")
+    }
+}
+
 /// WKUserContentController retains its script handlers; the proxy keeps
 /// the coordinator from being retained by the web view it serves.
 final class WeakScriptHandler: NSObject, WKScriptMessageHandler {
@@ -1201,6 +1277,29 @@ final class ToolWebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WK
     """
 
     private var downloadDestinations: [ObjectIdentifier: URL] = [:]
+
+    // MARK: china-emu embedded page (TrainsView) — unused on the
+    // ToolWebView path (emuDarkWanted stays nil there).
+
+    var emuCityURL: String?
+    var emuDarkWanted: Bool?
+
+    static let emuDarkScript = """
+    (function(){
+      if (window.__emuDark) return;
+      var st = document.createElement('style');
+      st.textContent = 'html.__emu-dark{filter:invert(1) hue-rotate(180deg);background:#000}' +
+        'html.__emu-dark img,html.__emu-dark video,html.__emu-dark canvas,html.__emu-dark iframe{filter:invert(1) hue-rotate(180deg)}';
+      (document.head || document.documentElement).appendChild(st);
+      window.__emuDark = function(on){ document.documentElement.classList.toggle('__emu-dark', !!on); };
+    })();
+    """
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        if let on = emuDarkWanted {
+            webView.evaluateJavaScript("window.__emuDark && window.__emuDark(\(on))", completionHandler: nil)
+        }
+    }
 
     // MARK: WKNavigationDelegate
 
