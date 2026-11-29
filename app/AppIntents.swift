@@ -434,9 +434,8 @@ enum SubwayTimetable {
 
     /// Diagnostics (26H08 Siri disambiguation hunt): what string
     /// did the system actually pass, and how many entities came
-    /// back? Readable in UserDefaults "siriLastQuery" — surfaced
-    /// next to the Live Activity diagnostic once the About row
-    /// lands.
+    /// back? Readable in UserDefaults "siriLastQuery" — shown in
+    /// Settings > About next to the Live Activity diagnostic.
     static func recordSiriQuery(raw: String, count: Int) {
         let f = DateFormatter()
         f.dateFormat = "MM-dd HH:mm:ss"
@@ -935,7 +934,7 @@ struct PlanRouteIntent: AppIntent {
     @Parameter(title: "出发站", requestValueDialog: "从哪个站出发？")
     var from: StationEntity
 
-    @Parameter(title: "到达站", requestValueDialog: "到哪个站？")
+    @Parameter(title: "到达站", requestValueDialog: "到达哪个站？")
     var to: StationEntity
 
     static var parameterSummary: some ParameterSummary {

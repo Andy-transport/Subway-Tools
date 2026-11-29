@@ -8,7 +8,20 @@ import ActivityKit
 // view does no localization itself. The countdown uses Text(timer),
 // which the system keeps ticking even when the app is suspended.
 
+// One @main bundle for the whole extension: the Live Activity
+// (16.1+) plus the first/last-train home-screen widget (17+,
+// AppIntentConfiguration). The widget is added conditionally so
+// the Live Activity keeps working on iOS 16.1–16.x.
 @main
+struct SubwayWidgets: WidgetBundle {
+    var body: some Widget {
+        LiveActivityWidget()
+        if #available(iOS 17.0, *) {
+            FirstLastTrainWidget()
+        }
+    }
+}
+
 struct LiveActivityWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: TripAttributes.self) { context in

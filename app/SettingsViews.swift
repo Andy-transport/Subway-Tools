@@ -1356,18 +1356,22 @@ final class ToolWebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WK
       var st = document.createElement('style');
       st.textContent = 'html.__emu-dark{background:#000!important}' +
         'html.__emu-dark body{background:#000!important}' +
-        'html.__emu-dark .__emu-shell{background-color:#000!important}';
+        'html.__emu-dark .__emu-shell{background-color:#000!important}' +
+        'html.__emu-dark .__emu-card{background-color:#000!important}' +
+        'html.__emu-dark .__emu-wtxt{color:#fff!important}';
       (document.head || document.documentElement).appendChild(st);
-      // Dark mode changes ONLY the page-level background (user
-      // 2026-11-29: 深色模式只改背景，蓝色框也不动，文字也不动）: text,
-      // line-color borders/blocks, card backgrounds and images keep
-      // the site's original colors. html/body are darkened by the
-      // CSS above; this tags full-page shell containers (≥90% of the
-      // viewport wide, ≥85% tall — the wrappers whose solid
-      // background-color is the canvas showing between cards) so
-      // their background-color goes dark too. background-image is
-      // never touched, and nothing smaller than a shell is tagged,
-      // so cards keep their own backgrounds.
+      // Dark mode darkens backgrounds only (user 2026-11-29:
+      // 深色模式只改背景，蓝色框也不动； follow-up same day:
+      // 这个底色还是改为黑色 + 黑色的文字改成白色）: the page
+      // background AND card backgrounds go black, and near-black /
+      // dark-gray text sitting on a darkened background turns white
+      // so it stays readable. Colored text, line-color
+      // borders/blocks and images keep the site's original colors.
+      // html/body are darkened by the CSS above; darkenShell tags
+      // full-page shell containers (≥90% of the viewport wide, ≥85%
+      // tall — the wrappers whose solid background-color is the
+      // canvas showing between cards) so their background-color
+      // goes dark too. background-image is never touched.
       function darkenShell(){
         if (!document.body) return;
         var vh = window.innerHeight || 0, vw = window.innerWidth || 0;
@@ -1384,6 +1388,79 @@ final class ToolWebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WK
             var bg = getComputedStyle(el).backgroundColor;
             if (!bg || bg === 'transparent' || bg === 'rgba(0, 0, 0, 0)') continue;
             el.classList.add('__emu-shell');
+          } catch(e){}
+        }
+      }
+      function parseRGB(s){
+        var m = /rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)(?:,\\s*([\\d.]+))?\\)/.exec(s || '');
+        if (!m) return null;
+        return {r: +m[1], g: +m[2], b: +m[3], a: (m[4] === undefined ? 1 : +m[4])};
+      }
+      // True when el's text actually sits on a background that dark
+      // mode turned black: walk up to the nearest ancestor with any
+      // background; a background-image (photo) or a semi-transparent
+      // background (caption bar over a photo) stops the walk with
+      // false, a solid background decides by whether that ancestor
+      // is a tagged shell/card.
+      function textOnBlack(el){
+        var n = el;
+        while (n && n !== document.body) {
+          var cs = getComputedStyle(n);
+          if (cs.backgroundImage && cs.backgroundImage !== 'none') return false;
+          var bg = parseRGB(cs.backgroundColor);
+          if (bg && bg.a > 0) {
+            if (bg.a < 0.99) return false;
+            return n.classList.contains('__emu-card') || n.classList.contains('__emu-shell');
+          }
+          n = n.parentElement;
+        }
+        return false;
+      }
+      // Darken card backgrounds and whiten dark text on them. A card
+      // candidate has a solid near-white/light-gray background-color
+      // (all channels ≥200, spread ≤30 — saturated line-color blocks
+      // and badges never qualify), no background-image (photo areas
+      // and the hero image are never touched), card-like size and
+      // text inside. Then, inside darkened areas, elements whose
+      // text color is near-black/dark-gray (max channel ≤110, spread
+      // ≤40 — colored text such as line red never qualifies) and
+      // whose text really sits on the black background (textOnBlack)
+      // get their color turned white.
+      function darkenCards(){
+        if (!document.body) return;
+        var els = document.querySelectorAll('body *');
+        var i, el, tag;
+        for (i = 0; i < els.length; i++) {
+          el = els[i];
+          tag = el.tagName;
+          if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK' || tag === 'META') continue;
+          if (el.classList.contains('__emu-card') || el.classList.contains('__emu-shell')) continue;
+          try {
+            var cs = getComputedStyle(el);
+            if (cs.backgroundImage && cs.backgroundImage !== 'none') continue;
+            var bg = parseRGB(cs.backgroundColor);
+            if (!bg || bg.a < 0.99) continue;
+            var mn = Math.min(bg.r, bg.g, bg.b), mx = Math.max(bg.r, bg.g, bg.b);
+            if (mn < 200 || mx - mn > 30) continue;
+            var r = el.getBoundingClientRect();
+            if (r.width < 40 || r.height < 20) continue;
+            if (!((el.textContent || '').replace(/\\s+/g, ''))) continue;
+            el.classList.add('__emu-card');
+          } catch(e){}
+        }
+        for (i = 0; i < els.length; i++) {
+          el = els[i];
+          tag = el.tagName;
+          if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK' || tag === 'META') continue;
+          if (el.classList.contains('__emu-wtxt')) continue;
+          try {
+            if (!el.closest('.__emu-card, .__emu-shell')) continue;
+            var fg = parseRGB(getComputedStyle(el).color);
+            if (!fg || fg.a < 0.5) continue;
+            var fmn = Math.min(fg.r, fg.g, fg.b), fmx = Math.max(fg.r, fg.g, fg.b);
+            if (fmx > 110 || fmx - fmn > 40) continue;
+            if (!textOnBlack(el)) continue;
+            el.classList.add('__emu-wtxt');
           } catch(e){}
         }
       }
@@ -1631,7 +1708,7 @@ final class ToolWebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WK
       function fix(){
         if (fixTimer) clearTimeout(fixTimer);
         fixTimer = setTimeout(function(){
-          if (document.documentElement.classList.contains('__emu-dark')) darkenShell();
+          if (document.documentElement.classList.contains('__emu-dark')) { darkenShell(); darkenCards(); }
           hideNav();
           hideCrumb();
           hideFooter();
@@ -2141,6 +2218,8 @@ struct AboutView: View {
     // (a body-time UserDefaults read can go stale while the view
     // sits in the navigation stack).
     @State private var laResult: String? = nil
+    @State private var siriQuery: String? = nil
+    @State private var siriSuggested: String? = nil
 
     private var appIcon: UIImage? {
         // Loose bundle files (decoded by build.sh from app/icons.json).
@@ -2197,9 +2276,33 @@ struct AboutView: View {
                         .multilineTextAlignment(.trailing)
                 }
             }
+            // Siri disambiguation diagnostics (26H08 hunt): what
+            // string the system passed to entities(matching:) and
+            // how many came back (siriLastQuery), plus whether
+            // suggestedEntities ran and its count (siriLastSuggested).
+            Section {
+                HStack {
+                    Text(store.t("more.about.siriDiag"))
+                    Spacer()
+                    Text(siriQuery ?? store.t("more.about.siriDiag.none"))
+                        .font(.footnote).foregroundColor(.secondary)
+                        .multilineTextAlignment(.trailing)
+                }
+                HStack {
+                    Text(store.t("more.about.siriDiag.suggested"))
+                    Spacer()
+                    Text(siriSuggested ?? store.t("more.about.siriDiag.none"))
+                        .font(.footnote).foregroundColor(.secondary)
+                        .multilineTextAlignment(.trailing)
+                }
+            }
         }
         .navigationTitle(store.t("more.about"))
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { laResult = UserDefaults.standard.string(forKey: "laLastResult") }
+        .onAppear {
+            laResult = UserDefaults.standard.string(forKey: "laLastResult")
+            siriQuery = UserDefaults.standard.string(forKey: "siriLastQuery")
+            siriSuggested = UserDefaults.standard.string(forKey: "siriLastSuggested")
+        }
     }
 }

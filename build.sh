@@ -202,11 +202,23 @@ mkdir -p "$APPEX_DIR"
 # extension never runs and the island stays blank (user device,
 # 2026-11-29, second blank-island round; the shipped appex binary
 # had flags 0x00200085 — no 0x02000000). Do not drop the -Xlinker.
+# CRITICAL: the appex entry point MUST be _NSExtensionMain, which is
+# what Xcode links app extensions with. A raw swiftc build enters via
+# the Swift @main-generated _main instead; WidgetBundle.main() then
+# runs on the bare main thread before the main dispatch queue is
+# serviced, so the Swift concurrency runtime does not treat the
+# MainActor executor as current and ExtensionFoundation's
+# _EXRunningExtension._shared init traps in MainActor.assumeIsolated
+# (EXC_BREAKPOINT at launch, user device .ips 2026-11-29). Entering
+# via _NSExtensionMain lets ExtensionFoundation set up the extension
+# host/main-queue context first and then invoke the @main type.
+# Do not drop the -e.
 xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.1 -O -parse-as-library -application-extension \
   -Xlinker -application_extension \
+  -Xlinker -e -Xlinker _NSExtensionMain \
   -module-name Metro \
-  -framework SwiftUI -framework WidgetKit -framework ActivityKit \
-  app/LiveActivity/TripAttributes.swift app/LiveActivity/LiveActivityWidget.swift \
+  -framework SwiftUI -framework WidgetKit -framework ActivityKit -framework AppIntents \
+  app/LiveActivity/TripAttributes.swift app/LiveActivity/LiveActivityWidget.swift app/LiveActivity/WidgetData.swift app/LiveActivity/FirstLastTrainWidget.swift \
   -o "$APPEX_DIR/LiveActivityWidget"
 cp app/LiveActivity/LiveActivity-Info.plist "$APPEX_DIR/Info.plist"
 chmod +x "$APPEX_DIR/LiveActivityWidget"
@@ -248,9 +260,68 @@ if not flags & 0x02000000:
     sys.exit("ERROR: appex binary lacks MH_APP_EXTENSION_SAFE (flags %#010x); the system will refuse to launch the extension" % flags)
 print("appex binary is app-extension-safe (flags %#010x)" % flags)
 PYEOF
+# FAIL THE BUILD if the appex binary does not reference
+# _NSExtensionMain: without it as the entry point the extension
+# crashes at launch in MainActor.assumeIsolated (see the CRITICAL
+# comment above the swiftc invocation).
+python3 - "$APPEX_DIR/LiveActivityWidget" <<'PYEOF'
+import sys
+with open(sys.argv[1], "rb") as f:
+    data = f.read()
+if b"_NSExtensionMain" not in data:
+    sys.exit("ERROR: appex binary lacks _NSExtensionMain entry point; ExtensionFoundation will crash at launch")
+print("appex binary references _NSExtensionMain entry point")
+PYEOF
 plutil -lint "$APPEX_DIR/Info.plist"
 plutil -extract CFBundleIdentifier raw "$APPEX_DIR/Info.plist"
 plutil -extract NSExtension.NSExtensionPointIdentifier raw "$APPEX_DIR/Info.plist"
+
+echo "== 2c. Widget configuration intent metadata (appex) =="
+# The first/last-train widget (FirstLastTrainWidget.swift) is
+# configured through AppIntentConfiguration, whose intent
+# (SelectStationIntent) is defined in the EXTENSION. iOS renders
+# the long-press configuration UI from the appex's own
+# Metadata.appintents, which a raw swiftc build does not produce —
+# same gap section 2a fills for the app. Harvest const values from
+# the appex sources, run the processor into the appex, flatten the
+# nesting. Warn-only (unlike 2a): without it the widget still
+# appears, only station picking would not work.
+xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.1 -O -parse-as-library -application-extension -emit-const-values \
+  -const-gather-protocols-list Metro_const_extract_protocols.json \
+  -module-name Metro \
+  -framework SwiftUI -framework WidgetKit -framework ActivityKit -framework AppIntents \
+  app/LiveActivity/TripAttributes.swift app/LiveActivity/LiveActivityWidget.swift app/LiveActivity/WidgetData.swift app/LiveActivity/FirstLastTrainWidget.swift \
+  -o build/obj/Widget-harvest-bin \
+  || echo "WARNING: widget const-values harvest failed; widget station picking will not register"
+: > build/obj/widget-sources.txt
+for src in app/LiveActivity/TripAttributes.swift app/LiveActivity/LiveActivityWidget.swift app/LiveActivity/WidgetData.swift app/LiveActivity/FirstLastTrainWidget.swift; do echo "$ROOT/$src" >> build/obj/widget-sources.txt; done
+: > build/obj/widget-constvals.txt
+for f in build/obj/*.swiftconstvalues; do if [ -f "$f" ]; then echo "$ROOT/$f" >> build/obj/widget-constvals.txt; fi; done
+echo "-- widget source-file-list (build/obj/widget-sources.txt) --"
+cat build/obj/widget-sources.txt
+echo "-- widget swift-const-vals-list (build/obj/widget-constvals.txt) --"
+cat build/obj/widget-constvals.txt
+xcrun appintentsmetadataprocessor \
+  --output "$ROOT/$APPEX_DIR/Metadata.appintents" \
+  --toolchain-dir "$TOOLCHAIN_DIR" \
+  --module-name Metro \
+  --sdk-root "$SDK_ROOT" \
+  --xcode-version "$XCODE_VERSION" \
+  --platform-family iOS \
+  --deployment-target 16.1 \
+  --target-triple arm64-apple-ios16.1 \
+  --source-file-list "$ROOT/build/obj/widget-sources.txt" \
+  --swift-const-vals-list "$ROOT/build/obj/widget-constvals.txt" \
+  --force \
+  || echo "WARNING: widget appintentsmetadataprocessor failed - widget station picking will not register"
+WIDGET_META_DIR="$APPEX_DIR/Metadata.appintents"
+if [ -d "$WIDGET_META_DIR/Metadata.appintents" ]; then
+  cp -R "$WIDGET_META_DIR/Metadata.appintents/." "$WIDGET_META_DIR/"
+  rm -rf "$WIDGET_META_DIR/Metadata.appintents"
+  echo "flattened nested appex Metadata.appintents into the canonical layout"
+fi
+ls -la "$WIDGET_META_DIR" || echo "WARNING: no appex Metadata.appintents produced"
+rm -f "$APPEX_DIR"/*.swiftconstvalues
 
 echo "== 3. bundle resources =="
 cp app/Info.plist "build/Payload/Subway Tools.app/Info.plist"
@@ -376,13 +447,25 @@ for key, name, folder in CITIES:
     routes = load(os.path.join(folder, "routes.json"))
     stations = load(os.path.join(folder, "stations.json"))
     lines = {k: (v.get("name") or k) for k, v in (routes.get("lines") or {}).items()}
-    index[key] = {"name": name, "lines": lines, "stations": [s["n"] for s in stations]}
+    colors = {k: (v.get("color") or "") for k, v in (routes.get("lines") or {}).items()}
+    index[key] = {"name": name, "lines": lines, "colors": colors, "stations": [s["n"] for s in stations]}
 out = "build/Payload/Subway Tools.app/timetable/index.json"
 with open(out, "w", encoding="utf-8") as f:
     json.dump(index, f, ensure_ascii=False)
 print("wrote", out, "cities:", len(index))
 PYEOF
 ls "$APP_ROOT/timetable" | head -20
+# First/last-train widget (26H08): the appex is a separate bundle
+# and cannot read the app's resources, so copy the SAME timetable
+# files (per-city first/last JSON + the index just generated) into
+# the appex. WidgetData.swift reads them from its own Bundle.main
+# under timetable/, exactly like SubwayTimetable does in the app.
+mkdir -p "$APPEX_DIR/timetable"
+for f in "$APP_ROOT"/timetable/*.json; do cp "$f" "$APPEX_DIR/timetable/"; done
+test -f "$APPEX_DIR/timetable/index.json" || { echo "ERROR: appex timetable/index.json missing - widget would have no data" >&2; exit 1; }
+test -f "$APPEX_DIR/timetable/bj.json" || { echo "ERROR: appex timetable/bj.json missing - widget would have no data" >&2; exit 1; }
+echo "widget timetable data copied into appex:"
+ls "$APPEX_DIR/timetable" | head -20
 
 cp app/BeijingLogo.png app/ShenyangLogo.png app/ShanghaiLogo.png "build/Payload/Subway Tools.app/"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/Rail12306Icon.png','wb').write(base64.b64decode(open('app/rail12306-icon.b64').read()))" # 26H04: official 铁路12306 app icon shown inside the native 中国铁路 glass button (UIImage(named:) resolves the .png name)

@@ -71,6 +71,11 @@ enum SettingsStrings {
         "more.about.github": ["作者 GitHub", "作者 GitHub", "Author on GitHub"],
         "more.about.laDiag": ["灵动岛诊断", "靈動島診斷", "Live Activity check"],
         "more.about.laDiag.none": ["暂无记录", "暫無記錄", "No record yet"],
+        // Hand-added like the laDiag keys above (not in template.html);
+        // regeneration wipes these — t() then falls back to the key name.
+        "more.about.siriDiag": ["Siri 诊断", "Siri 診斷", "Siri check"],
+        "more.about.siriDiag.none": ["暂无记录", "暫無記錄", "No record yet"],
+        "more.about.siriDiag.suggested": ["Siri 建议列表", "Siri 建議列表", "Siri suggestions"],
         "more.about.test": ["测试", "測試", "Test"],
         "more.appearance": ["外观", "外觀", "Appearance"],
         "more.back": ["返回", "返回", "Back"],
