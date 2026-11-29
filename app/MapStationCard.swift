@@ -16,8 +16,14 @@ import SwiftUI
 // 16pt side / 14pt vertical insets, 8pt row spacing, badges at the
 // 26F129 footprint (38pt number, 14pt zh, 9pt en, official line
 // colour, pinned = 2pt ring in the badge text colour, white in
-// dark mode — 26H03/26H08), two 41pt buttons (from = system blue,
-// to = the same red as before) on a 12%-grey rounded plate.
+// dark mode — 26H03/26H08).
+//
+// 26H08 (user 2026-11-29 "把这个改原生"): the two action buttons
+// are real system buttons now — Liquid Glass style (.glass) on
+// iOS 26+, .bordered below — tinted system blue (from) / the same
+// red as before (to), at the native large control size, replacing
+// the hand-drawn 12%-grey plates. The station name uses the native
+// title3 text style so it follows Dynamic Type like system UI.
 //
 // The card's glass backplate stays UIKit (makeClearGlassEffectView
 // on iOS 26+, solidCardColor() below) so the Liquid Glass slider
@@ -172,7 +178,7 @@ struct MapStationCardView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(model.name)
-                .font(.system(size: 17, weight: .bold))
+                .font(.title3.weight(.semibold))
                 .foregroundColor(.primary)
                 .lineLimit(1)
             if !model.lines.isEmpty {
@@ -189,26 +195,33 @@ struct MapStationCardView: View {
             }
             HStack(spacing: 10) {
                 cardButton(title: model.fromLabel,
-                           color: Color(uiColor: .systemBlue)) { model.onFrom?() }
+                           tint: Color(uiColor: .systemBlue)) { model.onFrom?() }
                 cardButton(title: model.toLabel,
-                           color: Color(red: 229.0 / 255.0, green: 72.0 / 255.0, blue: 77.0 / 255.0)) { model.onTo?() }
+                           tint: Color(red: 229.0 / 255.0, green: 72.0 / 255.0, blue: 77.0 / 255.0)) { model.onTo?() }
             }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
     }
 
-    private func cardButton(title: String, color: Color, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundColor(color)
+    // Native system buttons (SDK 27.2): Liquid Glass style on
+    // iOS 26+, bordered below; tint carries the from/to colour
+    // coding the old plates used.
+    @ViewBuilder
+    private func cardButton(title: String, tint: Color, action: @escaping () -> Void) -> some View {
+        if #available(iOS 26.0, *) {
+            Button(title, action: action)
+                .buttonStyle(.glass)
+                .tint(tint)
+                .controlSize(.large)
                 .frame(maxWidth: .infinity)
-                .frame(height: 41)
-                .background(Color(red: 120.0 / 255.0, green: 120.0 / 255.0, blue: 128.0 / 255.0).opacity(0.12))
-                .cornerRadius(12)
+        } else {
+            Button(title, action: action)
+                .buttonStyle(.bordered)
+                .tint(tint)
+                .controlSize(.large)
+                .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.plain)
     }
 }
 
