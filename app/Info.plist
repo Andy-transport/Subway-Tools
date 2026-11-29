@@ -53,6 +53,15 @@
 	</array>
 	<key>CFBundleVersion</key>
 	<string>26H08</string>
+	<key>INAlternativeAppNames</key>
+	<array>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>城轨通</string>
+			<key>INAlternativeAppNamePronunciationHint</key>
+			<string>cheng gui tong</string>
+		</dict>
+	</array>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>weixin</string>
