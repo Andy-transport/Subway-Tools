@@ -32,24 +32,6 @@ struct WidgetStationEntity: AppEntity {
     static var typeDisplayRepresentation: TypeDisplayRepresentation = "车站"
     static var defaultQuery = WidgetStationQuery()
 
-    /// Id prefix marking the reconstruction-fallback default
-    /// entity (2026-11-30 grey-placeholder fix, round 2): the
-    /// station parameter now carries a default entity so intent
-    /// reconstruction always has a value — chronod must never
-    /// abandon the timeline request over a missing parameter
-    /// (device #214: placeholder delivered, timeline never).
-    /// The default is a real station （安贞门， verified present
-    /// in the appex timetable data) but its id carries this
-    /// marker so the timeline can tell "never picked" apart
-    /// from a user who genuinely picked 安贞门 (stored id
-    /// "bj|安贞门", no marker) and keep showing the
-    /// pick-a-station hint for an unconfigured widget.
-    static let unpickedIDPrefix = "unpicked|"
-    static var fallback: WidgetStationEntity {
-        WidgetStationEntity(id: unpickedIDPrefix + "bj|安贞门", name: "安贞门", cityKey: "bj")
-    }
-    var isFallback: Bool { id.hasPrefix(Self.unpickedIDPrefix) }
-
     var id: String
     var name: String
     var cityKey: String
@@ -87,20 +69,12 @@ struct WidgetStationQuery: EntityStringQuery {
         // gets an empty city key and the timeline shows the
         // no-data view instead of nothing.
         return ids.map { id in
-            // The fallback default entity round-trips through
-            // here too (its id carries the unpicked marker):
-            // strip the marker for name/city parsing but KEEP
-            // it in the returned id, so the timeline still
-            // sees "never picked" and shows the hint.
-            let raw = id.hasPrefix(WidgetStationEntity.unpickedIDPrefix)
-                ? String(id.dropFirst(WidgetStationEntity.unpickedIDPrefix.count))
-                : id
-            let parts = raw.split(separator: "|", maxSplits: 1).map(String.init)
+            let parts = id.split(separator: "|", maxSplits: 1).map(String.init)
             if parts.count == 2 {
                 return WidgetStationEntity(id: id, name: parts[1], cityKey: parts[0])
             }
             firstLastLog.notice("entities(for:) unparseable id=\(id, privacy: .public) - fallback entity")
-            return WidgetStationEntity(id: id, name: raw, cityKey: "")
+            return WidgetStationEntity(id: id, name: id, cityKey: "")
         }
     }
 
@@ -135,19 +109,15 @@ struct SelectStationIntent: WidgetConfigurationIntent {
     static var title: LocalizedStringResource = "首末班车"
     static var description = IntentDescription("查看所选车站各线路、各方向的首班车和末班车时间")
 
-    // Non-optional with a default entity (2026-11-30
-    // grey-placeholder fix, round 2): with an optional
-    // parameter and no stored value, intent reconstruction
-    // could end up with no station at all and chronod never
-    // asked for a timeline (placeholder delivered, timeline
-    // never — device #214, and the entities(for:) never-drop
-    // fix alone did not cure it). A default guarantees the
-    // parameter always has a value at reconstruction; the
-    // fallback entity's id carries the unpicked marker so
-    // the timeline still shows the pick-a-station hint until
-    // the user really chooses a station.
+    // Optional again (2026-11-30): entity parameters cannot
+    // carry a default value — @Parameter(default:) only
+    // accepts literals (#215 compile failure) and a property
+    // initializer fails too ("extra argument 'wrappedValue'",
+    // #216). nil = unconfigured; the timeline probe below
+    // decides whether intent reconstruction or data loading
+    // is at fault.
     @Parameter(title: "车站")
-    var station: WidgetStationEntity = WidgetStationEntity.fallback
+    var station: WidgetStationEntity?
 
     var parameterSummary: some ParameterSummary {
         Summary { \.$station }
@@ -165,6 +135,13 @@ struct FirstLastEntry: TimelineEntry {
     let stationName: String
     let cityName: String
     let lines: [WidgetData.LineTimes]
+    /// TEMPORARY timeline-delivery probe (2026-11-30): when
+    /// non-nil the view shows 「时间线已送达」+ this value
+    /// (the configured station id, or 「未选站」) instead of
+    /// real data. Only FirstLastProvider.timeline sets it;
+    /// snapshot/static entries leave it nil. Remove once the
+    /// grey-placeholder fault layer is identified.
+    var probeStationID: String? = nil
 }
 
 @available(iOS 17.0, *)
@@ -178,54 +155,34 @@ struct FirstLastProvider: AppIntentTimelineProvider {
     }
 
     func snapshot(for configuration: SelectStationIntent, in context: Context) async -> FirstLastEntry {
-        firstLastLog.notice("snapshot preview=\(context.isPreview) station=\(configuration.station.name, privacy: .public) id=\(configuration.station.id, privacy: .public)")
+        firstLastLog.notice("snapshot preview=\(context.isPreview) station=\(configuration.station?.name ?? "nil", privacy: .public) id=\(configuration.station?.id ?? "nil", privacy: .public)")
         return entry(for: configuration, at: Date())
     }
 
     func timeline(for configuration: SelectStationIntent, in context: Context) async -> Timeline<FirstLastEntry> {
-        firstLastLog.notice("timeline station=\(configuration.station.name, privacy: .public) id=\(configuration.station.id, privacy: .public)")
-        let now = Date()
-        let base = entry(for: configuration, at: now)
-        // Refresh at every upcoming first/last moment today and at
-        // midnight, so the "next train" highlight flips on time;
-        // .atEnd then asks for a fresh timeline (next day's data).
-        var dates: [Date] = [now]
-        let cal = Calendar.current
-        for line in base.lines {
-            for d in line.dirs {
-                for t in [d.first, d.last] {
-                    if let date = dateToday(for: t, after: now, calendar: cal) {
-                        dates.append(date)
-                    }
-                }
-            }
-        }
-        if let midnight = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: now)) {
-            dates.append(midnight)
-        }
-        // Reuse the one computed entry's data for every date —
-        // only the timestamp changes between entries. (Was:
-        // entry(for:) per date, re-running WidgetData.lines()
-        // each time; harmless with the cache but needless work
-        // inside chronod's tight timeline budget.)
-        let entries = Array(Set(dates)).sorted().map { date in
-            FirstLastEntry(date: date,
-                           configured: base.configured,
-                           stationName: base.stationName,
-                           cityName: base.cityName,
-                           lines: base.lines)
-        }
-        return Timeline(entries: entries, policy: .atEnd)
+        firstLastLog.notice("timeline station=\(configuration.station?.name ?? "nil", privacy: .public) id=\(configuration.station?.id ?? "nil", privacy: .public)")
+        // TEMPORARY decisive experiment (2026-11-30): return one
+        // hardcoded entry immediately, touching NO data files
+        // (no WidgetData, no JSON). If the widget shows
+        // 「时间线已送达」+ station id on device, timeline
+        // delivery works and the fault is in data loading; if
+        // it stays on the grey placeholder, the fault is in
+        // intent reconstruction (entities/suggestedEntities).
+        // Restore the real timeline (refresh at every first/last
+        // moment + midnight, .atEnd) once diagnosed.
+        let probe = FirstLastEntry(date: Date(),
+                                   configured: true,
+                                   stationName: "",
+                                   cityName: "",
+                                   lines: [],
+                                   probeStationID: configuration.station?.id ?? "未选站")
+        return Timeline(entries: [probe], policy: .never)
     }
 
     private func entry(for configuration: SelectStationIntent, at date: Date) -> FirstLastEntry {
-        let st = configuration.station
-        // The fallback default entity means "never picked":
-        // keep the unconfigured hint instead of showing
-        // 安贞门 data for a widget the user hasn't set up.
-        // A user-picked 安贞门 carries the plain "bj|安贞门"
-        // id (no marker) and lands in the configured path.
-        guard !st.isFallback else {
+        // nil station = never picked: keep the unconfigured
+        // hint instead of inventing data.
+        guard let st = configuration.station else {
             return FirstLastEntry(date: date, configured: false, stationName: "", cityName: "", lines: [])
         }
         return FirstLastEntry(date: date,
@@ -281,7 +238,9 @@ struct FirstLastTrainView: View {
 
     var body: some View {
         Group {
-            if !entry.configured {
+            if let probeID = entry.probeStationID {
+                probeView(probeID)
+            } else if !entry.configured {
                 unconfiguredView
             } else if entry.lines.isEmpty {
                 noDataView
@@ -302,6 +261,22 @@ struct FirstLastTrainView: View {
         comps.host = "first-train"
         comps.queryItems = [URLQueryItem(name: "station", value: entry.stationName)]
         return comps.url
+    }
+
+    /// TEMPORARY probe view (2026-11-30): rendered only for
+    /// entries from FirstLastProvider.timeline's hardcoded
+    /// probe. Seeing this text on device proves the timeline
+    /// was delivered. Remove with the probe.
+    private func probeView(_ stationID: String) -> some View {
+        VStack(spacing: 6) {
+            Text("时间线已送达")
+                .font(.headline)
+            Text(stationID)
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .padding(10)
     }
 
     private var unconfiguredView: some View {
