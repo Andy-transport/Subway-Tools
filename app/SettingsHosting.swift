@@ -49,7 +49,12 @@ final class SettingsHostingController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
-        let root = AnyView(NavigationStack { SettingsHomeView().environmentObject(store) })
+        // The store must be injected on the NavigationStack itself, not on
+        // SettingsHomeView inside it: pushed destinations inherit their
+        // environment from the stack, so an injection scoped to the home
+        // view leaves every sub-page without the object (26H08 tap-crash:
+        // EnvironmentObject.error() in ProfileView.avatarView).
+        let root = AnyView(NavigationStack { SettingsHomeView() }.environmentObject(store))
         let hc = UIHostingController(rootView: root)
         hc.view.translatesAutoresizingMaskIntoConstraints = false
         hc.view.backgroundColor = .systemBackground
