@@ -1326,6 +1326,7 @@ struct TransferHomeView: View {
                     .foregroundColor(.secondary)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
         .modifier(TransferSolidCard())
     }

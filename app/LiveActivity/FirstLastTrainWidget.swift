@@ -253,6 +253,7 @@ struct FirstLastTrainView: View {
                 .font(.caption)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
+            stageTag("未配置")
         }
         .padding(10)
     }
@@ -263,8 +264,22 @@ struct FirstLastTrainView: View {
             Text(WidgetData.t("widget.noData", lang: lang))
                 .font(.subheadline)
                 .foregroundColor(.secondary)
+            stageTag("无数据")
         }
         .padding(12)
+    }
+
+    /// TEMPORARY stage marker (2026-11-29 grey-placeholder hunt):
+    /// one screenshot tells us how far rendering got — no marker
+    /// at all = the view was never rendered (fault before the
+    /// view: intent/timeline delivery); 「未配置」= unconfigured
+    /// entry rendered; 「无数据」= configured but lines() empty;
+    /// 「数据已载 · N条线路」= data path fine, fault (if any) is
+    /// in the line rows. Remove with the diagnostic widget.
+    private func stageTag(_ text: String) -> some View {
+        Text(text)
+            .font(.caption2)
+            .foregroundColor(.secondary)
     }
 
     private var stationHeader: some View {
@@ -282,6 +297,7 @@ struct FirstLastTrainView: View {
     private var smallView: some View {
         VStack(alignment: .leading, spacing: 6) {
             stationHeader
+            stageTag("数据已载 · \(entry.lines.count)条线路")
             if let line = entry.lines.first {
                 lineBlock(line, compact: true)
             }
@@ -297,6 +313,7 @@ struct FirstLastTrainView: View {
     private var mediumView: some View {
         VStack(alignment: .leading, spacing: 8) {
             stationHeader
+            stageTag("数据已载 · \(entry.lines.count)条线路")
             ForEach(Array(entry.lines.prefix(2).enumerated()), id: \.offset) { _, line in
                 lineBlock(line, compact: false)
             }
