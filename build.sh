@@ -212,6 +212,25 @@ cp app/LiveActivity/LiveActivity-Info.plist "$APPEX_DIR/Info.plist"
 chmod +x "$APPEX_DIR/LiveActivityWidget"
 test -f "$APPEX_DIR/LiveActivityWidget" || { echo "ERROR: LiveActivityWidget.appex binary missing" >&2; exit 1; }
 test -f "$APPEX_DIR/Info.plist" || { echo "ERROR: LiveActivityWidget.appex Info.plist missing" >&2; exit 1; }
+# CI #196 proved -Xlinker -application_extension alone does NOT set
+# the bit with this toolchain (flags stayed 0x00200085 — swiftc/ld did
+# not propagate it). The code IS compiled with -application-extension
+# frontend checking above, so set MH_APP_EXTENSION_SAFE directly in
+# the Mach-O header after linking; the assertion below then verifies.
+python3 - "$APPEX_DIR/LiveActivityWidget" <<'PYEOF'
+import struct, sys
+path = sys.argv[1]
+with open(path, "r+b") as f:
+    header = f.read(32)
+    magic, = struct.unpack("<I", header[:4])
+    if magic != 0xFEEDFACF:
+        sys.exit("ERROR: appex binary is not a 64-bit Mach-O (magic %#x)" % magic)
+    flags, = struct.unpack("<I", header[24:28])
+    if not flags & 0x02000000:
+        f.seek(24)
+        f.write(struct.pack("<I", flags | 0x02000000))
+        print("set MH_APP_EXTENSION_SAFE on appex binary (flags %#010x -> %#010x)" % (flags, flags | 0x02000000))
+PYEOF
 # FAIL THE BUILD if the appex binary is not marked app-extension-safe
 # (MH_APP_EXTENSION_SAFE, 0x02000000 in the Mach-O header flags):
 # without it the system never launches the extension and the island

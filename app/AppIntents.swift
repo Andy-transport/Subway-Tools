@@ -254,17 +254,61 @@ enum SubwayTimetable {
         return cityOrder.contains(saved) ? saved : "bj"
     }
 
+    /// Language for intent answers. Deliberately NOT SettingsLanguage /
+    /// SettingsStrings (SettingsStore.swift / SettingsStrings.swift):
+    /// build.sh's const-values harvest compiles this file ALONE, so any
+    /// reference to types in other files breaks the harvest (and with
+    /// it Siri metadata) — build #196. Logic mirrors SettingsStore +
+    /// MapViewController.systemLang(); strings below are copied
+    /// verbatim from SettingsStrings.swift (keep in sync if they change).
+    enum IntentLanguage {
+        case zhHans, zhHant, english
+        var i18nIndex: Int {
+            switch self {
+            case .zhHans: return 0
+            case .zhHant: return 1
+            case .english: return 2
+            }
+        }
+    }
+
     /// Effective UI language, mirroring SettingsStore: an explicit
     /// choice lives in metro-lang (gated by metro-lang-explicit),
     /// otherwise follow the system language.
-    static func currentLanguage() -> SettingsLanguage {
+    static func currentLanguage() -> IntentLanguage {
         let d = UserDefaults.standard
         var pref = "system"
         if d.bool(forKey: "metro-lang-explicit"), let l = d.string(forKey: "metro-lang") {
             pref = l
         }
-        if pref == "system" { return SettingsLanguage.systemLanguage() }
-        return SettingsLanguage(rawValue: pref) ?? .zhHans
+        switch pref {
+        case "zh-Hant": return .zhHant
+        case "en": return .english
+        case "zh-Hans": return .zhHans
+        default: break // "system" or unknown -> follow system below
+        }
+        let sys = Locale.preferredLanguages.first ?? Bundle.main.preferredLocalizations.first ?? ""
+        if sys.hasPrefix("zh-Hant") || sys.hasPrefix("zh-HK") || sys.hasPrefix("zh-TW") || sys.hasPrefix("zh-MO") { return .zhHant }
+        if sys.hasPrefix("en") { return .english }
+        return .zhHans
+    }
+
+    private static let intentStrings: [String: [String]] = [
+        "siri.diagram.caption": ["{name}站 · {kind}", "{name}站 · {kind}", "{name} · {kind}"],
+        "siri.diagram.none": ["「{name}」暂时没有结构图。", "「{name}」暫時沒有結構圖。", "No station diagram for “{name}” yet."],
+        "siri.nearestStation.none15": ["当前1.5公里之内没有车站", "當前1.5公里之內沒有車站", "No station within 1.5 km"],
+        "struct.loadFailed": ["图片下载失败，请检查网络后重试", "圖片下載失敗，請檢查網路後重試", "Image download failed. Check your connection and try again."],
+        "struct.plan": ["平面示意", "平面示意", "Plan Diagram"],
+        "struct.spatial": ["空间结构", "空間結構", "Spatial Layout"],
+    ]
+
+    /// Localised string for the few keys the intents speak. Mirrors
+    /// SettingsStrings.t (vars replace {name} placeholders).
+    static func intentT(_ key: String, lang: IntentLanguage, vars: [String: String] = [:]) -> String {
+        let arr = intentStrings[key] ?? [key, key, key]
+        var s = arr[lang.i18nIndex]
+        for (k, v) in vars { s = s.replacingOccurrences(of: "{" + k + "}", with: v) }
+        return s
     }
 
     static func cityName(_ city: String) -> String { cityNames[city] ?? city }
@@ -593,7 +637,7 @@ enum SubwayTimetable {
         // (metres) to the nearest station in the bundled lat/lng
         // table — the same value formatted into the answer below.
         if b.distance > 1500 {
-            return SettingsStrings.t("siri.nearestStation.none15", lang: currentLanguage())
+            return intentT("siri.nearestStation.none15", lang: currentLanguage())
         }
         let distText: String
         if b.distance < 1000 {
@@ -1008,15 +1052,15 @@ struct StationDiagramIntent: AppIntent {
         let lang = SubwayTimetable.currentLanguage()
         let name = station.name
         guard let target = SubwayStructure.diagram(city: station.cityKey, station: name) else {
-            let text = SettingsStrings.t("siri.diagram.none", lang: lang, vars: ["name": name])
+            let text = SubwayTimetable.intentT("siri.diagram.none", lang: lang, vars: ["name": name])
             return .result(dialog: IntentDialog("\(text)")) {
                 StationDiagramSnippetView(image: nil, caption: text)
             }
         }
-        let kindLabel = SettingsStrings.t(target.kind == "plan" ? "struct.plan" : "struct.spatial", lang: lang)
-        let caption = SettingsStrings.t("siri.diagram.caption", lang: lang, vars: ["name": name, "kind": kindLabel])
+        let kindLabel = SubwayTimetable.intentT(target.kind == "plan" ? "struct.plan" : "struct.spatial", lang: lang)
+        let caption = SubwayTimetable.intentT("siri.diagram.caption", lang: lang, vars: ["name": name, "kind": kindLabel])
         guard let image = await SubwayStructure.fetchImage(url: target.url) else {
-            let text = SettingsStrings.t("struct.loadFailed", lang: lang)
+            let text = SubwayTimetable.intentT("struct.loadFailed", lang: lang)
             return .result(dialog: IntentDialog("\(text)")) {
                 StationDiagramSnippetView(image: nil, caption: text)
             }
