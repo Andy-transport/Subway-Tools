@@ -451,3 +451,102 @@ struct FirstLastDiagnosticWidget: Widget {
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
+
+// MARK: - Static comparison widget (TEMPORARY — remove after diagnosis)
+//
+// 2026-11-29: on #209 the diagnostic widget went grey too once
+// FirstLastTrainWidget was restored, so the AppIntents widget
+// still poisons the extension when chronod spins it up — the
+// zero-IO intent-construction fix was not enough. This widget
+// is the middle rung of a three-way comparison on one home
+// screen: diagnostic (StaticConfiguration, no data), static
+// (StaticConfiguration + real WidgetData, hardcoded 安贞门),
+// and the AppIntents widget (stage markers). If static shows
+// real times while AppIntents stays grey, the fault is in the
+// AppIntents intent construction/delivery layer alone; if
+// static is grey too, the fault is in WidgetData/timeline
+// work shared by both. Delete this widget (and its bundle
+// line) once diagnosed.
+
+struct FirstLastStaticProvider: TimelineProvider {
+    // Hardcoded comparison station: bj|安贞门 (Beijing Line 10,
+    // verified present in the appex timetable data).
+    private let cityKey = "bj"
+    private let stationName = "安贞门"
+
+    func placeholder(in context: Context) -> FirstLastEntry {
+        firstLastLog.notice("static placeholder")
+        return FirstLastEntry(date: Date(), configured: true,
+                              stationName: stationName,
+                              cityName: WidgetData.cityName(cityKey),
+                              lines: [])
+    }
+
+    func getSnapshot(in context: Context, completion: @escaping (FirstLastEntry) -> Void) {
+        firstLastLog.notice("static snapshot preview=\(context.isPreview)")
+        completion(entry(at: Date()))
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<FirstLastEntry>) -> Void) {
+        firstLastLog.notice("static timeline")
+        let now = Date()
+        let base = entry(at: now)
+        // Same refresh schedule as FirstLastProvider: every
+        // upcoming first/last moment today plus midnight, .atEnd
+        // — only the configuration source differs (hardcoded
+        // here, AppIntents there).
+        var dates: [Date] = [now]
+        let cal = Calendar.current
+        for line in base.lines {
+            for d in line.dirs {
+                for t in [d.first, d.last] {
+                    if let date = dateToday(for: t, after: now, calendar: cal) {
+                        dates.append(date)
+                    }
+                }
+            }
+        }
+        if let midnight = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: now)) {
+            dates.append(midnight)
+        }
+        let entries = Array(Set(dates)).sorted().map { date in
+            FirstLastEntry(date: date,
+                           configured: base.configured,
+                           stationName: base.stationName,
+                           cityName: base.cityName,
+                           lines: base.lines)
+        }
+        completion(Timeline(entries: entries, policy: .atEnd))
+    }
+
+    private func entry(at date: Date) -> FirstLastEntry {
+        FirstLastEntry(date: date,
+                       configured: true,
+                       stationName: stationName,
+                       cityName: WidgetData.cityName(cityKey),
+                       lines: WidgetData.lines(city: cityKey, station: stationName))
+    }
+
+    /// Copy of FirstLastProvider.dateToday (that one is private
+    /// to the iOS 17 AppIntent provider): "05:35" -> today's
+    /// Date at 05:35, or nil when already past. Times before
+    /// 04:00 count as after-midnight (tomorrow).
+    private func dateToday(for time: String?, after now: Date, calendar: Calendar) -> Date? {
+        guard let mins = minutes(of: time) else { return nil }
+        let dayStart = calendar.startOfDay(for: now)
+        var date = dayStart.addingTimeInterval(TimeInterval(mins * 60))
+        if mins < 4 * 60 { date = date.addingTimeInterval(24 * 3600) }
+        return date > now ? date : nil
+    }
+}
+
+struct FirstLastStaticWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "FirstLastStaticWidget", provider: FirstLastStaticProvider()) { entry in
+            FirstLastTrainView(entry: entry)
+        }
+        .configurationDisplayName("首末班车·静态")
+        .description("临时对照小组件：静态配置 + 安贞门真实首末班数据")
+        .supportedFamilies([.systemSmall, .systemMedium])
+    }
+}

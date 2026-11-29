@@ -33,6 +33,15 @@ struct SubwayWidgets: WidgetBundle {
         // Remove this line together with FirstLastDiagnosticWidget
         // in FirstLastTrainWidget.swift once diagnosed.
         FirstLastDiagnosticWidget()
+        // TEMPORARY static comparison (2026-11-29): on #209 the
+        // diagnostic widget went grey too with FirstLastTrainWidget
+        // restored. This one is StaticConfiguration + real
+        // WidgetData for a hardcoded station （安贞门）, so one
+        // home-screen screenshot compares all three layers:
+        // diagnostic (no data), static (data, no AppIntents),
+        // AppIntents (stage markers). Remove this line together
+        // with FirstLastStaticWidget once diagnosed.
+        FirstLastStaticWidget()
     }
 }
 
@@ -42,8 +51,15 @@ struct LiveActivityWidget: Widget {
             TripLockScreenView(context: context)
         } dynamicIsland: { context in
             DynamicIsland {
+                // Now-Playing-style big card (user request): big
+                // line-colour artwork square on the left, two text
+                // lines in the centre, countdown on the right,
+                // progress bar + status row along the bottom.
                 DynamicIslandExpandedRegion(.leading) {
-                    TripIslandLeading(context: context)
+                    TripIslandArtwork(context: context)
+                }
+                DynamicIslandExpandedRegion(.center) {
+                    TripIslandCenter(context: context)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     TripIslandTrailing(context: context)
@@ -179,15 +195,40 @@ struct TripLockScreenView: View {
 
 // MARK: - Dynamic Island
 
-struct TripIslandLeading: View {
+// Big rounded square on the left of the expanded island, sized
+// like Now Playing's album artwork: current line's colour with a
+// white tram glyph. Follows the current segment via state.themeHex.
+struct TripIslandArtwork: View {
     let context: ActivityViewContext<TripAttributes>
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        let theme = colorFromHex(context.state.themeHex)
+        ZStack {
+            RoundedRectangle(cornerRadius: 14)
+                .fill(theme)
+            Image(systemName: "tram.fill")
+                .font(.system(size: 28, weight: .semibold))
+                .foregroundColor(.white)
+        }
+        .frame(width: 62, height: 62)
+        // Keep the square clear of the island's rounded left edge.
+        .padding(.leading, 4)
+        .padding(.top, 2)
+    }
+}
+
+// Two text lines beside the artwork, Now Playing style: bold
+// "from → to" title on top, next station + line badge below.
+struct TripIslandCenter: View {
+    let context: ActivityViewContext<TripAttributes>
+    var body: some View {
+        let state = context.state
+        let theme = colorFromHex(state.themeHex)
+        VStack(alignment: .leading, spacing: 4) {
             Text(context.attributes.fromName + " → " + context.attributes.toName)
                 // Large-card expanded island: bigger, bolder title.
                 .font(.title3).fontWeight(.bold)
                 .lineLimit(1)
-                .minimumScaleFactor(0.55)
+                .minimumScaleFactor(0.45)
                 .allowsTightening(true)
                 // 26H08: device showed the first glyph half-clipped —
                 // the scaled text still laid out at its unscaled
@@ -197,54 +238,6 @@ struct TripIslandLeading: View {
                 // clip the first character.
                 .truncationMode(.tail)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            // 26H08: the line name moved from under the title to
-            // the bottom "next station" row (TripIslandBottom) —
-            // the title row is just "from → to" now.
-        }
-        // Keep the title clear of the island's rounded left edge.
-        .padding(.leading, 4)
-        .padding(.top, 2)
-    }
-}
-
-struct TripIslandTrailing: View {
-    let context: ActivityViewContext<TripAttributes>
-    var body: some View {
-        // 26H08: tall-island layout — the trailing region keeps
-        // just the countdown beside the title; the remaining-stops
-        // text moved to the bottom region's last row.
-        Text(context.state.arrivalDate, style: .timer)
-            // Large-card expanded island: timer matches the title size.
-            .font(.title3).fontWeight(.bold)
-            .monospacedDigit()
-            .lineLimit(1)
-            .minimumScaleFactor(0.6)
-    }
-}
-
-struct TripIslandBottom: View {
-    let context: ActivityViewContext<TripAttributes>
-    var body: some View {
-        let state = context.state
-        let theme = colorFromHex(state.themeHex)
-        // Progress from real data only: total stops (attributes)
-        // minus remaining stops (state). If the total is missing
-        // the bar is omitted rather than fabricated.
-        let total = context.attributes.totalStops
-        let fraction: Double? = total > 0
-            ? min(1, max(0, Double(total - state.remainingStops) / Double(total)))
-            : nil
-        // 26H08: tall-island layout (user asked for a Now-Playing
-        // sized expanded island with a line badge). Three stacked
-        // rows make the island taller: next station + line badge,
-        // progress bar, remaining stops + trip label.
-        // Large-card pass: bigger fonts/badge/bar and wider row
-        // spacing so the expanded island reads as one big card.
-        // Growth is kept modest (~+20pt over the previous layout)
-        // so the content stays inside the system's expanded-area
-        // height cap — whitespace beats clipping (the earlier
-        // bottom-row occlusion was an overflow).
-        VStack(alignment: .leading, spacing: 7) {
             HStack(spacing: 6) {
                 if state.status == "arrived" {
                     Text(context.attributes.arrivedLabel)
@@ -252,7 +245,7 @@ struct TripIslandBottom: View {
                         .foregroundColor(theme)
                         .lineLimit(1)
                 } else {
-                    Label(context.attributes.nextLabel + " " + state.nextStation, systemImage: "tram.fill")
+                    Text(context.attributes.nextLabel + " " + state.nextStation)
                         .font(.headline)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
@@ -270,8 +263,54 @@ struct TripIslandBottom: View {
                         .clipShape(Capsule())
                         .fixedSize()
                 }
-                Spacer()
             }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+struct TripIslandTrailing: View {
+    let context: ActivityViewContext<TripAttributes>
+    var body: some View {
+        // 26H08: tall-island layout — the trailing region keeps
+        // just the countdown beside the title; the remaining-stops
+        // text moved to the bottom region's last row.
+        Text(context.state.arrivalDate, style: .timer)
+            // Large-card expanded island: timer matches the title size.
+            .font(.title3).fontWeight(.bold)
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            // 26H08: Text(.timer) reserves a huge ideal width (same
+            // root cause as the compact fix) — in the expanded island
+            // it squeezed the leading title into tail truncation
+            // ("工人体育场 → 朝…"). Pin the timer to a snug fixed
+            // width sized for MM:SS at title3 so the title keeps the
+            // rest of the row and can scale instead of truncating.
+            .frame(width: 68, alignment: .trailing)
+    }
+}
+
+struct TripIslandBottom: View {
+    let context: ActivityViewContext<TripAttributes>
+    var body: some View {
+        let state = context.state
+        let theme = colorFromHex(state.themeHex)
+        // Progress from real data only: total stops (attributes)
+        // minus remaining stops (state). If the total is missing
+        // the bar is omitted rather than fabricated.
+        let total = context.attributes.totalStops
+        let fraction: Double? = total > 0
+            ? min(1, max(0, Double(total - state.remainingStops) / Double(total)))
+            : nil
+        // Now-Playing-style big card: the bottom region carries
+        // just the progress bar and the status row (next station
+        // + badge moved up beside the artwork, TripIslandCenter).
+        // Height stays in the same ballpark as the previous
+        // three-row layout, which fit the system's expanded-area
+        // cap on device — whitespace beats clipping (the earlier
+        // bottom-row occlusion was an overflow).
+        VStack(alignment: .leading, spacing: 7) {
             if let fraction = fraction {
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
