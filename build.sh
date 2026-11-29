@@ -167,7 +167,7 @@ if [ ! -f "$META_DIR/extract.actionsdata" ] || [ ! -f "$META_DIR/version.json" ]
   echo "ERROR: App Intents metadata missing at canonical path $META_DIR (extract.actionsdata / version.json)" >&2
   exit 1
 fi
-for t in OpenSubwayToolsIntent FirstTrainIntent LastTrainIntent PlanRouteIntent NearestStationIntent TimetableIntent OpenLineMapIntent StationDiagramIntent SubwayToolsShortcuts; do
+for t in OpenSubwayToolsIntent FirstTrainIntent LastTrainIntent LastTrainAlertIntent PlanRouteIntent NearestStationIntent TimetableIntent OpenLineMapIntent StationDiagramIntent SubwayToolsShortcuts; do
   grep -q "$t" "$META_DIR/extract.actionsdata" || { echo "ERROR: $t missing from extract.actionsdata" >&2; exit 1; }
 done
 echo "App Intents metadata verified at canonical path (8 intents + provider)"

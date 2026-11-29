@@ -2,6 +2,7 @@ import Foundation
 import Combine
 import UIKit
 import CoreLocation
+import UserNotifications
 
 // MARK: - Native Settings state (Settings tab, SDK 27.2 Apple UI)
 //
@@ -117,6 +118,9 @@ final class SettingsStore: ObservableObject {
     @Published var bjMapType: String = "track"
     @Published var profile: UserProfile?
     @Published var cacheCleared: Bool = false
+    /// Last-train notification authorization (26H08: the 通用 row shows
+    /// live status; refreshed on page appear + after every request).
+    @Published var notifStatus: UNAuthorizationStatus = .notDetermined
     @Published var showFullVersion: Bool = false
     // 26H06 additions: timed theme + Liquid Glass sliders (percent).
     @Published var themeLightAt: String = "07:00"
@@ -246,6 +250,7 @@ final class SettingsStore: ObservableObject {
             if let v = result as? Bool { DispatchQueue.main.async { self?.allowWifi = v } }
         }
         fetchMapState()
+        refreshNotifStatus()
     }
 
     /// Called after native setLang() persists a language change
@@ -465,8 +470,60 @@ final class SettingsStore: ObservableObject {
         bridge?.settingsPresentAppearance()
     }
 
-    func requestNotif() {
-        bridge?.settingsRequestNotif()
+    /// Refresh the published notification authorization status from
+    /// UNUserNotificationCenter (page appear + after a request).
+    func refreshNotifStatus() {
+        UNUserNotificationCenter.current().getNotificationSettings { [weak self] settings in
+            DispatchQueue.main.async { self?.notifStatus = settings.authorizationStatus }
+        }
+    }
+
+    func notifStatusText() -> String {
+        switch notifStatus {
+        case .authorized, .provisional, .ephemeral: return t("more.loc.granted")
+        case .denied: return t("more.loc.denied")
+        default: return t("more.loc.unknown")
+        }
+    }
+
+    /// 「开启末班车通知」permission step (26H08): always gives feedback.
+    /// notDetermined -> system prompt, then refresh the row status;
+    /// already decided (allowed or denied) -> jump to system Settings
+    /// where the user can change it. Previously this only prompted
+    /// when undecided and silently did nothing once decided.
+    /// Completion reports whether notifications may be scheduled now.
+    func requestNotif(completion: ((Bool) -> Void)? = nil) {
+        let center = UNUserNotificationCenter.current()
+        center.getNotificationSettings { [weak self] settings in
+            DispatchQueue.main.async { self?.notifStatus = settings.authorizationStatus }
+            switch settings.authorizationStatus {
+            case .notDetermined:
+                center.requestAuthorization(options: [.alert, .sound, .badge]) { [weak self] granted, _ in
+                    self?.refreshNotifStatus()
+                    DispatchQueue.main.async { completion?(granted) }
+                }
+            case .authorized, .provisional, .ephemeral:
+                DispatchQueue.main.async { completion?(true) }
+            default:
+                DispatchQueue.main.async {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        UIApplication.shared.open(url)
+                    }
+                    completion?(false)
+                }
+            }
+        }
+    }
+
+    /// 「开启末班车通知」row tap (26H08): permission first (prompt
+    /// when undecided, system Settings when denied — requestNotif),
+    /// then present the 末班车提醒 shortcut's add/run entry
+    /// (addShortcut flow; the shortcut asks 线路 then 车站 and arms
+    /// the alerts via SubwayNotify).
+    func openLastTrainAlertShortcut() {
+        requestNotif { [weak self] granted in
+            if granted { self?.addShortcut("lastTrainAlert") }
+        }
     }
 
     func clearCache() {

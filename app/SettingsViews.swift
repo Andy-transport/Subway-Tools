@@ -423,13 +423,14 @@ struct GeneralView: View {
                         Text(store.t("more.siri")).foregroundColor(.primary)
                     }
                 }
-                Button(action: { store.requestNotif() }) {
+                Button(action: { store.openLastTrainAlertShortcut() }) {
                     HStack(spacing: 12) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(store.t("siri.notif")).foregroundColor(.primary)
                             Text(store.t("siri.notif.desc")).font(.subheadline).foregroundColor(.secondary)
                         }
                         Spacer()
+                        Text(store.notifStatusText()).foregroundColor(.secondary)
                         Image(systemName: "chevron.right").font(.footnote).foregroundColor(.secondary)
                     }
                 }
@@ -1929,7 +1930,7 @@ struct ReservedView: View {
 
 struct SiriView: View {
     @EnvironmentObject var store: SettingsStore
-    private let shortcutIDs = ["openApp", "firstTrain", "lastTrain", "planRoute",
+    private let shortcutIDs = ["openApp", "firstTrain", "lastTrain", "lastTrainAlert", "planRoute",
                                "nearestStation", "timetable", "lineMap", "diagram"]
     // iCloud shortcut links (user-provided 2026-11-29). Rows listed here open
     // the link in the Shortcuts app; the rest keep the donate/editor flow.
@@ -1986,10 +1987,14 @@ struct SiriView: View {
                 }
             }
             Section {
-                Button(action: { store.requestNotif() }) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(store.t("siri.notif")).font(.headline).foregroundColor(.primary)
-                        Text(store.t("siri.notif.desc")).font(.subheadline).foregroundColor(.secondary)
+                Button(action: { store.openLastTrainAlertShortcut() }) {
+                    HStack(spacing: 12) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(store.t("siri.notif")).font(.headline).foregroundColor(.primary)
+                            Text(store.t("siri.notif.desc")).font(.subheadline).foregroundColor(.secondary)
+                        }
+                        Spacer()
+                        Text(store.notifStatusText()).foregroundColor(.secondary)
                     }
                     .padding(.vertical, 2)
                 }
@@ -1997,6 +2002,7 @@ struct SiriView: View {
         }
         .navigationTitle(store.t("more.siri"))
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear { store.refreshNotifStatus() }
     }
 }
 

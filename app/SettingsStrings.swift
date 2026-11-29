@@ -306,6 +306,8 @@ enum SettingsStrings {
         "siri.intro": ["点任意一条，打开「快捷指令」App 添加；也可以直接对 Siri 说下面的话。", "點任意一條，打開「快捷指令」App 添加；也可以直接對 Siri 說下面的話。", "Tap any item to add it in the Shortcuts app, or just say the phrase to Siri."],
         "siri.lastTrain": ["查询末班车", "查詢末班車", "Last Train"],
         "siri.lastTrain.p": ["城轨通查询东四十条末班车", "城軌通查詢東四十條末班車", "Subway Tools, last train at Dongsi Shitiao"],
+        "siri.lastTrainAlert": ["末班车提醒", "末班車提醒", "Last-Train Reminder"],
+        "siri.lastTrainAlert.p": ["用城轨通末班车提醒", "用城軌通末班車提醒", "Subway Tools last-train reminder"],
         "siri.lineMap": ["打开线路图", "打開線路圖", "Open Line Map"],
         "siri.lineMap.p": ["打开线路图", "打開線路圖", "Open the line map"],
         "siri.nearestStation": ["最近的车站", "最近的車站", "Nearest Station"],

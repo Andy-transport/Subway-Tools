@@ -70,6 +70,7 @@ enum SubwayShortcutID: String, CaseIterable {
     case openApp
     case firstTrain
     case lastTrain
+    case lastTrainAlert
     case planRoute
     case nearestStation
     case timetable
@@ -83,6 +84,7 @@ enum SubwayShortcutID: String, CaseIterable {
         case .openApp: return OpenSubwayToolsIntent()
         case .firstTrain: return FirstTrainIntent()
         case .lastTrain: return LastTrainIntent()
+        case .lastTrainAlert: return LastTrainAlertIntent()
         case .planRoute: return PlanRouteIntent()
         case .nearestStation: return NearestStationIntent()
         case .timetable: return TimetableIntent()
@@ -98,6 +100,7 @@ enum SubwayShortcutID: String, CaseIterable {
         case .openApp: return "打开城轨通"
         case .firstTrain: return "查询首班车"
         case .lastTrain: return "查询末班车"
+        case .lastTrainAlert: return "末班车提醒"
         case .planRoute: return "规划路线"
         case .nearestStation: return "最近的车站"
         case .timetable: return "查看时刻表"
@@ -484,6 +487,67 @@ enum SubwayTimetable {
         return best
     }
 
+    // MARK: Line entity support (26H08 末班车提醒)
+    // The 末班车提醒 intent asks 线路 first, then 车站. Same bundled
+    // data as above; no new sources. Kept self-contained
+    // (Foundation only) so the const-values harvest still compiles
+    // this file alone.
+
+    /// Line keys that have timetable rows in a city, display order.
+    static func lineKeys(city: String) -> [String] {
+        load()
+        var keys = Set<String>()
+        for (_, lines) in timetables[city] ?? [:] { keys.formUnion(lines.keys) }
+        return sortedLineKeys(Array(keys))
+    }
+
+    static func lineEntity(city: String, key: String) -> LineEntity {
+        LineEntity(id: "\(city)|\(key)", name: lineName(city: city, key: key), cityKey: city)
+    }
+
+    static func lineEntity(forID id: String) -> LineEntity? {
+        load()
+        let parts = id.split(separator: "|", maxSplits: 1).map(String.init)
+        guard parts.count == 2, lineKeys(city: parts[0]).contains(parts[1]) else { return nil }
+        return lineEntity(city: parts[0], key: parts[1])
+    }
+
+    /// All lines of the current city (LineQuery suggestions — the
+    /// Siri voice path matches speech against this list).
+    static func currentCityLines() -> [LineEntity] {
+        load()
+        let cur = currentCity()
+        return lineKeys(city: cur).map { lineEntity(city: cur, key: $0) }
+    }
+
+    /// Lines matching a spoken/typed name ("10号线", "昌平线", "S1线").
+    /// Current city first; exact name/key hits win alone.
+    static func lines(matching raw: String) -> [LineEntity] {
+        load()
+        let q = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            .components(separatedBy: CharacterSet.whitespacesAndNewlines
+                .union(CharacterSet(charactersIn: "，。！？；：")))
+            .joined()
+        guard !q.isEmpty else { return [] }
+        let cur = currentCity()
+        let ordered = [cur] + cityOrder.filter { $0 != cur }
+        var exact: [LineEntity] = []
+        var fuzzy: [LineEntity] = []
+        for city in ordered {
+            for key in lineKeys(city: city) {
+                let name = lineName(city: city, key: key)
+                let e = lineEntity(city: city, key: key)
+                if name == q || key == q || q == key + "号线" {
+                    exact.append(e)
+                } else if name.contains(q) || q.contains(name) {
+                    fuzzy.append(e)
+                }
+            }
+            if !exact.isEmpty { break }
+        }
+        return exact.isEmpty ? Array(fuzzy.prefix(10)) : exact
+    }
+
     // MARK: Station query — first/last per line and direction
 
     static func stationAnswer(_ rawName: String) -> String {
@@ -851,6 +915,34 @@ struct OpenSubwayToolsIntent: AppIntent {
     }
 }
 
+// Line as an AppEntity (26H08 末班车提醒): the intent asks 线路
+// first ("哪条线路？"), then 车站. The entity id is "city|lineKey"
+// so same-number lines in different cities stay distinct.
+// suggestedEntities carries the current city's lines (the Siri
+// voice path matches speech against the suggested list).
+struct LineEntity: AppEntity {
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "线路"
+    static var defaultQuery = LineQuery()
+    var id: String
+    var name: String
+    var cityKey: String
+    var displayRepresentation: DisplayRepresentation {
+        DisplayRepresentation(title: "\(name)", subtitle: "\(SubwayTimetable.cityName(cityKey))")
+    }
+}
+
+struct LineQuery: EntityStringQuery {
+    func entities(for ids: [String]) async throws -> [LineEntity] {
+        ids.compactMap { SubwayTimetable.lineEntity(forID: $0) }
+    }
+    func entities(matching s: String) async throws -> [LineEntity] {
+        SubwayTimetable.lines(matching: s)
+    }
+    func suggestedEntities() async throws -> [LineEntity] {
+        SubwayTimetable.currentCityLines()
+    }
+}
+
 struct FirstTrainIntent: AppIntent {
     static var title: LocalizedStringResource = "查询首班车"
     static var description = IntentDescription("用城轨通内置时刻表数据，直接报出所查车站各条线路、各方向的首班车和末班车时间")
@@ -924,6 +1016,46 @@ struct LastTrainIntent: AppIntent {
         let text = SubwayTimetable.stationAnswer(station.name)
         await SubwayNotify.lastTrainAlerts(station: station.name)
         return .result(value: text, dialog: IntentDialog("\(text)"))
+    }
+}
+
+// 末班车提醒 (26H08, user direction): ask 线路 first, then 车站,
+// then arm the same local alerts as a last-train query
+// (SubwayNotify: immediate minutes-remaining notice + warning
+// 10 minutes before departure). The line parameter drives the
+// ask-line-first flow; the alerts themselves are station-scoped
+// (soonest last train across the station's lines), exactly like
+// LastTrainIntent. Station suggestions stay the current city's
+// full list — suggestedEntities has no access to the sibling
+// line parameter, so per-line filtering is not attempted.
+struct LastTrainAlertIntent: AppIntent {
+    static var title: LocalizedStringResource = "末班车提醒"
+    static var description = IntentDescription("为所选车站开启末班车提醒：先通知还剩几分钟，临近发车再提醒一次")
+
+    @available(iOS 26.0, *)
+    static let supportedModes: IntentModes = .background
+    static var openAppWhenRun: Bool = false
+
+    @Parameter(title: "线路", requestValueDialog: "哪条线路？")
+    var line: LineEntity
+
+    @Parameter(title: "车站", requestValueDialog: "哪个站？")
+    var station: StationEntity
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("为\(\.$station)开启末班车提醒")
+    }
+
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let settings = await UNUserNotificationCenter.current().notificationSettings()
+        guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else {
+            return .result(dialog: IntentDialog("通知权限还没开，请先在城轨通的设置里开启末班车通知。"))
+        }
+        guard let next = SubwayTimetable.nextLastTrain(station: station.name) else {
+            return .result(dialog: IntentDialog("\(station.name)今天的末班车已经开走了，不用提醒了。"))
+        }
+        await SubwayNotify.lastTrainAlerts(station: station.name)
+        return .result(dialog: IntentDialog("已为\(station.name)开启末班车提醒：\(next.line)往\(next.dir)末班车\(next.time)，还剩\(next.minutes)分钟。"))
     }
 }
 
@@ -1103,6 +1235,12 @@ struct SubwayToolsShortcuts: AppShortcutsProvider {
             phrases: ["用城轨通查询\(\.$station)末班车", "城轨通查询\(\.$station)末班车", "\(.applicationName)查询\(\.$station)末班车", "\(.applicationName)\(\.$station)末班车", "查询\(\.$station)末班车", "\(.applicationName)末班车几点", "末班车几点", "查询末班车"],
             shortTitle: "查询末班车",
             systemImageName: "clock.fill"
+        )
+        AppShortcut(
+            intent: LastTrainAlertIntent(),
+            phrases: ["用城轨通末班车提醒", "城轨通末班车提醒", "\(.applicationName)末班车提醒", "用城轨通为\(\.$station)开启末班车提醒", "为\(\.$station)开启末班车提醒", "\(.applicationName)为\(\.$station)末班车提醒", "末班车提醒"],
+            shortTitle: "末班车提醒",
+            systemImageName: "bell"
         )
         AppShortcut(
             intent: PlanRouteIntent(),
