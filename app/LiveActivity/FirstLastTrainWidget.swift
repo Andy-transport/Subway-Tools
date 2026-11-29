@@ -146,8 +146,8 @@ struct SelectStationIntent: WidgetConfigurationIntent {
     // fallback entity's id carries the unpicked marker so
     // the timeline still shows the pick-a-station hint until
     // the user really chooses a station.
-    @Parameter(title: "车站", default: WidgetStationEntity.fallback)
-    var station: WidgetStationEntity
+    @Parameter(title: "车站")
+    var station: WidgetStationEntity = WidgetStationEntity.fallback
 
     var parameterSummary: some ParameterSummary {
         Summary { \.$station }
