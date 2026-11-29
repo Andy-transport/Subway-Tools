@@ -123,6 +123,7 @@ struct SettingsHomeView: View {
                             }
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(p.name).font(.headline)
+                                Text(store.t("profile.developer")).font(.subheadline).foregroundColor(.secondary)
                                 Text("ID: \(p.id) · \(store.t("profile.since")): \(p.since)")
                                     .font(.subheadline).foregroundColor(.secondary)
                             }
@@ -1075,12 +1076,218 @@ struct ToolPasswordView: View {
 
 struct ToolWebView: UIViewRepresentable {
     let url: URL
+    func makeCoordinator() -> ToolWebCoordinator { ToolWebCoordinator() }
     func makeUIView(context: Context) -> WKWebView {
-        let wv = WKWebView()
+        // 26H08 ViTool/RMP export fix: the bare WKWebView had no
+        // delegates at all, so every export (另存为 CGoVi / 导出 PNG /
+        // 导出 SVG …) silently did nothing — WKWebView does not handle
+        // downloads by itself. The coordinator adds WKDownloadDelegate
+        // for http(s) downloads plus a JS bridge for blob:/data:
+        // exports (WKDownload cannot fetch those), and both paths end
+        // in a share sheet so the file can be saved to Files/Photos.
+        let config = WKWebViewConfiguration()
+        let ucc = WKUserContentController()
+        let proxy = WeakScriptHandler()
+        proxy.target = context.coordinator
+        ucc.add(proxy, name: "toolDownload")
+        ucc.addUserScript(WKUserScript(source: ToolWebCoordinator.downloadScript,
+                                       injectionTime: .atDocumentStart,
+                                       forMainFrameOnly: false))
+        config.userContentController = ucc
+        let wv = WKWebView(frame: .zero, configuration: config)
+        wv.navigationDelegate = context.coordinator
+        wv.uiDelegate = context.coordinator
         wv.load(URLRequest(url: url))
         return wv
     }
     func updateUIView(_ uiView: WKWebView, context: Context) {}
+    static func dismantleUIView(_ uiView: WKWebView, coordinator: ToolWebCoordinator) {
+        uiView.configuration.userContentController.removeScriptMessageHandler(forName: "toolDownload")
+    }
+}
+
+/// WKUserContentController retains its script handlers; the proxy keeps
+/// the coordinator from being retained by the web view it serves.
+final class WeakScriptHandler: NSObject, WKScriptMessageHandler {
+    weak var target: WKScriptMessageHandler?
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        target?.userContentController(userContentController, didReceive: message)
+    }
+}
+
+final class ToolWebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate, WKScriptMessageHandler {
+
+    /// Routes blob:/data: anchor exports to native code. Covers real
+    /// clicks (capture listener) and programmatic clicks on detached
+    /// anchors (prototype patch — the usual export-library pattern).
+    /// http(s) downloads are left alone: WKDownload handles them.
+    static let downloadScript = """
+    (function(){
+      if (window.__toolDownloadHook) return; window.__toolDownloadHook = true;
+      function send(name, dataUrl){
+        try { window.webkit.messageHandlers.toolDownload.postMessage({name: name || '', dataUrl: dataUrl}); } catch(e){}
+      }
+      function handle(a){
+        var href = a.getAttribute('href') || '';
+        var name = a.getAttribute('download') || '';
+        if (href.indexOf('data:') === 0) { send(name, href); return true; }
+        if (href.indexOf('blob:') === 0) {
+          fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+            var fr = new FileReader();
+            fr.onload = function(){ send(name, fr.result); };
+            fr.readAsDataURL(b);
+          }).catch(function(){});
+          return true;
+        }
+        return false;
+      }
+      document.addEventListener('click', function(e){
+        var a = (e.target && e.target.closest) ? e.target.closest('a') : null;
+        if (a && handle(a)) { e.preventDefault(); e.stopPropagation(); }
+      }, true);
+      var origClick = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = function(){
+        if (handle(this)) return;
+        return origClick.apply(this, arguments);
+      };
+      var origOpen = window.open;
+      window.open = function(u){
+        if (typeof u === 'string' && (u.indexOf('blob:') === 0 || u.indexOf('data:') === 0)) {
+          var a = document.createElement('a'); a.href = u; handle(a); return null;
+        }
+        return origOpen.apply(window, arguments);
+      };
+    })();
+    """
+
+    private var downloadDestinations: [ObjectIdentifier: URL] = [:]
+
+    // MARK: WKNavigationDelegate
+
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        if navigationAction.shouldPerformDownload {
+            decisionHandler(.download)
+            return
+        }
+        if navigationAction.targetFrame == nil, let url = navigationAction.request.url {
+            webView.load(URLRequest(url: url))
+            decisionHandler(.cancel)
+            return
+        }
+        decisionHandler(.allow)
+    }
+
+    func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse, decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
+        decisionHandler(navigationResponse.canShowMIMEType ? .allow : .download)
+    }
+
+    func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
+        download.delegate = self
+    }
+
+    func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) {
+        download.delegate = self
+    }
+
+    // MARK: WKUIDelegate
+
+    func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+        if let url = navigationAction.request.url {
+            webView.load(URLRequest(url: url))
+        }
+        return nil
+    }
+
+    // MARK: WKDownloadDelegate
+
+    func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String, completionHandler: @escaping (URL?) -> Void) {
+        let dest = FileManager.default.temporaryDirectory.appendingPathComponent(Self.safeName(suggestedFilename, fallback: "export"))
+        try? FileManager.default.removeItem(at: dest)
+        downloadDestinations[ObjectIdentifier(download)] = dest
+        completionHandler(dest)
+    }
+
+    func downloadDidFinish(_ download: WKDownload) {
+        if let dest = downloadDestinations.removeValue(forKey: ObjectIdentifier(download)) {
+            presentShare(for: dest)
+        }
+    }
+
+    func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
+        downloadDestinations.removeValue(forKey: ObjectIdentifier(download))
+    }
+
+    // MARK: WKScriptMessageHandler (blob:/data: exports from JS)
+
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.name == "toolDownload",
+              let body = message.body as? [String: Any],
+              let dataUrl = body["dataUrl"] as? String,
+              let comma = dataUrl.firstIndex(of: ",") else { return }
+        let header = String(dataUrl[..<comma])
+        let payload = String(dataUrl[dataUrl.index(after: comma)...])
+        let data: Data?
+        if header.contains(";base64") {
+            data = Data(base64Encoded: payload)
+        } else {
+            data = payload.removingPercentEncoding?.data(using: .utf8)
+        }
+        guard let bytes = data, !bytes.isEmpty else { return }
+        var name = Self.safeName((body["name"] as? String) ?? "", fallback: "export")
+        if (name as NSString).pathExtension.isEmpty {
+            name += "." + Self.extensionFor(mime: Self.mime(fromHeader: header))
+        }
+        let dest = FileManager.default.temporaryDirectory.appendingPathComponent(name)
+        try? FileManager.default.removeItem(at: dest)
+        do {
+            try bytes.write(to: dest)
+            presentShare(for: dest)
+        } catch {}
+    }
+
+    // MARK: Helpers
+
+    private func presentShare(for fileURL: URL) {
+        DispatchQueue.main.async {
+            guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first,
+                  let root = scene.windows.first(where: { $0.isKeyWindow })?.rootViewController else { return }
+            var top = root
+            while let presented = top.presentedViewController { top = presented }
+            let avc = UIActivityViewController(activityItems: [fileURL], applicationActivities: nil)
+            if let pop = avc.popoverPresentationController {
+                pop.sourceView = top.view
+                pop.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.midY, width: 0, height: 0)
+                pop.permittedArrowDirections = []
+            }
+            top.present(avc, animated: true)
+        }
+    }
+
+    private static func safeName(_ raw: String, fallback: String) -> String {
+        let cleaned = raw.components(separatedBy: CharacterSet(charactersIn: "/\\:")).joined(separator: "-")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        return cleaned.isEmpty ? fallback : cleaned
+    }
+
+    private static func mime(fromHeader header: String) -> String {
+        var h = header
+        if h.hasPrefix("data:") { h = String(h.dropFirst(5)) }
+        return h.components(separatedBy: ";").first ?? ""
+    }
+
+    private static func extensionFor(mime: String) -> String {
+        switch mime.lowercased() {
+        case "image/png": return "png"
+        case "image/jpeg": return "jpg"
+        case "image/svg+xml": return "svg"
+        case "image/gif": return "gif"
+        case "application/zip": return "zip"
+        case "application/pdf": return "pdf"
+        case "text/plain": return "txt"
+        case "application/json": return "json"
+        default: return "bin"
+        }
+    }
 }
 
 // MARK: - Reserved structures （预留检索）
@@ -1151,15 +1358,49 @@ struct SiriView: View {
     @EnvironmentObject var store: SettingsStore
     private let shortcutIDs = ["openApp", "firstTrain", "lastTrain", "planRoute",
                                "nearestStation", "timetable", "lineMap", "diagram"]
+    // iCloud shortcut links (user-provided 2026-11-29). Rows listed here open
+    // the link in the Shortcuts app; the rest keep the donate/editor flow.
+    // Note: firstTrain intentionally shares openApp's link and lineMap shares
+    // timetable's — as given by the user, do not "fix" without confirmation.
+    private let shortcutLinks: [String: String] = [
+        "openApp": "https://www.icloud.com/shortcuts/75791ed0b4d3496f864643527cbb98fe",
+        "firstTrain": "https://www.icloud.com/shortcuts/44042f220c974388b3e8220d9c18c13f",
+        "lastTrain": "https://www.icloud.com/shortcuts/b80d284f6a6a45868b500a2f9c0e1ac4",
+        "timetable": "https://www.icloud.com/shortcuts/6dd132381c5c4a1d8b4d60896b7fd89e",
+        "lineMap": "https://www.icloud.com/shortcuts/9e6dbbbb5c3e4972bd00a417f4d53ecf",
+    ]
+
+    private func openShortcutLink(_ id: String) {
+        guard let raw = shortcutLinks[id], let url = URL(string: raw) else {
+            store.addShortcut(id)
+            return
+        }
+        UIApplication.shared.open(url)
+    }
 
     var body: some View {
         List {
+            Section {
+                HStack(spacing: 12) {
+                    Spacer()
+                    if let img = UIImage(named: "SetIconSiriHeader") {
+                        Image(uiImage: img).resizable().scaledToFit()
+                            .frame(width: 44, height: 44)
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                    } else {
+                        Color.clear.frame(width: 44, height: 44)
+                    }
+                    Text(store.t("siri.header")).font(.title3.weight(.semibold))
+                    Spacer()
+                }
+                .padding(.vertical, 8)
+            }
             Section {
                 Text(store.t("siri.intro")).font(.footnote).foregroundColor(.secondary)
             }
             Section {
                 ForEach(shortcutIDs, id: \.self) { id in
-                    Button(action: { store.addShortcut(id) }) {
+                    Button(action: { openShortcutLink(id) }) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(store.t("siri.\(id)")).font(.headline).foregroundColor(.primary)
                             Text(store.t("siri.say", vars: ["p": store.t("siri.\(id).p")]))
@@ -1397,6 +1638,10 @@ struct AvatarPicker: UIViewControllerRepresentable {
 struct AboutView: View {
     @EnvironmentObject var store: SettingsStore
     @Environment(\.colorScheme) private var scheme
+    // 26H08: read the Live Activity diagnostic on every appearance
+    // (a body-time UserDefaults read can go stale while the view
+    // sits in the navigation stack).
+    @State private var laResult: String? = nil
 
     private var appIcon: UIImage? {
         // Loose bundle files (decoded by build.sh from app/icons.json).
@@ -1448,7 +1693,7 @@ struct AboutView: View {
                 HStack {
                     Text(store.t("more.about.laDiag"))
                     Spacer()
-                    Text(UserDefaults.standard.string(forKey: "laLastResult") ?? store.t("more.about.laDiag.none"))
+                    Text(laResult ?? store.t("more.about.laDiag.none"))
                         .font(.footnote).foregroundColor(.secondary)
                         .multilineTextAlignment(.trailing)
                 }
@@ -1456,5 +1701,6 @@ struct AboutView: View {
         }
         .navigationTitle(store.t("more.about"))
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear { laResult = UserDefaults.standard.string(forKey: "laLastResult") }
     }
 }

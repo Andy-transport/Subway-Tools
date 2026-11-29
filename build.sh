@@ -280,9 +280,13 @@ echo "== 3b. Siri data resources (26E113: same sources as the web pages) =="
 # names, station name lists) generated here from the same
 # routes.json / stations.json sources. No hand-copied second dataset.
 APP_ROOT="build/Payload/Subway Tools.app"
-mkdir -p "$APP_ROOT/timetable" "$APP_ROOT/latlng"
+mkdir -p "$APP_ROOT/timetable" "$APP_ROOT/latlng" "$APP_ROOT/structure"
 for f in web/timetable/*.json; do cp "$f" "$APP_ROOT/timetable/"; done
 for f in web/latlng/*.json; do cp "$f" "$APP_ROOT/latlng/"; done
+# 26H08: the diagram intent shows the image in-dialog; it needs
+# the structure INDEX (station -> pinned CDN .b64 URLs, the same
+# file the web build inlines). The images stay on the CDN.
+cp web/structure/index.json "$APP_ROOT/structure/"
 python3 - <<'PYEOF'
 import json, os
 CITIES = [
@@ -376,6 +380,7 @@ python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconReservedD
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconRmp.png','wb').write(base64.b64decode(open('web/seticon-rmp.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconSiri.png','wb').write(base64.b64decode(open('web/seticon-siri.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconSiriDark.png','wb').write(base64.b64decode(open('web/seticon-siri-dark.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconSiriHeader.png','wb').write(base64.b64decode(open('app/seticon-siriheader.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconTest.png','wb').write(base64.b64decode(open('web/seticon-test.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconTrains.png','wb').write(base64.b64decode(open('web/seticon-trains.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconUpcoming.png','wb').write(base64.b64decode(open('web/seticon-upcoming.b64').read()))"

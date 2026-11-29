@@ -2820,7 +2820,7 @@
 							<div class="trd-trip-info" v-if="!tripInfo.arrived"><div class="trd-trip-next">{{ t('trip.next') }} {{ stNameStr(tripInfo.next) }}</div><div class="trd-trip-left">{{ t('trip.remain', {n: tripInfo.remainStops}) }} · {{ t('trip.eta', {n: tripInfo.remainMin}) }}</div></div>
 							<div class="trd-trip-info" v-else><div class="trd-trip-next">{{ t('trip.arrived') }}</div></div>
 							<button class="trd-trip-btn" v-if="!tripInfo.arrived" @click="pageTripAdvance()">{{ t('trip.arriveBtn') }}</button>
-							<button class="trd-trip-exit" @click="pageTrip = null">{{ t('trip.exit') }}</button>
+							<button class="trd-trip-exit" @click="exitPageTrip()">{{ t('trip.exit') }}</button>
 						</div>
 				<div class="trd" v-if="routeResult">
 					<div class="trd-head">
@@ -11139,7 +11139,11 @@ function titlePy(py) {
 						// fresh-search state.
 						this.$nextTick(function() { var sc = document.querySelector('.tr-scroll'); if (sc) sc.scrollTop = 0; });
 						this.reportTransferFrame(); this.reportTabsFrame();
-						this.pageTrip = null;
+						// 26H08 fix: pageTrip survives closing the detail
+						// page — leaving the page used to kill the trip
+						// ("退出就退出行程了"); the Live Activity keeps
+						// running and the trip bar is back on reopen.
+						// Cleared on new search / city switch / route pick.
 						this.editAltFor = -1;
 					},
 					// ---- 26E124: manual trip mode on the detail page.
@@ -11149,7 +11153,16 @@ function titlePy(py) {
 					// engine's own estimate (2 min/stop + 5 min per
 					// remaining transfer + walk minutes), labelled 预计.
 					startPageTrip() {
-						if (this.routeResult) this.pageTrip = { idx: 0 };
+						// 26H08 fix: the detail-page trip and the Live
+						// Activity trip were two disconnected systems —
+						// this button only set pageTrip, so the island
+						// 'start' post never fired (no island, no
+						// diagnostic record). Start both together.
+						if (this.routeResult) { this.pageTrip = { idx: 0 }; this.startTrip(); }
+					},
+					exitPageTrip() {
+						this.pageTrip = null;
+						this.endTrip();
 					},
 					tripSegIndex() {
 						if (!this.pageTrip || !this.routeResult) return -1;
@@ -11164,6 +11177,10 @@ function titlePy(py) {
 					pageTripAdvance() {
 						if (!this.pageTrip || !this.routeResult) return;
 						if (this.pageTrip.idx < this.routeResult.stations.length - 1) this.pageTrip.idx++;
+						// 26H08 fix: push the manual advance to the Live
+						// Activity at once (tripProgress prefers the
+						// manual idx; reaching the last station ends it).
+						this.tripTick();
 					},
 					// ---- 26E124: edit a transfer station. Alternatives
 					// are the two lines' other common stations; picking
@@ -11215,6 +11232,7 @@ function titlePy(py) {
 						this.editAltFor = -1;
 						this.editMsg = '';
 						this.pageTrip = null;
+						this.endTrip();
 						this.refreshRouteBadges();
 					},
 					// The per-route decoration findRoutes applies
@@ -11287,6 +11305,9 @@ function titlePy(py) {
 						var times = this.tripStationTimes(r, this.tripStartMs);
 						var cur = -1;
 						for (var i = 0; i < times.length; i++) { if (times[i] <= now) cur = i; else break; }
+						// 26H08 fix: a manual 到站 tap ahead of the clock
+						// estimate wins, so the island follows the rider.
+						if (this.pageTrip && this.pageTrip.idx > cur) cur = this.pageTrip.idx;
 						if (cur >= r.stations.length - 1) return { next: '', remaining: 0, etaMs: this.tripEtaMs, done: true };
 						return { next: this.stNameStr(r.stations[cur + 1]), remaining: r.stops - cur, etaMs: this.tripEtaMs, done: false };
 					},
@@ -11351,6 +11372,7 @@ function titlePy(py) {
 					doSearch() {
 						// A new search invalidates the tracked trip.
 						this.endTrip();
+						this.pageTrip = null;
 						this.routeError = '';
 						this.routeResult = null;
 						this.routeList = [];

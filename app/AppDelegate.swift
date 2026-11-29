@@ -7057,7 +7057,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // activity. Never crashes and never starts a stale activity: a
     // payload missing from/to or the route data is ignored.
     func handleLiveActivity(_ dict: [String: Any]) {
-        guard #available(iOS 16.1, *) else { return }
+        guard #available(iOS 16.1, *) else { recordLAResult("os<16.1"); return }
         let action = dict["action"] as? String ?? ""
         switch action {
         case "start":
@@ -7067,7 +7067,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         case "end":
             endTripActivity()
         default:
-            break
+            // 26H08: never leave a start attempt unrecorded — an
+            // unknown/missing action used to vanish silently.
+            recordLAResult("guard:action")
         }
     }
 
@@ -7506,9 +7508,14 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         } else if message.name == "openURL",
                   let dict = message.body as? [String: Any] {
             openExternalURL(dict: dict)
-        } else if message.name == "liveActivity",
-                  let dict = message.body as? [String: Any] {
-            handleLiveActivity(dict)
+        } else if message.name == "liveActivity" {
+            if let dict = message.body as? [String: Any] {
+                handleLiveActivity(dict)
+            } else {
+                // 26H08: a malformed body used to drop the post
+                // silently; record it so About always has an answer.
+                recordLAResult("guard:body")
+            }
         } else if message.name == "clearCache" {
             clearWebCache()
         } else if message.name == "subView" {

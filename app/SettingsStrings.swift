@@ -201,6 +201,7 @@ enum SettingsStrings {
         "profile.defaultName": ["乘客", "乘客", "Passenger"],
         "profile.idAuto": ["登录后自动生成", "登入後自動生成", "Generated on login"],
         "profile.login": ["登录", "登入", "Log In"],
+        "profile.developer": ["开发者", "開發者", "Developer"],
         "profile.logout": ["退出登录", "退出登入", "Log Out"],
         "profile.logoutConfirm": ["再次点击确认退出", "再次點擊確認退出", "Tap again to confirm"],
         "profile.name": ["昵称", "暱稱", "Nickname"],
@@ -219,8 +220,13 @@ enum SettingsStrings {
         "search.ph": ["车站、拼音或首字母", "車站、拼音或首字母", "Station, pinyin or initials"],
         "siri.diagram": ["打开车站结构图", "打開車站結構圖", "Station Diagram"],
         "siri.diagram.p": ["城轨通打开望京西结构图", "城軌通打開望京西結構圖", "Subway Tools, open the Wangjingxi diagram"],
+        "siri.diagram.caption": ["{name}站 · {kind}", "{name}站 · {kind}", "{name} · {kind}"],
+        "siri.diagram.none": ["「{name}」暂时没有结构图。", "「{name}」暫時沒有結構圖。", "No station diagram for “{name}” yet."],
         "siri.firstTrain": ["查询首班车", "查詢首班車", "First Train"],
         "siri.firstTrain.p": ["城轨通查询东四十条首班车", "城軌通查詢東四十條首班車", "Subway Tools, first train at Dongsi Shitiao"],
+        // Hand-added key (2026-11-29, Siri page header) — NOT in the web I18N
+        // source; regeneration will drop it, re-add if that happens.
+        "siri.header": ["Siri与快捷指令", "Siri與快捷指令", "Siri & Shortcuts"],
         "siri.intro": ["点任意一条，打开「快捷指令」App 添加；也可以直接对 Siri 说下面的话。", "點任意一條，打開「快捷指令」App 添加；也可以直接對 Siri 說下面的話。", "Tap any item to add it in the Shortcuts app, or just say the phrase to Siri."],
         "siri.lastTrain": ["查询末班车", "查詢末班車", "Last Train"],
         "siri.lastTrain.p": ["城轨通查询东四十条末班车", "城軌通查詢東四十條末班車", "Subway Tools, last train at Dongsi Shitiao"],
