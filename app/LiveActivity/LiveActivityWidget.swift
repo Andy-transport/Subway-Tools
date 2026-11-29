@@ -19,6 +19,12 @@ struct SubwayWidgets: WidgetBundle {
         if #available(iOS 17.0, *) {
             FirstLastTrainWidget()
         }
+        // TEMPORARY diagnostic (2026-11-29 grey-placeholder
+        // investigation): StaticConfiguration widget to isolate
+        // whether the fault is in the AppIntents/async layer.
+        // Remove this line together with FirstLastDiagnosticWidget
+        // in FirstLastTrainWidget.swift once diagnosed.
+        FirstLastDiagnosticWidget()
     }
 }
 

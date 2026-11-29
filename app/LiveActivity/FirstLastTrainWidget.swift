@@ -1,6 +1,16 @@
 import AppIntents
 import SwiftUI
 import WidgetKit
+import os
+
+// Diagnostic logger (2026-11-29 grey-placeholder investigation):
+// the widget renders the redacted placeholder forever with no
+// crash, so we need to know which provider/intent entry points
+// the system actually reaches. Read via Console.app (filter
+// subsystem com.andytransport.metro.LiveActivityWidget) or
+// `log stream` on a Mac. Remove together with the diagnostic
+// widget below once the fault is found.
+let firstLastLog = Logger(subsystem: "com.andytransport.metro.LiveActivityWidget", category: "FirstLastWidget")
 
 // Home-screen first/last-train widget (user 2026-11-29
 // "加首末班车小组件"). Lives in the SAME LiveActivityWidget appex as
@@ -31,7 +41,8 @@ struct WidgetStationEntity: AppEntity {
 
 struct WidgetStationQuery: EntityStringQuery {
     func entities(for ids: [String]) async throws -> [WidgetStationEntity] {
-        ids.compactMap { id in
+        firstLastLog.notice("entities(for:) ids=\(ids.joined(separator: ","), privacy: .public)")
+        return ids.compactMap { id in
             let parts = id.split(separator: "|", maxSplits: 1).map(String.init)
             guard parts.count == 2, WidgetData.stationExists(city: parts[0], station: parts[1]) else { return nil }
             return WidgetStationEntity(id: id, name: parts[1], cityKey: parts[0])
@@ -39,6 +50,7 @@ struct WidgetStationQuery: EntityStringQuery {
     }
 
     func entities(matching s: String) async throws -> [WidgetStationEntity] {
+        firstLastLog.notice("entities(matching:) q=\(s, privacy: .public)")
         let q = s.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty else { return [] }
         let all = WidgetData.allStations()
@@ -52,7 +64,8 @@ struct WidgetStationQuery: EntityStringQuery {
     }
 
     func suggestedEntities() async throws -> [WidgetStationEntity] {
-        Array(WidgetData.allStations().prefix(100)).map { entity($0) }
+        firstLastLog.notice("suggestedEntities")
+        return Array(WidgetData.allStations().prefix(100)).map { entity($0) }
     }
 
     private func entity(_ item: (city: String, station: String)) -> WidgetStationEntity {
@@ -74,7 +87,7 @@ struct SelectStationIntent: WidgetConfigurationIntent {
         Summary("车站 \(\.$station)")
     }
 
-    init() {}
+    init() { firstLastLog.notice("SelectStationIntent init()") }
     init(station: WidgetStationEntity?) { self.station = station }
 }
 
@@ -94,14 +107,17 @@ struct FirstLastProvider: AppIntentTimelineProvider {
     typealias Entry = FirstLastEntry
 
     func placeholder(in context: Context) -> FirstLastEntry {
-        FirstLastEntry(date: Date(), configured: false, stationName: "", cityName: "", lines: [])
+        firstLastLog.notice("placeholder preview=\(context.isPreview)")
+        return FirstLastEntry(date: Date(), configured: false, stationName: "", cityName: "", lines: [])
     }
 
     func snapshot(for configuration: SelectStationIntent, in context: Context) async -> FirstLastEntry {
-        entry(for: configuration, at: Date())
+        firstLastLog.notice("snapshot preview=\(context.isPreview) station=\(configuration.station?.name ?? "nil", privacy: .public)")
+        return entry(for: configuration, at: Date())
     }
 
     func timeline(for configuration: SelectStationIntent, in context: Context) async -> Timeline<FirstLastEntry> {
+        firstLastLog.notice("timeline station=\(configuration.station?.name ?? "nil", privacy: .public)")
         let now = Date()
         let base = entry(for: configuration, at: now)
         // Refresh at every upcoming first/last moment today and at
@@ -331,6 +347,69 @@ struct FirstLastTrainWidget: Widget {
         }
         .configurationDisplayName("首末班车")
         .description("查看所选车站各线路、各方向的首班车和末班车时间")
+        .supportedFamilies([.systemSmall, .systemMedium])
+    }
+}
+
+// MARK: - Diagnostic widget (TEMPORARY — remove after diagnosis)
+//
+// 2026-11-29: FirstLastTrainWidget stays on the redacted
+// placeholder (grey blocks) forever on device, with no crash
+// log. Static audit found nothing wrong (appex metadata,
+// runtime types/conformances, Info.plist, locks, placeholder
+// path all check out), so this widget isolates the fault
+// layer: StaticConfiguration + the classic completion-handler
+// TimelineProvider — NO AppIntents intent construction, NO
+// async/await. If this renders real text while
+// FirstLastTrainWidget stays grey, the fault is in the
+// AppIntents/async layer (intent construction or async
+// timeline delivery in the appex). If this is grey too, the
+// fault is in the basic bundle -> provider -> view pipeline.
+// Delete this widget (and its bundle line) once diagnosed.
+
+struct FirstLastDiagnosticEntry: TimelineEntry {
+    let date: Date
+}
+
+struct FirstLastDiagnosticProvider: TimelineProvider {
+    func placeholder(in context: Context) -> FirstLastDiagnosticEntry {
+        firstLastLog.notice("diag placeholder")
+        return FirstLastDiagnosticEntry(date: Date())
+    }
+
+    func getSnapshot(in context: Context, completion: @escaping (FirstLastDiagnosticEntry) -> Void) {
+        firstLastLog.notice("diag snapshot preview=\(context.isPreview)")
+        completion(FirstLastDiagnosticEntry(date: Date()))
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<FirstLastDiagnosticEntry>) -> Void) {
+        firstLastLog.notice("diag timeline")
+        completion(Timeline(entries: [FirstLastDiagnosticEntry(date: Date())], policy: .never))
+    }
+}
+
+struct FirstLastDiagnosticView: View {
+    let entry: FirstLastDiagnosticEntry
+
+    var body: some View {
+        VStack(spacing: 4) {
+            Text("诊断小组件")
+                .font(.headline)
+            Text(entry.date, style: .time)
+                .font(.caption)
+                .foregroundColor(.secondary)
+        }
+        .modifier(WidgetBackground())
+    }
+}
+
+struct FirstLastDiagnosticWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "FirstLastDiagnosticWidget", provider: FirstLastDiagnosticProvider()) { entry in
+            FirstLastDiagnosticView(entry: entry)
+        }
+        .configurationDisplayName("首末班车·诊断")
+        .description("临时诊断小组件：验证静态配置路径是否正常渲染")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
