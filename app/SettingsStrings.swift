@@ -227,6 +227,7 @@ enum SettingsStrings {
         "siri.lineMap": ["打开线路图", "打開線路圖", "Open Line Map"],
         "siri.lineMap.p": ["打开线路图", "打開線路圖", "Open the line map"],
         "siri.nearestStation": ["最近的车站", "最近的車站", "Nearest Station"],
+        "siri.nearestStation.none15": ["当前1.5公里之内没有车站", "當前1.5公里之內沒有車站", "No station within 1.5 km"],
         "siri.nearestStation.p": ["最近的地铁站", "最近的地鐵站", "Nearest metro station"],
         "siri.notif": ["开启末班车通知", "開啟末班車通知", "Enable last-train notifications"],
         "siri.notif.desc": ["查末班车后通知还剩几分钟，临近发车再提醒一次", "查末班車後通知還剩幾分鐘，臨近發車再提醒一次", "After a last-train query, get the minutes remaining and a reminder before departure"],

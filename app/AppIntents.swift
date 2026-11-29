@@ -127,14 +127,35 @@ enum SubwayDeepLink {
         if !query.isEmpty {
             components.queryItems = query.map { URLQueryItem(name: $0.key, value: $0.value) }
         }
-        return components.url ?? URL(string: "subwaymotion://\(host)")!
+        if let url = components.url { return url }
+        // Fixed ASCII hosts make this unreachable in practice; the
+        // fallback is built the same way so it cannot trap either
+        // (was a force-unwrapped URL(string:) — the only force
+        // unwrap in the intent path).
+        var bare = URLComponents()
+        bare.scheme = "subwaymotion"
+        bare.host = "open"
+        return bare.url ?? URL(fileURLWithPath: "/")
     }
 
     /// Hand a deep link to the app (called from each intent's
     /// perform()).
     static func open(_ url: URL) {
         UserDefaults.standard.set(url.absoluteString, forKey: pendingKey)
-        NotificationCenter.default.post(name: notification, object: nil, userInfo: ["url": url])
+        // NotificationCenter delivers on the posting thread and the
+        // handler (handleIntentDeepLink) does UIKit work, while
+        // perform()'s thread is not guaranteed to be the main one —
+        // post on the main queue. The pending-key check keeps the
+        // didBecomeActive consume from double-applying the link if
+        // it wins the race.
+        if Thread.isMainThread {
+            NotificationCenter.default.post(name: notification, object: nil, userInfo: ["url": url])
+        } else {
+            DispatchQueue.main.async {
+                guard UserDefaults.standard.string(forKey: pendingKey) == url.absoluteString else { return }
+                NotificationCenter.default.post(name: notification, object: nil, userInfo: ["url": url])
+            }
+        }
     }
 
     /// Read and clear the stashed deep link, if any.
@@ -162,6 +183,15 @@ enum SubwayTimetable {
     }
 
     static let cityOrder = ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx", "gz", "nj", "wh", "hz", "zz", "xa", "su", "hf", "jn", "cs", "fz", "km", "nc", "ly"]
+    // AppIntents entry points (entities(for:) / entities(matching:) /
+    // suggestedEntities() / perform()) can be invoked concurrently
+    // by the system — e.g. tapping a Shortcuts tile resolves the
+    // saved station parameters and vends picker suggestions at the
+    // same time in a cold process. The load below mutates five
+    // static collections, so it runs under a lock; without it two
+    // threads racing into load() corrupt the dictionaries and the
+    // process dies ("App 意外退出" from the Shortcuts tile).
+    private static let loadLock = NSLock()
     private static var loaded = false
     private static var cityNames: [String: String] = [:]
     private static var lineNames: [String: [String: String]] = [:]
@@ -170,6 +200,8 @@ enum SubwayTimetable {
     private static var coords: [(city: String, station: String, lat: Double, lng: Double)] = []
 
     static func load() {
+        loadLock.lock()
+        defer { loadLock.unlock() }
         guard !loaded else { return }
         loaded = true
         if let url = Bundle.main.url(forResource: "index", withExtension: "json", subdirectory: "timetable"),
@@ -217,6 +249,19 @@ enum SubwayTimetable {
     static func currentCity() -> String {
         let saved = UserDefaults.standard.string(forKey: "metro-city") ?? "bj"
         return cityOrder.contains(saved) ? saved : "bj"
+    }
+
+    /// Effective UI language, mirroring SettingsStore: an explicit
+    /// choice lives in metro-lang (gated by metro-lang-explicit),
+    /// otherwise follow the system language.
+    static func currentLanguage() -> SettingsLanguage {
+        let d = UserDefaults.standard
+        var pref = "system"
+        if d.bool(forKey: "metro-lang-explicit"), let l = d.string(forKey: "metro-lang") {
+            pref = l
+        }
+        if pref == "system" { return SettingsLanguage.systemLanguage() }
+        return SettingsLanguage(rawValue: pref) ?? .zhHans
     }
 
     static func cityName(_ city: String) -> String { cityNames[city] ?? city }
@@ -498,6 +543,14 @@ enum SubwayTimetable {
         }
         guard let b = best else {
             return "暂时查不到附近的车站，请打开城轨通查看附近车站。"
+        }
+        // 26H08 (user): beyond 1.5 km the answer is just "no station
+        // within 1.5 km" instead of naming a far-away station.
+        // b.distance is the straight-line CLLocationDistance
+        // (metres) to the nearest station in the bundled lat/lng
+        // table — the same value formatted into the answer below.
+        if b.distance > 1500 {
+            return SettingsStrings.t("siri.nearestStation.none15", lang: currentLanguage())
         }
         let distText: String
         if b.distance < 1000 {
