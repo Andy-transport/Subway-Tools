@@ -194,41 +194,83 @@ struct TripIslandLeading: View {
 struct TripIslandTrailing: View {
     let context: ActivityViewContext<TripAttributes>
     var body: some View {
-        VStack(alignment: .trailing, spacing: 2) {
-            Text(context.state.arrivalDate, style: .timer)
-                .font(.subheadline).fontWeight(.semibold)
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-            Text(stopsText(context.attributes.stopsFormat, context.state.remainingStops))
-                .font(.caption2)
-                .foregroundColor(.secondary)
-        }
+        // 26H08: tall-island layout — the trailing region keeps
+        // just the countdown beside the title; the remaining-stops
+        // text moved to the bottom region's last row.
+        Text(context.state.arrivalDate, style: .timer)
+            .font(.subheadline).fontWeight(.semibold)
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
     }
 }
 
 struct TripIslandBottom: View {
     let context: ActivityViewContext<TripAttributes>
     var body: some View {
-        HStack {
-            Label(context.attributes.nextLabel + " " + context.state.nextStation, systemImage: "tram.fill")
-                .font(.subheadline)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .allowsTightening(true)
-            // 26H08: current line name beside the next-station
-            // label (moved here from under the island title).
-            if !context.state.lineName.isEmpty {
-                Text(context.state.lineName)
+        let state = context.state
+        let theme = colorFromHex(state.themeHex)
+        // Progress from real data only: total stops (attributes)
+        // minus remaining stops (state). If the total is missing
+        // the bar is omitted rather than fabricated.
+        let total = context.attributes.totalStops
+        let fraction: Double? = total > 0
+            ? min(1, max(0, Double(total - state.remainingStops) / Double(total)))
+            : nil
+        // 26H08: tall-island layout (user asked for a Now-Playing
+        // sized expanded island with a line badge). Three stacked
+        // rows make the island taller: next station + line badge,
+        // progress bar, remaining stops + trip label.
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                if state.status == "arrived" {
+                    Text(context.attributes.arrivedLabel)
+                        .font(.subheadline).fontWeight(.semibold)
+                        .foregroundColor(theme)
+                        .lineLimit(1)
+                } else {
+                    Label(context.attributes.nextLabel + " " + state.nextStation, systemImage: "tram.fill")
+                        .font(.subheadline)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .allowsTightening(true)
+                }
+                // Current-segment line badge: line's own colour
+                // and name from the state, same capsule style as
+                // the lock-screen card.
+                if !state.lineName.isEmpty {
+                    Text(state.lineName)
+                        .font(.caption2).fontWeight(.bold)
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 6).padding(.vertical, 2)
+                        .background(theme)
+                        .clipShape(Capsule())
+                        .fixedSize()
+                }
+                Spacer()
+            }
+            if let fraction = fraction {
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule()
+                            .fill(Color.white.opacity(0.25))
+                        Capsule()
+                            .fill(theme)
+                            .frame(width: max(0, geo.size.width * CGFloat(fraction)))
+                    }
+                }
+                .frame(height: 5)
+            }
+            HStack {
+                Text(stopsText(context.attributes.stopsFormat, state.remainingStops))
                     .font(.caption2)
                     .foregroundColor(.secondary)
                     .lineLimit(1)
-                    .fixedSize()
+                Spacer()
+                Text(context.attributes.tripLabel)
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
             }
-            Spacer()
-            Text(context.attributes.tripLabel)
-                .font(.caption2)
-                .foregroundColor(.secondary)
         }
         // 26H08: device showed this last row hugging the island's
         // bottom rounded corner with a slight clipped look — give
