@@ -1,0 +1,9374 @@
+// SettingsSeedData.swift — GENERATED, do not hand-edit.
+// Verbatim JSON seeds from this copy (web/briefing.json, web/trains.json,
+// web/structure/index.json, web/flow.json, web/flow-daily.json and the
+// reserved-station list from web/template.html reservedData()), embedded
+// because build.sh copies only web/offline/index.html into the bundle — the
+// JSON files themselves are not bundle resources. Online refresh (same URLs
+// as the web) may replace them at runtime.
+import Foundation
+
+enum SettingsSeedData {
+    static let briefingJSON = #"""
+{"items":[{"city":"bj","color":"#F4C1CA","date":"预计2026年底","date_en":"Expected end of 2026","id":"bj22","source":"北京日报","source_en":"Beijing Daily","summary":"22号线（平谷线）平谷段四站四区间建设已全部完成，其中马坊物流港站、马昌营站、平谷站已通过工程验收，站内装修和出入口建设均已完成，站前广场完成80%，区间铺轨、电力架设、信号安装全部完成，目前正在进行通车试运行。红庙至平谷段8月25日已进入空载试运行，全线20座车站主体结构封顶、附属结构完成96%、设备安装装修完成90%，年底基本具备开通条件。通车后平谷城区到红庙站约53分钟，燕郊至北京城市副中心最快9分钟，将大幅缓解跨省通勤压力。","summary_en":"Construction of the four stations and four sections on the Pinggu stretch of Line 22 (Pinggu Line) is complete: Mafang Logistics Port, Machangying and Pinggu stations have passed project acceptance, with station fitting-out and entrances finished, station squares 80% done, and track laying, power and signalling all complete; trial running ahead of opening is under way. The Hongmiao–Pinggu section entered no-load trial operation on 25 August, with all 20 station structures topped out, ancillary works 96% complete and equipment and finishing 90% complete; it should basically be ready to open by year-end. Once open, Pinggu to Hongmiao will take about 53 minutes, and Yanjiao to Beijing’s sub-centre as little as 9 minutes, easing cross-province commuting.","title":"北京22号线预计2026年底开通","title_en":"Beijing Line 22 expected to open by end of 2026"},{"city":"bj","color":"#8E8E93","date":"预计2026年","date_en":"Expected 2026","id":"bjR1","source":"北京市发展和改革委员会","source_en":"Beijing Municipal Commission of Development and Reform","summary":"京雄快线即雄安轨道交通R1线，一期工程大兴机场至雄安航站楼，全长86.21公里，设站8座，由北京市轨道交通运营管理有限公司管理运营，将与北京地铁大兴机场线贯通运营；北京市发改委披露，预计将于2026年上半年具备开通初期运营条件。","summary_en":"The Jingxiong Express is Xiong'an Rail Transit Line R1. Phase 1 runs from Daxing Airport to Xiong'an Terminal, 86.21 km long with 8 stations, managed and operated by Beijing Rail Transit Operation Management Company, and will run through with the Daxing Airport Express. The Beijing Municipal Commission of Development and Reform has disclosed that it is expected to be ready for initial operation in the first half of 2026.","title":"京雄快线预计2026年开通","title_en":"Jingxiong Express expected to open in 2026"},{"city":"sh","color":"#401AA6","date":"预计2026年底","date_en":"Expected end of 2026","id":"sh22","source":"上海轨道交通","source_en":"Shanghai Metro","summary":"22号线（崇明线）全长约42.9公里、设8座车站，自浦东金吉路至崇明裕安，最高时速120公里，是上海首条跨长江地铁线，2026年4月已实现全线轨道贯通，目前正推进车辆交付与调试，力争年底具备开通条件。通车后崇明将首次接入上海地铁网，东滩至浦东金桥约30分钟。","summary_en":"Line 22 (Chongming Line) runs about 42.9 km with 8 stations, from Jinji Road in Pudong to Yu'an on Chongming Island, at up to 120 km/h — Shanghai's first metro line across the Yangtze. Track laying finished in April 2026 and vehicle delivery and testing are under way, aiming to be ready for opening by year-end. Once open, Chongming joins the Shanghai metro network for the first time, with Dongtan to Jinqiao in about 30 minutes.","title":"上海22号线预计2026年底开通","title_en":"Shanghai Line 22 expected to open by end of 2026"},{"city":"gz","color":"#59621D","date":"预计2026年底","date_en":"Expected end of 2026","id":"gz12","source":"广州地铁 / 广州日报","source_en":"Guangzhou Metro / Guangzhou Daily","summary":"12号线中段（广州体育馆—二沙岛）全长8.8公里、设7座车站，土建工程已基本完成，10月31日起与东西两段启动贯通跑图试运行；11月20日，广州地铁确认中段7座车站及轨行区已全部完成临时“三权”移交，正开展系统综合联调及不载客试运行。建设六马路站将与五号线淘金站实现付费区换乘。按计划年底开通后，12号线将实现浔峰岗至大学城南全线贯通，广州地铁运营里程将迈上800公里新台阶。","summary_en":"The 8.8 km, 7-station middle section of Line 12 (Guangzhou Gymnasium – Ersha Island) has largely finished civil works and began through trial running with the east and west sections on 31 October; on 20 November Guangzhou Metro confirmed all seven stations and the track area have completed the provisional handover of the three management rights, and system integration testing and no-load trial running are now under way. Jianshe Liulu station will offer a paid-area interchange with Line 5’s Taojin station. Once it opens by year-end as planned, Line 12 will run through from Xunfenggang to Higher Education Mega Center South, and Guangzhou’s network will pass 800 km.","title":"广州12号线中段预计2026年底开通","title_en":"Guangzhou Line 12 (middle section) expected to open by end of 2026"},{"city":"gz","color":"#888600","date":"预计2026年底","date_en":"Expected end of 2026","id":"gz13","source":"广州地铁 / 广州日报","source_en":"Guangzhou Metro / Guangzhou Daily","summary":"13号线二期西段（鸦岗—天河公园）全长25.3公里、设19座车站，10月24日起进入贯通跑图试运行，11月15日全部车站完成移交运营调试，11月16日跑图阶段结束；11月20日，广州地铁确认19座车站及轨行区已全部完成临时“三权”移交，正开展系统综合联调及不载客试运行，同日移交的还有建设六马路站、仓边路站。自11月17日起，既有13号线（天河公园至新沙）列车到发时刻相应调整，天河公园站乘客下车站台也有所调整，广州地铁提醒乘客提前留意站内指引。按计划年底开通后，13号线将实现朝阳至鱼珠全线贯通，有助于分流5号线东西向通勤压力，广州地铁运营里程将迈上800公里新台阶。","summary_en":"The 25.3 km, 19-station western section of Line 13 Phase 2 (Yagang – Tianhe Park) began through trial running on 24 October; all 19 stations were handed over for operational testing on 15 November and the trial-running phase ended on 16 November. On 20 November Guangzhou Metro confirmed all 19 stations and the track area have completed the provisional handover of the three management rights, with system integration testing and no-load trial running under way; Jianshe Liulu and Cangbianlu stations were handed over the same day. From 17 November, timetables on the existing Line 13 (Tianhe Park – Xinsha) were adjusted and the alighting platform at Tianhe Park changed, with passengers advised to check station signs. Once it opens by year-end as planned, Line 13 will run through from Chaoyang to Yuzhu, easing east–west commuter pressure on Line 5, and Guangzhou’s network will pass 800 km.","title":"广州13号线二期西段预计2026年底开通","title_en":"Guangzhou Line 13 Phase 2 (west section) expected to open by end of 2026"},{"city":"sy","color":"#FEDC00","date":"预计2027","date_en":"Expected 2027","id":"sy6","source":"沈阳轨道交通","source_en":"Shenyang Metro","summary":"在建，预计2027年开通。","summary_en":"Under construction, expected to open in 2027.","title":"沈阳6号线预计2027年开通","title_en":"Shenyang Line 6 expected to open in 2027"},{"city":"sy","color":"#0095D2","date":"预计2027","date_en":"Expected 2027","id":"sy9","source":"沈阳轨道交通","source_en":"Shenyang Metro","summary":"在建，预计2027年开通。","summary_en":"Under construction, expected to open in 2027.","title":"沈阳9号线二期预计2027年开通","title_en":"Shenyang Line 9 Phase 2 expected to open in 2027"},{"city":"sz","color":"#DE7C00","date":"预计2027","date_en":"Expected 2027","id":"sz13","source":"广东省交通运输厅","source_en":"Guangdong Provincial Department of Transport","summary":"13号线二期（南延）始于东角头站、终于深圳湾口岸站，全长约4.1公里，全线地下敷设、设站3座，建成后将进一步满足南山蛇口片区市民的出行需求。目前车站主体已全部完成，正按计划推进，预计2027年开通。13号线一期南段已于2024年底投入运营，全线于2025年底贯通，北延段于2026年6月28日开通。","summary_en":"The south extension of Line 13 Phase 2 runs from Dongjiaotou to Shenzhen Bay Checkpoint, about 4.1 km fully underground with 3 stations, and will further serve travel demand in Shekou, Nanshan, once open. Station structures are now 100% complete and work is proceeding as planned towards a 2027 opening. The southern section of Line 13 Phase 1 entered service at the end of 2024, the full Phase 1 line opened at the end of 2025, and the northern extension opened on 28 June 2026.","title":"深圳13号线南延预计2027年开通","title_en":"Shenzhen Line 13 (south extension) expected to open in 2027"},{"city":"cq","color":"#0057B8","date":"预计2027","date_en":"Expected 2027","id":"cq27","source":"新重庆-重庆晨报","source_en":"New Chongqing – Chongqing Morning Post","summary":"27003车、27004车已于近日运抵璧山停车场并完成吊装落轨，车辆接收取得阶段性进展，为后续车辆调试、全线联调联试打下基础。27号线全长约56公里、设15座车站，设计时速140公里，仍按计划推进，预计2027年开通。","summary_en":"Trains 27003 and 27004 have arrived at the Bishan depot and been lifted onto the tracks, a milestone in vehicle delivery ahead of testing and full-line joint commissioning. Line 27 runs about 56 km with 15 stations at a design speed of 140 km/h, and remains on schedule for a 2027 opening.","title":"重庆27号线一期预计2027年开通","title_en":"Chongqing Line 27 Phase 1 expected to open in 2027"},{"city":"cd","color":"#A7C6ED","date":"预计2027","date_en":"Expected 2027","id":"cdS5","source":"成都轨道交通","source_en":"Chengdu Metro","summary":"在建，预计2027年开通。","summary_en":"Under construction, expected to open in 2027.","title":"成都S5线预计2027年开通","title_en":"Chengdu Line S5 expected to open in 2027"},{"city":"tj","color":"#006BA6","date":"预计2027","date_en":"Expected 2027","id":"tjZ2","source":"新浪网","source_en":"Sina.com","summary":"Z2线一期是串联天津中心城区与滨海新区的骨干轨道交通线路，沿线串联空港经济区、经开区西区、高新区渤龙湖科技园、滨海—中关村科技园等重点产业片区。11月19日，洞庭路站跨洞庭路连续梁施工顺利完成，较既定节点提前13天，标志着该项目重难点跨路施工取得关键性突破，为后续区间结构贯通创造了条件。线路仍按计划推进，预计2027年开通。","summary_en":"Line Z2 Phase 1 is the backbone metro line linking central Tianjin with Binhai New Area, serving the Airport Economic Zone, the western Tianjin Economic-Technological Development Area, the Bolonghu Science Park and the Binhai–Zhongguancun Science Park. On 19 November, the continuous beam crossing Dongting Road at Dongtinglu station was completed, 13 days ahead of schedule — a breakthrough on one of the project’s hardest road-crossing sections, paving the way for the remaining structural works. The line remains on schedule for a 2027 opening.","title":"天津Z2线预计2027年开通","title_en":"Tianjin Line Z2 expected to open in 2027"},{"city":"dl","color":"#888888","date":"在建 · 延期","date_en":"Under construction · Delayed","id":"dl4","source":"大连轨道交通","source_en":"Dalian Metro","summary":"大连4号线建设延期，开通时间未定。","summary_en":"Dalian Line 4 construction is delayed; no opening date announced.","title":"大连4号线建设延期","title_en":"Dalian Line 4 construction delayed"},{"city":"hf","color":"#888888","date":"2026年11月19日","date_en":"19 November 2026","id":"hfS1","source":"市场星报","source_en":"Market Star News","summary":"11月19日，合肥轨道S1线（合肥段）省中医院西区站至新桥2号航站楼站区段正式开通初期运营，全长约31.3公里，安全评估等各项开通筹备工作已全部完成。作为市域快线，S1线着力打造一站式智慧出行体系，将大幅缩短合肥主城区与新桥国际机场之间的通勤时间。","summary_en":"On 19 November, the Hefei section of Line S1 (Shengzhongyiyuan West Zone – Xinqiao Terminal 2) entered initial operation. The roughly 31.3 km section completed all safety assessments and opening preparations. As a suburban express line built around one-stop smart travel, it will sharply cut travel time between central Hefei and Xinqiao International Airport.","title":"合肥S1线（合肥段）11月19日开通初期运营","title_en":"Hefei Line S1 (Hefei section) opens for trial operation on 19 November"},{"city":"wlmq","color":"#888888","date":"2026年11月15日","date_en":"15 November 2026","id":"wlmq2","source":"中国新闻网","source_en":"China News Service","summary":"11月15日，乌鲁木齐地铁2号线北段（华山街—南门）开通运营，全长约13.94公里、设10座车站，乘客可在南门站与1号线无缝换乘，打通主城区到高铁枢纽的快速通道。乌鲁木齐由此正式进入“双地铁城市”行列，2号线运营时间为7:40至23:30，全程最高票价4元。","summary_en":"On 15 November, the northern section of Ürümqi Metro Line 2 (Huashan Street – Nanmen) opened for operation. The roughly 13.94 km section serves 10 stations, with a seamless interchange to Line 1 at Nanmen, opening a fast link from the city centre to the high-speed rail hub. Ürümqi is now officially a two-line metro city; Line 2 runs 07:40–23:30 with a maximum fare of ¥4.","title":"乌鲁木齐地铁2号线北段开通运营","title_en":"Ürümqi Metro Line 2 (north section) opens for operation"},{"city":"cq","color":"#888888","date":"2026年11月12日","date_en":"12 November 2026","id":"cq15","source":"新重庆-重庆日报","source_en":"New Chongqing – Chongqing Daily","summary":"11月12日，重庆轨道交通15号线井口至两江影视城段开通初期运营，全长47.9公里，采用GoA4全自动运行模式，最高时速140公里，是重庆首条城轨快线。随着该线开通，重庆轨道交通运营里程突破600公里，建成全球规模最大的山地城市轨道交通网络。15号线串联西部科学城与两江新区，将有效缓解沿线通勤压力。","summary_en":"On 12 November, the Jingkou – Liangjiang Movie City section of Chongqing Line 15 entered initial operation. The 47.9 km section runs in GoA4 fully automatic mode at up to 140 km/h — Chongqing's first urban rail express line. With it, Chongqing's network passed 600 km, the world's largest mountain-city metro network. Line 15 links the Western Science City with Liangjiang New Area and will ease commuter pressure along the route.","title":"重庆15号线井口至两江影视城段开通初期运营","title_en":"Chongqing Line 15 (Jingkou – Liangjiang Movie City) opens for trial operation"},{"city":"cc","color":"#888888","date":"预计2026年底","date_en":"Expected end of 2026","id":"cc1s","source":"中国吉林网","source_en":"China Jilin Net","summary":"据吉林省发展和改革委员会消息，长春轨道交通1号线南延工程已进入空载试运行阶段，采取分段开通方案：先期段红石、兴创路、兴博路、兴启路4站计划2026年底开通，柳家、永春南两站计划2027年底开通。南延线全长7公里，沿人民大街向南延伸，将扩大1号线服务范围，优化南部区域公共交通体系。","summary_en":"According to the Jilin Provincial Development and Reform Commission, the south extension of Changchun Line 1 has entered no-load trial operation and will open in stages: the first four stations (Hongshi, Xingchuanglu, Xingbolu, Xingqilu) are planned to open by the end of 2026, with Liujia and Yongchunnan to follow by the end of 2027. The 7 km extension runs south along Renmin Avenue, widening Line 1's coverage and improving public transport in the city's south.","title":"长春1号线南延进入空载试运行，先期段预计年底开通","title_en":"Changchun Line 1 south extension enters trial operation; first section expected by year-end"},{"city":"gz","color":"#888888","date":"2026年11月","date_en":"November 2026","id":"gzsd","source":"南方网","source_en":"Southcn.com","summary":"随着穗深城际铁路竹料至新塘南段建成开通，珠三角城际“一横两纵”骨干网正式实现全线闭环，558公里城际铁路串珠成网，广州白云国际机场与深圳宝安国际机场首次实现轨道直连，粤港澳大湾区“主要城市间1小时通达”由规划目标变为通勤现实。这段线路是新线建设中最后一块、也是难度最大的拼图，标志着珠三角城际从“线型布局”跨入“网络运营”新阶段。","summary_en":"With the Zhuliao–Xintang South section of the Guangzhou–Shenzhen intercity railway open, the Pearl River Delta intercity network's \"one horizontal, two vertical\" backbone is now fully connected: 558 km of intercity rail form a single network, and Guangzhou Baiyun and Shenzhen Bao'an airports are directly linked by rail for the first time, turning the Greater Bay Area goal of one-hour travel between major cities into reality. The section was the last and hardest piece of the new network, marking the shift from individual lines to network operation.","title":"穗深城际竹料至新塘南段开通，珠三角城际骨干网闭环","title_en":"Guangzhou–Shenzhen intercity section opens, completing the Pearl River Delta backbone network"},{"city":"gz","color":"#888888","date":"预计2026年底","date_en":"Expected end of 2026","id":"gz4gq","source":"广州日报","source_en":"Guangzhou Daily","summary":"11月20日，广州地铁确认四号线官桥站已顺利完成临时“三权”移交，车站属地管理权、调度指挥权、设备使用权正式移交运营单位，标志着官桥站由建设阶段转入运营调试阶段，将在年底前开通运营。官桥站位于番禺区，北接新造站、南连石碁站，为高架侧式车站，开通后将与广东城际官桥北站实现换乘，进一步增强四号线对广州“南拓轴”沿线地区的带动作用。","summary_en":"On 20 November, Guangzhou Metro confirmed that Guanqiao station on Line 4 has completed its provisional handover of the three management rights — local management, dispatch command and equipment use — moving from construction into operational testing, with opening planned before year-end. The elevated side-platform station in Panyu District sits between Xinzao and Shiji stations and will interchange with Guangdong Intercity’s Guanqiaobei station, strengthening Line 4’s role along Guangzhou’s southern expansion corridor.","title":"广州4号线官桥站年底前开通运营","title_en":"Guangzhou Line 4’s Guanqiao station to open by year-end"}],"updated":"2026-11-22"}
+"""#
+
+    static let trainsJSON = #"""
+{
+ "updated": "2026-11-22",
+ "source": "china-emu.cn",
+ "note": "城市轨道交通列车型号及参数仅供参考，非官方数据。来源：china-emu.cn",
+ "cities": [
+  {
+   "key": "bj",
+   "name": "北京",
+   "name_en": "Beijing",
+   "trains": [
+    {
+     "model": "DKZ4(G)",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "1号线(含八通线)",
+     "spec": "80 km/h · 6准B · 3M3T · GoA2 · 31组 · 1998-2001造"
+    },
+    {
+     "model": "SFM01",
+     "maker": "中车青岛四方机车车辆股份有限公司/北京地铁车辆装备有限公司",
+     "line": "1号线(含八通线)",
+     "spec": "80 km/h · 6准B · 3M3T · GoA2 · 27组 · 2003造"
+    },
+    {
+     "model": "SFM02",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "1号线(含八通线)",
+     "spec": "80 km/h · 6准B · 3M3T · GoA2 · 5组 · 2003造"
+    },
+    {
+     "model": "SFM04",
+     "maker": "中车青岛四方机车车辆股份有限公司/北京地铁车辆装备有限公司",
+     "line": "1号线(含八通线)",
+     "spec": "80 km/h · 6准B · 3M3T · GoA2 · 20组 · 2006造"
+    },
+    {
+     "model": "SFM04A",
+     "maker": "中车青岛四方机车车辆股份有限公司/北京地铁车辆装备有限公司",
+     "line": "1号线(含八通线)",
+     "spec": "80 km/h · 6准B · 3M3T · GoA2 · 19组 · 2011造"
+    },
+    {
+     "model": "SFM07",
+     "maker": "中车青岛四方机车车辆股份有限公司/北京地铁车辆装备有限公司",
+     "line": "1号线(含八通线)",
+     "spec": "80 km/h · 6准B · 3M3T · GoA2 · 6组 · 2014造"
+    },
+    {
+     "model": "BDK06",
+     "maker": "北京地铁车辆装备有限公司",
+     "line": "1号线(含八通线)",
+     "spec": "90 km/h · 6准B · 3M3T · GoA2 · 7组 · 2019造"
+    },
+    {
+     "model": "BDK06",
+     "maker": "北京地铁车辆装备有限公司",
+     "line": "1号线(含八通线)",
+     "spec": "90 km/h · 6准B · 3M3T · GoA2 · 5组 · 2021造"
+    },
+    {
+     "model": "BDK09",
+     "maker": "北京地铁车辆装备有限公司",
+     "line": "1号线(含八通线)",
+     "spec": "90 km/h · 6准B · 3M3T · GoA2 · 28组 · 2025-2026造"
+    },
+    {
+     "model": "BJD02",
+     "maker": "北京地铁车辆装备有限公司",
+     "line": "2号线",
+     "spec": "80 km/h · 6准B · 3M3T · GoA2 · 20组 · 2007-2008造"
+    },
+    {
+     "model": "DKZ16",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "2号线",
+     "spec": "80 km/h · 6准B · 3M3T · GoA2 · 30组 · 2007-2008造"
+    },
+    {
+     "model": "SFM86",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "3号线",
+     "spec": "90 km/h · 4A · 3M1T · GoA4 · 18组 · 2021-2023造"
+    },
+    {
+     "model": "ZBM06",
+     "maker": "河北京车轨道交通车辆装备有限公司",
+     "line": "3号线",
+     "spec": "90 km/h · 4A · 3M1T · GoA4 · 20组 · 2021-2023造"
+    },
+    {
+     "model": "SFM05",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "4号线(含大兴线)",
+     "spec": "80 km/h · 6B · 3M3T · GoA2 · 86组 · 2008-2011造"
+    },
+    {
+     "model": "DKZ13",
+     "maker": "中车长春轨道客车股份有限公司/北京地铁车辆装备有限公司",
+     "line": "5号线",
+     "spec": "90 km/h · 6B · 3M3T · GoA2 · 61组 · 2006-2011造"
+    },
+    {
+     "model": "DKZ47",
+     "maker": "中车长春轨道客车股份有限公司/北京地铁车辆装备有限公司",
+     "line": "6号线",
+     "spec": "110 km/h · 8B · 6M2T · GoA2 · 64组 · 2011-2014造"
+    },
+    {
+     "model": "DKZ106",
+     "maker": "中车长春轨道客车股份有限公司/北京地铁车辆装备有限公司",
+     "line": "6号线",
+     "spec": "110 km/h · 8B · 6M2T · GoA2 · 20组 · 2018-2019造"
+    },
+    {
+     "model": "ZBM13",
+     "maker": "河北京车轨道交通车辆装备有限公司",
+     "line": "6号线",
+     "spec": "110 km/h · 8B · 6M2T · GoA2 · 8组 · 2023-2024造"
+    },
+    {
+     "model": "BDK01",
+     "maker": "北京地铁车辆装备有限公司",
+     "line": "7号线",
+     "spec": "110 km/h · 8B · 6M2T · GoA2 · 35组 · 2012-2013造"
+    },
+    {
+     "model": "BDK05",
+     "maker": "北京地铁车辆装备有限公司",
+     "line": "7号线",
+     "spec": "110 km/h · 8B · 6M2T · GoA2 · 33组 · 2018-2019造"
+    },
+    {
+     "model": "SFM12",
+     "maker": "中车青岛四方机车车辆股份有限公司/北京地铁车辆装备有限公司",
+     "line": "8号线",
+     "spec": "90 km/h · 6B · 3M3T · GoA2 · 39组 · 2010-2012造"
+    },
+    {
+     "model": "SFM42",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "8号线",
+     "spec": "90 km/h · 6B · 3M3T · GoA2 · 73组 · 2016-2018造"
+    },
+    {
+     "model": "DKZ33",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "9号线",
+     "spec": "90 km/h · 6B · 3M3T · GoA2 · 24组 · 2011-2012造"
+    },
+    {
+     "model": "BDK04",
+     "maker": "北京地铁车辆装备有限公司",
+     "line": "9号线",
+     "spec": "90 km/h · 6B · 3M3T · GoA2 · 14组 · 2018-2019造"
+    },
+    {
+     "model": "DKZ15",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "10号线",
+     "spec": "90 km/h · 6B · 3M3T · GoA2 · 43组 · 2007造"
+    },
+    {
+     "model": "DKZ34",
+     "maker": "中车长春轨道客车股份有限公司/中车大连机车车辆有限公司",
+     "line": "10号线",
+     "spec": "90 km/h · 6B · 3M3T · GoA2 · 41组 · 2011-2012造"
+    },
+    {
+     "model": "DKZ34",
+     "maker": "中车长春轨道客车股份有限公司/中车大连机车车辆有限公司",
+     "line": "10号线",
+     "spec": "90 km/h · 6B · 3M3T · GoA2 · 32组 · 2013-2014造"
+    },
+    {
+     "model": "ZBM04 (BRMA01)",
+     "maker": "北京地铁车辆装备有限公司",
+     "line": "11号线",
+     "spec": "110 km/h · 4A · 4M · GoA4 · 10组 · 2021-2022造"
+    },
+    {
+     "model": "ZBM05 (BRMA11)",
+     "maker": "河北京车轨道交通车辆装备有限公司",
+     "line": "12号线",
+     "spec": "90 km/h · 4A · 3M1T · GoA4 · 46组 · 2021-2023造"
+    },
+    {
+     "model": "CCD5049",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "12号线",
+     "spec": "90 km/h · 4A · 3M1T · GoA4 · 40组 · 2022-2023造"
+    },
+    {
+     "model": "DKZ6",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "13号线",
+     "spec": "80 km/h · 6B · 3M3T · GoA1 · 1组 · 2002造"
+    },
+    {
+     "model": "DKZ5(G)",
+     "maker": "中车长春轨道客车股份有限公司/北京地铁车辆装备有限公司",
+     "line": "13号线",
+     "spec": "80 km/h · 6B · 3M3T · GoA1 · 55组 · 2002-2004造"
+    },
+    {
+     "model": "ZBM15 (BRMB11)",
+     "maker": "河北京车轨道交通车辆装备有限公司",
+     "line": "13号线/18号线",
+     "spec": "100 km/h · 8B · 6M2T · GoA3 · 44组 · 2023-2026造"
+    },
+    {
+     "model": "CCD5091",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "13号线/18号线",
+     "spec": "100 km/h · 6B · 4M2T · GoA3 · 9组 · 2024-2026造"
+    },
+    {
+     "model": "ZBM18 (BRMB12)",
+     "maker": "河北京车轨道交通车辆装备有限公司",
+     "line": "13号线",
+     "spec": "100 km/h · 6B · 4M2T · GoA3 · 53组 · 2026-2027造"
+    },
+    {
+     "model": "DKZ53",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "14号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 38组 · 2012造"
+    },
+    {
+     "model": "SFM18",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "14号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 25组 · 2012-2014造"
+    },
+    {
+     "model": "DKZ31",
+     "maker": "中车长春轨道客车股份有限公司/北京地铁车辆装备有限公司",
+     "line": "15号线",
+     "spec": "110 km/h · 6B · 4M2T · GoA2 · 32组 · 2010造"
+    },
+    {
+     "model": "DKZ31",
+     "maker": "中车长春轨道客车股份有限公司/北京地铁车辆装备有限公司",
+     "line": "15号线",
+     "spec": "110 km/h · 6B · 4M2T · GoA2 · 2组 · 2013-2014造"
+    },
+    {
+     "model": "BDK08",
+     "maker": "河北京车轨道交通车辆装备有限公司",
+     "line": "15号线",
+     "spec": "120 km/h · 6B · 4M2T · GoA2 · 22组 · 2022-2024造"
+    },
+    {
+     "model": "DKZ93",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "16号线",
+     "spec": "90 km/h · 8A · 6M2T · GoA2 · 35组 · 2016-2020造"
+    },
+    {
+     "model": "SFM40",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "16号线",
+     "spec": "90 km/h · 8A · 6M2T · GoA2 · 29组 · 2016-2020造"
+    },
+    {
+     "model": "CCD5035",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "17号线",
+     "spec": "110 km/h · 8A · 6M2T · GoA4 · 38组 · 2021-2024造"
+    },
+    {
+     "model": "SFM79",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "17号线",
+     "spec": "120 km/h · 8A · 6M2T · GoA4 · 38组 · 2021-2024造"
+    },
+    {
+     "model": "CCD5034",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "19号线",
+     "spec": "140 km/h · 8A · 6M2T · GoA4 · 15组 · 2021造"
+    },
+    {
+     "model": "SFM80",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "19号线",
+     "spec": "135 km/h · 8A · 6M2T · GoA4 · 10组 · 2021造"
+    },
+    {
+     "model": "ZBS01 (BRSD01)",
+     "maker": "河北京车轨道交通车辆装备有限公司",
+     "line": "市郊22号线",
+     "spec": "160 km/h · 8D · 6M2T · GoA4 · 1组 · 2020-06-05造"
+    },
+    {
+     "model": "ZBS06 (BRSD11)",
+     "maker": "河北京车轨道交通车辆装备有限公司",
+     "line": "市郊22号线/市郊23号线",
+     "spec": "160 km/h · 8D · 6M2T · GoA4 · 48组 · 2024-2026造"
+    },
+    {
+     "model": "DKZ32",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "亦庄线(24号线)",
+     "spec": "90 km/h · 6B · 3M3T · GoA2 · 23组 · 2010造"
+    },
+    {
+     "model": "CED5001",
+     "maker": "北京中车长客二七轨道装备有限公司/北京地铁车辆装备有限公司",
+     "line": "亦庄线(24号线)",
+     "spec": "90 km/h · 6B · 4M2T · GoA2 · 4组 · 2023-2024造"
+    },
+    {
+     "model": "BJD01",
+     "maker": "中车长春轨道客车股份有限公司/北京地铁车辆装备有限公司",
+     "line": "房山线(25号线)/9号线",
+     "spec": "110 km/h · 6B · 4M2T · GoA2 · 21组 · 2010造"
+    },
+    {
+     "model": "DKZ76",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "燕房线(25号线)",
+     "spec": "90 km/h · 4B · 2M2T · GoA4 · 15组 · 2015-2016造"
+    },
+    {
+     "model": "SFM16",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "燕房线(25号线)",
+     "spec": "100 km/h · 4B · 2M2T · GoA4 · 1组 · 2017造"
+    },
+    {
+     "model": "BDK03",
+     "maker": "北京地铁车辆装备有限公司",
+     "line": "房山线(25号线)/9号线",
+     "spec": "110 km/h · 6B · 4M2T · GoA2 · 23组 · 2019-2020造"
+    },
+    {
+     "model": "BGM01",
+     "maker": "中车唐山机车车辆有限公司",
+     "line": "S1线(26号线)",
+     "spec": "110 km/h · 6x · 6M · GoA3 · 10组 · 2016-2017造"
+    },
+    {
+     "model": "SFM13",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "昌平线(27号线)",
+     "spec": "135 km/h · 6B · 4M2T · GoA2 · 15组 · 2010-2011造"
+    },
+    {
+     "model": "SFM21",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "昌平线(27号线)",
+     "spec": "135 km/h · 6B · 4M2T · GoA2 · 12组 · 2014-2015造"
+    },
+    {
+     "model": "SFM21",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "昌平线(27号线)",
+     "spec": "135 km/h · 6B · 4M2T · GoA2 · 5组 · 2017-2018造"
+    },
+    {
+     "model": "BDK07",
+     "maker": "北京地铁车辆装备有限公司",
+     "line": "昌平线(27号线)",
+     "spec": "110 km/h · 6B · 4M2T · GoA2 · 18组 · 2020-2022造"
+    },
+    {
+     "model": "SFM93",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "昌平线(27号线)",
+     "spec": "135 km/h · 6B · 4M2T · GoA2 · 18组 · 2020-2022造"
+    },
+    {
+     "model": "Sirio",
+     "maker": "中车大连机车车辆有限公司/珠海中车装备工程有限公司",
+     "line": "西郊线",
+     "spec": "80 km/h · 5x · 2M1T2F · GoA1 · 31组 · 2017-2018造"
+    },
+    {
+     "model": "QKZ5",
+     "maker": "长春长客-庞巴迪轨道车辆有限公司",
+     "line": "首都机场线",
+     "spec": "110 km/h · 4LA · 4M · GoA3 · 10组 · 2007-2008造"
+    },
+    {
+     "model": "CCD3004",
+     "maker": "长春长客-庞巴迪轨道车辆有限公司",
+     "line": "首都机场线",
+     "spec": "110 km/h · 4LA · 4M · GoA3 · 5组 · 2021造"
+    },
+    {
+     "model": "GSYE20",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "大兴机场线",
+     "spec": "160 km/h · 8D · 4M4T · GoA4 · 8组 · 2019造"
+    },
+    {
+     "model": "暂无型号",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "大兴机场线",
+     "spec": "160 km/h · 8D · 4M4T · GoA4 · 1组 · 2019造"
+    },
+    {
+     "model": "GSYE23",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "大兴机场线",
+     "spec": "160 km/h · 4D · 2M2T · GoA4 · 4组 · 2020造"
+    },
+    {
+     "model": "ZBS04",
+     "maker": "河北京车轨道交通车辆装备有限公司",
+     "line": "大兴机场线",
+     "spec": "160 km/h · 8D · 4M4T · GoA4 · 1组 · 2023造"
+    },
+    {
+     "model": "XYGYG120QM",
+     "maker": "沈阳新阳光机电科技有限公司",
+     "line": "前门大街",
+     "spec": "6 km/h · 1x · 1M · GoA0 · 1组 · 2023造"
+    },
+    {
+     "model": "BQK02",
+     "maker": "北京地铁车辆装备有限公司",
+     "line": "亦庄新城T1线",
+     "spec": "70 km/h · 5x · 2M1T2F · GoA1 · 19组 · 2018造"
+    },
+    {
+     "model": "Innovia APM100",
+     "maker": "庞巴迪运输Bombardier Transportation",
+     "line": "首都国际机场旅客捷运系统",
+     "spec": "60 km/h · 2x · -- · GoA4 · 18组 · 2008造"
+    },
+    {
+     "model": "Innovia APM300R",
+     "maker": "中车浦镇庞巴迪运输系统有限公司",
+     "line": "首都国际机场旅客捷运系统",
+     "spec": "80 km/h · 1x · -- · GoA4 · 9组 · 2021-2022造"
+    },
+    {
+     "model": "ZBS03 (BRSD02)",
+     "maker": "河北京车轨道交通车辆装备有限公司",
+     "line": "京雄快线/大兴机场线",
+     "spec": "200 km/h · 4D · 2M2T · GoA4 · 1组 · 2022-2023造"
+    },
+    {
+     "model": "D型城际动车组",
+     "maker": "中车唐山机车车辆有限公司",
+     "line": "京雄快线/大兴机场线",
+     "spec": "200 km/h · 4D · 2M2T · GoA4 · 1组 · 2023-07造"
+    },
+    {
+     "model": "GSYE61",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "京雄快线/大兴机场线",
+     "spec": "200 km/h · 8D · 4M4T · GoA4 · 4组 · 2025-2026造"
+    },
+    {
+     "model": "暂无 型号",
+     "maker": "中车唐山机车车辆有限公司",
+     "line": "京雄快线/大兴机场线",
+     "spec": "200 km/h · 8D · 4M4T · GoA4 · 7组 · 2025-2026造"
+    },
+    {
+     "model": "GSYE62",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "京雄快线/大兴机场线",
+     "spec": "200 km/h · 4D · 3M1T · GoA4 · 4组 · 2026造"
+    },
+    {
+     "model": "ARCG-6-D",
+     "maker": "重庆艾博瑞威轨道交通设备有限公司",
+     "line": "魏公芳华里",
+     "spec": "7 km/h · 4节编组 · 1M3T · GoA0 · 1组 · 2025造"
+    }
+   ]
+  },
+  {
+   "key": "sh",
+   "name": "上海",
+   "name_en": "Shanghai",
+   "trains": [
+    {
+     "model": "01A02",
+     "maker": "戴姆勒-克莱斯勒铁路运输系统（Adtranz）",
+     "line": "1号线",
+     "spec": "90 km/h · 8A · 6M2T · GoA2 · 5组 · 1992-1994造"
+    },
+    {
+     "model": "01A03",
+     "maker": "戴姆勒-克莱斯勒铁路运输系统（Adtranz）",
+     "line": "1号线",
+     "spec": "90 km/h · 8A · 6M2T · GoA2 · 9组 · 1997-2001造"
+    },
+    {
+     "model": "01A04",
+     "maker": "戴姆勒-克莱斯勒铁路运输系统（Adtranz）",
+     "line": "1号线",
+     "spec": "90 km/h · 8A · 6M2T · GoA2 · 12组 · 1997-2001造"
+    },
+    {
+     "model": "01A05",
+     "maker": "法国阿尔斯通公司/上海阿尔斯通交通设备有限公司 / 中车南京浦镇车辆有限公司",
+     "line": "1号线",
+     "spec": "90 km/h · 8A · 6M2T · GoA2 · 18组 · 2006-2007造"
+    },
+    {
+     "model": "01A06",
+     "maker": "中车株洲电力机车有限公司",
+     "line": "1号线",
+     "spec": "90 km/h · 8A · 6M2T · GoA2 · 11组 · 2016-2018造"
+    },
+    {
+     "model": "01A07",
+     "maker": "中车株洲电力机车有限公司",
+     "line": "1号线",
+     "spec": "90 km/h · 8A · 6M2T · GoA2 · 20组 · 2018-2020造"
+    },
+    {
+     "model": "02A01",
+     "maker": "Adtranz-Siemens",
+     "line": "2号线",
+     "spec": "90 km/h · 8A · 6M2T · GoA2 · 16组 · 1999-2001造"
+    },
+    {
+     "model": "02A02",
+     "maker": "中车南京浦镇车辆有限公司/上海轨道交通设备发展有限公司",
+     "line": "2号线",
+     "spec": "90 km/h · 8A · 6M2T · GoA3 · 21组 · 2007-2009造"
+    },
+    {
+     "model": "02A03",
+     "maker": "上海轨道交通设备发展有限公司/中车南京浦镇车辆有限公司",
+     "line": "2号线",
+     "spec": "90 km/h · 8A · 6M2T · GoA3 · 16组 · 2009-2010造"
+    },
+    {
+     "model": "PM109 (02A04)",
+     "maker": "中车南京浦镇车辆有限公司/上海轨道交通设备发展有限公司",
+     "line": "2号线",
+     "spec": "90 km/h · 8A · 6M2T · GoA3 · 16组 · 2017造"
+    },
+    {
+     "model": "02A05",
+     "maker": "中车株洲电力机车有限公司",
+     "line": "2号线",
+     "spec": "90 km/h · 8A · 6M2T · GoA3 · 31组 · 2018-2020造"
+    },
+    {
+     "model": "PM216 (03A01)",
+     "maker": "法国阿尔斯通公司/中车南京浦镇车辆有限公司",
+     "line": "3号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 28组 · 2002-2004造"
+    },
+    {
+     "model": "DKZ58 (03A02)",
+     "maker": "中车长春轨道客车股份有限公司/上海阿尔斯通交通设备有限公司",
+     "line": "3号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 8组 · 2014-2017造"
+    },
+    {
+     "model": "04A01",
+     "maker": "中车株洲电力机车有限公司",
+     "line": "4号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 28组 · 2005-2006造"
+    },
+    {
+     "model": "DKZ58 (04A02)",
+     "maker": "中车长春轨道客车股份有限公司/上海阿尔斯通交通设备有限公司",
+     "line": "4号线/3号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 27组 · 2014-2017造"
+    },
+    {
+     "model": "05C01",
+     "maker": "上海阿尔斯通交通设备有限公司",
+     "line": "5号线",
+     "spec": "80 km/h · 4C · 2M2T · GoA3 · 17组 · 2002-2004造"
+    },
+    {
+     "model": "CCD5001 (05C02)",
+     "maker": "中车长春轨道客车股份有限公司/上海阿尔斯通交通设备有限公司",
+     "line": "5号线",
+     "spec": "110 km/h · 6C · 4M2T · GoA3 · 33组 · 2017-2018造"
+    },
+    {
+     "model": "06C01",
+     "maker": "上海阿尔斯通交通设备有限公司",
+     "line": "6号线",
+     "spec": "80 km/h · 4C · 2M2T · GoA2 · 21组 · 2007-2008造"
+    },
+    {
+     "model": "DKZ20 (06C02)",
+     "maker": "中车长春轨道客车股份有限公司/上海阿尔斯通交通设备有限公司",
+     "line": "6号线",
+     "spec": "80 km/h · 4C · 2M2T · GoA2 · 11组 · 2009-2010造"
+    },
+    {
+     "model": "DKZ44 (06C03)",
+     "maker": "中车长春轨道客车股份有限公司/上海阿尔斯通交通设备有限公司",
+     "line": "6号线",
+     "spec": "80 km/h · 4C · 2M2T · GoA2 · 18组 · 2012-2013造"
+    },
+    {
+     "model": "CCD5010 (06C04)",
+     "maker": "中车长春轨道客车股份有限公司/上海阿尔斯通交通设备有限公司",
+     "line": "6号线",
+     "spec": "80 km/h · 4C · 2M2T · GoA2 · 26组 · 2018-2020造"
+    },
+    {
+     "model": "DKZ2x (07A01)",
+     "maker": "长春长客-庞巴迪轨道车辆有限公司",
+     "line": "7号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 42组 · 2008-2010造"
+    },
+    {
+     "model": "DKZ100 (07A02)",
+     "maker": "长春长客-庞巴迪轨道车辆有限公司",
+     "line": "7号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 30组 · 2017-2019造"
+    },
+    {
+     "model": "CCD5030 (07A03)",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "7号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 7组 · 2019-2020造"
+    },
+    {
+     "model": "08C01",
+     "maker": "上海阿尔斯通交通设备有限公司",
+     "line": "8号线",
+     "spec": "80 km/h · 6C · 4M2T · GoA2 · 28组 · 2006-2008造"
+    },
+    {
+     "model": "DKZ21 (08C02)",
+     "maker": "中车长春轨道客车股份有限公司/上海阿尔斯通交通设备有限公司",
+     "line": "8号线",
+     "spec": "80 km/h · 7C · 5M2T · GoA2 · 18组 · 2008-2010造"
+    },
+    {
+     "model": "DKZ39 (08C03)",
+     "maker": "中车长春轨道客车股份有限公司/上海阿尔斯通交通设备有限公司",
+     "line": "8号线",
+     "spec": "80 km/h · 7C · 5M2T · GoA2 · 20组 · 2010-2012造"
+    },
+    {
+     "model": "08C04",
+     "maker": "中车长春轨道客车股份有限公司/上海阿尔斯通交通设备有限公司",
+     "line": "8号线",
+     "spec": "80 km/h · 7C · 5M2T · GoA2 · 24组 · 2018-2020造"
+    },
+    {
+     "model": "09A01",
+     "maker": "长春长客-庞巴迪轨道车辆有限公司",
+     "line": "9号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 10组 · 2004-2005造"
+    },
+    {
+     "model": "09A02",
+     "maker": "长春长客-庞巴迪轨道车辆有限公司",
+     "line": "9号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 42组 · 2007-2008造"
+    },
+    {
+     "model": "DKZ87 (09A03)",
+     "maker": "长春长客-庞巴迪轨道车辆有限公司",
+     "line": "9号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 36组 · 2016-2018造"
+    },
+    {
+     "model": "CCD5018 (09A04)",
+     "maker": "长春长客-庞巴迪轨道车辆有限公司",
+     "line": "9号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 17组 · 2019-2022造"
+    },
+    {
+     "model": "PM164 (10A01)",
+     "maker": "中车南京浦镇车辆有限公司/上海阿尔斯通交通设备有限公司",
+     "line": "10号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA4 · 41组 · 2009-2012造"
+    },
+    {
+     "model": "PM108 (10A02)",
+     "maker": "中车南京浦镇车辆有限公司/上海阿尔斯通交通设备有限公司",
+     "line": "10号线",
+     "spec": "100 km/h · 6A · 4M2T · GoA4 · 26组 · 2018造"
+    },
+    {
+     "model": "11A01",
+     "maker": "中车株洲电力机车有限公司",
+     "line": "11号线",
+     "spec": "110 km/h · 6A · 4M2T · GoA2 · 66组 · 2008-2010造"
+    },
+    {
+     "model": "DKZ4x (11A02)",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "11号线",
+     "spec": "110 km/h · 6A · 4M2T · GoA2 · 6组 · 2012-2013造"
+    },
+    {
+     "model": "11A03",
+     "maker": "中车株洲电力机车有限公司",
+     "line": "11号线",
+     "spec": "110 km/h · 6A · 4M2T · GoA2 · 10组 · 2015-2016造"
+    },
+    {
+     "model": "DKZ4x (12A01)",
+     "maker": "长春长客-庞巴迪轨道车辆有限公司",
+     "line": "12号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 41组 · 2012-2013造"
+    },
+    {
+     "model": "CCD5003 (12A02)",
+     "maker": "长春长客-庞巴迪轨道车辆有限公司",
+     "line": "12号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 15组 · 2017-2018造"
+    },
+    {
+     "model": "CCD5019 (12A03)",
+     "maker": "长春长客-庞巴迪轨道车辆有限公司",
+     "line": "12号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 19组 · 2019-2020造"
+    },
+    {
+     "model": "PM0U (13A01)",
+     "maker": "中车南京浦镇车辆有限公司",
+     "line": "13号线",
+     "spec": "100 km/h · 6A · 4M2T · GoA2 · 24组 · 2012造"
+    },
+    {
+     "model": "PM085 (13A02)",
+     "maker": "中车南京浦镇车辆有限公司",
+     "line": "13号线",
+     "spec": "100 km/h · 6A · 4M2T · GoA2 · 38组 · 2015造"
+    },
+    {
+     "model": "PM255 (13A03)",
+     "maker": "中车南京浦镇车辆有限公司",
+     "line": "13号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA3 · 30组 · 2023-2025造"
+    },
+    {
+     "model": "PMAAK (13A04)",
+     "maker": "中车南京浦镇车辆有限公司",
+     "line": "13号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA3 · 6组 · 2025造"
+    },
+    {
+     "model": "PM125 (14A01)",
+     "maker": "中车南京浦镇车辆有限公司",
+     "line": "14号线",
+     "spec": "100 km/h · 8A · 6M2T · GoA4 · 49组 · 2019造"
+    },
+    {
+     "model": "CCD5026 (15A01)",
+     "maker": "中车长春轨道客车股份有限公司/上海阿尔斯通交通设备有限公司",
+     "line": "15号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA4 · 54组 · 2018-2021造"
+    },
+    {
+     "model": "16A01",
+     "maker": "中车株洲电力机车有限公司",
+     "line": "16号线",
+     "spec": "120 km/h · 3A · 2M1T · GoA2 · 46组 · 2012造"
+    },
+    {
+     "model": "16A02",
+     "maker": "中车株洲电力机车有限公司",
+     "line": "16号线",
+     "spec": "120 km/h · 6A · 4M2T · GoA2 · 15组 · 2019-2020造"
+    },
+    {
+     "model": "DKZ96 (17A01)",
+     "maker": "中车长春轨道客车股份有限公司/上海阿尔斯通交通设备有限公司",
+     "line": "17号线",
+     "spec": "110 km/h · 6A · 4M2T · GoA3 · 26组 · 2017-2018造"
+    },
+    {
+     "model": "DKZ97 (17A01)",
+     "maker": "中车长春轨道客车股份有限公司/上海阿尔斯通交通设备有限公司",
+     "line": "17号线",
+     "spec": "110 km/h · 6A · 4M2T · GoA3 · 1组 · 2017-2018造"
+    },
+    {
+     "model": "DKZ98 (17A01)",
+     "maker": "中车长春轨道客车股份有限公司/上海阿尔斯通交通设备有限公司",
+     "line": "17号线",
+     "spec": "110 km/h · 6A · 4M2T · GoA3 · 1组 · 2017-2018造"
+    },
+    {
+     "model": "CCD5077 (17A02)",
+     "maker": "上海阿尔斯通交通设备有限公司",
+     "line": "17号线",
+     "spec": "110 km/h · 6A · 4M2T · GoA3 · 10组 · 2023-2024造"
+    },
+    {
+     "model": "18A01",
+     "maker": "中车株洲电力机车有限公司",
+     "line": "18号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA4 · 50组 · 2019-2021造"
+    },
+    {
+     "model": "18A02",
+     "maker": "中车株洲电力机车有限公司",
+     "line": "18号线",
+     "spec": "90 km/h · 6A · -- · GoA4"
+    },
+    {
+     "model": "PMAP2",
+     "maker": "中车南京浦镇车辆有限公司",
+     "line": "21号线",
+     "spec": "-- · 6A · -- · 37组 · 2025-2026造"
+    },
+    {
+     "model": "PMAP3",
+     "maker": "中车南京浦镇车辆有限公司",
+     "line": "21号线",
+     "spec": "-- · 6A · -- · 6组 · 2026-2027造"
+    },
+    {
+     "model": "Innovia APM300",
+     "maker": "中车浦镇庞巴迪运输系统有限公司",
+     "line": "浦江线",
+     "spec": "80 km/h · 4x · 4M · GoA4 · 11组 · 2017-2018造"
+    },
+    {
+     "model": "CCD5008 (JY01A01)",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "浦东国际机场旅客捷运系统东线/浦东国际机场旅客捷运系统西线",
+     "spec": "110 km/h · 4A · 3M1T · GoA3 · 7组 · 2019造"
+    },
+    {
+     "model": "PM193",
+     "maker": "中车南京浦镇车辆有限公司",
+     "line": "临港新片区中运量1号线",
+     "spec": "80 km/h · 3DRT · 2M1T · GoA4 · 9组 · 2019造"
+    },
+    {
+     "model": "PM206",
+     "maker": "中车南京浦镇车辆有限公司",
+     "line": "临港新片区中运量2号线",
+     "spec": "80 km/h · 3DRT · 2M1T · GoA4 · 5组 · 2022造"
+    },
+    {
+     "model": "PM221",
+     "maker": "中车南京浦镇车辆有限公司",
+     "line": "临港新片区中运量3号线",
+     "spec": "80 km/h · 3DRT · 2M1T · GoA4 · 7组 · 2022造"
+    },
+    {
+     "model": "Citadis 302",
+     "maker": "法国阿尔斯通公司",
+     "line": "松江T1线/松江T2线",
+     "spec": "70 km/h · 5x · 2M1T2F · GoA1 · 30组 · 2017-2019造"
+    },
+    {
+     "model": "TR-08(4编组)",
+     "maker": "Thyssenkrupp/Siemens",
+     "line": "磁浮线",
+     "spec": "431 km/h · 4x · 4M · GoA4 · 1组 · 2002造"
+    },
+    {
+     "model": "TR-08(5编组)",
+     "maker": "Thyssenkrupp/Siemens",
+     "line": "磁浮线",
+     "spec": "431 km/h · 5x · 4M · GoA4 · 2组 · 2002造"
+    },
+    {
+     "model": "电力飞车",
+     "maker": "中车长春轨道客车股份有限公司/航空工业成都飞机工业(集团)有限责任公司",
+     "line": "磁浮线",
+     "spec": "500 km/h · 4x · 4M · GoA4 · 1组 · 2008造"
+    }
+   ]
+  },
+  {
+   "key": "cq",
+   "name": "重庆",
+   "name_en": "Chongqing",
+   "trains": [
+    {
+     "model": "DKZ101",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "环线",
+     "spec": "110 km/h · 6As · 5M1T · GoA2 · 60组 · 2017-2020造"
+    },
+    {
+     "model": "DKZ40",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "1号线",
+     "spec": "110 km/h · 6B · 4M2T · GoA2 · 11组 · 2010-2013造"
+    },
+    {
+     "model": "DKZ51",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "1号线",
+     "spec": "110 km/h · 6B · 4M2T · GoA2 · 16组 · 2012-2015造"
+    },
+    {
+     "model": "CCD5027",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "1号线",
+     "spec": "110 km/h · 6B · 4M2T · GoA2 · 11组 · 2018-2019造"
+    },
+    {
+     "model": "CCD5042",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "1号线",
+     "spec": "110 km/h · 6B · 4M2T · GoA2 · 12组 · 2020-2021造"
+    },
+    {
+     "model": "CCD5064",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "1号线/6号线",
+     "spec": "110 km/h · 6B · 4M2T · GoA2 · 12组 · 2022-2023造"
+    },
+    {
+     "model": "QKZ2/CCD3007B",
+     "maker": "重庆中车长客轨道车辆有限公司",
+     "line": "2号线",
+     "spec": "80 km/h · 8x · 6M2T · GoA0 · 6组 · 2006-2008造"
+    },
+    {
+     "model": "QKZ9/CCD3007C",
+     "maker": "重庆中车长客轨道车辆有限公司",
+     "line": "2号线",
+     "spec": "80 km/h · 6x · 5M1T · GoA2 · 22组 · 2010-2013造"
+    },
+    {
+     "model": "CCD3007",
+     "maker": "重庆中车长客轨道车辆有限公司",
+     "line": "2号线",
+     "spec": "80 km/h · 8x · 6M2T · GoA2 · 12组 · 2020-2021造"
+    },
+    {
+     "model": "CCD3012",
+     "maker": "重庆中车长客轨道车辆有限公司",
+     "line": "2号线",
+     "spec": "80 km/h · 8x · 6M2T · GoA2 · 7组 · 2022-2023造"
+    },
+    {
+     "model": "QKZ11",
+     "maker": "重庆中车长客轨道车辆有限公司",
+     "line": "3号线/空港线",
+     "spec": "110 km/h · 8x · 5M1T/6M2T · GoA2 · 58组 · 2010-2013造"
+    },
+    {
+     "model": "QKZ12",
+     "maker": "重庆中车长客轨道车辆有限公司",
+     "line": "3号线/空港线",
+     "spec": "110 km/h · 8x · 6M2T · GoA2 · 26组 · 2014-2017造"
+    },
+    {
+     "model": "CCD5015",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "4号线",
+     "spec": "110 km/h · 6As · 5M1T · GoA2 · 13组 · 2018-2019造"
+    },
+    {
+     "model": "CCD5061",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "4号线",
+     "spec": "110 km/h · 6As · 5M1T · GoA2"
+    },
+    {
+     "model": "SFM44",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "5号线",
+     "spec": "110 km/h · 6As · 5M1T · GoA2 · 32组 · 2016-2019造"
+    },
+    {
+     "model": "CCD5070",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "5号线",
+     "spec": "110 km/h · 6As · 5M1T · GoA2 · 17组 · 2022-2024造"
+    },
+    {
+     "model": "CCD5098",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "6号线",
+     "spec": "110 km/h · 6B · 4M2T · GoA2"
+    },
+    {
+     "model": "DKZ36",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "6号线/国博线/1号线",
+     "spec": "110 km/h · 6B · 4M2T · GoA2 · 26组 · 2010-2011造"
+    },
+    {
+     "model": "DKZ52",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "6号线/国博线",
+     "spec": "110 km/h · 6B · 4M2T · GoA2 · 16组 · 2012-2015造"
+    },
+    {
+     "model": "DKZ56",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "6号线/国博线",
+     "spec": "110 km/h · 6B · 4M2T · GoA2 · 21组 · 2012-2015造"
+    },
+    {
+     "model": "DKZ57",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "6号线/国博线/1号线",
+     "spec": "110 km/h · 6B · 4M2T · GoA2 · 19组 · 2014-2015造"
+    },
+    {
+     "model": "CCD5048",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "国博线",
+     "spec": "110 km/h · 6B · 4M2T · GoA2 · 12组 · 2020-2021造"
+    },
+    {
+     "model": "CCD5039",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "9号线",
+     "spec": "110 km/h · 6As · 5M1T · GoA2 · 38组 · 2019-2021造"
+    },
+    {
+     "model": "CCD5056",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "9号线",
+     "spec": "110 km/h · 6As · 5M1T · GoA2 · 38组 · 2021-2022造"
+    },
+    {
+     "model": "DKZ108",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "10号线",
+     "spec": "110 km/h · 6As · 5M1T · GoA2 · 26组 · 2016-2018造"
+    },
+    {
+     "model": "CCD5058",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "10号线",
+     "spec": "110 km/h · 6As · 5M1T · GoA2 · 27组 · 2021-2023造"
+    },
+    {
+     "model": "CCD5089",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "15号线",
+     "spec": "160 km/h · 6D · 4M2T · GoA4 · 17组 · 2025-2028造"
+    },
+    {
+     "model": "CCD5060",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "18号线",
+     "spec": "110 km/h · 6As · 5M1T · GoA2 · 37组 · 2021-2023造"
+    },
+    {
+     "model": "CCD5090",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "重庆轨道交通27号线",
+     "spec": "-- · 4D · -- · GoA2"
+    },
+    {
+     "model": "CCD5086",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "璧铜线",
+     "spec": "160 km/h · 4D · 3M1T · GoA3 · 6组 · 2024造"
+    },
+    {
+     "model": "CCD5051",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "江跳线",
+     "spec": "135 km/h · 6As · 5M1T · GoA2 · 15组 · 2021-2022造"
+    },
+    {
+     "model": "比亚迪云巴",
+     "maker": "广安比亚迪实业有限公司",
+     "line": "璧山云巴",
+     "spec": "80 km/h · 2x · 2M · GoA4 · 11组 · 2019-2020造"
+    },
+    {
+     "model": "CCD301x",
+     "maker": "重庆中车长客轨道车辆有限公司",
+     "line": "江北国际机场单轨捷运系统",
+     "spec": "80 km/h · 1x · 2M · GoA4 · 2组 · 2024-2025造"
+    },
+    {
+     "model": "暂无型号",
+     "maker": "-",
+     "line": "长江索道",
+     "spec": "-- · 1x · --"
+    },
+    {
+     "model": "暂无型号",
+     "maker": "-",
+     "line": "礼嘉时光缆车",
+     "spec": "-- · 1x · -- · GoA0"
+    },
+    {
+     "model": "暂无型号",
+     "maker": "沈阳新阳光机电科技有限公司",
+     "line": "观音桥星光缆车",
+     "spec": "5 km/h · 1x · 1M · GoA0 · 2组"
+    }
+   ]
+  },
+  {
+   "key": "sy",
+   "name": "沈阳",
+   "name_en": "Shenyang",
+   "trains": [
+    {
+     "model": "DKZ18",
+     "maker": "中车长春轨道客车股份有限公司/中车大连机车车辆有限公司",
+     "line": "1号线",
+     "spec": "90 km/h · 6B · 3M3T · GoA2 · 17组 · 2007-2010造"
+    },
+    {
+     "model": "SY1",
+     "maker": "中车大连机车车辆有限公司",
+     "line": "1号线",
+     "spec": "90 km/h · 6B · 3M3T · GoA2 · 15组 · 2010-2011造"
+    },
+    {
+     "model": "SY1DY",
+     "maker": "中车大连机车车辆有限公司",
+     "line": "1号线",
+     "spec": "90 km/h · 6B · 3M3T · GoA2 · 28组 · 2023-2024造"
+    },
+    {
+     "model": "SFM09",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "2号线",
+     "spec": "90 km/h · 6B · 3M3T · GoA2 · 20组 · 2010-2011造"
+    },
+    {
+     "model": "SFM29",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "2号线",
+     "spec": "90 km/h · 6B · 3M3T · GoA2 · 11组 · 2015-2016造"
+    },
+    {
+     "model": "SYM02",
+     "maker": "中车大连机车车辆有限公司",
+     "line": "2号线",
+     "spec": "90 km/h · 6B · 3M3T · GoA2 · 43组 · 2022-2023造"
+    },
+    {
+     "model": "SYM03",
+     "maker": "中车大连机车车辆有限公司",
+     "line": "3号线",
+     "spec": "90 km/h · 6B · 3M3T · GoA2"
+    },
+    {
+     "model": "SYM04",
+     "maker": "中车大连机车车辆有限公司",
+     "line": "4号线",
+     "spec": "90 km/h · 6B · 3M3T · GoA2 · 35组 · 2021-2023造"
+    },
+    {
+     "model": "SYM09",
+     "maker": "中车大连机车车辆有限公司",
+     "line": "9号线",
+     "spec": "90 km/h · 6B · 3M3T · GoA2 · 30组 · 2018-2019造"
+    },
+    {
+     "model": "SYM10",
+     "maker": "中车大连机车车辆有限公司",
+     "line": "10号线",
+     "spec": "90 km/h · 6B · 3M4T · GoA2 · 27组 · 2019-2020造"
+    },
+    {
+     "model": "QKZ",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "沈阳浑南现代有轨电车",
+     "spec": "70 km/h · 3x · -- · GoA0 · 20组 · 2012-2013造"
+    },
+    {
+     "model": "QKZ",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "沈阳浑南现代有轨电车",
+     "spec": "80 km/h · 5x · 2M2F1T · GoA0 · 10组 · 2012-2013造"
+    },
+    {
+     "model": "QKZ",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "沈阳浑南现代有轨电车",
+     "spec": "70 km/h · 3x · -- · GoA0 · 30组 · 2014-2016造"
+    },
+    {
+     "model": "SF",
+     "maker": "珠海中车装备工程有限公司",
+     "line": "沈阳浑南现代有轨电车",
+     "spec": "70 km/h · 3x · -- · GoA0 · 5组 · 2020-2021造"
+    }
+   ]
+  },
+  {
+   "key": "dl",
+   "name": "大连",
+   "name_en": "Dalian",
+   "trains": [
+    {
+     "model": "DLDT-1",
+     "maker": "中车大连机车车辆有限公司",
+     "line": "1号线",
+     "spec": "90 km/h · 6B · 4M2T · GoA2 · 41组"
+    },
+    {
+     "model": "DLDT-1",
+     "maker": "中车大连机车车辆有限公司",
+     "line": "2号线",
+     "spec": "90 km/h · 6B · 4M2T · GoA2 · 52组"
+    },
+    {
+     "model": "FG00",
+     "maker": "中车大连机车车辆有限公司",
+     "line": "3号线",
+     "spec": "100 km/h · 4B · 2M2T · GoA2 · 10组 · 2002-2003造"
+    },
+    {
+     "model": "FG01",
+     "maker": "中车大连机车车辆有限公司",
+     "line": "3号线",
+     "spec": "100 km/h · 4B · 2M2T · GoA2 · 10组 · 2007-2008造"
+    },
+    {
+     "model": "FG02",
+     "maker": "中车大连机车车辆有限公司",
+     "line": "3号线",
+     "spec": "100 km/h · 4B · 2M2T · GoA2 · 8组 · 2007-2008造"
+    },
+    {
+     "model": "FG3",
+     "maker": "中车大连机车车辆有限公司",
+     "line": "3号线",
+     "spec": "100 km/h · 4B · 2M2T · GoA2 · 10组 · 2016-2018造"
+    },
+    {
+     "model": "DLDT5",
+     "maker": "中车大连机车车辆有限公司",
+     "line": "5号线",
+     "spec": "90 km/h · 6B · 4M2T · GoA2 · 29组 · 2022造"
+    },
+    {
+     "model": "FG2",
+     "maker": "中车大连机车车辆有限公司",
+     "line": "12号线",
+     "spec": "100 km/h · 4B · 2M2T · GoA2 · 16组 · 2013造"
+    },
+    {
+     "model": "DLDT-1G",
+     "maker": "中车大连机车车辆有限公司",
+     "line": "13号线/3号线支线",
+     "spec": "135 km/h · 4B · 2M2T · GoA0 · 20组 · 2020-2021造"
+    },
+    {
+     "model": "FG4",
+     "maker": "中车大连机车车辆有限公司/珠海中车装备工程有限公司",
+     "line": "202路",
+     "spec": "70 km/h · 3x · 2M1T · GoA0 · 8组 · 2016-2018造"
+    },
+    {
+     "model": "DL3000",
+     "maker": "日本车辆/满铁沙河口工厂",
+     "line": "201路",
+     "spec": "45 km/h · 1x · 0.5M0.5T · GoA0 · 43组 · 1934-1943造"
+    },
+    {
+     "model": "DL4000",
+     "maker": "满铁沙河口工厂",
+     "line": "201路",
+     "spec": "45 km/h · 1x · 0.5M0.5T · GoA0 · 14组 · 1935-1938造"
+    },
+    {
+     "model": "DL6WA",
+     "maker": "大连现代轨道交通有限公司",
+     "line": "202路",
+     "spec": "60 km/h · 3x · 2M1T · GoA1 · 52组 · 2002-2005造"
+    }
+   ]
+  },
+  {
+   "key": "cc",
+   "name": "长春",
+   "name_en": "Changchun",
+   "trains": [
+    {
+     "model": "DKZ60",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "1号线",
+     "spec": "90 km/h · 6B · -- · GoA2 · 22组 · 2014-2016造"
+    },
+    {
+     "model": "DKZ61",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "2号线",
+     "spec": "90 km/h · 6B · -- · GoA2 · 22组 · 2014-2016造"
+    },
+    {
+     "model": "QKZ3 (CCQG2000)",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "3号线",
+     "spec": "80 km/h · 3C2 · 2M1T · GoA2 · 20组 · 2007造"
+    },
+    {
+     "model": "QKZ7 (CCQG3000)",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "3号线/4号线",
+     "spec": "80 km/h · 6C2 · 4M2T · GoA2 · 50组 · 2010-2011造"
+    },
+    {
+     "model": "CCD3001 (CCQG3500)",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "3号线/8号线",
+     "spec": "80 km/h · 6C2 · 4M2T · GoA2 · 31组 · 2017造"
+    },
+    {
+     "model": "CCD3001 (CCQG4000)",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "3号线/4号线",
+     "spec": "80 km/h · 6C2 · 4M2T · GoA2 · 27组 · 2021-2022造"
+    },
+    {
+     "model": "CCD5074",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "2号线",
+     "spec": "90 km/h · 6B · -- · GoA2 · 18组 · 2023-2024造"
+    },
+    {
+     "model": "CCD5075",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "6号线",
+     "spec": "90 km/h · 6B · -- · GoA2 · 31组 · 2022-2024造"
+    },
+    {
+     "model": "SY-YG14-2 (809型)",
+     "maker": "沈阳新阳光机电科技有限公司",
+     "line": "54路",
+     "spec": "45 km/h · 1x · 1M · GoA0 · 1组 · 2002造"
+    },
+    {
+     "model": "SY-YG16-B/D (900型)",
+     "maker": "沈阳新阳光机电科技有限公司",
+     "line": "54路/55路",
+     "spec": "70 km/h · 1x · 1M · GoA0 · 44组 · 2014造"
+    },
+    {
+     "model": "SY-YG12-1 (仿200型)",
+     "maker": "沈阳新阳光机电科技有限公司",
+     "line": "54路",
+     "spec": "70 km/h · 1x · -- · GoA0 · 2组 · 2017造"
+    },
+    {
+     "model": "长春号",
+     "maker": "沈阳新阳光机电科技有限公司",
+     "line": "55路",
+     "spec": "70 km/h · 1x · -- · GoA0 · 1组 · 2017造"
+    }
+   ]
+  },
+  {
+   "key": "hb",
+   "name": "哈尔滨",
+   "name_en": "Harbin",
+   "trains": [
+    {
+     "model": "DKZ46",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "1号线",
+     "spec": "80 km/h · 6B · 3M3T · GoA2 · 17组 · 2011-2013造"
+    },
+    {
+     "model": "CCD5032",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "2号线",
+     "spec": "90 km/h · 6B · -- · GoA2 · 30组 · 2019-2021造"
+    },
+    {
+     "model": "CCD5036",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "3号线",
+     "spec": "90 km/h · 6B · --"
+    }
+   ]
+  },
+  {
+   "key": "cz",
+   "name": "常州",
+   "name_en": "Changzhou",
+   "trains": [
+    {
+     "model": "PM111",
+     "maker": "中车南京浦镇车辆有限公司",
+     "line": "1号线",
+     "spec": "90 km/h · 6B · 4M2T · GoA2 · 20组 · 2017造"
+    },
+    {
+     "model": "PM162",
+     "maker": "中车南京浦镇车辆有限公司",
+     "line": "2号线",
+     "spec": "90 km/h · 6B · 4M2T · GoA2 · 21组 · 2019造"
+    }
+   ]
+  },
+  {
+   "key": "jh",
+   "name": "金华",
+   "name_en": "Jinhua",
+   "trains": [
+    {
+     "model": "CCD5038",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "金义线/义东线",
+     "spec": "135 km/h · 6B · 4M2T · GoA3 · 23组 · 2019-2021造"
+    },
+    {
+     "model": "CCD5052",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "金义线/义东线",
+     "spec": "135 km/h · 6B · 4M2T · GoA3 · 27组 · 2022-2023造"
+    }
+   ]
+  },
+  {
+   "key": "sz",
+   "name": "深圳",
+   "name_en": "Shenzhen",
+   "trains": [
+    {
+     "model": "MOVIA 456 (01A2206庞)",
+     "maker": "长春长客-庞巴迪轨道车辆有限公司",
+     "line": "1号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 22组 · 2002-2005造"
+    },
+    {
+     "model": "DKZ25 (01A0406长)",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "1号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 4组 · 2006-2007造"
+    },
+    {
+     "model": "SZL01 (01A2606株)",
+     "maker": "中车株洲电力机车有限公司",
+     "line": "1号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 26组 · 2007-2009造"
+    },
+    {
+     "model": "SZL01 (01A3306株)",
+     "maker": "中车株洲电力机车有限公司",
+     "line": "1号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 33组 · 2012-2014造"
+    },
+    {
+     "model": "DKZ25 (02A3506长)",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "2号线/8号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 35组 · 2009-2011造"
+    },
+    {
+     "model": "DKZ25 (02A1606长)",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "2号线/8号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 16组 · 2012-2014造"
+    },
+    {
+     "model": "SZL02 (02A0606株)",
+     "maker": "中车株洲电力机车有限公司",
+     "line": "2号线/8号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 6组 · 2017-2019造"
+    },
+    {
+     "model": "DKZ24 (03B4306长)",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "3号线",
+     "spec": "110 km/h · 6B · 4M2T · GoA2 · 43组 · 2008-2010造"
+    },
+    {
+     "model": "PM076 (03B3306浦)",
+     "maker": "中车南京浦镇车辆有限公司",
+     "line": "3号线",
+     "spec": "110 km/h · 6B · 4M2T · GoA2 · 33组 · 2014造"
+    },
+    {
+     "model": "PMA01 (03B2206浦)",
+     "maker": "中车南京浦镇车辆有限公司",
+     "line": "3号线",
+     "spec": "-- · 6B · 4M2T · GoA2 · 12组 · 2024-2025造"
+    },
+    {
+     "model": "PMA02 (03B2206浦)",
+     "maker": "中车南京浦镇车辆有限公司",
+     "line": "3号线",
+     "spec": "-- · 6B · 4M2T · GoA2 · 10组 · 2024-2025造"
+    },
+    {
+     "model": "PM071",
+     "maker": "中车南京浦镇车辆有限公司",
+     "line": "4号线",
+     "spec": "90 km/h · 6A · 3M3T · GoA2 · 28组 · 2013造"
+    },
+    {
+     "model": "PM124",
+     "maker": "中车南京浦镇车辆有限公司",
+     "line": "4号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 24组 · 2018造"
+    },
+    {
+     "model": "SZL05 (05A0806株)",
+     "maker": "中车株洲电力机车有限公司",
+     "line": "5号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 8组 · 2009-2011造"
+    },
+    {
+     "model": "SZL05 (05A2206株)",
+     "maker": "中车株洲电力机车有限公司",
+     "line": "5号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 22组 · 2009-2011造"
+    },
+    {
+     "model": "DKZ25 (05A2106长)",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "5号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 21组 · 2012-2014造"
+    },
+    {
+     "model": "SZL05 (05A0706株)",
+     "maker": "中车株洲电力机车有限公司",
+     "line": "5号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 7组 · 2017-2019造"
+    },
+    {
+     "model": "CCD5094 (05A3906长)",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "5号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 21组 · 2022-2024造"
+    },
+    {
+     "model": "PM129 (06A5106浦)",
+     "maker": "中车南京浦镇车辆有限公司",
+     "line": "6号线",
+     "spec": "110 km/h · 6A · 4M2T · GoA2 · 51组 · 2018造"
+    },
+    {
+     "model": "PM212 (6ZB0906浦)",
+     "maker": "中车南京浦镇车辆有限公司",
+     "line": "6号线支线",
+     "spec": "135 km/h · 6B · 4M2T · GoA4 · 9组 · 2021造"
+    },
+    {
+     "model": "DKZ8x (07A0203长)",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "7号线",
+     "spec": "90 km/h · 3A · 2M1T · GoA2 · 2组 · 2015-2016造"
+    },
+    {
+     "model": "DKZ8x (07A4106长)",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "7号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 41组 · 2015-2016造"
+    },
+    {
+     "model": "08A2406株",
+     "maker": "中车株洲电力机车有限公司",
+     "line": "8号线/2号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 24组 · 2017-2020造"
+    },
+    {
+     "model": "DKZ78 (09A2906长)",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "9号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 26组 · 2015-2017造"
+    },
+    {
+     "model": "DKZ79 (09A2906长)",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "9号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 1组 · 2015-2017造"
+    },
+    {
+     "model": "DKZ80 (09A2906长)",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "9号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 1组 · 2015-2017造"
+    },
+    {
+     "model": "DKZ81 (09A2906长)",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "9号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 1组 · 2015-2017造"
+    },
+    {
+     "model": "CCD5020 (09A2206长)",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "9号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 22组 · 2018-2019造"
+    },
+    {
+     "model": "CCD5023 (10A3508长)",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "10号线",
+     "spec": "90 km/h · 8A · 6M2T · GoA2 · 35组 · 2019-2020造"
+    },
+    {
+     "model": "SZL11 (11A3308株)",
+     "maker": "中车株洲电力机车有限公司",
+     "line": "11号线",
+     "spec": "135 km/h · 8A · 6M2T · GoA4 · 33组 · 2013-2015造"
+    },
+    {
+     "model": "CCD5085 (11A4008长)",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "11号线",
+     "spec": "135 km/h · 8A · 6M2T · GoA4 · 40组 · 2024-2025造"
+    },
+    {
+     "model": "PM196 (12A5606浦)",
+     "maker": "中车南京浦镇车辆有限公司/中车广东轨道交通车辆有限公司",
+     "line": "12号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA4 · 56组 · 2021造"
+    },
+    {
+     "model": "PMA8R (12A2006浦)",
+     "maker": "中车南京浦镇车辆有限公司",
+     "line": "12号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA4 · 20组 · 2024-2025造"
+    },
+    {
+     "model": "SFM108 (13A1908四)",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "13号线",
+     "spec": "120 km/h · 8A · 6M2T · GoA4 · 19组 · 2022-2024造"
+    },
+    {
+     "model": "CCD5055 (14A4408长)",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "14号线",
+     "spec": "135 km/h · 8A · 6M2T · GoA4 · 44组 · 2020-2022造"
+    },
+    {
+     "model": "SZL16 (16A3206株)",
+     "maker": "中车株洲电力机车有限公司",
+     "line": "16号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA4 · 32组 · 2022-2023造"
+    },
+    {
+     "model": "SZL16 (16A1206株)",
+     "maker": "中车株洲电力机车有限公司",
+     "line": "16号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA4 · 12组 · 2024-2025造"
+    },
+    {
+     "model": "CCD5054 (20A0908长)",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "20号线",
+     "spec": "140 km/h · 8A · 6M2T · GoA4 · 9组 · 2020-2022造"
+    },
+    {
+     "model": "比亚迪云巴",
+     "maker": "广安比亚迪实业有限公司",
+     "line": "坪山云巴1号线",
+     "spec": "80 km/h · 4x · 4M · GoA4 · 12组 · 2022-2023造"
+    },
+    {
+     "model": "暂无型号",
+     "maker": "中车株洲电力机车有限公司",
+     "line": "龙华1路/龙华2路",
+     "spec": "80 km/h · 4x · 3M1T · GoA1 · 15组 · 2016-2017造"
+    },
+    {
+     "model": "暂无型号",
+     "maker": "中车株洲电力机车有限公司",
+     "line": "龙华1路/龙华2路",
+     "spec": "80 km/h · 4x · 3M1T · GoA1 · 2025-2026造"
+    },
+    {
+     "model": "Innovia APM300",
+     "maker": "中车浦镇阿尔斯通运输系统有限公司",
+     "line": "宝安国际机场旅客捷运系统",
+     "spec": "80 km/h · 3x · 3M · GoA4 · 18组 · 2019-2020造"
+    },
+    {
+     "model": "CRH6A(后期)",
+     "maker": "中车广东轨道交通车辆有限公司",
+     "line": "广东城际（广惠城际铁路/广肇城际铁路/穗深城际铁路）",
+     "spec": "200 km/h · 8节编组 · 4M4T · CTCS3 · 16组"
+    },
+    {
+     "model": "CRH6F (0001样车)",
+     "maker": "中车南京浦镇车辆有限公司",
+     "line": "广东城际（广惠城际铁路/广肇城际铁路）",
+     "spec": "160 km/h · 8节编组 · 4M4T · CTCS2 · 1组 · 2016-03造"
+    },
+    {
+     "model": "CRH6F (0651样车)",
+     "maker": "中车广东轨道交通车辆有限公司",
+     "line": "广东城际（广惠城际铁路/广肇城际铁路）",
+     "spec": "160 km/h · 8节编组 · 4M4T · CTCS2 · 1组 · 2016-08造"
+    },
+    {
+     "model": "CRH6F (0479样车)",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "广东城际（广惠城际铁路/广肇城际铁路）",
+     "spec": "160 km/h · 8节编组 · 4M4T · CTCS2 · 1组 · 2013-07造"
+    },
+    {
+     "model": "CRH6F (0650样车)",
+     "maker": "中车南京浦镇车辆有限公司",
+     "line": "广东城际（广惠城际铁路/广肇城际铁路）",
+     "spec": "160 km/h · 8节编组 · 4M4T · CTCS2 · 1组 · 2016-03造"
+    },
+    {
+     "model": "CRH1A-200",
+     "maker": "青岛四方庞巴迪铁路运输设备有限公司",
+     "line": "广深城际铁路",
+     "spec": "220 km/h · 8节编组 · 5M3T · CTCS2 · 6组 · 2008-08造"
+    },
+    {
+     "model": "CRH6A(舒适版)",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "广深城际铁路",
+     "spec": "200 km/h · 8节编组 · 4M4T · CTCS2 · 6组"
+    },
+    {
+     "model": "CRH6F(2.0)",
+     "maker": "中车广东轨道交通车辆有限公司",
+     "line": "深惠城际",
+     "spec": "160 km/h · 8节编组 · 4M4T · CTCS2 · 8组"
+    }
+   ]
+  },
+  {
+   "key": "cd",
+   "name": "成都",
+   "name_en": "Chengdu",
+   "trains": [
+    {
+     "model": "SFM06",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "1号线",
+     "spec": "90 km/h · 6B · 4M2T · GoA2 · 17组 · 2007-2009造"
+    },
+    {
+     "model": "SFM06",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "1号线",
+     "spec": "90 km/h · 6B · 4M2T · GoA2 · 3组 · 2012-2013造"
+    },
+    {
+     "model": "SFM26",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "1号线",
+     "spec": "90 km/h · 6B · 4M2T · GoA2 · 9组 · 2012-2013造"
+    },
+    {
+     "model": "SFM32",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "1号线",
+     "spec": "90 km/h · 6B · 4M2T · GoA2 · 18组 · 2014-2015造"
+    },
+    {
+     "model": "SFM52",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "1号线",
+     "spec": "90 km/h · 6B · 4M2T · GoA2 · 26组 · 2017-2018造"
+    },
+    {
+     "model": "SFM14",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "2号线",
+     "spec": "90 km/h · 6B · 4M2T · GoA2 · 42组 · 2013-2014造"
+    },
+    {
+     "model": "SFM32",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "2号线",
+     "spec": "90 km/h · 6B · 4M2T · GoA2 · 18组 · 2013-2014造"
+    },
+    {
+     "model": "SFM87",
+     "maker": "中车青岛四方机车车辆股份有限公司/成都中车四方轨道车辆有限公司",
+     "line": "2号线",
+     "spec": "90 km/h · 6B · 4M2T · GoA2 · 10组 · 2020-2021造"
+    },
+    {
+     "model": "DKZ67",
+     "maker": "中车长春轨道客车股份有限公司/中车成都机车车辆有限公司",
+     "line": "3号线",
+     "spec": "90 km/h · 6B · 4M2T · GoA2 · 72组 · 2014-2016造"
+    },
+    {
+     "model": "DKZ68",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "4号线",
+     "spec": "90 km/h · 6B · 4M2T · GoA2 · 62组 · 2014-2016造"
+    },
+    {
+     "model": "CCD5013",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "5号线",
+     "spec": "110 km/h · 8A · 6M2T · GoA2 · 62组 · 2018-2022造"
+    },
+    {
+     "model": "SFM58",
+     "maker": "中车青岛四方机车车辆股份有限公司/成都中车四方轨道车辆有限公司",
+     "line": "6号线",
+     "spec": "90 km/h · 8A · 6M2T · GoA2 · 75组 · 2017-2020造"
+    },
+    {
+     "model": "SFM12x",
+     "maker": "中车青岛四方机车车辆股份有限公司/成都中车四方轨道车辆有限公司",
+     "line": "6号线",
+     "spec": "90 km/h · 8A · 6M2T · GoA2 · 33组 · 2023-2024造"
+    },
+    {
+     "model": "SFM45",
+     "maker": "中车青岛四方机车车辆股份有限公司/成都中车四方轨道车辆有限公司",
+     "line": "7号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 44组 · 2016-2017造"
+    },
+    {
+     "model": "SFM88",
+     "maker": "中车青岛四方机车车辆股份有限公司/成都中车四方轨道车辆有限公司",
+     "line": "7号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 10组 · 2022-2024造"
+    },
+    {
+     "model": "CCD5022",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "8号线",
+     "spec": "90 km/h · 6A · 6M2T · GoA2 · 43组 · 2019-2020造"
+    },
+    {
+     "model": "CCD5072",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "8号线",
+     "spec": "90 km/h · 6A · 6M2T · GoA2 · 11组 · 2023-2025造"
+    },
+    {
+     "model": "CCD5021",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "9号线",
+     "spec": "110 km/h · 8A · 6M2T · GoA4 · 26组 · 2018-2020造"
+    },
+    {
+     "model": "SFM46",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "10号线",
+     "spec": "120 km/h · 6A · 4M2T · GoA2 · 6组 · 2016-2018造"
+    },
+    {
+     "model": "SFM57",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "10号线",
+     "spec": "120 km/h · 6A · 4M2T · GoA2 · 40组 · 2017-2019造"
+    },
+    {
+     "model": "SFM116",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "10号线",
+     "spec": "110 km/h · 6A · 4M2T · GoA2 · 2组 · 2022造"
+    },
+    {
+     "model": "CCD5076",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "13号线",
+     "spec": "160 km/h · 8A · 6M2T · GoA4 · 30组 · 2024-2025造"
+    },
+    {
+     "model": "SFM64",
+     "maker": "中车成都机车车辆有限公司",
+     "line": "17号线",
+     "spec": "160 km/h · 8A · 6M2T · GoA2 · 20组 · 2018-2021造"
+    },
+    {
+     "model": "SFM64",
+     "maker": "中车成都机车车辆有限公司",
+     "line": "18号线",
+     "spec": "160 km/h · 8A · 6M2T · GoA2 · 26组 · 2019-2020造"
+    },
+    {
+     "model": "SFM115",
+     "maker": "中车成都机车车辆有限公司",
+     "line": "17号线/18号线",
+     "spec": "160 km/h · 8A · 6M2T · GoA2 · 39组 · 2023-2024造"
+    },
+    {
+     "model": "SFM113",
+     "maker": "中车青岛四方机车车辆股份有限公司/成都中车四方轨道车辆有限公司",
+     "line": "19号线",
+     "spec": "160 km/h · 4A · 3M1T · GoA2 · 42组 · 2022-2024造"
+    },
+    {
+     "model": "SFM117",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "27号线",
+     "spec": "90 km/h · 6B · 4M2T · GoA4 · 29组 · 2022-2024造"
+    },
+    {
+     "model": "CCD5073",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "30号线",
+     "spec": "-- · 6B · 4M2T · GoA4 · 36组 · 2024-2025造"
+    },
+    {
+     "model": "SFM121",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "市域S3线",
+     "spec": "160 km/h · 4A · 3M1T · GoA2 · 11组 · 2022-2024造"
+    },
+    {
+     "model": "CCD301x",
+     "maker": "中车长春轨道客车股份有限公司/成都市新筑路桥机械股份有限公司",
+     "line": "都江堰M—TR旅游客运专线",
+     "spec": "70 km/h · 3x · -- · 22组 · 2022-2023造"
+    },
+    {
+     "model": "QKZ29",
+     "maker": "成都中车长客轨道车辆有限公司/成都市新筑路桥机械股份有限公司",
+     "line": "蓉2号线/蓉2号线支线",
+     "spec": "70 km/h · 5x · -- · 42组 · 2017-2018造"
+    },
+    {
+     "model": "Innovia APM300",
+     "maker": "中车浦镇阿尔斯通运输系统有限公司",
+     "line": "天府国际机场旅客捷运系统",
+     "spec": "80 km/h · 2x · 2M · GoA4 · 2组 · 2020-2021造"
+    },
+    {
+     "model": "暂无型号",
+     "maker": "中车资阳机车有限公司",
+     "line": "都四铁路",
+     "spec": "120 km/h · 4节编组 · 4M · 1组 · 2022-11造"
+    },
+    {
+     "model": "SY-10",
+     "maker": "沈阳新阳光机电科技有限公司",
+     "line": "安仁古镇有轨电车",
+     "spec": "45 km/h · 1x · 1M · GoA0 · 2组 · 2016造"
+    },
+    {
+     "model": "CRH6A(智能版)",
+     "maker": "中车成都机车车辆有限公司",
+     "line": "成都都市圈铁路",
+     "spec": "200 km/h · 8节编组 · 4M4T · CTCS2 · 3组 · 2022-05造"
+    },
+    {
+     "model": "CRH6A-A",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "成都都市圈铁路",
+     "spec": "200 km/h · 4节编组 · 2M2T · CTCS2 · 10组 · 2018-12造"
+    },
+    {
+     "model": "CRH6A-A",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "成都都市圈铁路",
+     "spec": "200 km/h · 4节编组 · 2M2T · CTCS2 · 10组 · 2020-06造"
+    },
+    {
+     "model": "CRH6A-A",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "成都都市圈铁路",
+     "spec": "200 km/h · 4节编组 · 2M2T · CTCS2 · 1组 · 2017-09造"
+    },
+    {
+     "model": "CRH6A-A(智能版)",
+     "maker": "中车成都机车车辆有限公司",
+     "line": "成都都市圈铁路",
+     "spec": "200 km/h · 4节编组 · 2M2T · CTCS2 · 5组 · 2022-04造"
+    }
+   ]
+  },
+  {
+   "key": "qd",
+   "name": "青岛",
+   "name_en": "Qingdao",
+   "trains": [
+    {
+     "model": "SFM62",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "1号线",
+     "spec": "90 km/h · 6B · 4M2T · GoA2 · 66组 · 2019-2020造"
+    },
+    {
+     "model": "CETROVO",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "1号线",
+     "spec": "90 km/h · 6B · 4M2T · GoA2 · 1组 · 2024造"
+    },
+    {
+     "model": "SFM43",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "2号线",
+     "spec": "90 km/h · 6B · 4M2T · GoA2 · 25组 · 2016-2017造"
+    },
+    {
+     "model": "SFM84？",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "2号线",
+     "spec": "90 km/h · 6B · 4M2T · GoA2 · 2020-2021造"
+    },
+    {
+     "model": "SFM12x",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "2号线",
+     "spec": "90 km/h · 6B · 4M2T · GoA2 · 2024-2025造"
+    },
+    {
+     "model": "SFM17",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "3号线",
+     "spec": "90 km/h · 6B · 4M2T · GoA2 · 24组 · 2013-2015造"
+    },
+    {
+     "model": "SFM55？",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "3号线",
+     "spec": "90 km/h · 6B · 4M2T · GoA2 · 2015-2016造"
+    },
+    {
+     "model": "SFM55？",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "3号线",
+     "spec": "90 km/h · 6B · 4M2T · GoA2 · 1组 · 2016造"
+    },
+    {
+     "model": "SFM103",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "4号线",
+     "spec": "90 km/h · 6B · 4M2T · GoA2 · 37组 · 2021-2023造"
+    },
+    {
+     "model": "SFM118",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "6号线",
+     "spec": "135 km/h · 6B · 4M2T · GoA4 · 29组 · 2022-2024造"
+    },
+    {
+     "model": "SFM12x",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "青岛地铁7号线",
+     "spec": "-- · 6B · -- · GoA2 · 2024-2025造"
+    },
+    {
+     "model": "SFM143",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "青岛地铁8号线支线",
+     "spec": "--"
+    },
+    {
+     "model": "SFM71",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "8号线",
+     "spec": "-- · 6B · 4M2T · GoA2 · 67组 · 2018-2020造"
+    },
+    {
+     "model": "SFM12x",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "8号线",
+     "spec": "-- · 6B · -- · GoA2 · 1组 · 2024-2025造"
+    },
+    {
+     "model": "SFM41",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "11号线（蓝谷快线）",
+     "spec": "135 km/h · 4B · 2M2T · GoA2 · 40组 · 2016-2018造"
+    },
+    {
+     "model": "SFM49",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "13号线（西海岸快线）",
+     "spec": "135 km/h · 4B · 2M2T · GoA2 · 62组 · 2016-2018造"
+    },
+    {
+     "model": "SFY03",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "城阳1号线",
+     "spec": "70 km/h · 3编组铰接 · 3动架/1拖架 · GoA0 · 6组 · 2015造"
+    },
+    {
+     "model": "SFY03",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "城阳1号线",
+     "spec": "70 km/h · 3编组铰接 · 3动架/1拖架 · GoA0 · 1组 · 2015造"
+    }
+   ]
+  },
+  {
+   "key": "sjz",
+   "name": "石家庄",
+   "name_en": "Shijiazhuang",
+   "trains": [
+    {
+     "model": "暂无型号",
+     "maker": "中车唐山机车车辆有限公司",
+     "line": "1号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 2016-2017造"
+    },
+    {
+     "model": "暂无型号",
+     "maker": "中车唐山机车车辆有限公司",
+     "line": "1号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 2018-2019造"
+    },
+    {
+     "model": "SFM7x",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "2号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 2019-2020造"
+    },
+    {
+     "model": "SFM39",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "3号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 20组 · 2016-2017造"
+    },
+    {
+     "model": "SFM85？",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "3号线",
+     "spec": "90 km/h · 6A · 4M2T · GoA2 · 2020-2021造"
+    }
+   ]
+  },
+  {
+   "key": "tj",
+   "name": "天津",
+   "name_en": "Tianjin",
+   "trains": [
+    {
+     "model": "DKZ9",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "1号线",
+     "spec": "90 km/h · 6准B · 3M3T · 8组 · 2004-2006造"
+    },
+    {
+     "model": "DKZ14",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "1号线",
+     "spec": "90 km/h · 6准B · 3M3T · 17组 · 2004-2006造"
+    },
+    {
+     "model": "暂无型号",
+     "maker": "唐山轨道客车股份有限公司",
+     "line": "1号线",
+     "spec": "90 km/h · 6准B · 3M3T · 19组 · 2016造"
+    },
+    {
+     "model": "暂无型号",
+     "maker": "唐山轨道客车股份有限公司",
+     "line": "1号线",
+     "spec": "90 km/h · 6准B · 3M3T · 16组 · 2024-2025造"
+    },
+    {
+     "model": "TJM02",
+     "maker": "中车大连机车车辆有限公司",
+     "line": "2号线",
+     "spec": "90 km/h · 6B · 3M3T · 23组 · 2009-2011造"
+    },
+    {
+     "model": "DKZ63",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "2号线",
+     "spec": "80 km/h · 6B · 3M3T · 4组 · 2014-2015造"
+    },
+    {
+     "model": "暂无型号",
+     "maker": "中车大连机车车辆有限公司",
+     "line": "2号线",
+     "spec": "90 km/h · 6B · 3M3T · 2023-2025造"
+    },
+    {
+     "model": "SFM10",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "3号线",
+     "spec": "80 km/h · 6B · 3M3T · 27组 · 2009-2011造"
+    },
+    {
+     "model": "SFM10",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "3号线",
+     "spec": "80 km/h · 6B · 3M3T · 4组 · 2013造"
+    },
+    {
+     "model": "SFM12x",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "3号线",
+     "spec": "80 km/h · 6B · 3M3T · 2023造"
+    },
+    {
+     "model": "暂无型号",
+     "maker": "唐山轨道客车股份有限公司",
+     "line": "4号线",
+     "spec": "90 km/h · 6B · 4M2T · 2020-2021造"
+    },
+    {
+     "model": "暂无型号",
+     "maker": "唐山轨道客车股份有限公司",
+     "line": "4号线",
+     "spec": "90 km/h · 6B · 4M2T · 2025-2026造"
+    },
+    {
+     "model": "暂无型号",
+     "maker": "唐山轨道客车股份有限公司",
+     "line": "5号线",
+     "spec": "90 km/h · 6B · 4M2T · 30组 · 2018-2019造"
+    },
+    {
+     "model": "SFM1xx",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "5号线",
+     "spec": "90 km/h · 7B · 5M2T · 1组 · 2019造"
+    },
+    {
+     "model": "SFM33",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "6号线",
+     "spec": "90 km/h · 6B · 4M2T · 15组 · 2015-2015造"
+    },
+    {
+     "model": "SFM73",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "6号线",
+     "spec": "90 km/h · 6B · 4M2T · 30组 · 2017-2018造"
+    },
+    {
+     "model": "SFM104",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "7号线",
+     "spec": "6A · 4M2T · 28组 · 2022-2024造"
+    },
+    {
+     "model": "CCD5057",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "8号线",
+     "spec": "90 km/h · 6A · 4M2T · 12组 · 2020-2021造"
+    },
+    {
+     "model": "CCD509x",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "8号线",
+     "spec": "90 km/h · 6A · 4M2T · 2024-2025造"
+    },
+    {
+     "model": "CCD510x",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "8号线",
+     "spec": "90 km/h · 6A · 4M2T · 2024-2025造"
+    },
+    {
+     "model": "DKZ7",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "9号线",
+     "spec": "110 km/h · 4B · 2M2T · 29组 · 2003-2004造"
+    },
+    {
+     "model": "DKZ19",
+     "maker": "中车长春轨道客车股份有限公司",
+     "line": "9号线",
+     "spec": "110 km/h · 4B · 2M2T · 9组 · 2009-2010造"
+    },
+    {
+     "model": "SFM134",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "9号线",
+     "spec": "110 km/h · 4B · 2M2T · 10组 · 2024-2025造"
+    },
+    {
+     "model": "SFM89",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "10号线",
+     "spec": "90 km/h · 6B · 4M2T · 22组 · 2019-2021造"
+    },
+    {
+     "model": "暂无型号",
+     "maker": "唐山轨道客车股份有限公司",
+     "line": "11号线",
+     "spec": "90 km/h · 6B · 4M2T · 23组 · 2022-2023造"
+    },
+    {
+     "model": "暂无型号",
+     "maker": "中车大连机车车辆有限公司",
+     "line": "Z4线",
+     "spec": "6A · 4M2T · 2025-2026造"
+    },
+    {
+     "model": "SFM120",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "津静线/5号线",
+     "spec": "135 km/h · 6B · 4M2T · 4组 · 2023-2024造"
+    },
+    {
+     "model": "SFM120",
+     "maker": "中车青岛四方机车车辆股份有限公司",
+     "line": "津静线/5号线",
+     "spec": "135 km/h · 3B · 2M1T · 10组 · 2023-2024造"
+    }
+   ]
+  },
+  {
+   "key": "wx",
+   "name": "无锡",
+   "name_en": "Wuxi",
+   "trains": [
+    {
+     "model": "WXL1",
+     "maker": "中车株洲电力机车有限公司",
+     "line": "1号线",
+     "spec": "90 km/h · 6B · 4M2T · GoA2 · 22组 · 2016造"
+    },
+    {
+     "model": "WXL1B",
+     "maker": "中车株洲电力机车有限公司",
+     "line": "1号线",
+     "spec": "90 km/h · 6B · 4M2T · GoA2 · 5组 · 2019造"
+    },
+    {
+     "model": "PM065",
+     "maker": "中车南京浦镇车辆有限公司",
+     "line": "2号线",
+     "spec": "90 km/h · 6B · 4M2T · GoA2 · 23组 · 2017造"
+    },
+    {
+     "model": "PM122",
+     "maker": "中车南京浦镇车辆有限公司",
+     "line": "3号线",
+     "spec": "90 km/h · 6B · 4M2T · GoA2 · 2019造"
+    },
+    {
+     "model": "PM147",
+     "maker": "中车南京浦镇车辆有限公司",
+     "line": "3号线",
+     "spec": "90 km/h · 6B · 4M2T · GoA2 · 1组 · 2019造"
+    },
+    {
+     "model": "WXL4",
+     "maker": "中车株洲电力机车有限公司",
+     "line": "4号线",
+     "spec": "90 km/h · 6B · 4M2T · GoA2 · 25组 · 2020-2021造"
+    },
+    {
+     "model": "WXS1",
+     "maker": "中车株洲电力机车有限公司",
+     "line": "S1线/1号线",
+     "spec": "135 km/h · 6B · 4M2T · GoA2 · 2023-2024造"
+    }
+   ]
+  }
+ ]
+}
+"""#
+
+    static let structureIndexJSON = #"""
+{
+ "bj:七里庄": {
+  "spatial": "bj-七里庄-spatial.jpg",
+  "plan": "bj-七里庄-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/97r18NQxzS8_XkE9LBVCX.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/zVFqZMiPhFHRJG1k3c7aY.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B8%83%E9%87%8C%E5%BA%84-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B8%83%E9%87%8C%E5%BA%84-plan.jpg.b64"
+  }
+ },
+ "bj:北京南站": {
+  "spatial": "bj-北京南站-spatial.jpg",
+  "plan": "bj-北京南站-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/fmJHhj2E1vFTOOjsAV9uG.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/fUa5zNbmIVwvmP-YsHy8f.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%8C%97%E4%BA%AC%E5%8D%97%E7%AB%99-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%8C%97%E4%BA%AC%E5%8D%97%E7%AB%99-plan.jpg.b64"
+  }
+ },
+ "bj:北安河": {
+  "spatial": "bj-北安河-spatial.jpg",
+  "plan": "bj-北安河-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/9vDzUr6VEFJBRJiYLIu8L.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/XnULKuOQVIe-6Ch-z-dno.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%8C%97%E5%AE%89%E6%B2%B3-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%8C%97%E5%AE%89%E6%B2%B3-plan.jpg.b64"
+  }
+ },
+ "bj:十里河": {
+  "spatial": "bj-十里河-spatial.jpg",
+  "plan": "bj-十里河-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/ymzjN2qnFCMr7t1fjq33A.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/YTO-0jqtYBvc_ea-DIe60.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%8D%81%E9%87%8C%E6%B2%B3-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%8D%81%E9%87%8C%E6%B2%B3-plan.jpg.b64"
+  }
+ },
+ "bj:善各庄": {
+  "spatial": "bj-善各庄-spatial.jpg",
+  "plan": "bj-善各庄-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/zm4uKPZWfFI_olEWaZGi0.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/ORrfD8NCFyGkm_9Nq7B2j.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%96%84%E5%90%84%E5%BA%84-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%96%84%E5%90%84%E5%BA%84-plan.jpg.b64"
+  }
+ },
+ "bj:嘉会湖": {
+  "spatial": "bj-嘉会湖-spatial.jpg",
+  "plan": "bj-嘉会湖-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/dHFDmK3JZmUWZtiUR29Bz.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/HcYDKFiKUCGk3qPCMw61r.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%98%89%E4%BC%9A%E6%B9%96-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%98%89%E4%BC%9A%E6%B9%96-plan.jpg.b64"
+  }
+ },
+ "bj:国家图书馆": {
+  "spatial": "bj-国家图书馆-spatial.jpg",
+  "plan": "bj-国家图书馆-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/BYnUsqSbpORjPjqDolTMn.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/MEMdYeWesvZrclZJAnCgO.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%9B%BD%E5%AE%B6%E5%9B%BE%E4%B9%A6%E9%A6%86-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%9B%BD%E5%AE%B6%E5%9B%BE%E4%B9%A6%E9%A6%86-plan.jpg.b64"
+  }
+ },
+ "bj:大望路": {
+  "spatial": "bj-大望路-spatial.jpg",
+  "plan": "bj-大望路-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/1b0k4eu9ytNRpdUOAlMAB.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/jBdByxDk5pgJoCsFL_beM.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%A4%A7%E6%9C%9B%E8%B7%AF-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%A4%A7%E6%9C%9B%E8%B7%AF-plan.jpg.b64"
+  }
+ },
+ "bj:天宫院": {
+  "spatial": "bj-天宫院-spatial.jpg",
+  "plan": "bj-天宫院-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/oU1mcfWm6ugoUKx9v7cLr.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/wodUECuhdykqbYCZZb2nb.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%A4%A9%E5%AE%AB%E9%99%A2-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%A4%A9%E5%AE%AB%E9%99%A2-plan.jpg.b64"
+  }
+ },
+ "bj:安河桥北": {
+  "spatial": "bj-安河桥北-spatial.jpg",
+  "plan": "bj-安河桥北-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/eV16_BgYmeiSL_TTh9reE.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/Rvq8Hnp4cFt5jbcFJ62L0.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%AE%89%E6%B2%B3%E6%A1%A5%E5%8C%97-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%AE%89%E6%B2%B3%E6%A1%A5%E5%8C%97-plan.jpg.b64"
+  }
+ },
+ "bj:宛平城": {
+  "spatial": "bj-宛平城-spatial.jpg",
+  "plan": "bj-宛平城-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/ZwSl5xQUB2Tojvsdwf4bK.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/vOXC42J-3YT8fp9fMvd3p.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%AE%9B%E5%B9%B3%E5%9F%8E-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%AE%9B%E5%B9%B3%E5%9F%8E-plan.jpg.b64"
+  }
+ },
+ "bj:宣武门": {
+  "spatial": "bj-宣武门-spatial.jpg",
+  "plan": "bj-宣武门-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/K1QNdeuzrvRZHfntJC_46.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/xXGoF0dUxxL6teSC32fS0.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%AE%A3%E6%AD%A6%E9%97%A8-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%AE%A3%E6%AD%A6%E9%97%A8-plan.jpg.b64"
+  }
+ },
+ "bj:工人体育场": {
+  "spatial": "bj-工人体育场-spatial.jpg",
+  "plan": "bj-工人体育场-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/wZSSqZET-uXUwFadn5d6y.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/1xiAcRsl-pHPxs6EfbN-3.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%B7%A5%E4%BA%BA%E4%BD%93%E8%82%B2%E5%9C%BA-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%B7%A5%E4%BA%BA%E4%BD%93%E8%82%B2%E5%9C%BA-plan.jpg.b64"
+  }
+ },
+ "bj:张郭庄": {
+  "spatial": "bj-张郭庄-spatial.jpg",
+  "plan": "bj-张郭庄-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/StkxXAb-H59dmO71qgMEG.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/2ylTBcQBtdUOGpDsG638d.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%BC%A0%E9%83%AD%E5%BA%84-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%BC%A0%E9%83%AD%E5%BA%84-plan.jpg.b64"
+  }
+ },
+ "bj:未来科学城北": {
+  "spatial": "bj-未来科学城北-spatial.jpg",
+  "plan": "bj-未来科学城北-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/vj9RgR2t89e3ExoxATgAs.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/131KIDJgjCw0mh0aXOn37.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%9C%AA%E6%9D%A5%E7%A7%91%E5%AD%A6%E5%9F%8E%E5%8C%97-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%9C%AA%E6%9D%A5%E7%A7%91%E5%AD%A6%E5%9F%8E%E5%8C%97-plan.jpg.b64"
+  }
+ },
+ "bj:海淀黄庄": {
+  "spatial": "bj-海淀黄庄-spatial.jpg",
+  "plan": "bj-海淀黄庄-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/qyOiEoobO7L_T8eCuZjxT.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/SExfOog8fHdomUvfYX408.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%B5%B7%E6%B7%80%E9%BB%84%E5%BA%84-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%B5%B7%E6%B7%80%E9%BB%84%E5%BA%84-plan.jpg.b64"
+  }
+ },
+ "bj:西单": {
+  "spatial": "bj-西单-spatial.jpg",
+  "plan": "bj-西单-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/RGcS8kcpWeb8_XX6Kq0rx.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/KkqXKG46cbuy8pAJWE5MC.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%A5%BF%E5%8D%95-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%A5%BF%E5%8D%95-plan.jpg.b64"
+  }
+ },
+ "bj:西直门": {
+  "spatial": "bj-西直门-spatial.jpg",
+  "plan": "bj-西直门-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/J_Gt5AGB2FYPdALTrj0HD.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/-i1Lgs_x2rkrRr3tN5NMY.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%A5%BF%E7%9B%B4%E9%97%A8-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%A5%BF%E7%9B%B4%E9%97%A8-plan.jpg.b64"
+  }
+ },
+ "bj:西苑": {
+  "spatial": "bj-西苑-spatial.jpg",
+  "plan": "bj-西苑-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/G6oBUgXQMLmwwx5g6IyEB.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/AoNI4JMPDSrbOEme8mYt_.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%A5%BF%E8%8B%91-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%A5%BF%E8%8B%91-plan.jpg.b64"
+  }
+ },
+ "bj:角门西": {
+  "spatial": "bj-角门西-spatial.jpg",
+  "plan": "bj-角门西-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/LAapwIWYHr3fhkzMf7qC9.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/R6JbPHsFcdoobP1z0q7Ki.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%A7%92%E9%97%A8%E8%A5%BF-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%A7%92%E9%97%A8%E8%A5%BF-plan.jpg.b64"
+  }
+ },
+ "bj:金台路": {
+  "spatial": "bj-金台路-spatial.jpg",
+  "plan": "bj-金台路-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/FEaBM8HrCB7d6A3O6iIJS.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/rXg8XnRvcPiiGxv0KO6Wr.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E9%87%91%E5%8F%B0%E8%B7%AF-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E9%87%91%E5%8F%B0%E8%B7%AF-plan.jpg.b64"
+  }
+ },
+ "sh:虹桥火车站": {
+  "spatial": "sh-虹桥火车站-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1041.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99-spatial.jpg.b64"
+  }
+ },
+ "sh:交通大学": {
+  "spatial": "sh-交通大学-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1050.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E4%BA%A4%E9%80%9A%E5%A4%A7%E5%AD%A6-spatial.jpg.b64"
+  }
+ },
+ "sh:陕西南路": {
+  "spatial": "sh-陕西南路-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1052.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E9%99%95%E8%A5%BF%E5%8D%97%E8%B7%AF-spatial.jpg.b64"
+  }
+ },
+ "sh:一大会址·新天地": {
+  "spatial": "sh-一大会址·新天地-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1053.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E4%B8%80%E5%A4%A7%E4%BC%9A%E5%9D%80%C2%B7%E6%96%B0%E5%A4%A9%E5%9C%B0-spatial.jpg.b64"
+  }
+ },
+ "sh:豫园": {
+  "spatial": "sh-豫园-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1055.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E8%B1%AB%E5%9B%AD-spatial.jpg.b64"
+  }
+ },
+ "sh:南京东路": {
+  "spatial": "sh-南京东路-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1056.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E5%8D%97%E4%BA%AC%E4%B8%9C%E8%B7%AF-spatial.jpg.b64"
+  }
+ },
+ "sh:海伦路": {
+  "spatial": "sh-海伦路-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1059.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E6%B5%B7%E4%BC%A6%E8%B7%AF-spatial.jpg.b64"
+  }
+ },
+ "sh:邮电新村": {
+  "spatial": "sh-邮电新村-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1060.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E9%82%AE%E7%94%B5%E6%96%B0%E6%9D%91-spatial.jpg.b64"
+  }
+ },
+ "sh:四平路": {
+  "spatial": "sh-四平路-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1061.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E5%9B%9B%E5%B9%B3%E8%B7%AF-spatial.jpg.b64"
+  }
+ },
+ "sh:三门路": {
+  "spatial": "sh-三门路-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1066.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E4%B8%89%E9%97%A8%E8%B7%AF-spatial.jpg.b64"
+  }
+ },
+ "sh:新江湾城": {
+  "spatial": "sh-新江湾城-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1068.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E6%96%B0%E6%B1%9F%E6%B9%BE%E5%9F%8E-spatial.jpg.b64"
+  }
+ },
+ "sh:花桥": {
+  "spatial": "sh-花桥-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1114.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E8%8A%B1%E6%A1%A5-spatial.jpg.b64"
+  }
+ },
+ "sh:上海西站": {
+  "spatial": "sh-上海西站-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1142.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E4%B8%8A%E6%B5%B7%E8%A5%BF%E7%AB%99-spatial.jpg.b64"
+  }
+ },
+ "sh:真如": {
+  "spatial": "sh-真如-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1143.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E7%9C%9F%E5%A6%82-spatial.jpg.b64"
+  }
+ },
+ "sh:隆德路": {
+  "spatial": "sh-隆德路-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1146.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E9%9A%86%E5%BE%B7%E8%B7%AF-spatial.jpg.b64"
+  }
+ },
+ "sh:徐家汇": {
+  "spatial": "sh-徐家汇-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1149.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E5%BE%90%E5%AE%B6%E6%B1%87-spatial.jpg.b64"
+  }
+ },
+ "sh:东方体育中心": {
+  "spatial": "sh-东方体育中心-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1154.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E4%B8%9C%E6%96%B9%E4%BD%93%E8%82%B2%E4%B8%AD%E5%BF%83-spatial.jpg.b64"
+  }
+ },
+ "sh:迪士尼": {
+  "spatial": "sh-迪士尼-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1163.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E8%BF%AA%E5%A3%AB%E5%B0%BC-spatial.jpg.b64"
+  }
+ },
+ "sh:漕宝路": {
+  "spatial": "sh-漕宝路-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1227.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E6%BC%95%E5%AE%9D%E8%B7%AF-spatial.jpg.b64"
+  }
+ },
+ "sh:大木桥路": {
+  "spatial": "sh-大木桥路-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1231.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E5%A4%A7%E6%9C%A8%E6%A1%A5%E8%B7%AF-spatial.jpg.b64"
+  }
+ },
+ "sh:嘉善路": {
+  "spatial": "sh-嘉善路-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1232.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E5%98%89%E5%96%84%E8%B7%AF-spatial.jpg.b64"
+  }
+ },
+ "sh:南京西路": {
+  "spatial": "sh-南京西路-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1234.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E5%8D%97%E4%BA%AC%E8%A5%BF%E8%B7%AF-spatial.jpg.b64"
+  }
+ },
+ "sh:汉中路": {
+  "spatial": "sh-汉中路-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1235.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E6%B1%89%E4%B8%AD%E8%B7%AF-spatial.jpg.b64"
+  }
+ },
+ "sh:大连路": {
+  "spatial": "sh-大连路-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1240.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E5%A4%A7%E8%BF%9E%E8%B7%AF-spatial.jpg.b64"
+  }
+ },
+ "sh:金沙江路": {
+  "spatial": "sh-金沙江路-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1327.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E9%87%91%E6%B2%99%E6%B1%9F%E8%B7%AF-spatial.jpg.b64"
+  }
+ },
+ "sh:马当路": {
+  "spatial": "sh-马当路-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1337.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E9%A9%AC%E5%BD%93%E8%B7%AF-spatial.jpg.b64"
+  }
+ },
+ "sh:静安寺": {
+  "spatial": "sh-静安寺-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1434.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E9%9D%99%E5%AE%89%E5%AF%BA-spatial.jpg.b64"
+  }
+ },
+ "sh:陆家嘴": {
+  "spatial": "sh-陆家嘴-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1438.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E9%99%86%E5%AE%B6%E5%98%B4-spatial.jpg.b64"
+  }
+ },
+ "sh:浦东大道": {
+  "spatial": "sh-浦东大道-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1440.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E6%B5%A6%E4%B8%9C%E5%A4%A7%E9%81%93-spatial.jpg.b64"
+  }
+ },
+ "sh:云山路": {
+  "spatial": "sh-云山路-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1445.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E4%BA%91%E5%B1%B1%E8%B7%AF-spatial.jpg.b64"
+  }
+ },
+ "sh:蓝天路": {
+  "spatial": "sh-蓝天路-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1446.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E8%93%9D%E5%A4%A9%E8%B7%AF-spatial.jpg.b64"
+  }
+ },
+ "sh:上海南站": {
+  "spatial": "sh-上海南站-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1532.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E4%B8%8A%E6%B5%B7%E5%8D%97%E7%AB%99-spatial.jpg.b64"
+  }
+ },
+ "sh:娄山关路": {
+  "spatial": "sh-娄山关路-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1538.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E5%A8%84%E5%B1%B1%E5%85%B3%E8%B7%AF-spatial.jpg.b64"
+  }
+ },
+ "sh:顾村公园": {
+  "spatial": "sh-顾村公园-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1550.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E9%A1%BE%E6%9D%91%E5%85%AC%E5%9B%AD-spatial.jpg.b64"
+  }
+ },
+ "sh:龙阳路": {
+  "spatial": "sh-龙阳路-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1621.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E9%BE%99%E9%98%B3%E8%B7%AF-spatial.jpg.b64"
+  }
+ },
+ "sh:杨高中路": {
+  "spatial": "sh-杨高中路-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1834.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E6%9D%A8%E9%AB%98%E4%B8%AD%E8%B7%AF-spatial.jpg.b64"
+  }
+ },
+ "sh:民生路": {
+  "spatial": "sh-民生路-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1835.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E6%B0%91%E7%94%9F%E8%B7%AF-spatial.jpg.b64"
+  }
+ },
+ "sh:江浦路": {
+  "spatial": "sh-江浦路-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://service.shmetro.com/skin/zct/1840.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E6%B1%9F%E6%B5%A6%E8%B7%AF-spatial.jpg.b64"
+  }
+ },
+ "sh:虹桥2号航站楼": {
+  "spatial": null,
+  "plan": "sh-虹桥2号航站楼-plan.jpg",
+  "sources": {
+   "plan": "https://service.shmetro.com/skin/zct/1042.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E8%99%B9%E6%A1%A52%E5%8F%B7%E8%88%AA%E7%AB%99%E6%A5%BC-plan.jpg.b64"
+  }
+ },
+ "sh:虹桥1号航站楼": {
+  "spatial": null,
+  "plan": "sh-虹桥1号航站楼-plan.jpg",
+  "sources": {
+   "plan": "https://service.shmetro.com/skin/zct/1043.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E8%99%B9%E6%A1%A51%E5%8F%B7%E8%88%AA%E7%AB%99%E6%A5%BC-plan.jpg.b64"
+  }
+ },
+ "sh:虹桥路": {
+  "spatial": null,
+  "plan": "sh-虹桥路-plan.jpg",
+  "sources": {
+   "plan": "https://service.shmetro.com/skin/zct/1049.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E8%99%B9%E6%A1%A5%E8%B7%AF-plan.jpg.b64"
+  }
+ },
+ "sh:老西门": {
+  "spatial": null,
+  "plan": "sh-老西门-plan.jpg",
+  "sources": {
+   "plan": "https://service.shmetro.com/skin/zct/1054.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E8%80%81%E8%A5%BF%E9%97%A8-plan.jpg.b64"
+  }
+ },
+ "sh:嘉定北": {
+  "spatial": null,
+  "plan": "sh-嘉定北-plan.jpg",
+  "sources": {
+   "plan": "https://service.shmetro.com/skin/zct/1131.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E5%98%89%E5%AE%9A%E5%8C%97-plan.jpg.b64"
+  }
+ },
+ "sh:曹杨路": {
+  "spatial": null,
+  "plan": "sh-曹杨路-plan.jpg",
+  "sources": {
+   "plan": "https://service.shmetro.com/skin/zct/1145.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E6%9B%B9%E6%9D%A8%E8%B7%AF-plan.jpg.b64"
+  }
+ },
+ "sh:江苏路": {
+  "spatial": null,
+  "plan": "sh-江苏路-plan.jpg",
+  "sources": {
+   "plan": "https://service.shmetro.com/skin/zct/1147.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sh-%E6%B1%9F%E8%8B%8F%E8%B7%AF-plan.jpg.b64"
+  }
+ },
+ "sy:沈阳北站": {
+  "spatial": null,
+  "plan": "sy-沈阳北站-plan.jpg",
+  "sources": {
+   "plan": "http://zrzyj.shenyang.gov.cn/zxbs/gsgg/jsxmfapqphgs/202302/W020230203620466101470.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sy-%E6%B2%88%E9%98%B3%E5%8C%97%E7%AB%99-plan.jpg.b64"
+  }
+ },
+ "sy:皇寺路": {
+  "spatial": null,
+  "plan": "sy-皇寺路-plan.jpg",
+  "sources": {
+   "plan": "http://zrzyj.shenyang.gov.cn/zxbs/gsgg/jsxmfapqphgs/202302/W020230203620466101470.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sy-%E7%9A%87%E5%AF%BA%E8%B7%AF-plan.jpg.b64"
+  }
+ },
+ "sy:市府大路": {
+  "spatial": null,
+  "plan": "sy-市府大路-plan.jpg",
+  "sources": {
+   "plan": "http://zrzyj.shenyang.gov.cn/zxbs/gsgg/jsxmfapqphgs/202302/W020230203620466101470.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sy-%E5%B8%82%E5%BA%9C%E5%A4%A7%E8%B7%AF-plan.jpg.b64"
+  }
+ },
+ "sy:太原街": {
+  "spatial": null,
+  "plan": "sy-太原街-plan.jpg",
+  "sources": {
+   "plan": "http://zrzyj.shenyang.gov.cn/zxbs/gsgg/jsxmfapqphgs/202302/W020230203620466101470.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sy-%E5%A4%AA%E5%8E%9F%E8%A1%97-plan.jpg.b64"
+  }
+ },
+ "sy:南阳湖街": {
+  "spatial": null,
+  "plan": "sy-南阳湖街-plan.jpg",
+  "sources": {
+   "plan": "https://zrzyj.shenyang.gov.cn/zxbs/gsgg/jsxmfapqphgs/202409/W020240927640633652251.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sy-%E5%8D%97%E9%98%B3%E6%B9%96%E8%A1%97-plan.jpg.b64"
+  }
+ },
+ "sy:大通湖街": {
+  "spatial": null,
+  "plan": "sy-大通湖街-plan.jpg",
+  "sources": {
+   "plan": "https://zrzyj.shenyang.gov.cn/zxbs/gsgg/jsxmfapqphgs/202409/W020240927640633652251.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sy-%E5%A4%A7%E9%80%9A%E6%B9%96%E8%A1%97-plan.jpg.b64"
+  }
+ },
+ "sy:工业大学": {
+  "spatial": null,
+  "plan": "sy-工业大学-plan.jpg",
+  "sources": {
+   "plan": "https://zrzyj.shenyang.gov.cn/zxbs/gsgg/jsxmfapqphgs/202409/P020240927637417267877.pdf"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sy-%E5%B7%A5%E4%B8%9A%E5%A4%A7%E5%AD%A6-plan.jpg.b64"
+  }
+ },
+ "sy:余良": {
+  "spatial": null,
+  "plan": "sy-余良-plan.jpg",
+  "sources": {
+   "plan": "https://zrzyj.shenyang.gov.cn/zxbs/gsgg/jsxmfapqphgs/202409/P020240927637417267877.pdf"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sy-%E4%BD%99%E8%89%AF-plan.jpg.b64"
+  }
+ },
+ "sz:后海": {
+  "spatial": "sz-后海-spatial.jpg",
+  "plan": "sz-后海-plan.jpg",
+  "sources": {
+   "spatial": "https://static.wikia.nocookie.net/szbus/images/1/1c/%E5%90%8E%E6%B5%B7%E7%AB%99_L13%E8%BD%A6%E7%AB%99_%E7%A9%BA%E9%97%B4%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202512%EF%BC%89.jpg/revision/latest?cb=20260304072009",
+   "plan": "https://static.wikia.nocookie.net/szbus/images/f/f6/%E5%9C%B0%E9%93%812-11-13%E5%8F%B7%E7%BA%BF_%E5%90%8E%E6%B5%B7%E7%AB%99_%E7%AB%99%E7%82%B9%E5%B9%B3%E9%9D%A2%E5%9B%BE.png/revision/latest?cb=20241120123256"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%90%8E%E6%B5%B7-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%90%8E%E6%B5%B7-plan.jpg.b64"
+  }
+ },
+ "sz:留仙洞": {
+  "spatial": "sz-留仙洞-spatial.jpg",
+  "plan": "sz-留仙洞-plan.jpg",
+  "sources": {
+   "spatial": "https://static.wikia.nocookie.net/szbus/images/7/7c/%E7%95%99%E4%BB%99%E6%B4%9E_%E7%A9%BA%E9%97%B4%E7%A4%BA%E6%84%8F%E5%9B%BE_L13.jpg/revision/latest?cb=20251231095121",
+   "plan": "https://static.wikia.nocookie.net/szbus/images/3/3d/%E7%95%99%E4%BB%99%E6%B4%9E%E7%AB%99_L5%E7%AB%99%E5%86%85%E5%B9%B3%E9%9D%A2%E5%9B%BE_202601.jpg/revision/latest?cb=20260101181759"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%95%99%E4%BB%99%E6%B4%9E-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%95%99%E4%BB%99%E6%B4%9E-plan.jpg.b64"
+  }
+ },
+ "sz:科苑": {
+  "spatial": "sz-科苑-spatial.jpg",
+  "plan": "sz-科苑-plan.jpg",
+  "sources": {
+   "spatial": "https://static.wikia.nocookie.net/szbus/images/b/be/%E7%A7%91%E8%8B%91%E7%AB%99_L13%E7%A9%BA%E9%97%B4%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202512%EF%BC%89.jpg/revision/latest?cb=20260426021010",
+   "plan": "https://static.wikia.nocookie.net/szbus/images/0/07/%E5%9C%B0%E9%93%812-13%E5%8F%B7%E7%BA%BF_%E7%A7%91%E8%8B%91%E7%AB%99_%E7%AB%99%E7%82%B9%E5%B9%B3%E9%9D%A2%E5%9B%BE.png/revision/latest?cb=20241120123208"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%A7%91%E8%8B%91-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%A7%91%E8%8B%91-plan.jpg.b64"
+  }
+ },
+ "sz:岗厦北": {
+  "spatial": null,
+  "plan": "sz-岗厦北-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/8/80/%E5%B2%97%E5%8E%A6%E5%8C%97%E7%AB%99_%E6%B7%B1%E5%9C%B3%E4%B9%8B%E7%9C%BC_%E5%B9%B3%E9%9D%A2%E5%9B%BE.jpg/revision/latest?cb=20231212074240"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%B2%97%E5%8E%A6%E5%8C%97-plan.jpg.b64"
+  }
+ },
+ "sz:车公庙": {
+  "spatial": null,
+  "plan": "sz-车公庙-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/e/ef/%E8%BD%A6%E5%85%AC%E5%BA%99%E7%AB%99_%E7%AB%99%E5%86%85%E5%B9%B3%E9%9D%A2%E5%9B%BE.jpg/revision/latest?cb=20260506144250"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E8%BD%A6%E5%85%AC%E5%BA%99-plan.jpg.b64"
+  }
+ },
+ "cd:龙港": {
+  "spatial": "cd-龙港-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://imgcdn.scol.com.cn/media/2024/12/17/223903120823.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/cd-%E9%BE%99%E6%B8%AF-spatial.jpg.b64"
+  }
+ },
+ "cd:洞子口": {
+  "spatial": "cd-洞子口-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://imgcdn.scol.com.cn/media/2024/12/17/223905198680.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/cd-%E6%B4%9E%E5%AD%90%E5%8F%A3-spatial.jpg.b64"
+  }
+ },
+ "cd:羊犀立交": {
+  "spatial": "cd-羊犀立交-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://imgcdn.scol.com.cn/media/2024/12/17/223906766511.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/cd-%E7%BE%8A%E7%8A%80%E7%AB%8B%E4%BA%A4-spatial.jpg.b64"
+  }
+ },
+ "cd:石油大学": {
+  "spatial": null,
+  "plan": "cd-石油大学-plan.jpg",
+  "sources": {
+   "plan": "http://imgbdb3.bendibao.com/cdbdb/20162/19/2016219133655817.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/cd-%E7%9F%B3%E6%B2%B9%E5%A4%A7%E5%AD%A6-plan.jpg.b64"
+  }
+ },
+ "cq:璧山": {
+  "spatial": "cq-璧山-spatial.jpg",
+  "plan": "cq-璧山-plan.jpg",
+  "sources": {
+   "spatial": "http://imgbdb3.bendibao.com/cqbdb/traffic/201912/31/20191231135951_93619.png",
+   "plan": "http://imgbdb3.bendibao.com/cqbdb/traffic/201912/31/20191231135951_71169.png"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/cq-%E7%92%A7%E5%B1%B1-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/cq-%E7%92%A7%E5%B1%B1-plan.jpg.b64"
+  }
+ },
+ "jh:金华站": {
+  "spatial": null,
+  "plan": "jh-金华站-plan.jpg",
+  "sources": {
+   "plan": "http://www.jhmtr.net/uploads/1/image/public/202202/20220218153027_lyp0usbawl.png"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/jh-%E9%87%91%E5%8D%8E%E7%AB%99-plan.jpg.b64"
+  }
+ },
+ "jh:金华南站": {
+  "spatial": null,
+  "plan": "jh-金华南站-plan.jpg",
+  "sources": {
+   "plan": "http://www.jhmtr.net/uploads/1/image/public/202202/20220221182226_6l4kl4lclx.png"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/jh-%E9%87%91%E5%8D%8E%E5%8D%97%E7%AB%99-plan.jpg.b64"
+  }
+ },
+ "jh:浙医四院": {
+  "spatial": null,
+  "plan": "jh-浙医四院-plan.jpg",
+  "sources": {
+   "plan": "http://www.jhmtr.net/uploads/1/image/public/202303/20230327165425_gsprciq0sx.png"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/jh-%E6%B5%99%E5%8C%BB%E5%9B%9B%E9%99%A2-plan.jpg.b64"
+  }
+ },
+ "jh:春晗": {
+  "spatial": null,
+  "plan": "jh-春晗-plan.jpg",
+  "sources": {
+   "plan": "http://www.jhmtr.net/uploads/1/image/public/202303/20230327165350_d9pit7d6wv.png"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/jh-%E6%98%A5%E6%99%97-plan.jpg.b64"
+  }
+ },
+ "jh:明清宫": {
+  "spatial": null,
+  "plan": "jh-明清宫-plan.jpg",
+  "sources": {
+   "plan": "https://imgbdb4.bendibao.com/jhbdb/traffic/20234/07/2023407095719_97719.png"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/jh-%E6%98%8E%E6%B8%85%E5%AE%AB-plan.jpg.b64"
+  }
+ },
+ "bj:永定门外": {
+  "spatial": "bj-永定门外-spatial.jpg",
+  "plan": "bj-永定门外-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/HGCniQ60FGCaD1ZllhSEw.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/1IPdd5QY7AK1RMg52Wr7c.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%B0%B8%E5%AE%9A%E9%97%A8%E5%A4%96-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%B0%B8%E5%AE%9A%E9%97%A8%E5%A4%96-plan.jpg.b64"
+  }
+ },
+ "bj:景泰": {
+  "spatial": "bj-景泰-spatial.jpg",
+  "plan": "bj-景泰-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/S9tW6fA8vMSPH-XpABiZH.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/Fod_yLkrU6B8BhtR4dsAh.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%99%AF%E6%B3%B0-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%99%AF%E6%B3%B0-plan.jpg.b64"
+  }
+ },
+ "bj:方庄": {
+  "spatial": "bj-方庄-spatial.jpg",
+  "plan": "bj-方庄-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/CcFZWE0-dD5t7KqTjrcAF.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/OStWHbO3TyCj7hSNUOFv0.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%96%B9%E5%BA%84-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%96%B9%E5%BA%84-plan.jpg.b64"
+  }
+ },
+ "bj:北工大西门": {
+  "spatial": "bj-北工大西门-spatial.jpg",
+  "plan": "bj-北工大西门-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/AnO4fgqqntWkESmeT2QQA.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/VS99kEOW_04YtYRLz5l7X.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%8C%97%E5%B7%A5%E5%A4%A7%E8%A5%BF%E9%97%A8-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%8C%97%E5%B7%A5%E5%A4%A7%E8%A5%BF%E9%97%A8-plan.jpg.b64"
+  }
+ },
+ "bj:平乐园": {
+  "spatial": "bj-平乐园-spatial.jpg",
+  "plan": "bj-平乐园-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/HoWs9RQ6ry61Q0Kkf1OZZ.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/7MUThdOvc8p3olK1NJxtx.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%B9%B3%E4%B9%90%E5%9B%AD-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%B9%B3%E4%B9%90%E5%9B%AD-plan.jpg.b64"
+  }
+ },
+ "bj:蒲黄榆": {
+  "spatial": "bj-蒲黄榆-spatial.jpg",
+  "plan": "bj-蒲黄榆-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/RsPhl_hmqyKTYlbbULf73.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/wq_TzNugx7WVsrJXUoWpC.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%92%B2%E9%BB%84%E6%A6%86-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%92%B2%E9%BB%84%E6%A6%86-plan.jpg.b64"
+  }
+ },
+ "bj:九龙山": {
+  "spatial": "bj-九龙山-spatial.jpg",
+  "plan": "bj-九龙山-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/MM00j6b27Rl1IRRKYa9_U.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/G4ivRzcQ1ocKGteLqAxYv.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B9%9D%E9%BE%99%E5%B1%B1-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B9%9D%E9%BE%99%E5%B1%B1-plan.jpg.b64"
+  }
+ },
+ "bj:朝阳公园": {
+  "spatial": "bj-朝阳公园-spatial.jpg",
+  "plan": "bj-朝阳公园-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/YUpauCeqYeedlZy64Y0Df.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/XBObAG7FcsZSnGLFv95dk.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%9C%9D%E9%98%B3%E5%85%AC%E5%9B%AD-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%9C%9D%E9%98%B3%E5%85%AC%E5%9B%AD-plan.jpg.b64"
+  }
+ },
+ "bj:枣营": {
+  "spatial": "bj-枣营-spatial.jpg",
+  "plan": "bj-枣营-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/ywLJrQ_FPDhgqooW4iuPJ.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/bdebJXSRyAtUp3Y5jA6dz.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%9E%A3%E8%90%A5-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%9E%A3%E8%90%A5-plan.jpg.b64"
+  }
+ },
+ "bj:东风北桥": {
+  "spatial": "bj-东风北桥-spatial.jpg",
+  "plan": "bj-东风北桥-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/NcKcnFEEkt_p0oZqV1sEP.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/kj03J57deMq6RvIvrvkGi.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B8%9C%E9%A3%8E%E5%8C%97%E6%A1%A5-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B8%9C%E9%A3%8E%E5%8C%97%E6%A1%A5-plan.jpg.b64"
+  }
+ },
+ "bj:阜通": {
+  "spatial": "bj-阜通-spatial.jpg",
+  "plan": "bj-阜通-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/WftWrhz9sjjWAAeokLVVN.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/LWgRObFVJY2axqwgjurDH.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E9%98%9C%E9%80%9A-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E9%98%9C%E9%80%9A-plan.jpg.b64"
+  }
+ },
+ "bj:望京": {
+  "spatial": "bj-望京-spatial.jpg",
+  "plan": "bj-望京-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/1tkEiL3KOiJVwpuejNINQ.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/RM0H3-6LRompnhTP2ZfLU.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%9C%9B%E4%BA%AC-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%9C%9B%E4%BA%AC-plan.jpg.b64"
+  }
+ },
+ "bj:将台": {
+  "spatial": "bj-将台-spatial.jpg",
+  "plan": "bj-将台-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/ERVTTRbEDUgMURZMelaNZ.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/0JzkuhJ0nMT8hjTd0-GiE.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%B0%86%E5%8F%B0-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%B0%86%E5%8F%B0-plan.jpg.b64"
+  }
+ },
+ "bj:望京南": {
+  "spatial": "bj-望京南-spatial.jpg",
+  "plan": "bj-望京南-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/Ew1-tT4RxkPfZ4wdR9wHM.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/PZ__A_aOqmQXRBeKewULu.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%9C%9B%E4%BA%AC%E5%8D%97-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%9C%9B%E4%BA%AC%E5%8D%97-plan.jpg.b64"
+  }
+ },
+ "bj:东湖渠": {
+  "spatial": "bj-东湖渠-spatial.jpg",
+  "plan": "bj-东湖渠-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/A-LZm4vCk5mBMSweX2OCG.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/2sntroAfTnoa3xDgsjAJj.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B8%9C%E6%B9%96%E6%B8%A0-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B8%9C%E6%B9%96%E6%B8%A0-plan.jpg.b64"
+  }
+ },
+ "bj:来广营": {
+  "spatial": "bj-来广营-spatial.jpg",
+  "plan": "bj-来广营-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/plIRqPDWSDlOMxcrnuNqR.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/Gx9oww50wRdiDAINETZWf.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%9D%A5%E5%B9%BF%E8%90%A5-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%9D%A5%E5%B9%BF%E8%90%A5-plan.jpg.b64"
+  }
+ },
+ "bj:北宫门": {
+  "spatial": "bj-北宫门-spatial.jpg",
+  "plan": "bj-北宫门-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/b0E5HEitLEztu6dkBJI-s.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/5wNuzwU2RH_KnqbNqJ9Cr.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%8C%97%E5%AE%AB%E9%97%A8-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%8C%97%E5%AE%AB%E9%97%A8-plan.jpg.b64"
+  }
+ },
+ "bj:圆明园": {
+  "spatial": "bj-圆明园-spatial.jpg",
+  "plan": "bj-圆明园-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/2HkkgJNUjGcDif2i-8qgH.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/Egpt1qS4CSHM6EaezJVOA.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%9C%86%E6%98%8E%E5%9B%AD-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%9C%86%E6%98%8E%E5%9B%AD-plan.jpg.b64"
+  }
+ },
+ "bj:北京大学东门": {
+  "spatial": "bj-北京大学东门-spatial.jpg",
+  "plan": "bj-北京大学东门-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/bR35got31N9A9mmUNY1D4.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/EXhbXUTz6fADbQSKVSSgo.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%8C%97%E4%BA%AC%E5%A4%A7%E5%AD%A6%E4%B8%9C%E9%97%A8-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%8C%97%E4%BA%AC%E5%A4%A7%E5%AD%A6%E4%B8%9C%E9%97%A8-plan.jpg.b64"
+  }
+ },
+ "bj:中关村": {
+  "spatial": "bj-中关村-spatial.jpg",
+  "plan": "bj-中关村-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/4FukYf9SWO8t5D2JEf3TU.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/TZ04SQptN4xzAjYEEFOkU.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B8%AD%E5%85%B3%E6%9D%91-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B8%AD%E5%85%B3%E6%9D%91-plan.jpg.b64"
+  }
+ },
+ "bj:人民大学": {
+  "spatial": "bj-人民大学-spatial.jpg",
+  "plan": "bj-人民大学-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/aKvJqsrV7u-b2Z0ini2Bd.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/CqmAcdI051JsKFiUnxMb6.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%BA%BA%E6%B0%91%E5%A4%A7%E5%AD%A6-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%BA%BA%E6%B0%91%E5%A4%A7%E5%AD%A6-plan.jpg.b64"
+  }
+ },
+ "bj:魏公村": {
+  "spatial": "bj-魏公村-spatial.jpg",
+  "plan": "bj-魏公村-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/3qnF8jvMJXo49rf9moXl2.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/0nx8l86X4Ca84UIKISALR.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E9%AD%8F%E5%85%AC%E6%9D%91-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E9%AD%8F%E5%85%AC%E6%9D%91-plan.jpg.b64"
+  }
+ },
+ "bj:动物园": {
+  "spatial": "bj-动物园-spatial.jpg",
+  "plan": "bj-动物园-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/uqtSU8R4eksV7HkdjdIEi.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/yBU9T6liUpCBWY1Whg2CT.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%8A%A8%E7%89%A9%E5%9B%AD-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%8A%A8%E7%89%A9%E5%9B%AD-plan.jpg.b64"
+  }
+ },
+ "bj:新街口": {
+  "spatial": "bj-新街口-spatial.jpg",
+  "plan": "bj-新街口-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/r2IENf28zkQW6ajHBg4do.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/8K42b3uphkIoWL9g3TJyj.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%96%B0%E8%A1%97%E5%8F%A3-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%96%B0%E8%A1%97%E5%8F%A3-plan.jpg.b64"
+  }
+ },
+ "bj:平安里": {
+  "spatial": "bj-平安里-spatial.jpg",
+  "plan": "bj-平安里-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/9ZFbw4rtpZx5uSVhSqa3V.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/naupqur8K4zR6qDxi47p8.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%B9%B3%E5%AE%89%E9%87%8C-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%B9%B3%E5%AE%89%E9%87%8C-plan.jpg.b64"
+  }
+ },
+ "bj:西四": {
+  "spatial": "bj-西四-spatial.jpg",
+  "plan": "bj-西四-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/PQysju3zIrNyK7FRMVxcz.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/Hln83sR7BWteybVxuNa7K.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%A5%BF%E5%9B%9B-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%A5%BF%E5%9B%9B-plan.jpg.b64"
+  }
+ },
+ "bj:灵境胡同": {
+  "spatial": "bj-灵境胡同-spatial.jpg",
+  "plan": "bj-灵境胡同-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/2jHpaLTQQ35nV9o8iRaXd.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/Uajhg0y6jBdFgEakkA1hb.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E7%81%B5%E5%A2%83%E8%83%A1%E5%90%8C-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E7%81%B5%E5%A2%83%E8%83%A1%E5%90%8C-plan.jpg.b64"
+  }
+ },
+ "bj:菜市口": {
+  "spatial": "bj-菜市口-spatial.jpg",
+  "plan": "bj-菜市口-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/yptSywAo5S5CY4HXH6T7d.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/zWzeZFSuI5NJak4Rr8TxO.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%8F%9C%E5%B8%82%E5%8F%A3-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%8F%9C%E5%B8%82%E5%8F%A3-plan.jpg.b64"
+  }
+ },
+ "bj:陶然亭": {
+  "spatial": "bj-陶然亭-spatial.jpg",
+  "plan": "bj-陶然亭-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/K-qacAYrgF6mqfI_TIkF5.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/ElOiBphm8foYZ6DJT_0T4.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E9%99%B6%E7%84%B6%E4%BA%AD-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E9%99%B6%E7%84%B6%E4%BA%AD-plan.jpg.b64"
+  }
+ },
+ "bj:马家堡": {
+  "spatial": "bj-马家堡-spatial.jpg",
+  "plan": "bj-马家堡-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/OhJvYvg9rvzWgvW-8GQmt.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/V4zYknH0e9h_ovNOWIJ-P.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E9%A9%AC%E5%AE%B6%E5%A0%A1-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E9%A9%AC%E5%AE%B6%E5%A0%A1-plan.jpg.b64"
+  }
+ },
+ "bj:公益西桥": {
+  "spatial": "bj-公益西桥-spatial.jpg",
+  "plan": "bj-公益西桥-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/w_DzlpI0FXgXoTpyIKdOC.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/0E5ZOpv0G05qoIoMIfoFQ.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%85%AC%E7%9B%8A%E8%A5%BF%E6%A1%A5-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%85%AC%E7%9B%8A%E8%A5%BF%E6%A1%A5-plan.jpg.b64"
+  }
+ },
+ "bj:新宫": {
+  "spatial": "bj-新宫-spatial.jpg",
+  "plan": "bj-新宫-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/P2FKM09FAsSD4CdU767xH.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/UJHoBZykZs0B3lbw2-FdV.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%96%B0%E5%AE%AB-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%96%B0%E5%AE%AB-plan.jpg.b64"
+  }
+ },
+ "bj:西红门": {
+  "spatial": "bj-西红门-spatial.jpg",
+  "plan": "bj-西红门-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/y2GcN6HREfU3GxP8GDjEz.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/0lB0IxZmnbDoXMLk_NAZQ.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%A5%BF%E7%BA%A2%E9%97%A8-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%A5%BF%E7%BA%A2%E9%97%A8-plan.jpg.b64"
+  }
+ },
+ "bj:高米店北": {
+  "spatial": "bj-高米店北-spatial.jpg",
+  "plan": "bj-高米店北-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/2fIM_z011iuSkmN1GVkcK.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/s-7OqRHDRnkEmcD2Ls5M2.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E9%AB%98%E7%B1%B3%E5%BA%97%E5%8C%97-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E9%AB%98%E7%B1%B3%E5%BA%97%E5%8C%97-plan.jpg.b64"
+  }
+ },
+ "bj:高米店南": {
+  "spatial": "bj-高米店南-spatial.jpg",
+  "plan": "bj-高米店南-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/R_E23GAkvt-sBAH_pWXXJ.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/X5mk45TDMx2zBKzKeEXQm.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E9%AB%98%E7%B1%B3%E5%BA%97%E5%8D%97-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E9%AB%98%E7%B1%B3%E5%BA%97%E5%8D%97-plan.jpg.b64"
+  }
+ },
+ "bj:枣园": {
+  "spatial": "bj-枣园-spatial.jpg",
+  "plan": "bj-枣园-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/2R6W62_qqJVkz-KZF89TD.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/KQOtSMyRXV9eFNqTSls3m.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%9E%A3%E5%9B%AD-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%9E%A3%E5%9B%AD-plan.jpg.b64"
+  }
+ },
+ "bj:清源路": {
+  "spatial": "bj-清源路-spatial.jpg",
+  "plan": "bj-清源路-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/mW61547zE7ltTJLf62ra4.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/UVe7mHFe13IRFKBHmfyKC.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%B8%85%E6%BA%90%E8%B7%AF-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%B8%85%E6%BA%90%E8%B7%AF-plan.jpg.b64"
+  }
+ },
+ "bj:黄村西大街": {
+  "spatial": "bj-黄村西大街-spatial.jpg",
+  "plan": "bj-黄村西大街-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/QWaxOE0wy7gc6JAcCfp8E.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/-9Oi0bUMY2F_NBP6a-KbW.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E9%BB%84%E6%9D%91%E8%A5%BF%E5%A4%A7%E8%A1%97-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E9%BB%84%E6%9D%91%E8%A5%BF%E5%A4%A7%E8%A1%97-plan.jpg.b64"
+  }
+ },
+ "bj:黄村火车站": {
+  "spatial": "bj-黄村火车站-spatial.jpg",
+  "plan": "bj-黄村火车站-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/E0VwfrBxCo6kNIgZ9-NQr.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/owSEzrmpmgfTPOOxNd_zw.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E9%BB%84%E6%9D%91%E7%81%AB%E8%BD%A6%E7%AB%99-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E9%BB%84%E6%9D%91%E7%81%AB%E8%BD%A6%E7%AB%99-plan.jpg.b64"
+  }
+ },
+ "bj:义和庄": {
+  "spatial": "bj-义和庄-spatial.jpg",
+  "plan": "bj-义和庄-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/sjiAzrBe9I4J-_Buw5iYA.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/1TUktjYJVgOHJR3YYkItA.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B9%89%E5%92%8C%E5%BA%84-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B9%89%E5%92%8C%E5%BA%84-plan.jpg.b64"
+  }
+ },
+ "bj:生物医药基地": {
+  "spatial": "bj-生物医药基地-spatial.jpg",
+  "plan": "bj-生物医药基地-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/pOyWhFD3licmszJTR1_PW.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/ukswCtbBWLL6NfGFytqXK.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E7%94%9F%E7%89%A9%E5%8C%BB%E8%8D%AF%E5%9F%BA%E5%9C%B0-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E7%94%9F%E7%89%A9%E5%8C%BB%E8%8D%AF%E5%9F%BA%E5%9C%B0-plan.jpg.b64"
+  }
+ },
+ "bj:万泉河桥": {
+  "spatial": "bj-万泉河桥-spatial.jpg",
+  "plan": "bj-万泉河桥-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/MnCjRkE_Fzl-XchocY5xp.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/HLEmwE8yOn-1tngZAPNRN.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B8%87%E6%B3%89%E6%B2%B3%E6%A1%A5-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B8%87%E6%B3%89%E6%B2%B3%E6%A1%A5-plan.jpg.b64"
+  }
+ },
+ "bj:苏州桥": {
+  "spatial": "bj-苏州桥-spatial.jpg",
+  "plan": "bj-苏州桥-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/hqKJ8jJUd_j-xMCupA7E3.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/Zh_DpzVRxdKXoUHbKGS-q.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%8B%8F%E5%B7%9E%E6%A1%A5-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%8B%8F%E5%B7%9E%E6%A1%A5-plan.jpg.b64"
+  }
+ },
+ "bj:万寿寺": {
+  "spatial": "bj-万寿寺-spatial.jpg",
+  "plan": "bj-万寿寺-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/rl5NzWjuROh127ohIzjEI.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/hMdtUNbQP66lHnUyYnbLZ.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B8%87%E5%AF%BF%E5%AF%BA-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B8%87%E5%AF%BF%E5%AF%BA-plan.jpg.b64"
+  }
+ },
+ "bj:甘家口": {
+  "spatial": "bj-甘家口-spatial.jpg",
+  "plan": "bj-甘家口-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/MeKp1r9tMwGhuHJf6H4Wa.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/9D-fOkoWRYH44rFe9Ufhv.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E7%94%98%E5%AE%B6%E5%8F%A3-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E7%94%98%E5%AE%B6%E5%8F%A3-plan.jpg.b64"
+  }
+ },
+ "bj:周家庄": {
+  "spatial": "bj-周家庄-spatial.jpg",
+  "plan": "bj-周家庄-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/0FXZMDSyEuH0ks5G1KP6R.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/jJ8muBqmqrIP0vNoqIg9H.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%91%A8%E5%AE%B6%E5%BA%84-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%91%A8%E5%AE%B6%E5%BA%84-plan.jpg.b64"
+  }
+ },
+ "bj:十八里店": {
+  "spatial": "bj-十八里店-spatial.jpg",
+  "plan": "bj-十八里店-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/vhW8d-bgc257zbDoApDv6.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/wMfyfluR-jNwaDQeItoYL.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%8D%81%E5%85%AB%E9%87%8C%E5%BA%97-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%8D%81%E5%85%AB%E9%87%8C%E5%BA%97-plan.jpg.b64"
+  }
+ },
+ "bj:北神树": {
+  "spatial": "bj-北神树-spatial.jpg",
+  "plan": "bj-北神树-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/scUjiTYT_fMs1rPNdrNuu.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/-nQ-o3o0YOcIdBWaK40dJ.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%8C%97%E7%A5%9E%E6%A0%91-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%8C%97%E7%A5%9E%E6%A0%91-plan.jpg.b64"
+  }
+ },
+ "bj:次渠北": {
+  "spatial": "bj-次渠北-spatial.jpg",
+  "plan": "bj-次渠北-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/YinoTySH3vGlQn_LY2QXu.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/ERKxAHETotJM2aHMT9rgs.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%AC%A1%E6%B8%A0%E5%8C%97-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%AC%A1%E6%B8%A0%E5%8C%97-plan.jpg.b64"
+  }
+ },
+ "bj:次渠": {
+  "spatial": "bj-次渠-spatial.jpg",
+  "plan": "bj-次渠-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/CfCnJJl8J-ck0wKoL5ETD.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/E0ZrzXUUjtZeUtaTWzarJ.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%AC%A1%E6%B8%A0-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%AC%A1%E6%B8%A0-plan.jpg.b64"
+  }
+ },
+ "bj:景风门": {
+  "spatial": "bj-景风门-spatial.jpg",
+  "plan": "bj-景风门-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/Fj8GiTpzpe3gEG3DamYZT.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/Fk0tRORIXwIftX-wOu4Uy.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%99%AF%E9%A3%8E%E9%97%A8-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%99%AF%E9%A3%8E%E9%97%A8-plan.jpg.b64"
+  }
+ },
+ "bj:西铁营": {
+  "spatial": "bj-西铁营-spatial.jpg",
+  "plan": "bj-西铁营-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/wEZpJIo-WN9YAoE-saTJr.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/6KTYa9P_p_Yl7yi9mR5pB.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%A5%BF%E9%93%81%E8%90%A5-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%A5%BF%E9%93%81%E8%90%A5-plan.jpg.b64"
+  }
+ },
+ "bj:菜户营": {
+  "spatial": "bj-菜户营-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/FPCXfYW3o3BwVJTj0KXYR.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%8F%9C%E6%88%B7%E8%90%A5-spatial.jpg.b64"
+  }
+ },
+ "bj:丽泽商务区": {
+  "spatial": "bj-丽泽商务区-spatial.jpg",
+  "plan": "bj-丽泽商务区-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/w0hDA8gLN3suceNDLnjF5.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/8SKRua9fMeyHrh9JOCk55.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B8%BD%E6%B3%BD%E5%95%86%E5%8A%A1%E5%8C%BA-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B8%BD%E6%B3%BD%E5%95%86%E5%8A%A1%E5%8C%BA-plan.jpg.b64"
+  }
+ },
+ "bj:东管头": {
+  "spatial": "bj-东管头-spatial.jpg",
+  "plan": "bj-东管头-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/5wRB5Z_-GYv9kukZ5G7Eq.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/9De2n3IxTK6DieQ69cZHL.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B8%9C%E7%AE%A1%E5%A4%B4-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B8%9C%E7%AE%A1%E5%A4%B4-plan.jpg.b64"
+  }
+ },
+ "bj:木樨地": {
+  "spatial": "bj-木樨地-spatial.jpg",
+  "plan": "bj-木樨地-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/hVHoW9sOTkA4jbvl9DiO2.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/mkRnYX2oz5C_soo1zGSXG.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%9C%A8%E6%A8%A8%E5%9C%B0-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%9C%A8%E6%A8%A8%E5%9C%B0-plan.jpg.b64"
+  }
+ },
+ "bj:丰台站": {
+  "spatial": "bj-丰台站-spatial.jpg",
+  "plan": "bj-丰台站-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/W6dA61Si9kmilsrIMb5yi.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/Do3PjIVvfK0oYn8BFLGJs.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B8%B0%E5%8F%B0%E7%AB%99-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B8%B0%E5%8F%B0%E7%AB%99-plan.jpg.b64"
+  }
+ },
+ "bj:看丹": {
+  "spatial": "bj-看丹-spatial.jpg",
+  "plan": "bj-看丹-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/g-vLs9ABcD1R6Z6NkpWxW.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/8qOOqYzLAetVqDe_lX5Hf.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E7%9C%8B%E4%B8%B9-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E7%9C%8B%E4%B8%B9-plan.jpg.b64"
+  }
+ },
+ "bj:榆树庄": {
+  "spatial": "bj-榆树庄-spatial.jpg",
+  "plan": "bj-榆树庄-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/srambbXWxF6d-ZOm2zEql.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/P0WBXwyvUlrzyXRtMShlW.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%A6%86%E6%A0%91%E5%BA%84-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%A6%86%E6%A0%91%E5%BA%84-plan.jpg.b64"
+  }
+ },
+ "bj:未来科学城": {
+  "spatial": "bj-未来科学城-spatial.jpg",
+  "plan": "bj-未来科学城-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/2eR2zawAmdj7bedaBzsIQ.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/jY1EKaa5CyCOibDKL4kFK.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%9C%AA%E6%9D%A5%E7%A7%91%E5%AD%A6%E5%9F%8E-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%9C%AA%E6%9D%A5%E7%A7%91%E5%AD%A6%E5%9F%8E-plan.jpg.b64"
+  }
+ },
+ "bj:天通苑东": {
+  "spatial": "bj-天通苑东-spatial.jpg",
+  "plan": "bj-天通苑东-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/5OQuaYnvwcsURYVBAILRc.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/prBa7BfakK-9Mkf1I0_US.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%A4%A9%E9%80%9A%E8%8B%91%E4%B8%9C-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%A4%A9%E9%80%9A%E8%8B%91%E4%B8%9C-plan.jpg.b64"
+  }
+ },
+ "bj:清河营": {
+  "spatial": "bj-清河营-spatial.jpg",
+  "plan": "bj-清河营-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/v08uY4r2te27E0-03tTFz.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/N5Lh17GeYmK1eb--kQuHf.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%B8%85%E6%B2%B3%E8%90%A5-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%B8%85%E6%B2%B3%E8%90%A5-plan.jpg.b64"
+  }
+ },
+ "bj:红军营": {
+  "spatial": "bj-红军营-spatial.jpg",
+  "plan": "bj-红军营-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/X5Fox_ZD60lBPcdn6G1ZZ.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/CmKIoXFhAuLGsCBY9WEZ2.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E7%BA%A2%E5%86%9B%E8%90%A5-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E7%BA%A2%E5%86%9B%E8%90%A5-plan.jpg.b64"
+  }
+ },
+ "bj:太阳宫": {
+  "spatial": "bj-太阳宫-spatial.jpg",
+  "plan": "bj-太阳宫-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/mM0GrmpD3zzMGvESMVjhu.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/VMGHGKg4CU6HROdcgPZ1z.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%A4%AA%E9%98%B3%E5%AE%AB-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%A4%AA%E9%98%B3%E5%AE%AB-plan.jpg.b64"
+  }
+ },
+ "bj:西坝河": {
+  "spatial": "bj-西坝河-spatial.jpg",
+  "plan": "bj-西坝河-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/8ziuJcLXwF0d--rcYPsuz.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/vl1lrLIvaJ87u59RfaToU.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%A5%BF%E5%9D%9D%E6%B2%B3-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%A5%BF%E5%9D%9D%E6%B2%B3-plan.jpg.b64"
+  }
+ },
+ "bj:左家庄": {
+  "spatial": "bj-左家庄-spatial.jpg",
+  "plan": "bj-左家庄-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/S7u3GogPhVTrPI4cPzPP9.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/wuRk8PNl3b6CZY1PYPov5.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%B7%A6%E5%AE%B6%E5%BA%84-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%B7%A6%E5%AE%B6%E5%BA%84-plan.jpg.b64"
+  }
+ },
+ "bj:苏州街": {
+  "spatial": "bj-苏州街-spatial.jpg",
+  "plan": "bj-苏州街-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/mCCdLkssmuK4s4fVuN_J2.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/uT1RCXaaCew6gQcvZNZMc.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%8B%8F%E5%B7%9E%E8%A1%97-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%8B%8F%E5%B7%9E%E8%A1%97-plan.jpg.b64"
+  }
+ },
+ "bj:洪泰庄": {
+  "spatial": "bj-洪泰庄-spatial.jpg",
+  "plan": "bj-洪泰庄-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/O9u0b1yiZRqozgzyT08JC.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/y_o5A3LrwdqhRUQnF77Ub.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%B4%AA%E6%B3%B0%E5%BA%84-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%B4%AA%E6%B3%B0%E5%BA%84-plan.jpg.b64"
+  }
+ },
+ "bj:东大桥": {
+  "spatial": "bj-东大桥-spatial.jpg",
+  "plan": "bj-东大桥-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/JXKQtJA6n1Q2Pw-Gz2zIi.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/3fSbXnaUxu3n3HBem-cVJ.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B8%9C%E5%A4%A7%E6%A1%A5-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B8%9C%E5%A4%A7%E6%A1%A5-plan.jpg.b64"
+  }
+ },
+ "bj:永安里": {
+  "spatial": "bj-永安里-spatial.jpg",
+  "plan": "bj-永安里-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/vNQqtUzOeIPITBtC5ItY_.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/5ERMPBKFhCh-NVT6EHDgQ.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%B0%B8%E5%AE%89%E9%87%8C-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%B0%B8%E5%AE%89%E9%87%8C-plan.jpg.b64"
+  }
+ },
+ "bj:潘家园西": {
+  "spatial": "bj-潘家园西-spatial.jpg",
+  "plan": "bj-潘家园西-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/rDme9RIgvkdL7OXUxZhA3.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/Ldif9HUzxrVkiAg0LqrA_.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%BD%98%E5%AE%B6%E5%9B%AD%E8%A5%BF-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%BD%98%E5%AE%B6%E5%9B%AD%E8%A5%BF-plan.jpg.b64"
+  }
+ },
+ "bj:望京西": {
+  "spatial": "bj-望京西-spatial.jpg",
+  "plan": "bj-望京西-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/IT-VPuy8zUIr52GW3DkG8.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/U-CCmFPwQjybztyqqk2ji.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%9C%9B%E4%BA%AC%E8%A5%BF-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%9C%9B%E4%BA%AC%E8%A5%BF-plan.jpg.b64"
+  }
+ },
+ "bj:屯佃": {
+  "spatial": "bj-屯佃-spatial.jpg",
+  "plan": "bj-屯佃-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/ZIX1T7DkL6bVNGrpH_2Cg.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/TeZXIxPP77q2cxFkWEYb-.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%B1%AF%E4%BD%83-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%B1%AF%E4%BD%83-plan.jpg.b64"
+  }
+ },
+ "bj:玉渊潭东门": {
+  "spatial": null,
+  "plan": "bj-玉渊潭东门-plan.jpg",
+  "sources": {
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/SpZV4N9uGXBE5M8e_BDY5.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E7%8E%89%E6%B8%8A%E6%BD%AD%E4%B8%9C%E9%97%A8-plan.jpg.b64"
+  }
+ },
+ "bj:达官营": {
+  "spatial": null,
+  "plan": "bj-达官营-plan.jpg",
+  "sources": {
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/SElblUsoqt1XScICaRtTJ.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%BE%BE%E5%AE%98%E8%90%A5-plan.jpg.b64"
+  }
+ },
+ "bj:红莲南路": {
+  "spatial": null,
+  "plan": "bj-红莲南路-plan.jpg",
+  "sources": {
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/6ZGkL3GMnKLvsmaa3kwy6.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E7%BA%A2%E8%8E%B2%E5%8D%97%E8%B7%AF-plan.jpg.b64"
+  }
+ },
+ "bj:东管头南": {
+  "spatial": null,
+  "plan": "bj-东管头南-plan.jpg",
+  "sources": {
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/lv73r88iZT7ajHMtw9xrp.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B8%9C%E7%AE%A1%E5%A4%B4%E5%8D%97-plan.jpg.b64"
+  }
+ },
+ "bj:丰台南路": {
+  "spatial": null,
+  "plan": "bj-丰台南路-plan.jpg",
+  "sources": {
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/0k24L0MM5Lish4lQmYDGf.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B8%B0%E5%8F%B0%E5%8D%97%E8%B7%AF-plan.jpg.b64"
+  }
+ },
+ "bj:富丰桥": {
+  "spatial": null,
+  "plan": "bj-富丰桥-plan.jpg",
+  "sources": {
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/m3dN9uA_npIicar9pFnaz.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%AF%8C%E4%B8%B0%E6%A1%A5-plan.jpg.b64"
+  }
+ },
+ "bj:二里沟": {
+  "spatial": null,
+  "plan": "bj-二里沟-plan.jpg",
+  "sources": {
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/7u73dY66wqSSN9QRIH11J.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%BA%8C%E9%87%8C%E6%B2%9F-plan.jpg.b64"
+  }
+ },
+ "cq:南桥寺": {
+  "spatial": null,
+  "plan": "cq-南桥寺-plan.jpg",
+  "sources": {
+   "plan": "http://imgbdb3.bendibao.com/cqbdb/traffic/201912/12/20191212154805_57298.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/cq-%E5%8D%97%E6%A1%A5%E5%AF%BA-plan.jpg.b64"
+  }
+ },
+ "hb:哈尔滨东站": {
+  "spatial": null,
+  "plan": "hb-哈尔滨东站-plan.jpg",
+  "sources": {
+   "plan": "https://imgbdb4.bendibao.com/hebbdb/news/20239/04/2023904121116_98417.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/hb-%E5%93%88%E5%B0%94%E6%BB%A8%E4%B8%9C%E7%AB%99-plan.jpg.b64"
+  }
+ },
+ "hb:桦树街": {
+  "spatial": null,
+  "plan": "hb-桦树街-plan.jpg",
+  "sources": {
+   "plan": "https://imgbdb4.bendibao.com/hebbdb/news/20239/04/2023904121116_63747.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/hb-%E6%A1%A6%E6%A0%91%E8%A1%97-plan.jpg.b64"
+  }
+ },
+ "hb:交通学院": {
+  "spatial": null,
+  "plan": "hb-交通学院-plan.jpg",
+  "sources": {
+   "plan": "https://imgbdb4.bendibao.com/hebbdb/news/20239/04/2023904121116_34774.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/hb-%E4%BA%A4%E9%80%9A%E5%AD%A6%E9%99%A2-plan.jpg.b64"
+  }
+ },
+ "hb:太平桥": {
+  "spatial": null,
+  "plan": "hb-太平桥-plan.jpg",
+  "sources": {
+   "plan": "https://imgbdb4.bendibao.com/hebbdb/news/20239/04/2023904121117_65884.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/hb-%E5%A4%AA%E5%B9%B3%E6%A1%A5-plan.jpg.b64"
+  }
+ },
+ "hb:工程大学": {
+  "spatial": null,
+  "plan": "hb-工程大学-plan.jpg",
+  "sources": {
+   "plan": "https://imgbdb4.bendibao.com/hebbdb/news/20239/04/2023904121120_81495.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/hb-%E5%B7%A5%E7%A8%8B%E5%A4%A7%E5%AD%A6-plan.jpg.b64"
+  }
+ },
+ "hb:烟厂": {
+  "spatial": null,
+  "plan": "hb-烟厂-plan.jpg",
+  "sources": {
+   "plan": "https://imgbdb4.bendibao.com/hebbdb/news/20239/04/2023904121120_59870.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/hb-%E7%83%9F%E5%8E%82-plan.jpg.b64"
+  }
+ },
+ "hb:医大一院": {
+  "spatial": null,
+  "plan": "hb-医大一院-plan.jpg",
+  "sources": {
+   "plan": "https://imgbdb4.bendibao.com/hebbdb/news/20239/04/2023904121121_81598.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/hb-%E5%8C%BB%E5%A4%A7%E4%B8%80%E9%99%A2-plan.jpg.b64"
+  }
+ },
+ "hb:博物馆": {
+  "spatial": null,
+  "plan": "hb-博物馆-plan.jpg",
+  "sources": {
+   "plan": "https://imgbdb4.bendibao.com/hebbdb/news/20239/04/2023904121121_55099.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/hb-%E5%8D%9A%E7%89%A9%E9%A6%86-plan.jpg.b64"
+  }
+ },
+ "hb:铁路局": {
+  "spatial": null,
+  "plan": "hb-铁路局-plan.jpg",
+  "sources": {
+   "plan": "https://imgbdb4.bendibao.com/hebbdb/news/20239/04/2023904121122_96895.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/hb-%E9%93%81%E8%B7%AF%E5%B1%80-plan.jpg.b64"
+  }
+ },
+ "hb:哈工大": {
+  "spatial": null,
+  "plan": "hb-哈工大-plan.jpg",
+  "sources": {
+   "plan": "https://imgbdb4.bendibao.com/hebbdb/news/20239/04/2023904121122_38254.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/hb-%E5%93%88%E5%B7%A5%E5%A4%A7-plan.jpg.b64"
+  }
+ },
+ "hb:西大桥": {
+  "spatial": null,
+  "plan": "hb-西大桥-plan.jpg",
+  "sources": {
+   "plan": "https://imgbdb4.bendibao.com/hebbdb/news/20239/04/2023904121122_63471.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/hb-%E8%A5%BF%E5%A4%A7%E6%A1%A5-plan.jpg.b64"
+  }
+ },
+ "hb:和兴路": {
+  "spatial": null,
+  "plan": "hb-和兴路-plan.jpg",
+  "sources": {
+   "plan": "https://imgbdb4.bendibao.com/hebbdb/news/20239/04/2023904121123_76306.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/hb-%E5%92%8C%E5%85%B4%E8%B7%AF-plan.jpg.b64"
+  }
+ },
+ "hb:学府路": {
+  "spatial": null,
+  "plan": "hb-学府路-plan.jpg",
+  "sources": {
+   "plan": "https://imgbdb4.bendibao.com/hebbdb/news/20239/04/2023904121123_40824.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/hb-%E5%AD%A6%E5%BA%9C%E8%B7%AF-plan.jpg.b64"
+  }
+ },
+ "hb:理工大学": {
+  "spatial": null,
+  "plan": "hb-理工大学-plan.jpg",
+  "sources": {
+   "plan": "https://imgbdb4.bendibao.com/hebbdb/news/20239/04/2023904121123_70955.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/hb-%E7%90%86%E5%B7%A5%E5%A4%A7%E5%AD%A6-plan.jpg.b64"
+  }
+ },
+ "hb:黑龙江大学": {
+  "spatial": null,
+  "plan": "hb-黑龙江大学-plan.jpg",
+  "sources": {
+   "plan": "https://imgbdb4.bendibao.com/hebbdb/news/20239/04/2023904121124_53915.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/hb-%E9%BB%91%E9%BE%99%E6%B1%9F%E5%A4%A7%E5%AD%A6-plan.jpg.b64"
+  }
+ },
+ "hb:医大二院": {
+  "spatial": null,
+  "plan": "hb-医大二院-plan.jpg",
+  "sources": {
+   "plan": "https://imgbdb4.bendibao.com/hebbdb/news/20239/04/2023904121124_93254.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/hb-%E5%8C%BB%E5%A4%A7%E4%BA%8C%E9%99%A2-plan.jpg.b64"
+  }
+ },
+ "hb:哈达": {
+  "spatial": null,
+  "plan": "hb-哈达-plan.jpg",
+  "sources": {
+   "plan": "https://imgbdb4.bendibao.com/hebbdb/news/20239/04/2023904121124_44606.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/hb-%E5%93%88%E8%BE%BE-plan.jpg.b64"
+  }
+ },
+ "hb:哈尔滨南站": {
+  "spatial": null,
+  "plan": "hb-哈尔滨南站-plan.jpg",
+  "sources": {
+   "plan": "https://imgbdb4.bendibao.com/hebbdb/news/20239/04/2023904121125_73986.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/hb-%E5%93%88%E5%B0%94%E6%BB%A8%E5%8D%97%E7%AB%99-plan.jpg.b64"
+  }
+ },
+ "hb:渤海路": {
+  "spatial": null,
+  "plan": "hb-渤海路-plan.jpg",
+  "sources": {
+   "plan": "https://imgbdb4.bendibao.com/hebbdb/news/20239/04/2023904121125_56155.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/hb-%E6%B8%A4%E6%B5%B7%E8%B7%AF-plan.jpg.b64"
+  }
+ },
+ "hb:镜泊路": {
+  "spatial": null,
+  "plan": "hb-镜泊路-plan.jpg",
+  "sources": {
+   "plan": "https://imgbdb4.bendibao.com/hebbdb/news/20239/04/2023904121126_82713.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/hb-%E9%95%9C%E6%B3%8A%E8%B7%AF-plan.jpg.b64"
+  }
+ },
+ "hb:同江路": {
+  "spatial": null,
+  "plan": "hb-同江路-plan.jpg",
+  "sources": {
+   "plan": "https://imgbdb4.bendibao.com/hebbdb/news/20239/04/2023904121126_92886.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/hb-%E5%90%8C%E6%B1%9F%E8%B7%AF-plan.jpg.b64"
+  }
+ },
+ "hb:瓦盆窑": {
+  "spatial": null,
+  "plan": "hb-瓦盆窑-plan.jpg",
+  "sources": {
+   "plan": "https://imgbdb4.bendibao.com/hebbdb/news/20239/04/2023904121126_37086.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/hb-%E7%93%A6%E7%9B%86%E7%AA%91-plan.jpg.b64"
+  }
+ },
+ "hb:新疆大街": {
+  "spatial": null,
+  "plan": "hb-新疆大街-plan.jpg",
+  "sources": {
+   "plan": "https://imgbdb4.bendibao.com/hebbdb/news/20239/04/2023904121127_64427.jpg"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/hb-%E6%96%B0%E7%96%86%E5%A4%A7%E8%A1%97-plan.jpg.b64"
+  }
+ },
+ "jh:双溪西路": {
+  "spatial": null,
+  "plan": "jh-双溪西路-plan.jpg",
+  "sources": {
+   "plan": "http://www.jhmtr.net/uploads/1/image/public/202202/20220221181333_tqsfb4gbfl.png"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/jh-%E5%8F%8C%E6%BA%AA%E8%A5%BF%E8%B7%AF-plan.jpg.b64"
+  }
+ },
+ "jh:八一南街": {
+  "spatial": null,
+  "plan": "jh-八一南街-plan.jpg",
+  "sources": {
+   "plan": "http://www.jhmtr.net/uploads/1/image/public/202202/20220221181517_4yjpm2ngam.png"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/jh-%E5%85%AB%E4%B8%80%E5%8D%97%E8%A1%97-plan.jpg.b64"
+  }
+ },
+ "jh:万达广场": {
+  "spatial": null,
+  "plan": "jh-万达广场-plan.jpg",
+  "sources": {
+   "plan": "http://www.jhmtr.net/uploads/1/image/public/202202/20220221181705_iu6gglskqs.png"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/jh-%E4%B8%87%E8%BE%BE%E5%B9%BF%E5%9C%BA-plan.jpg.b64"
+  }
+ },
+ "jh:大堰河街": {
+  "spatial": null,
+  "plan": "jh-大堰河街-plan.jpg",
+  "sources": {
+   "plan": "http://www.jhmtr.net/uploads/1/image/public/202202/20220221181824_8cgkdrcjmf.png"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/jh-%E5%A4%A7%E5%A0%B0%E6%B2%B3%E8%A1%97-plan.jpg.b64"
+  }
+ },
+ "jh:轨道大厦": {
+  "spatial": null,
+  "plan": "jh-轨道大厦-plan.jpg",
+  "sources": {
+   "plan": "http://www.jhmtr.net/uploads/1/image/public/202202/20220221182128_hw7gp8gsr8.png"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/jh-%E8%BD%A8%E9%81%93%E5%A4%A7%E5%8E%A6-plan.jpg.b64"
+  }
+ },
+ "jh:塘雅": {
+  "spatial": null,
+  "plan": "jh-塘雅-plan.jpg",
+  "sources": {
+   "plan": "http://www.jhmtr.net/uploads/1/image/public/202202/20220221182325_994ykakpwd.png"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/jh-%E5%A1%98%E9%9B%85-plan.jpg.b64"
+  }
+ },
+ "jh:综保区": {
+  "spatial": null,
+  "plan": "jh-综保区-plan.jpg",
+  "sources": {
+   "plan": "http://www.jhmtr.net/uploads/1/image/public/202202/20220221195707_1fekpeoowu.png"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/jh-%E7%BB%BC%E4%BF%9D%E5%8C%BA-plan.jpg.b64"
+  }
+ },
+ "jh:新区": {
+  "spatial": null,
+  "plan": "jh-新区-plan.jpg",
+  "sources": {
+   "plan": "http://www.jhmtr.net/uploads/1/image/public/202202/20220221195819_fbxrn3b9ur.png"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/jh-%E6%96%B0%E5%8C%BA-plan.jpg.b64"
+  }
+ },
+ "jh:东华街": {
+  "spatial": null,
+  "plan": "jh-东华街-plan.jpg",
+  "sources": {
+   "plan": "http://www.jhmtr.net/uploads/1/image/public/202202/20220221195920_0imu64gonw.png"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/jh-%E4%B8%9C%E5%8D%8E%E8%A1%97-plan.jpg.b64"
+  }
+ },
+ "jh:义亭": {
+  "spatial": null,
+  "plan": "jh-义亭-plan.jpg",
+  "sources": {
+   "plan": "http://www.jhmtr.net/uploads/1/image/public/202203/20220303153748_ugxmovot82.png"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/jh-%E4%B9%89%E4%BA%AD-plan.jpg.b64"
+  }
+ },
+ "jh:官塘": {
+  "spatial": null,
+  "plan": "jh-官塘-plan.jpg",
+  "sources": {
+   "plan": "http://www.jhmtr.net/uploads/1/image/public/202203/20220303153759_lslcghd7t5.png"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/jh-%E5%AE%98%E5%A1%98-plan.jpg.b64"
+  }
+ },
+ "jh:稠江": {
+  "spatial": null,
+  "plan": "jh-稠江-plan.jpg",
+  "sources": {
+   "plan": "http://www.jhmtr.net/uploads/1/image/public/202203/20220303153811_ynlorxsa93.png"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/jh-%E7%A8%A0%E6%B1%9F-plan.jpg.b64"
+  }
+ },
+ "jh:绣湖": {
+  "spatial": null,
+  "plan": "jh-绣湖-plan.jpg",
+  "sources": {
+   "plan": "http://www.jhmtr.net/uploads/1/image/public/202203/20220303153825_32olcc9256.png"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/jh-%E7%BB%A3%E6%B9%96-plan.jpg.b64"
+  }
+ },
+ "jh:秦塘": {
+  "spatial": null,
+  "plan": "jh-秦塘-plan.jpg",
+  "sources": {
+   "plan": "http://www.jhmtr.net/uploads/1/image/public/202202/20220221200223_94d216dner.png"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/jh-%E7%A7%A6%E5%A1%98-plan.jpg.b64"
+  }
+ },
+ "jh:义乌高铁站": {
+  "spatial": null,
+  "plan": "jh-义乌高铁站-plan.jpg",
+  "sources": {
+   "plan": "http://www.jhmtr.net/uploads/1/image/public/202605/20260509114652_w2b4balvj3.png"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/jh-%E4%B9%89%E4%B9%8C%E9%AB%98%E9%93%81%E7%AB%99-plan.jpg.b64"
+  }
+ },
+ "jh:凌云": {
+  "spatial": null,
+  "plan": "jh-凌云-plan.jpg",
+  "sources": {
+   "plan": "http://www.jhmtr.net/uploads/1/image/public/202303/20230327165333_7057pj26tq.png"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/jh-%E5%87%8C%E4%BA%91-plan.jpg.b64"
+  }
+ },
+ "jh:国际商贸城": {
+  "spatial": null,
+  "plan": "jh-国际商贸城-plan.jpg",
+  "sources": {
+   "plan": "http://www.jhmtr.net/uploads/1/image/public/202303/20230327165413_jw1pp6wiuk.png"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/jh-%E5%9B%BD%E9%99%85%E5%95%86%E8%B4%B8%E5%9F%8E-plan.jpg.b64"
+  }
+ },
+ "jh:江东": {
+  "spatial": null,
+  "plan": "jh-江东-plan.jpg",
+  "sources": {
+   "plan": "http://www.jhmtr.net/uploads/1/image/public/202303/20230327165437_kj1a46rwls.png"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/jh-%E6%B1%9F%E4%B8%9C-plan.jpg.b64"
+  }
+ },
+ "jh:木雕城": {
+  "spatial": null,
+  "plan": "jh-木雕城-plan.jpg",
+  "sources": {
+   "plan": "http://www.jhmtr.net/uploads/1/image/public/202303/20230327165450_a7fodedgkt.png"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/jh-%E6%9C%A8%E9%9B%95%E5%9F%8E-plan.jpg.b64"
+  }
+ },
+ "jh:歌山路": {
+  "spatial": null,
+  "plan": "jh-歌山路-plan.jpg",
+  "sources": {
+   "plan": "http://www.jhmtr.net/uploads/1/image/public/202303/20230327165503_r5v4tgm1ku.png"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/jh-%E6%AD%8C%E5%B1%B1%E8%B7%AF-plan.jpg.b64"
+  }
+ },
+ "jh:人民路": {
+  "spatial": null,
+  "plan": "jh-人民路-plan.jpg",
+  "sources": {
+   "plan": "http://www.jhmtr.net/uploads/1/image/public/202303/20230327165518_p78ihwcq8p.png"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/jh-%E4%BA%BA%E6%B0%91%E8%B7%AF-plan.jpg.b64"
+  }
+ },
+ "jh:会展中心": {
+  "spatial": null,
+  "plan": "jh-会展中心-plan.jpg",
+  "sources": {
+   "plan": "http://www.jhmtr.net/uploads/1/image/public/202303/20230327165639_21nbmlfv8m.png"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/jh-%E4%BC%9A%E5%B1%95%E4%B8%AD%E5%BF%83-plan.jpg.b64"
+  }
+ },
+ "jh:体育馆": {
+  "spatial": null,
+  "plan": "jh-体育馆-plan.jpg",
+  "sources": {
+   "plan": "http://www.jhmtr.net/uploads/1/image/public/202303/20230327165700_nind5ykhxc.png"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/jh-%E4%BD%93%E8%82%B2%E9%A6%86-plan.jpg.b64"
+  }
+ },
+ "jh:横店高铁站": {
+  "spatial": null,
+  "plan": "jh-横店高铁站-plan.jpg",
+  "sources": {
+   "plan": "http://www.jhmtr.net/uploads/1/image/public/202509/20250928171351_wgnii41o3e.png"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/jh-%E6%A8%AA%E5%BA%97%E9%AB%98%E9%93%81%E7%AB%99-plan.jpg.b64"
+  }
+ },
+ "sz:百旺": {
+  "spatial": "sz-百旺-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://static.wikia.nocookie.net/szbus/images/9/9f/%E7%99%BE%E6%97%BA_%E7%A9%BA%E9%97%B4%E7%A4%BA%E6%84%8F%E5%9B%BE.jpg/revision/latest?cb=20251231095028"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%99%BE%E6%97%BA-spatial.jpg.b64"
+  }
+ },
+ "sz:福民": {
+  "spatial": "sz-福民-spatial.jpg",
+  "plan": "sz-福民-plan.jpg",
+  "sources": {
+   "spatial": "https://static.wikia.nocookie.net/szbus/images/c/c6/%E7%A6%8F%E6%B0%91%E7%AB%99_L4%E8%BD%A6%E7%AB%99%E7%A9%BA%E9%97%B4%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202512%EF%BC%89.jpg/revision/latest?cb=20260719093834",
+   "plan": "https://static.wikia.nocookie.net/szbus/images/8/82/%E7%A6%8F%E6%B0%91%E7%AB%99_L10_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202605%EF%BC%89.jpg/revision/latest?cb=20260712095018"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%A6%8F%E6%B0%91-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%A6%8F%E6%B0%91-plan.jpg.b64"
+  }
+ },
+ "sz:福田口岸": {
+  "spatial": "sz-福田口岸-spatial.jpg",
+  "plan": "sz-福田口岸-plan.jpg",
+  "sources": {
+   "spatial": "https://static.wikia.nocookie.net/szbus/images/4/43/%E7%A6%8F%E7%94%B0%E5%8F%A3%E5%B2%B8%E7%AB%99_L4%E8%BD%A6%E7%AB%99%E7%A9%BA%E9%97%B4%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202512%EF%BC%89.jpg/revision/latest?cb=20260519164910",
+   "plan": "https://static.wikia.nocookie.net/szbus/images/9/9c/%E7%A6%8F%E7%94%B0%E5%8F%A3%E5%B2%B8%E7%AB%99_L10_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_202604.jpg/revision/latest?cb=20260515143207"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%A6%8F%E7%94%B0%E5%8F%A3%E5%B2%B8-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%A6%8F%E7%94%B0%E5%8F%A3%E5%B2%B8-plan.jpg.b64"
+  },
+  "sets": [
+   {
+    "line": "4",
+    "spatial": "sz-福田口岸-spatial.jpg",
+    "plan": null,
+    "sources": {
+     "spatial": "https://static.wikia.nocookie.net/szbus/images/4/43/%E7%A6%8F%E7%94%B0%E5%8F%A3%E5%B2%B8%E7%AB%99_L4%E8%BD%A6%E7%AB%99%E7%A9%BA%E9%97%B4%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202512%EF%BC%89.jpg/revision/latest?cb=20260519164910"
+    },
+    "urls": {
+     "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%A6%8F%E7%94%B0%E5%8F%A3%E5%B2%B8-spatial.jpg.b64"
+    }
+   },
+   {
+    "line": "10",
+    "spatial": null,
+    "plan": "sz-福田口岸-plan.jpg",
+    "sources": {
+     "plan": "https://static.wikia.nocookie.net/szbus/images/9/9c/%E7%A6%8F%E7%94%B0%E5%8F%A3%E5%B2%B8%E7%AB%99_L10_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_202604.jpg/revision/latest?cb=20260515143207"
+    },
+    "urls": {
+     "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%A6%8F%E7%94%B0%E5%8F%A3%E5%B2%B8-plan.jpg.b64"
+    }
+   }
+  ]
+ },
+ "sz:会展中心": {
+  "spatial": "sz-会展中心-spatial.jpg",
+  "plan": "sz-会展中心-plan.jpg",
+  "sources": {
+   "spatial": "https://static.wikia.nocookie.net/szbus/images/b/bc/%E4%BC%9A%E5%B1%95%E4%B8%AD%E5%BF%83%E7%AB%99_L4%E8%BD%A6%E7%AB%99%E7%A9%BA%E9%97%B4%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202512%EF%BC%89.jpg/revision/latest?cb=20260716160314",
+   "plan": "https://static.wikia.nocookie.net/szbus/images/4/4e/%E4%BC%9A%E5%B1%95%E4%B8%AD%E5%BF%83%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_%E6%B7%B1%E9%93%81_202605.jpg/revision/latest?cb=20260506145849"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E4%BC%9A%E5%B1%95%E4%B8%AD%E5%BF%83-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E4%BC%9A%E5%B1%95%E4%B8%AD%E5%BF%83-plan.jpg.b64"
+  }
+ },
+ "sz:莲花北": {
+  "spatial": "sz-莲花北-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://static.wikia.nocookie.net/szbus/images/f/fc/%E8%8E%B2%E8%8A%B1%E5%8C%97%E7%AB%99_%E7%A9%BA%E9%97%B4%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202512%EF%BC%89.jpg/revision/latest?cb=20260719151739"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E8%8E%B2%E8%8A%B1%E5%8C%97-spatial.jpg.b64"
+  }
+ },
+ "sz:民乐": {
+  "spatial": "sz-民乐-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://static.wikia.nocookie.net/szbus/images/5/57/%E6%B0%91%E4%B9%90%E7%AB%99_%E7%A9%BA%E9%97%B4%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202512%EF%BC%89.jpg/revision/latest?cb=20260607152421"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%B0%91%E4%B9%90-spatial.jpg.b64"
+  }
+ },
+ "sz:罗租": {
+  "spatial": "sz-罗租-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://static.wikia.nocookie.net/szbus/images/3/31/%E7%BD%97%E7%A7%9F_%E7%A9%BA%E9%97%B4%E7%A4%BA%E6%84%8F%E5%9B%BE.jpg/revision/latest?cb=20251231095200"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%BD%97%E7%A7%9F-spatial.jpg.b64"
+  }
+ },
+ "sz:上塘": {
+  "spatial": "sz-上塘-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://static.wikia.nocookie.net/szbus/images/3/3f/%E4%B8%8A%E5%A1%98%E7%AB%99_%E7%A9%BA%E9%97%B4%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202512%EF%BC%89.jpg/revision/latest?cb=20260722150159"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E4%B8%8A%E5%A1%98-spatial.jpg.b64"
+  }
+ },
+ "sz:人才公园": {
+  "spatial": "sz-人才公园-spatial.jpg",
+  "plan": "sz-人才公园-plan.jpg",
+  "sources": {
+   "spatial": "https://static.wikia.nocookie.net/szbus/images/7/76/%E4%BA%BA%E6%89%8D%E5%85%AC%E5%9B%AD%E7%AB%99_%E7%A9%BA%E9%97%B4%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202512%EF%BC%89.jpg/revision/latest?cb=20260425180047",
+   "plan": "https://static.wikia.nocookie.net/szbus/images/0/04/%E5%9C%B0%E9%93%8113%E5%8F%B7%E7%BA%BF_%E4%BA%BA%E6%89%8D%E5%85%AC%E5%9B%AD%E7%AB%99_%E7%AB%99%E7%82%B9%E5%B9%B3%E9%9D%A2%E5%9B%BE.png/revision/latest?cb=20241120123519"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E4%BA%BA%E6%89%8D%E5%85%AC%E5%9B%AD-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E4%BA%BA%E6%89%8D%E5%85%AC%E5%9B%AD-plan.jpg.b64"
+  }
+ },
+ "sz:清湖北": {
+  "spatial": "sz-清湖北-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://static.wikia.nocookie.net/szbus/images/e/e6/%E6%B8%85%E6%B9%96%E5%8C%97%E7%AB%99_%E7%A9%BA%E9%97%B4%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202512%EF%BC%89.jpg/revision/latest?cb=20260722150043"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%B8%85%E6%B9%96%E5%8C%97-spatial.jpg.b64"
+  }
+ },
+ "sz:清湖": {
+  "spatial": "sz-清湖-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://static.wikia.nocookie.net/szbus/images/f/f4/%E6%B8%85%E6%B9%96%E7%AB%99_%E7%A9%BA%E9%97%B4%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202512%EF%BC%89.jpg/revision/latest?cb=20260722150127"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%B8%85%E6%B9%96-spatial.jpg.b64"
+  }
+ },
+ "sz:少年宫": {
+  "spatial": "sz-少年宫-spatial.jpg",
+  "plan": "sz-少年宫-plan.jpg",
+  "sources": {
+   "spatial": "https://static.wikia.nocookie.net/szbus/images/1/1f/%E5%B0%91%E5%B9%B4%E5%AE%AB%E7%AB%99_L4%E8%BD%A6%E7%AB%99%E7%A9%BA%E9%97%B4%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202512%EF%BC%89.jpg/revision/latest?cb=20260717161525",
+   "plan": "https://static.wikia.nocookie.net/szbus/images/d/d4/%E5%B0%91%E5%B9%B4%E5%AE%AB%E7%AB%99_L3_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202604%EF%BC%89.jpg/revision/latest?cb=20260712103152"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%B0%91%E5%B9%B4%E5%AE%AB-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%B0%91%E5%B9%B4%E5%AE%AB-plan.jpg.b64"
+  }
+ },
+ "sz:市民中心": {
+  "spatial": "sz-市民中心-spatial.jpg",
+  "plan": "sz-市民中心-plan.jpg",
+  "sources": {
+   "spatial": "https://static.wikia.nocookie.net/szbus/images/a/a4/%E5%B8%82%E6%B0%91%E4%B8%AD%E5%BF%83%E7%AB%99_L4%E8%BD%A6%E7%AB%99%E7%A9%BA%E9%97%B4%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202512%EF%BC%89.jpg/revision/latest?cb=20260716160345",
+   "plan": "https://static.wikia.nocookie.net/szbus/images/3/39/%E5%B8%82%E6%B0%91%E4%B8%AD%E5%BF%83%E7%AB%99L2%E8%BD%A6%E7%AB%99_%E5%B9%B3%E9%9D%A2%E5%9B%BE.jpg/revision/latest?cb=20241203131007"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%B8%82%E6%B0%91%E4%B8%AD%E5%BF%83-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%B8%82%E6%B0%91%E4%B8%AD%E5%BF%83-plan.jpg.b64"
+  }
+ },
+ "sz:深大": {
+  "spatial": "sz-深大-spatial.jpg",
+  "plan": "sz-深大-plan.jpg",
+  "sources": {
+   "spatial": "https://static.wikia.nocookie.net/szbus/images/5/56/%E6%B7%B1%E5%A4%A7%E7%AB%99_L13%E7%A9%BA%E9%97%B4%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202512%EF%BC%89.jpg/revision/latest?cb=20260308035927",
+   "plan": "https://static.wikia.nocookie.net/szbus/images/6/6e/%E5%9C%B0%E9%93%811-13%E5%8F%B7%E7%BA%BF_%E6%B7%B1%E5%A4%A7%E7%AB%99_%E7%AB%99%E7%82%B9%E5%B9%B3%E9%9D%A2%E5%9B%BE.png/revision/latest?cb=20241120123041"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%B7%B1%E5%A4%A7-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%B7%B1%E5%A4%A7-plan.jpg.b64"
+  }
+ },
+ "sz:石岩": {
+  "spatial": "sz-石岩-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://static.wikia.nocookie.net/szbus/images/2/2a/%E7%9F%B3%E5%B2%A9_%E7%A9%BA%E9%97%B4%E7%A4%BA%E6%84%8F%E5%9B%BE.jpg/revision/latest?cb=20251231093211"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%9F%B3%E5%B2%A9-spatial.jpg.b64"
+  }
+ },
+ "sz:应人石": {
+  "spatial": "sz-应人石-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://static.wikia.nocookie.net/szbus/images/e/ea/%E5%BA%94%E4%BA%BA%E7%9F%B3_%E7%A9%BA%E9%97%B4%E7%A4%BA%E6%84%8F%E5%9B%BE.jpg/revision/latest?cb=20251231095318"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%BA%94%E4%BA%BA%E7%9F%B3-spatial.jpg.b64"
+  }
+ },
+ "sz:粤海门": {
+  "spatial": "sz-粤海门-spatial.jpg",
+  "plan": "sz-粤海门-plan.jpg",
+  "sources": {
+   "spatial": "https://static.wikia.nocookie.net/szbus/images/d/dd/%E7%B2%A4%E6%B5%B7%E9%97%A8%E7%AB%99_L13%E7%A9%BA%E9%97%B4%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202512%EF%BC%89.jpg/revision/latest?cb=20260308034936",
+   "plan": "https://static.wikia.nocookie.net/szbus/images/d/d4/%E5%9C%B0%E9%93%819-13%E5%8F%B7%E7%BA%BF_%E7%B2%A4%E6%B5%B7%E9%97%A8%E7%AB%99_%E7%AB%99%E7%82%B9%E5%B9%B3%E9%9D%A2%E5%9B%BE.png/revision/latest?cb=20241120123334"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%B2%A4%E6%B5%B7%E9%97%A8-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%B2%A4%E6%B5%B7%E9%97%A8-plan.jpg.b64"
+  }
+ },
+ "sz:八卦岭": {
+  "spatial": null,
+  "plan": "sz-八卦岭-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/b/b8/%E5%85%AB%E5%8D%A6%E5%B2%AD%E7%AB%99L6%E5%B9%B3%E9%9D%A2%E5%9B%BE.jpg/revision/latest?cb=20240618025500"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%85%AB%E5%8D%A6%E5%B2%AD-plan.jpg.b64"
+  }
+ },
+ "sz:坂田": {
+  "spatial": null,
+  "plan": "sz-坂田-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/0/07/%E5%9D%82%E7%94%B0%E7%AB%99_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202604%EF%BC%89.jpg/revision/latest?cb=20260725112007"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%9D%82%E7%94%B0-plan.jpg.b64"
+  }
+ },
+ "sz:坳背": {
+  "spatial": null,
+  "plan": "sz-坳背-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/8/88/%E5%9D%B3%E8%83%8C%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L14.jpg/revision/latest?cb=20240610040055"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%9D%B3%E8%83%8C-plan.jpg.b64"
+  }
+ },
+ "sz:安托山": {
+  "spatial": null,
+  "plan": "sz-安托山-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/f/f8/%E5%AE%89%E6%89%98%E5%B1%B1%E7%AB%99_%E7%AB%99%E5%86%85%E5%B9%B3%E9%9D%A2%E5%9B%BE_L2_L7_202512.jpg/revision/latest?cb=20260104122347"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%AE%89%E6%89%98%E5%B1%B1-plan.jpg.b64"
+  }
+ },
+ "sz:宝安中心": {
+  "spatial": null,
+  "plan": "sz-宝安中心-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/c/cd/%E5%AE%9D%E5%AE%89%E4%B8%AD%E5%BF%83%E7%AB%99_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202604%EF%BC%89.jpg/revision/latest?cb=20260712093233"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%AE%9D%E5%AE%89%E4%B8%AD%E5%BF%83-plan.jpg.b64"
+  }
+ },
+ "sz:宝龙同乐": {
+  "spatial": null,
+  "plan": "sz-宝龙同乐-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/b/b7/%E5%AE%9D%E9%BE%99%E5%90%8C%E4%B9%90%E7%AB%99%E5%86%85%E9%83%A8%E7%A4%BA%E6%84%8F%E5%9B%BE-20250211.jpg/revision/latest?cb=20250714072404"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%AE%9D%E9%BE%99%E5%90%8C%E4%B9%90-plan.jpg.b64"
+  }
+ },
+ "sz:宝龙": {
+  "spatial": null,
+  "plan": "sz-宝龙-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/1/12/%E5%AE%9D%E9%BE%99%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L14_202605.jpg/revision/latest?cb=20260705140914"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%AE%9D%E9%BE%99-plan.jpg.b64"
+  }
+ },
+ "sz:布吉": {
+  "spatial": null,
+  "plan": "sz-布吉-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/f/f2/%E5%B8%83%E5%90%89%E7%AB%99L14%E5%B9%B3%E9%9D%A2%E5%9B%BE_L3_L5_L14.jpg/revision/latest?cb=20240419102026"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%B8%83%E5%90%89-plan.jpg.b64"
+  }
+ },
+ "sz:布心": {
+  "spatial": null,
+  "plan": "sz-布心-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/d/db/%E5%B8%83%E5%BF%83%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE%EF%BC%88202607%EF%BC%89.jpg/revision/latest?cb=20260727125858"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%B8%83%E5%BF%83-plan.jpg.b64"
+  }
+ },
+ "sz:白石洲": {
+  "spatial": null,
+  "plan": "sz-白石洲-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/3/36/%E7%99%BD%E7%9F%B3%E6%B4%B2%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L1_202605.jpg/revision/latest?cb=20260506142145"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%99%BD%E7%9F%B3%E6%B4%B2-plan.jpg.b64"
+  }
+ },
+ "sz:碧海湾": {
+  "spatial": null,
+  "plan": "sz-碧海湾-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/2/2e/%E7%A2%A7%E6%B5%B7%E6%B9%BE%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202603%EF%BC%89.jpg/revision/latest?cb=20260323070807"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%A2%A7%E6%B5%B7%E6%B9%BE-plan.jpg.b64"
+  }
+ },
+ "sz:翠竹": {
+  "spatial": null,
+  "plan": "sz-翠竹-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/5/59/%E7%BF%A0%E7%AB%B9%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE%EF%BC%88202602%EF%BC%89.jpg/revision/latest?cb=20260518153809"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%BF%A0%E7%AB%B9-plan.jpg.b64"
+  }
+ },
+ "sz:贝尔路": {
+  "spatial": null,
+  "plan": "sz-贝尔路-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/e/eb/%E8%B4%9D%E5%B0%94%E8%B7%AF%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE%EF%BC%88202607%EF%BC%89.jpg/revision/latest?cb=20260725102559"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E8%B4%9D%E5%B0%94%E8%B7%AF-plan.jpg.b64"
+  }
+ },
+ "sz:赤尾": {
+  "spatial": null,
+  "plan": "sz-赤尾-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/7/77/%E8%B5%A4%E5%B0%BE%E7%AB%99_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202604%EF%BC%89.jpg/revision/latest?cb=20260725112652"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E8%B5%A4%E5%B0%BE-plan.jpg.b64"
+  }
+ },
+ "sz:赤湾": {
+  "spatial": null,
+  "plan": "sz-赤湾-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/2/22/%E8%B5%A4%E6%B9%BE%E7%AB%99_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202603%EF%BC%89.jpg/revision/latest?cb=20260614142752"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E8%B5%A4%E6%B9%BE-plan.jpg.b64"
+  }
+ },
+ "sz:长圳": {
+  "spatial": null,
+  "plan": "sz-长圳-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/a/af/%E9%95%BF%E5%9C%B3%E7%AB%99_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202603%EF%BC%89.jpg/revision/latest?cb=20260706151524"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E9%95%BF%E5%9C%B3-plan.jpg.b64"
+  }
+ },
+ "sz:长岭陂": {
+  "spatial": null,
+  "plan": "sz-长岭陂-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/0/00/%E9%95%BF%E5%B2%AD%E9%99%82%E7%AB%99_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202602%EF%BC%89.jpg/revision/latest?cb=20260607155021"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E9%95%BF%E5%B2%AD%E9%99%82-plan.jpg.b64"
+  }
+ },
+ "sz:东角头": {
+  "spatial": null,
+  "plan": "sz-东角头-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/9/95/%E4%B8%9C%E8%A7%92%E5%A4%B4%E7%AB%99_%E8%BD%A6%E7%AB%99%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202603%EF%BC%89.jpg/revision/latest?cb=20260611013543"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E4%B8%9C%E8%A7%92%E5%A4%B4-plan.jpg.b64"
+  }
+ },
+ "sz:光明城": {
+  "spatial": null,
+  "plan": "sz-光明城-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/d/d3/%E5%85%89%E6%98%8E%E5%9F%8E%E7%AB%99_%E5%B9%B3%E9%9D%A2%E5%9B%BE_L6B_202509.jpg/revision/latest?cb=20250930144802"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%85%89%E6%98%8E%E5%9F%8E-plan.jpg.b64"
+  }
+ },
+ "sz:公明广场": {
+  "spatial": null,
+  "plan": "sz-公明广场-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/1/19/%E5%85%AC%E6%98%8E%E5%B9%BF%E5%9C%BA%E7%AB%99_L6_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202603%EF%BC%89.jpg/revision/latest?cb=20260629170820"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%85%AC%E6%98%8E%E5%B9%BF%E5%9C%BA-plan.jpg.b64"
+  }
+ },
+ "sz:大剧院": {
+  "spatial": null,
+  "plan": "sz-大剧院-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/3/3a/%E5%A4%A7%E5%89%A7%E9%99%A2%E7%AB%99_L1%E7%AB%99%E5%86%85%E5%B9%B3%E9%9D%A2%E5%9B%BE_202601.jpg/revision/latest?cb=20260104123156"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%A4%A7%E5%89%A7%E9%99%A2-plan.jpg.b64"
+  }
+ },
+ "sz:大新": {
+  "spatial": null,
+  "plan": "sz-大新-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/b/b8/%E5%A4%A7%E6%96%B0%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L1_202605.jpg/revision/latest?cb=20260506141306"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%A4%A7%E6%96%B0-plan.jpg.b64"
+  }
+ },
+ "sz:大运": {
+  "spatial": null,
+  "plan": "sz-大运-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/c/c0/%E5%A4%A7%E8%BF%90%E7%AB%99_L3%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202604%EF%BC%89.jpg/revision/latest?cb=20260725112852"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%A4%A7%E8%BF%90-plan.jpg.b64"
+  }
+ },
+ "sz:岗厦": {
+  "spatial": null,
+  "plan": "sz-岗厦-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/f/f8/%E5%B2%97%E5%8E%A6%E7%AB%99_L10%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_202605.jpg/revision/latest?cb=20260511140208"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%B2%97%E5%8E%A6-plan.jpg.b64"
+  }
+ },
+ "sz:福田": {
+  "spatial": null,
+  "plan": "sz-福田-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/d/d2/%E7%A6%8F%E7%94%B0%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L2_L3_L11_202603.jpg/revision/latest?cb=20260404025800"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%A6%8F%E7%94%B0-plan.jpg.b64"
+  }
+ },
+ "sz:购物公园": {
+  "spatial": null,
+  "plan": "sz-购物公园-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/f/fa/%E8%B4%AD%E7%89%A9%E5%85%AC%E5%9B%AD%E7%AB%99_L1%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_202605.jpg/revision/latest?cb=20260506144855"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E8%B4%AD%E7%89%A9%E5%85%AC%E5%9B%AD-plan.jpg.b64"
+  }
+ },
+ "sz:后瑞": {
+  "spatial": null,
+  "plan": "sz-后瑞-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/8/8e/%E5%90%8E%E7%91%9E%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L1_202604.jpg/revision/latest?cb=20260428141311"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%90%8E%E7%91%9E-plan.jpg.b64"
+  }
+ },
+ "sz:固戍": {
+  "spatial": null,
+  "plan": "sz-固戍-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/5/5a/%E5%9B%BA%E6%88%8D%E7%AB%99_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202604%EF%BC%89.jpg/revision/latest?cb=20260722033924"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%9B%BA%E6%88%8D-plan.jpg.b64"
+  }
+ },
+ "sz:国展北": {
+  "spatial": null,
+  "plan": "sz-国展北-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/5/54/%E5%9B%BD%E5%B1%95%E5%8C%97%E7%AB%99_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202602%EF%BC%89.jpg/revision/latest?cb=20260603171842"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%9B%BD%E5%B1%95%E5%8C%97-plan.jpg.b64"
+  }
+ },
+ "sz:国展": {
+  "spatial": null,
+  "plan": "sz-国展-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/3/3d/%E5%9B%BD%E5%B1%95%E7%AB%99_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202602%EF%BC%89.jpg/revision/latest?cb=20260603172341"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%9B%BD%E5%B1%95-plan.jpg.b64"
+  }
+ },
+ "sz:国贸": {
+  "spatial": null,
+  "plan": "sz-国贸-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/8/8f/%E5%9B%BD%E8%B4%B8%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE.JPG/revision/latest?cb=20241208061452"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%9B%BD%E8%B4%B8-plan.jpg.b64"
+  }
+ },
+ "sz:官田": {
+  "spatial": null,
+  "plan": "sz-官田-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/5/50/%E5%AE%98%E7%94%B0%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L6_202605.jpg/revision/latest?cb=20260511141150"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%AE%98%E7%94%B0-plan.jpg.b64"
+  }
+ },
+ "sz:桂湾": {
+  "spatial": null,
+  "plan": "sz-桂湾-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/8/83/%E6%A1%82%E6%B9%BE%E7%AB%99_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202604%EF%BC%89.jpg/revision/latest?cb=20260712100041"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%A1%82%E6%B9%BE-plan.jpg.b64"
+  }
+ },
+ "sz:横岗": {
+  "spatial": null,
+  "plan": "sz-横岗-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/3/32/%E6%A8%AA%E5%B2%97%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE%EF%BC%88202607%EF%BC%89.jpg/revision/latest?cb=20260717105712"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%A8%AA%E5%B2%97-plan.jpg.b64"
+  }
+ },
+ "sz:洪湖": {
+  "spatial": null,
+  "plan": "sz-洪湖-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/f/f8/%E6%B4%AA%E6%B9%96%E7%AB%99_%E5%B9%B3%E9%9D%A2%E5%9B%BE_L7.jpg/revision/latest?cb=20240721164232"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%B4%AA%E6%B9%96-plan.jpg.b64"
+  }
+ },
+ "sz:海上世界": {
+  "spatial": null,
+  "plan": "sz-海上世界-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/0/00/%E6%B5%B7%E4%B8%8A%E4%B8%96%E7%95%8C%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L2_L12.jpg/revision/latest?cb=20240613064609"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%B5%B7%E4%B8%8A%E4%B8%96%E7%95%8C-plan.jpg.b64"
+  }
+ },
+ "sz:海月": {
+  "spatial": null,
+  "plan": "sz-海月-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/1/14/%E6%B5%B7%E6%9C%88%E7%AB%99_%E7%AB%99%E5%86%85%E5%B9%B3%E9%9D%A2%E5%9B%BE_L2_202512.jpg/revision/latest?cb=20260105151522"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%B5%B7%E6%9C%88-plan.jpg.b64"
+  }
+ },
+ "sz:禾花": {
+  "spatial": null,
+  "plan": "sz-禾花-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/2/25/%E7%A6%BE%E8%8A%B1%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE%EF%BC%88202607%EF%BC%89.jpg/revision/latest?cb=20260725104642"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%A6%BE%E8%8A%B1-plan.jpg.b64"
+  }
+ },
+ "sz:红山": {
+  "spatial": null,
+  "plan": "sz-红山-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/0/05/%E7%BA%A2%E5%B1%B1%E7%AB%99_%E5%B9%B3%E9%9D%A2%E5%9B%BE_L4_L6.jpg/revision/latest?cb=20240723011626"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%BA%A2%E5%B1%B1-plan.jpg.b64"
+  }
+ },
+ "sz:红岭北": {
+  "spatial": null,
+  "plan": "sz-红岭北-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/f/f2/%E7%BA%A2%E5%B2%AD%E5%8C%97%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L7_L9.jpg/revision/latest?cb=20240712130845"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%BA%A2%E5%B2%AD%E5%8C%97-plan.jpg.b64"
+  }
+ },
+ "sz:红岭南": {
+  "spatial": null,
+  "plan": "sz-红岭南-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/4/4c/%E7%BA%A2%E5%B2%AD%E5%8D%97%E7%AB%99_L11%E7%AB%99%E5%86%85%E5%B9%B3%E9%9D%A2%E5%9B%BE_202601.jpg/revision/latest?cb=20260104132937"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%BA%A2%E5%B2%AD%E5%8D%97-plan.jpg.b64"
+  }
+ },
+ "sz:红岭": {
+  "spatial": null,
+  "plan": "sz-红岭-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/e/e1/%E7%BA%A2%E5%B2%AD%E7%AB%99L3%E5%B9%B3%E9%9D%A2%E5%9B%BE.jpg/revision/latest?cb=20240712131505"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%BA%A2%E5%B2%AD-plan.jpg.b64"
+  }
+ },
+ "sz:红树湾南": {
+  "spatial": null,
+  "plan": "sz-红树湾南-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/d/d4/%E7%BA%A2%E6%A0%91%E6%B9%BE%E5%8D%97%E7%AB%99_%E7%AB%99%E5%86%85%E5%B9%B3%E9%9D%A2%E5%9B%BE_L9_L11_202604.jpg/revision/latest?cb=20260515140431"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%BA%A2%E6%A0%91%E6%B9%BE%E5%8D%97-plan.jpg.b64"
+  }
+ },
+ "sz:翰岭": {
+  "spatial": null,
+  "plan": "sz-翰岭-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/8/8c/%E7%BF%B0%E5%B2%AD%E7%AB%99_%E7%AB%99%E5%86%85%E5%B9%B3%E9%9D%A2%E5%9B%BE_L6_202601.jpg/revision/latest?cb=20260101174536"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%BF%B0%E5%B2%AD-plan.jpg.b64"
+  }
+ },
+ "sz:花果山": {
+  "spatial": null,
+  "plan": "sz-花果山-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/7/72/%E8%8A%B1%E6%9E%9C%E5%B1%B1%E7%AB%99_%E7%AB%99%E5%86%85%E5%B9%B3%E9%9D%A2%E5%9B%BE_L9_202512.jpg/revision/latest?cb=20260105153728"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E8%8A%B1%E6%9E%9C%E5%B1%B1-plan.jpg.b64"
+  }
+ },
+ "sz:荷坳": {
+  "spatial": null,
+  "plan": "sz-荷坳-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/c/c3/L3%E8%8D%B7%E5%9D%B3%E7%AB%99_%E5%B9%B3%E9%9D%A2%E5%9B%BE.jpg/revision/latest?cb=20250803133142"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E8%8D%B7%E5%9D%B3-plan.jpg.b64"
+  }
+ },
+ "sz:蚝乡": {
+  "spatial": null,
+  "plan": "sz-蚝乡-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/f/fd/%E8%9A%9D%E4%B9%A1%E7%AB%99_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202602%EF%BC%89.jpg/revision/latest?cb=20260603172748"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E8%9A%9D%E4%B9%A1-plan.jpg.b64"
+  }
+ },
+ "sz:黄贝岭": {
+  "spatial": null,
+  "plan": "sz-黄贝岭-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/9/91/%E9%BB%84%E8%B4%9D%E5%B2%AD%E7%AB%99_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202601%EF%BC%89.jpg/revision/latest?cb=20260414015333"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E9%BB%84%E8%B4%9D%E5%B2%AD-plan.jpg.b64"
+  }
+ },
+ "sz:临海": {
+  "spatial": null,
+  "plan": "sz-临海-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/d/d0/L5_%E4%B8%B4%E6%B5%B7%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE.jpg/revision/latest?cb=20240723074813"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E4%B8%B4%E6%B5%B7-plan.jpg.b64"
+  }
+ },
+ "sz:会展城": {
+  "spatial": null,
+  "plan": "sz-会展城-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/c/cb/%E4%BC%9A%E5%B1%95%E5%9F%8E%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%91%A8%E8%BE%B9%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202510%EF%BC%89.jpg/revision/latest?cb=20260208174829"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E4%BC%9A%E5%B1%95%E5%9F%8E-plan.jpg.b64"
+  }
+ },
+ "sz:华侨城": {
+  "spatial": null,
+  "plan": "sz-华侨城-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/0/0c/%E5%8D%8E%E4%BE%A8%E5%9F%8E%E7%AB%99_%E7%AB%99%E5%86%85%E5%B9%B3%E9%9D%A2%E5%9B%BE_L1_202605.jpg/revision/latest?cb=20260506143827"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%8D%8E%E4%BE%A8%E5%9F%8E-plan.jpg.b64"
+  }
+ },
+ "sz:华强北": {
+  "spatial": null,
+  "plan": "sz-华强北-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/d/d3/%E5%8D%8E%E5%BC%BA%E5%8C%97%E7%AB%99L7_%E5%B9%B3%E9%9D%A2%E5%9B%BE_L2_L7.jpg/revision/latest?cb=20240513035330"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%8D%8E%E5%BC%BA%E5%8C%97-plan.jpg.b64"
+  }
+ },
+ "sz:华强南": {
+  "spatial": null,
+  "plan": "sz-华强南-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/7/79/%E5%8D%8E%E5%BC%BA%E5%8D%97%E7%AB%99_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202603%EF%BC%89.jpg/revision/latest?cb=20260611014212"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%8D%8E%E5%BC%BA%E5%8D%97-plan.jpg.b64"
+  }
+ },
+ "sz:华强路": {
+  "spatial": null,
+  "plan": "sz-华强路-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/b/b7/%E5%8D%8E%E5%BC%BA%E8%B7%AF%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE.JPG/revision/latest?cb=20241208060855"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%8D%8E%E5%BC%BA%E8%B7%AF-plan.jpg.b64"
+  }
+ },
+ "sz:华新": {
+  "spatial": null,
+  "plan": "sz-华新-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/0/09/%E5%8D%8E%E6%96%B0%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE%EF%BC%88202607%EF%BC%89.jpg/revision/latest?cb=20260803080012"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%8D%8E%E6%96%B0-plan.jpg.b64"
+  }
+ },
+ "sz:技术大学": {
+  "spatial": null,
+  "plan": "sz-技术大学-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/d/d2/L16_%E6%8A%80%E6%9C%AF%E5%A4%A7%E5%AD%A6%E7%AB%99_%E5%B9%B3%E9%9D%A2%E5%9B%BE.jpg/revision/latest?cb=20240820054425"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%8A%80%E6%9C%AF%E5%A4%A7%E5%AD%A6-plan.jpg.b64"
+  }
+ },
+ "sz:机场东": {
+  "spatial": null,
+  "plan": "sz-机场东-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/4/44/%E6%9C%BA%E5%9C%BA%E4%B8%9C%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L1_L12.jpg/revision/latest?cb=20240519044714"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%9C%BA%E5%9C%BA%E4%B8%9C-plan.jpg.b64"
+  }
+ },
+ "sz:机场北": {
+  "spatial": null,
+  "plan": "sz-机场北-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/5/5a/%E6%9C%BA%E5%9C%BA%E5%8C%97%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L11_L20.jpg/revision/latest?cb=20240712154234"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%9C%BA%E5%9C%BA%E5%8C%97-plan.jpg.b64"
+  }
+ },
+ "sz:机场": {
+  "spatial": null,
+  "plan": "sz-机场-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/8/87/%E6%9C%BA%E5%9C%BA%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE%EF%BC%88202601%EF%BC%89.jpg/revision/latest?cb=20260507155551"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%9C%BA%E5%9C%BA-plan.jpg.b64"
+  }
+ },
+ "sz:灵芝": {
+  "spatial": null,
+  "plan": "sz-灵芝-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/2/2b/%E7%81%B5%E8%8A%9D%E7%AB%99_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202604%EF%BC%89.jpg/revision/latest?cb=20260722070918"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%81%B5%E8%8A%9D-plan.jpg.b64"
+  }
+ },
+ "sz:皇岗村": {
+  "spatial": null,
+  "plan": "sz-皇岗村-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/4/45/%E7%9A%87%E5%B2%97%E6%9D%91%E7%AB%99_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202601%EF%BC%89.jpg/revision/latest?cb=20260507154745"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%9A%87%E5%B2%97%E6%9D%91-plan.jpg.b64"
+  }
+ },
+ "sz:科学馆": {
+  "spatial": null,
+  "plan": "sz-科学馆-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/d/d8/%E7%A7%91%E5%AD%A6%E9%A6%86%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L1_202605.jpg/revision/latest?cb=20260511134210"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%A7%91%E5%AD%A6%E9%A6%86-plan.jpg.b64"
+  }
+ },
+ "sz:老街": {
+  "spatial": null,
+  "plan": "sz-老街-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/c/c8/%E8%80%81%E8%A1%97%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE.JPG/revision/latest?cb=20241214153042"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E8%80%81%E8%A1%97-plan.jpg.b64"
+  }
+ },
+ "sz:莲花村": {
+  "spatial": null,
+  "plan": "sz-莲花村-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/6/6d/%E8%8E%B2%E8%8A%B1%E6%9D%91%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L3_L10.JPG/revision/latest?cb=20240712165915"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E8%8E%B2%E8%8A%B1%E6%9D%91-plan.jpg.b64"
+  }
+ },
+ "sz:锦龙": {
+  "spatial": null,
+  "plan": "sz-锦龙-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/0/0d/%E9%94%A6%E9%BE%99%E7%AB%99_%E7%AB%99%E5%86%85%E5%B9%B3%E9%9D%A2%E5%9B%BE_L14_202604.jpg/revision/latest?cb=20260511142059"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E9%94%A6%E9%BE%99-plan.jpg.b64"
+  }
+ },
+ "sz:黄木岗": {
+  "spatial": null,
+  "plan": "sz-黄木岗-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/3/31/%E9%BB%84%E6%9C%A8%E5%B2%97%E7%AB%99_%E5%8E%9F%E5%B9%B3%E9%9D%A2%E5%9B%BE_L7.jpg/revision/latest?cb=20240630113751"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E9%BB%84%E6%9C%A8%E5%B2%97-plan.jpg.b64"
+  }
+ },
+ "sz:南光": {
+  "spatial": null,
+  "plan": "sz-南光-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/e/e9/%E5%8D%97%E5%85%89%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE.jpg/revision/latest?cb=20260722145028"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%8D%97%E5%85%89-plan.jpg.b64"
+  }
+ },
+ "sz:南头古城": {
+  "spatial": null,
+  "plan": "sz-南头古城-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/2/2c/%E5%8D%97%E5%A4%B4%E5%8F%A4%E5%9F%8E%E7%AB%99_%E5%B9%B3%E9%9D%A2%E5%9B%BE_L12.jpg/revision/latest?cb=20240726172331"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%8D%97%E5%A4%B4%E5%8F%A4%E5%9F%8E-plan.jpg.b64"
+  }
+ },
+ "sz:南山书城": {
+  "spatial": null,
+  "plan": "sz-南山书城-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/5/59/%E5%8D%97%E5%B1%B1%E4%B9%A6%E5%9F%8E%E7%AB%99_%E5%B9%B3%E9%9D%A2%E5%9B%BE_L9.jpg/revision/latest?cb=20240725133605"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%8D%97%E5%B1%B1%E4%B9%A6%E5%9F%8E-plan.jpg.b64"
+  }
+ },
+ "sz:南山": {
+  "spatial": null,
+  "plan": "sz-南山-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/e/e7/%E5%8D%97%E5%B1%B1%E7%AB%99_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202603%EF%BC%89.jpg/revision/latest?cb=20260611020053"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%8D%97%E5%B1%B1-plan.jpg.b64"
+  }
+ },
+ "sz:南油": {
+  "spatial": null,
+  "plan": "sz-南油-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/d/da/%E5%8D%97%E6%B2%B9%E7%AB%99_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202605%EF%BC%89.jpg/revision/latest?cb=20260611031022"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%8D%97%E6%B2%B9-plan.jpg.b64"
+  }
+ },
+ "sz:南油西": {
+  "spatial": null,
+  "plan": "sz-南油西-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/0/02/%E5%8D%97%E6%B2%B9%E8%A5%BF%E7%AB%99_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202604%EF%BC%89.jpg/revision/latest?cb=20260712102645"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%8D%97%E6%B2%B9%E8%A5%BF-plan.jpg.b64"
+  }
+ },
+ "sz:南联": {
+  "spatial": null,
+  "plan": "sz-南联-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/d/d1/%E5%8D%97%E8%81%94%E7%AB%99_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202604%EF%BC%89.jpg/revision/latest?cb=20260725115300"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%8D%97%E8%81%94-plan.jpg.b64"
+  }
+ },
+ "sz:妈湾": {
+  "spatial": null,
+  "plan": "sz-妈湾-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/6/65/%E5%A6%88%E6%B9%BE%E7%AB%99_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202604%EF%BC%89.jpg/revision/latest?cb=20260712101520"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%A6%88%E6%B9%BE-plan.jpg.b64"
+  }
+ },
+ "sz:孖岭": {
+  "spatial": null,
+  "plan": "sz-孖岭-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/6/6a/%E5%AD%96%E5%B2%AD%E7%AB%99L10%E5%B9%B3%E9%9D%A2%E5%9B%BE_L9_L10.JPG/revision/latest?cb=20240713160906"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%AD%96%E5%B2%AD-plan.jpg.b64"
+  }
+ },
+ "sz:民治": {
+  "spatial": null,
+  "plan": "sz-民治-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/f/f8/%E6%B0%91%E6%B2%BB%E7%AB%99_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202606%EF%BC%89.jpg/revision/latest?cb=20260725114858"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%B0%91%E6%B2%BB-plan.jpg.b64"
+  }
+ },
+ "sz:罗湖北": {
+  "spatial": null,
+  "plan": "sz-罗湖北-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/4/4a/%E7%BD%97%E6%B9%96%E5%8C%97%E7%AB%99_%E5%B9%B3%E9%9D%A2%E5%9B%BE_L14.jpg/revision/latest?cb=20240727144241"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%BD%97%E6%B9%96%E5%8C%97-plan.jpg.b64"
+  }
+ },
+ "sz:罗湖": {
+  "spatial": null,
+  "plan": "sz-罗湖-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/a/a9/%E7%BD%97%E6%B9%96%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE%EF%BC%88202607%EF%BC%89.jpg/revision/latest?cb=20260712153647"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%BD%97%E6%B9%96-plan.jpg.b64"
+  }
+ },
+ "sz:荔湾": {
+  "spatial": null,
+  "plan": "sz-荔湾-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/e/e1/%E8%8D%94%E6%B9%BE%E7%AB%99_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202604%EF%BC%89.jpg/revision/latest?cb=20260712101116"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E8%8D%94%E6%B9%BE-plan.jpg.b64"
+  }
+ },
+ "sz:龙东": {
+  "spatial": null,
+  "plan": "sz-龙东-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/3/38/%E9%BE%99%E4%B8%9C%E5%9C%B0%E9%93%81%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE%EF%BC%8C%E8%BD%A6%E7%AB%99%E5%91%A8%E8%BE%B9%E7%A4%BA%E6%84%8F%E5%9B%BE%E4%BB%A5%E5%8F%8A%E8%BD%A6%E7%AB%99%E5%87%BA%E5%85%A5%E5%8F%A3.jpg/revision/latest?cb=20250715133526"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E9%BE%99%E4%B8%9C-plan.jpg.b64"
+  }
+ },
+ "sz:上水径": {
+  "spatial": null,
+  "plan": "sz-上水径-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/3/31/%E4%B8%8A%E6%B0%B4%E5%BE%84%E7%AB%99_%E5%B9%B3%E9%9D%A2%E5%9B%BE.jpg/revision/latest?cb=20260209122054"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E4%B8%8A%E6%B0%B4%E5%BE%84-plan.jpg.b64"
+  }
+ },
+ "sz:上沙": {
+  "spatial": null,
+  "plan": "sz-上沙-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/c/c9/%E4%B8%8A%E6%B2%99%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L7_202607.jpg/revision/latest?cb=20260705161834"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E4%B8%8A%E6%B2%99-plan.jpg.b64"
+  }
+ },
+ "sz:人民南": {
+  "spatial": null,
+  "plan": "sz-人民南-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/6/6b/%E4%BA%BA%E6%B0%91%E5%8D%97%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L9_202606.jpg/revision/latest?cb=20260713133906"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E4%BA%BA%E6%B0%91%E5%8D%97-plan.jpg.b64"
+  }
+ },
+ "sz:农林": {
+  "spatial": null,
+  "plan": "sz-农林-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/b/bc/%E5%86%9C%E6%9E%97%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L7.jpg/revision/latest?cb=20240712163904"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%86%9C%E6%9E%97-plan.jpg.b64"
+  }
+ },
+ "sz:前海湾": {
+  "spatial": null,
+  "plan": "sz-前海湾-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/d/d4/%E5%89%8D%E6%B5%B7%E6%B9%BE%E7%AB%99_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202604%EF%BC%89.jpeg/revision/latest?cb=20260520070928"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%89%8D%E6%B5%B7%E6%B9%BE-plan.jpg.b64"
+  }
+ },
+ "sz:前湾公园": {
+  "spatial": null,
+  "plan": "sz-前湾公园-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/5/56/%E5%89%8D%E6%B9%BE%E5%85%AC%E5%9B%AD%E7%AB%99_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202607%EF%BC%89.jpg/revision/latest?cb=20260719144135"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%89%8D%E6%B9%BE%E5%85%AC%E5%9B%AD-plan.jpg.b64"
+  }
+ },
+ "sz:前湾": {
+  "spatial": null,
+  "plan": "sz-前湾-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/6/60/%E5%89%8D%E6%B9%BE%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L5_L9.jpg/revision/latest?cb=20240509033828"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%89%8D%E6%B9%BE-plan.jpg.b64"
+  }
+ },
+ "sz:坪山围": {
+  "spatial": null,
+  "plan": "sz-坪山围-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/6/68/%E5%9D%AA%E5%B1%B1%E5%9B%B4%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L14_L16.jpg/revision/latest?cb=20240409044638"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%9D%AA%E5%B1%B1%E5%9B%B4-plan.jpg.b64"
+  }
+ },
+ "sz:坪洲": {
+  "spatial": null,
+  "plan": "sz-坪洲-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/5/5c/%E5%9D%AA%E6%B4%B2%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L1_202604.jpg/revision/latest?cb=20260428142838"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%9D%AA%E6%B4%B2-plan.jpg.b64"
+  }
+ },
+ "sz:平湖": {
+  "spatial": null,
+  "plan": "sz-平湖-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/b/b8/%E5%B9%B3%E6%B9%96%E7%AB%99_%E5%B9%B3%E9%9D%A2%E5%9B%BE_L10.jpg/revision/latest?cb=20240723023849"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%B9%B3%E6%B9%96-plan.jpg.b64"
+  }
+ },
+ "sz:晒布": {
+  "spatial": null,
+  "plan": "sz-晒布-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/8/81/L3%E6%99%92%E5%B8%83%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE.jpg/revision/latest?cb=20260722141944"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%99%92%E5%B8%83-plan.jpg.b64"
+  }
+ },
+ "sz:沙壆": {
+  "spatial": null,
+  "plan": "sz-沙壆-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/1/1b/%E6%B2%99%E5%A3%86%E7%AB%99%E5%86%85%E9%83%A8%E7%A4%BA%E6%84%8F%E5%9B%BE%E6%94%BE%E5%A4%A7-20250214.jpg/revision/latest?cb=20250714072504"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%B2%99%E5%A3%86-plan.jpg.b64"
+  }
+ },
+ "sz:双龙": {
+  "spatial": null,
+  "plan": "sz-双龙-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/a/a2/%E5%8F%8C%E9%BE%99%E7%AB%99L16%E5%B9%B3%E9%9D%A2%E5%9B%BE_L3_L16.jpg/revision/latest?cb=20240526152041"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%8F%8C%E9%BE%99-plan.jpg.b64"
+  }
+ },
+ "sz:四联": {
+  "spatial": null,
+  "plan": "sz-四联-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/a/a1/%E5%9B%9B%E8%81%94%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L14.jpg/revision/latest?cb=20240721171433"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%9B%9B%E8%81%94-plan.jpg.b64"
+  }
+ },
+ "sz:塘坑": {
+  "spatial": null,
+  "plan": "sz-塘坑-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/5/5c/%E5%A1%98%E5%9D%91%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L3.jpg/revision/latest?cb=20240721172043"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%A1%98%E5%9D%91-plan.jpg.b64"
+  }
+ },
+ "sz:太安": {
+  "spatial": null,
+  "plan": "sz-太安-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/8/80/%E5%A4%AA%E5%AE%89%E7%AB%99_%E7%AB%99%E5%86%85%E5%B9%B3%E9%9D%A2%E5%9B%BE_L5_L7_202512.jpg/revision/latest?cb=20260105164932"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%A4%AA%E5%AE%89-plan.jpg.b64"
+  }
+ },
+ "sz:松岗": {
+  "spatial": null,
+  "plan": "sz-松岗-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/3/31/%E6%9D%BE%E5%B2%97%E7%AB%99_L12_%E7%AB%99%E5%8E%85%E5%B1%82_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202602%EF%BC%89.jpg/revision/latest?cb=20260604022131"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%9D%BE%E5%B2%97-plan.jpg.b64"
+  }
+ },
+ "sz:水贝": {
+  "spatial": null,
+  "plan": "sz-水贝-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/6/69/%E6%B0%B4%E8%B4%9D%E7%AB%99_%E5%B9%B3%E9%9D%A2%E5%9B%BE_L3.jpg/revision/latest?cb=20240721164852"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%B0%B4%E8%B4%9D-plan.jpg.b64"
+  }
+ },
+ "sz:沙头角": {
+  "spatial": null,
+  "plan": "sz-沙头角-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/9/99/%E6%B2%99%E5%A4%B4%E8%A7%92%E7%AB%99_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202603%EF%BC%89.jpg/revision/latest?cb=20260614144947"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%B2%99%E5%A4%B4%E8%A7%92-plan.jpg.b64"
+  }
+ },
+ "sz:沙尾": {
+  "spatial": null,
+  "plan": "sz-沙尾-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/b/bf/%E6%B2%99%E5%B0%BE%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L7.jpg/revision/latest?cb=20240712163525"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%B2%99%E5%B0%BE-plan.jpg.b64"
+  }
+ },
+ "sz:深云": {
+  "spatial": null,
+  "plan": "sz-深云-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/d/d6/%E6%B7%B1%E4%BA%91%E7%AB%99_%E5%B9%B3%E9%9D%A2%E5%9B%BE_L7.jpg/revision/latest?cb=20240712162046"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%B7%B1%E4%BA%91-plan.jpg.b64"
+  }
+ },
+ "sz:深圳湾公园": {
+  "spatial": null,
+  "plan": "sz-深圳湾公园-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/c/c7/%E6%B7%B1%E5%9C%B3%E6%B9%BE%E5%85%AC%E5%9B%AD%E7%AB%99_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202602%EF%BC%89.jpg/revision/latest?cb=20260504044410"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%B7%B1%E5%9C%B3%E6%B9%BE%E5%85%AC%E5%9B%AD-plan.jpg.b64"
+  }
+ },
+ "sz:深圳湾口岸": {
+  "spatial": null,
+  "plan": "sz-深圳湾口岸-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/e/ee/%E5%9C%B0%E9%93%8113%E5%8F%B7%E7%BA%BF_%E6%B7%B1%E5%9C%B3%E6%B9%BE%E5%8F%A3%E5%B2%B8%E7%AB%99_%E7%AB%99%E7%82%B9%E5%B9%B3%E9%9D%A2%E5%9B%BE.png/revision/latest?cb=20241120123604"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%B7%B1%E5%9C%B3%E6%B9%BE%E5%8F%A3%E5%B2%B8-plan.jpg.b64"
+  }
+ },
+ "sz:深大南": {
+  "spatial": null,
+  "plan": "sz-深大南-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/d/de/%E6%B7%B1%E5%A4%A7%E5%8D%97%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE%EF%BC%88202603%EF%BC%89.jpg/revision/latest?cb=20260611032025"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%B7%B1%E5%A4%A7%E5%8D%97-plan.jpg.b64"
+  }
+ },
+ "sz:深湾": {
+  "spatial": null,
+  "plan": "sz-深湾-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/8/8b/%E6%B7%B1%E6%B9%BE%E5%9C%B0%E9%93%81%E7%AB%99_%E5%B9%B3%E9%9D%A2%E5%9B%BE.jpg/revision/latest?cb=20250717162942"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%B7%B1%E6%B9%BE-plan.jpg.b64"
+  }
+ },
+ "sz:深理工": {
+  "spatial": null,
+  "plan": "sz-深理工-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/2/2e/%E6%B7%B1%E7%90%86%E5%B7%A5%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L6Z.jpg/revision/latest?cb=20240713084713"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%B7%B1%E7%90%86%E5%B7%A5-plan.jpg.b64"
+  }
+ },
+ "sz:石井": {
+  "spatial": null,
+  "plan": "sz-石井-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/a/a2/%E7%9F%B3%E4%BA%95%E7%AB%99%E5%86%85%E9%83%A8%E7%A4%BA%E6%84%8F%E5%9B%BE-20250214.jpg/revision/latest?cb=20250714071833"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%9F%B3%E4%BA%95-plan.jpg.b64"
+  }
+ },
+ "sz:石厦": {
+  "spatial": null,
+  "plan": "sz-石厦-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/f/fd/%E7%9F%B3%E5%8E%A6%E7%AB%99_%E5%B9%B3%E9%9D%A2%E5%9B%BE%EF%BC%88202607%EF%BC%89.jpg/revision/latest?cb=20260713020321"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%9F%B3%E5%8E%A6-plan.jpg.b64"
+  }
+ },
+ "sz:石芽岭": {
+  "spatial": null,
+  "plan": "sz-石芽岭-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/f/f6/%E7%9F%B3%E8%8A%BD%E5%B2%AD%E7%AB%99_%E5%B9%B3%E9%9D%A2%E5%9B%BE_L14.jpg/revision/latest?cb=20240721170637"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%9F%B3%E8%8A%BD%E5%B2%AD-plan.jpg.b64"
+  }
+ },
+ "sz:蛇口港": {
+  "spatial": null,
+  "plan": "sz-蛇口港-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/c/c7/%E8%9B%87%E5%8F%A3%E6%B8%AF%E7%AB%99_%E7%AB%99%E5%86%85%E5%B9%B3%E9%9D%A2%E5%9B%BE_L2_202512.jpg/revision/latest?cb=20260105163125"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E8%9B%87%E5%8F%A3%E6%B8%AF-plan.jpg.b64"
+  }
+ },
+ "sz:五和": {
+  "spatial": null,
+  "plan": "sz-五和-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/8/81/%E4%BA%94%E5%92%8C%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L5_L10.jpg/revision/latest?cb=20240722161407"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E4%BA%94%E5%92%8C-plan.jpg.b64"
+  }
+ },
+ "sz:仙湖路": {
+  "spatial": null,
+  "plan": "sz-仙湖路-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/f/f1/%E4%BB%99%E6%B9%96%E8%B7%AF%E7%AB%99_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202601%EF%BC%89.jpg/revision/latest?cb=20260417083201"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E4%BB%99%E6%B9%96%E8%B7%AF-plan.jpg.b64"
+  }
+ },
+ "sz:体育中心": {
+  "spatial": null,
+  "plan": "sz-体育中心-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/e/e7/%E4%BD%93%E8%82%B2%E4%B8%AD%E5%BF%83%E7%AB%99_%E5%B9%B3%E9%9D%A2%E5%9B%BE_L6.jpg/revision/latest?cb=20240724025547"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E4%BD%93%E8%82%B2%E4%B8%AD%E5%BF%83-plan.jpg.b64"
+  }
+ },
+ "sz:兴东": {
+  "spatial": null,
+  "plan": "sz-兴东-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/8/8b/%E5%85%B4%E4%B8%9C%E7%AB%99_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202604%EF%BC%89.jpg/revision/latest?cb=20260504141448"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%85%B4%E4%B8%9C-plan.jpg.b64"
+  }
+ },
+ "sz:同乐南": {
+  "spatial": null,
+  "plan": "sz-同乐南-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/c/c6/%E5%90%8C%E4%B9%90%E5%8D%97%E7%AB%99_%E5%B9%B3%E9%9D%A2%E5%9B%BE_L12.jpg/revision/latest?cb=20240726174334"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%90%8C%E4%B9%90%E5%8D%97-plan.jpg.b64"
+  }
+ },
+ "sz:向西村": {
+  "spatial": null,
+  "plan": "sz-向西村-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/0/0e/%E5%90%91%E8%A5%BF%E6%9D%91%E7%AB%99_%E5%B9%B3%E9%9D%A2%E5%9B%BE_L9.jpg/revision/latest?cb=20240721173453"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%90%91%E8%A5%BF%E6%9D%91-plan.jpg.b64"
+  }
+ },
+ "sz:新和": {
+  "spatial": null,
+  "plan": "sz-新和-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/5/55/%E6%96%B0%E5%92%8C%E7%AB%99_%E7%AB%99%E5%86%85%E5%B9%B3%E9%9D%A2%E5%9B%BE_L16_202507.jpg/revision/latest?cb=20250726091033"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%96%B0%E5%92%8C-plan.jpg.b64"
+  }
+ },
+ "sz:新生": {
+  "spatial": null,
+  "plan": "sz-新生-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/0/08/%E6%96%B0%E7%94%9F%E7%AB%99_%E5%B9%B3%E9%9D%A2%E5%9B%BE%EF%BC%88202503%EF%BC%89.jpg/revision/latest?cb=20250430134700"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%96%B0%E7%94%9F-plan.jpg.b64"
+  }
+ },
+ "sz:桃园": {
+  "spatial": null,
+  "plan": "sz-桃园-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/3/36/%E6%A1%83%E5%9B%AD%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L1_L12.jpg/revision/latest?cb=20240613072014"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%A1%83%E5%9B%AD-plan.jpg.b64"
+  }
+ },
+ "sz:梧桐山南": {
+  "spatial": null,
+  "plan": "sz-梧桐山南-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/b/b7/%E6%A2%A7%E6%A1%90%E5%B1%B1%E5%8D%97%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L8.jpg/revision/latest?cb=20240713143102"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%A2%A7%E6%A1%90%E5%B1%B1%E5%8D%97-plan.jpg.b64"
+  }
+ },
+ "sz:溪头": {
+  "spatial": null,
+  "plan": "sz-溪头-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/2/2d/%E6%BA%AA%E5%A4%B4%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L6_202605.jpg/revision/latest?cb=20260511140809"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%BA%AA%E5%A4%B4-plan.jpg.b64"
+  }
+ },
+ "sz:溪涌": {
+  "spatial": null,
+  "plan": "sz-溪涌-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/b/b7/%E6%BA%AA%E6%B6%8C%E7%AB%99_%E5%B9%B3%E9%9D%A2%E5%9B%BE_L8_202512.jpg/revision/latest?cb=20251228150632"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%BA%AA%E6%B6%8C-plan.jpg.b64"
+  }
+ },
+ "sz:田贝": {
+  "spatial": null,
+  "plan": "sz-田贝-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/0/04/%E7%94%B0%E8%B4%9D%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L3_L7.jpg/revision/latest?cb=20240712162403"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%94%B0%E8%B4%9D-plan.jpg.b64"
+  }
+ },
+ "sz:西丽": {
+  "spatial": null,
+  "plan": "sz-西丽-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/6/63/%E8%A5%BF%E4%B8%BD%E7%AB%99_%E5%B9%B3%E9%9D%A2%E5%9B%BE_L5_L7.jpg/revision/latest?cb=20240713145030"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E8%A5%BF%E4%B8%BD-plan.jpg.b64"
+  }
+ },
+ "sz:西乡桃源": {
+  "spatial": null,
+  "plan": "sz-西乡桃源-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/1/1a/L12%E8%A5%BF%E4%B9%A1%E6%A1%83%E6%BA%90%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE%EF%BC%88202502%EF%BC%89.jpg/revision/latest?cb=20250208100200"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E8%A5%BF%E4%B9%A1%E6%A1%83%E6%BA%90-plan.jpg.b64"
+  }
+ },
+ "sz:西乡": {
+  "spatial": null,
+  "plan": "sz-西乡-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/b/b6/%E8%A5%BF%E4%B9%A1%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L1_202604.jpg/revision/latest?cb=20260428143758"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E8%A5%BF%E4%B9%A1-plan.jpg.b64"
+  }
+ },
+ "sz:通新岭": {
+  "spatial": null,
+  "plan": "sz-通新岭-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/b/b9/%E9%80%9A%E6%96%B0%E5%B2%AD%E7%AB%99L6%E5%B9%B3%E9%9D%A2%E5%9B%BE_L3_L6.jpg/revision/latest?cb=20240712162525"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E9%80%9A%E6%96%B0%E5%B2%AD-plan.jpg.b64"
+  }
+ },
+ "sz:铁路公园": {
+  "spatial": null,
+  "plan": "sz-铁路公园-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/e/e4/%E9%93%81%E8%B7%AF%E5%85%AC%E5%9B%AD%E7%AB%99_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202604%EF%BC%89.jpg/revision/latest?cb=20260712104526"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E9%93%81%E8%B7%AF%E5%85%AC%E5%9B%AD-plan.jpg.b64"
+  }
+ },
+ "sz:香梅北": {
+  "spatial": null,
+  "plan": "sz-香梅北-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/b/b5/%E9%A6%99%E6%A2%85%E5%8C%97%E7%AB%99_%E7%AB%99%E5%86%85%E5%B9%B3%E9%9D%A2%E5%9B%BE_L2_202605.jpg/revision/latest?cb=20260506140009"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E9%A6%99%E6%A2%85%E5%8C%97-plan.jpg.b64"
+  }
+ },
+ "sz:香蜜": {
+  "spatial": null,
+  "plan": "sz-香蜜-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/5/5d/%E9%A6%99%E8%9C%9C%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L2_202601.jpg/revision/latest?cb=20260101185716"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E9%A6%99%E8%9C%9C-plan.jpg.b64"
+  }
+ },
+ "sz:中大": {
+  "spatial": null,
+  "plan": "sz-中大-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/8/81/%E4%B8%AD%E5%A4%A7%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L6Z.jpg/revision/latest?cb=20240713155830"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E4%B8%AD%E5%A4%A7-plan.jpg.b64"
+  }
+ },
+ "sz:中山公园": {
+  "spatial": null,
+  "plan": "sz-中山公园-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/9/92/%E4%B8%AD%E5%B1%B1%E5%85%AC%E5%9B%AD%E7%AB%99_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202604%EF%BC%89.jpg/revision/latest?cb=20260722143612"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E4%B8%AD%E5%B1%B1%E5%85%AC%E5%9B%AD-plan.jpg.b64"
+  }
+ },
+ "sz:园山": {
+  "spatial": null,
+  "plan": "sz-园山-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/9/90/%E5%9B%AD%E5%B1%B1%E7%AB%99_%E5%B9%B3%E9%9D%A2%E5%9B%BE_L16.jpg/revision/latest?cb=20250928161633"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%9B%AD%E5%B1%B1-plan.jpg.b64"
+  }
+ },
+ "sz:园山西坑": {
+  "spatial": null,
+  "plan": "sz-园山西坑-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/8/87/%E5%9B%AD%E5%B1%B1%E8%A5%BF%E5%9D%91%E7%AB%99_%E5%B9%B3%E9%9D%A2%E5%9B%BE_L16.jpg/revision/latest?cb=20250928161547"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%9B%AD%E5%B1%B1%E8%A5%BF%E5%9D%91-plan.jpg.b64"
+  }
+ },
+ "sz:圳美": {
+  "spatial": null,
+  "plan": "sz-圳美-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/d/dd/%E5%9C%B3%E7%BE%8E%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L6Z.jpg/revision/latest?cb=20240713155716"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E5%9C%B3%E7%BE%8E-plan.jpg.b64"
+  }
+ },
+ "sz:怡景": {
+  "spatial": null,
+  "plan": "sz-怡景-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/8/8c/%E6%80%A1%E6%99%AF%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE_L5.jpg/revision/latest?cb=20250212023951"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%80%A1%E6%99%AF-plan.jpg.b64"
+  }
+ },
+ "sz:杨美": {
+  "spatial": null,
+  "plan": "sz-杨美-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/9/9f/%E6%9D%A8%E7%BE%8E%E7%AB%99_%E5%B9%B3%E9%9D%A2%E5%9B%BE%EF%BC%882602%EF%BC%89.jpg/revision/latest?cb=20260209121701"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E6%9D%A8%E7%BE%8E-plan.jpg.b64"
+  }
+ },
+ "sz:燕子湖": {
+  "spatial": null,
+  "plan": "sz-燕子湖-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/6/6c/%E7%87%95%E5%AD%90%E6%B9%96%E8%BD%A6%E7%AB%99%E5%86%85%E9%83%A8%E7%A4%BA%E6%84%8F%E5%9B%BE-20250220.jpg/revision/latest?cb=20250714071409"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%87%95%E5%AD%90%E6%B9%96-plan.jpg.b64"
+  }
+ },
+ "sz:珠光": {
+  "spatial": null,
+  "plan": "sz-珠光-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/0/05/%E7%8F%A0%E5%85%89%E7%AB%99_%E8%BD%A6%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE%EF%BC%88202608%EF%BC%89.jpg/revision/latest?cb=20260803010519"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%8F%A0%E5%85%89-plan.jpg.b64"
+  }
+ },
+ "sz:益田": {
+  "spatial": null,
+  "plan": "sz-益田-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/d/d4/%E7%9B%8A%E7%94%B0%E7%AB%99_%E5%B9%B3%E9%9D%A2%E5%9B%BE_L3.jpg/revision/latest?cb=20240712095412"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%9B%8A%E7%94%B0-plan.jpg.b64"
+  }
+ },
+ "sz:盐田墟": {
+  "spatial": null,
+  "plan": "sz-盐田墟-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/3/35/L8_%E7%9B%90%E7%94%B0%E5%A2%9F%E7%AB%99_%E5%B9%B3%E9%9D%A2%E5%9B%BE.jpg/revision/latest?cb=20240803094520"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%9B%90%E7%94%B0%E5%A2%9F-plan.jpg.b64"
+  }
+ },
+ "sz:盐田港西": {
+  "spatial": null,
+  "plan": "sz-盐田港西-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/9/9b/%E7%9B%90%E7%94%B0%E6%B8%AF%E8%A5%BF%E7%AB%99_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202603%EF%BC%89.jpg/revision/latest?cb=20260614145918"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%9B%90%E7%94%B0%E6%B8%AF%E8%A5%BF-plan.jpg.b64"
+  }
+ },
+ "sz:盐田路": {
+  "spatial": null,
+  "plan": "sz-盐田路-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/3/33/%E7%9B%90%E7%94%B0%E8%B7%AF%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L8.jpg/revision/latest?cb=20240713152504"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%9B%90%E7%94%B0%E8%B7%AF-plan.jpg.b64"
+  }
+ },
+ "sz:竹子林": {
+  "spatial": null,
+  "plan": "sz-竹子林-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/a/aa/%E7%AB%B9%E5%AD%90%E6%9E%97%E7%AB%99_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202603%EF%BC%89.jpg/revision/latest?cb=20260611034206"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E7%AB%B9%E5%AD%90%E6%9E%97-plan.jpg.b64"
+  }
+ },
+ "sz:银湖": {
+  "spatial": null,
+  "plan": "sz-银湖-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/a/ae/%E9%93%B6%E6%B9%96%E7%AB%99%E5%B9%B3%E9%9D%A2%E5%9B%BE_L6_L9.jpg/revision/latest?cb=20240712162928"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E9%93%B6%E6%B9%96-plan.jpg.b64"
+  }
+ },
+ "sz:阳台山东": {
+  "spatial": null,
+  "plan": "sz-阳台山东-plan.jpg",
+  "sources": {
+   "plan": "https://static.wikia.nocookie.net/szbus/images/d/da/%E9%98%B3%E5%8F%B0%E5%B1%B1%E4%B8%9C%E7%AB%99_%E5%B9%B3%E9%9D%A2%E7%A4%BA%E6%84%8F%E5%9B%BE%EF%BC%88202604%EF%BC%89.jpg/revision/latest?cb=20260722142503"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/sz-%E9%98%B3%E5%8F%B0%E5%B1%B1%E4%B8%9C-plan.jpg.b64"
+  }
+ },
+ "bj:西局": {
+  "spatial": "bj-西局-spatial.jpg",
+  "plan": "bj-西局-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/SVaSH_CY6M5StA4UKISoZ.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/pJJipPaefGpCd-KA2d0uw.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%A5%BF%E5%B1%80-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%A5%BF%E5%B1%80-plan.jpg.b64"
+  }
+ },
+ "bj:大井": {
+  "spatial": "bj-大井-spatial.jpg",
+  "plan": "bj-大井-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/nV6ked4hlMC9Ohmwr1pJ6.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/am4XeaD8EUe5e8DqsfKzr.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%A4%A7%E4%BA%95-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%A4%A7%E4%BA%95-plan.jpg.b64"
+  }
+ },
+ "bj:郭庄子": {
+  "spatial": "bj-郭庄子-spatial.jpg",
+  "plan": "bj-郭庄子-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/Hu3r2kMxSndBXTrYqStZX.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/p154hNFAlR1wMw_xxGWtg.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E9%83%AD%E5%BA%84%E5%AD%90-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E9%83%AD%E5%BA%84%E5%AD%90-plan.jpg.b64"
+  }
+ },
+ "bj:大瓦窑": {
+  "spatial": "bj-大瓦窑-spatial.jpg",
+  "plan": "bj-大瓦窑-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/35dT178YQhdKuPYewWPQF.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/cAF8wL7RNjM_ur3S5Ws9U.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%A4%A7%E7%93%A6%E7%AA%91-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%A4%A7%E7%93%A6%E7%AA%91-plan.jpg.b64"
+  }
+ },
+ "bj:园博园": {
+  "spatial": "bj-园博园-spatial.jpg",
+  "plan": "bj-园博园-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/royX8Fi6NHfYPz3wG4inv.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/Rw4gPEBWqc3xWee03a-e1.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%9B%AD%E5%8D%9A%E5%9B%AD-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%9B%AD%E5%8D%9A%E5%9B%AD-plan.jpg.b64"
+  }
+ },
+ "bj:温阳路": {
+  "spatial": "bj-温阳路-spatial.jpg",
+  "plan": "bj-温阳路-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/9p48mNz8gVNEMGCAioFdA.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/Ck8SrAdxBC2KAT2fhVWAh.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%B8%A9%E9%98%B3%E8%B7%AF-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%B8%A9%E9%98%B3%E8%B7%AF-plan.jpg.b64"
+  }
+ },
+ "bj:稻香湖路": {
+  "spatial": "bj-稻香湖路-spatial.jpg",
+  "plan": "bj-稻香湖路-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/IuMDSG75Ob3Qt8B-dTWQa.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/ZTL0fmjprUuFo9blEFuhR.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E7%A8%BB%E9%A6%99%E6%B9%96%E8%B7%AF-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E7%A8%BB%E9%A6%99%E6%B9%96%E8%B7%AF-plan.jpg.b64"
+  }
+ },
+ "bj:永丰": {
+  "spatial": "bj-永丰-spatial.jpg",
+  "plan": "bj-永丰-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/Dvykk6m1_uD21WQmCAXN9.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/NaID5L56cK4pZnI-v_2TN.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%B0%B8%E4%B8%B0-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%B0%B8%E4%B8%B0-plan.jpg.b64"
+  }
+ },
+ "bj:永丰南": {
+  "spatial": "bj-永丰南-spatial.jpg",
+  "plan": "bj-永丰南-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/iI4lhwvI5XbdyiPDf8kuP.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/il9r_mymUhg0hIfYjBCNr.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%B0%B8%E4%B8%B0%E5%8D%97-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%B0%B8%E4%B8%B0%E5%8D%97-plan.jpg.b64"
+  }
+ },
+ "bj:西北旺": {
+  "spatial": "bj-西北旺-spatial.jpg",
+  "plan": "bj-西北旺-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/OS5V4vzUkhopj4wmRXxz2.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/pp4Bxy5OK_UNxflK4WnlK.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%A5%BF%E5%8C%97%E6%97%BA-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%A5%BF%E5%8C%97%E6%97%BA-plan.jpg.b64"
+  }
+ },
+ "bj:马连洼": {
+  "spatial": "bj-马连洼-spatial.jpg",
+  "plan": "bj-马连洼-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/FqbvPlYGDrkli7uln1h8n.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/4ibO0T-V2uhB8jlG7RVFL.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E9%A9%AC%E8%BF%9E%E6%B4%BC-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E9%A9%AC%E8%BF%9E%E6%B4%BC-plan.jpg.b64"
+  }
+ },
+ "bj:农大南路": {
+  "spatial": "bj-农大南路-spatial.jpg",
+  "plan": "bj-农大南路-plan.jpg",
+  "sources": {
+   "spatial": "https://cdnwww.mtr.bj.cn/bjmtr/default/-I40eAemhjFxCRM2QdbMx.jpg",
+   "plan": "https://cdnwww.mtr.bj.cn/bjmtr/default/NKkLsWMaFNui8MhxtYTtZ.jpg"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%86%9C%E5%A4%A7%E5%8D%97%E8%B7%AF-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%86%9C%E5%A4%A7%E5%8D%97%E8%B7%AF-plan.jpg.b64"
+  }
+ },
+ "bj:慈寿寺": {
+  "spatial": "bj-慈寿寺-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Cishousi_station_Schematic_diagram_20131025.JPG"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%85%88%E5%AF%BF%E5%AF%BA-spatial.jpg.b64"
+  }
+ },
+ "bj:苹果园": {
+  "spatial": "bj-苹果园-spatial.jpg",
+  "plan": "bj-苹果园-plan.jpg",
+  "sources": {
+   "spatial": "网络平台",
+   "plan": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%8B%B9%E6%9E%9C%E5%9B%AD-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%8B%B9%E6%9E%9C%E5%9B%AD-plan.jpg.b64"
+  }
+ },
+ "bj:军事博物馆": {
+  "spatial": "bj-军事博物馆-spatial.jpg",
+  "plan": "bj-军事博物馆-plan.jpg",
+  "sources": {
+   "spatial": "网络平台",
+   "plan": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%86%9B%E4%BA%8B%E5%8D%9A%E7%89%A9%E9%A6%86-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%86%9B%E4%BA%8B%E5%8D%9A%E7%89%A9%E9%A6%86-plan.jpg.b64"
+  }
+ },
+ "bj:北京西站": {
+  "spatial": "bj-北京西站-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%8C%97%E4%BA%AC%E8%A5%BF%E7%AB%99-spatial.jpg.b64"
+  }
+ },
+ "bj:天通苑": {
+  "spatial": "bj-天通苑-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%A4%A9%E9%80%9A%E8%8B%91-spatial.jpg.b64"
+  }
+ },
+ "bj:回龙观东大街": {
+  "spatial": "bj-回龙观东大街-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%9B%9E%E9%BE%99%E8%A7%82%E4%B8%9C%E5%A4%A7%E8%A1%97-spatial.jpg.b64"
+  }
+ },
+ "bj:光熙门": {
+  "spatial": "bj-光熙门-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%85%89%E7%86%99%E9%97%A8-spatial.jpg.b64"
+  }
+ },
+ "bj:马甸桥": {
+  "spatial": "bj-马甸桥-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E9%A9%AC%E7%94%B8%E6%A1%A5-spatial.jpg.b64"
+  }
+ },
+ "bj:王府井": {
+  "spatial": "bj-王府井-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E7%8E%8B%E5%BA%9C%E4%BA%95-spatial.jpg.b64"
+  }
+ },
+ "bj:东四十条": {
+  "spatial": "bj-东四十条-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B8%9C%E5%9B%9B%E5%8D%81%E6%9D%A1-spatial.jpg.b64"
+  }
+ },
+ "bj:东坝北": {
+  "spatial": "bj-东坝北-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B8%9C%E5%9D%9D%E5%8C%97-spatial.jpg.b64"
+  }
+ },
+ "bj:和平西桥": {
+  "spatial": "bj-和平西桥-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%92%8C%E5%B9%B3%E8%A5%BF%E6%A1%A5-spatial.jpg.b64"
+  }
+ },
+ "bj:安贞桥": {
+  "spatial": "bj-安贞桥-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%AE%89%E8%B4%9E%E6%A1%A5-spatial.jpg.b64"
+  }
+ },
+ "bj:安华桥": {
+  "spatial": "bj-安华桥-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%AE%89%E5%8D%8E%E6%A1%A5-spatial.jpg.b64"
+  }
+ },
+ "bj:北太平庄": {
+  "spatial": "bj-北太平庄-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%8C%97%E5%A4%AA%E5%B9%B3%E5%BA%84-spatial.jpg.b64"
+  }
+ },
+ "bj:蓟门桥": {
+  "spatial": "bj-蓟门桥-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%93%9F%E9%97%A8%E6%A1%A5-spatial.jpg.b64"
+  }
+ },
+ "bj:大钟寺": {
+  "spatial": "bj-大钟寺-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%A4%A7%E9%92%9F%E5%AF%BA-spatial.jpg.b64"
+  }
+ },
+ "bj:长春桥": {
+  "spatial": "bj-长春桥-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E9%95%BF%E6%98%A5%E6%A1%A5-spatial.jpg.b64"
+  }
+ },
+ "bj:四季青桥": {
+  "spatial": "bj-四季青桥-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%9B%9B%E5%AD%A3%E9%9D%92%E6%A1%A5-spatial.jpg.b64"
+  }
+ },
+ "bj:新发地": {
+  "spatial": "bj-新发地-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%96%B0%E5%8F%91%E5%9C%B0-spatial.jpg.b64"
+  }
+ },
+ "bj:草桥": {
+  "spatial": "bj-草桥-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E8%8D%89%E6%A1%A5-spatial.jpg.b64"
+  }
+ },
+ "bj:牛街": {
+  "spatial": "bj-牛街-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E7%89%9B%E8%A1%97-spatial.jpg.b64"
+  }
+ },
+ "bj:太平桥": {
+  "spatial": "bj-太平桥-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%A4%AA%E5%B9%B3%E6%A1%A5-spatial.jpg.b64"
+  }
+ },
+ "bj:积水潭": {
+  "spatial": "bj-积水潭-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E7%A7%AF%E6%B0%B4%E6%BD%AD-spatial.jpg.b64"
+  }
+ },
+ "bj:牡丹园": {
+  "spatial": "bj-牡丹园-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E7%89%A1%E4%B8%B9%E5%9B%AD-spatial.jpg.b64"
+  }
+ },
+ "bj:双井": {
+  "spatial": "bj-双井-spatial.jpg",
+  "plan": "bj-双井-plan.jpg",
+  "sources": {
+   "spatial": "网络平台",
+   "plan": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%8F%8C%E4%BA%95-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%8F%8C%E4%BA%95-plan.jpg.b64"
+  }
+ },
+ "bj:国贸": {
+  "spatial": "bj-国贸-spatial.jpg",
+  "plan": "bj-国贸-plan.jpg",
+  "sources": {
+   "plan": "网络平台",
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%9B%BD%E8%B4%B8-plan.jpg.b64",
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%9B%BD%E8%B4%B8-spatial.jpg.b64"
+  }
+ },
+ "bj:上地": {
+  "spatial": "bj-上地-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B8%8A%E5%9C%B0-spatial.jpg.b64"
+  }
+ },
+ "bj:宋家庄": {
+  "spatial": "bj-宋家庄-spatial.jpg",
+  "plan": "bj-宋家庄-plan.jpg",
+  "sources": {
+   "spatial": "网络平台",
+   "plan": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%AE%8B%E5%AE%B6%E5%BA%84-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%AE%8B%E5%AE%B6%E5%BA%84-plan.jpg.b64"
+  }
+ },
+ "bj:三元桥": {
+  "spatial": "bj-三元桥-spatial.jpg",
+  "plan": "bj-三元桥-plan.jpg",
+  "sources": {
+   "spatial": "网络平台",
+   "plan": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B8%89%E5%85%83%E6%A1%A5-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B8%89%E5%85%83%E6%A1%A5-plan.jpg.b64"
+  }
+ },
+ "bj:双桥": {
+  "spatial": "bj-双桥-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%8F%8C%E6%A1%A5-spatial.jpg.b64"
+  }
+ },
+ "bj:八里桥": {
+  "spatial": "bj-八里桥-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%85%AB%E9%87%8C%E6%A1%A5-spatial.jpg.b64"
+  }
+ },
+ "bj:古城": {
+  "spatial": "bj-古城-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%8F%A4%E5%9F%8E-spatial.jpg.b64"
+  }
+ },
+ "bj:八宝山": {
+  "spatial": "bj-八宝山-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%85%AB%E5%AE%9D%E5%B1%B1-spatial.jpg.b64"
+  }
+ },
+ "bj:玉泉路": {
+  "spatial": "bj-玉泉路-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E7%8E%89%E6%B3%89%E8%B7%AF-spatial.jpg.b64"
+  }
+ },
+ "bj:五棵松": {
+  "spatial": "bj-五棵松-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%BA%94%E6%A3%B5%E6%9D%BE-spatial.jpg.b64"
+  }
+ },
+ "bj:万寿路": {
+  "spatial": "bj-万寿路-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B8%87%E5%AF%BF%E8%B7%AF-spatial.jpg.b64"
+  }
+ },
+ "bj:南礼士路": {
+  "spatial": "bj-南礼士路-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%8D%97%E7%A4%BC%E5%A3%AB%E8%B7%AF-spatial.jpg.b64"
+  }
+ },
+ "bj:复兴门": {
+  "spatial": "bj-复兴门-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%A4%8D%E5%85%B4%E9%97%A8-spatial.jpg.b64"
+  }
+ },
+ "bj:天安门西": {
+  "spatial": "bj-天安门西-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%A4%A9%E5%AE%89%E9%97%A8%E8%A5%BF-spatial.jpg.b64"
+  }
+ },
+ "bj:果园": {
+  "spatial": "bj-果园-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%9E%9C%E5%9B%AD-spatial.jpg.b64"
+  }
+ },
+ "bj:公主坟": {
+  "spatial": "bj-公主坟-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%85%AC%E4%B8%BB%E5%9D%9F-spatial.jpg.b64"
+  }
+ },
+ "bj:天安门东": {
+  "spatial": "bj-天安门东-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%A4%A9%E5%AE%89%E9%97%A8%E4%B8%9C-spatial.jpg.b64"
+  }
+ },
+ "bj:东单": {
+  "spatial": "bj-东单-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B8%9C%E5%8D%95-spatial.jpg.b64"
+  }
+ },
+ "bj:建国门": {
+  "spatial": "bj-建国门-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%BB%BA%E5%9B%BD%E9%97%A8-spatial.jpg.b64"
+  }
+ },
+ "bj:高碑店": {
+  "spatial": "bj-高碑店-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E9%AB%98%E7%A2%91%E5%BA%97-spatial.jpg.b64"
+  }
+ },
+ "bj:传媒大学": {
+  "spatial": "bj-传媒大学-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%BC%A0%E5%AA%92%E5%A4%A7%E5%AD%A6-spatial.jpg.b64"
+  }
+ },
+ "bj:管庄": {
+  "spatial": "bj-管庄-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E7%AE%A1%E5%BA%84-spatial.jpg.b64"
+  }
+ },
+ "bj:通州北苑": {
+  "spatial": "bj-通州北苑-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E9%80%9A%E5%B7%9E%E5%8C%97%E8%8B%91-spatial.jpg.b64"
+  }
+ },
+ "bj:九棵树": {
+  "spatial": "bj-九棵树-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B9%9D%E6%A3%B5%E6%A0%91-spatial.jpg.b64"
+  }
+ },
+ "bj:梨园": {
+  "spatial": "bj-梨园-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E6%A2%A8%E5%9B%AD-spatial.jpg.b64"
+  }
+ },
+ "bj:临河里": {
+  "spatial": "bj-临河里-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E4%B8%B4%E6%B2%B3%E9%87%8C-spatial.jpg.b64"
+  }
+ },
+ "bj:土桥": {
+  "spatial": "bj-土桥-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/bj-%E5%9C%9F%E6%A1%A5-spatial.jpg.b64"
+  }
+ },
+ "hz:江锦路": {
+  "spatial": null,
+  "plan": "hz-江锦路-plan.jpg",
+  "sources": {
+   "plan": "网络平台"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@8806398028423b477e2fc571a1aaddfc7c9ed2e6/web/structure/hz-%E6%B1%9F%E9%94%A6%E8%B7%AF-plan.jpg.b64"
+  }
+ }
+}
+"""#
+
+    static let flowJSON = #"""
+{
+ "meta": {
+  "generated": "2026-11-29",
+  "purpose": "Subway Tools 客流数据页 (passenger-flow data page) — 2025 full-year update (research package; flow.json remains the 2024 file until swapped)",
+  "cities": 29,
+  "units": {
+   "dailyAvgWan": "万人次/日",
+   "annualYi": "亿人次/年",
+   "peakDayWan": "万人次（单日）",
+   "lines.dailyAvgWan": "万人次/日",
+   "busiestStations.dailyWan": "万人次/日（period 字段注明是全年日均还是单日值）"
+  },
+  "conventions": [
+   "annualYi/dailyAvgWan 默认 2025 年（CAMET《城市轨道交通2025年度统计和分析报告》表4 全制式口径为主源，2026-03-31 发布，2026-11-29 打开全文核实；各城 sources 注明）。口径例外：无锡采用地铁（大运能）口径以与 2024 年采用值同口径（全制式值见 conflicts）；沈阳采用地铁口径（市交通运输局精确值=CAMET 地铁表）；青岛采用运营方年度报告值。苏州 2025 全制式与 2024 MOT 口径可能不完全同口径，见 conflicts。",
+   "peakDayWan 为截至 2026-11-29 的历史单日最高纪录；2025 更新仅昆明（146.16万，2025-12-31）与洛阳（57.55万，2025-04-05）两城经核实刷新，其余保持。",
+   "dailyAvgDerived=true 表示日均由已核实的年总量÷当年天数推算（2025 年 365 天），非来源明示。本版推算城：沈阳、无锡（地铁口径）。",
+   "lines 仅收录来源明示的各线日均（杭州 1/5 号线为平均工作日客运量，period 已注明）；无 2025 分线发布的城市保留原有分线条目及其 period。busiestStations 仅收录来源公布的车站客流数值，period 注明口径（全年日均/单日客运量/单日最高乘降量）；CAMET 表4「车站最高日乘降量」仅补入原为空的城市，period 明示乘降口径，与客运量口径不可直接比较。",
+   "无法核实的字段一律为 null / 空数组；来源冲突记录在 conflicts 字段（2024 年冲突原文保留，2025 年冲突以「【2025更新】」续记），未静默取舍。"
+  ],
+  "sourcePriority": "CAMET 年度统计和分析报告 > 运营方官方发布/年报 > 市交通主管部门 > 引用运营方的权威媒体。2025 年主源为 CAMET《城市轨道交通2025年度统计和分析报告》（2026-03-31）表4/表5，全文 PDF 已于 2026-11-29 打开核实；交通运输部 2025 年速报城市级表为图片未能直开，城别值仅经维基引注追溯时在 conflicts 中注明；Railway Gazette International 年度表作交叉核对。"
+ },
+ "cities": [
+  {
+   "annualYear": 2025,
+   "annualYi": 35.756755,
+   "busiestStations": [
+    {
+     "dailyWan": 20.76,
+     "period": "2024年",
+     "station": "北京南站"
+    }
+   ],
+   "city": "北京",
+   "conflicts": "中文维基信息框日均991.55万人次（2024年）与北京市轨道交通指挥中心989.61不一致（维基似按365天计），采用指挥中心值。单日峰值为历史纪录1375.38万人次（2019-07-12）；2024年内单日最高为1255.12万人次（2024-07-19）。 【2025更新】采用CAMET表4：客运量357567.55万人次（35.756755亿）、日均979.64万人次（来源明示）。交叉核对：京投公司发布2025年度服务质量评价（北京日报客户端经新浪财经）记客运量35.76亿、日均979.80万、工作日日均1114.54万，与CAMET差0.16万/日（取整级）；《北京市2025年国民经济和社会发展统计公报》记轨道交通全年客运总量35.7亿人次（取整，30条/909公里）；中文维基信息框记35.74亿人次（2025年），疑为交通运输部速报口径（约35.7357亿），与CAMET差0.02亿（0.06%）。21世纪经济报道（东方财富转载）记35.7亿/日均约979万，为媒体汇总。峰值不更新：中华网（引北京市轨道交通指挥中心数据，已打开）记2025-07-11达1250.34万为当年单日新高、尚未突破历史最高纪录1375.38万（2019-07-12）；中文维基（2026-11-12抓取）仍记1375.38万（2019-07-12）为最高纪录。分线/车站年日均：北京市轨道交通指挥中心《2025年客流概况》经多轮搜索未找到（2024年版含10号线149.55万等分线日均+车站日均），10号线维基仍为2024年值，故lines2025留空；王府井35.94万为CAMET表4单日最高乘降量（进+出站），非全年日均，与2024年北京南站20.76万（年日均）口径不同，编码时已在period注明。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 979.64,
+   "key": "bj",
+   "lines": [
+    {
+     "dailyAvgWan": 149.55,
+     "line": "10号线",
+     "period": "2024年"
+    },
+    {
+     "dailyAvgWan": 91.77,
+     "line": "4-大兴线",
+     "period": "2024年"
+    }
+   ],
+   "peakDayDate": "2019-07-12",
+   "peakDayWan": 1375.38,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "北京日报（新浪财经转载），引北京市轨道交通指挥中心2024年客流概况",
+     "supports": "annualYi, dailyAvgWan, lines, busiestStations",
+     "url": "http://finance.sina.cn/2025-04-23/detail-ineuctzx4487094.d.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "《北京市2024年国民经济和社会发展统计公报》（北京市人民政府网站）",
+     "supports": "annualYi（交叉核对：36.2亿）",
+     "url": "https://www.beijing.gov.cn/renwen/bjgk/csjs/202503/t20250325_4044025.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "维基百科：北京地铁",
+     "supports": "peakDayWan",
+     "url": "https://zh.wikipedia.org/wiki/%E5%8C%97%E4%BA%AC%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》表4（2025年各城市全制式城轨交通客运情况统计汇总表）",
+     "supports": "北京客运量357567.55万人次、日均979.64万人次；车站最高日乘降量王府井35.94万（2025/05/02）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "北京市人民政府《北京市2025年国民经济和社会发展统计公报》",
+     "supports": "轨道交通全年客运总量35.7亿人次（取整），30条线路/909公里",
+     "url": "https://www.beijing.gov.cn/cs/gncs/zcwj/202603/t20260327_4568228.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "新浪财经/北京日报客户端（京投公司发布2025年度服务质量评价）",
+     "supports": "2025年客运量35.76亿人次、日均979.80万人次、工作日日均1114.54万人次",
+     "url": "https://finance.sina.cn/2026-04-26/detail-inhvvkkk8588910.d.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中华网《北京轨道交通客运量创新高 暑期出行高峰再现》（2025-07-15，引北京市轨道交通指挥中心数据）",
+     "supports": "2025-07-11客运量1250.34万人次为当年新高，未突破历史纪录1375.38万（2019-07-12）；peak unchanged依据",
+     "url": "https://news.china.com/socialgd/10000169/20250715/48609874.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科 北京地铁（交叉核对）",
+     "supports": "年客流量35.74亿人次（2025年，冲突记录）；日均仍为991.55万（2024年）；最高纪录1375.38万（2019-07-12）未变",
+     "url": "https://zh.wikipedia.org/wiki/%E5%8C%97%E4%BA%AC%E5%9C%B0%E9%93%81"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 6.975,
+   "busiestStations": [],
+   "city": "沈阳",
+   "conflicts": "2024年：沈阳市国资委转载运营方2024年度总结检索摘要称「全年总客运量突破6亿人次，日均客运量178万人次，单日最大客运量255万人次」（原文页429未能打开，仅摘要，且255万未注日期）；RGI年总量658.1百万人次（6.581亿，采用值）推导日均179.81万（65810万÷366，dailyAvgDerived=true），与摘要178万差约1%，可能为统计范围差异（RGI另列有轨电车表）。2025年：维基信息框记日均191.8万人次、年客流7.0亿人次，正文同引运营方2025-12-31发布称「全年客运量7.0亿乘次，日均客流量210万乘次」——同一条目内日均自相矛盾（191.8×365≈7.0亿，210万疑为阶段日均），故不采用2025日均，仅采用与RGI 2025年700.1百万人次互证的7.0亿量级与单日峰值288.93万乘次（2025-12-31，运营方发布）。无来源明示的分线日均与车站日均，lines/busiestStations留空。 【2025更新】沈阳市交通运输局（官方，已打开）：2025年沈阳地铁全线网累计客运量69747.85万人次（6.9748亿），与CAMET表5大运能（地铁）口径69747.85万完全一致；日均按/365推算191.09万（derived=true）。CAMET表4全制式口径70010.58万/日均191.81万，差额262.73万为沈阳有轨电车（CAMET表7低运能262.73万）；维基/RGI的7.0亿与191.8万即全制式取整口径。210万为阶段日均（中新网辽宁/商业报道称日均达210万、年接近7亿；210×365=7.67亿≠7.0亿），不是全年日均，不采用。191.8 vs 210冲突由此解决：全年日均约191万（地铁口径推算191.09/全制式191.81），210万为时点日均。峰值288.93万（2025-12-31）已是现值，无更新记录。",
+   "dailyAvgDerived": true,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 191.09,
+   "key": "sy",
+   "lines": [],
+   "peakDayDate": "2025-12-31",
+   "peakDayWan": 288.93,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "Railway Gazette International — Shenyang Metro (Traffic表：2024年658.1百万人次、2025年700.1百万人次；日均由此推导)",
+     "supports": "annualYi, dailyAvgWan（推导）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/shenyang-metro-co-ltd-sym/"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科「沈阳地铁」（最高288.93万乘次，2025-12-31，引沈阳地铁2025-12-31发布；2025年全年7.0亿乘次）",
+     "supports": "peakDayWan",
+     "url": "https://zh.wikipedia.org/wiki/%E6%B2%88%E9%98%B3%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "沈阳市交通运输局（2026-07-14发布）",
+     "supports": "2025年沈阳地铁全线网累计客运量69747.85万人次",
+     "url": "https://jtj.shenyang.gov.cn/zwgk/fdzdgknr/jyta/rdjy/202607/t20260723_5061617.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》表4/表5/表7",
+     "supports": "表5地铁口径69747.85万人次；表4全制式70010.58万人次、日均191.81万；表7有轨电车262.73万人次（差额来源）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "Railway Gazette International — Shenyang Metro Traffic表",
+     "supports": "2025年客运量700.1m（全制式取整，与CAMET表4一致）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/shenyang-metro-co-ltd-sym/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科 沈阳地铁（交叉核对）",
+     "supports": "信息框191.8万/年7.0亿（2025）、最高288.93万（2025-12-31）；正文210万为时点口径",
+     "url": "https://zh.wikipedia.org/wiki/%E6%B2%88%E9%98%B3%E5%9C%B0%E9%93%81"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 37.15927,
+   "busiestStations": [
+    {
+     "dailyWan": 67.99,
+     "period": "2025年车站最高日乘降量（2025-05-02，CAMET表4，乘降量口径，非全年日均）",
+     "station": "人民广场"
+    }
+   ],
+   "city": "上海",
+   "conflicts": "2024年全年客运量无权威来源明示值，未填：Fandom载37.49亿（无出处聚合）、Anystat/维基列表37.738亿、信息图37.74亿、中文维基日均1033.87万×366≈37.84亿、市交委日均1027万×366≈37.59亿，各源互不一致。日均：市交委年报1027万人次 vs 中文维基1033.87万人次，采用市交委值。各线与车站仅有排名（2号线、1号线、9号线日均前三；虹桥火车站、人民广场、上海火车站、南京东路、静安寺前五），无公开日均数值。 【2025更新】2025年总量已找到（flow.json现annualYi=null可填）：采用CAMET表4客运量371592.70万人次（37.15927亿）、日均1018.06万人次（来源明示；37.15927亿/365=1018.08万自洽）。《2025年上海市国民经济和社会发展统计公报》（轨道数据来自市交委）记轨道交通客运量37.16亿人次（22条含金山铁路+市域机场线/962公里/532站），与CAMET互证。冲突：上海市交通委《2025年上海市轨道交通客流情况分析报告》记全网37.1亿、日均1015万（906公里口径，取整），与37.16亿差约3万/日，属里程口径+取整差；中文维基记年37.0亿人次（2025年，交通运输部速报口径约37.004亿）；21世纪经济报道记37亿/日均1014万（媒体汇总）。峰值不更新：交委分析报告明示2025年全年最高日为2025-12-31的1293万，历史纪录仍为2024-03-08的1339万；中文维基仍记最高纪录1339.7万（2024-03-08）。分线日均仅机场联络线4.3万为明示数值（峰值7.2万，2025-12-31）；2/1/9号线仅排名前三，无数值。人民广场67.99万为CAMET单日最高乘降量，非全年日均，period已注明。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 1018.06,
+   "key": "sh",
+   "lines": [
+    {
+     "dailyAvgWan": 4.3,
+     "line": "机场联络线（市域机场线）",
+     "period": "2025全年日均（上海市交通委《2025年上海市轨道交通客流情况分析报告》）"
+    }
+   ],
+   "peakDayDate": "2024-03-08",
+   "peakDayWan": 1339.7,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "上海市交通委员会：《2024年上海交通运行年报》城市客运篇",
+     "supports": "dailyAvgWan, peakDayWan",
+     "url": "https://jtw.sh.gov.cn/xwfb2/20250910/9e1b77cc0d9544fb9fd383ca696aa995.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "维基百科：上海地铁（引上海地铁2024-03-09发布）",
+     "supports": "peakDayWan（1339.7精确值）",
+     "url": "https://zh.wikipedia.org/wiki/%E4%B8%8A%E6%B5%B7%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》表4",
+     "supports": "上海客运量371592.70万人次、日均1018.06万人次；车站最高日乘降量人民广场67.99万（2025/05/02）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "上海市交通委员会《2025年上海市轨道交通客流情况分析报告》",
+     "supports": "2025全网37.1亿、日均1015万（冲突记录）；2025最高日2025-12-31达1293万、历史纪录仍为2024-03-08的1339万；机场联络线2025日均4.3万（峰值7.2万，12-31）；2/1/9号线日均排名前三",
+     "url": "https://jtw.sh.gov.cn/xwfb2/20260313/ba36df53847348a593e9bf3293354ee8.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "上海市统计局《2025年上海市国民经济和社会发展统计公报》（轨道数据来自市交委）",
+     "supports": "轨道交通客运量37.16亿人次，22条（含金山铁路+市域机场线）/962公里/532站",
+     "url": "https://tjj.sh.gov.cn/tjgb/20260330/e0772941e8e041eaaad2df850b44ef98.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科 上海地铁（交叉核对）",
+     "supports": "年客流量37.0亿人次（2025年，冲突记录）；日均1033.87万（2024年平均）；最高纪录1339.7万（2024-03-08）未变",
+     "url": "https://zh.wikipedia.org/wiki/%E4%B8%8A%E6%B5%B7%E5%9C%B0%E9%93%81"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 4.162915,
+   "busiestStations": [
+    {
+     "dailyWan": 26.33,
+     "period": "2025年车站最高日乘降量（2025-12-31，CAMET表4，乘降量口径，非全年日均）",
+     "station": "博物馆"
+    }
+   ],
+   "city": "哈尔滨",
+   "conflicts": "2024年全年客运量未找到可核实来源，故日均/年客运量采用2025年数据（114万/日、4.16亿，中文维基百科信息框，与黑龙江日报/生活报所载2025年客流强度1.246万人次/公里·日×91.57km≈114万/日相互印证）。中文维基百科《世界城市轨道交通年乘客量列表》（引央视新闻客户端/四川在线2026-01-20）记哈尔滨2025年进站量268.751百万人次，与客运量口径不同（进站量不含换乘），不可直接比较。《哈尔滨日报》2025年12月报道称当月总量3561.76万、日均110.45万，两者÷31不自洽（3561.76÷31≈114.9万），该月日均未采用。 【2025更新】现行flow.json的2025年4.16亿/日均114万已获更强官方来源确认：CAMET《城市轨道交通2025年度统计和分析报告》表4记客运量41629.15万人次（=4.162915亿）、日均114.05万人次（来源明示，与41629.15÷365自洽）、客运强度1.25万人次/公里·日（生活报2026-01-26引交通运输部为1.246，舍入差）、进站量26875.76万人次（与此前世界年乘客量列表268.751百万进站口径一致）。峰值：未找到高于173万（2024-12-31）的已核实新纪录——新华社2026-01-02称2025-12-31全市地铁客运量“超172万人次”（未给精确值、未称纪录），中文维基（2026-11中旬抓取）仍记最高173.00万（2024-12-31），故peak不更新。分线日均：无2025年官方分线日均（CAMET仅有未注明线路名的线路最高日客运量63.89万）。车站26.33万为单日最高乘降量，非日均。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 114.05,
+   "key": "hb",
+   "lines": [],
+   "peakDayDate": "2024-12-31",
+   "peakDayWan": 173,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科《哈尔滨地铁》",
+     "supports": "dailyAvgWan, annualYi, peakDayWan, peakDayDate",
+     "url": "https://zh.wikipedia.org/wiki/%E5%93%88%E5%B0%94%E6%BB%A8%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "中国经营报（新浪财经转载）《情绪旅游风靡 文旅融合更需创新》2025-01-13",
+     "supports": "peakDayWan, peakDayDate",
+     "url": "https://finance.sina.cn/2025-01-13/detail-ineevkut2611614.d.html?vt=4&cid=76675&node_id=76675"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "哈尔滨日报（新浪财经转载）2026-01-23（2025年12月客流及车站月总量）",
+     "supports": "busiestStations context (monthly totals only, excluded from JSON)",
+     "url": "https://finance.sina.cn/2026-01-23/detail-inhifztz6575039.d.html?vt=4"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科《世界城市轨道交通年乘客量列表》",
+     "supports": "conflicts (2025 boardings 268.751M, different scope from passenger trips)",
+     "url": "https://zh.wikipedia.org/wiki/%E4%B8%96%E7%95%8C%E5%9F%8E%E5%B8%82%E8%BB%8C%E9%81%93%E4%BA%A4%E9%80%9A%E5%B9%B4%E4%B9%98%E5%AE%A2%E9%87%8F%E5%88%97%E8%A1%A8"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》（协会信息2026年第3期，总第78期，2026-03-31）表4/表5",
+     "supports": "annualYi2025, dailyAvgWan2025, busiestStations2025（博物馆26.33万，2025-12-31）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "新华社《中外游客相聚“尔滨”体验冰雪跨年》（西部网转载，2026-01-02）",
+     "supports": "conflicts（2025-12-31客运量超172万，未破173万纪录的旁证）",
+     "url": "http://news.cnwest.com/szyw/a/2026/01/02/23269478.html"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 2.713,
+   "busiestStations": [],
+   "city": "大连",
+   "conflicts": "年总量口径差异：RGI记2024年276.6百万人次（2.766亿，采用值）、2025年271.3百万人次（2.713亿）；中文维基记2025年2.61亿人次、日均71.57万人次（两者自洽：26100万÷365≈71.5万），与RGI 2025年值差约4%，疑为统计范围差异（是否含市郊线/有轨电车等），未擅自合并。2024日均无来源明示值，由RGI 2024年总量推导75.57万（27660万÷366，dailyAvgDerived=true）。单日峰值125.82万人次（2023-04-30）经维基、中国城市轨道交通系统表检索摘要、本地宝摘要多源一致。无来源明示的分线日均与车站日均，lines/busiestStations留空。 【2025更新】CAMET表4（官方协会报告，已打开）：大连客运量27131.72万人次（2.713亿）、日均74.33万人次（表5地铁20282.44万+表6中运能5843.28万+表7有轨电车1006.00万=27131.72万）；RGI 271.3m一致。维基信息框2.61亿/日均71.57万（标2025）与CAMET差约4%，且其引文为交通运输部2025-01-15速报（2024年数据），标注与来源不符，判定为陈旧/误标，不采用。未找到大连运营方2025年全年总结原文页（大连市2025统计公报摘要交通部分未含地铁客运量），以CAMET为准。峰值125.82万（2023-04-30）无更新证据，不更新。无2025分线/分站年均数据。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 74.33,
+   "key": "dl",
+   "lines": [],
+   "peakDayDate": "2023-04-30",
+   "peakDayWan": 125.82,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "Railway Gazette International — Dalian Rapid Transit (Traffic表：2024年276.6百万人次；日均由此推导)",
+     "supports": "annualYi, dailyAvgWan（推导）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china/dalian-rapid-transit-drt/"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科「大连地铁」（最高纪录125.82万人次，2023年4月30日；2025年日均71.57万人次、年乘客量2.61亿人次）",
+     "supports": "peakDayWan",
+     "url": "https://zh.wikipedia.org/wiki/%E5%A4%A7%E8%BF%9E%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》表4/表5/表6/表7",
+     "supports": "大连客运量27131.72万人次、日均74.33万人次；分系统构成20282.44+5843.28+1006.00万人次",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "Railway Gazette International — Dalian Rapid Transit Traffic表",
+     "supports": "2025年客运量271.3m，与CAMET一致",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china/dalian-rapid-transit-drt/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科 大连地铁（交叉核对）",
+     "supports": "信息框2.61亿/日均71.57万（标2025）引文为2025-01-15速报（2024数据），与CAMET冲突，作冲突记录",
+     "url": "https://zh.wikipedia.org/wiki/%E5%A4%A7%E8%BF%9E%E5%9C%B0%E9%93%81"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 0.501262,
+   "busiestStations": [],
+   "city": "金华",
+   "conflicts": "2024年日均13.21万为推算值（年客运量4834万÷366天），运营方未直接公布2024年日均。粤语维基百科仍记单日最高23.12万（2023年五一，《金华日报》2024-04-12），已被2025-05-01的28.02万刷新。Railway Gazette年客运量序列（2023年36.98M、2024年48.34M、2025年50.13M）与《金华日报》2023年3697.51万、金华轨道交通控股集团2025年“超5000万”表述相互印证。 【2025更新】2025年客运量5012.62万人次（=0.501262亿）、日均13.73万人次（CAMET明示，与÷365自洽）；RGI年表2025年50.13百万人次（舍入一致），金华市轨道交通控股集团2026-01-29新闻发布会“2025年全年客流超5000万人次”三源一致。峰值：CAMET表4记2025年线路最高日客运量28.02万（金义东线为单一线路，即全网最高日），与现行峰值28.02万（2025-05-01）一致；另有未核实线索——《金华晚报》电子版2026-05-07检索摘要称2026-05-01全线总客运量28.79万人次，若属实将刷新纪录，但该PDF本次打开返回429且未找到其他载有此数的可打开页面，按“须打开原文”规则不采用，待后续打开核实后更新。分线日均：无（单一线路，无分段日均发布）。车站：CAMET表4金华车站最高日乘降量为空（/），无合格车站日均，留空。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 13.73,
+   "key": "jh",
+   "lines": [],
+   "peakDayDate": "2025-05-01",
+   "peakDayWan": 28.02,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "Railway Gazette International（金华轨道交通机构数据页）",
+     "supports": "annualYi",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china/jinhua-rail-transit/"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "浙江在线/潮新闻 2025-05-07（引金华市轨道交通集团）",
+     "supports": "peakDayWan, peakDayDate",
+     "url": "https://jinhua.zjol.com.cn/yw18694/202505/t20250507_30980289.shtml"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "中国发展网 2026-01-29（金华轨道交通控股集团：2025年全年客流超5000万）",
+     "supports": "annualYi corroboration (2025)",
+     "url": "http://jjdf.chinadevelopment.com.cn/fzjj/2026/01/1981028.shtml"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "金华日报电子版 2024-04-12（2023年总客流3697.51万、日均10.13万、单日最高23.12万）",
+     "supports": "annualYi corroboration (2023), conflicts (superseded peak)",
+     "url": "https://epaper.jhnews.com.cn/jhrb/jhrbpaper/pc/att/202404/12/e1acfdaf-dcb1-4fff-b70d-120ca0494460.pdf"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "浙江在线（金华日报）2024-03-08（2024年春运40天客流）",
+     "supports": "busiestStations context (ranking and period totals only, excluded from JSON)",
+     "url": "https://zjnews.zjol.com.cn/zjnews/202403/t20240308_26698589.shtml"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》（2026-03-31）表4/表6",
+     "supports": "annualYi2025, dailyAvgWan2025, conflicts（2025年最高日28.02万）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "Railway Gazette International — Jinhua Rail Transit（Traffic表：2025年50.13百万人次）",
+     "supports": "annualYi2025（交叉核对）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china/jinhua-rail-transit/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国发展网2026-01-29（金华市轨道交通控股集团发布会：2025年全年客流超5000万人次）",
+     "supports": "annualYi2025（交叉核对）",
+     "url": "http://jjdf.chinadevelopment.com.cn/fzjj/2026/01/1981028.shtml"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 0.74085,
+   "busiestStations": [
+    {
+     "dailyWan": 10.71,
+     "period": "2025年车站最高日乘降量（2025-08-16，CAMET表4，乘降量口径，非全年日均）",
+     "station": "文化宫"
+    }
+   ],
+   "city": "常州",
+   "conflicts": "中文维基百科称单日最高41.3万乘次（2025-08-16，引常州地铁2025-08-17发布），本次未找到第二来源核实，暂不采用；峰值取双源核实的40.03万（2024-12-31，为含延运至次日01:55的运营日口径）。此前纪录为36.22万（2024-08-17）。2024年日均19.76万＝年总量7210.9万÷365天（÷366天为19.70万）。分线日均为2021年2号线开通首月运营数据，非2024年年均，使用时须注意时段。 【2025更新】2025年客运量7408.50万人次（=0.74085亿）、日均20.30万人次（CAMET明示，与÷365自洽）。峰值41.3万（2025-08-16）仍只有中文维基单源（引常州地铁2025-08-17发布，英文维基为同源转载），本次多轮检索未找到第二来源核实全网41.3万，故不采用、peak不更新；CAMET表4仅旁证该日为高峰日：文化宫站最高日乘降量10.71万发生于2025-08-16、2025年线路最高日客运量32.89万（未注明线路名），与41.3万量级不矛盾但不能替代全网值核实。分线日均：无2025年官方分线日均，flow.json中2021年开通首月数据（1号线13.0/2号线5.1）无2025年替代来源，lines2025留空。车站10.71万为单日最高乘降量，非日均。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 20.3,
+   "key": "cz",
+   "lines": [
+    {
+     "dailyAvgWan": 13,
+     "line": "1号线",
+     "period": "2021年6月28日—7月27日"
+    },
+    {
+     "dailyAvgWan": 5.1,
+     "line": "2号线",
+     "period": "2021年6月28日—7月27日"
+    }
+   ],
+   "peakDayDate": "2024-12-31",
+   "peakDayWan": 40.03,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科《常州地铁》（引交通运输部）",
+     "supports": "dailyAvgWan, annualYi",
+     "url": "https://zh.wikipedia.org/wiki/%E5%B8%B8%E5%B7%9E%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "江苏省国资委 2025-02-17（全年双线客流突破7200万）",
+     "supports": "annualYi corroboration",
+     "url": "https://jsgzw.jiangsu.gov.cn/art/2025/2/17/art_11708_11491893.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "新华日报·交汇点（新浪财经转载）2025-01-01",
+     "supports": "peakDayWan, peakDayDate",
+     "url": "https://finance.sina.cn/2025-01-01/detail-inecmwyx1603048.d.html?cre=tianyi&mod=wlocal&loc=15&r=0&rfunc=92&tj=cxvertical_wlocal&tr=1047&pos=341"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "常州市人民政府（英文）2021年（2号线开通首月客流）",
+     "supports": "lines",
+     "url": "https://www.changzhou.gov.cn/ns_news/549162789008428"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "江苏省交通运输厅（新华日报）2024-09-23",
+     "supports": "conflicts (earlier record 36.22万， 2024-08-17)",
+     "url": "http://jtyst.jiangsu.gov.cn/art/2024/9/23/art_41651_11367605.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》（2026-03-31）表4/表5",
+     "supports": "annualYi2025, dailyAvgWan2025, busiestStations2025（文化宫10.71万，2025-08-16）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 15.163831,
+   "busiestStations": [
+    {
+     "dailyWan": 35.37,
+     "period": "2025年车站最高日乘降量（2025-10-03，CAMET表4，乘降量口径，非全年日均）",
+     "station": "小什字"
+    }
+   ],
+   "city": "重庆",
+   "conflicts": "全年14.45亿乘次（交通运输部口径，含市郊铁路江跳线/璧铜线）与日均394.85万人次×366一致；另一口径14.17亿（信息图/Railway Gazette/历年交通发展年报告，疑不含市郊铁路）与之相差约0.28亿。单日峰值615.0万人次（2025-12-31）为历史纪录；2024年内最高614.8万人次（2024-12-31）。各线仅有单日数据（2号线+3号线单轨合计2024年日均约103万人次为两线合计，非单线值，未纳入）；车站无日均公开值。 【2025更新】口径辨析：采用CAMET表4客运量151638.31万人次（15.163831亿）、日均415.45万人次（来源明示）；重庆市人民政府网（引重庆交通开投集团，2026-04-19）记2025日均415.5万、全年突破15.16亿，与CAMET一致。冲突：《2025年重庆市国民经济和社会发展统计公报》记轨道营运里程501公里、日均410.59万——501公里与CAMET 580.76公里差约80公里，约等于江跳线28.2+璧铜线37.5+云巴15.4，判定公报不含市郊线+云巴（410.59万×365≈14.99亿）；flow.json 2024现值14.45亿为交通运输部含市郊口径，故2025须用全网口径15.16亿/415.45万，公报410.59万作冲突记录。峰值不更新：中文维基信息框记最高615万（2025-12-31）即现行峰值（正文614.8万/2024-12-31为旧值未同步）。分线：重庆市政府网文中4号线日均13.48万为2026年西延开通后阶段值，不作2025分线日均，lines2025留空。小什字35.37万为CAMET单日最高乘降量，非全年日均，period已注明。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 415.45,
+   "key": "cq",
+   "lines": [],
+   "peakDayDate": "2025-12-31",
+   "peakDayWan": 615.0,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "重庆市发展和改革委员会：听证会公告（2025-05-13）",
+     "supports": "dailyAvgWan",
+     "url": "http://fzggw.cq.gov.cn/zwxx/tzgg/202505/t20250513_14607383_wap.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "维基百科：重庆轨道交通（引交通运输部2025-01-15）",
+     "supports": "annualYi, peakDayWan（2024年内最高）",
+     "url": "https://zh.wikipedia.org/wiki/%E9%87%8D%E5%BA%86%E8%BD%A8%E9%81%93%E4%BA%A4%E9%80%9A"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "重庆市人民政府网（引重庆交通开投集团）",
+     "supports": "peakDayWan（2024年内最高）",
+     "url": "https://cq.gov.cn/ywdt/jrcq/202501/t20250120_14181130.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "上游新闻（中华网转载）",
+     "supports": "peakDayWan",
+     "url": "https://news.china.com/socialgd/10000169/20260101/49127590.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》表4",
+     "supports": "重庆客运量151638.31万人次、日均415.45万人次；车站最高日乘降量小什字35.37万（2025/10/03）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "重庆市人民政府网（引重庆交通开投集团，2026-04-19）",
+     "supports": "2025年日均415.5万人次、全年客运量突破15.16亿人次；4号线日均13.48万为2026年西延开通后阶段值（不作2025分线日均）",
+     "url": "https://www.cq.gov.cn/ywdt/jrcq/202604/t20260419_15620861.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "重庆市统计局《2025年重庆市国民经济和社会发展统计公报》",
+     "supports": "轨道营运里程501公里、日均410.59万人次（不含市郊线+云巴口径，冲突记录）",
+     "url": "https://www.cq.gov.cn/zwgk/zfxxgkml/sjfb_120853/tjgb/202603/t20260326_15568523.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科 重庆轨道交通（交叉核对）",
+     "supports": "信息框平均395.93万（2024年）、最高615万（2025-12-31）未变、年14.45亿（2024年）；正文614.8万（2024-12-31）为旧值",
+     "url": "https://zh.wikipedia.org/wiki/%E9%87%8D%E5%BA%86%E8%BD%A8%E9%81%93%E4%BA%A4%E9%80%9A"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 2.813,
+   "busiestStations": [],
+   "city": "长春",
+   "conflicts": "2024年：RGI年总量271.1百万人次（2.711亿，采用值）推导日均74.07万（27110万÷366，dailyAvgDerived=true）；旧版维基检索摘要记日均74.01万乘次、年客流2.71亿乘次（2024年，引交通运输部速报），两者仅差0.06万，互为印证。单日峰值：采用已打开核实的新浪/中国吉林网报道107.21万人次（2025-09-20，长春轨道交通集团数据，前纪录为2024-12-31的103.55万）；现行维基信息框记更高值115.68万乘次（2026-09-28，5号线开通首日），高楼迷论坛摘要另称2026-09-24全网「突破120万人次」（分线合计约120.77万）——论坛值与维基115.68万互相矛盾且均无运营方/主流媒体原文打开核实，不采用，待核实后更新。分线仅有单日分线值（如2025-09-20各线客运量），非日均，lines留空；无车站日均数据，busiestStations留空。 【2025更新】CAMET表4（官方协会报告，已打开）：长春客运量28130.71万人次（2.813亿）、日均77.07万人次（表5地铁19407.23万+表6中运能8723.48万=28130.71万）；RGI 281.3m、维基2.81亿一致。未找到运营方/统计公报的2025全年客运量原文页（长春市2025统计公报摘要未含地铁客运量），以CAMET为准。峰值不更新：2026-09-28的115.68万经《长春晚报》（已打开）核实确有其事（5号线开通首日，晚报未称纪录），但运营方微博（仅搜索摘要）称其为历史次高；更高值2026-09-24约120.77万（分线相加）与2026-08-28的108.05万仅见于高楼迷论坛，无已打开的运营方/媒体原文。维基信息框将115.68万标为最高与次高说法矛盾。按规则不采用任何峰值更新，保留107.21万（2025-09-20）并在此标注待核：真实纪录疑为2026-09-24的约120万，需运营方原文确认。维基信息框日均96.33万标注为2026年近期日均，非2025年，不采用。无2025分线/分站年均数据（仅有2026-09-28单日分线值）。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 77.07,
+   "key": "cc",
+   "lines": [],
+   "peakDayDate": "2025-09-20",
+   "peakDayWan": 107.21,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "Railway Gazette International — Changchun Rail Transit (Traffic表：2024年271.1百万人次；日均由此推导)",
+     "supports": "annualYi, dailyAvgWan（推导）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/changchun-rail-transit-corp-crt/"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "新浪财经/中国吉林网（2025-09-20客运量107.21万人次刷新纪录，数据来源长春轨道交通集团）",
+     "supports": "peakDayWan",
+     "url": "https://finance.sina.cn/2025-09-21/detail-infrhiah2406672.d.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科「长春轨道交通」（2025年2.81亿乘次；信息框115.68万乘次2026-09-28仅列入conflicts未采用）",
+     "supports": "annualYi（2025年交叉核对）",
+     "url": "https://zh.wikipedia.org/wiki/%E9%95%BF%E6%98%A5%E8%BD%A8%E9%81%93%E4%BA%A4%E9%80%9A"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》表4/表5/表6",
+     "supports": "长春客运量28130.71万人次、日均77.07万人次；车站最高日乘降量5.08万（长春站，2025/10/08）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "《长春晚报》2026-09-30（电子报PDF）",
+     "supports": "2026-09-28（5号线开通首日）全线网客运量115.68万人次及当日分线值；未称纪录",
+     "url": "https://epaper.changchunews.cn/ccwb/attachment/202609/30/dfaec0ec-9094-4024-a6cf-807ba0ac2cd5.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "Railway Gazette International — Changchun Rail Transit Traffic表",
+     "supports": "2025年客运量281.3m，与CAMET一致",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china/changchun-rail-transit-corp-crt/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科 长春轨道交通（交叉核对）",
+     "supports": "年2.81亿（2025）；信息框最高115.68万（2026-09-28）与运营方次高说法矛盾，作冲突记录",
+     "url": "https://zh.wikipedia.org/wiki/%E9%95%BF%E6%98%A5%E8%BD%A8%E9%81%93%E4%BA%A4%E9%80%9A"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 32.850731,
+   "busiestStations": [
+    {
+     "dailyWan": 76.49,
+     "period": "2025年车站最高日乘降量（2025-12-31，CAMET表4，乘降量口径，非全年日均）",
+     "station": "深圳北站"
+    }
+   ],
+   "city": "深圳",
+   "conflicts": "日均846.17万人次由全年30.97亿÷366推算（dailyAvgDerived）。另有深圳地铁2024年年度报告摘要（仅见搜索片段、页面未打开）载日均847.49万人次、全年30.97亿，其日均与31.02亿口径相符（847.49×366≈31.02亿）；Railway Gazette/信息图载2024年31.02亿，与年报30.97亿相差0.05亿，疑口径差异（含/不含港铁深圳及有轨电车）。单日峰值1305万人次（2025-12-31）为历史纪录（18条运营线路含有轨电车）；2024年内最高1188.49万人次（2024-12-31）。各线与车站仅有单日纪录，无年度日均公开值。 【2025更新】无冲突：CAMET表4客运量328507.31万人次（32.850731亿）、日均900.02万人次（来源明示），与深铁集团发布（新浪财经转深圳发布）2025全年32.85亿（+5.9%）、日均900.02万完全一致；中文维基同（年32.85亿、日均900.02万，2025年）；21世纪经济报道亦记32.85亿。峰值不更新：2025-12-31达1305万（18线含有轨，历史最高）即现行峰值，中文维基仍记1305万（2025-12-31）。分线：深铁发布含2025-12-31单日分线值（如5号线185.04万），为单日拆分，不作全年日均，lines2025留空。深圳北站76.49万为CAMET单日最高乘降量，非全年日均，period已注明。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 900.02,
+   "key": "sz",
+   "lines": [],
+   "peakDayDate": "2025-12-31",
+   "peakDayWan": 1305,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "南方+/深圳发布/深圳特区报（新浪财经转载）",
+     "supports": "annualYi, peakDayWan（2024年内最高）",
+     "url": "https://finance.sina.cn/2025-02-20/detail-inemctnx3643137.d.html?cid=76729&node_id=76729&vt=4"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "Shenzhen Daily（深圳日报英文版）",
+     "supports": "peakDayWan（2024年内最高）",
+     "url": "https://www.szdaily.com/content/2025-01/02/content_31420377.htm"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "广东省交通运输厅：2024-12-31单日客流峰值",
+     "supports": "peakDayWan（2024年内最高1188.49精确值）",
+     "url": "https://td.gd.gov.cn/zwgk_n/jslyxxgk/xmgs/content/post_4644257.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "维基百科：深圳地铁",
+     "supports": "peakDayWan",
+     "url": "https://zh.wikipedia.org/wiki/%E6%B7%B1%E5%9C%B3%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "21世纪经济报道（东方财富转载），引广州地铁及深圳数据",
+     "supports": "peakDayWan（1305交叉核对）",
+     "url": "https://finance.eastmoney.com/a/202601013607494140.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》表4",
+     "supports": "深圳客运量328507.31万人次、日均900.02万人次；车站最高日乘降量深圳北站76.49万（2025/12/31）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "新浪财经（转深圳发布/深铁集团，2026-01-01）",
+     "supports": "2025全年32.85亿人次（+5.9%）、日均900.02万人次；2025-12-31达1305万（18线含有轨，历史最高）；当日单日分线值（单日拆分，不作日均）",
+     "url": "https://finance.sina.cn/2026-01-01/detail-inheumpq8479701.d.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科 深圳地铁（交叉核对）",
+     "supports": "日均900.02万（2025年）、年32.85亿人次（2025年）；最高1305万（2025-12-31）未变",
+     "url": "https://zh.wikipedia.org/wiki/%E6%B7%B1%E5%9C%B3%E5%9C%B0%E9%93%81"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 22.564587,
+   "busiestStations": [
+    {
+     "dailyWan": 54.12,
+     "period": "2025年车站最高日乘降量（2025-09-30，CAMET表4，乘降量口径，非全年日均）",
+     "station": "成都东客站"
+    }
+   ],
+   "city": "成都",
+   "conflicts": "日均：成都轨道集团603.68万人次（2024年）与全年22.09亿÷366一致；中文维基605.2万乘次系按365天计；CAMET摘要转引（仅见搜索片段、页面未打开）载22.12亿/日均604.33万人次。单日峰值1003.09万人次（2025-12-31）为全线网合计（地铁991.20+市域郊铁路5.93+有轨电车5.96），不含轨电车为997.13万人次；2024年内最高826.80万乘次（2024-12-31）。1号线日均约80万人次为约数（全年累计超2.67亿人次，截至2024-12-26）。车站仅有工作日早高峰小时出站量前三（天府三街、世纪城、孵化园），无日均数值。四川在线一文误将1号线全年2.67亿写为线网全年，未采用。 【2025更新】仅CAMET一家全量官方源：表4客运量225645.87万人次（22.564587亿）、日均618.21万人次（来源明示）。冲突：21世纪经济报道（东方财富转载，媒体汇总）记22.44亿，差0.12亿（0.5%），未采用。运营方核查为负结果：成都轨道集团公司债券年度报告（2025年，已打开全文）中“客运量”仅见全国CAMET引文，无成都2025年总量/日均；成都市统计公报新浪转载页打开返回429（upstream unavailable），按规则未重试，公报是否含轨道年总量未核实（搜索摘要显示公报正文以周转量为主，未见轨道客运量句）。“截至2025年11月21.23亿/日均615万”为阶段值（仅搜索摘要，未打开原文），不采用。峰值不更新：现行1003.09万（2025-12-31）；中文维基仍为2024年值（日均605.2万、最高826.80万/2024-12-31、年22.09亿）未更新，2026年未见破纪录报道——成都峰值unchanged结论置信度弱于其他五城（维基未更新，无2025年内最高日官方发布打开核实）。无2025分线日均/车站年日均发布；成都东客站54.12万为CAMET单日最高乘降量，非全年日均，period已注明。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 618.21,
+   "key": "cd",
+   "lines": [
+    {
+     "dailyAvgWan": 80,
+     "line": "1号线",
+     "period": "2024年（约）"
+    }
+   ],
+   "peakDayDate": "2025-12-31",
+   "peakDayWan": 1003.09,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "四川在线（引成都轨道集团2024年数据）",
+     "supports": "dailyAvgWan",
+     "url": "https://sichuan.scol.com.cn/ggxw/202502/82900189.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "华西都市报2024-12-27 A5版（封面新闻PDF），引成都轨道集团",
+     "supports": "dailyAvgWan, lines",
+     "url": "http://wmgimg.thecover.cn//pdf/hxdsb/20241227/A5.pdf?=1735551215"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "维基百科：成都地铁",
+     "supports": "annualYi, peakDayWan（2024年内最高）",
+     "url": "https://zh.wikipedia.org/wiki/%E6%88%90%E9%83%BD%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "Wikipedia: Chengdu Metro（引成都地铁2026-01-01发布）",
+     "supports": "peakDayWan",
+     "url": "https://en.wikipedia.org/wiki/Chengdu_Metro"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》表4",
+     "supports": "成都客运量225645.87万人次、日均618.21万人次；车站最高日乘降量成都东客站54.12万（2025/09/30）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "成都轨道交通集团有限公司公司债券年度报告（2025年）",
+     "supports": "负结果：全文“客运量”仅全国CAMET引文，无成都2025年全年客运量/日均（conflicts记录）",
+     "url": "https://xppdf.stcn.com/bond/2026/04/30/5c718019e1e59a4f9ad633ea9536ec60.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "21世纪经济报道五城客流文（东方财富转载，2026-03-23，媒体汇总）",
+     "supports": "成都22.44亿（冲突记录，未采用）；另记上海37亿/日均1014万、北京35.7亿/日均约979万、广州33.21亿、深圳32.85亿",
+     "url": "https://finance.eastmoney.com/a/202603233681047884.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科 成都地铁（交叉核对，未更新）",
+     "supports": "信息框仍为2024年值：日均605.2万、最高826.80万（2024-12-31）、年22.09亿；2025年值未更新（conflicts/峰值置信度记录）",
+     "url": "https://zh.wikipedia.org/wiki/%E6%88%90%E9%83%BD%E5%9C%B0%E9%93%81"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 5.34,
+   "busiestStations": [],
+   "city": "青岛",
+   "conflicts": "2024年总量：RGI 530.6百万人次（5.306亿，采用值）与《青岛日报》2024大数据摘要5.29亿人次（PDF原文429未能打开，仅检索摘要）、旧版维基5.3亿人次（检索摘要）有约0.3%差异，属口径/舍入差异。2024日均：由RGI年总量推导144.97万（53060万÷366，dailyAvgDerived=true）；《青岛日报》摘要记「日均144万人次」（舍入值），旧版维基记145.36万人次（2024年，检索摘要），三者接近，采用推导值并标注。现行维基条目已更新为2025年口径（日均146.30万人次、年客流5.34亿人次），与2024年口径并存于此说明。单日峰值235万人次（2024-05-02）经维基、界面新闻、《青岛日报》摘要多源一致。分线：仅有2024年分线年总量摘要（1号线1.44亿、2号线/3号线各1.14亿人次），无来源明示的分线日均，不推导，lines留空。车站：仅有2024年客运量前十名次（青岛北站、台东、五四广场等，无数值）及2024-05-02单日车站值检索摘要（原文未能打开），busiestStations留空。 【2025更新】运营方《2025年度青岛地铁运营服务责任报告》（经观海新闻/新浪财经报道，已打开）：累计服务5.34亿人次；维基信息框日均146.30万（2025）恰等于53400/365。CAMET表4全制式口径为53577.96万人次（5.358亿）/日均146.79万，较运营方口径高约0.3%（含低运能系统168.40万等全制式范围），按运营方优先原则采用5.34亿/146.30万。运营报告称2025单日客运量10次超200万，但未公布超越235万（2024-05-02）的纪录值，峰值不更新。市交通运输局口径（仅搜索摘要，未打开）称年客运量5.3亿、日均约150万，为约数，未采用。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 146.3,
+   "key": "qd",
+   "lines": [],
+   "peakDayDate": "2024-05-02",
+   "peakDayWan": 235,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "Railway Gazette International — Qingdao Metro (Traffic表：2024年530.6百万人次；日均由此推导)",
+     "supports": "annualYi, dailyAvgWan（推导）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/qingdao-metro-co-ltd-qdm/"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科「青岛地铁」（最高235万人次，2024年5月2日）",
+     "supports": "peakDayWan",
+     "url": "https://zh.wikipedia.org/wiki/%E9%9D%92%E5%B2%9B%E5%B8%82%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "界面新闻（2023年全网客运量超4.7亿人次；单日最大客运量235万人次，2024年5月2日）",
+     "supports": "peakDayWan（交叉核对）",
+     "url": "https://www.jiemian.com/article/11161840.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "新浪财经/观海新闻（引《2025年度青岛地铁运营服务责任报告》）",
+     "supports": "2025累计服务5.34亿人次；单日客运量10次超200万人次",
+     "url": "https://finance.sina.cn/2026-02-08/detail-inhmapym0355444.d.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科 青岛地铁（信息框，引青岛日报2026-02-09）",
+     "supports": "日均146.30万人次（2025）、年客流量5.34亿人次（2025）；最高235万（2024-05-02）未变",
+     "url": "https://zh.wikipedia.org/wiki/%E9%9D%92%E5%B2%9B%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》表4",
+     "supports": "全制式口径客运量53577.96万人次、日均146.79万人次（与运营方口径差约0.3%，作冲突记录）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "Railway Gazette International — Qingdao Metro Traffic表",
+     "supports": "2025年客运量535.8m，与CAMET全制式口径一致",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/qingdao-metro-co-ltd-qdm/"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 1.893427,
+   "busiestStations": [
+    {
+     "dailyWan": 30.26,
+     "period": "2025年车站最高日乘降量（2025-12-31，CAMET表4，乘降量口径，非全年日均）",
+     "station": "新百广场"
+    }
+   ],
+   "city": "石家庄",
+   "conflicts": "单日最高295.78万发生在2023-12-16至2024-01-01免费乘车期间（日期据中文维基百科；数值经运营方官网首页与《河北经济日报》电子版2025-06-27核实）。2024年日均54.31万与年客运量1.98亿为四舍五入关系（54.31万×365天≈1.982亿）。世界年乘客量列表另记2025年进站量130.555百万人次（进站口径，与客运量不同）。 【2025更新】2025年客运量18934.27万人次（=1.893427亿）、日均51.87万人次（CAMET明示，与÷365自洽）；RGI年表2025年189.34百万人次、《石家庄日报》2026-04-22“2025年石家庄地铁日均客运量51.87万人次”三源一致。峰值：295.78万（2023-12-31，免费乘车期）未被刷新——2025年日均仅51.87万，CAMET线路最高日56.82万，量级远低于纪录，故peak不更新。分线日均：无2025年官方分线日均。车站30.26万为单日最高乘降量，非日均。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 51.87,
+   "key": "sjz",
+   "lines": [],
+   "peakDayDate": "2023-12-31",
+   "peakDayWan": 295.78,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科《石家庄地铁》（引交通运输部2025-01-15）",
+     "supports": "dailyAvgWan, annualYi, peakDayWan, peakDayDate",
+     "url": "https://zh.wikipedia.org/wiki/%E7%9F%B3%E5%AE%B6%E5%BA%84%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "河北经济日报电子版 2025-06-27",
+     "supports": "peakDayWan (value), annualYi corroboration (近1.96亿， 2024-06-26至2025-06-26)",
+     "url": "http://epaper.hbjjrb.com/att/202506/27/cad53f14-1da1-4b2c-8c97-4303a56c3a63.pdf"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "石家庄轨道交通官方网站首页",
+     "supports": "peakDayWan (value, via search index snippet; direct fetch failed)",
+     "url": "http://www.sjzmetro.cn/index.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》（2026-03-31）表4/表5",
+     "supports": "annualYi2025, dailyAvgWan2025, busiestStations2025（新百广场30.26万，2025-12-31）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "Railway Gazette International — Shijiazhuang Metro（Traffic表：2025年189.34百万人次）",
+     "supports": "annualYi2025（交叉核对）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/shijiazhuang-metro/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "《石家庄日报》2026-04-22（新浪财经转载：2025年日均客运量51.87万人次）",
+     "supports": "dailyAvgWan2025（交叉核对）",
+     "url": "https://finance.sina.cn/2026-04-22/detail-inhvinuq6313334.d.html"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 6.74,
+   "busiestStations": [
+    {
+     "dailyWan": 13,
+     "period": "2026年1月（天津日报报道，约数）",
+     "station": "营口道"
+    }
+   ],
+   "city": "天津",
+   "conflicts": "年客运量精度差异：中文维基百科（2024年版信息框）为6.4亿（约数）；Railway Gazette为2024年641.4百万人次（=6.414亿）。算术核对：64140万/366=175.25万，与日均175.34万接近。中文维基百科天津地铁条目现已更新为2025年数据（年6.74亿、日均184.69万、单日最高332.34万2025-12-31），与天津政务网/天津日报2026-01-02报道一致；该报道称2025年日均较2024年增长约5.4%，反推2024年日均约175.2万，与175.34万吻合。单日纪录：2024-12-31的281.7万已被2025-12-31的332.34万取代。各线日均客流无运营方公开年度数据。营口道站日均约13万人次为《天津日报》2026-01-30报道的当前约数（运营方人员介绍），非年度排名；同报道另有鞍山道站日均约3万、海光寺站约2.8万，未列入。 【2025更新】口径：CAMET表4全制式67411.45万人次/日均184.69万人次（原文数），与天津政务网转天津日报（2026-01-02）运营方口径日均184.69万/年6.74亿完全一致；CAMET表5地铁（大运能）口径61586.91万人次，差额约5825万人次为市域/有轨电车（津滨/津静等），采用全制式（运营方自报亦为6.74亿）。车站：CAMET为天津站2025-12-31乘降量37.16万（单日、上下车合计），与flow.json现有营口道约13万（2026-01约数、客运量口径）不可直接比较，合并时勿混口径。峰值：2025-12-31的332.34万仍为最高，2026年检索未见更高单日，故不更新。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 184.69,
+   "key": "tj",
+   "lines": [],
+   "peakDayDate": "2025-12-31",
+   "peakDayWan": 332.34,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科《天津地铁》（2024年信息框：日均175.34万、年6.4亿；条目现已更新至2025年数据）",
+     "supports": "annualYi, dailyAvgWan",
+     "url": "https://zh.wikipedia.org/wiki/%E5%A4%A9%E6%B4%A5%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "Railway Gazette International — Tianjin Rail Transit Group (TRT) Traffic表（2024年641.4百万人次）",
+     "supports": "annualYi（交叉核对）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china/tianjin-rail-transit-group-trt/"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "天津政务网转天津日报《332.34万人次！轨道交通日客运量创新高》（2026-01-02）",
+     "supports": "peakDayWan, peakDayDate（并核对2025年年/日均及2024年增速）",
+     "url": "https://www.tj.gov.cn/sy/tjxw/202601/t20260102_7213216.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "《天津日报》电子报2026-01-30第8版《一条地铁的50年》（营口道站日均客流量约13万人次）",
+     "supports": "busiestStations",
+     "url": "http://epaper.tianjinwe.com/tjrb/resfile/2026-01-30/08/08.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "CAMET《城市轨道交通2025年度统计和分析报告》（2026-03-31）表4/表5",
+     "supports": "天津2025全制式客运量67411.45万人次、日均184.69万人次；表5地铁口径61586.91万人次；车站最高日乘降量天津站37.16万人次（2025-12-31）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "天津政务网转天津日报《2025年天津地铁日均客运量184.69万人次》（2026-01-02）",
+     "supports": "天津地铁2025年日均184.69万人次、全年6.74亿人次（同比+5.4%）；2025-12-31单日332.34万人次（峰值确认）",
+     "url": "https://www.tj.gov.cn/sy/tjxw/202601/t20260102_7213216.html"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 2.280482,
+   "busiestStations": [
+    {
+     "dailyWan": 41.24,
+     "period": "2025年最高日乘降量（单日，2025-12-31，CAMET表4；乘降量=上车+下车，非日均客运量）",
+     "station": "三阳广场"
+    }
+   ],
+   "city": "无锡",
+   "conflicts": "年客运量冲突：中文维基百科（引交通运输部2025-01-15）为22803.4万人次（=2.28亿，日均62.3万，22803.4/366=62.30精确吻合）；无锡市统计局《2024年无锡市国民经济和社会发展统计公报》（2025-04-28，轨道交通数据来自市地铁集团）为线网客流总量2.42亿人次，差0.14亿（约6%），疑统计口径不同（如S1线江阴段计入方式）。JSON取与日均自洽的2.28亿，2.42亿在此记录。单日纪录141.12万人次（2024-02-16）处于春节免费乘车期；收费日纪录较低（2024-12-31约131.99万、2025-12-31约135.19万，仅见论坛/聚合站转述，未采用）。各线日均仅有2015—2016年旧数据（1号线约13.3万、2号线约9.3万，2016年），已过时不采用。车站单日进站量（三阳广场23.12万等，2024-12-31）仅见论坛转述，未采用。 【合并裁决】2025 年采用地铁（大运能）口径 2.280482 亿（CAMET 表5 22804.82 万人次），日均 62.48 万为推算值（22804.82÷365，dailyAvgDerived=true），以与 2024 年采用值（MOT 地铁口径 2.28 亿/62.3 万）同口径；全制式口径 2.42 亿/日均 66.20 万（CAMET 表4，无锡市统计局 2025 公报同值，含 S1 线约 1358 万）见下条冲突记录，未采用。 【2025更新】口径冲突延续2024年（2.28亿vs2.42亿）：CAMET表4全制式24162.57万人次/日均66.20万人次（原文数），无锡市统计局《2025年无锡市国民经济和社会发展统计公报》（数据来自市地铁集团）线网客流总量2.42亿人次与之吻合；CAMET表5地铁口径22804.82万人次，差额约1358万人次为S1线（市域）。采用全制式2.42亿/66.20万；注意flow.json 2024年采用2.28亿（MOT地铁口径），合并时两年口径不一致，须在flow.json中标注或统一。峰值：2025-12-31收费日135.19万仅见论坛/夸克百科（检索摘要，未打开官方页），且低于现峰值141.12万（2024-02-16免费期），故不更新；CAMET表4三阳广场41.24万为车站乘降量非线网峰值。",
+   "dailyAvgDerived": true,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 62.48,
+   "key": "wx",
+   "lines": [],
+   "peakDayDate": "2024-02-16",
+   "peakDayWan": 141.12,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科《无锡地铁》（信息框及客流量节，2024年数据引交通运输部2025-01-15）",
+     "supports": "annualYi, dailyAvgWan, peakDayWan, peakDayDate",
+     "url": "https://zh.wikipedia.org/wiki/%E6%97%A0%E9%94%A1%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "无锡市统计局《2024年无锡市国民经济和社会发展统计公报》（2025-04-28：线网客流总量2.42亿人次）",
+     "supports": "conflicts（annualYi另一数值2.42亿）",
+     "url": "http://tj.wuxi.gov.cn/doc/2025/04/28/4554442.shtml"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "CAMET《城市轨道交通2025年度统计和分析报告》（2026-03-31）表4/表5",
+     "supports": "无锡2025全制式客运量24162.57万人次、日均66.20万人次；表5地铁口径22804.82万人次；车站最高日乘降量三阳广场41.24万人次（2025-12-31）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "无锡市统计局《2025年无锡市国民经济和社会发展统计公报》（2026-05-09，新浪财经转载无锡日报）",
+     "supports": "2025年线网客流总量2.42亿人次（5条线、141.17公里，轨道交通数据来自市地铁集团），与CAMET全制式吻合",
+     "url": "https://finance.sina.cn/2026-05-09/detail-inhxfxrt3725586.d.html"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 0.674475,
+   "busiestStations": [
+    {
+     "dailyWan": 19.62,
+     "period": "2025年车站最高日乘降量（2025-04-05，CAMET表4，乘降量口径，非全年日均）",
+     "station": "解放路"
+    }
+   ],
+   "city": "洛阳",
+   "conflicts": "《洛阳日报》十四五专栏（洛阳交通投资集团2025年11月转发）称2025年牡丹文化节期间单日最高57.55万，未公布具体日期，如属实已刷新54.32万纪录，暂列冲突待核。高楼迷转引运营方2024年总结称2024-04-05单日为54.35万，与维基54.32万差0.03万。2024年日均19.21万＝年总量7011.7万÷365天（÷366天为19.16万）。运营方《洛阳地铁》杂志第6期另记2025年全年6744.75万、日均18.5万（任务优先2024年，仅作背景）。 【2025更新】2025年客运量6744.75万人次（=0.674475亿）、日均18.48万人次（CAMET明示精确值；运营方《洛阳地铁》第6期记日均18.5万为舍入值，两者一致）。峰值57.55万已核实并更新：运营方杂志《洛阳地铁》第6期（2026-04，洛阳市轨道交通集团主办）客运部2025年度纪实明示“清明节期间……4月5日单日客流量突破57.55万人次，创历史新高”，同刊服务数据栏记“单日峰值57.55万”；《洛阳日报》十四五专栏（洛阳交投转发）同记57.55万（未注日期）；CAMET表4解放路站最高日乘降量19.62万发生日期同为2025-04-05，三源互证，取代现行54.32万（2024-04-05）。分线日均：无2025年官方分线日均（CAMET仅有未注明线路名的线路最高日35.55万）。车站19.62万为单日最高乘降量，非日均。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 18.48,
+   "key": "ly",
+   "lines": [],
+   "peakDayDate": "2025-04-05",
+   "peakDayWan": 57.55,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科《洛阳轨道交通》（引交通运输部）",
+     "supports": "dailyAvgWan, annualYi, peakDayWan, peakDayDate",
+     "url": "https://zh.wikipedia.org/wiki/%E6%B4%9B%E9%98%B3%E8%BD%A8%E9%81%93%E4%BA%A4%E9%80%9A"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "洛阳日报《奋进洛阳·辉煌“十四五”》（洛阳交通投资集团转发）",
+     "supports": "conflicts (2025 festival peak 57.55万， undated)",
+     "url": "https://www.lyjtjt.com/company_news/218.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "《洛阳地铁》杂志第6期（FLBOOK）",
+     "supports": "conflicts/context (2025 annual 6744.75万， daily 18.5万）",
+     "url": "https://res.flbook.com.cn/t/60hCt22zUu"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》（2026-03-31）表4/表5",
+     "supports": "annualYi2025, dailyAvgWan2025, busiestStations2025（解放路19.62万，2025-04-05）, peakDayDate（旁证）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "《洛阳地铁》第6期（2026年04月，洛阳市轨道交通集团有限责任公司主办，FLBOOK文字版）",
+     "supports": "annualYi2025（6744.75万）, dailyAvgWan2025（18.5万舍入）, peakDayWan, peakDayDate（4月5日57.55万创历史新高）",
+     "url": "https://res.flbook.com.cn/t/60hCt22zUu"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 34.017125,
+   "busiestStations": [
+    {
+     "dailyWan": 40.63,
+     "period": "2025全年日均（广州地铁集团2025年《年报》，经羊城晚报）",
+     "station": "体育西路"
+    },
+    {
+     "dailyWan": 32.21,
+     "period": "2025全年日均（广州地铁集团2025年《年报》，经羊城晚报）",
+     "station": "嘉禾望岗"
+    },
+    {
+     "dailyWan": 26.42,
+     "period": "2025全年日均（广州地铁集团2025年《年报》，经羊城晚报）",
+     "station": "珠江新城"
+    }
+   ],
+   "city": "广州",
+   "conflicts": "日均：地铁线网887.9万人次 vs 全制式轨道交通线网约898万人次（广州地铁集团2024年年报）；全年约32.8亿与898×366≈32.87亿相符、与887.9×366≈32.50亿不符，32.8亿疑为全制式口径。单日峰值1409.3万人次（2025-12-31）为历史纪录；2024年内最高1220.2万人次（2024-12-31）。车站数值引自2024年年报，原文未明示“日均”；论坛转录的年报对比表标为日均客流量并列体育西路46.27万人次居首，未经权威页面核实未纳入。各线无年度日均公开值（仅有2024年暑期及单日数据）。 【2025更新】口径辨析（多源并存，已明示未静默取舍）：采用CAMET表4全制式客运量340171.25万人次（34.017125亿）、日均931.98万人次（来源明示；注广佛线全线计入广州）。广州地铁集团2025年《年报》地铁线网口径33.99亿/日均931.2万，与CAMET差0.03亿（0.09%），可互证；年报全制式口径34.39亿/日均943.6万另含城际铁路（广东城际），与CAMET全制式不同口径，不采用；21世纪经济报道33.21亿为更窄口径媒体汇总；中文维基日均931.2万（2025年）、年34亿人次。交通运输部2025年速报（经新浪转载，已打开）记广州日均931.2万、2025-12-31达1409.3万，城市级总量表为图片未直读。峰值不更新：1409.3万（2025-12-31）即现行峰值，中文维基仍记此值。分线日均仅18号线14.13万（2024年11.4万）、21号线29.83万（2024年28.57万）为年报明示值；13/18/22号线另有日均同比增速（+17.54%/+23.95%/+10.87%）、3号线-4.71%，仅增速不编码。车站采用年报2025年日均前三（体育西路40.63/嘉禾望岗32.21/珠江新城26.42）；CAMET表4另有体育西路单日最高乘降量72.21万（2025-12-31），为单日乘降量口径，未编码，避免与年日均混用。论坛（高楼迷）转录的前十车站表与羊城晚报前三一致，弱源不采用。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 931.98,
+   "key": "gz",
+   "lines": [
+    {
+     "dailyAvgWan": 14.13,
+     "line": "18号线",
+     "period": "2025全年日均（广州地铁集团2025年《年报》，经新快报）"
+    },
+    {
+     "dailyAvgWan": 29.83,
+     "line": "21号线",
+     "period": "2025全年日均（广州地铁集团2025年《年报》，经新快报）"
+    }
+   ],
+   "peakDayDate": "2025-12-31",
+   "peakDayWan": 1409.3,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "21世纪经济报道（东方财富转载），引广州地铁",
+     "supports": "dailyAvgWan, peakDayWan",
+     "url": "https://finance.eastmoney.com/a/202601013607494140.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "广东省交通运输厅：广州地铁集团2024年《年报》《社会责任报告》摘要",
+     "supports": "annualYi",
+     "url": "https://td.gd.gov.cn/dtxw_n/gdjrxw/content/mpost_4731922.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "广东省交通运输厅：2024-12-31单日客流峰值",
+     "supports": "peakDayWan（2024年内最高）",
+     "url": "https://td.gd.gov.cn/zwgk_n/jslyxxgk/xmgs/content/post_4644257.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "新快报（新浪科技转载），引广州地铁集团2024年《年报》",
+     "supports": "busiestStations",
+     "url": "https://finance.sina.cn/tech/2026-01-28/detail-inhiuqfs4342464.d.html?fromtech=1&oid=WA%200812%202782%205310%20Jasa%20Bikin%20Plafon%20Mewah%20Murah%20Gondangrejo%20Karanganyar&vt=4"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》表4",
+     "supports": "广州客运量340171.25万人次、日均931.98万人次（广佛线全线计入广州）；车站最高日乘降量体育西路72.21万（2025/12/31，单日乘降量，未编码）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "新浪科技/新快报《广州地铁集团发布2025年〈年报〉》（2026-06-09）",
+     "supports": "年报口径：全制式34.39亿/日均943.6万，其中地铁线网33.99亿/日均931.2万",
+     "url": "https://finance.sina.cn/tech/2026-06-09/detail-iniatpie5225975.d.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "羊城晚报电子报（2026-06-09，A06版，引广州地铁集团2025年《年报》）",
+     "supports": "全制式34.39亿/943.6万、地铁线网33.99亿/931.2万、2025-12-31达1409.3万；车站2025日均体育西路40.63万（首）、嘉禾望岗32.21万、珠江新城26.42万；13/18/22号线日均同比增速",
+     "url": "https://ep.ycwb.com/epaper/ycwb/resfile/2026-06-09/A06/ycwb20260609A06.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "新浪科技/新快报（引广州地铁集团2025年《年报》，2026-06-11）",
+     "supports": "地铁线网33.99亿/931.2万；18号线2025日均14.13万（2024年11.4万）；21号线2025日均29.83万（2024年28.57万）；3号线日均同比-4.71%",
+     "url": "https://finance.sina.cn/tech/2026-06-11/detail-iniaxzpm1141046.d.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "新浪财经（交通运输部2025年城市轨道交通运营数据速报转载，2026-01-21）",
+     "supports": "全国54城332.4亿（+3.1%）；广州日均931.2万、2025-12-31达1409.3万；深圳2025-12-31达1305万（城市级总量表为图片，未直读）",
+     "url": "https://finance.sina.cn/2026-01-21/detail-inhiaqzt6522025.d.html?cid=76729&node_id=76729&vt=4"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科 广州地铁（交叉核对）",
+     "supports": "日均931.2万（2025年）、年34亿人次（2025年）；最高1409.3万（2025-12-31）未变",
+     "url": "https://zh.wikipedia.org/wiki/%E5%B9%BF%E5%B7%9E%E5%9C%B0%E9%93%81"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 11.34,
+   "busiestStations": [
+    {
+     "dailyWan": 58.66,
+     "period": "2025年最高日乘降量（单日，2025-03-22，CAMET表4；乘降量=上车+下车，非日均客运量）",
+     "station": "新街口"
+    }
+   ],
+   "city": "南京",
+   "conflicts": "年客运量：中文维基百科历年表（引交通运输部2025-01-15）为10.92亿人次；Railway Gazette南京地铁页为2024年1093.5百万人次（=10.935亿），差0.015亿，属四舍五入/口径差异。南京地铁官网2024年总结为约11亿乘次（约数，与10.92亿一致）。单日纪录：2024-12-31为423.3万人次，2025-12-31的533.1万人次为现行最高。各线日均客流无运营方公开的年度数据（仅有单日分线数据，如2024-12-31：1号线109.6万、2号线97万、3号线86.1万、7号线29.9万，不可作日均）。新街口为全市日均进站客流最大车站（江苏省政府网2024-02-11），但无近期日均数值公开。 【2025更新】口径：CAMET《城市轨道交通2025年度统计和分析报告》表4全制式口径（113393.62万人次，日均310.67万人次，均为原文数，非推算）；同报告表5地铁（大运能）口径仅99287.04万人次，差额约14107万人次为市域线（宁句/宁溧/宁高/宁滁等）与有轨电车，合并时须注意与2024年MOT口径10.92亿是否同口径。中文维基历年表2025行作11.34亿/日均310.63万，与CAMET日均差0.04万（年量差13.67万人次），属四舍五入/统计时点微差，采用CAMET。峰值：2025-12-31的533.1万仍为最高，2026年检索未见更高单日（2026-11-27为443.15万列历史第9、2026-10-04为443.05万列历史第7，仅检索摘要），故不更新。分线日均：CAMET未公布各线2025日均客运量，故lines2025为空。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 310.67,
+   "key": "nj",
+   "lines": [],
+   "peakDayDate": "2025-12-31",
+   "peakDayWan": 533.1,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科《南京地铁》（信息框及历年客运量表，2024年数据引交通运输部2025-01-15）",
+     "supports": "annualYi, dailyAvgWan",
+     "url": "https://zh.wikipedia.org/wiki/%E5%8D%97%E4%BA%AC%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "Railway Gazette International — Nanjing Metro (NJM) Traffic表",
+     "supports": "annualYi（交叉核对）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/nanjing-metro-njm/"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "新浪财经转新京报《“跨年夜”我国多地轨道交通单日客运量创历史新高》（2026-01-01，据官方公开信息梳理）",
+     "supports": "peakDayWan, peakDayDate",
+     "url": "https://finance.sina.cn/tech/2026-01-01/detail-inhevhtp5274945.d.html?vt=4"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "CAMET《城市轨道交通2025年度统计和分析报告》（协会信息第3期总第78期，2026-03-31）表4",
+     "supports": "南京2025全制式客运量113393.62万人次、日均310.67万人次；车站最高日乘降量新街口58.66万人次（2025-03-22）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科「南京地铁」历年客流量表（交叉核对）",
+     "supports": "历年表2025行11.34亿/310.63万，与CAMET量级一致（微差见conflicts）；信息框仍为2024年数",
+     "url": "https://zh.wikipedia.org/wiki/%E5%8D%97%E4%BA%AC%E5%9C%B0%E9%93%81"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 14.44,
+   "busiestStations": [
+    {
+     "dailyWan": 38.19,
+     "period": "2025年最高日乘降量（单日，2025-10-03，CAMET表4；乘降量=上车+下车，非日均客运量）",
+     "station": "江汉路"
+    }
+   ],
+   "city": "武汉",
+   "conflicts": "年客运量冲突：中文维基百科（引交通运输部2025-01-15，历年表源自武汉市统计局）为14.68亿人次；《武汉晚报》2025-01-02引武汉地铁为14.57亿乘次，差0.11亿。日均402.13万×366=147180万，与14.68亿（146800万）不完全吻合（146800/366=401.09万），存在约0.26%内部不一致。Railway Gazette为2024年1467.0百万人次（=14.67亿），与14.68亿接近。单日纪录：2024-09-14的597.54万、2024-12-31的541.4万均已被2025-12-31的602.2万取代。各线日均客流无运营方公开年度数据（仅定性：2号线最繁忙，新闻称日均接近/约100万乘次，为约数不可编码）。车站：江汉路客运量最大、香港路换乘量最大（2019年定性说法），无年度日均数值公开；2025-12-31单日进站量（汉口火车站25.7万、光谷广场18.60万、武汉火车站13.04万）为单日数据，不作日均。 【2025更新】口径冲突（与2024年14.68亿vs14.57亿同类）：CAMET表4全制式144359.20万人次/日均395.50万人次（原文数），武汉市统计局客流表（经中文维基转引）2025年144300万人次与之吻合；运营方（武汉地铁，经新浪财经2026-01-01）地铁口径2025累计14.34亿乘次，与CAMET表5地铁口径143369.87万人次吻合，差额约989万人次为有轨电车。采用全制式14.44亿/395.50万；地铁口径年量÷365约392.79万仅为算术换算、非原文数，未编码。峰值：2025-12-31的602.2万仍为最高（2026-10极目新闻仍称最高日602.20万，仅检索摘要），故不更新。2025-12-31单日分线/车站量（2号线146.35万、汉口火车站25.7万等）为单日值非日均，未编码入lines2025。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 395.5,
+   "key": "wh",
+   "lines": [],
+   "peakDayDate": "2025-12-31",
+   "peakDayWan": 602.2,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科《武汉地铁》（信息框及客流量表，2024年数据引交通运输部2025-01-15/武汉市统计局）",
+     "supports": "annualYi, dailyAvgWan, peakDayWan",
+     "url": "https://zh.wikipedia.org/wiki/%E6%AD%A6%E6%B1%89%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "新浪财经转新京报《“跨年夜”我国多地轨道交通单日客运量创历史新高》（2026-01-01）",
+     "supports": "peakDayWan, peakDayDate",
+     "url": "https://finance.sina.cn/tech/2026-01-01/detail-inhevhtp5274945.d.html?vt=4"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "《武汉晚报》2025-01-02（引武汉地铁：2024年总客运量14.57亿乘次）",
+     "supports": "conflicts（annualYi另一数值14.57亿）",
+     "url": "https://whwb.cjn.cn/resfile/2025-01-02/5/B2025-01-02A0501.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "CAMET《城市轨道交通2025年度统计和分析报告》（2026-03-31）表4/表5",
+     "supports": "武汉2025全制式客运量144359.20万人次、日均395.50万人次；表5地铁口径143369.87万人次；车站最高日乘降量江汉路38.19万人次（2025-10-03）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "新浪财经《武汉地铁2025年12月31日客运量602.2万乘次创新高》（2026-01-01，运营方数据）",
+     "supports": "2025-12-31单日602.2万乘次（峰值确认）；2025累计14.34亿乘次（地铁口径，与CAMET表5吻合）；当日2号线146.35万等单日分线值",
+     "url": "https://finance.sina.cn/2026-01-01/detail-inheumpq8469734.d.html?vt=4"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科「武汉地铁」客流量表（源：武汉市统计局，交叉核对）",
+     "supports": "统计局口径2025年144300万人次，与CAMET全制式吻合；信息框仍为2024年数",
+     "url": "https://zh.wikipedia.org/wiki/%E6%AD%A6%E6%B1%89%E5%9C%B0%E9%93%81"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 15.01,
+   "busiestStations": [
+    {
+     "dailyWan": 34.58,
+     "period": "2025年最高日乘降量（单日，2025-05-02，CAMET表4；乘降量=上车+下车，非日均客运量）",
+     "station": "龙翔桥"
+    }
+   ],
+   "city": "杭州",
+   "conflicts": "日均冲突：中文维基百科信息框（引交通运输部2025-01-15）为402.7万人次；《都市快报》（杭州日报报业电子报2025-01-28）为401.6万人次。算术核对：14.7亿/366=401.64万，与401.6万吻合；402.7万×366=14.74亿。Railway Gazette为2024年1469.8百万人次（不含杭海线约5百万），与14.7亿一致。单日纪录：中文维基百科信息框仍列548.32万人次（2024-12-31），已被2025-12-31的581.58万人次取代。各线日均存在不可调和冲突，故lines留空：中文维基百科《杭州地铁1号线》信息框称1号线日均61.69万人次（2024年，引杭州网/都市快报2025-07-22，未能找到原文）；而《都市快报》2025-01-28称1号线2024年日均80多万人次、5号线60多万人次，《城市轨道交通研究》论文亦称1号线日均80万人次以上；且1号线2025年年客运量3.25亿人次（港铁公司新闻稿）对应日均约89万，支持80多万量级，61.69万疑为进站量口径或错误。80多万为约数不可编码为数值。车站：龙翔桥为1号线客流第一大站、单日最高超30万人次（节假日），无年度日均数值公开。 【2025更新】口径：CAMET表4全制式150149.60万人次/日均411.37万人次（原文数）；表5地铁口径与之相同，Railway Gazette 2025年1501.5百万并注明不含杭海线（另约5百万），即CAMET杭州数不含杭海城际，合并时注意。1号线2024年61.69万vs80+万冲突：港铁2025年度业绩公告（已打开原文）载1号线2025年客运量325百万、平均工作日90.2万，量级支持80+万一侧（全年÷365约89万仅为算术旁证，未编码）；61.69万（2024，维基引）与之不可调和，疑为进站量口径或误载，不采用。5号线同公告：全年246百万、平均工作日74.5万。lines2025中两值为工作日均值、非全日均值，已在period注明。峰值：2025-12-31的581.58万仍为最高，2026年检索未见更高单日（2026-03-14周六近500万，仅检索摘要），故不更新。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 411.37,
+   "key": "hz",
+   "lines": [
+    {
+     "dailyAvgWan": 90.2,
+     "line": "1号线",
+     "period": "2025年平均工作日客运量（港铁2025年度业绩公告原文；全年325百万人次）"
+    },
+    {
+     "dailyAvgWan": 74.5,
+     "line": "5号线",
+     "period": "2025年平均工作日客运量（港铁2025年度业绩公告原文；全年246百万人次）"
+    }
+   ],
+   "peakDayDate": "2025-12-31",
+   "peakDayWan": 581.58,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科《杭州地铁》（信息框，2024年数据引交通运输部2025-01-15）",
+     "supports": "annualYi, dailyAvgWan",
+     "url": "https://zh.wikipedia.org/wiki/%E6%9D%AD%E5%B7%9E%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "《都市快报》2025-01-28（杭州日报报业电子报：2024年日均401.6万人次；1号线日均80多万、5号线60多万）",
+     "supports": "conflicts（dailyAvgWan另一数值401.6万；各线约数）",
+     "url": "https://mdaily.hangzhou.com.cn/dskb/2025/01/28/article_detail_2_20250128A021.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科《杭州地铁1号线》（信息框：1号线日均61.69万人次2024年、年客运量3.25亿人次2025年）",
+     "supports": "conflicts（1号线日均61.69万，与80多万冲突）",
+     "url": "https://zh.wikipedia.org/wiki/%E6%9D%AD%E5%B7%9E%E5%9C%B0%E9%93%811%E5%8F%B7%E7%BA%BF"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "新浪财经转新京报《“跨年夜”我国多地轨道交通单日客运量创历史新高》（2026-01-01）",
+     "supports": "peakDayWan, peakDayDate",
+     "url": "https://finance.sina.cn/tech/2026-01-01/detail-inhevhtp5274945.d.html?vt=4"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "CAMET《城市轨道交通2025年度统计和分析报告》（2026-03-31）表4",
+     "supports": "杭州2025全制式客运量150149.60万人次、日均411.37万人次；车站最高日乘降量龙翔桥34.58万人次（2025-05-02）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "港铁公司2025年度业绩公告（PR-26-020-E，2026-03-12）",
+     "supports": "杭州地铁1号线2025年客运量325百万、平均工作日90.2万；5号线2025年客运量246百万、平均工作日74.5万",
+     "url": "https://www.mtr.com.hk/archive/corporate/en/press_release/PR-26-020-E.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "Railway Gazette International「Hangzhou Metro (HZM)」Traffic表（交叉核对）",
+     "supports": "2025年客运量1501.5百万（注明不含杭海线，杭海另约5百万），与CAMET吻合",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china/hangzhou-metro-hzm/"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 8.23,
+   "busiestStations": [
+    {
+     "dailyWan": 42.07,
+     "period": "2025年最高日乘降量（单日，2025-12-31，CAMET表4；乘降量=上车+下车，非日均客运量）",
+     "station": "郑州东站"
+    }
+   ],
+   "city": "郑州",
+   "conflicts": "无重大数值冲突。算术核对：6.97亿/366=190.4万，与日均191万（约数）吻合；Railway Gazette为2024年697.3百万人次，与6.97亿一致。单日纪录：2024-12-31的427.95万人次已被2025-12-31的456.89万人次取代。各线日均客流无运营方公开年度数据，仅有单日分线数据（2025-12-31：1号线83.30万、5号线76.17万、2号线66.90万等；2024-12-31：5号线74.66万、1号线73.89万、2号线63.96万等），不可作日均。车站无年度日均排名公开，仅单日进站量前三（2025-12-31：郑州东站16.73万、二七广场7.99万、郑州火车站7.46万；2024-12-31：二七广场11.81万、郑州东站9.10万、东风路8.13万）。 【2025更新】口径：CAMET表4全制式82332.77万人次/日均225.57万人次（原文数），表5地铁口径相同（无有轨电车差额）。Railway Gazette检索摘要2025年823.3百万与之吻合，但该页本次未打开（仅摘要），不列入sources。郑州地铁运营方2025年全年总结未检索到（博客称日均224万，仅检索摘要且来源弱，未采用）。峰值：2025-12-31的456.89万仍为最高，2026年检索未见更高单日，故不更新。分线日均：CAMET未公布各线2025日均，2025-12-31单日分线值（见SOURCES.md）为单日非日均，未编码。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 225.57,
+   "key": "zz",
+   "lines": [],
+   "peakDayDate": "2025-12-31",
+   "peakDayWan": 456.89,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科《郑州地铁》（信息框，2024年数据引交通运输部2025-01-15）",
+     "supports": "annualYi, dailyAvgWan",
+     "url": "https://zh.wikipedia.org/wiki/%E9%83%91%E5%B7%9E%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "新浪财经《456.89万人次！郑州地铁线网日客运量再创新高》（2026-01-01，郑州地铁数据）",
+     "supports": "peakDayWan, peakDayDate（单日分线/进站量见sources.md）",
+     "url": "https://finance.sina.cn/2026-01-01/detail-inheumpv3121354.d.html?vt=4"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "河南新浪转大象新闻《427.95万人次！郑州地铁线网单日客运量再创历史新高》（2025-01-02，引郑州地铁）",
+     "supports": "conflicts（2024-12-31单日纪录，已被取代）",
+     "url": "https://henan.sina.cn/news/z/2025-01-02/detail-inecprkc0708545.d.html?oid=3821722782466214&vt=4"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "CAMET《城市轨道交通2025年度统计和分析报告》（2026-03-31）表4",
+     "supports": "郑州2025全制式客运量82332.77万人次、日均225.57万人次；车站最高日乘降量郑州东站42.07万人次（2025-12-31）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 15.613878,
+   "busiestStations": [
+    {
+     "dailyWan": 44.85,
+     "period": "2025年车站最高日乘降量（2025-05-02，CAMET表4，乘降量口径，非全年日均）",
+     "station": "钟楼"
+    }
+   ],
+   "city": "西安",
+   "conflicts": "2024年年客运量：Railway Gazette为1406.4百万人次（14.064亿），英文维基为13.99亿（其引注[1]实为2021年成绩单，引注已失效，未采用）。2025-12-31单日最高：新京报/英文维基为623.8万，中文维基信息框为622.9万。2024年单日纪录为553.9万（2024-12-31）。日均384.26万由年客运量140640万÷366推算。 【2025更新】2025年客运量156138.78万人次（=15.613878亿）、日均427.78万人次（CAMET表4全制式口径明示，与÷365自洽）；RGI年表2025年1561.4百万人次（舍入一致）。口径冲突：中文维基信息框记2025年15.24亿乘次/日均417.56万（注：含西户线、不含西安云巴；信息框无可见引注），比CAMET全制式低约2.4%，差额与CAMET表5全制式−大运能1140.63万（市域快轨西户线+云巴导轨式胶轮+电子导向胶轮）量级相符，疑维基口径不含云巴等低运能制式；按flow.json来源优先级采用CAMET全制式。峰值：现行623.8万（2025-12-31）未发现更新纪录（中文维基信息框记622.9万同日，差0.9万，flow.json已记录此冲突）；2026年未检索到更高单日官方报道（CAMET 2026年五一通报检索摘要记西安大运能6日日均474.87万，原文未打开，量级低于纪录）。分线日均：CAMET仅公布客运强度（西安地铁2号线2.65万人次/公里·日），无逐线日均表，lines2025留空；CAMET表4线路最高日客运量126.23万为单线单日值、未注明线路名，非日均。车站44.85万为单日最高乘降量，非日均，且乘降口径与flow.json既有车站客运量口径不同。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 427.78,
+   "key": "xa",
+   "lines": [],
+   "peakDayDate": "2025-12-31",
+   "peakDayWan": 623.8,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "Railway Gazette International — Xian Metro (XAM) Traffic表",
+     "supports": "annualYi",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/xian-metro-xam/"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "新京报（新浪财经转载）《跨年夜我国多地轨道交通单日客运量创历史新高》2026-01-01",
+     "supports": "peakDayWan, peakDayDate",
+     "url": "https://finance.sina.cn/2026-01-01/detail-inhevhtm2797685.d.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "英文维基百科 Xi'an Metro（信息框：2025-12-31峰值6.238百万）",
+     "supports": "peakDayWan, peakDayDate",
+     "url": "https://en.wikipedia.org/wiki/Xi%27an_Metro"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科 西安地铁（正文：2024-12-31达553.9万；信息框2025年数据）",
+     "supports": "conflicts",
+     "url": "https://zh.wikipedia.org/wiki/%E8%A5%BF%E5%AE%89%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》（协会信息2026年第3期，总第78期，2026-03-31）表3/表4/表5",
+     "supports": "annualYi2025, dailyAvgWan2025, busiestStations2025（钟楼44.85万，2025-05-02）, conflicts（表5大运能154998.15万、2号线客运强度2.65、线路最高日126.23万）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "Railway Gazette International — Xian Metro (XAM)（Traffic表：2025年1561.4百万人次）",
+     "supports": "annualYi2025（交叉核对）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/xian-metro-xam/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科「西安地铁」（信息框：2025年15.24亿乘次、日均417.56万、最高622.9万（2025-12-31），注含西户线不含西安云巴）",
+     "supports": "conflicts（15.24亿/417.56万另一口径；峰值622.9万）",
+     "url": "https://zh.wikipedia.org/wiki/%E8%A5%BF%E5%AE%89%E5%9C%B0%E9%93%81"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 6.960674,
+   "busiestStations": [
+    {
+     "dailyWan": 15.3,
+     "period": "2024-12-31单日",
+     "station": "乐桥"
+    },
+    {
+     "dailyWan": 15.1,
+     "period": "2024-12-31单日",
+     "station": "东方之门"
+    },
+    {
+     "dailyWan": 12.3,
+     "period": "2024-12-31单日",
+     "station": "星海广场"
+    }
+   ],
+   "city": "苏州",
+   "conflicts": "2024年年客运量：中文维基引交通运输部《2024年城市轨道交通运营数据速报》为6.03亿（日均165.23万与之配套），Railway Gazette为637.9百万（6.379亿），口径不同（疑含昆山段/有轨电车差异），采用交通运输部口径。中文维基正文旧纪录307.4万（2024-10-02）已被2024-12-31的347.63万取代。 【2025更新】2025年客运量69606.74万人次（=6.960674亿）、日均190.70万人次（CAMET表4全制式口径明示，与÷365自洽）；RGI年表2025年696.1百万人次（舍入一致）。口径冲突：英文维基引运营方2026-02-13「数说2025」记日均193.5万/全年约7.00亿（运营方原文未打开），比CAMET高约1.5%，疑统计范围/舍入差异（CAMET表5大运能64701.37万，全制式−大运能4905.37万为市域快轨/有轨电车/电子导向等）；交通运输部2025速报苏州城别值未直接取得（速报原文页未打开）。按flow.json来源优先级采用CAMET全制式。峰值：现行347.63万（2024-12-31）未发现更新纪录——检索摘要（中共江苏省委新闻网转载，原文未打开核实）称2025-12-31跨年夜运送311.53万人次，低于纪录；2026年未检索到更高单日官方报道（CAMET 2026年五一通报检索摘要记苏州大运能6日日均253.29万，原文未打开，量级低于纪录）。分线日均：无2025年官方分线日均。车站：未找到运营方公布的2025年车站单日客运量（flow.json既有乐桥15.3/东方之门15.1/星海广场12.3为2024-12-31单日客运量）；CAMET表4东方之门30.79万为2025-05-02单日最高乘降量，乘降口径与客运量口径不同、不可直接比较。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 190.7,
+   "key": "su",
+   "lines": [],
+   "peakDayDate": "2024-12-31",
+   "peakDayWan": 347.63,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科 苏州地铁（信息框：日均165.23万、年6.03亿、最高347.63万；年客运量引交通运输部2025-01-15）",
+     "supports": "dailyAvgWan, annualYi, peakDayWan, peakDayDate",
+     "url": "http://zh.wikipedia.org/wiki/%E8%8B%8F%E5%B7%9E%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "新华日报·交汇点（新浪财经转载）《苏州347.6万人次！江苏多地地铁单日客流再刷新》2025-01-01",
+     "supports": "peakDayWan, peakDayDate, busiestStations",
+     "url": "https://finance.sina.cn/2025-01-01/detail-inecmwyx1603048.d.html?cre=tianyi&mod=wlocal&loc=15&r=0&rfunc=92&tj=cxvertical_wlocal&tr=1047&pos=341"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "Railway Gazette International — Suzhou Rail Transit Traffic表",
+     "supports": "conflicts",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china/suzhou-rail-transit-srt/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》（协会信息2026年第3期，总第78期，2026-03-31）表3/表4/表5",
+     "supports": "annualYi2025, dailyAvgWan2025, busiestStations2025（东方之门30.79万，2025-05-02）, conflicts（表5大运能64701.37万）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "Railway Gazette International — Suzhou Rail Transit (SRT)（Traffic表：2025年696.1百万人次）",
+     "supports": "annualYi2025（交叉核对）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china/suzhou-rail-transit-srt/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "英文维基百科 Suzhou Metro（信息框：2025年日均1.935百万、全年700百万，引运营方2026-02-13「跳动的数字里，藏着苏州地铁与你的365天」数说2025，原文未打开）",
+     "supports": "conflicts（193.5万/约7.00亿另一口径）",
+     "url": "https://en.wikipedia.org/wiki/Suzhou_Metro"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科「苏州地铁」（仍为2024年口径：日均165.23万、年6.03亿引交通运输部2025-01-15速报；最高347.63万（2024-12-31））",
+     "supports": "conflicts（2024年口径现状；峰值347.63万）",
+     "url": "http://zh.wikipedia.org/wiki/%E8%8B%8F%E5%B7%9E%E5%9C%B0%E9%93%81"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 5.69318,
+   "busiestStations": [
+    {
+     "dailyWan": 35.82,
+     "period": "2025年车站最高日乘降量（2025-12-31，CAMET表4，乘降量口径，非全年日均）",
+     "station": "合肥南站"
+    }
+   ],
+   "city": "合肥",
+   "conflicts": "年客运量两源一致（中文维基引交通运输部5.24亿；Railway Gazette 524.43百万）。2025-12-31单日361.28万见中文维基信息框（引合肥轨道交通2026-01-01发布），论坛转载的运营方分线数据与之吻合；此前纪录335.14万（2024-12-31）仅见论坛转载，未单独采用。安徽财经网2026-11-20称单日最高突破256万，与上述纪录矛盾，疑为旧闻，未采用。 【2025更新】2025年客运量56931.80万人次（=5.69318亿）、日均155.98万人次（CAMET表4明示，与÷365自洽）；RGI年表2025年569.32百万人次（舍入一致）。合肥2025年仅地铁制式运营（CAMET表5大运能=全制式56931.80万；S1线2026-11-19才开通），无制式口径差。中文维基仍为2024年口径（143.68万/5.24亿），其历年客运量表2025行空白；交通运输部2025速报合肥城别值未直接取得（速报原文页未打开）。峰值：现行361.28万（2025-12-31）未发现更新纪录——2026年检索仅见论坛日客流帖（量级约200–250万/日，非官方来源，未采用），未检索到官方创新高报道。分线日均：无2025年官方分线日均。车站35.82万为单日最高乘降量，非日均。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 155.98,
+   "key": "hf",
+   "lines": [],
+   "peakDayDate": "2025-12-31",
+   "peakDayWan": 361.28,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科 合肥轨道交通（信息框：日均143.68万、年5.24亿[交通运输部2025-01-15]、最高361.28万[合肥轨道交通2026-01-01]）",
+     "supports": "dailyAvgWan, annualYi, peakDayWan, peakDayDate",
+     "url": "https://zh.wikipedia.org/wiki/%E5%90%88%E8%82%A5%E8%BD%A8%E9%81%93%E4%BA%A4%E9%80%9A"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "Railway Gazette International — Hefei Metro Traffic表",
+     "supports": "annualYi",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/hefei-metro/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》（协会信息2026年第3期，总第78期，2026-03-31）表3/表4/表5",
+     "supports": "annualYi2025, dailyAvgWan2025, busiestStations2025（合肥南站35.82万，2025-12-31）, conflicts（表5大运能=全制式）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "Railway Gazette International — Hefei Metro（Traffic表：2025年569.32百万人次）",
+     "supports": "annualYi2025（交叉核对）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/hefei-metro/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科「合肥轨道交通」（仍为2024年口径：日均143.68万、年5.24亿引交通运输部2025-01-15速报；最高361.28万（2025-12-31）引合肥轨道交通2026-01-01发布；历年表2025行空白）",
+     "supports": "conflicts（2024年口径现状；峰值361.28万）",
+     "url": "https://zh.wikipedia.org/wiki/%E5%90%88%E8%82%A5%E8%BD%A8%E9%81%93%E4%BA%A4%E9%80%9A"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 1.337571,
+   "busiestStations": [
+    {
+     "dailyWan": 12.65,
+     "period": "2025年车站最高日乘降量（2025-12-31，CAMET表4，乘降量口径，非全年日均）",
+     "station": "八涧堡"
+    }
+   ],
+   "city": "济南",
+   "conflicts": "无重大冲突。中文维基运量数据表：2024年年客运量11639.9万人次（1.16399亿，取1.16）、日均31.80万人次，来源为交通运输部《2024年城市轨道交通运营数据速报》（中国交通企业管理协会转载）。2024年单日最高未见公开报道，缺。 【2025更新】2025年客运量13375.71万人次（=1.337571亿）、日均36.65万人次（CAMET表4明示，与÷365自洽）；中文维基运量数据表2025行（引交通运输部2026-01-20速报）同记13375.7万/36.65万，RGI年表2025年133.76百万人次，三源一致，无数值冲突。口径注：中文维基注明其数据不含云巴；CAMET表4济南值与之完全一致，但CAMET表6分制式明细未读到（见md缺口说明），无法确认CAMET济南全制式是否含云巴客流——两源数值一致，不影响采用值。峰值：现行145.23万（2025-12-31，不含云巴）未发现更新纪录——中华网2026-11-16（引交通运输部2026年8—10月速报）仍以2025-12-31的145万为历史峰值，2026年10月日均117.2万为月度日均非单日峰值；6号线西段截至2026-11-16尚未开通（年底开通在即）。分线日均：无2025年官方分线日均。车站12.65万为单日最高乘降量，非日均。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 36.65,
+   "key": "jn",
+   "lines": [],
+   "peakDayDate": "2025-12-31",
+   "peakDayWan": 145.23,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科 济南轨道交通（运量数据表及信息框：最高145.23万，2025-12-31）",
+     "supports": "dailyAvgWan, annualYi, peakDayWan, peakDayDate",
+     "url": "https://zh.wikipedia.org/wiki/%E6%B5%8E%E5%8D%97%E8%BD%A8%E9%81%93%E4%BA%A4%E9%80%9A"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "济南市人民政府国有资产监督管理委员会《145万人次！济南地铁高速发展背后的转型逻辑》",
+     "supports": "peakDayWan, peakDayDate",
+     "url": "https://jngzw.jinan.gov.cn/col/col25610/art/2026/art_3418d59af8754a088694447506ee72dc.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》（协会信息2026年第3期，总第78期，2026-03-31）表3/表4",
+     "supports": "annualYi2025, dailyAvgWan2025, busiestStations2025（八涧堡12.65万，2025-12-31）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "Railway Gazette International — Jinan Metro（Traffic表：2025年133.76百万人次）",
+     "supports": "annualYi2025（交叉核对）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china/jinan-metro/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科「济南轨道交通」（运量数据表2025行：年客运量13375.7万、日均36.65万，引交通运输部2026-01-20速报；注数据不含云巴；最高145.23万（2025-12-31））",
+     "supports": "annualYi2025, dailyAvgWan2025（交叉核对）, conflicts（不含云巴注；峰值145.23万）",
+     "url": "https://zh.wikipedia.org/wiki/%E6%B5%8E%E5%8D%97%E8%BD%A8%E9%81%93%E4%BA%A4%E9%80%9A"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中华网山东频道2026-11-16《连续3月两项指标进入全国前20，济南轨道交通客流大步迈入「常态高位」》（来源：天下泉城，引交通运输部2026年8—10月城市轨道交通运营数据速报）",
+     "supports": "conflicts（峰值旁证：2026-11-16仍以2025-12-31的145万为历史峰值；2026年10月日均117.2万为月度日均）",
+     "url": "https://sd.china.com/dsyw/20000932/20261116/26028766.html"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 10.178981,
+   "busiestStations": [
+    {
+     "dailyWan": 31.74,
+     "period": "2025-05-01单日",
+     "station": "五一广场"
+    },
+    {
+     "dailyWan": 26.19,
+     "period": "2025-05-01单日",
+     "station": "万家丽广场"
+    },
+    {
+     "dailyWan": 21.56,
+     "period": "2025-05-01单日",
+     "station": "长沙火车南站"
+    }
+   ],
+   "city": "长沙",
+   "conflicts": "2024年年客运量：中文维基引交通运输部为10.27亿，Railway Gazette为1031.6百万（10.316亿），小幅口径差，采用交通运输部口径。2024年单日纪录397.71万（2024-12-31，三湘都市报引长沙地铁），已被2025-12-31的467.5万取代。最忙车站为2025-05-01单日数据，非年日均。 【2025更新】2025年客运量101789.81万人次（=10.178981亿）、日均278.88万人次（CAMET表4全制式口径明示，与÷365自洽）；RGI年表2025年1017.9百万人次（舍入一致）。长沙2025年无新线开通（2号线西延二期2026-09-04开通），2025年总量略低于2024年交通运输部口径10.27亿。CAMET表5大运能101581.62万，全制式−大运能208.19万为磁浮+云巴。其他口径：LH Ratings报告检索摘要称日均280万/最高日468.1万（原文未打开，疑含磁浮口径），仅记录不采用；中文维基仍为2024年口径（280.57万/10.27亿）。峰值：现行467.5万（2025-12-31）未发现更新纪录——CAMET 2026年五一通报检索摘要记长沙大运能6日日均379.86万（原文未打开），量级低于纪录。分线日均：CAMET仅公布客运强度（长沙地铁2号线2.57万人次/公里·日），无逐线日均表，lines2025留空。车站：未找到运营方公布的2025年车站单日客运量（flow.json既有五一广场31.74/万家丽广场26.19/长沙火车南站21.56为2025-05-01单日客运量）；CAMET表4五一广场58.12万为2025-05-02单日最高乘降量，乘降口径与客运量口径不同（比值约1.83），不可直接比较。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 278.88,
+   "key": "cs",
+   "lines": [],
+   "peakDayDate": "2025-12-31",
+   "peakDayWan": 467.5,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科 长沙地铁（信息框：日均280.57万、年10.27亿[交通运输部2025-01-15]、最高467.5万）",
+     "supports": "dailyAvgWan, annualYi, peakDayWan, peakDayDate",
+     "url": "https://zh.wikipedia.org/wiki/%E9%95%BF%E6%B2%99%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "新京报（新浪财经转载）《跨年夜我国多地轨道交通单日客运量创历史新高》2026-01-01",
+     "supports": "peakDayWan, peakDayDate",
+     "url": "https://finance.sina.cn/2026-01-01/detail-inhevhtm2797685.d.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "三湘都市报 2025-04-06 A2版（引长沙地铁：2024-12-31达397.71万）",
+     "supports": "conflicts",
+     "url": "http://epaper.voc.com.cn/sxdsb//images/2025-04/06/A2/20250406A2_pdf.pdf"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "长沙晚报（湖南在线转载）《407.7万人次！长沙地铁客流创新高》2025-05-02（引长沙地铁车站排名）",
+     "supports": "busiestStations",
+     "url": "https://hunan.voc.com.cn/mobile/news/202505/29334887.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "Railway Gazette International — Changsha Metro Group Traffic表",
+     "supports": "conflicts",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/changsha-metro-group-csm/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》（协会信息2026年第3期，总第78期，2026-03-31）表3/表4/表5",
+     "supports": "annualYi2025, dailyAvgWan2025, busiestStations2025（五一广场58.12万，2025-05-02）, conflicts（表5大运能101581.62万、2号线客运强度2.57）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "Railway Gazette International — Changsha Metro Group (CSM)（Traffic表：2025年1017.9百万人次）",
+     "supports": "annualYi2025（交叉核对）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/changsha-metro-group-csm/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科「长沙地铁」（仍为2024年口径：日均280.57万、年10.27亿引交通运输部2025-01-15速报；最高467.5万（2025-12-31））",
+     "supports": "conflicts（2024年口径现状；峰值467.5万）",
+     "url": "https://zh.wikipedia.org/wiki/%E9%95%BF%E6%B2%99%E5%9C%B0%E9%93%81"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 3.207182,
+   "busiestStations": [
+    {
+     "dailyWan": 18.65,
+     "period": "2025年车站最高日乘降量（2025-12-31，CAMET表4，乘降量口径，非全年日均）",
+     "station": "东街口"
+    }
+   ],
+   "city": "福州",
+   "conflicts": "2024年年客运量仅Railway Gazette给出305.7百万（3.057亿，取3.06），未找到中文权威来源，日均83.52万由30570万÷366推算。2025年口径冲突：中文维基引交通运输部为3.15亿（不含滨海快线，日均86.29万），Railway Gazette为320.7百万。2024年单日最高未见公开报道，缺。2026-05-01的189.35万为免费乘车期间数据。 【2025更新】2025年客运量32071.82万人次（=3.207182亿）、日均87.87万人次（CAMET表4全制式口径明示，与÷365自洽）；RGI年表2025年320.7百万人次（舍入一致）。口径冲突：中文维基（引交通运输部2026-01-20速报）记2025年3.15亿/日均86.29万，与CAMET表5大运能31496.27万吻合，即不含滨海快线（市域快轨，2025-09-29开通，CAMET全制式−大运能575.55万）；按flow.json来源优先级采用CAMET全制式（含滨海快线）。峰值：现行189.35万（2026-05-01）未发现更新纪录——检索摘要称2026-05-02为183.83万（福州晚报）、2025-12-31为148.06万（福州日报），均未打开原文；2026年国庆报道为日均口径（超174万）非单日峰值。分线日均：无2025年官方分线日均。车站18.65万为单日最高乘降量，非日均。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 87.87,
+   "key": "fz",
+   "lines": [],
+   "peakDayDate": "2026-05-01",
+   "peakDayWan": 189.35,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "Railway Gazette International — Fuzhou Metro Traffic表",
+     "supports": "annualYi",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china/fuzhou-metro-fzm/"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "中新网（新浪财经转载）《福州地铁客流连创新高》2026-05-03（引福建省交通运输厅）",
+     "supports": "peakDayWan, peakDayDate",
+     "url": "https://finance.sina.cn/2026-05-03/detail-inhwqvrp0949956.d.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科 福州地铁（信息框：2025年日均86.29万、年3.15亿不含滨海快线、最高189.35万）",
+     "supports": "peakDayWan, peakDayDate, conflicts",
+     "url": "https://zh.wikipedia.org/wiki/%E7%A6%8F%E5%B7%9E%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》（协会信息2026年第3期，总第78期，2026-03-31）表3/表4/表5",
+     "supports": "annualYi2025, dailyAvgWan2025, busiestStations2025（东街口18.65万，2025-12-31）, conflicts（表5大运能31496.27万）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "Railway Gazette International — Fuzhou Metro (FZM)（Traffic表：2025年320.7百万人次）",
+     "supports": "annualYi2025（交叉核对）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china/fuzhou-metro-fzm/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科「福州地铁」（2025年日均86.29万、年3.15亿，引交通运输部2026-01-20速报；最高189.35万（2026-05-01））",
+     "supports": "conflicts（3.15亿/86.29万另一口径；峰值189.35万）",
+     "url": "https://zh.wikipedia.org/wiki/%E7%A6%8F%E5%B7%9E%E5%9C%B0%E9%93%81"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 2.986,
+   "busiestStations": [],
+   "city": "昆明",
+   "conflicts": "单日峰值：维基百科（引交通运输部2025-01-15速报）记126.04万乘次（2023-12-31）；新浪新闻检索摘要（原文页429未能打开）称2025-12-31线网客运量146.16万人次创历史最高（昆明市公共交通集团数据）——未打开原文核实，不采用，待核实后更新。日均：84.22万（维基/交通运输部口径）与RGI年总量307.4百万人次÷366≈83.99万有约0.2万差异，属统计口径/舍入差异，采用来源明示值84.22万。 【2025更新】昆明市统计公报为约数（约2.99亿/日均约81.8万）；CAMET表4精确值29855.46万人次（2.9855亿）/日均81.80万，RGI 298.6m一致。采用CAMET/RGI精确值2.986亿，公报约数互证。峰值：原126.04万（2023-12-31）已被2025-12-31的146.16万超越（昆明日报/掌上春城引昆明市公共交通集团，称创历史最高纪录，已打开核实）。无2025分线/分站年均数据。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 81.8,
+   "key": "km",
+   "lines": [],
+   "peakDayDate": "2025-12-31",
+   "peakDayWan": 146.16,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科「昆明地铁」（全年/日均引交通运输部2025-01-15速报）",
+     "supports": "annualYi, dailyAvgWan, peakDayWan",
+     "url": "https://zh.wikipedia.org/wiki/%E6%98%86%E6%98%8E%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "Railway Gazette International — Kunming Rail Transit (Traffic表：2024年307.4百万人次)",
+     "supports": "annualYi（交叉核对）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/kunming-rail-transit-kmrt/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "昆明市人民政府《2025年昆明市国民经济和社会发展统计公报》",
+     "supports": "2025全年线网累计客运量约2.99亿人次、日均约81.8万人次（地铁数据来自昆明轨道交通集团）",
+     "url": "https://www.km.gov.cn/c/2026-05-22/5108870.shtml"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》（协会信息2026年第3期/总第78期）表4",
+     "supports": "昆明客运量29855.46万人次、日均81.80万人次；车站最高日乘降量21.29万（东风广场，2025/12/31）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "新浪新闻/昆明日报掌上春城（引昆明市公共交通集团）",
+     "supports": "2025年12月31日昆明轨道交通线网客运量146.16万人次，创历史最高纪录",
+     "url": "https://k.sina.cn/article_5116298586_130f4855a02001fpwm.html?from=news&subch=onews"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "Railway Gazette International — Kunming Rail Transit (KMRT) Traffic表",
+     "supports": "2025年客运量298.6m，与CAMET/公报互证",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/kunming-rail-transit-kmrt/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科 昆明地铁（交叉核对）",
+     "supports": "旧峰值126.04万（2023-12-31）来源为交通运输部2025-01-15速报（2024数据），已被2025峰值超越",
+     "url": "https://zh.wikipedia.org/wiki/%E6%98%86%E6%98%8E%E5%9C%B0%E9%93%81"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 4.317,
+   "busiestStations": [
+    {
+     "dailyWan": 44.75,
+     "period": "2024-10-01",
+     "station": "地铁大厦"
+    },
+    {
+     "dailyWan": 22.7,
+     "period": "2025-10-01",
+     "station": "地铁大厦"
+    },
+    {
+     "dailyWan": 20.81,
+     "period": "2025-10-01",
+     "station": "八一广场"
+    },
+    {
+     "dailyWan": 17.77,
+     "period": "2025-10-01",
+     "station": "八一馆"
+    },
+    {
+     "dailyWan": 15.25,
+     "period": "2025-10-01",
+     "station": "秋水广场"
+    },
+    {
+     "dailyWan": 14.89,
+     "period": "2025-10-01",
+     "station": "万寿宫"
+    }
+   ],
+   "city": "南昌",
+   "conflicts": "日均：维基年度表119.93万人次（2024年，43895.36万人次÷366）与江西日报等报道「日均客流超120万人次」为舍入表述差异，采用精确值119.93万。单日峰值：维基单日客流表记269.96万乘次（2025-10-01，各线1号线115.41/2号线64.24/3号线49.45/4号线40.87万）；微博检索摘要另有「272.84万人次」及不同分线数值（1号线109.16/2号线77.61/3号线43.23/4号线42.84万），摘要未标明年份、原文未打开，可能为2026-10-01数据，不采用。车站44.75万为2024年「车站最高日乘降量」（地铁大厦，2024-10-01），与2025-10-01车站客流表数值口径/日期不同，period已分别标注单日日期，均非全年日均。 【2025更新】南昌地铁客流表2025行：年客运量43167.2万（CAMET表4为43167.15万，一致）、日均118.27万。分线表2025行四线日均合计118.27万与线网日均一致，但分线年客运量合计43059.38万与线网43167.2万差107.82万；3号线年7800万/365=21.37万与表列日均21.67万不符（7800/360=21.67），按表列值记录并标注。车站表2025-10-01地铁大厦22.70万与年度表同日车站最高日乘降量47.20万口径不同（乘降量含进出站），busiestStations采用车站表客运量口径。峰值269.96万（2025-10-01）已是现值，无更新记录。南昌日报2026-04-03报道（仅搜索摘要，未打开）称2025日均约118.27万、1号线43.42/2号线31.19，与表值一致，未作为已核实来源计入。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 118.27,
+   "key": "nc",
+   "lines": [
+    {
+     "dailyAvgWan": 43.42,
+     "line": "1号线",
+     "period": "2025全年日均"
+    },
+    {
+     "dailyAvgWan": 31.19,
+     "line": "2号线",
+     "period": "2025全年日均"
+    },
+    {
+     "dailyAvgWan": 21.67,
+     "line": "3号线",
+     "period": "2025全年日均"
+    },
+    {
+     "dailyAvgWan": 21.99,
+     "line": "4号线",
+     "period": "2025全年日均"
+    }
+   ],
+   "peakDayDate": "2025-10-01",
+   "peakDayWan": 269.96,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科「南昌地铁」客流章节（年度线网客流表、年度分线客流表、单日客流表、车站客流表；全年引交通运输部2025-01-15速报及CAMET）",
+     "supports": "annualYi, dailyAvgWan, peakDayWan, lines, busiestStations",
+     "url": "https://zh.wikipedia.org/wiki/%E5%8D%97%E6%98%8C%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "Railway Gazette International — Nanchang Rail Transit (Traffic表：2024年439.0百万人次)",
+     "supports": "annualYi（交叉核对）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/nanchang-rail-transit-co-ltd-ncrt/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科 南昌地铁 客流章节（年度线网客流表/年度分线客流表/车站客流表，源自运营方发布）",
+     "supports": "2025行：年客运量43167.2万人次、日均118.27万；分线日均1号线43.42/2号线31.19/3号线21.67/4号线21.99；2025-10-01五站单日客运量",
+     "url": "https://zh.wikipedia.org/wiki/%E5%8D%97%E6%98%8C%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》表4",
+     "supports": "南昌客运量43167.15万人次、日均118.27万人次；车站最高日乘降量47.20万（地铁大厦，2025/10/01）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "Railway Gazette International — Nanchang Rail Transit Traffic表",
+     "supports": "2025年客运量431.7m，与CAMET/维基表互证",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/nanchang-rail-transit-co-ltd-ncrt/"
+    }
+   ]
+  }
+ ]
+}
+"""#
+
+    static let flowDailyJSON = #"""
+{
+ "updated": "2026-11-29",
+ "cities": {
+  "sh": {
+   "date": "2026-11-28",
+   "dailyWan": 841,
+   "source": "上海地铁shmetro微博"
+  },
+  "gz": {
+   "date": "2026-11-28",
+   "dailyWan": 1045.1,
+   "source": "广州地铁微博"
+  },
+  "sz": {
+   "date": "2026-11-28",
+   "dailyWan": 920.41,
+   "source": "深圳地铁微博（不含4、13号线）"
+  },
+  "cd": {
+   "date": "2026-11-28",
+   "dailyWan": 581.08,
+   "source": "成都地铁运营微博（地铁+市域+有轨合计）"
+  },
+  "cq": {
+   "date": "2026-11-28",
+   "dailyWan": 422.4,
+   "source": "重庆轨道交通微博"
+  },
+  "nj": {
+   "date": "2026-11-28",
+   "dailyWan": 441.41,
+   "source": "南京地铁微博",
+   "lines": [
+    {
+     "line": "1号线",
+     "dailyWan": 87.07
+    },
+    {
+     "line": "2号线",
+     "dailyWan": 85.33
+    },
+    {
+     "line": "3号线",
+     "dailyWan": 60.7
+    },
+    {
+     "line": "4号线",
+     "dailyWan": 22.14
+    },
+    {
+     "line": "5号线",
+     "dailyWan": 50.47
+    },
+    {
+     "line": "6号线",
+     "dailyWan": 35.2
+    },
+    {
+     "line": "7号线",
+     "dailyWan": 31.23
+    },
+    {
+     "line": "10号线",
+     "dailyWan": 19.56
+    },
+    {
+     "line": "S1号线",
+     "dailyWan": 12.33
+    },
+    {
+     "line": "S2号线",
+     "dailyWan": 5.25
+    },
+    {
+     "line": "S3号线",
+     "dailyWan": 9.63
+    },
+    {
+     "line": "S6号线",
+     "dailyWan": 6.2
+    },
+    {
+     "line": "S7号线",
+     "dailyWan": 1.64
+    },
+    {
+     "line": "S8号线",
+     "dailyWan": 10.94
+    },
+    {
+     "line": "S9号线",
+     "dailyWan": 3.73
+    }
+   ]
+  },
+  "wh": {
+   "date": "2026-11-28",
+   "dailyWan": 471.18,
+   "source": "武汉地铁运营微博（含换乘）"
+  },
+  "zz": {
+   "date": "2026-11-28",
+   "dailyWan": 280.44,
+   "source": "郑州地铁微博",
+   "lines": [
+    {
+     "line": "1号线",
+     "dailyWan": 49.53
+    },
+    {
+     "line": "2号线",
+     "dailyWan": 40.59
+    },
+    {
+     "line": "3号线",
+     "dailyWan": 26.45
+    },
+    {
+     "line": "4号线",
+     "dailyWan": 19.03
+    },
+    {
+     "line": "5号线",
+     "dailyWan": 42.12
+    },
+    {
+     "line": "6号线",
+     "dailyWan": 14.86
+    },
+    {
+     "line": "7号线",
+     "dailyWan": 20.74
+    },
+    {
+     "line": "8号线",
+     "dailyWan": 26.32
+    },
+    {
+     "line": "10号线",
+     "dailyWan": 12.5
+    },
+    {
+     "line": "12号线",
+     "dailyWan": 6.66
+    },
+    {
+     "line": "14号线",
+     "dailyWan": 3.29
+    },
+    {
+     "line": "郑许线",
+     "dailyWan": 4.06
+    },
+    {
+     "line": "城郊线",
+     "dailyWan": 14.29
+    }
+   ]
+  },
+  "xa": {
+   "date": "2026-11-28",
+   "dailyWan": 425.1,
+   "source": "西安地铁运营分公司微博",
+   "lines": [
+    {
+     "line": "1号线",
+     "dailyWan": 57.5
+    },
+    {
+     "line": "2号线",
+     "dailyWan": 86.2
+    },
+    {
+     "line": "3号线",
+     "dailyWan": 55
+    },
+    {
+     "line": "4号线",
+     "dailyWan": 48.1
+    },
+    {
+     "line": "5号线",
+     "dailyWan": 34.6
+    },
+    {
+     "line": "6号线",
+     "dailyWan": 48.1
+    },
+    {
+     "line": "8号(环)线",
+     "dailyWan": 54.3
+    },
+    {
+     "line": "9号线",
+     "dailyWan": 8.8
+    },
+    {
+     "line": "10号线",
+     "dailyWan": 9.2
+    },
+    {
+     "line": "14号线",
+     "dailyWan": 8.4
+    },
+    {
+     "line": "15号线",
+     "dailyWan": 12.3
+    },
+    {
+     "line": "16号线",
+     "dailyWan": 1.8
+    },
+    {
+     "line": "西户线",
+     "dailyWan": 0.8
+    }
+   ]
+  },
+  "su": {
+   "date": "2026-11-28",
+   "dailyWan": 233.1,
+   "source": "苏州地铁微博"
+  },
+  "hf": {
+   "date": "2026-11-28",
+   "dailyWan": 230.0,
+   "source": "合肥轨道交通微博",
+   "lines": [
+    {
+     "line": "1号线",
+     "dailyWan": 28.46
+    },
+    {
+     "line": "2号线",
+     "dailyWan": 49.58
+    },
+    {
+     "line": "3号线",
+     "dailyWan": 42.06
+    },
+    {
+     "line": "4号线",
+     "dailyWan": 30.86
+    },
+    {
+     "line": "5号线",
+     "dailyWan": 31.3
+    },
+    {
+     "line": "6号线",
+     "dailyWan": 24
+    },
+    {
+     "line": "7号线",
+     "dailyWan": 7.82
+    },
+    {
+     "line": "8号线",
+     "dailyWan": 13.46
+    },
+    {
+     "line": "S1线",
+     "dailyWan": 2.47
+    }
+   ]
+  },
+  "sy": {
+   "date": "2026-11-28",
+   "dailyWan": 187.01,
+   "source": "沈阳地铁运营微博"
+  },
+  "bj": {
+   "date": "2026-11-27",
+   "dailyWan": 1148.94,
+   "source": "北京轨指中心微信公众号",
+   "lines": [
+    {
+     "line": "1-八通线",
+     "dailyWan": 93.32
+    },
+    {
+     "line": "2号线",
+     "dailyWan": 59.51
+    },
+    {
+     "line": "3号线",
+     "dailyWan": 15.07
+    },
+    {
+     "line": "4-大兴线",
+     "dailyWan": 98.07
+    },
+    {
+     "line": "5号线",
+     "dailyWan": 69.2
+    },
+    {
+     "line": "6号线",
+     "dailyWan": 92.76
+    },
+    {
+     "line": "7号线",
+     "dailyWan": 52.38
+    },
+    {
+     "line": "8号线",
+     "dailyWan": 63.37
+    },
+    {
+     "line": "9号线",
+     "dailyWan": 41.62
+    },
+    {
+     "line": "10号线",
+     "dailyWan": 160.1
+    },
+    {
+     "line": "11号线",
+     "dailyWan": 0.66
+    },
+    {
+     "line": "12号线",
+     "dailyWan": 26.29
+    },
+    {
+     "line": "13号线",
+     "dailyWan": 41.22
+    },
+    {
+     "line": "14号线",
+     "dailyWan": 80.5
+    },
+    {
+     "line": "15号线",
+     "dailyWan": 38.53
+    },
+    {
+     "line": "16号线",
+     "dailyWan": 38.04
+    },
+    {
+     "line": "17号线",
+     "dailyWan": 37.62
+    },
+    {
+     "line": "18号线",
+     "dailyWan": 11.02
+    },
+    {
+     "line": "19号线",
+     "dailyWan": 23.76
+    },
+    {
+     "line": "昌平线",
+     "dailyWan": 41.29
+    },
+    {
+     "line": "房山线",
+     "dailyWan": 27.2
+    },
+    {
+     "line": "亦庄线",
+     "dailyWan": 19.73
+    },
+    {
+     "line": "燕房线",
+     "dailyWan": 3.13
+    },
+    {
+     "line": "S1线",
+     "dailyWan": 5.62
+    },
+    {
+     "line": "亦庄T1线",
+     "dailyWan": 0.17
+    },
+    {
+     "line": "西郊线",
+     "dailyWan": 1.2
+    },
+    {
+     "line": "首都机场线",
+     "dailyWan": 2.52
+    },
+    {
+     "line": "大兴机场线",
+     "dailyWan": 5.07
+    }
+   ]
+  }
+ }
+}
+"""#
+
+    static let reservedJSON = #"""
+[{"lines": "1号线-八通线/7号线", "station": "花庄", "reserved": "S6", "location": "站厅南侧（对称接口）", "status": "预留中，等待新线路接入"}, {"lines": "3号线", "station": "朝阳站", "reserved": "M20（R4）", "location": "3号线站台北侧（蓝色卷帘门）\n3号线站厅北侧（空白区域）", "status": "预留中，等待新线路接入"}, {"lines": "3号线", "station": "东坝北", "reserved": "L4", "location": "3/12号线站厅南侧 预留空白区", "status": "预留中，等待新线路接入"}, {"lines": "4号线", "station": "西四", "reserved": "M6/M3", "location": "4号线站台中部（中间三角房）\n4号线站厅中部（钢卷帘门）", "status": "可能预留废弃"}, {"lines": "6号线", "station": "田村", "reserved": "M3", "location": "6号线站台中部（节点楼梯）\n6号线站厅中部（台阶）", "status": "预留中，等待新线路"}, {"lines": "6号线", "station": "东四", "reserved": "中国美术馆-东四 3-5-6-8枢纽", "location": "6号线站厅西侧（深入接口）", "status": "规划变动，预留废弃"}, {"lines": "6号线", "station": "运河商务区", "reserved": "M18", "location": "6号线站台南侧（节点楼梯）\n6号线站厅南侧（对称接口）", "status": "改造中，已经接入22号线"}, {"lines": "6号线", "station": "通运门", "reserved": "S6", "location": "6号线站台（节点楼梯）\n6号线站厅（对称接口）", "status": "预留中，后续未知"}, {"lines": "7号线", "station": "大郊亭", "reserved": "M28", "location": "7号线站厅", "status": "改造中，已经接入28号线"}, {"lines": "7号线", "station": "万盛西", "reserved": "S6", "location": "7号线站厅南侧", "status": "预留中，等待新线路接入"}, {"lines": "8号线", "station": "奥林匹克森林公园", "reserved": "快速公交（BRT）", "location": "8号线站台（北侧）\n8号线站厅/15号线G口\n（入口通道按换乘站规模设计，预留了扩展空间）", "status": "规划变动，预留废弃"}, {"lines": "8号线", "station": "中国美术馆", "reserved": "中国美术馆-东四 3-5-6-8枢纽", "location": "8号线站厅北侧，站厅东北侧呈斜面 下面可活动\n（内部有一钢质卷帘门）", "status": "规划变动，预留废弃"}, {"lines": "8号线", "station": "天桥", "reserved": "M20（R4）", "location": "8号线站厅", "status": "预留中，等待新线路接入"}, {"lines": "9号线", "station": "六里桥东", "reserved": "M11", "location": "7号线站厅北侧卷帘门", "status": "规划变动，预留废弃"}, {"lines": "9号线", "station": "白堆子", "reserved": "M3", "location": "9号线站台南侧（卷帘门），直梯预留B2层\n9号线站厅", "status": "预留可能需要做些调整，启用需改造"}, {"lines": "10号线", "station": "西钓鱼台", "reserved": "M3", "location": "10号线站台北侧（铁门）\n10号线站厅北侧（预留）", "status": "预留中，等待新线路接入"}, {"lines": "10号线", "station": "安贞门", "reserved": "8-10联络线", "location": "10号线站台", "status": "联络线，偶尔使用"}, {"lines": "10号线", "station": "劲松", "reserved": "M7", "location": "10号线站厅中部（结构性）", "status": "规划变动，预留废弃"}, {"lines": "10号线", "station": "潘家园", "reserved": "M11", "location": "10号线站台北侧（节点）\n10号线站厅北侧（预留空间）", "status": "预留中，等待新线路\n（是否可以启用或者改造未知）"}, {"lines": "14号线", "station": "高家园", "reserved": null, "location": null, "status": "预留车站，等待周边拆迁"}, {"lines": "14号线", "station": "红庙", "reserved": "M22/20（R4）", "location": "14号线站台中部（准节点点）", "status": "优化中，已经接入22号线\n持续预留20（R4）号线"}, {"lines": "15号线", "station": "顺义", "reserved": "S6", "location": "15号线站厅中部，共同站厅（南侧，北侧）\n15号线进站通道，两线共用，直梯预留B3层", "status": "预留中，等待新线路"}, {"lines": "4/16号线", "station": "西苑", "reserved": "M15", "location": "16-4换乘通道中部空白区（西北/东南侧）", "status": "预留中，等待新线路"}, {"lines": "14/16号线", "station": "丽泽商务区", "reserved": "大兴机场线/M11/房山线（北延）", "location": "14/16号线站厅/16号线站台", "status": "预留中，等待新线路\n（是否可以启用或者改造未知）"}, {"lines": "17号线", "station": "天通苑东", "reserved": "M17支", "location": "17号线轨道", "status": "预留中，等待新线路"}, {"lines": "17号线", "station": "潘家园西", "reserved": "M11", "location": "17号线叠落式站厅北侧，上下两层（预留空间）", "status": "预留中，等待新线路"}]
+"""#
+
+    static let structureCDNSHA = "e1703fda61145087446da24ac72a13dea008e325"
+}

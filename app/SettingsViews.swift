@@ -1,0 +1,1451 @@
+import SwiftUI
+import PhotosUI
+import UIKit
+import WebKit
+
+// MARK: - Native Settings pages (SDK 27.2 Apple UI, SwiftUI) — 26H08 sync
+//
+// Structure mirrors the test-line 26H06 web Settings (#moreSheet):
+// account card first, then ONE fused card — 切换城市 → 通用 → 定位 →
+// 隐私政策 → 功能介绍 → 即将开通 → 里程排名 → 客流 → 简报 → 车型检索 →
+// 关于. Every row is a real NavigationLink push (the web's fake-push
+// stacking bug cannot occur here). Row icons are the test line's own
+// tile artwork (web/seticon-*.b64, decoded by build.sh to
+// SetIcon*.png); the formal-line glyph PNGs (SettingsIcon*) remain
+// only as a fallback for a row without a seticon. City rows use the
+// city logos. Nothing is redrawn. All strings come from
+// SettingsStrings (the web I18N triples, verbatim).
+
+extension Color {
+    init(hex: String) {
+        var h = hex.trimmingCharacters(in: .whitespacesAndNewlines)
+        if h.hasPrefix("#") { h.removeFirst() }
+        var v: UInt64 = 0
+        Scanner(string: h).scanHexInt64(&v)
+        let r = Double((v >> 16) & 0xFF) / 255, g = Double((v >> 8) & 0xFF) / 255, b = Double(v & 0xFF) / 255
+        self.init(red: r, green: g, blue: b)
+    }
+    /// White or black text on a hex background (same luminance rule as the web's lineTextColor).
+    static func textOn(hex: String) -> Color {
+        var h = hex.trimmingCharacters(in: .whitespacesAndNewlines)
+        if h.hasPrefix("#") { h.removeFirst() }
+        var v: UInt64 = 0
+        Scanner(string: h).scanHexInt64(&v)
+        let lum = (0.299 * Double((v >> 16) & 0xFF) + 0.587 * Double((v >> 8) & 0xFF) + 0.114 * Double(v & 0xFF)) / 255
+        return lum > 0.6 ? .black : .white
+    }
+}
+
+/// Format a flow number the way JS prints it (no trailing zeros).
+func flowNum(_ v: Double?) -> String {
+    guard let v = v else { return "" }
+    if v == v.rounded() && abs(v) < 1e15 { return String(Int(v)) }
+    var s = String(format: "%.4f", v)
+    while s.hasSuffix("0") { s.removeLast() }
+    if s.hasSuffix(".") { s.removeLast() }
+    return s
+}
+
+struct CityLogoImage: View {
+    let imageName: String
+    var size: CGFloat = 28
+    var body: some View {
+        if let img = UIImage(named: imageName) {
+            Image(uiImage: img)
+                .resizable().scaledToFit().frame(width: size, height: size)
+                .clipShape(Circle())
+        } else {
+            Circle().fill(Color.secondary.opacity(0.25))
+                .frame(width: size, height: size)
+                .overlay(Text("M").font(.system(size: size * 0.45, weight: .semibold)).foregroundColor(.secondary))
+        }
+    }
+}
+
+/// Test-line tile icon (web/seticon-*.b64 -> SetIcon*.png, 28pt,
+/// 7pt corner radius like the web's .more-row-icon). Falls back to
+/// the formal-line glyph template (SettingsIcon*) when no tile
+/// exists for the row. `darkName` swaps by colour scheme.
+struct SetIcon: View {
+    @Environment(\.colorScheme) private var scheme
+    let name: String
+    var darkName: String? = nil
+    var fallbackGlyph: String? = nil
+    var size: CGFloat = 28
+    var body: some View {
+        let imgName = (scheme == .dark ? (darkName ?? name) : name)
+        if let img = UIImage(named: imgName) {
+            Image(uiImage: img).resizable().scaledToFit()
+                .frame(width: size, height: size)
+                .clipShape(RoundedRectangle(cornerRadius: 7))
+        } else if let fb = fallbackGlyph, let img = UIImage(named: fb) {
+            Image(uiImage: img).renderingMode(.template)
+                .resizable().scaledToFit().frame(width: size, height: size)
+                .foregroundColor(scheme == .dark ? Color(hex: "#e9e9ee") : Color(hex: "#3a3a3c"))
+        } else {
+            Color.clear.frame(width: size, height: size)
+        }
+    }
+}
+
+/// BETA pill (web .beta-badge).
+struct BetaBadge: View {
+    var body: some View {
+        Text("BETA")
+            .font(.system(size: 10, weight: .bold))
+            .foregroundColor(.white)
+            .padding(.horizontal, 5).padding(.vertical, 1)
+            .background(Color.orange)
+            .clipShape(Capsule())
+    }
+}
+
+// MARK: - Home
+
+struct SettingsHomeView: View {
+    @EnvironmentObject var store: SettingsStore
+    @StateObject private var briefing = BriefingStore()
+
+    var body: some View {
+        List {
+            // 1. Account card (first on the home, web 26E117).
+            Section {
+                NavigationLink(destination: ProfileView()) {
+                    HStack(spacing: 12) {
+                        if let p = store.profile {
+                            if let data = Data(base64Encoded: p.avatar.dataURIBody()),
+                               let img = UIImage(data: data) {
+                                Image(uiImage: img).resizable().scaledToFill()
+                                    .frame(width: 42, height: 42).clipShape(Circle())
+                            } else {
+                                Circle().fill(Color.accentColor).frame(width: 42, height: 42)
+                                    .overlay(Text(p.initial).font(.system(size: 18, weight: .semibold)).foregroundColor(.white))
+                            }
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(p.name).font(.headline)
+                                Text("ID: \(p.id) · \(store.t("profile.since")): \(p.since)")
+                                    .font(.subheadline).foregroundColor(.secondary)
+                            }
+                        } else {
+                            Circle().fill(Color.secondary.opacity(0.2)).frame(width: 42, height: 42)
+                                .overlay(Image(systemName: "person.fill").foregroundColor(.secondary))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(store.t("profile.login")).font(.headline)
+                                Text(store.t("profile.tapLogin")).font(.subheadline).foregroundColor(.secondary)
+                            }
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+            }
+
+            // 2. Fused card — row order identical to web 26H06.
+            Section {
+                NavigationLink(destination: CityView()) {
+                    HStack(spacing: 12) {
+                        CityLogoImage(imageName: SettingsData.cities.first(where: { $0.key == store.city })?.logoImageName ?? "BeijingLogo")
+                        Text(SettingsData.cityName(store.city, lang: store.effectiveLanguage))
+                    }
+                }
+                NavigationLink(destination: GeneralView()) {
+                    HStack(spacing: 12) {
+                        SetIcon(name: "SetIconGeneral", fallbackGlyph: "SettingsIconGeneral")
+                        Text(store.t("more.general"))
+                    }
+                }
+                NavigationLink(destination: LocView()) {
+                    HStack(spacing: 12) {
+                        SetIcon(name: "SetIconLocation")
+                        Text(store.t("more.loc")).foregroundColor(.primary)
+                        Spacer()
+                        Text(store.locationStatusText()).foregroundColor(.secondary)
+                    }
+                }
+                NavigationLink(destination: PrivacyView()) {
+                    HStack(spacing: 12) {
+                        SetIcon(name: "SetIconPrivacy")
+                        Text(store.t("more.privacy"))
+                    }
+                }
+                NavigationLink(destination: WhatsNewView()) {
+                    HStack(spacing: 12) {
+                        SetIcon(name: "SetIconFeatures", fallbackGlyph: "SettingsIconWhatsNew")
+                        Text(store.t("more.whatsnew.title")).foregroundColor(.primary)
+                        Spacer()
+                        Text(store.shortVersion).foregroundColor(.secondary)
+                    }
+                }
+                NavigationLink(destination: UpcomingView()) {
+                    HStack(spacing: 12) {
+                        SetIcon(name: "SetIconUpcoming", fallbackGlyph: "SettingsIconUpcoming")
+                        Text(store.t("more.upcoming")).foregroundColor(.primary)
+                        Spacer()
+                        Text(store.t("more.upcoming.count", vars: ["n": "\(SettingsData.upcoming(for: store.city).count)"]))
+                            .foregroundColor(.secondary)
+                    }
+                }
+                NavigationLink(destination: RankingView()) {
+                    HStack(spacing: 12) {
+                        SetIcon(name: "SetIconMileage", fallbackGlyph: "SettingsIconRanking")
+                        Text(store.t("more.ranking"))
+                    }
+                }
+                NavigationLink(destination: FlowView()) {
+                    HStack(spacing: 12) {
+                        SetIcon(name: "SetIconFlow")
+                        Text(store.t("more.flow"))
+                    }
+                }
+                NavigationLink(destination: BriefingView()) {
+                    HStack(spacing: 12) {
+                        SetIcon(name: "SetIconBriefing", fallbackGlyph: "SettingsIconBriefing")
+                        Text(store.t("more.briefing")).foregroundColor(.primary)
+                        Spacer()
+                        Text(briefing.updated).foregroundColor(.secondary)
+                    }
+                }
+                NavigationLink(destination: TrainsView()) {
+                    HStack(spacing: 12) {
+                        SetIcon(name: "SetIconTrains", fallbackGlyph: "SettingsIconTrains")
+                        Text(store.t("more.trains"))
+                    }
+                }
+                NavigationLink(destination: AboutView()) {
+                    HStack(spacing: 12) {
+                        SetIcon(name: "SetIconAbout", fallbackGlyph: "SettingsIconAbout")
+                        Text(store.t("more.about"))
+                    }
+                }
+            } footer: {
+                VStack(alignment: .leading, spacing: 4) {
+                    if store.locationStatus == .denied || store.locationStatus == .restricted {
+                        Text(store.t("more.loc.hint")).font(.footnote)
+                    }
+                    Text(store.t("more.credit", vars: ["c": SettingsData.cityName(store.city, lang: store.effectiveLanguage)]))
+                        .font(.footnote)
+                }
+            }
+        }
+        .navigationTitle(store.t("app.name"))
+        .onAppear {
+            store.refreshFromWeb()
+            briefing.refresh()
+        }
+    }
+}
+
+private extension String {
+    /// Body of a `data:image/...;base64,...` URI ("" when not a data URI).
+    func dataURIBody() -> String {
+        guard let comma = firstIndex(of: ",") else { return self }
+        return String(self[index(after: comma)...])
+    }
+}
+
+// MARK: - City switcher (downloaded cities + download mechanism, 26E128 J)
+
+struct CityView: View {
+    @EnvironmentObject var store: SettingsStore
+    @State private var bjExpanded = false
+    @State private var soonNote: String? = nil
+    @State private var pollTimer: Timer? = nil
+
+    var body: some View {
+        List {
+            Section {
+                Text(store.t("map.downloadTitle")).font(.headline)
+                Button(action: { store.downloadAllMaps() }) {
+                    Text(store.mapDownloadingAll ? store.t("map.downloadingShort") : store.t("map.downloadAll"))
+                }
+                .disabled(store.mapDownloadingAll)
+                Text(store.t("map.downloadedCount", vars: ["n": "\(store.downloadedMapCount())"]))
+                    .font(.footnote).foregroundColor(.secondary)
+            }
+            Section(store.t("more.switchCity")) {
+                ForEach(SettingsData.cities, id: \.key) { city in
+                    HStack(spacing: 12) {
+                        Button(action: {
+                            if city.key == "bj" {
+                                // Beijing row expands to its two map types
+                                // instead of switching (web onCityRowTap).
+                                bjExpanded.toggle()
+                            } else {
+                                bjExpanded = false
+                                store.setCity(city.key)
+                            }
+                        }) {
+                            HStack(spacing: 12) {
+                                CityLogoImage(imageName: city.logoImageName)
+                                Text(store.effectiveLanguage == .english ? city.nameEn :
+                                     (store.effectiveLanguage == .zhHant ? city.nameHant : city.nameHans))
+                                    .foregroundColor(.primary)
+                                Spacer()
+                                if store.city == city.key {
+                                    Image(systemName: "checkmark").foregroundColor(.accentColor)
+                                } else if city.key == "bj" {
+                                    Image(systemName: bjExpanded ? "chevron.down" : "chevron.right")
+                                        .foregroundColor(.secondary).font(.footnote)
+                                }
+                            }
+                        }
+                        downloadButton(for: city.key)
+                    }
+                    if city.key == "bj" && bjExpanded {
+                        // Beijing map types (web pickBjMapType): 配线图 / 线路图.
+                        Button(action: { store.setBjMapType("track") }) {
+                            HStack {
+                                Text(store.t("map.type.track")).foregroundColor(.primary)
+                                    .padding(.leading, 40)
+                                Spacer()
+                                if store.city == "bj" && store.bjMapType == "track" {
+                                    Image(systemName: "checkmark").foregroundColor(.accentColor)
+                                }
+                            }
+                        }
+                        Button(action: { store.setBjMapType("line") }) {
+                            HStack {
+                                Text(store.t("map.type.line")).foregroundColor(.primary)
+                                    .padding(.leading, 40)
+                                Spacer()
+                                if store.city == "bj" && store.bjMapType == "line" {
+                                    Image(systemName: "checkmark").foregroundColor(.accentColor)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Section(store.t("more.citiesSoon")) {
+                ForEach(SettingsData.soonCities.indices, id: \.self) { idx in
+                    let city = SettingsData.soonCities[idx]
+                    Button(action: {
+                        // Web showSoonCity: grey row, tap shows the note 2.5s.
+                        soonNote = city.name
+                        Task {
+                            try? await Task.sleep(nanoseconds: 2_500_000_000)
+                            if soonNote == city.name { soonNote = nil }
+                        }
+                    }) {
+                        HStack(spacing: 12) {
+                            if let stem = city.logoStem, let img = UIImage(named: "SoonLogo_\(stem)") {
+                                Image(uiImage: img).resizable().scaledToFit().frame(width: 28, height: 28)
+                                    .clipShape(Circle()).grayscale(1.0).opacity(0.6)
+                            } else {
+                                Circle().fill(Color.secondary.opacity(0.25)).frame(width: 28, height: 28)
+                                    .overlay(Text("M").font(.system(size: 13, weight: .semibold)).foregroundColor(.secondary))
+                            }
+                            Text(city.name).foregroundColor(.secondary)
+                        }
+                    }
+                }
+                if let note = soonNote {
+                    Text(store.t("more.citiesSoonNote", vars: ["c": note]))
+                        .font(.footnote).foregroundColor(.secondary)
+                }
+            }
+        }
+        .navigationTitle(store.t("more.switchCity"))
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            store.fetchMapState()
+            // Keep download states fresh while this page is up.
+            pollTimer?.invalidate()
+            pollTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { _ in
+                store.fetchMapState()
+            }
+        }
+        .onDisappear { pollTimer?.invalidate(); pollTimer = nil }
+    }
+
+    /// Per-city map button (web .more-city-dl states): ready -> 删除,
+    /// loading -> 下载中， error -> 重试， else 下载. Beijing only gets
+    /// the button once its map is ready (web slot rule).
+    @ViewBuilder
+    private func downloadButton(for key: String) -> some View {
+        let state = store.mapState[key] ?? ""
+        if key != "bj" || state == "ready" {
+            if state == "ready" {
+                Button(store.t("map.delete")) { store.deleteCityMap(key) }
+                    .font(.subheadline).foregroundColor(.red)
+                    .buttonStyle(.borderless)
+            } else if state == "loading" {
+                Text(store.t("map.downloadingShort")).font(.subheadline).foregroundColor(.secondary)
+            } else {
+                Button(state == "error" ? store.t("map.retry") : store.t("map.download")) {
+                    store.downloadCityMap(key)
+                }
+                .font(.subheadline)
+                .buttonStyle(.borderless)
+            }
+        }
+    }
+}
+
+// MARK: - General
+
+struct GeneralView: View {
+    @EnvironmentObject var store: SettingsStore
+
+    var body: some View {
+        List {
+            Section {
+                HStack { Text(store.t("app.name")) }
+                Button(action: { store.showFullVersion.toggle() }) {
+                    HStack {
+                        Text(store.t("more.version", vars: ["v": store.showFullVersion
+                            ? "v\(store.shortVersion) (\(store.buildVersion))"
+                            : store.shortVersion]))
+                            .foregroundColor(.primary)
+                        Spacer()
+                    }
+                }
+            }
+            Section {
+                // Appearance reuses the existing native AppearanceView
+                // (theme + timed schedule + Liquid Glass module).
+                Button(action: { store.presentAppearance() }) {
+                    HStack(spacing: 12) {
+                        SetIcon(name: "SetIconAppearance")
+                        Text(store.t("more.appearance")).foregroundColor(.primary)
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.footnote).foregroundColor(.secondary)
+                    }
+                }
+                // Language follows the system (26H06): display only.
+                HStack(spacing: 12) {
+                    SetIcon(name: "SetIconLanguage")
+                    Text(store.t("more.lang")).foregroundColor(.primary)
+                    Spacer()
+                    Text(store.systemLangDisplayName()).foregroundColor(.secondary)
+                }
+                NavigationLink(destination: SiriView()) {
+                    HStack(spacing: 12) {
+                        SetIcon(name: "SetIconSiri", darkName: "SetIconSiriDark")
+                        Text(store.t("more.siri")).foregroundColor(.primary)
+                    }
+                }
+                Button(action: { store.requestNotif() }) {
+                    HStack(spacing: 12) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(store.t("siri.notif")).foregroundColor(.primary)
+                            Text(store.t("siri.notif.desc")).font(.subheadline).foregroundColor(.secondary)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.footnote).foregroundColor(.secondary)
+                    }
+                }
+            }
+            Section {
+                Button(action: { store.clearCache() }) {
+                    HStack(spacing: 12) {
+                        SetIcon(name: "SetIconClearCache")
+                        Text(store.t("more.cache")).foregroundColor(.primary)
+                        Spacer()
+                        if store.cacheCleared {
+                            Text(store.t("more.cache.cleared")).foregroundColor(.secondary)
+                        }
+                        Image(systemName: "chevron.right").font(.footnote).foregroundColor(.secondary)
+                    }
+                }
+                NavigationLink(destination: ToolboxView()) {
+                    HStack(spacing: 12) {
+                        SetIcon(name: "SetIconMoreTools")
+                        Text(store.t("more.moreTools")).foregroundColor(.primary)
+                        BetaBadge()
+                    }
+                }
+            } footer: {
+                Text(store.t("more.cache.note")).font(.footnote)
+            }
+            Section {
+                HStack(spacing: 12) {
+                    SetIcon(name: "SetIconCellular")
+                    Toggle(store.t("more.cellularDl"), isOn: Binding(
+                        get: { store.allowCellular },
+                        set: { store.setAllowCellular($0) }
+                    ))
+                }
+                HStack(spacing: 12) {
+                    SetIcon(name: "SetIconWifi")
+                    Toggle(store.t("more.wifiDl"), isOn: Binding(
+                        get: { store.allowWifi },
+                        set: { store.setAllowWifi($0) }
+                    ))
+                }
+            }
+        }
+        .navigationTitle(store.t("more.general"))
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear { store.refreshFromWeb() }
+    }
+}
+
+// MARK: - Location (sub-page per 26H06: permission + smart nearby)
+
+struct LocView: View {
+    @EnvironmentObject var store: SettingsStore
+
+    var body: some View {
+        List {
+            Section {
+                Button(action: {
+                    if store.locationStatus == .denied || store.locationStatus == .restricted {
+                        if let url = URL(string: UIApplication.openSettingsURLString) {
+                            UIApplication.shared.open(url)
+                        }
+                    } else {
+                        store.requestLocation()
+                    }
+                }) {
+                    HStack {
+                        Text(store.t("more.loc.perm")).foregroundColor(.primary)
+                        Spacer()
+                        Text(store.locationStatusText()).foregroundColor(.secondary)
+                        Image(systemName: "chevron.right").font(.footnote).foregroundColor(.secondary)
+                    }
+                }
+            } footer: {
+                if store.locationStatus == .denied || store.locationStatus == .restricted {
+                    Text(store.t("more.loc.hint")).font(.footnote)
+                }
+            }
+            Section {
+                // Real UISwitch (SwiftUI Toggle). No web slot, no frame
+                // sync — the 26E124 slot class of bug cannot occur.
+                Toggle(store.t("more.nearbySmart"), isOn: Binding(
+                    get: { store.nearbySmart },
+                    set: { store.setNearbySmart($0) }
+                ))
+            } footer: {
+                Text(store.t("more.nearbySmart.desc")).font(.footnote)
+            }
+        }
+        .navigationTitle(store.t("more.loc"))
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear { store.refreshFromWeb() }
+    }
+}
+
+// MARK: - Privacy policy
+
+struct PrivacyView: View {
+    @EnvironmentObject var store: SettingsStore
+
+    var body: some View {
+        ScrollView {
+            Text(store.t("privacy.body"))
+                .font(.body)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding()
+        }
+        .navigationTitle(store.t("more.privacy"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+// MARK: - What's New
+
+struct WhatsNewView: View {
+    @EnvironmentObject var store: SettingsStore
+
+    var body: some View {
+        List {
+            ForEach(SettingsData.releaseNotes, id: \.version) { rel in
+                NavigationLink(destination: WhatsNewDetailView(release: rel)) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(store.t("more.rel.title", vars: ["v": rel.version])).font(.headline)
+                        Text(rel.date).font(.subheadline).foregroundColor(.secondary)
+                    }
+                }
+            }
+        }
+        .navigationTitle(store.t("more.whatsnew.title"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+struct WhatsNewDetailView: View {
+    @EnvironmentObject var store: SettingsStore
+    let release: SettingsData.ReleaseNote
+
+    var body: some View {
+        List {
+            ForEach(release.lines.indices, id: \.self) { i in
+                Text(release.lines[i][store.effectiveLanguage.i18nIndex])
+                    .font(.body).padding(.vertical, 2)
+            }
+        }
+        .navigationTitle(store.t("more.whatsnew.title"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+// MARK: - Upcoming
+
+struct UpcomingView: View {
+    @EnvironmentObject var store: SettingsStore
+    private var lines: [SettingsData.UpcomingLine] { SettingsData.upcoming(for: store.city) }
+
+    var body: some View {
+        List {
+            Section(SettingsData.cityName(store.city, lang: store.effectiveLanguage)) {
+                if lines.isEmpty {
+                    Text(store.t("more.upcoming.none")).foregroundColor(.secondary)
+                }
+                ForEach(lines, id: \.key) { line in
+                    HStack(spacing: 12) {
+                        Text(line.badge)
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundColor(Color.textOn(hex: line.colorHex))
+                            .frame(minWidth: 34, minHeight: 28)
+                            .background(Color(hex: line.colorHex))
+                            .clipShape(RoundedRectangle(cornerRadius: 7))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(store.t("upcoming.\(line.key)")).font(.headline)
+                            Text(metaText(for: line)).font(.subheadline).foregroundColor(.secondary)
+                        }
+                        Spacer()
+                        Text(store.t("upcoming.date.\(line.dateKey)"))
+                            .font(.subheadline).foregroundColor(.secondary)
+                    }
+                    .padding(.vertical, 2)
+                }
+            }
+            if store.city == "bj" {
+                Section { Text(store.t("upcoming.note.bjjx")).font(.footnote).foregroundColor(.secondary) }
+            }
+            if store.city == "sh" {
+                Section { Text(store.t("upcoming.note.sh22")).font(.footnote).foregroundColor(.secondary) }
+            }
+        }
+        .navigationTitle(store.t("more.upcoming"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func metaText(for line: SettingsData.UpcomingLine) -> String {
+        var parts: [String] = []
+        if !line.km.isEmpty { parts.append("\(line.km) km") }
+        if !line.stations.isEmpty {
+            parts.append(store.t("upcoming.meta.stations", vars: ["n": line.stations]))
+        }
+        if !line.interchanges.isEmpty {
+            parts.append(store.t("upcoming.meta.interchanges", vars: ["n": line.interchanges]))
+        }
+        if line.approx, let first = parts.first { parts[0] = "≈" + first }
+        return parts.joined(separator: " · ")
+    }
+}
+
+// MARK: - Mileage ranking
+
+struct RankingView: View {
+    @EnvironmentObject var store: SettingsStore
+
+    var body: some View {
+        List {
+            ForEach(SettingsData.ranking, id: \.rank) { row in
+                HStack(spacing: 12) {
+                    Text("\(row.rank)").font(.headline).frame(width: 28, alignment: .trailing)
+                        .foregroundColor(row.rank <= 3 ? .accentColor : .primary)
+                    if let key = row.cityKey.isEmpty ? nil : row.cityKey,
+                       let city = SettingsData.cities.first(where: { $0.key == key }) {
+                        CityLogoImage(imageName: city.logoImageName, size: 28)
+                    } else if let stem = SettingsData.soonCities.first(where: { $0.name == row.name })?.logoStem,
+                              let img = UIImage(named: "SoonLogo_\(stem)") {
+                        // Web rankLogoFor: cities without a supported key
+                        // show their More-cities logo, greyed.
+                        Image(uiImage: img).resizable().scaledToFit().frame(width: 28, height: 28)
+                            .clipShape(Circle()).grayscale(1.0).opacity(0.6)
+                    } else {
+                        Circle().fill(Color.secondary.opacity(0.25)).frame(width: 28, height: 28)
+                            .overlay(Text("M").font(.system(size: 13, weight: .semibold)).foregroundColor(.secondary))
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(row.cityKey.isEmpty ? row.name : SettingsData.cityName(row.cityKey, lang: store.effectiveLanguage))
+                            .font(.headline)
+                        Text(store.t("ranking.src", vars: ["s": row.source, "d": row.date])
+                             + (row.note.isEmpty ? "" : " · \(row.note)"))
+                            .font(.footnote).foregroundColor(.secondary)
+                    }
+                    Spacer()
+                    Text(store.t("ranking.km", vars: ["n": row.km])).font(.headline)
+                }
+                .padding(.vertical, 2)
+            }
+            Section {
+                Text(store.t("ranking.note")).font(.footnote).foregroundColor(.secondary)
+            }
+        }
+        .navigationTitle(store.t("more.ranking"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+// MARK: - Passenger flow (客流) — current city only (26H05 rule)
+
+struct FlowView: View {
+    @EnvironmentObject var store: SettingsStore
+    @StateObject private var flow = FlowStore()
+
+    var body: some View {
+        List {
+            if let entry = flow.city(for: store.city) {
+                let f = entry.city
+                Section {
+                    HStack(spacing: 12) {
+                        Text("\(entry.rank)").font(.headline).frame(width: 28, alignment: .trailing)
+                            .foregroundColor(entry.rank <= 3 ? .accentColor : .primary)
+                        CityLogoImage(imageName: SettingsData.cities.first(where: { $0.key == f.key })?.logoImageName ?? "BeijingLogo")
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack(spacing: 6) {
+                                Text(SettingsData.cityName(f.key, lang: store.effectiveLanguage)).font(.headline)
+                                Text(store.t("flow.current"))
+                                    .font(.caption).foregroundColor(.accentColor)
+                            }
+                        }
+                        Spacer()
+                        VStack(alignment: .trailing, spacing: 2) {
+                            HStack(spacing: 4) {
+                                Text(store.t("flow.wanDay", vars: ["n": flowNum(f.dailyAvgWan)])).font(.headline)
+                                if f.dailyAvgDerived == true {
+                                    Text(store.t("flow.derived")).font(.caption).foregroundColor(.secondary)
+                                }
+                            }
+                            Text(f.dailyAvgPeriod ?? "").font(.footnote).foregroundColor(.secondary)
+                        }
+                    }
+                    .padding(.vertical, 2)
+                }
+                Section {
+                    flowKV(store.t("flow.daily"), store.t("flow.wanDay", vars: ["n": flowNum(f.dailyAvgWan)]),
+                           sub: f.dailyAvgPeriod ?? "", derived: f.dailyAvgDerived == true)
+                    if let d = flow.daily[f.key] {
+                        flowKV(store.t("flow.yesterday"), store.t("flow.wanDay", vars: ["n": flowNum(d.dailyWan)]),
+                               sub: d.date ?? "")
+                    }
+                    if let d = flow.daily[f.key], let dlines = d.lines, !dlines.isEmpty {
+                        Text(store.t("flow.yesterdayLines")).font(.subheadline).foregroundColor(.secondary)
+                        ForEach(dlines, id: \.line) { ln in
+                            HStack {
+                                Text(ln.line)
+                                Spacer()
+                                Text(store.t("flow.wan", vars: ["n": flowNum(ln.dailyWan)])).foregroundColor(.secondary)
+                            }
+                        }
+                    }
+                    if let yi = f.annualYi {
+                        flowKV(store.t("flow.annual"), store.t("flow.yi", vars: ["n": flowNum(yi)]),
+                               sub: f.annualYear.map(String.init) ?? "")
+                    }
+                    if let peak = f.peakDayWan {
+                        flowKV(store.t("flow.peak"), store.t("flow.wan", vars: ["n": flowNum(peak)]),
+                               sub: f.peakDayDate ?? "")
+                    }
+                    if let lines = f.lines, !lines.isEmpty {
+                        Text(store.t("flow.lines")).font(.subheadline).foregroundColor(.secondary)
+                        ForEach(lines, id: \.line) { ln in
+                            HStack {
+                                Text(ln.line)
+                                if let p = ln.period, !p.isEmpty {
+                                    Text(p).font(.footnote).foregroundColor(.secondary)
+                                }
+                                Spacer()
+                                Text(store.t("flow.wanDay", vars: ["n": flowNum(ln.dailyAvgWan)])).foregroundColor(.secondary)
+                            }
+                        }
+                    }
+                    if let busy = f.busiestStations, !busy.isEmpty {
+                        Text(store.t("flow.stations")).font(.subheadline).foregroundColor(.secondary)
+                        ForEach(busy, id: \.station) { bs in
+                            HStack {
+                                Text(bs.station)
+                                if let p = bs.period, !p.isEmpty {
+                                    Text(p).font(.footnote).foregroundColor(.secondary)
+                                }
+                                Spacer()
+                                Text(store.t("flow.wanDay", vars: ["n": flowNum(bs.dailyWan)])).foregroundColor(.secondary)
+                            }
+                        }
+                    }
+                }
+            }
+            Section {
+                Text(store.t("flow.note")).font(.footnote).foregroundColor(.secondary)
+            }
+        }
+        .navigationTitle(store.t("more.flow"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button(action: { flow.refreshDaily() }) {
+                    if flow.refreshing {
+                        ProgressView()
+                    } else {
+                        Text(store.t("flow.refresh"))
+                    }
+                }
+                .disabled(flow.refreshing)
+            }
+        }
+        .onAppear { flow.refreshDaily() }
+    }
+
+    private func flowKV(_ k: String, _ v: String, sub: String, derived: Bool = false) -> some View {
+        HStack(spacing: 8) {
+            Text(k).foregroundColor(.secondary)
+            Text(v).font(.headline)
+            if derived {
+                Text(store.t("flow.derived")).font(.caption).foregroundColor(.secondary)
+            }
+            Spacer()
+            if !sub.isEmpty {
+                Text(sub).font(.footnote).foregroundColor(.secondary)
+            }
+        }
+    }
+}
+
+// MARK: - Briefing
+
+struct BriefingView: View {
+    @EnvironmentObject var store: SettingsStore
+    @StateObject private var briefing = BriefingStore()
+    private var items: [BriefingItem] { briefing.items(for: store.city) }
+
+    var body: some View {
+        List {
+            if items.isEmpty {
+                Text(store.t("more.briefing.empty")).foregroundColor(.secondary)
+            }
+            ForEach(items) { item in
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 8) {
+                        Circle().fill(Color(hex: item.color)).frame(width: 10, height: 10)
+                        Text(item.text(item.title, item.title_en, lang: store.effectiveLanguage))
+                            .font(.headline)
+                    }
+                    Text(item.text(item.summary, item.summary_en, lang: store.effectiveLanguage))
+                        .font(.subheadline).foregroundColor(.secondary)
+                    let srcText = item.text(item.source ?? "", item.source_en, lang: store.effectiveLanguage)
+                    if !srcText.isEmpty {
+                        Text(store.t("more.briefing.source", vars: ["s": srcText])).font(.footnote).foregroundColor(.secondary)
+                    }
+                    Text(item.text(item.date, item.date_en, lang: store.effectiveLanguage))
+                        .font(.footnote).foregroundColor(.secondary)
+                }
+                .padding(.vertical, 4)
+            }
+            Section {
+                Text(store.t("more.briefing.updated", vars: ["d": briefing.updated]))
+                    .font(.footnote).foregroundColor(.secondary)
+            }
+        }
+        .navigationTitle(store.t("more.briefing"))
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear { briefing.refresh() }
+    }
+}
+
+// MARK: - Train search
+
+struct TrainsView: View {
+    @EnvironmentObject var store: SettingsStore
+    @StateObject private var trains = TrainsStore()
+    @State private var query = ""
+
+    // Verbatim from web TRAIN_OFFICIAL_SITES (template.html).
+    private static let officialSites: [String: String] = [
+        "bj": "https://www.bjsubway.com", "sh": "https://www.shmetro.com",
+        "cd": "https://www.chengdurail.com", "sz": "https://www.szmc.net",
+        "cq": "https://www.cqmetro.cn", "tj": "https://www.tjgdjt.com",
+        "qd": "https://www.qd-metro.com", "sy": "https://www.symtc.com",
+        "cc": "https://www.ccqg.com", "dl": "https://www.dltransgrp.com",
+        "wx": "http://www.wxmetro.net", "hb": "http://www.harbin-metro.com",
+    ]
+
+    private var groups: [(city: TrainCity, trains: [TrainEntry])] {
+        query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? [] : trains.results(for: query)
+    }
+
+    private var officialSite: (name: String, url: String)? {
+        guard groups.count == 1, let url = Self.officialSites[groups[0].city.key] else { return nil }
+        return (groups[0].city.name, url)
+    }
+
+    var body: some View {
+        List {
+            if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                Text(store.t("more.trains.hint")).foregroundColor(.secondary)
+            } else if groups.isEmpty {
+                Text(store.t("more.trains.none")).foregroundColor(.secondary)
+            }
+            if let site = officialSite {
+                Section {
+                    Button(action: {
+                        if let u = URL(string: site.url) {
+                            store.bridge?.settingsOpenExternal(u, fallback: nil)
+                        }
+                    }) {
+                        HStack {
+                            Text(store.t("more.trains.site", vars: ["name": site.name])).foregroundColor(.primary)
+                            Spacer()
+                            Image(systemName: "arrow.up.right").font(.footnote).foregroundColor(.secondary)
+                        }
+                    }
+                }
+            }
+            ForEach(groups.indices, id: \.self) { gi in
+                let group = groups[gi]
+                Section(store.effectiveLanguage == .english ? (group.city.name_en ?? group.city.name) : group.city.name) {
+                    ForEach(group.trains, id: \.model) { tr in
+                        VStack(alignment: .leading, spacing: 2) {
+                            if let img = tr.img, let u = URL(string: img) {
+                                AsyncImage(url: u) { image in
+                                    image.resizable().scaledToFit()
+                                } placeholder: {
+                                    Color.clear.frame(height: 0)
+                                }
+                                .frame(maxHeight: 120)
+                            }
+                            Text(tr.model).font(.headline)
+                            Text("\(tr.maker) · \(tr.line)").font(.subheadline).foregroundColor(.secondary)
+                            if let spec = tr.spec {
+                                Text(spec).font(.footnote).foregroundColor(.secondary)
+                            }
+                        }
+                        .padding(.vertical, 2)
+                    }
+                }
+            }
+            Section {
+                Text(store.t("more.trains.source")).font(.footnote).foregroundColor(.secondary)
+            }
+        }
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: store.t("more.trains.ph"))
+        .navigationTitle(store.t("more.trains"))
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear { trains.refresh() }
+    }
+}
+
+// MARK: - Toolbox （工具箱 BETA: ViTool / RMP / 预留检索）
+
+struct ToolboxView: View {
+    @EnvironmentObject var store: SettingsStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var gatePw = ""
+    @State private var gateErr = false
+    @State private var gateUnlocked = false
+
+    var body: some View {
+        Group {
+            if gateUnlocked {
+                List {
+                    NavigationLink(destination: ToolPasswordView(tool: .vitool)) {
+                        HStack(spacing: 12) {
+                            SetIcon(name: "SetIconTest")
+                            Text(store.t("more.test")).foregroundColor(.primary)
+                            BetaBadge()
+                        }
+                    }
+                    NavigationLink(destination: ToolPasswordView(tool: .rmp)) {
+                        HStack(spacing: 12) {
+                            SetIcon(name: "SetIconRmp")
+                            Text("RMP").foregroundColor(.primary)
+                            BetaBadge()
+                        }
+                    }
+                    NavigationLink(destination: ReservedView()) {
+                        HStack(spacing: 12) {
+                            SetIcon(name: "SetIconReserved", darkName: "SetIconReservedDark")
+                            Text(store.t("more.reserved")).foregroundColor(.primary)
+                            BetaBadge()
+                        }
+                    }
+                }
+            } else {
+                // Entry password gate (user 2026-11-29): same style as
+                // the tool password pages — nav back + Cancel / OK,
+                // no full-width Back button.
+                List {
+                    Section {
+                        SecureField(store.t("more.test.pw"), text: $gatePw)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled(true)
+                            .onSubmit { unlockGate() }
+                    }
+                    Section {
+                        HStack(spacing: 12) {
+                            Button(store.t("native.cancel")) { dismiss() }
+                                .buttonStyle(.bordered)
+                            Spacer()
+                            Button(store.t("more.test.ok")) { unlockGate() }
+                                .buttonStyle(.borderedProminent)
+                        }
+                    }
+                    if gateErr {
+                        Section {
+                            Text(store.t("more.test.wrong")).foregroundColor(.red).font(.footnote)
+                        }
+                    }
+                }
+            }
+        }
+        .navigationTitle(store.t("more.moreTools"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func unlockGate() {
+        if gatePw.trimmingCharacters(in: .whitespacesAndNewlines) == "aB3xK8mP2vL5nQ4z" {
+            gateErr = false
+            gateUnlocked = true
+        } else {
+            gateErr = true
+        }
+    }
+}
+
+enum ToolboxTool {
+    case vitool, rmp
+    var url: URL {
+        switch self {
+        case .vitool: return URL(string: "https://centralgo.site/vitool/vitool.html")!
+        case .rmp: return URL(string: "https://railmapgen.org/?app=rmp")!
+        }
+    }
+    var title: String { self == .rmp ? "RMP" : "ViTool" }
+}
+
+/// Password gate for the toolbox web tools. Native page: navigation
+/// back (top-left) + Cancel / OK only — no full-width Back button
+/// (user 2026-11-29). Exiting via the nav back always works.
+struct ToolPasswordView: View {
+    @EnvironmentObject var store: SettingsStore
+    @Environment(\.dismiss) private var dismiss
+    let tool: ToolboxTool
+    @State private var pw = ""
+    @State private var pwErr = false
+    @State private var unlocked = false
+
+    var body: some View {
+        Group {
+            if unlocked {
+                ToolWebView(url: tool.url)
+            } else {
+                List {
+                    Section {
+                        SecureField(store.t("more.test.pw"), text: $pw)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled(true)
+                            .onSubmit { unlock() }
+                    }
+                    Section {
+                        HStack(spacing: 12) {
+                            Button(store.t("native.cancel")) { dismiss() }
+                                .buttonStyle(.bordered)
+                            Spacer()
+                            Button(store.t("more.test.ok")) { unlock() }
+                                .buttonStyle(.borderedProminent)
+                        }
+                    }
+                    if pwErr {
+                        Section {
+                            Text(store.t("more.test.wrong")).foregroundColor(.red).font(.footnote)
+                        }
+                    }
+                }
+            }
+        }
+        .navigationTitle(tool.title)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func unlock() {
+        // Same check as the web's unlockTest (template.html).
+        let want = tool == .rmp ? "ASDF-BJ-2184" : "ASDF-BJ-0211"
+        if pw.trimmingCharacters(in: .whitespacesAndNewlines) == want {
+            pwErr = false
+            unlocked = true
+        } else {
+            pwErr = true
+        }
+    }
+}
+
+struct ToolWebView: UIViewRepresentable {
+    let url: URL
+    func makeUIView(context: Context) -> WKWebView {
+        let wv = WKWebView()
+        wv.load(URLRequest(url: url))
+        return wv
+    }
+    func updateUIView(_ uiView: WKWebView, context: Context) {}
+}
+
+// MARK: - Reserved structures （预留检索）
+
+struct ReservedView: View {
+    @EnvironmentObject var store: SettingsStore
+    @StateObject private var reserved = ReservedStore()
+    @State private var query = ""
+
+    var body: some View {
+        List {
+            ForEach(reserved.groups(query: query), id: \.lines) { group in
+                Section(group.lines) {
+                    ForEach(group.items, id: \.station) { e in
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(spacing: 8) {
+                                Text(e.station).font(.headline)
+                                Spacer()
+                                ForEach(reserved.chips[e.station] ?? [], id: \.name) { chip in
+                                    Text(chip.name)
+                                        .font(.system(size: 11, weight: .bold))
+                                        .foregroundColor(Color(hex: chip.text))
+                                        .padding(.horizontal, 6).padding(.vertical, 2)
+                                        .background(Color(hex: chip.color))
+                                        .clipShape(RoundedRectangle(cornerRadius: 5))
+                                }
+                                if let r = e.reserved, !r.isEmpty {
+                                    Text(r)
+                                        .font(.system(size: 11, weight: .bold))
+                                        .foregroundColor(.white)
+                                        .padding(.horizontal, 6).padding(.vertical, 2)
+                                        .background(Color.gray)
+                                        .clipShape(RoundedRectangle(cornerRadius: 5))
+                                }
+                            }
+                            if let loc = e.location, !loc.isEmpty {
+                                HStack(alignment: .top, spacing: 6) {
+                                    Text(store.t("rsv.location")).foregroundColor(.secondary).font(.footnote)
+                                    Text(loc).font(.footnote)
+                                }
+                            }
+                            if let st = e.status, !st.isEmpty {
+                                HStack(alignment: .top, spacing: 6) {
+                                    Text(store.t("rsv.status")).foregroundColor(.secondary).font(.footnote)
+                                    Text(st).font(.footnote)
+                                }
+                            }
+                        }
+                        .padding(.vertical, 2)
+                    }
+                }
+            }
+            if reserved.groups(query: query).isEmpty {
+                Text(store.t("rsv.empty")).foregroundColor(.secondary)
+            }
+        }
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: store.t("rsv.searchPh"))
+        .navigationTitle(store.t("more.reserved"))
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear { reserved.fetchChips(bridge: store.bridge) }
+    }
+}
+
+// MARK: - Siri
+
+struct SiriView: View {
+    @EnvironmentObject var store: SettingsStore
+    private let shortcutIDs = ["openApp", "firstTrain", "lastTrain", "planRoute",
+                               "nearestStation", "timetable", "lineMap", "diagram"]
+
+    var body: some View {
+        List {
+            Section {
+                Text(store.t("siri.intro")).font(.footnote).foregroundColor(.secondary)
+            }
+            Section {
+                ForEach(shortcutIDs, id: \.self) { id in
+                    Button(action: { store.addShortcut(id) }) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(store.t("siri.\(id)")).font(.headline).foregroundColor(.primary)
+                            Text(store.t("siri.say", vars: ["p": store.t("siri.\(id).p")]))
+                                .font(.subheadline).foregroundColor(.secondary)
+                        }
+                        .padding(.vertical, 2)
+                    }
+                }
+            }
+            Section {
+                Button(action: { store.requestNotif() }) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(store.t("siri.notif")).font(.headline).foregroundColor(.primary)
+                        Text(store.t("siri.notif.desc")).font(.subheadline).foregroundColor(.secondary)
+                    }
+                    .padding(.vertical, 2)
+                }
+            }
+        }
+        .navigationTitle(store.t("more.siri"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+// MARK: - Profile (local only) + Home City
+
+struct ProfileView: View {
+    @EnvironmentObject var store: SettingsStore
+    @State private var nameDraft: String = ""
+    @State private var avatarDraft: String = ""
+    @State private var showPicker = false
+    @State private var logoutArmed = false
+
+    var body: some View {
+        List {
+            Section {
+                HStack {
+                    Spacer()
+                    VStack(spacing: 8) {
+                        Button(action: { showPicker = true }) {
+                            avatarView(size: 88)
+                        }
+                        .buttonStyle(.plain)
+                        Text(store.t("profile.avatarHint")).font(.footnote).foregroundColor(.secondary)
+                    }
+                    Spacer()
+                }
+                .padding(.vertical, 8)
+            }
+            Section {
+                HStack {
+                    Text(store.t("profile.name"))
+                    TextField(store.t("profile.namePh"), text: $nameDraft)
+                        .multilineTextAlignment(.trailing)
+                        .onChange(of: nameDraft) { v in
+                            if v.count > 24 { nameDraft = String(v.prefix(24)) }
+                        }
+                }
+                HStack {
+                    Text("ID")
+                    Spacer()
+                    Text(store.profile?.id ?? store.t("profile.idAuto")).foregroundColor(.secondary)
+                }
+                if let p = store.profile {
+                    HStack {
+                        Text(store.t("profile.since"))
+                        Spacer()
+                        Text(p.since).foregroundColor(.secondary)
+                    }
+                }
+                NavigationLink(destination: CommonCityView()) {
+                    HStack {
+                        Text(store.t("profile.commonCity")).foregroundColor(.primary)
+                        Spacer()
+                        Text(commonCityName).foregroundColor(.secondary)
+                    }
+                }
+            }
+            Section {
+                Button(action: { store.saveProfile(name: nameDraft, avatarDataURI: avatarDraft) }) {
+                    HStack { Spacer(); Text(store.profile == nil ? store.t("profile.login") : store.t("profile.save")); Spacer() }
+                }
+            }
+            if store.profile != nil {
+                Section {
+                    Button(action: {
+                        if !logoutArmed {
+                            logoutArmed = true
+                            Task {
+                                try? await Task.sleep(nanoseconds: 3_000_000_000)
+                                logoutArmed = false
+                            }
+                        } else {
+                            logoutArmed = false
+                            store.logoutProfile()
+                            nameDraft = ""
+                            avatarDraft = ""
+                        }
+                    }) {
+                        HStack { Spacer(); Text(logoutArmed ? store.t("profile.logoutConfirm") : store.t("profile.logout")).foregroundColor(.red); Spacer() }
+                    }
+                }
+            }
+        }
+        .navigationTitle(store.t("profile.title"))
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            nameDraft = store.profile?.name ?? ""
+            avatarDraft = store.profile?.avatar ?? ""
+            store.refreshFromWeb()
+        }
+        .sheet(isPresented: $showPicker) {
+            AvatarPicker { dataURI in avatarDraft = dataURI }
+        }
+    }
+
+    private var commonCityName: String {
+        guard let cc = store.profile?.commonCity,
+              SettingsData.cities.contains(where: { $0.key == cc }) else {
+            return store.t("profile.commonCityUnset")
+        }
+        return SettingsData.cityName(cc, lang: store.effectiveLanguage)
+    }
+
+    private func avatarView(size: CGFloat) -> some View {
+        Group {
+            if let data = Data(base64Encoded: avatarDraft.dataURIBody()), let img = UIImage(data: data) {
+                Image(uiImage: img).resizable().scaledToFill().frame(width: size, height: size).clipShape(Circle())
+            } else if let p = store.profile, !p.avatar.isEmpty,
+                      let data = Data(base64Encoded: p.avatar.dataURIBody()), let img = UIImage(data: data) {
+                Image(uiImage: img).resizable().scaledToFill().frame(width: size, height: size).clipShape(Circle())
+            } else if let name = nameDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? store.profile?.name : nameDraft,
+                      !name.isEmpty {
+                Circle().fill(Color.accentColor).frame(width: size, height: size)
+                    .overlay(Text(String(name.prefix(1))).font(.system(size: size * 0.4, weight: .semibold)).foregroundColor(.white))
+            } else {
+                Circle().fill(Color.secondary.opacity(0.2)).frame(width: size, height: size)
+                    .overlay(Image(systemName: "person.fill").font(.system(size: size * 0.45)).foregroundColor(.secondary))
+            }
+        }
+    }
+}
+
+struct CommonCityView: View {
+    @EnvironmentObject var store: SettingsStore
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        List {
+            Section {
+                Button(action: {
+                    store.recommendCommonCityByLoc()
+                    dismiss()
+                }) {
+                    HStack {
+                        Text(store.t("profile.commonCityLoc")).foregroundColor(.primary)
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.footnote).foregroundColor(.secondary)
+                    }
+                }
+            }
+            Section {
+                ForEach(SettingsData.cities, id: \.key) { city in
+                    Button(action: {
+                        store.setCommonCity(city.key)
+                        dismiss()
+                    }) {
+                        HStack(spacing: 12) {
+                            CityLogoImage(imageName: city.logoImageName)
+                            Text(store.effectiveLanguage == .english ? city.nameEn :
+                                 (store.effectiveLanguage == .zhHant ? city.nameHant : city.nameHans))
+                                .foregroundColor(.primary)
+                            Spacer()
+                            if store.profile?.commonCity == city.key {
+                                Image(systemName: "checkmark").foregroundColor(.accentColor)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .navigationTitle(store.t("profile.commonCity"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// PHPicker (PhotosUI, no photo-library permission needed) — same
+/// downscale as the web's onAvatarFile: max 256px, JPEG 0.85, white
+/// background, returned as a data URI.
+struct AvatarPicker: UIViewControllerRepresentable {
+    var onPick: (String) -> Void
+
+    func makeUIViewController(context: Context) -> PHPickerViewController {
+        var config = PHPickerConfiguration(photoLibrary: .shared())
+        config.filter = .images
+        config.selectionLimit = 1
+        let picker = PHPickerViewController(configuration: config)
+        picker.delegate = context.coordinator
+        return picker
+    }
+    func updateUIViewController(_ uiViewController: PHPickerViewController, context: Context) {}
+
+    func makeCoordinator() -> Coordinator { Coordinator(onPick: onPick) }
+
+    final class Coordinator: NSObject, PHPickerViewControllerDelegate {
+        let onPick: (String) -> Void
+        init(onPick: @escaping (String) -> Void) { self.onPick = onPick }
+        func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
+            picker.dismiss(animated: true)
+            guard let provider = results.first?.itemProvider,
+                  provider.canLoadObject(ofClass: UIImage.self) else { return }
+            provider.loadObject(ofClass: UIImage.self) { [weak self] object, _ in
+                guard let image = object as? UIImage else { return }
+                // Downscale to <=256px on a white background, JPEG 0.85.
+                let maxSide: CGFloat = 256
+                let scale = min(1.0, maxSide / max(image.size.width, image.size.height))
+                let size = CGSize(width: max(1, image.size.width * scale), height: max(1, image.size.height * scale))
+                let renderer = UIGraphicsImageRenderer(size: size)
+                let resized = renderer.image { _ in
+                    UIColor.white.setFill()
+                    UIRectFill(CGRect(origin: .zero, size: size))
+                    image.draw(in: CGRect(origin: .zero, size: size))
+                }
+                guard let data = resized.jpegData(compressionQuality: 0.85) else { return }
+                DispatchQueue.main.async {
+                    self?.onPick("data:image/jpeg;base64," + data.base64EncodedString())
+                }
+            }
+        }
+    }
+}
+
+// MARK: - About
+
+struct AboutView: View {
+    @EnvironmentObject var store: SettingsStore
+    @Environment(\.colorScheme) private var scheme
+
+    private var appIcon: UIImage? {
+        // Loose bundle files (decoded by build.sh from app/icons.json).
+        // Dark variant by theme; light artwork as fallback.
+        if scheme == .dark, let dark = UIImage(named: "AppIcon60x60@3x~dark") { return dark }
+        return UIImage(named: "AppIcon60x60@3x")
+    }
+
+    var body: some View {
+        List {
+            Section {
+                VStack(spacing: 8) {
+                    if let icon = appIcon {
+                        Image(uiImage: icon).resizable().scaledToFit().frame(width: 72, height: 72)
+                            .clipShape(RoundedRectangle(cornerRadius: 16))
+                    }
+                    Text(store.t("app.name")).font(.headline)
+                    Text(store.t("more.about.desc")).font(.subheadline).foregroundColor(.secondary)
+                    Button(action: { store.showFullVersion.toggle() }) {
+                        Text(store.t("more.version", vars: ["v": store.showFullVersion
+                            ? "v\(store.shortVersion) (\(store.buildVersion))"
+                            : store.shortVersion]))
+                            .font(.subheadline).foregroundColor(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+                Text(store.t("more.about.disclaimer")).font(.footnote).foregroundColor(.secondary)
+            }
+            Section {
+                Button(action: { store.openRepo() }) {
+                    HStack { Text(store.t("more.repo")).foregroundColor(.primary); Spacer(); Image(systemName: "chevron.right").font(.footnote).foregroundColor(.secondary) }
+                }
+                Button(action: { store.openRepo() }) {
+                    HStack { Text(store.t("more.about.github")).foregroundColor(.primary); Spacer(); Text("Andy-transport").foregroundColor(.secondary); Image(systemName: "chevron.right").font(.footnote).foregroundColor(.secondary) }
+                }
+                Button(action: { store.openDouyin(userID: "351453703") }) {
+                    HStack { Text(store.t("more.about.compile")).foregroundColor(.primary); Spacer(); Text("351453703").foregroundColor(.secondary); Image(systemName: "chevron.right").font(.footnote).foregroundColor(.secondary) }
+                }
+                Button(action: { store.openDouyin(userID: "xlcty199") }) {
+                    HStack { Text(store.t("more.about.test")).foregroundColor(.primary); Spacer(); Text("xlcty199").foregroundColor(.secondary); Image(systemName: "chevron.right").font(.footnote).foregroundColor(.secondary) }
+                }
+                Button(action: { store.openDouyin(userID: "75387112248") }) {
+                    HStack { Text(store.t("more.about.debug")).foregroundColor(.primary); Spacer(); Text("75387112248").foregroundColor(.secondary); Image(systemName: "chevron.right").font(.footnote).foregroundColor(.secondary) }
+                }
+            }
+        }
+        .navigationTitle(store.t("more.about"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}

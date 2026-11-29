@@ -6,13 +6,12 @@
 set -e
 cd "$(dirname "$0")"
 
-echo "== 0. select Xcode (prefer 27.3 beta, then 27.2/27.1/27.0) =="
+echo "== 0. select Xcode (pinned to 27.2 only, user rule) =="
 echo "Installed Xcode versions:"
 ls -d /Applications/Xcode*.app 2>/dev/null || echo "(none found)"
-# Try Xcode 27.3 beta first (user request), then 27.2, 27.1, 27.0.
-# The Scene lifecycle migration fixed the SDK 27 launch crash, so SDK 27.x is safe.
+# Pinned to Xcode 27.2 only (user rule: all builds use SDK 27.2).
 XCODE_SEL=""
-for v in 27.3 27.2 27.1 27.0; do
+for v in 27.2; do
   CAND=$(ls -d /Applications/Xcode_${v}*.app 2>/dev/null | head -n 1)
   if [ -n "$CAND" ]; then XCODE_SEL="$CAND"; break; fi
 done
@@ -58,7 +57,7 @@ mkdir -p build/obj
 # harvest below emits NO .swiftconstvalues at all (experiments 1-3,
 # 2026-11-21); with it plus the plain-AppIntent declarations the
 # harvest produces the real 57 KB file the metadata step consumes.
-SWIFT_SOURCES="app/AppDelegate.swift app/AppIntents.swift app/SearchConditionsViewController.swift app/AppearanceView.swift app/LanguageView.swift app/LiveActivity/TripAttributes.swift"
+SWIFT_SOURCES="app/AppDelegate.swift app/AppIntents.swift app/SearchConditionsViewController.swift app/AppearanceView.swift app/LanguageView.swift app/LiveActivity/TripAttributes.swift app/SettingsStore.swift app/SettingsStrings.swift app/SettingsData.swift app/SettingsSeedData.swift app/SettingsViews.swift app/SettingsHosting.swift"
 xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.0 -O -parse-as-library -emit-const-values \
   -const-gather-protocols-list Metro_const_extract_protocols.json \
   -module-name Metro -c \
@@ -68,7 +67,7 @@ xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.0 -O -parse-as-library -emi
 ls -la build/obj/*.swiftconstvalues || echo "WARNING: no .swiftconstvalues produced"
 xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.0 -O -parse-as-library -emit-const-values \
   -module-name Metro \
-  -framework UIKit -framework WebKit -framework AppIntents -framework UserNotifications -Xlinker -weak_framework -Xlinker ActivityKit \
+  -framework UIKit -framework WebKit -framework AppIntents -framework UserNotifications -framework SwiftUI -framework PhotosUI -Xlinker -weak_framework -Xlinker ActivityKit \
   $SWIFT_SOURCES -o "build/Payload/Subway Tools.app/Subway Tools"
 # The metadata processor locates the module's const values beside the
 # binary (Xcode leaves them in the products dir during its run); copy
@@ -336,6 +335,41 @@ python3 -c "import base64; open('build/Payload/Subway Tools.app/ChangshaLogo.png
 python3 -c "import base64; open('build/Payload/Subway Tools.app/FuzhouLogo.png','wb').write(base64.b64decode(open('web/fuzhou/logo.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/KunmingLogo.png','wb').write(base64.b64decode(open('web/kunming/logo.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/NanchangLogo.png','wb').write(base64.b64decode(open('web/nanchang/logo.b64').read()))"
+# Native Settings (26H08): test-line tile icons (web/seticon-*.b64 -> SetIcon*.png,
+# same artwork the web Settings rows use), formal-line glyph fallbacks
+# (app/settings-icon-*.b64 -> SettingsIcon*.png), and the More-cities logos
+# (web/upcoming-logos/*.b64 -> SoonLogo_<stem>.png).
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconAbout.png','wb').write(base64.b64decode(open('web/seticon-about.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconAppearance.png','wb').write(base64.b64decode(open('web/seticon-appearance.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconBriefing.png','wb').write(base64.b64decode(open('web/seticon-briefing.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconCellular.png','wb').write(base64.b64decode(open('web/seticon-cellular.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconClearCache.png','wb').write(base64.b64decode(open('web/seticon-clearcache.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconFeatures.png','wb').write(base64.b64decode(open('web/seticon-features.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconFlow.png','wb').write(base64.b64decode(open('web/seticon-flow.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconGeneral.png','wb').write(base64.b64decode(open('web/seticon-general.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconLanguage.png','wb').write(base64.b64decode(open('web/seticon-language.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconLocation.png','wb').write(base64.b64decode(open('web/seticon-location.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconMileage.png','wb').write(base64.b64decode(open('web/seticon-mileage.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconMoreTools.png','wb').write(base64.b64decode(open('web/seticon-moretools.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconPrivacy.png','wb').write(base64.b64decode(open('web/seticon-privacy.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconReserved.png','wb').write(base64.b64decode(open('web/seticon-reserved.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconReservedDark.png','wb').write(base64.b64decode(open('web/seticon-reserved-dark.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconRmp.png','wb').write(base64.b64decode(open('web/seticon-rmp.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconSiri.png','wb').write(base64.b64decode(open('web/seticon-siri.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconSiriDark.png','wb').write(base64.b64decode(open('web/seticon-siri-dark.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconTest.png','wb').write(base64.b64decode(open('web/seticon-test.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconTrains.png','wb').write(base64.b64decode(open('web/seticon-trains.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconUpcoming.png','wb').write(base64.b64decode(open('web/seticon-upcoming.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconWifi.png','wb').write(base64.b64decode(open('web/seticon-wifi.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SettingsIconGeneral.png','wb').write(base64.b64decode(open('app/settings-icon-general.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SettingsIconAbout.png','wb').write(base64.b64decode(open('app/settings-icon-about.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SettingsIconWhatsNew.png','wb').write(base64.b64decode(open('app/settings-icon-whatsnew.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SettingsIconUpcoming.png','wb').write(base64.b64decode(open('app/settings-icon-upcoming.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SettingsIconRanking.png','wb').write(base64.b64decode(open('app/settings-icon-ranking.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SettingsIconBriefing.png','wb').write(base64.b64decode(open('app/settings-icon-briefing.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SettingsIconTrains.png','wb').write(base64.b64decode(open('app/settings-icon-trains.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SettingsIconStructure.png','wb').write(base64.b64decode(open('app/settings-icon-structure.b64').read()))"
+for f in web/upcoming-logos/*.b64; do stem=$(basename "$f" .b64); python3 -c "import base64,sys; open('build/Payload/Subway Tools.app/SoonLogo_'+sys.argv[1]+'.png','wb').write(base64.b64decode(open(sys.argv[2]).read()))" "$stem" "$f"; done
 python3 -c "import base64; [open('build/Payload/Subway Tools.app/TimetableIcon' + s + '.png','wb').write(base64.b64decode(open('web/timetable-icon' + s + '.b64').read())) for s in ['', '@2x', '@3x']]"
 
 echo "== 3a. app icon asset catalog (Assets.car, dark home-screen icon) =="

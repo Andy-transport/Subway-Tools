@@ -255,6 +255,11 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // a full-screen native grouped list, opened by the web's
     // "openLanguage" post. Nil while closed.
     var languageView: LanguageView?
+    // Native Settings page (26H08 sync): the 设置 tab is SwiftUI now
+    // (SettingsHosting.swift). Nil while closed.
+    var settingsStore: SettingsStore?
+    var settingsHosting: SettingsHostingController?
+    var settingsActive = false
     var tabBar: UITabBar!
     // Last bottom-clearance value reported to the web (26E115,
     // reportBarFrame): the distance from the screen's bottom edge
@@ -1111,6 +1116,8 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         if let lv = languageView {
             lv.relocalize(pageTitle: L("more.lang"), systemTitle: L("more.lang.system"), hansTitle: L("more.lang.hans"), hantTitle: L("more.lang.hant"), enTitle: L("more.lang.en"), systemDetail: systemLangDisplayName())
         }
+        // Native Settings page follows the persisted language at once.
+        settingsStore?.reloadFromDefaults()
     }
 
     override func viewDidLoad() {
@@ -4965,8 +4972,11 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             // 26H03 (user 2026-11-29): pinned = outline ring in
             // the badge's own text colour only — the green ✓
             // disc is gone (mirrors applyBadges + web .locked).
+            // 26H08: in dark mode the ring goes white — a dark-blue
+            // text colour (Beijing 7/9/13/14/19...) vanished into
+            // the dark background (mirrors web html.dark override).
             badge.layer.borderWidth = 2
-            badge.layer.borderColor = fg.cgColor
+            badge.layer.borderColor = traitCollection.userInterfaceStyle == .dark ? UIColor.white.cgColor : fg.cgColor
         }
         let tap = UIButton(type: .custom)
         tap.frame = badge.bounds
@@ -5912,7 +5922,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             b.contentEdgeInsets = UIEdgeInsets(top: 0, left: compact ? 4 : 6, bottom: 0, right: compact ? 4 : 6)
             b.setTitle(name, for: .normal)
             b.layer.borderWidth = pinned ? 2 : 0
-            b.layer.borderColor = fg.cgColor
+            // 26H08: dark mode ring goes white (a dark text colour
+            // vanished into the dark background; mirrors web).
+            b.layer.borderColor = traitCollection.userInterfaceStyle == .dark ? UIColor.white.cgColor : fg.cgColor
             b.backgroundColor = bg
             b.setTitleColor(fg, for: .normal)
             b.isHidden = false
@@ -6728,6 +6740,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     func setWebTab(index: Int) {
         guard index >= 0 && index < tabKeys.count else { return }
         let key = tabKeys[index]
+        // Leaving the Settings tab: take the native Settings page down
+        // first so the web view is visible again before it switches.
+        if key != "more" && settingsActive { dismissNativeSettings() }
         currentTab = key
         setTopChromeHidden(false) // 26E126 R: a tab switch always re-shows the top chrome.
         // 26F128 F: sub-view chrome (back button + strip) belongs to
@@ -6750,7 +6765,17 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // next structFrame post reports panel: false).
         if key != "more" { hideStructChrome() }
         if key != "more" { hidePwButtons() }
-        webView.evaluateJavaScript("window.metroApp && window.metroApp.setTab('\(key)')", completionHandler: nil)
+        // Native Settings tab (26H08 sync): the Settings page is
+        // SwiftUI now — the web's #moreSheet is never shown, so the
+        // web's setTab('more') is skipped (its tab stays on the
+        // previous tab, which is harmless: leaving Settings always
+        // calls setTab(newKey)). The other four tabs are untouched
+        // and still go through the web.
+        if key == "more" {
+            presentNativeSettings()
+        } else {
+            webView.evaluateJavaScript("window.metroApp && window.metroApp.setTab('\(key)')", completionHandler: nil)
+        }
     }
 
     @objc func handleTabSwipe(_ gesture: UISwipeGestureRecognizer) {
@@ -7791,6 +7816,21 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         guard url.scheme == "subwaymotion", let host = url.host else { return }
         let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
         func q(_ name: String) -> String? { query.first(where: { $0.name == name })?.value }
+        // 26H08 (user Siri spec): optional city parameter. Switch
+        // city first, then let the web settle before any station
+        // name is resolved against the new city's data.
+        let validCities = ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx", "ly", "gz", "nj", "wh", "hz", "zz", "xa", "su", "hf", "jn", "cs", "fz", "km", "nc"]
+        if let cityParam = q("city"), validCities.contains(cityParam), cityParam != currentCity {
+            pickCity(cityParam)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
+                self?.applyDeepLinkBody(host: host, q: q)
+            }
+            return
+        }
+        applyDeepLinkBody(host: host, q: q)
+    }
+
+    private func applyDeepLinkBody(host: String, q: (String) -> String?) {
         switch host {
         case "open":
             setWebTab(index: 0)
@@ -7806,6 +7846,15 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             if let station = q("station"), !station.isEmpty { js += ",station:\(jsString(station))" }
             js += "})}"
             webView.evaluateJavaScript(js, completionHandler: nil)
+            // 26H08: resolve the station in the web — found opens
+            // its timetable page; not found prefills the timetable
+            // search so the user picks from the filtered list
+            // (voice-recognised names are often slightly off; never
+            // a silent no-op, never a bare error).
+            if let station = q("station"), !station.isEmpty {
+                let resolveJS = "(function(){var a=window.metroApp;if(!a)return;var st=a.resolveStation(\(jsString(station)));if(st){a.pickTtStation(st);}else{a.ttQuery=\(jsString(station));}})()"
+                webView.evaluateJavaScript(resolveJS, completionHandler: nil)
+            }
         case "route":
             setWebTab(index: 0)
             let from = q("from") ?? ""
@@ -7816,16 +7865,19 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             if !to.isEmpty {
                 webView.evaluateJavaScript("window.metroApp && window.metroApp.setNativeQuery('to', \(jsString(to)))", completionHandler: nil)
             }
-            // doSearch() only when BOTH stations are given. With a
-            // missing station it would run on empty fields; leave the
-            // transfer tab open instead so the user can pick the
-            // stations. (PlanRoute's from/to are required parameters,
-            // so Siri / the Shortcuts editor prompts for them; this
-            // guard is for a deep link opened without parameters.)
-            // doSearch() resolves the names via resolveStation(); if a
-            // name does not match a station the web shows its own error.
+            // doSearch() only when BOTH stations are given AND both
+            // resolve. With a missing station it would run on empty
+            // fields; with an unresolvable name the web shows its
+            // own error. 26H08: when a name does not resolve, leave
+            // the fields filled — the suggestion lists let the user
+            // pick the right stations (no error, no silent no-op).
             if !from.isEmpty && !to.isEmpty {
-                webView.evaluateJavaScript("window.metroApp && window.metroApp.doSearch()", completionHandler: nil)
+                let checkJS = "(function(){var a=window.metroApp;if(!a)return false;return !!(a.resolveStation(\(jsString(from)))&&a.resolveStation(\(jsString(to))));})()"
+                webView.evaluateJavaScript(checkJS) { [weak self] result, _ in
+                    if (result as? Bool) == true {
+                        self?.webView.evaluateJavaScript("window.metroApp && window.metroApp.doSearch()", completionHandler: nil)
+                    }
+                }
             }
         case "nearby", "nearest-station":
             // 26H05: nearest-station is the user's named link
@@ -7837,9 +7889,20 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             setWebTab(index: 1)
         case "diagram":
             // 26H05: 打开某结构图 (user's named link,
-            // subwaymotion://diagram?name=XX).
+            // subwaymotion://diagram?name=XX). 26H08: an unknown
+            // station falls back to the station search prefilled
+            // with the name, so the user can pick.
             if let name = q("name"), !name.isEmpty {
-                webView.evaluateJavaScript("window.metroApp && window.metroApp.openStructFromRoute(\(jsString(name)))", completionHandler: nil)
+                let checkJS = "(function(){var a=window.metroApp;return !!(a&&a.resolveStation(\(jsString(name))));})()"
+                webView.evaluateJavaScript(checkJS) { [weak self] result, _ in
+                    guard let self = self else { return }
+                    if (result as? Bool) == true {
+                        self.webView.evaluateJavaScript("window.metroApp && window.metroApp.openStructFromRoute(\(jsString(name)))", completionHandler: nil)
+                    } else {
+                        self.setWebTab(index: 2)
+                        self.webView.evaluateJavaScript("window.metroApp && (window.metroApp.query = \(jsString(name)))", completionHandler: nil)
+                    }
+                }
             }
         case "timetable":
             setWebTab(index: 3)
