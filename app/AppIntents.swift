@@ -1102,7 +1102,14 @@ struct SubwayToolsShortcuts: AppShortcutsProvider {
         )
         AppShortcut(
             intent: PlanRouteIntent(),
-            phrases: ["\(.applicationName)从\(\.$from)到\(\.$to)", "从\(\.$from)到\(\.$to)怎么走", "用 \(.applicationName) 规划路线", "规划路线"],
+            // 26H08 (user 2026-11-29 "提示词应该是从哪个站出发到达
+            // 哪个站 不跳菜单"): the one-sentence two-station form
+            // comes first so "从X出发到达Y" fills both parameters
+            // in one utterance — no per-parameter follow-up, no
+            // station picker. The older 从…到… forms stay as
+            // alternates; the no-parameter forms still fall back
+            // to the requestValueDialog questions.
+            phrases: ["\(.applicationName)从\(\.$from)出发到达\(\.$to)", "从\(\.$from)出发到达\(\.$to)", "\(.applicationName)从\(\.$from)到\(\.$to)", "从\(\.$from)到\(\.$to)怎么走", "用 \(.applicationName) 规划路线", "规划路线"],
             shortTitle: "规划路线",
             systemImageName: "arrow.triangle.2.circlepath"
         )
