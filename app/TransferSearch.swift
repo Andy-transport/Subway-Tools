@@ -1,0 +1,204 @@
+import Foundation
+
+// MARK: - Station search, nearby, history (native Transfer page)
+//
+// Ports of the web's resolveStation / suggestList / sortByLineOrder /
+// filteredStations / showNearbyStations math, plus the search
+// history (same JSON shape and UserDefaults key as the web's
+// localStorage 'metro-search-history').
+
+extension TransferEngine {
+
+    func resolveStation(_ q0: String?) -> TransferStation? {
+        guard var q = q0 else { return nil }
+        q = q.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if q.isEmpty { return nil }
+        var matches: [TransferStation] = []
+        for st in data.stations {
+            if st.n.lowercased() == q { return st }
+            if st.n.contains(q) || st.py.contains(q) || st.ini.contains(q) {
+                matches.append(st)
+            }
+        }
+        return matches.count == 1 ? matches[0] : nil
+    }
+
+    /// Web sortByLineOrder: first-seen line rank, then position
+    /// along that line; original order breaks remaining ties.
+    func sortByLineOrder(_ list: [TransferStation]) -> [TransferStation] {
+        if list.isEmpty { return list }
+        let rankPos: (rank: [String: Int], pos: [String: Int])
+        if let cache = lineRankCache {
+            rankPos = cache
+        } else {
+            var rank: [String: Int] = [:]
+            var pos: [String: Int] = [:]
+            for (li, key) in data.lineOrder.enumerated() {
+                let sts = data.lines[key]?.stations ?? []
+                for (si, name) in sts.enumerated() where rank[name] == nil {
+                    rank[name] = li
+                    pos[name] = si
+                }
+            }
+            rankPos = (rank, pos)
+            lineRankCache = rankPos
+        }
+        return list.enumerated().sorted { a, b in
+            let ra = rankPos.rank[a.element.n] ?? 9999
+            let rb = rankPos.rank[b.element.n] ?? 9999
+            if ra != rb { return ra < rb }
+            let pa = rankPos.pos[a.element.n] ?? 9999
+            let pb = rankPos.pos[b.element.n] ?? 9999
+            if pa != pb { return pa < pb }
+            return a.offset < b.offset
+        }.map { $0.element }
+    }
+
+    struct Suggestion {
+        var st: TransferStation
+        var lines: [LineBadgeInfo]
+    }
+
+    /// Web suggestList: substring match over name / Traditional name
+    /// / pinyin / initials, query stripped of zero-width + spaces,
+    /// sorted by line order, one row per station, cap 8.
+    func suggestList(query rawQuery: String) -> [Suggestion] {
+        var q = rawQuery
+        q = q.unicodeScalars.filter { !($0.value >= 0x200B && $0.value <= 0x200D) && $0.value != 0xFEFF }
+            .map { String($0) }.joined()
+        q = q.filter { !$0.isWhitespace }.lowercased()
+        if q.isEmpty { return [] }
+        var matched: [TransferStation] = []
+        for st in data.stations {
+            if st.n.contains(q) || transferToHant(st.n).contains(q)
+                || st.py.contains(q) || st.ini.contains(q) {
+                matched.append(st)
+            }
+        }
+        matched = sortByLineOrder(matched)
+        var out: [Suggestion] = []
+        for st in matched where out.count < 8 {
+            out.append(Suggestion(st: st, lines: stationLines(st.n)))
+        }
+        return out
+    }
+
+    /// Web filteredStations (Search tab semantics; used for the
+    /// pick-from-search flow parity).
+    func filteredStations(query: String) -> [TransferStation] {
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let list: [TransferStation]
+        if q.isEmpty {
+            list = data.stations
+        } else {
+            list = Array(data.stations.filter {
+                $0.n.contains(q) || transferToHant($0.n).contains(q)
+                    || $0.py.contains(q) || $0.ini.contains(q)
+            }.prefix(200))
+        }
+        return sortByLineOrder(list)
+    }
+
+    // MARK: Nearby stations
+
+    func haversineKm(_ lat1: Double, _ lng1: Double, _ lat2: Double, _ lng2: Double) -> Double {
+        let R = 6371.0
+        let dLat = (lat2 - lat1) * Double.pi / 180
+        let dLng = (lng2 - lng1) * Double.pi / 180
+        let a = sin(dLat / 2) * sin(dLat / 2)
+            + cos(lat1 * Double.pi / 180) * cos(lat2 * Double.pi / 180) * sin(dLng / 2) * sin(dLng / 2)
+        return 2 * R * asin(sqrt(a))
+    }
+
+    struct NearbyItem {
+        var st: TransferStation
+        var dist: Double
+        var distText: String
+    }
+
+    struct NearbyResult {
+        var smartList: [NearbyItem] = []
+        var stripList: [NearbyItem] = []
+        var nearbyList: [NearbyItem] = []
+        var msg: String = ""
+        var note: String = ""
+    }
+
+    /// Web showNearbyStations math (without the UI side effects).
+    func computeNearby(lat: Double, lng: Double) -> NearbyResult {
+        var list: [NearbyItem] = []
+        var have = 0
+        for s in data.stations {
+            guard let slat = s.lat, let slng = s.lng else { continue }
+            have += 1
+            let d = haversineKm(lat, lng, slat, slng)
+            let dt = d < 1
+                ? t("tr.nearby.m", ["n": String(Int((d * 1000).rounded()))])
+                : t("tr.nearby.km", ["n": String(format: "%.1f", d)])
+            list.append(NearbyItem(st: s, dist: d, distText: dt))
+        }
+        list.sort { $0.dist < $1.dist }
+        var res = NearbyResult()
+        res.smartList = list.filter { $0.dist <= 1.5 }
+        res.stripList = list.filter { $0.dist <= 2 }
+        res.nearbyList = Array(list.filter { $0.dist <= 1.5 }.prefix(5))
+        if list.isEmpty {
+            res.msg = t("tr.nearby.nodata")
+        } else if res.nearbyList.isEmpty {
+            res.msg = t("tr.nearby.none2km")
+        } else if have < data.stations.count {
+            res.note = t("tr.nearby.partial", ["have": String(have), "total": String(data.stations.count)])
+        }
+        return res
+    }
+}
+
+// MARK: - Search history
+
+struct SearchHistoryEntry: Equatable, Hashable {
+    var city: String
+    var from: String
+    var to: String
+    var ts: Double
+}
+
+enum TransferHistory {
+    static let defaultsKey = "metro-search-history"
+
+    static func load() -> [SearchHistoryEntry] {
+        guard let raw = UserDefaults.standard.string(forKey: defaultsKey),
+              let json = TransferJSON.parse(Data(raw.utf8)),
+              let arr = json.arr else { return [] }
+        return arr.compactMap { e in
+            guard let c = e["city"]?.str, let f = e["from"]?.str, let t = e["to"]?.str else { return nil }
+            return SearchHistoryEntry(city: c, from: f, to: t, ts: e["ts"]?.num ?? 0)
+        }
+    }
+
+    static func save(_ list: [SearchHistoryEntry]) {
+        let objs: [[String: Any]] = list.map {
+            ["city": $0.city, "from": $0.from, "to": $0.to, "ts": $0.ts]
+        }
+        if let data = try? JSONSerialization.data(withJSONObject: objs),
+           let s = String(data: data, encoding: .utf8) {
+            UserDefaults.standard.set(s, forKey: defaultsKey)
+        }
+    }
+
+    /// Web saveSearchHistory: dedupe same OD, newest first, cap 10
+    /// per city.
+    static func record(_ list: inout [SearchHistoryEntry], city: String, from: String, to: String) {
+        let entry = SearchHistoryEntry(city: city, from: from, to: to,
+                                       ts: Date().timeIntervalSince1970 * 1000)
+        list.removeAll { $0.city == entry.city && $0.from == entry.from && $0.to == entry.to }
+        list.insert(entry, at: 0)
+        var counts: [String: Int] = [:]
+        var kept: [SearchHistoryEntry] = []
+        for h in list {
+            counts[h.city, default: 0] += 1
+            if counts[h.city]! <= 10 { kept.append(h) }
+        }
+        list = kept
+        save(list)
+    }
+}

@@ -1,0 +1,856 @@
+import Foundation
+
+// MARK: - TransferEngine (native Transfer page, 26H08)
+//
+// A line-for-line Swift port of the web transfer page's routing +
+// fare engine (template.html: findRoute / findRoutes / shortestRoute
+// / odFare / routeFare / segKm / shScaleFor and the label helpers).
+// The JS is the reference: costs, tie-breaking (stable order),
+// filter rules and every city fare branch mirror it exactly. The
+// offline comparison harness (Node running the extracted JS vs this
+// code compiled on Linux) verifies parity over 181 OD cases.
+//
+// Foundation-only so it can be compiled and tested off-device.
+
+struct RouteSegment: Equatable {
+    var line: String
+    var name: String
+    var color: String
+    var text: String
+    var from: String
+    var to: String
+    var stops: Int
+    var virtual: Bool
+}
+
+struct RouteOption: Equatable {
+    var stops: Int = 0
+    var transfers: Int = 0
+    var segments: [RouteSegment] = []
+    var minutes: Int = 0
+    var stations: [String] = []
+    var pinMatch: Bool = false
+    var depart: String = ""
+    var arrive: String = ""
+    var fare: Int?
+    var km: Double?
+    var hasVirtual: Bool = false
+    var hasRepeat: Bool = false
+    var isEarly: Bool = false
+    var isShortest: Bool = false
+    var isCheap: Bool = false
+}
+
+struct LineBadgeInfo: Equatable {
+    var key: String
+    var name: String
+    var color: String
+    var text: String
+}
+
+struct BadgeParts: Equatable {
+    var left: String
+    var top: String
+    var bottom: String
+    var named: Bool
+}
+
+final class TransferEngine {
+    let data: TransferCityData
+    var lang: SettingsLanguage
+    var departTime: String?   // "HH:mm" (web departTime; nil = now)
+    var searchDate: String?   // "yyyy-MM-dd"
+    var fromLineKey: String?
+    var toLineKey: String?
+
+    private var odFareCache: (key: String, fare: Int?)?
+    var lineRankCache: (rank: [String: Int], pos: [String: Int])?
+
+    init(data: TransferCityData, lang: SettingsLanguage) {
+        self.data = data
+        self.lang = lang
+    }
+
+    var city: String { data.city }
+
+    func t(_ key: String, _ vars: [String: String] = [:]) -> String {
+        SettingsStrings.t(key, lang: lang, vars: vars)
+    }
+
+    /// Web li(arr): pick by language index, empty falls back to [0].
+    func li(_ arr: [String]) -> String {
+        let i = lang.i18nIndex
+        if i < arr.count, !arr[i].isEmpty { return arr[i] }
+        return arr.first ?? ""
+    }
+
+    /// JS String(number) for t() vars: integral doubles print bare.
+    static func jsNum(_ v: Double) -> String {
+        if v == v.rounded(), abs(v) < 1e15 { return String(Int(v)) }
+        return "\(v)"
+    }
+
+    // MARK: Line helpers
+
+    func lineTextColor(_ hex: String, _ key: String?) -> String {
+        // 26H04 (user 2026-11-29): Beijing 7/9/13/14/19/昌平线/首都机场线
+        // badges use dark-blue text.
+        if city == "bj", let key = key, ["7", "9", "13", "14", "19", "CP", "AP"].contains(key) {
+            return "#0C2C54"
+        }
+        func comp(_ s: Int) -> Double {
+            let start = hex.index(hex.startIndex, offsetBy: min(s, hex.count))
+            let end = hex.index(start, offsetBy: min(2, hex.distance(from: start, to: hex.endIndex)))
+            return Double(Int(hex[start..<end], radix: 16) ?? 0)
+        }
+        let lum = (0.299 * comp(0) + 0.587 * comp(2) + 0.114 * comp(4)) / 255
+        return lum > 0.6 ? "#1a1a1a" : "#ffffff"
+    }
+
+    func stationLines(_ name: String) -> [LineBadgeInfo] {
+        var out: [LineBadgeInfo] = []
+        for k in data.lineOrder {
+            guard let l = data.lines[k], l.stations.contains(name) else { continue }
+            out.append(LineBadgeInfo(key: k, name: l.name, color: l.color,
+                                     text: lineTextColor(l.color, k)))
+        }
+        return out
+    }
+
+    func lineNameByKey(_ key: String) -> String {
+        if let ln = data.lines[key] { return ln.name.isEmpty ? key : ln.name }
+        return key
+    }
+
+    func lineKeyByName(_ name: String) -> String {
+        for k in data.lineOrder where data.lines[k]?.name == name { return k }
+        return ""
+    }
+
+    func lineName(_ name: String, _ key: String?) -> String {
+        if name.isEmpty { return "" }
+        if name == "磁浮线" { return t("line.maglev") }
+        if name == "磁浮快线" { return t("line.maglevExpress") }
+        if name == "市域机场线" { return t("line.airport") }
+        if name == "大兴机场线" { return t("line.daxingAirport") }
+        if name == "首都机场线" { return t("line.capitalAirport") }
+        if let m = TransferEngine.numberedLineMatch(name) {
+            if lang == .english { return "Line " + m.num + (m.branch ? " Branch" : "") }
+            if lang == .zhHant { return transferToHant(name) }
+            return name
+        }
+        if lang == .zhHant { return transferToHant(name) }
+        return name
+    }
+
+    /// ^(\d+)号线（支线）?$  (web lineName regex).
+    static func numberedLineMatch(_ name: String) -> (num: String, branch: Bool)? {
+        var digits = ""
+        var idx = name.startIndex
+        while idx < name.endIndex, name[idx].isNumber {
+            digits.append(name[idx])
+            idx = name.index(after: idx)
+        }
+        guard !digits.isEmpty else { return nil }
+        let rest = String(name[idx...])
+        if rest == "号线" { return (digits, false) }
+        if rest == "号线支线" { return (digits, true) }
+        return nil
+    }
+
+    /// Web badgeParts: numeric lines split into number / 号线 / Line N;
+    /// named lines render as one run.
+    func badgeParts(lineKey: String, lineName name0: String?) -> BadgeParts {
+        var name = name0 ?? ""
+        var key = lineKey
+        if name.isEmpty, !key.isEmpty { name = lineNameByKey(key) }
+        if key.isEmpty, !name.isEmpty { key = lineKeyByName(name) }
+        var left = "", top = "", bottom = ""
+        var isNumbered = false
+        // ^(\d+)号线(.*)$
+        var digits = ""
+        var idx = name.startIndex
+        while idx < name.endIndex, name[idx].isNumber {
+            digits.append(name[idx])
+            idx = name.index(after: idx)
+        }
+        if !digits.isEmpty, String(name[idx...]).hasPrefix("号线") {
+            isNumbered = true
+            left = digits
+            top = "号线" + String(name[idx...].dropFirst(2))
+            bottom = "Line " + digits
+        } else if name.hasSuffix("线") {
+            left = name
+            top = ""
+            bottom = "Line " + key
+        } else {
+            left = key
+            top = name
+            bottom = "Line " + key
+        }
+        if lang == .zhHant {
+            left = transferToHant(left)
+            top = transferToHant(top)
+        }
+        return BadgeParts(left: left, top: top, bottom: bottom, named: !isNumbered)
+    }
+
+    func badgeParts(_ line: LineBadgeInfo) -> BadgeParts {
+        badgeParts(lineKey: line.key, lineName: line.name)
+    }
+
+    // MARK: Station display names
+
+    func stName(_ st: TransferStation?) -> String {
+        guard let st = st else { return "" }
+        if lang == .english { return transferTitlePy(st.py) }
+        if lang == .zhHant { return transferToHant(st.n) }
+        return st.n
+    }
+
+    func stNameStr(_ name: String) -> String {
+        if lang == .zhHant { return transferToHant(name) }
+        if lang == .english {
+            let p = pyFor(name)
+            return p.isEmpty ? name : transferTitlePy(p)
+        }
+        return name
+    }
+
+    func pyFor(_ name: String) -> String {
+        data.stationByName[name]?.py ?? ""
+    }
+
+    func stSub(_ st: TransferStation) -> String {
+        st.en.isEmpty ? st.py : st.en
+    }
+
+    // MARK: Time helpers
+
+    func toMin(_ s: String?) -> Int? {
+        guard let s = s, !s.isEmpty else { return nil }
+        let p = s.split(separator: ":", omittingEmptySubsequences: false)
+        guard p.count == 2, let h = Int(p[0]), let m = Int(p[1]) else { return nil }
+        return h * 60 + m
+    }
+
+    func parseDateTime(_ dateStr: String?, _ timeStr: String?) -> Date? {
+        guard let dateStr = dateStr, let timeStr = timeStr else { return nil }
+        let p = dateStr.split(separator: "-", omittingEmptySubsequences: false)
+        let q = timeStr.split(separator: ":", omittingEmptySubsequences: false)
+        guard p.count == 3, q.count == 2,
+              let y = Int(p[0]), let mo = Int(p[1]), let d = Int(p[2]),
+              let h = Int(q[0]), let mi = Int(q[1]) else { return nil }
+        var c = DateComponents()
+        c.year = y; c.month = mo; c.day = d; c.hour = h; c.minute = mi; c.second = 0
+        return Calendar.current.date(from: c)
+    }
+
+    func departBase() -> Date {
+        guard let dt = departTime, !dt.isEmpty else { return Date() }
+        let p = dt.split(separator: ":", omittingEmptySubsequences: false)
+        guard p.count == 2, let h = Int(p[0]), let mi = Int(p[1]) else { return Date() }
+        var d = Date()
+        if let sd = searchDate, !sd.isEmpty, let parsed = parseDateTime(sd, "00:00") {
+            d = parsed
+        }
+        var c = Calendar.current.dateComponents([.year, .month, .day], from: d)
+        c.hour = h; c.minute = mi; c.second = 0
+        return Calendar.current.date(from: c) ?? d
+    }
+
+    func fmtDate(_ d: Date) -> String {
+        let c = Calendar.current.dateComponents([.year, .month, .day], from: d)
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    }
+
+    func fmtTime(_ d: Date) -> String {
+        let c = Calendar.current.dateComponents([.hour, .minute], from: d)
+        return String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0)
+    }
+
+    // MARK: Walk links (routable different-name virtual transfers)
+
+    struct WalkLink {
+        var a: String
+        var aLines: [String]
+        var b: String
+        var bLines: [String]
+    }
+
+    func virtualLinks() -> [WalkLink] {
+        var out: [WalkLink] = []
+        // JS iterates `for (var k in T)` — insertion order of the
+        // transfers object. Dictionary order is not guaranteed; the
+        // walk links only add adjacency entries, and adjacency order
+        // can affect Dijkstra tie-breaking. transfers.json key order
+        // is preserved at load into `transferOrder`.
+        for k in data.transferOrder {
+            guard let info = data.transfers[k], let other = info.other, info.routable else { continue }
+            out.append(WalkLink(a: k, aLines: info.lines, b: other, bLines: info.otherLines))
+        }
+        return out
+    }
+
+    func walkStepKeys() -> Set<String> {
+        var s = Set<String>()
+        for l in virtualLinks() {
+            for bl in l.bLines { s.insert(l.a + "|" + l.b + "|" + bl) }
+            for al in l.aLines { s.insert(l.b + "|" + l.a + "|" + al) }
+        }
+        return s
+    }
+
+    func walkMinutesFor(_ a: String, _ b: String) -> Int {
+        if let e = data.transfers[a], e.other == b, let w = e.walkMin { return w }
+        if let e2 = data.transfers[b], e2.other == a, let w = e2.walkMin { return w }
+        return 0
+    }
+
+    // MARK: findRoute (Dijkstra over (station, line))
+
+    enum RouteMode { case time, fewest, shortest }
+
+    func findRoute(fromName: String, toName: String, mode: RouteMode = .time,
+                   banned: [String]? = nil, fromLine: String? = nil,
+                   toLine: String? = nil, passThrough: Bool = false) -> RouteOption? {
+        let bannedSet = Set(banned ?? [])
+        var adj: [String: [(String, String)]] = [:]
+        for e in data.edges {
+            adj[e.0, default: []].append((e.1, e.2))
+            adj[e.1, default: []].append((e.0, e.2))
+        }
+        let walkKeys = walkStepKeys()
+        for l in virtualLinks() {
+            for bl in l.bLines { adj[l.a, default: []].append((l.b, bl)) }
+            for al in l.aLines { adj[l.b, default: []].append((l.a, al)) }
+        }
+        func costOf(_ stops: Int, _ transfers: Int) -> Int {
+            switch mode {
+            case .fewest: return transfers * 1000 + stops
+            case .shortest: return stops
+            case .time: return stops * 2 + transfers * 5
+            }
+        }
+        struct State {
+            var cost: Int; var stops: Int; var transfers: Int
+            var st: String; var ln: String?
+            var path: [(String, String?)]
+            var extra: Int
+        }
+        var queue: [State] = [State(cost: 0, stops: 0, transfers: 0, st: fromName, ln: nil,
+                                    path: [(fromName, nil)], extra: 0)]
+        var best: [String: Int] = [:]
+        while !queue.isEmpty {
+            // JS: queue.sort by cost (stable) + shift. First-minimum
+            // linear scan over the push-ordered array is equivalent.
+            var mi = 0
+            for i in 1..<queue.count where queue[i].cost < queue[mi].cost { mi = i }
+            let cur = queue.remove(at: mi)
+            let key = cur.st + "|" + (cur.ln ?? "null")
+            if let b = best[key], b <= cur.cost { continue }
+            best[key] = cur.cost
+            if cur.st == toName, toLine == nil || cur.ln == toLine {
+                var segs: [RouteSegment] = []
+                for i in 1..<cur.path.count {
+                    let s = cur.path[i].0
+                    let l = cur.path[i].1 ?? ""
+                    if walkKeys.contains(cur.path[i - 1].0 + "|" + s + "|" + l) {
+                        segs.append(RouteSegment(line: "VT", name: "", color: "8a8a8a",
+                                                 text: "#ffffff", from: cur.path[i - 1].0,
+                                                 to: s, stops: 0, virtual: true))
+                    } else if !segs.isEmpty, segs[segs.count - 1].line == l {
+                        segs[segs.count - 1].to = s
+                        segs[segs.count - 1].stops += 1
+                    } else {
+                        let hex = data.lines[l]?.color ?? ""
+                        segs.append(RouteSegment(line: l, name: data.lines[l]?.name ?? "",
+                                                 color: hex, text: lineTextColor(hex, l),
+                                                 from: cur.path[i - 1].0, to: s, stops: 1,
+                                                 virtual: false))
+                    }
+                }
+                var nTransfers = segs.count - 1
+                for wi in 0..<segs.count where segs[wi].virtual && wi > 0 && wi < segs.count - 1 {
+                    nTransfers -= 1
+                }
+                if segs.count == 1, segs[0].virtual { nTransfers = 1 }
+                return RouteOption(stops: cur.stops, transfers: nTransfers, segments: segs,
+                                   minutes: cur.stops * 2 + nTransfers * 5 + cur.extra,
+                                   stations: cur.path.map { $0.0 })
+            }
+            if cur.st == toName, !passThrough { continue }
+            for nb in adj[cur.st] ?? [] {
+                if bannedSet.contains(nb.0) { continue }
+                if cur.ln == nil, let fl = fromLine, nb.1 != fl { continue }
+                let isWalk = walkKeys.contains(cur.st + "|" + nb.0 + "|" + nb.1)
+                let isTransfer = isWalk || (cur.ln != nil && nb.1 != cur.ln)
+                let nStops = cur.stops + (isWalk ? 0 : 1)
+                let nTransfers = cur.transfers + (isTransfer ? 1 : 0)
+                let wm = isWalk ? walkMinutesFor(cur.st, nb.0) : 0
+                let nExtra = cur.extra + (wm > 5 ? wm - 5 : 0)
+                let nCost = costOf(nStops, nTransfers) + (mode == .time ? nExtra : 0)
+                queue.append(State(cost: nCost, stops: nStops, transfers: nTransfers,
+                                   st: nb.0, ln: nb.1, path: cur.path + [(nb.0, nb.1)],
+                                   extra: nExtra))
+            }
+        }
+        // 26G135 pinned-arrival retry (see web comment).
+        if !passThrough, toLine != nil {
+            return findRoute(fromName: fromName, toName: toName, mode: mode,
+                             banned: banned, fromLine: fromLine, toLine: toLine,
+                             passThrough: true)
+        }
+        return nil
+    }
+
+    // MARK: findRoutes (candidates + filters + recommended order)
+
+    func findRoutes(fromName: String, toName: String) -> [RouteOption] {
+        var list: [RouteOption] = []
+        var seen = Set<String>()
+        func keyOf(_ r: RouteOption) -> String {
+            r.segments.map { $0.line + ":" + $0.from + "-" + $0.to }.joined(separator: "|")
+        }
+        func add(_ r: RouteOption?) {
+            guard let r = r else { return }
+            let k = keyOf(r)
+            if seen.contains(k) { return }
+            seen.insert(k)
+            list.append(r)
+        }
+        let fl = fromLineKey
+        let tl = toLineKey
+        add(findRoute(fromName: fromName, toName: toName, mode: .time))
+        add(findRoute(fromName: fromName, toName: toName, mode: .fewest))
+        add(findRoute(fromName: fromName, toName: toName, mode: .shortest))
+        let fromLineKeys = stationLines(fromName).map { $0.key }
+        let toLineKeys = stationLines(toName).map { $0.key }
+        for a in fromLineKeys {
+            for b in toLineKeys {
+                add(findRoute(fromName: fromName, toName: toName, mode: .time, fromLine: a, toLine: b))
+                add(findRoute(fromName: fromName, toName: toName, mode: .fewest, fromLine: a, toLine: b))
+            }
+        }
+        var tried = Set<String>()
+        var ri = 0
+        while list.count < 6, ri < list.count {
+            let base = list[ri]; ri += 1
+            var trs: [String] = []
+            for i in 1..<base.segments.count { trs.append(base.segments[i].from) }
+            for j in 0..<trs.count where list.count < 6 {
+                if tried.contains(trs[j]) { continue }
+                tried.insert(trs[j])
+                add(findRoute(fromName: fromName, toName: toName, mode: .time, banned: [trs[j]]))
+            }
+        }
+        let now = departBase()
+        let odf = odFare(fromName, toName)
+        for i in list.indices {
+            var r = list[i]
+            r.pinMatch = (fl == nil || (!r.segments.isEmpty && r.segments[0].line == fl))
+                && (tl == nil || (!r.segments.isEmpty && r.segments[r.segments.count - 1].line == tl))
+            r.depart = fmtTime(now)
+            r.arrive = fmtTime(now.addingTimeInterval(Double(r.minutes) * 60))
+            r.fare = odf
+            r.km = routeKm(r)
+            r.hasVirtual = routeHasVirtual(r)
+            var seenSt = Set<String>()
+            r.hasRepeat = r.stations.contains { st in
+                if seenSt.contains(st) { return true }
+                seenSt.insert(st)
+                return false
+            }
+            list[i] = r
+        }
+        // 26E110 T filter block.
+        if list.count >= 2 {
+            var minMin = Int.max, minTr = Int.max
+            var minFare = Int.max, minKm = Double.greatestFiniteMagnitude
+            for r in list {
+                minMin = min(minMin, r.minutes)
+                minTr = min(minTr, r.transfers)
+                if let f = r.fare { minFare = min(minFare, f) }
+                if let k = r.km { minKm = min(minKm, k) }
+            }
+            var fastest: RouteOption?
+            var fewestTrRoute: RouteOption?
+            for r in list {
+                if r.minutes == minMin, fastest == nil || r.transfers < fastest!.transfers { fastest = r }
+                if r.transfers == minTr, fewestTrRoute == nil || r.minutes < fewestTrRoute!.minutes { fewestTrRoute = r }
+            }
+            let inStationRoutes = list.filter { !$0.hasVirtual }
+            func dominatedByInStation(_ r: RouteOption) -> Bool {
+                inStationRoutes.contains { $0.minutes <= r.minutes && $0.transfers <= r.transfers }
+            }
+            var kept = list.filter { r in
+                if r.hasVirtual, !inStationRoutes.isEmpty, dominatedByInStation(r) { return false }
+                if r.hasRepeat { return false }
+                var capRatio = 1.5, capAbs = 20
+                if let f = fastest, r.transfers < f.transfers { capRatio = 1.75; capAbs = 30 }
+                if Double(r.minutes) > Double(minMin) * capRatio, r.minutes - minMin >= capAbs { return false }
+                if let ftr = fewestTrRoute, r.transfers - minTr >= 2, r.minutes >= ftr.minutes { return false }
+                if let k = r.km, minKm != .greatestFiniteMagnitude, k > minKm * 1.5, k - minKm >= 10,
+                   r.minutes >= minMin, r.transfers >= minTr { return false }
+                if let f = r.fare, minFare != Int.max, f > minFare,
+                   r.minutes > minMin || r.transfers > minTr { return false }
+                return true
+            }
+            if kept.isEmpty { kept = [fastest ?? list[0]] }
+            for c in [1, 2] {
+                if kept.contains(where: { $0.transfers <= c }) { continue }
+                var pool = list.filter { r in
+                    if r.transfers > c || r.hasRepeat { return false }
+                    if Double(r.minutes) > Double(minMin) * 2 { return false }
+                    var capRatio = 1.5, capAbs = 20
+                    if let f = fastest, r.transfers < f.transfers { capRatio = 1.75; capAbs = 30 }
+                    if Double(r.minutes) > Double(minMin) * capRatio, r.minutes - minMin >= capAbs { return false }
+                    if r.hasVirtual, !inStationRoutes.isEmpty, dominatedByInStation(r) { return false }
+                    return true
+                }
+                if pool.isEmpty { continue }
+                pool.sort { a, b in
+                    if a.transfers != b.transfers { return a.transfers < b.transfers }
+                    return a.minutes < b.minutes
+                }
+                kept.append(pool[0])
+            }
+            if (fl != nil || tl != nil), !kept.contains(where: { $0.pinMatch }) {
+                var ppool = list.filter { r in
+                    if !r.pinMatch || r.hasRepeat { return false }
+                    if Double(r.minutes) > Double(minMin) * 2 { return false }
+                    if r.hasVirtual, !inStationRoutes.isEmpty, dominatedByInStation(r) { return false }
+                    return true
+                }
+                if !ppool.isEmpty {
+                    ppool.sort { a, b in
+                        if a.minutes != b.minutes { return a.minutes < b.minutes }
+                        return a.transfers < b.transfers
+                    }
+                    kept.append(ppool[0])
+                }
+            }
+            list = kept
+        }
+        var minMin2 = Int.max, minStops2 = Int.max
+        var minFare2 = Int.max, maxFare2 = Int.min
+        for r in list {
+            minMin2 = min(minMin2, r.minutes)
+            minStops2 = min(minStops2, r.stops)
+            if let f = r.fare { minFare2 = min(minFare2, f); maxFare2 = max(maxFare2, f) }
+        }
+        for i in list.indices {
+            list[i].isEarly = list[i].minutes == minMin2
+            list[i].isShortest = list[i].stops == minStops2
+            list[i].isCheap = list[i].fare != nil && list[i].fare == minFare2 && minFare2 < maxFare2
+        }
+        var recMin = Int.max
+        for r in list { recMin = min(recMin, r.minutes) }
+        list.sort { a, b in
+            let pa = a.pinMatch ? 1 : 0, pb = b.pinMatch ? 1 : 0
+            if pa != pb { return pb < pa }
+            let ga = Double(a.minutes) <= Double(recMin) * 2 ? 0 : 1
+            let gb = Double(b.minutes) <= Double(recMin) * 2 ? 0 : 1
+            if ga != gb { return ga < gb }
+            if a.transfers != b.transfers { return a.transfers < b.transfers }
+            if a.minutes != b.minutes { return a.minutes < b.minutes }
+            return a.stops < b.stops
+        }
+        return Array(list.prefix(6))
+    }
+
+    func decorateRoute(_ r: inout RouteOption, fromName: String, toName: String) {
+        let now = departBase()
+        r.depart = fmtTime(now)
+        r.arrive = fmtTime(now.addingTimeInterval(Double(r.minutes) * 60))
+        r.fare = odFare(fromName, toName)
+        r.km = routeKm(r)
+        r.hasVirtual = routeHasVirtual(r)
+        var seenSt = Set<String>()
+        r.hasRepeat = r.stations.contains { st in
+            if seenSt.contains(st) { return true }
+            seenSt.insert(st)
+            return false
+        }
+    }
+
+    func refreshRouteBadges(_ list: inout [RouteOption]) {
+        guard !list.isEmpty else { return }
+        var minMin = Int.max, minStops = Int.max, minFare = Int.max, maxFare = Int.min
+        for r in list {
+            minMin = min(minMin, r.minutes)
+            minStops = min(minStops, r.stops)
+            if let f = r.fare { minFare = min(minFare, f); maxFare = max(maxFare, f) }
+        }
+        for i in list.indices {
+            list[i].isEarly = list[i].minutes == minMin
+            list[i].isShortest = list[i].stops == minStops
+            list[i].isCheap = list[i].fare != nil && list[i].fare == minFare && minFare < maxFare
+        }
+    }
+
+    // MARK: shortestRoute / odFare
+
+    func shortestRoute(fromName: String, toName: String) -> RouteOption? {
+        var adj: [String: [(String, String)]] = [:]
+        for e in data.edges {
+            adj[e.0, default: []].append((e.1, e.2))
+            adj[e.1, default: []].append((e.0, e.2))
+        }
+        let walkKeys = walkStepKeys()
+        for l in virtualLinks() {
+            for bl in l.bLines { adj[l.a, default: []].append((l.b, bl)) }
+            for al in l.aLines { adj[l.b, default: []].append((l.a, al)) }
+        }
+        struct State {
+            var cost: Double; var stops: Int; var st: String; var ln: String?
+            var path: [(String, String?)]
+        }
+        var queue: [State] = [State(cost: 0, stops: 0, st: fromName, ln: nil, path: [(fromName, nil)])]
+        var best: [String: Double] = [:]
+        while !queue.isEmpty {
+            var mi = 0
+            for i in 1..<queue.count where queue[i].cost < queue[mi].cost { mi = i }
+            let cur = queue.remove(at: mi)
+            let key = cur.st + "|" + (cur.ln ?? "null")
+            if let b = best[key], b <= cur.cost { continue }
+            best[key] = cur.cost
+            if cur.st == toName {
+                var segs: [RouteSegment] = []
+                for i in 1..<cur.path.count {
+                    let s = cur.path[i].0
+                    let l = cur.path[i].1 ?? ""
+                    if walkKeys.contains(cur.path[i - 1].0 + "|" + s + "|" + l) {
+                        segs.append(RouteSegment(line: "VT", name: "", color: "8a8a8a",
+                                                 text: "#ffffff", from: cur.path[i - 1].0,
+                                                 to: s, stops: 0, virtual: true))
+                    } else if !segs.isEmpty, segs[segs.count - 1].line == l {
+                        segs[segs.count - 1].to = s
+                        segs[segs.count - 1].stops += 1
+                    } else {
+                        let hex = data.lines[l]?.color ?? ""
+                        segs.append(RouteSegment(line: l, name: data.lines[l]?.name ?? "",
+                                                 color: hex, text: lineTextColor(hex, l),
+                                                 from: cur.path[i - 1].0, to: s, stops: 1,
+                                                 virtual: false))
+                    }
+                }
+                return RouteOption(stops: cur.stops, transfers: segs.count - 1,
+                                   segments: segs, stations: cur.path.map { $0.0 })
+            }
+            for nb in adj[cur.st] ?? [] {
+                var w: Double
+                if city == "sy" {
+                    w = 1
+                } else if let ek = edgeKm(cur.st, nb.0, nb.1), ek >= 0 {
+                    w = ek
+                } else {
+                    w = 1
+                }
+                queue.append(State(cost: cur.cost + w, stops: cur.stops + 1, st: nb.0,
+                                   ln: nb.1, path: cur.path + [(nb.0, nb.1)]))
+            }
+        }
+        return nil
+    }
+
+    func odFare(_ fromName: String, _ toName: String) -> Int? {
+        if fromName.isEmpty || toName.isEmpty { return nil }
+        let key = city + "|" + fromName + "|" + toName
+        if let c = odFareCache, c.key == key { return c.fare }
+        let sr = shortestRoute(fromName: fromName, toName: toName)
+        let fare = sr.flatMap { routeFare($0) }
+        odFareCache = (key, fare)
+        return fare
+    }
+
+    // MARK: Distance (segKm / edgeKm / shScaleFor)
+
+    func isLoopLine(_ key: String) -> Bool {
+        guard let line = data.lines[key], line.stations.count >= 3 else { return false }
+        let first = line.stations[0], last = line.stations[line.stations.count - 1]
+        for e in data.edges where e.2 == key {
+            if (e.0 == first && e.1 == last) || (e.0 == last && e.1 == first) { return true }
+        }
+        return false
+    }
+
+    /// Map-pixel distance in km. nil = missing station; -1 = zero
+    /// coordinates (web sentinel, callers treat <0 as failure).
+    func segKm(_ seg: RouteSegment) -> Double? {
+        if seg.virtual {
+            guard let p1 = data.stationByName[seg.from], let p2 = data.stationByName[seg.to] else { return 0 }
+            if (p1.x == 0 && p1.y == 0) || (p2.x == 0 && p2.y == 0) { return 0 }
+            let px = hypot(p2.x - p1.x, p2.y - p1.y)
+            return px / shScaleFor(seg.line, (p1.x + p2.x) / 2, (p1.y + p2.y) / 2)
+        }
+        guard let line = data.lines[seg.line],
+              let a = line.stations.firstIndex(of: seg.from),
+              let b = line.stations.firstIndex(of: seg.to) else { return nil }
+        func pos(_ name: String) -> TransferStation? { data.stationByName[name] }
+        func pxTot(_ pairs: [(String, String)]) -> Double? {
+            var t = 0.0
+            for (n1, n2) in pairs {
+                guard let q1 = pos(n1), let q2 = pos(n2) else { return nil }
+                if (q1.x == 0 && q1.y == 0) || (q2.x == 0 && q2.y == 0) { return -1 }
+                t += hypot(q2.x - q1.x, q2.y - q1.y)
+            }
+            return t
+        }
+        let lo = min(a, b), hi = max(a, b)
+        var pairs: [(String, String)] = []
+        for i in lo..<hi { pairs.append((line.stations[i], line.stations[i + 1])) }
+        if isLoopLine(seg.line) {
+            let n = line.stations.count
+            var rev: [(String, String)] = []
+            var j = hi
+            while j != lo {
+                rev.append((line.stations[j], line.stations[(j + 1) % n]))
+                j = (j + 1) % n
+            }
+            guard let pf = pxTot(pairs), let pr = pxTot(rev) else { return nil }
+            if pf < 0 || pr < 0 { return -1 }
+            if pr < pf { pairs = rev }
+        }
+        var totKm = 0.0
+        for (n1, n2) in pairs {
+            guard let p1 = pos(n1), let p2 = pos(n2) else { return nil }
+            if (p1.x == 0 && p1.y == 0) || (p2.x == 0 && p2.y == 0) { return -1 }
+            let px = hypot(p2.x - p1.x, p2.y - p1.y)
+            totKm += px / shScaleFor(seg.line, (p1.x + p2.x) / 2, (p1.y + p2.y) / 2)
+        }
+        return totKm
+    }
+
+    func edgeKm(_ a: String, _ b: String, _ lineKey: String) -> Double? {
+        guard let p1 = data.stationByName[a], let p2 = data.stationByName[b] else { return nil }
+        if (p1.x == 0 && p1.y == 0) || (p2.x == 0 && p2.y == 0) { return nil }
+        let px = hypot(p2.x - p1.x, p2.y - p1.y)
+        return px / shScaleFor(lineKey, (p1.x + p2.x) / 2, (p1.y + p2.y) / 2)
+    }
+
+    /// Per-city px/km calibration tables, verbatim from the web's
+    /// shScaleFor (fares from the schematic are estimates).
+    func shScaleFor(_ lineKey: String, _ mx: Double, _ my: Double) -> Double {
+        switch city {
+        case "hb":
+            let t: [String: Double] = ["1": 43.94, "2": 41.64, "3": 51.08]
+            return t[lineKey] ?? 45.82
+        case "dl":
+            let t: [String: Double] = ["1": 24.36, "2": 27.37, "3": 13.77, "3B": 9.22, "5": 23.40, "12": 8.31, "13": 9.30]
+            return t[lineKey] ?? 16.53
+        case "jh":
+            if lineKey == "JY" { return 11.90 }
+            if lineKey == "YD", my < 422 { return 19.06 }
+            return 13.06
+        case "cz":
+            return lineKey == "1" ? 38.12 : 42.22
+        case "cq":
+            let t: [String: Double] = ["0": 29.76, "1": 19.34, "2": 22.18, "3": 23.63, "3B": 23.63,
+                                       "4": 20.21, "5": 19.60, "6": 16.80, "6B": 16.80, "6C": 16.80,
+                                       "9": 26.99, "10": 28.90, "15": 20.11, "18": 20, "JT": 20, "BT": 8.97]
+            return t[lineKey] ?? 20
+        case "cc":
+            let t: [String: Double] = ["1": 35.14, "2": 31.99, "3": 33.44, "4": 34.92,
+                                       "5": 32.95, "6": 34.15, "7": 35.81, "8": 28.69]
+            return t[lineKey] ?? 33.5
+        case "sz":
+            return 35
+        case "cd":
+            let t: [String: Double] = ["1": 36.84, "2": 32.77, "3": 34.34, "4": 34.00, "5": 30.35,
+                                       "6": 31.53, "7": 53.06, "8": 40.62, "9": 39.54, "10": 21.85,
+                                       "13": 36.32, "17": 42.83, "18": 13.10, "19": 25.23, "27": 36.92,
+                                       "30": 47.19, "S3": 7.66]
+            return t[lineKey] ?? 31.32
+        case "qd":
+            return 18.8
+        case "sjz":
+            return 46.8
+        case "tj":
+            if lineKey == "9", mx > 895 { return 14.14 }
+            return 45.3
+        case "wx":
+            let t: [String: Double] = ["1": 42.23, "2": 55.13, "3": 52.22, "4": 47.22, "S1": 14.80]
+            return t[lineKey] ?? 47.22
+        case "ly":
+            let t: [String: Double] = ["1": 41.244, "2": 45.907]
+            return t[lineKey] ?? 43.58
+        case "gz":
+            let t: [String: Double] = ["1": 61.821, "2": 40.947, "3": 31.92, "4": 23.574, "5": 51.333,
+                                       "6": 51.415, "7": 41.039, "8": 49.915, "9": 39.859, "10": 48.786,
+                                       "11": 54.328, "12": 47.82, "13": 34.145, "14": 24.955, "18": 21.642,
+                                       "21": 21.145, "22": 39.691, "APM": 84.316, "GF": 38.267]
+            return t[lineKey] ?? 42.47
+        case "nj":
+            let t: [String: Double] = ["1": 23.49, "2": 28.396, "3": 24.962, "4": 24.027, "5": 31.958,
+                                       "6": 24.594, "7": 27.69, "10": 31.391, "S1": 13.752, "S2": 8.549,
+                                       "S3": 25.068, "S6": 13.865, "S7": 15.303, "S8": 20.262, "S9": 4.397]
+            return t[lineKey] ?? 21.18
+        case "wh":
+            let t: [String: Double] = ["1": 41.9, "2": 34.458, "3": 45.124, "4": 42.37, "5": 39.183,
+                                       "6": 42.598, "7": 31.594, "8": 37.812, "11": 37.375, "12": 48.188,
+                                       "16": 19.882, "19": 36.781, "21": 34.705]
+            return t[lineKey] ?? 37.84
+        case "hz":
+            let t: [String: Double] = ["1": 51.87, "2": 52.1, "3": 40.51, "3B": 39.45, "4": 49.14,
+                                       "5": 54.28, "6": 41.31, "6B": 41.31, "7": 49.84, "8": 47.96,
+                                       "9": 39.7, "10": 51.16, "16": 23.84, "19": 49.21]
+            return t[lineKey] ?? 45.12
+        case "zz":
+            let t: [String: Double] = ["1": 31.92, "2": 27.53, "3": 28.55, "4": 31.89, "5": 38.36,
+                                       "6": 27.78, "7": 29.2, "8": 26.36, "CJ": 21.04, "10": 22.66,
+                                       "12": 33.83, "14": 31.51, "ZX": 22.786]
+            return t[lineKey] ?? 28.72
+        case "xa":
+            let t: [String: Double] = ["1": 66.462, "2": 56.89, "3": 63.147, "4": 59.426, "5": 62.066,
+                                       "6": 63.26, "8": 67.105, "9": 53.118, "10": 50.772, "14": 50.595,
+                                       "15": 65.683, "16": 52.477]
+            return t[lineKey] ?? 59.25
+        case "su":
+            let t: [String: Double] = ["1": 35.435, "2": 36.664, "3": 37.739, "4": 34.165, "5": 30.874,
+                                       "6": 36.339, "7": 39.924, "8": 37.642, "11": 13.789]
+            return t[lineKey] ?? 33.62
+        case "hf":
+            let t: [String: Double] = ["1": 30.765, "2": 28.108, "3": 30.445, "4": 31.653, "5": 30.221,
+                                       "6": 28.248, "7": 26.335, "8": 22.227, "S1": 14.542]
+            return t[lineKey] ?? 26.95
+        case "jn":
+            let t: [String: Double] = ["1": 14.552, "2": 17.985, "3": 17.359, "4": 21.077, "6": 21.589, "8": 14.506]
+            return t[lineKey] ?? 17.84
+        case "cs":
+            let t: [String: Double] = ["1": 37.838, "2": 55.396, "3": 41.586, "4": 52.504, "5": 41.194, "6": 50.897]
+            return t[lineKey] ?? 46.57
+        case "fz":
+            let t: [String: Double] = ["1": 44.355, "2": 48.4, "4": 57.094, "5": 50.054, "6": 26.997, "F1": 31.976]
+            return t[lineKey] ?? 43.15
+        case "km":
+            let t: [String: Double] = ["1": 25.325, "1B": 41.235, "2": 45.811, "3": 47.528, "4": 39.652, "5": 40.312, "6": 22.361]
+            return t[lineKey] ?? 37.46
+        case "nc":
+            let t: [String: Double] = ["1": 33.002, "2": 45.854, "3": 41.067, "4": 39.109]
+            return t[lineKey] ?? 39.76
+        default:
+            break
+        }
+        if city != "sh" { return 44 }
+        let shSub: [String: Double] = ["1": 8.60, "2": 11.92, "3": 8.86, "5": 19.23, "5B": 19.23,
+                                       "6": 16.56, "7": 12.33, "8": 13.21, "9": 10.19, "10": 18.67,
+                                       "10B": 18.67, "11": 13.58, "11B": 13.58, "12": 14.50, "13": 17.54,
+                                       "14": 8.23, "15": 15.15, "16": 7.11, "17": 10.32, "18": 14.29,
+                                       "PJ": 26.50]
+        let dx = mx - 652, dy = my - 421
+        if dx * dx + dy * dy < 260 * 260 { return 38 }
+        return shSub[lineKey] ?? 38
+    }
+
+    func routeKm(_ r: RouteOption) -> Double? {
+        if r.segments.isEmpty { return nil }
+        if city == "sy" { return (Double(r.stops) * 1.4 * 10).rounded() / 10 }
+        var tot = 0.0
+        for seg in r.segments {
+            guard let k = segKm(seg), k >= 0 else { return nil }
+            tot += k
+        }
+        return (tot * 10).rounded() / 10
+    }
+}

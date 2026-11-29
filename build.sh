@@ -57,7 +57,7 @@ mkdir -p build/obj
 # harvest below emits NO .swiftconstvalues at all (experiments 1-3,
 # 2026-11-21); with it plus the plain-AppIntent declarations the
 # harvest produces the real 57 KB file the metadata step consumes.
-SWIFT_SOURCES="app/AppDelegate.swift app/AppIntents.swift app/SearchConditionsViewController.swift app/AppearanceView.swift app/LanguageView.swift app/LiveActivity/TripAttributes.swift app/SettingsStore.swift app/SettingsStrings.swift app/SettingsData.swift app/SettingsSeedData.swift app/SettingsViews.swift app/SettingsHosting.swift app/MapStationCard.swift app/PrivacyGate.swift"
+SWIFT_SOURCES="app/AppDelegate.swift app/AppIntents.swift app/SearchConditionsViewController.swift app/AppearanceView.swift app/LanguageView.swift app/LiveActivity/TripAttributes.swift app/SettingsStore.swift app/SettingsStrings.swift app/SettingsData.swift app/SettingsSeedData.swift app/SettingsViews.swift app/SettingsHosting.swift app/MapStationCard.swift app/PrivacyGate.swift app/TransferData.swift app/TransferTables.swift app/TransferEngine.swift app/TransferFare.swift app/TransferLabels.swift app/TransferSearch.swift app/TransferView.swift app/TransferHosting.swift"
 xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.0 -O -parse-as-library -emit-const-values \
   -const-gather-protocols-list Metro_const_extract_protocols.json \
   -module-name Metro -c \
@@ -500,6 +500,67 @@ test -f "$APPEX_DIR/timetable/index.json" || { echo "ERROR: appex timetable/inde
 test -f "$APPEX_DIR/timetable/bj.json" || { echo "ERROR: appex timetable/bj.json missing - widget would have no data" >&2; exit 1; }
 echo "widget timetable data copied into appex:"
 ls "$APPEX_DIR/timetable" | head -20
+
+echo "== 3c. Native Transfer page data (26H08 full Swift port) =="
+# The native transfer page's engine (TransferData.swift) loads the
+# SAME files the web transfer page inlines: per-city routes.json
+# (lines + edges), stations.json (n/py/ini/x/y/en) and
+# transfers.json (virtual-transfer pairs; absent in 6 cities — the
+# web tolerates {}), plus Beijing's transfer-times / transfer-dist /
+# transfer-carriage / transfer-doors / vt-exits tables. Copied
+# verbatim under transfer/<city>/; timetable/<city>.json,
+# latlng/latlng-<city>.json and structure/index.json already ride
+# in from 3b. No hand-copied second dataset.
+python3 - <<'PYEOF'
+import os, shutil, sys
+CITIES = [
+    ("bj", "web"), ("sy", "web/shenyang"), ("sh", "web/shanghai"),
+    ("hb", "web/harbin"), ("dl", "web/dalian"), ("jh", "web/jinhua"),
+    ("cz", "web/changzhou"), ("cq", "web/chongqing"), ("cc", "web/changchun"),
+    ("sz", "web/shenzhen"), ("cd", "web/chengdu"), ("qd", "web/qingdao"),
+    ("sjz", "web/shijiazhuang"), ("tj", "web/tianjin"), ("wx", "web/wuxi"),
+    ("ly", "web/luoyang"), ("gz", "web/guangzhou"), ("nj", "web/nanjing"),
+    ("wh", "web/wuhan"), ("hz", "web/hangzhou"), ("zz", "web/zhengzhou"),
+    ("xa", "web/xian"), ("su", "web/suzhou"), ("hf", "web/hefei"),
+    ("jn", "web/jinan"), ("cs", "web/changsha"), ("fz", "web/fuzhou"),
+    ("km", "web/kunming"), ("nc", "web/nanchang"),
+]
+APP = "build/Payload/Subway Tools.app"
+missing = []
+for key, folder in CITIES:
+    dst = os.path.join(APP, "transfer", key)
+    os.makedirs(dst, exist_ok=True)
+    for f in ("routes.json", "stations.json"):
+        src = os.path.join(folder, f)
+        if not os.path.exists(src):
+            missing.append(src)
+        else:
+            shutil.copy(src, os.path.join(dst, f))
+    src = os.path.join(folder, "transfers.json")
+    if os.path.exists(src):
+        shutil.copy(src, os.path.join(dst, "transfers.json"))
+BJ_EXTRA = [
+    ("web/transfer-times-bj.json", "transfer-times.json"),
+    ("web/transfer-dist-bj.json", "transfer-dist.json"),
+    ("web/transfer-carriage-bj.json", "transfer-carriage.json"),
+    ("web/transfer-doors-bj.json", "transfer-doors.json"),
+    ("web/vt-exits-bj.json", "vt-exits.json"),
+]
+for src, name in BJ_EXTRA:
+    if not os.path.exists(src):
+        missing.append(src)
+    else:
+        shutil.copy(src, os.path.join(APP, "transfer", "bj", name))
+if missing:
+    print("ERROR: transfer data missing:", missing, file=sys.stderr)
+    sys.exit(1)
+print("transfer data copied for", len(CITIES), "cities")
+PYEOF
+test -f "$APP_ROOT/transfer/bj/routes.json" || { echo "ERROR: transfer/bj/routes.json missing - native transfer page would have no data" >&2; exit 1; }
+test -f "$APP_ROOT/transfer/bj/transfer-times.json" || { echo "ERROR: transfer/bj/transfer-times.json missing" >&2; exit 1; }
+test -f "$APP_ROOT/transfer/sh/stations.json" || { echo "ERROR: transfer/sh/stations.json missing" >&2; exit 1; }
+echo "transfer data in app bundle:"
+find "$APP_ROOT/transfer" -name "*.json" | wc -l
 
 cp app/BeijingLogo.png app/ShenyangLogo.png app/ShanghaiLogo.png "build/Payload/Subway Tools.app/"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/Rail12306Icon.png','wb').write(base64.b64decode(open('app/rail12306-icon.b64').read()))" # 26H04: official 铁路12306 app icon shown inside the native 中国铁路 glass button (UIImage(named:) resolves the .png name)

@@ -1,0 +1,446 @@
+import Foundation
+
+// MARK: - TransferData (native Transfer page, 26H08)
+//
+// Data layer for the native SwiftUI transfer page. Loads the SAME
+// files the web transfer page uses, bundled by build.sh section 3c:
+//   transfer/<city>/routes.json      (lines + edges)
+//   transfer/<city>/stations.json    (n/py/ini/x/y/en)
+//   transfer/<city>/transfers.json   (virtual-transfer pairs)
+//   transfer/bj/transfer-times.json  (per-pair {min, dist, nc, out})
+//   transfer/bj/transfer-dist.json   (per-pair metres)
+//   transfer/bj/transfer-carriage.json
+//   transfer/bj/transfer-doors.json
+//   transfer/bj/vt-exits.json
+//   timetable/<city>.json            (already bundled, section 3b)
+//   latlng/latlng-<city>.json        (already bundled, section 3b)
+//   structure/index.json             (already bundled, section 3b)
+//
+// Line iteration order matters (stationLines / sortByLineOrder walk
+// the lines in JSON insertion order, exactly like the web's
+// `for (var k in R.lines)`), and JSONSerialization does not preserve
+// it — hence the small order-preserving parser below.
+
+// MARK: Ordered JSON value
+
+enum TransferJSON {
+    case null
+    case bool(Bool)
+    case number(Double)
+    case string(String)
+    case array([TransferJSON])
+    case object([(String, TransferJSON)])
+
+    subscript(key: String) -> TransferJSON? {
+        guard case .object(let pairs) = self else { return nil }
+        var found: TransferJSON?
+        for (k, v) in pairs where k == key { found = v }
+        return found
+    }
+    var str: String? { if case .string(let s) = self { return s }; return nil }
+    var num: Double? { if case .number(let n) = self { return n }; return nil }
+    var int: Int? { if case .number(let n) = self { return Int(n) }; return nil }
+    var bool: Bool? { if case .bool(let b) = self { return b }; return nil }
+    var arr: [TransferJSON]? { if case .array(let a) = self { return a }; return nil }
+    var obj: [(String, TransferJSON)]? { if case .object(let o) = self { return o }; return nil }
+    var isNull: Bool { if case .null = self { return true }; return false }
+
+    /// JS truthiness for the shapes used in the data files.
+    var truthy: Bool {
+        switch self {
+        case .null: return false
+        case .bool(let b): return b
+        case .number(let n): return n != 0
+        case .string(let s): return !s.isEmpty
+        case .array, .object: return true
+        }
+    }
+
+    static func parse(_ data: Data) -> TransferJSON? {
+        var p = Parser(bytes: [UInt8](data))
+        p.skipWS()
+        guard let v = p.value() else { return nil }
+        p.skipWS()
+        return p.atEnd ? v : nil
+    }
+
+    private struct Parser {
+        let bytes: [UInt8]
+        var i = 0
+        var atEnd: Bool { i >= bytes.count }
+        mutating func skipWS() {
+            while i < bytes.count, bytes[i] == 0x20 || bytes[i] == 0x09 || bytes[i] == 0x0A || bytes[i] == 0x0D { i += 1 }
+        }
+        mutating func value() -> TransferJSON? {
+            guard i < bytes.count else { return nil }
+            switch bytes[i] {
+            case 0x7B: return object()
+            case 0x5B: return array()
+            case 0x22: return string().map { TransferJSON.string($0) }
+            case 0x74: return literal("true", .bool(true))
+            case 0x66: return literal("false", .bool(false))
+            case 0x6E: return literal("null", .null)
+            default: return number()
+            }
+        }
+        mutating func literal(_ s: String, _ v: TransferJSON) -> TransferJSON? {
+            let sb = [UInt8](s.utf8)
+            guard i + sb.count <= bytes.count, Array(bytes[i..<(i + sb.count)]) == sb else { return nil }
+            i += sb.count
+            return v
+        }
+        mutating func object() -> TransferJSON? {
+            i += 1 // {
+            var pairs: [(String, TransferJSON)] = []
+            skipWS()
+            if i < bytes.count, bytes[i] == 0x7D { i += 1; return .object(pairs) }
+            while true {
+                skipWS()
+                guard let k = string() else { return nil }
+                skipWS()
+                guard i < bytes.count, bytes[i] == 0x3A else { return nil }
+                i += 1
+                skipWS()
+                guard let v = value() else { return nil }
+                pairs.append((k, v))
+                skipWS()
+                guard i < bytes.count else { return nil }
+                if bytes[i] == 0x2C { i += 1; continue }
+                if bytes[i] == 0x7D { i += 1; return .object(pairs) }
+                return nil
+            }
+        }
+        mutating func array() -> TransferJSON? {
+            i += 1 // [
+            var items: [TransferJSON] = []
+            skipWS()
+            if i < bytes.count, bytes[i] == 0x5D { i += 1; return .array(items) }
+            while true {
+                skipWS()
+                guard let v = value() else { return nil }
+                items.append(v)
+                skipWS()
+                guard i < bytes.count else { return nil }
+                if bytes[i] == 0x2C { i += 1; continue }
+                if bytes[i] == 0x5D { i += 1; return .array(items) }
+                return nil
+            }
+        }
+        mutating func string() -> String? {
+            guard i < bytes.count, bytes[i] == 0x22 else { return nil }
+            i += 1
+            var out = ""
+            while i < bytes.count {
+                let c = bytes[i]
+                if c == 0x22 { i += 1; return out }
+                if c == 0x5C {
+                    i += 1
+                    guard i < bytes.count else { return nil }
+                    switch bytes[i] {
+                    case 0x22: out.append("\"")
+                    case 0x5C: out.append("\\")
+                    case 0x2F: out.append("/")
+                    case 0x62: out.append("\u{08}")
+                    case 0x66: out.append("\u{0C}")
+                    case 0x6E: out.append("\n")
+                    case 0x72: out.append("\r")
+                    case 0x74: out.append("\t")
+                    case 0x75:
+                        guard let scalar = unicodeEscape() else { return nil }
+                        out.unicodeScalars.append(scalar)
+                        continue
+                    default: return nil
+                    }
+                    i += 1
+                    continue
+                }
+                // Copy one UTF-8 sequence verbatim.
+                let len: Int
+                if c < 0x80 { len = 1 } else if c < 0xE0 { len = 2 } else if c < 0xF0 { len = 3 } else { len = 4 }
+                guard i + len <= bytes.count else { return nil }
+                out += String(decoding: bytes[i..<(i + len)], as: UTF8.self)
+                i += len
+            }
+            return nil
+        }
+        mutating func unicodeEscape() -> Unicode.Scalar? {
+            // bytes[i] == 'u'
+            guard let hi = hex4(at: i + 1) else { return nil }
+            i += 5
+            if hi >= 0xD800, hi <= 0xDBFF {
+                // Surrogate pair: expect \uXXXX low.
+                guard i + 1 < bytes.count, bytes[i] == 0x5C, bytes[i + 1] == 0x75,
+                      let lo = hex4(at: i + 2), lo >= 0xDC00, lo <= 0xDFFF else { return nil }
+                i += 6
+                let v = 0x10000 + ((hi - 0xD800) << 10) + (lo - 0xDC00)
+                return Unicode.Scalar(v)
+            }
+            return Unicode.Scalar(hi)
+        }
+        func hex4(at start: Int) -> UInt32? {
+            guard start + 4 <= bytes.count else { return nil }
+            var v: UInt32 = 0
+            for k in 0..<4 {
+                let c = bytes[start + k]
+                v <<= 4
+                switch c {
+                case 0x30...0x39: v |= UInt32(c - 0x30)
+                case 0x41...0x46: v |= UInt32(c - 0x41 + 10)
+                case 0x61...0x66: v |= UInt32(c - 0x61 + 10)
+                default: return nil
+                }
+            }
+            return v
+        }
+        mutating func number() -> TransferJSON? {
+            let start = i
+            while i < bytes.count {
+                let c = bytes[i]
+                if (c >= 0x30 && c <= 0x39) || c == 0x2D || c == 0x2B || c == 0x2E || c == 0x65 || c == 0x45 { i += 1 } else { break }
+            }
+            guard i > start, let n = Double(String(decoding: bytes[start..<i], as: UTF8.self)) else { return nil }
+            return .number(n)
+        }
+    }
+}
+
+// MARK: Models
+
+struct TransferStation: Equatable {
+    var n: String
+    var py: String
+    var ini: String
+    var x: Double
+    var y: Double
+    var en: String
+    var lat: Double?
+    var lng: Double?
+}
+
+struct TransferLine {
+    var key: String
+    var name: String
+    var color: String
+    var stations: [String]
+    var loop: Bool
+}
+
+/// transfers.json entry (virtual / out-of-gate transfer registry).
+struct TransferInfo {
+    var lines: [String] = []
+    var other: String?
+    var otherLines: [String] = []
+    var dist: String?
+    var note: String?
+    var routable: Bool = true
+    var walkMin: Int?
+    var pairs: [[String]]?
+    var corridor: Bool = false
+}
+
+/// transfer-times-bj.json per-pair estimate {min, dist, nc?, out?}.
+struct TransferEst {
+    var min: Int?
+    var dist: Int?
+    var nc: Bool = false
+    var out: Bool = false
+}
+
+struct TimetableDir {
+    var dir: String
+    var first: String?
+    var last: String?
+}
+
+struct VtExit {
+    var fromStation: String
+    var toStation: String
+    var fromLine: String
+    var toLine: String
+    var exit: String
+    var entrance: String
+}
+
+final class TransferCityData {
+    let city: String
+    var stations: [TransferStation] = []
+    var stationByName: [String: TransferStation] = [:]
+    var lines: [String: TransferLine] = [:]
+    var lineOrder: [String] = []
+    var edges: [(String, String, String)] = []
+    var transfers: [String: TransferInfo] = [:]
+    var transferOrder: [String] = []   // transfers.json key order (JS `for k in T`)
+    var timetable: [String: [String: [TimetableDir]]] = [:]
+    // Beijing-only registries (nil elsewhere).
+    var bjTransferTimes: [String: [String: TransferEst]]?
+    var bjTransferDist: [String: [String: Int]]?
+    var bjCarriage: TransferJSON?
+    var bjDoors: TransferJSON?
+    var bjVtExits: [VtExit] = []
+    // structure/index.json (global, all cities).
+    var structureIndex: TransferJSON?
+
+    init(city: String) { self.city = city }
+}
+
+// MARK: Loader
+
+enum TransferDataLoader {
+    /// Resolves a bundle-relative path ("transfer/bj/routes.json")
+    /// to a file URL. The app uses Bundle.main; the offline engine
+    /// test points it at a staged directory tree.
+    static var urlForPath: (String) -> URL? = { path in
+        let ns = path as NSString
+        let dir = ns.deletingLastPathComponent
+        let file = ns.lastPathComponent as NSString
+        return Bundle.main.url(forResource: file.deletingPathExtension,
+                               withExtension: file.pathExtension,
+                               subdirectory: dir.isEmpty ? nil : dir)
+    }
+
+    private static func loadJSON(_ path: String) -> TransferJSON? {
+        guard let url = urlForPath(path), let data = try? Data(contentsOf: url) else { return nil }
+        return TransferJSON.parse(data)
+    }
+
+    static func loadCity(_ city: String) -> TransferCityData? {
+        guard let routes = loadJSON("transfer/\(city)/routes.json"),
+              let stationsJSON = loadJSON("transfer/\(city)/stations.json") else { return nil }
+        let d = TransferCityData(city: city)
+
+        // stations.json + lat/lng merge (web does the same at load).
+        var latlng: [String: (Double, Double)] = [:]
+        if let ll = loadJSON("latlng/latlng-\(city).json"), let pairs = ll.obj {
+            for (name, v) in pairs {
+                if let a = v.arr, a.count >= 2, let la = a[0].num, let lo = a[1].num {
+                    latlng[name] = (la, lo)
+                }
+            }
+        }
+        for sj in stationsJSON.arr ?? [] {
+            guard let n = sj["n"]?.str else { continue }
+            var st = TransferStation(
+                n: n,
+                py: sj["py"]?.str ?? "",
+                ini: sj["ini"]?.str ?? "",
+                x: sj["x"]?.num ?? 0,
+                y: sj["y"]?.num ?? 0,
+                en: sj["en"]?.str ?? "",
+                lat: nil, lng: nil)
+            if let p = latlng[n] { st.lat = p.0; st.lng = p.1 }
+            d.stations.append(st)
+            if d.stationByName[n] == nil { d.stationByName[n] = st }
+        }
+
+        // routes.json: lines in JSON order + edges.
+        if let linesObj = routes["lines"]?.obj {
+            for (key, lv) in linesObj {
+                let line = TransferLine(
+                    key: key,
+                    name: lv["name"]?.str ?? key,
+                    color: lv["color"]?.str ?? "",
+                    stations: (lv["stations"]?.arr ?? []).compactMap { $0.str },
+                    loop: lv["loop"]?.bool ?? false)
+                d.lines[key] = line
+                d.lineOrder.append(key)
+            }
+        }
+        for e in routes["edges"]?.arr ?? [] {
+            if let a = e.arr, a.count >= 3, let x = a[0].str, let y = a[1].str, let l = a[2].str {
+                d.edges.append((x, y, l))
+            }
+        }
+
+        // transfers.json (absent in 6 cities — the web tolerates {}).
+        if let tj = loadJSON("transfer/\(city)/transfers.json"), let pairs = tj.obj {
+            for (name, v) in pairs {
+                var info = TransferInfo()
+                info.lines = (v["lines"]?.arr ?? []).compactMap { $0.str }
+                info.other = v["other"]?.str
+                info.otherLines = (v["otherLines"]?.arr ?? []).compactMap { $0.str }
+                info.dist = v["dist"]?.str
+                info.note = v["note"]?.str
+                if let r = v["routable"]?.bool { info.routable = r }
+                info.walkMin = v["walkMin"]?.int
+                if let ps = v["pairs"]?.arr {
+                    info.pairs = ps.map { ($0.arr ?? []).compactMap { $0.str } }
+                }
+                info.corridor = v["corridor"]?.truthy ?? false
+                d.transfers[name] = info
+                d.transferOrder.append(name)
+            }
+        }
+
+        // timetable/<city>.json
+        if let tt = loadJSON("timetable/\(city).json"), let pairs = tt.obj {
+            for (name, lv) in pairs {
+                var byLine: [String: [TimetableDir]] = [:]
+                for (line, dirs) in lv.obj ?? [] {
+                    byLine[line] = (dirs.arr ?? []).map {
+                        TimetableDir(dir: $0["dir"]?.str ?? "",
+                                     first: $0["first"]?.str,
+                                     last: $0["last"]?.str)
+                    }
+                }
+                d.timetable[name] = byLine
+            }
+        }
+
+        if city == "bj" {
+            if let tj = loadJSON("transfer/bj/transfer-times.json"), let pairs = tj.obj {
+                var out: [String: [String: TransferEst]] = [:]
+                for (name, pv) in pairs {
+                    var m: [String: TransferEst] = [:]
+                    for (pair, ev) in pv.obj ?? [] {
+                        m[pair] = TransferEst(min: ev["min"]?.int,
+                                              dist: ev["dist"]?.int,
+                                              nc: ev["nc"]?.truthy ?? false,
+                                              out: ev["out"]?.truthy ?? false)
+                    }
+                    out[name] = m
+                }
+                d.bjTransferTimes = out
+            }
+            if let dj = loadJSON("transfer/bj/transfer-dist.json"), let pairs = dj.obj {
+                var out: [String: [String: Int]] = [:]
+                for (name, pv) in pairs {
+                    var m: [String: Int] = [:]
+                    for (pair, mv) in pv.obj ?? [] { if let n = mv.int { m[pair] = n } }
+                    out[name] = m
+                }
+                d.bjTransferDist = out
+            }
+            d.bjCarriage = loadJSON("transfer/bj/transfer-carriage.json")
+            d.bjDoors = loadJSON("transfer/bj/transfer-doors.json")
+            if let vj = loadJSON("transfer/bj/vt-exits.json") {
+                d.bjVtExits = (vj.arr ?? []).compactMap { e in
+                    guard let fs = e["fromStation"]?.str, let ts = e["toStation"]?.str,
+                          let fl = e["fromLine"]?.str, let tl = e["toLine"]?.str else { return nil }
+                    return VtExit(fromStation: fs, toStation: ts, fromLine: fl, toLine: tl,
+                                  exit: e["exit"]?.str ?? "", entrance: e["entrance"]?.str ?? "")
+                }
+            }
+        }
+
+        d.structureIndex = loadJSON("structure/index.json")
+        return d
+    }
+}
+
+// MARK: Traditional-Chinese conversion (web toHant, verbatim tables)
+
+func transferToHant(_ s: String) -> String {
+    if let exc = TransferTables.hantExc[s] { return exc }
+    var out = ""
+    out.reserveCapacity(s.count)
+    for ch in s {
+        let key = String(ch)
+        out += TransferTables.hantMap[key] ?? key
+    }
+    return out
+}
+
+func transferTitlePy(_ py: String) -> String {
+    guard let first = py.first else { return "" }
+    return String(first).uppercased() + String(py.dropFirst())
+}

@@ -1,0 +1,497 @@
+import Foundation
+
+// MARK: - Fare engine (native Transfer page, 26H08)
+//
+// Line-for-line port of the web's routeFare (template.html). Every
+// city branch, band edge and cap mirrors the JS. Fares are estimates
+// from the schematic map distance, exactly as on the web.
+
+extension TransferEngine {
+
+    /// Beijing distance bands (web fareForKm).
+    func fareForKm(_ km: Double) -> Int {
+        if km <= 6 { return 3 }
+        if km <= 12 { return 4 }
+        if km <= 22 { return 5 }
+        if km <= 32 { return 6 }
+        return 6 + Int(ceil((km - 32) / 20))
+    }
+
+    /// Shanghai bands with the 2026-12-01 revision switch (web
+    /// fareForKmSh; the ¥15 cap is kept on both sides).
+    func fareForKmSh(_ km: Double, dateStr: String?) -> Int {
+        var f: Int
+        if let ds = dateStr, ds >= "2026-12-01" {
+            if km <= 4 { f = 3 }
+            else if km <= 8 { f = 4 }
+            else if km <= 12 { f = 5 }
+            else if km <= 16 { f = 6 }
+            else if km <= 23 { f = 7 }
+            else if km <= 30 { f = 8 }
+            else if km <= 40 { f = 9 }
+            else if km <= 50 { f = 10 }
+            else { f = 10 + Int(ceil((km - 50) / 15)) }
+        } else {
+            if km <= 6 { f = 3 }
+            else if km <= 16 { f = 4 }
+            else if km <= 26 { f = 5 }
+            else { f = 5 + Int(ceil((km - 26) / 10)) }
+        }
+        return min(f, 15)
+    }
+
+    /// Sum of segKm over segments; nil when any segment fails
+    /// (web: `if (d == null || d < 0) return null`).
+    private func sumKm(_ r: RouteOption, skipVirtual: Bool = false) -> Double? {
+        var tot = 0.0
+        for seg in r.segments {
+            if skipVirtual, seg.virtual { continue }
+            guard let d = segKm(seg), d >= 0 else { return nil }
+            tot += d
+        }
+        return tot
+    }
+
+    func routeFare(_ r: RouteOption) -> Int? {
+        if r.segments.isEmpty { return nil }
+
+        switch city {
+        case "sy":
+            let km = Double(r.stops) * 1.4
+            var f: Int
+            if km <= 6 { f = 2 }
+            else if km <= 10 { f = 3 }
+            else if km <= 14 { f = 4 }
+            else if km <= 21 { f = 5 }
+            else if km <= 28 { f = 6 }
+            else { f = 6 + Int(ceil((km - 28) / 10)) }
+            return min(f, 7)
+        case "hb":
+            guard let km = sumKm(r) else { return nil }
+            if km <= 6 { return 2 }
+            if km <= 10 { return 3 }
+            if km <= 14 { return 4 }
+            if km <= 21 { return 5 }
+            if km <= 28 { return 6 }
+            return 6 + Int(ceil((km - 28) / 10))
+        case "dl":
+            guard let km = sumKm(r) else { return nil }
+            if km <= 6 { return 2 }
+            if km <= 12 { return 3 }
+            if km <= 18 { return 4 }
+            if km <= 26 { return 5 }
+            if km <= 34 { return 6 }
+            if km <= 44 { return 7 }
+            if km <= 54 { return 8 }
+            return 8 + Int(ceil((km - 54) / 15))
+        case "jh":
+            guard let km = sumKm(r) else { return nil }
+            if km <= 8 { return 2 }
+            if km <= 28 { return 2 + Int(ceil((km - 8) / 4)) }
+            if km <= 64 { return 7 + Int(ceil((km - 28) / 6)) }
+            return 13 + Int(ceil((km - 64) / 8))
+        case "cz":
+            guard let km = sumKm(r) else { return nil }
+            if km <= 5 { return 2 }
+            if km <= 10 { return 3 }
+            if km <= 15 { return 4 }
+            if km <= 22 { return 5 }
+            if km <= 29 { return 6 }
+            return 6 + Int(ceil((km - 29) / 9))
+        case "cq":
+            guard let km = sumKm(r) else { return nil }
+            if km <= 4 { return 2 }
+            if km <= 8 { return 3 }
+            if km <= 12 { return 4 }
+            if km <= 17 { return 5 }
+            if km <= 23 { return 6 }
+            if km <= 30 { return 7 }
+            if km <= 40 { return 8 }
+            if km <= 55 { return 9 }
+            return 9 + Int(ceil((km - 55) / 20))
+        case "cc":
+            guard let km = sumKm(r) else { return nil }
+            if km <= 7 { return 2 }
+            if km <= 13 { return 3 }
+            if km <= 19 { return 4 }
+            if km <= 27 { return 5 }
+            if km <= 35 { return 6 }
+            return 6 + Int(ceil((km - 35) / 10))
+        case "sz":
+            // Ordinary class only; Line 11 business class is NOT
+            // modelled (same as the web).
+            guard let km = sumKm(r) else { return nil }
+            var f: Int
+            if km <= 4 { f = 2 }
+            else if km <= 12 { f = 2 + Int(ceil((km - 4) / 4)) }
+            else if km <= 24 { f = 4 + Int(ceil((km - 12) / 6)) }
+            else { f = 6 + Int(ceil((km - 24) / 8)) }
+            return min(f, 14)
+        case "cd":
+            guard let km = sumKm(r) else { return nil }
+            var f: Int
+            if km <= 4 { f = 2 }
+            else if km <= 12 { f = 2 + Int(ceil((km - 4) / 4)) }
+            else if km <= 24 { f = 4 + Int(ceil((km - 12) / 6)) }
+            else if km <= 40 { f = 6 + Int(ceil((km - 24) / 8)) }
+            else if km <= 50 { f = 8 + Int(ceil((km - 40) / 10)) }
+            else { f = 9 + Int(ceil((km - 50) / 20)) }
+            return min(f, 13)
+        case "qd":
+            guard let km = sumKm(r) else { return nil }
+            if km <= 5 { return 2 }
+            if km <= 10 { return 3 }
+            if km <= 17 { return 4 }
+            if km <= 27 { return 5 }
+            if km <= 38 { return 6 }
+            return 6 + Int(ceil((km - 38) / 20))
+        case "sjz":
+            guard let km = sumKm(r) else { return nil }
+            if km <= 6 { return 2 }
+            if km <= 20 { return 2 + Int(ceil((km - 6) / 7)) }
+            if km <= 36 { return 4 + Int(ceil((km - 20) / 8)) }
+            if km <= 54 { return 6 + Int(ceil((km - 36) / 9)) }
+            return 8 + Int(ceil((km - 54) / 10))
+        case "tj":
+            return tianjinFare(r)
+        case "wx":
+            guard let km = sumKm(r) else { return nil }
+            var f: Int
+            if km <= 5 { f = 2 }
+            else if km <= 15 { f = 2 + Int(ceil((km - 5) / 5)) }
+            else if km <= 29 { f = 4 + Int(ceil((km - 15) / 7)) }
+            else { f = 6 + Int(ceil((km - 29) / 9)) }
+            return min(f, 10)
+        case "ly":
+            guard let km = sumKm(r) else { return nil }
+            var f: Int
+            if km <= 6 { f = 2 }
+            else if km <= 14 { f = 3 }
+            else if km <= 22 { f = 4 }
+            else { f = 4 + Int(ceil((km - 22) / 9)) }
+            return min(f, 5)
+        case "gz":
+            return guangzhouFare(r)
+        case "nj":
+            // Continuous billing through the out-of-gate virtual
+            // transfer (竹山路） — all km in ONE leg.
+            guard let km = sumKm(r) else { return nil }
+            var f: Int
+            if km <= 4 { f = 2 }
+            else if km <= 9 { f = 3 }
+            else if km <= 14 { f = 4 }
+            else if km <= 21 { f = 5 }
+            else if km <= 28 { f = 6 }
+            else if km <= 37 { f = 7 }
+            else if km <= 48 { f = 8 }
+            else if km <= 61 { f = 9 }
+            else { f = 9 + Int(ceil((km - 61) / 15)) }
+            return min(f, 15)
+        case "wh":
+            guard let km = sumKm(r, skipVirtual: true) else { return nil }
+            var f: Int
+            if km <= 4 { f = 2 }
+            else if km <= 12 { f = 2 + Int(ceil((km - 4) / 4)) }
+            else if km <= 24 { f = 4 + Int(ceil((km - 12) / 6)) }
+            else if km <= 40 { f = 6 + Int(ceil((km - 24) / 8)) }
+            else if km <= 50 { f = 8 + Int(ceil((km - 40) / 10)) }
+            else { f = 9 + Int(ceil((km - 50) / 20)) }
+            return min(f, 12)
+        case "hz":
+            guard let km = sumKm(r, skipVirtual: true) else { return nil }
+            if km <= 4 { return 2 }
+            if km <= 12 { return 2 + Int(ceil((km - 4) / 4)) }
+            if km <= 24 { return 4 + Int(ceil((km - 12) / 6)) }
+            return 6 + Int(ceil((km - 24) / 8))
+        case "zz":
+            guard let km = sumKm(r, skipVirtual: true) else { return nil }
+            var f: Int
+            if km <= 6 { f = 2 }
+            else if km <= 13 { f = 3 }
+            else if km <= 21 { f = 4 }
+            else { f = 4 + Int(ceil((km - 21) / 9)) }
+            return min(f, 12)
+        case "xa":
+            var kmXa = 0.0, xhFare = 0
+            for seg in r.segments {
+                if seg.virtual { continue }
+                if seg.line == "XH" { xhFare = 6; continue }
+                guard let d = segKm(seg), d >= 0 else { return nil }
+                kmXa += d
+            }
+            var fXa = 0
+            if kmXa > 0 {
+                if kmXa <= 6 { fXa = 2 }
+                else if kmXa <= 10 { fXa = 3 }
+                else if kmXa <= 14 { fXa = 4 }
+                else if kmXa <= 20 { fXa = 5 }
+                else if kmXa <= 26 { fXa = 6 }
+                else { fXa = 6 + Int(ceil((kmXa - 26) / 8)) }
+                fXa = min(fXa, 13)
+            }
+            return fXa + xhFare
+        case "su":
+            guard let km = sumKm(r, skipVirtual: true) else { return nil }
+            var f: Int
+            if km <= 6 { f = 2 }
+            else if km <= 11 { f = 3 }
+            else if km <= 16 { f = 4 }
+            else if km <= 23 { f = 5 }
+            else if km <= 30 { f = 6 }
+            else { f = 6 + Int(ceil((km - 30) / 9)) }
+            return min(f, 13)
+        case "hf":
+            guard let km = sumKm(r, skipVirtual: true) else { return nil }
+            var f: Int
+            if km <= 8 { f = 2 }
+            else if km <= 14 { f = 3 }
+            else if km <= 21 { f = 4 }
+            else if km <= 29 { f = 5 }
+            else { f = 5 + Int(ceil((km - 29) / 9)) }
+            return min(f, 9)
+        case "jn":
+            guard let km = sumKm(r, skipVirtual: true) else { return nil }
+            var f: Int
+            if km <= 5 { f = 2 }
+            else if km <= 10 { f = 3 }
+            else if km <= 15 { f = 4 }
+            else if km <= 22 { f = 5 }
+            else if km <= 29 { f = 6 }
+            else if km <= 38 { f = 7 }
+            else if km <= 47 { f = 8 }
+            else { f = 8 + Int(ceil((km - 47) / 9)) }
+            return min(f, 12)
+        case "cs":
+            var kmCs = 0.0, s2Fare = 0
+            let s2Chain = data.lines["S2"]?.stations ?? []
+            for seg in r.segments {
+                if seg.virtual { continue }
+                if seg.line == "S2" {
+                    guard let a = s2Chain.firstIndex(of: seg.from),
+                          let b = s2Chain.firstIndex(of: seg.to) else { return nil }
+                    s2Fare += 10 * abs(b - a)
+                    continue
+                }
+                guard let d = segKm(seg), d >= 0 else { return nil }
+                kmCs += d
+            }
+            var fCs = 0
+            if kmCs > 0 {
+                if kmCs <= 6 { fCs = 2 }
+                else if kmCs <= 11 { fCs = 3 }
+                else if kmCs <= 16 { fCs = 4 }
+                else if kmCs <= 23 { fCs = 5 }
+                else if kmCs <= 30 { fCs = 6 }
+                else { fCs = 6 + Int(ceil((kmCs - 30) / 9)) }
+                fCs = min(fCs, 9)
+            }
+            return fCs + s2Fare
+        case "fz":
+            return fuzhouFare(r)
+        case "km":
+            guard let km = sumKm(r, skipVirtual: true) else { return nil }
+            var f: Int
+            if km <= 4 { f = 2 }
+            else if km <= 8 { f = 3 }
+            else if km <= 13 { f = 4 }
+            else if km <= 19 { f = 5 }
+            else if km <= 26 { f = 6 }
+            else if km <= 34 { f = 7 }
+            else if km <= 43 { f = 8 }
+            else { f = 8 + Int(ceil((km - 43) / 10)) }
+            return min(f, 9)
+        case "nc":
+            guard let km = sumKm(r, skipVirtual: true) else { return nil }
+            var f: Int
+            if km <= 6 { f = 2 }
+            else if km <= 12 { f = 3 }
+            else if km <= 20 { f = 4 }
+            else if km <= 28 { f = 5 }
+            else { f = 5 + Int(ceil((km - 28) / 10)) }
+            return min(f, 8)
+        default:
+            return genericFare(r)
+        }
+    }
+
+    /// Tianjin: interval-count urban fare + Line 9 east mileage.
+    private func tianjinFare(_ r: RouteOption) -> Int? {
+        let tjL9 = data.lines["9"]?.stations ?? []
+        let tjZ = tjL9.firstIndex(of: "中山门") ?? -1
+        var tjUrban = 0, tjEastInt = 0, tjEastKm = 0.0
+        for seg in r.segments {
+            let tstops = seg.stops
+            if seg.line == "9", tjZ >= 0,
+               let tia = tjL9.firstIndex(of: seg.from),
+               let tib = tjL9.firstIndex(of: seg.to) {
+                let tlo = min(tia, tib), thi = max(tia, tib)
+                let teLo = max(tlo, tjZ)
+                let teCount = max(0, thi - teLo)
+                tjEastInt += teCount
+                tjUrban += tstops - teCount
+                for tei in teLo..<thi {
+                    guard let tek = edgeKm(tjL9[tei], tjL9[tei + 1], "9"), tek >= 0 else { return nil }
+                    tjEastKm += tek
+                }
+                continue
+            }
+            tjUrban += tstops
+        }
+        var tjUFare = 0
+        if tjUrban > 0 { tjUFare = tjUrban <= 4 ? 2 : (tjUrban <= 9 ? 3 : (tjUrban <= 15 ? 4 : 5)) }
+        var tjEFare = 0
+        if tjEastInt > 0 { tjEFare = max(2, min(6, Int(ceil(0.13 * tjEastKm)))) }
+        if tjEastInt == 0 { return tjUFare }
+        if tjUrban == 0 { return tjEFare }
+        return min(tjUFare + tjEFare, 11)
+    }
+
+    /// Guangzhou: APM flat ¥2 leg split + out-of-gate leg splits.
+    private func guangzhouFare(_ r: RouteOption) -> Int? {
+        func fareGz(_ km: Double) -> Int {
+            if km <= 4 { return 2 }
+            if km <= 12 { return 2 + Int(ceil((km - 4) / 4)) }
+            if km <= 24 { return 4 + Int(ceil((km - 12) / 6)) }
+            return 6 + Int(ceil((km - 24) / 8))
+        }
+        var total = 0, legKm = 0.0
+        func closeLeg() {
+            if legKm > 0 { total += fareGz(legKm); legKm = 0 }
+        }
+        for (i, seg) in r.segments.enumerated() {
+            if seg.line == "APM" { closeLeg(); total += 2; continue }
+            if i > 0, !virtualInfoFor(r, i).isEmpty { closeLeg() }
+            guard let d = segKm(seg), d >= 0 else { return nil }
+            legKm += d
+        }
+        closeLeg()
+        return total
+    }
+
+    /// Fuzhou: F1 splits at 帝封江 (urban bands + suburban ¥0.3/km);
+    /// virtual segments split journeys.
+    private func fuzhouFare(_ r: RouteOption) -> Int? {
+        let f1Chain = data.lines["F1"]?.stations ?? []
+        let dfIdx = f1Chain.firstIndex(of: "帝封江") ?? -1
+        func fzBand(_ d: Double) -> Int {
+            if d <= 0 { return 0 }
+            if d <= 5 { return 2 }
+            if d <= 10 { return 3 }
+            if d <= 15 { return 4 }
+            if d <= 22 { return 5 }
+            if d <= 29 { return 6 }
+            return 6 + Int(ceil((d - 29) / 9))
+        }
+        var fzTotal = 0, fzBandKm = 0.0, fzSubKm = 0.0
+        func fzCloseLeg() {
+            if fzBandKm > 0 || fzSubKm > 0 {
+                let lf = fzBand(fzBandKm) + (fzSubKm > 0 ? Int(floor(fzSubKm * 0.3 + 0.5)) : 0)
+                fzTotal += max(lf, 2)
+            }
+            fzBandKm = 0; fzSubKm = 0
+        }
+        for seg in r.segments {
+            if seg.virtual { fzCloseLeg(); continue }
+            if seg.line == "F1", dfIdx >= 0 {
+                guard let f1a = f1Chain.firstIndex(of: seg.from),
+                      let f1b = f1Chain.firstIndex(of: seg.to) else { return nil }
+                let f1Lo = min(f1a, f1b), f1Hi = max(f1a, f1b)
+                if f1Hi <= dfIdx {
+                    guard let fu = segKm(seg), fu >= 0 else { return nil }
+                    fzBandKm += fu
+                } else if f1Lo >= dfIdx {
+                    guard let fs = segKm(seg), fs >= 0 else { return nil }
+                    fzSubKm += fs
+                } else {
+                    let mid = f1Chain[dfIdx]
+                    let p1 = segKm(RouteSegment(line: "F1", name: "", color: "", text: "",
+                                                from: seg.from, to: mid, stops: 0, virtual: false))
+                    let p2 = segKm(RouteSegment(line: "F1", name: "", color: "", text: "",
+                                                from: mid, to: seg.to, stops: 0, virtual: false))
+                    guard let p1 = p1, p1 >= 0, let p2 = p2, p2 >= 0 else { return nil }
+                    if f1a < dfIdx { fzBandKm += p1; fzSubKm += p2 } else { fzSubKm += p1; fzBandKm += p2 }
+                }
+                continue
+            }
+            guard let d = segKm(seg), d >= 0 else { return nil }
+            fzBandKm += d
+        }
+        fzCloseLeg()
+        return min(fzTotal, 21)
+    }
+
+    /// Generic path (Beijing / Shanghai / others): leg splits at
+    /// virtual transfers, airport flat fares, tram km priced per
+    /// line with the Beijing bands at the end.
+    private func genericFare(_ r: RouteOption) -> Int? {
+        var total = 0, legKm = 0.0
+        var tramKm: [String: Double] = [:]
+        func closeLeg() {
+            if legKm > 0 {
+                total += (city == "sh" ? fareForKmSh(legKm, dateStr: fmtDate(departBase())) : fareForKm(legKm))
+                legKm = 0
+            }
+        }
+        for (i, seg) in r.segments.enumerated() {
+            if seg.line == "AP" { closeLeg(); total += 25; continue }
+            if seg.line == "DAX" {
+                closeLeg()
+                total += (seg.to == "大兴机场" || seg.from == "大兴机场") ? 35 : 25
+                continue
+            }
+            if seg.line == "XJ" || seg.line == "T1" {
+                guard let td = segKm(seg), td >= 0 else { return nil }
+                tramKm[seg.line] = (tramKm[seg.line] ?? 0) + td
+                continue
+            }
+            if i > 0, !virtualInfoFor(r, i).isEmpty { closeLeg() }
+            guard let d = segKm(seg), d >= 0 else { return nil }
+            legKm += d
+        }
+        closeLeg()
+        // JS iterates `for (var tk in tramKm)` — insertion order.
+        for tk in tramKmOrder(r) {
+            if let km = tramKm[tk] { total += fareForKm(km) }
+        }
+        return total
+    }
+
+    private func tramKmOrder(_ r: RouteOption) -> [String] {
+        var order: [String] = []
+        for seg in r.segments where (seg.line == "XJ" || seg.line == "T1") && !order.contains(seg.line) {
+            order.append(seg.line)
+        }
+        return order
+    }
+
+    /// Web tramFareSplit: metro vs tram split for the fare note.
+    func tramFareSplit(_ r: RouteOption) -> (metro: Int, tram: Int)? {
+        var metro = 0, tram = 0, legKm = 0.0, hasTram = false
+        var tramKm: [String: Double] = [:]
+        func closeLeg() {
+            if legKm > 0 { metro += fareForKm(legKm); legKm = 0 }
+        }
+        for (i, seg) in r.segments.enumerated() {
+            if seg.line == "AP" { closeLeg(); metro += 25; continue }
+            if seg.line == "DAX" {
+                closeLeg()
+                metro += (seg.to == "大兴机场" || seg.from == "大兴机场") ? 35 : 25
+                continue
+            }
+            if seg.line == "XJ" || seg.line == "T1" {
+                guard let td = segKm(seg), td >= 0 else { return nil }
+                tramKm[seg.line] = (tramKm[seg.line] ?? 0) + td
+                hasTram = true
+                continue
+            }
+            if i > 0, !virtualInfoFor(r, i).isEmpty { closeLeg() }
+            guard let d = segKm(seg), d >= 0 else { return nil }
+            legKm += d
+        }
+        closeLeg()
+        for tk in tramKmOrder(r) {
+            if let km = tramKm[tk] { tram += fareForKm(km) }
+        }
+        return hasTram ? (metro, tram) : nil
+    }
+}

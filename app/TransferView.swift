@@ -1,0 +1,2131 @@
+import UIKit
+import SwiftUI
+import Combine
+
+// MARK: - Native Transfer page (26H08, full Swift port)
+//
+// The 换乘 tab rebuilt as native SwiftUI (SDK 27.2 Apple UI) on top
+// of TransferEngine (the verified port of the web routing + fare
+// engine). Page structure mirrors the web transfer panel: header
+// (city + depart button), from/to fields card with swap, suggestion
+// list, route-sort tabs, search button, 一卡通 / 附近车站 / Apple Pay
+// row, smart-nearby card, route cards, search history — and the
+// route detail page (summary, trip bar, timeline, transfer detail
+// expansion, edit-transfer, fare note) as a NavigationStack push.
+//
+// Trip / Live Activity: the store drives the existing AppDelegate
+// trip interface (handleLiveActivity) with the same payload shape
+// the web posts (incl. destLine/destHex) — recordLAResult
+// diagnostics untouched.
+//
+// Web state sync: the web page still exists underneath (hidden).
+// Endpoint changes made natively are pushed into the web state so
+// web-side flows (map-card endpoint setting, stations-tab pick)
+// keep working; web-initiated entries pull the web endpoints back.
+
+enum TransferField {
+    case from, to
+}
+
+final class TransferStore: ObservableObject {
+    weak var bridge: TransferBridge?
+
+    // Engine + data
+    private(set) var engine: TransferEngine?
+    @Published var dataReady = false
+    @Published var dataVersion = 0
+    private var dataCache: [String: TransferCityData] = [:]
+    private var loadGeneration = 0
+    private var pendingHistoryRun: SearchHistoryEntry?
+
+    // Shell mirrors (set from bridge on present / city change)
+    @Published var city: String = "bj"
+    @Published var accentColor: UIColor = .systemBlue
+
+    // Fields (web fromStation/toStation/fromQuery/toQuery/fromLine/toLine)
+    @Published var fromQuery: String = ""
+    @Published var toQuery: String = ""
+    @Published var fromStation: TransferStation?
+    @Published var toStation: TransferStation?
+    @Published var fromLineKey: String? { didSet { engine?.fromLineKey = fromLineKey } }
+    @Published var toLineKey: String? { didSet { engine?.toLineKey = toLineKey } }
+    @Published var suggestFor: TransferField?
+
+    // Search conditions (web departTime/searchDate/arriveTarget/pendingCond/payMethod)
+    @Published var departTime: String? { didSet { engine?.departTime = departTime } }
+    @Published var searchDate: String? { didSet { engine?.searchDate = searchDate } }
+    var arriveTarget: (date: String?, time: String)?
+    var pendingCond: (mode: String, date: String?)?
+    var payMethod: String = "cash"
+
+    // Results (web routeList/routeResult/routeError/routeTab)
+    @Published var routeList: [RouteOption] = []
+    @Published var routeResult: RouteOption?
+    @Published var routeResultIdx: Int = -1
+    @Published var routeError: String = ""
+    @Published var routeTab: String = "rec"
+
+    // Detail (web routeDetailOpen/transferFocus/editAltFor/editMsg/showAirMenu)
+    @Published var detailOpen: Bool = false {
+        didSet { if detailOpen != oldValue { bridge?.transferSetDetailOpenNative(detailOpen) } }
+    }
+    @Published var transferFocus: Int = -1
+    @Published var editAltFor: Int = -1
+    @Published var editMsg: String = ""
+    @Published var showAirMenu: Bool = false
+
+    // Trip (web pageTrip/tripActive/tripRoute/tripStartMs/tripEtaMs/…)
+    @Published var pageTripIdx: Int?
+    @Published var tripActive: Bool = false
+    @Published var tripNext: String = ""
+    @Published var tripRemaining: Int = 0
+    @Published var tripEtaText: String = ""
+    private var tripRoute: RouteOption?
+    private var tripStartMs: Double = 0
+    private var tripEtaMs: Double = 0
+    private var tripTimer: Timer?
+
+    // Nearby (web nearbyList/smartList/nearbyMsg/nearbyNote/nearbyLoading/userLat)
+    @Published var nearbyList: [TransferEngine.NearbyItem] = []
+    @Published var smartList: [TransferEngine.NearbyItem] = []
+    @Published var nearbyMsg: String = ""
+    @Published var nearbyNote: String = ""
+    @Published var nearbyLoading: Bool = false
+    @Published var userLat: Double?
+    @Published var userLng: Double?
+
+    // History + fast-note alert
+    @Published var history: [SearchHistoryEntry] = []
+    @Published var fastNote: FastNoteItem?
+
+    struct FastNoteItem: Identifiable {
+        let id = UUID()
+        var station: String
+        var entry: TransferEngine.FastEntry
+    }
+
+    init() {
+        history = TransferHistory.load()
+        if let p = UserDefaults.standard.string(forKey: "metro-payment"),
+           ["card", "cash", "applepay"].contains(p) {
+            payMethod = p
+        }
+    }
+
+    deinit { tripTimer?.invalidate() }
+
+    // MARK: Shell sync
+
+    /// Called on every present: adopt the shell's city/language and
+    /// make sure the engine for the current city is loaded.
+    func syncFromShell() {
+        guard let bridge = bridge else { return }
+        let c = bridge.transferCurrentCity
+        accentColor = bridge.transferAccentColor()
+        if c != city || engine == nil {
+            cityDidChange(c)
+        } else {
+            syncEngineLang()
+        }
+        seedHistoryFromWebIfNeeded()
+    }
+
+    func syncEngineLang() {
+        guard let e = engine, let ss = bridge?.transferSettingsStore else { return }
+        let lang = ss.effectiveLanguage
+        if e.lang != lang {
+            e.lang = lang
+            dataVersion += 1
+        }
+    }
+
+    /// Web switchCity's transfer-state reset + engine reload.
+    func cityDidChange(_ c: String) {
+        if c == city, engine != nil { return }
+        city = c
+        accentColor = bridge?.transferAccentColor() ?? accentColor
+        endTrip()
+        fromStation = nil; toStation = nil
+        fromQuery = ""; toQuery = ""
+        fromLineKey = nil; toLineKey = nil
+        routeList = []; routeResult = nil; routeResultIdx = -1; routeError = ""
+        detailOpen = false
+        departTime = nil; routeTab = "rec"
+        nearbyList = []; smartList = []; nearbyMsg = ""; nearbyLoading = false; nearbyNote = ""
+        userLat = nil; userLng = nil
+        suggestFor = nil
+        pageTripIdx = nil
+        transferFocus = -1; editAltFor = -1; editMsg = ""
+        loadCity(c)
+    }
+
+    private func loadCity(_ c: String) {
+        if let cached = dataCache[c] {
+            installEngine(data: cached)
+            return
+        }
+        dataReady = false
+        loadGeneration += 1
+        let gen = loadGeneration
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let data = TransferDataLoader.loadCity(c)
+            DispatchQueue.main.async {
+                guard let self = self, gen == self.loadGeneration else { return }
+                if let data = data {
+                    self.dataCache[c] = data
+                    self.installEngine(data: data)
+                } else {
+                    self.dataReady = false
+                    self.routeError = self.t("tr.err.noroute")
+                }
+            }
+        }
+    }
+
+    private func installEngine(data: TransferCityData) {
+        let lang = bridge?.transferSettingsStore?.effectiveLanguage ?? .zhHans
+        let e = TransferEngine(data: data, lang: lang)
+        e.fromLineKey = fromLineKey
+        e.toLineKey = toLineKey
+        e.departTime = departTime
+        e.searchDate = searchDate
+        engine = e
+        dataReady = true
+        dataVersion += 1
+        if let item = pendingHistoryRun {
+            pendingHistoryRun = nil
+            runHistory(item)
+        }
+    }
+
+    func t(_ key: String, _ vars: [String: String] = [:]) -> String {
+        if let e = engine { return e.t(key, vars) }
+        let lang = bridge?.transferSettingsStore?.effectiveLanguage ?? .zhHans
+        return SettingsStrings.t(key, lang: lang, vars: vars)
+    }
+
+    // MARK: Web endpoint sync
+
+    /// Push the native endpoints into the web state (so web-side
+    /// flows — map-card endpoint setting reads fromStation to decide
+    /// the tab switch — see the same endpoints).
+    func pushEndpointsToWeb() {
+        bridge?.transferPushEndpoints(
+            fromName: fromStation?.n, fromLineKey: fromLineKey,
+            toName: toStation?.n, toLineKey: toLineKey)
+    }
+
+    /// Adopt endpoints the web set itself (map card / stations-tab
+    /// pick). Only non-nil web values are adopted per end, so a
+    /// stale empty web state can never wipe native endpoints.
+    func adoptWebEndpoints(fromName: String?, fromLineKey webFromLine: String?,
+                           toName: String?, toLineKey webToLine: String?) {
+        guard let e = engine else { return }
+        var changed = false
+        if let n = fromName, let st = e.data.stations.first(where: { $0.n == n }) {
+            if fromStation?.n != n || fromLineKey != webFromLine {
+                fromStation = st
+                fromQuery = e.stName(st)
+                fromLineKey = webFromLine
+                changed = true
+            }
+        }
+        if let n = toName, let st = e.data.stations.first(where: { $0.n == n }) {
+            if toStation?.n != n || toLineKey != webToLine {
+                toStation = st
+                toQuery = e.stName(st)
+                toLineKey = webToLine
+                changed = true
+            }
+        }
+        if changed {
+            routeResult = nil; routeResultIdx = -1; routeList = []; routeError = ""
+        }
+    }
+
+    private func seedHistoryFromWebIfNeeded() {
+        guard history.isEmpty else { return }
+        bridge?.transferEvaluateJS("window.localStorage && window.localStorage.getItem('metro-search-history')") { [weak self] result in
+            guard let self = self, self.history.isEmpty,
+                  let raw = result as? String, !raw.isEmpty,
+                  let json = TransferJSON.parse(Data(raw.utf8)),
+                  let arr = json.arr else { return }
+            let entries = arr.compactMap { e -> SearchHistoryEntry? in
+                guard let c = e["city"]?.str, let f = e["from"]?.str, let t = e["to"]?.str else { return nil }
+                return SearchHistoryEntry(city: c, from: f, to: t, ts: e["ts"]?.num ?? 0)
+            }
+            if !entries.isEmpty {
+                self.history = entries
+                TransferHistory.save(entries)
+            }
+        }
+    }
+
+    // MARK: Field actions (web onQueryInput/clearStation/clearLine/pinLine/swapStations)
+
+    func onQueryInput(_ which: TransferField) {
+        switch which {
+        case .from:
+            if fromQuery.isEmpty || (fromStation != nil && fromQuery != fromStation!.n) {
+                fromStation = nil; fromLineKey = nil
+            }
+            if !fromQuery.isEmpty { suggestFor = .from }
+        case .to:
+            if toQuery.isEmpty || (toStation != nil && toQuery != toStation!.n) {
+                toStation = nil; toLineKey = nil
+            }
+            if !toQuery.isEmpty { suggestFor = .to }
+        }
+        routeResult = nil; routeResultIdx = -1; routeList = []; routeError = ""
+    }
+
+    func clearStation(_ which: TransferField) {
+        switch which {
+        case .from: fromStation = nil; fromQuery = ""; fromLineKey = nil
+        case .to: toStation = nil; toQuery = ""; toLineKey = nil
+        }
+        routeResult = nil; routeResultIdx = -1; routeList = []; routeError = ""
+        pushEndpointsToWeb()
+    }
+
+    func clearLine(_ which: TransferField) {
+        switch which {
+        case .from: fromLineKey = nil
+        case .to: toLineKey = nil
+        }
+        routeResult = nil; routeResultIdx = -1; routeList = []; routeError = ""
+        pushEndpointsToWeb()
+    }
+
+    /// Web pinLine: pin a line for one end (field badge tap).
+    func pinLine(_ which: TransferField, key: String) {
+        switch which {
+        case .from:
+            guard fromStation != nil else { return }
+            fromLineKey = key
+        case .to:
+            guard toStation != nil else { return }
+            toLineKey = key
+        }
+        routeResult = nil; routeResultIdx = -1; routeList = []; routeError = ""
+        pushEndpointsToWeb()
+    }
+
+    /// Field badge tap: pinned pill unpins, another pill moves the
+    /// pin (web transferBadgeTapped semantics).
+    func fieldBadgeTapped(_ which: TransferField, key: String) {
+        let pinned = which == .from ? fromLineKey : toLineKey
+        if key != pinned {
+            pinLine(which, key: key)
+        } else {
+            clearLine(which)
+        }
+    }
+
+    func swapStations() {
+        let st = fromStation; fromStation = toStation; toStation = st
+        let q = fromQuery; fromQuery = toQuery; toQuery = q
+        let ln = fromLineKey; fromLineKey = toLineKey; toLineKey = ln
+        routeResult = nil; routeResultIdx = -1; routeList = []; routeError = ""
+        pushEndpointsToWeb()
+    }
+
+    // MARK: Suggestions (web pickSuggest/pickSuggestLine/pickNearby)
+
+    func suggestions(for which: TransferField) -> [TransferEngine.Suggestion] {
+        guard let e = engine else { return [] }
+        return e.suggestList(query: which == .from ? fromQuery : toQuery)
+    }
+
+    func pickSuggest(_ sug: TransferEngine.Suggestion, lineKey: String?) {
+        guard let e = engine else { return }
+        let which = suggestFor == .from ? TransferField.from : .to
+        if which == .from {
+            fromStation = sug.st; fromQuery = e.stName(sug.st); fromLineKey = lineKey
+        } else {
+            toStation = sug.st; toQuery = e.stName(sug.st); toLineKey = lineKey
+        }
+        suggestFor = nil
+        routeResult = nil; routeResultIdx = -1; routeList = []; routeError = ""
+        pushEndpointsToWeb()
+    }
+
+    func sugLineLocked(_ sug: TransferEngine.Suggestion, lineKey: String) -> Bool {
+        let which = suggestFor == .from ? TransferField.from : .to
+        let st = which == .from ? fromStation : toStation
+        let pin = which == .from ? fromLineKey : toLineKey
+        return st != nil && pin != nil && st!.n == sug.st.n && pin == lineKey
+    }
+
+    func pickNearby(_ item: TransferEngine.NearbyItem) {
+        fromStation = item.st
+        fromQuery = item.st.n
+        fromLineKey = nil
+        routeResult = nil; routeResultIdx = -1; routeList = []; routeError = ""
+        nearbyList = []
+        pushEndpointsToWeb()
+    }
+
+    // MARK: Search (web doSearch + conditions)
+
+    func doSearch() {
+        guard let e = engine else { return }
+        endTrip()
+        pageTripIdx = nil
+        routeError = ""
+        routeResult = nil; routeResultIdx = -1
+        routeList = []
+        suggestFor = nil
+        if let fs = e.resolveStation(fromQuery) {
+            fromStation = fs; fromQuery = e.stName(fs)
+        }
+        if let ts = e.resolveStation(toQuery) {
+            toStation = ts; toQuery = e.stName(ts)
+        }
+        guard let fs = fromStation, let ts = toStation else {
+            routeError = t("tr.err.nostation")
+            return
+        }
+        if fs.n == ts.n {
+            routeError = t("tr.err.same")
+            return
+        }
+        saveSearchHistory()
+        let list = e.findRoutes(fromName: fs.n, toName: ts.n)
+        if list.isEmpty {
+            routeError = (fs.n == "潞阳" || ts.n == "潞阳") ? t("tr.err.luyang") : t("tr.err.noroute")
+            return
+        }
+        routeList = list
+        routeResult = list[0]
+        routeResultIdx = 0
+        pushEndpointsToWeb()
+        if arriveTarget != nil, applyArriveTarget() { doSearch(); return }
+        if pendingCond != nil, applyFirstLast() { doSearch(); return }
+    }
+
+    func applySearchConditions(_ c: [String: Any]) {
+        func okDate(_ s: Any?) -> Bool {
+            guard let s = s as? String else { return false }
+            return s.range(of: #"^\d{4}-\d{2}-\d{2}$"#, options: .regularExpression) != nil
+        }
+        func okTime(_ s: Any?) -> Bool {
+            guard let s = s as? String else { return false }
+            return s.range(of: #"^\d{2}:\d{2}$"#, options: .regularExpression) != nil
+        }
+        if let p = c["payment"] as? String, ["card", "cash", "applepay"].contains(p) {
+            payMethod = p
+        }
+        if okDate(c["date"]) { searchDate = c["date"] as? String }
+        if (c["now"] as? Bool) == true {
+            departTime = nil; searchDate = nil; arriveTarget = nil; pendingCond = nil
+            if fromStation != nil, toStation != nil { doSearch() }
+            return
+        }
+        let mode = c["mode"] as? String ?? "depart"
+        if mode == "depart", okTime(c["time"]) {
+            departTime = c["time"] as? String; arriveTarget = nil; pendingCond = nil
+            if fromStation != nil, toStation != nil { doSearch() }
+        } else if mode == "arrive", okTime(c["time"]) {
+            arriveTarget = (date: okDate(c["date"]) ? (c["date"] as? String) : nil,
+                            time: (c["time"] as? String) ?? "")
+            pendingCond = nil
+            if fromStation != nil, toStation != nil { doSearch() }
+        } else if mode == "first" || mode == "last" {
+            pendingCond = (mode: mode, date: okDate(c["date"]) ? (c["date"] as? String) : nil)
+            arriveTarget = nil
+            if fromStation != nil, toStation != nil { doSearch() }
+        }
+    }
+
+    private func applyArriveTarget() -> Bool {
+        guard let e = engine, let at = arriveTarget, !at.time.isEmpty else { return false }
+        guard let r = routeResult else { return false }
+        guard let d = e.parseDateTime(at.date, at.time) else { return false }
+        let dep = d.addingTimeInterval(-Double(r.minutes) * 60)
+        searchDate = e.fmtDate(dep)
+        departTime = e.fmtTime(dep)
+        arriveTarget = nil
+        return true
+    }
+
+    private func applyFirstLast() -> Bool {
+        guard let e = engine, let pc = pendingCond else { return false }
+        guard let r = routeResult, let seg = r.segments.first else { return false }
+        let t = e.firstLastAt(from: seg.from, line: seg.line, to: seg.to, mode: pc.mode)
+        if t.isEmpty { return false }
+        if let d = pc.date { searchDate = d }
+        departTime = t
+        pendingCond = nil
+        return true
+    }
+
+    var sortedRoutes: [RouteOption] {
+        engine?.sortedRoutes(routeList, tab: routeTab) ?? []
+    }
+
+    var noOperable: Bool {
+        engine?.noOperableRoute(routeList) ?? false
+    }
+
+    // MARK: Route picking / detail (web pickRoute/closeRouteDetail/showTransferAt)
+
+    func pickRoute(index: Int) {
+        guard index >= 0, index < routeList.count else { return }
+        let r = routeList[index]
+        if tripActive, tripRoute?.segments != r.segments { endTrip() }
+        routeResult = r
+        routeResultIdx = index
+        transferFocus = -1
+        detailOpen = true
+        pageTripIdx = nil
+        editAltFor = -1
+        editMsg = ""
+        showAirMenu = false
+    }
+
+    /// Sorted-list index -> routeList index (sortedRoutes reorders).
+    func pickSortedRoute(_ r: RouteOption) {
+        if let idx = routeList.firstIndex(of: r) {
+            pickRoute(index: idx)
+        }
+    }
+
+    func closeRouteDetail() {
+        detailOpen = false
+        showAirMenu = false
+        editAltFor = -1
+    }
+
+    func showTransferAt(_ r: RouteOption, segIndex si: Int) {
+        let idx = si + 1
+        if routeResult == r, transferFocus == idx {
+            transferFocus = -1
+            return
+        }
+        pickSortedRoute(r)
+        transferFocus = idx
+    }
+
+    func toggleTd(_ i: Int) {
+        transferFocus = transferFocus == i ? -1 : i
+    }
+
+    func toggleEditTransfer(_ i: Int) {
+        editAltFor = editAltFor == i ? -1 : i
+        editMsg = ""
+    }
+
+    func applyTransferEdit(at i: Int, alt: String) {
+        guard let e = engine, let r = routeResult else { return }
+        guard let merged = e.editedRoute(r, at: i, alt: alt) else {
+            editMsg = t("tr.editFailed")
+            return
+        }
+        if routeResultIdx >= 0, routeResultIdx < routeList.count {
+            routeList[routeResultIdx] = merged
+        }
+        routeResult = merged
+        transferFocus = -1
+        editAltFor = -1
+        editMsg = ""
+        pageTripIdx = nil
+        endTrip()
+        e.refreshRouteBadges(&routeList)
+        if routeResultIdx >= 0, routeResultIdx < routeList.count {
+            routeResult = routeList[routeResultIdx]
+        }
+    }
+
+    // MARK: Trip (web startPageTrip/pageTripAdvance/exitPageTrip/startTrip/endTrip/tripTick)
+
+    func startPageTrip() {
+        if routeResult != nil {
+            pageTripIdx = 0
+            startTrip()
+        }
+    }
+
+    func pageTripAdvance() {
+        guard let idx = pageTripIdx, let r = routeResult else { return }
+        if idx < r.stations.count - 1 { pageTripIdx = idx + 1 }
+        tripTick()
+    }
+
+    func exitPageTrip() {
+        pageTripIdx = nil
+        endTrip()
+    }
+
+    func startTrip() {
+        guard let r = routeResult, !r.stations.isEmpty,
+              fromStation != nil, toStation != nil else { return }
+        if tripActive { endTrip() }
+        tripRoute = r
+        tripStartMs = Date().timeIntervalSince1970 * 1000
+        tripEtaMs = tripStartMs + Double(r.minutes) * 60000
+        tripActive = true
+        let p = currentProgress()
+        tripNext = p.next
+        tripRemaining = p.remaining
+        tripEtaText = tripFmtTime(tripEtaMs)
+        bridge?.transferTripPost(tripPayload(action: "start", p: p))
+        tripTimer?.invalidate()
+        tripTimer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
+            self?.tripTick()
+        }
+    }
+
+    func endTrip() {
+        guard tripActive else { return }
+        tripTimer?.invalidate()
+        tripTimer = nil
+        tripActive = false
+        tripRoute = nil
+        tripNext = ""
+        tripRemaining = 0
+        tripEtaText = ""
+        bridge?.transferTripPost(["action": "end"])
+    }
+
+    func tripTick() {
+        guard tripActive else { return }
+        let p = currentProgress()
+        if p.done { endTrip(); return }
+        tripNext = p.next
+        tripRemaining = p.remaining
+        bridge?.transferTripPost(tripPayload(action: "update", p: p))
+    }
+
+    private func currentProgress() -> TransferEngine.TripProgress {
+        guard let e = engine else {
+            return TransferEngine.TripProgress(next: "", remaining: 0, etaMs: tripEtaMs, cur: -1, done: true)
+        }
+        return e.tripProgress(route: tripRoute, startMs: tripStartMs, etaMs: tripEtaMs,
+                              pageTripIdx: pageTripIdx, nowMs: Date().timeIntervalSince1970 * 1000)
+    }
+
+    private func tripPayload(action: String, p: TransferEngine.TripProgress) -> [String: Any] {
+        guard let e = engine, let r = tripRoute else { return ["action": action] }
+        let seg = e.tripRiddenSeg(r, p.cur + 1)
+        var destSeg: RouteSegment?
+        for s in r.segments.reversed() where !s.virtual { destSeg = s; break }
+        return [
+            "action": action,
+            "from": e.stName(fromStation),
+            "to": e.stName(toStation),
+            "line": seg.map { e.lineName($0.name, $0.line) } ?? "",
+            "themeHex": e.tripThemeHex(seg, route: r),
+            "destLine": destSeg.map { e.lineName($0.name, $0.line) } ?? "",
+            "destHex": e.tripThemeHex(destSeg, route: r),
+            "totalStops": r.stops,
+            "minutes": r.minutes,
+            "nextStation": p.next,
+            "remainingStops": p.remaining,
+            "arrivalMs": tripEtaMs,
+        ]
+    }
+
+    func tripFmtTime(_ ms: Double) -> String {
+        let d = Date(timeIntervalSince1970: ms / 1000)
+        let c = Calendar.current.dateComponents([.hour, .minute], from: d)
+        return String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0)
+    }
+
+    var currentTripInfo: TransferEngine.TripInfo? {
+        guard let e = engine, let r = routeResult, let idx = pageTripIdx else { return nil }
+        return e.tripInfo(route: r, pageTripIdx: idx)
+    }
+
+    // MARK: Nearby (web requestNearbyStations/showNearbyStations/nearbyError)
+
+    func requestNearby() {
+        nearbyMsg = ""
+        nearbyList = []
+        nearbyNote = ""
+        nearbyLoading = true
+        bridge?.transferRequestNearbyLocation()
+    }
+
+    func didReceiveLocation(lat: Double, lng: Double) {
+        nearbyLoading = false
+        userLat = lat
+        userLng = lng
+        guard let e = engine else { return }
+        let res = e.computeNearby(lat: lat, lng: lng)
+        smartList = res.smartList
+        nearbyList = res.nearbyList
+        nearbyMsg = res.msg
+        nearbyNote = res.note
+    }
+
+    func locationFailed(_ msg: String) {
+        nearbyLoading = false
+        nearbyMsg = msg.isEmpty ? t("tr.nearby.failed") : msg
+    }
+
+    // MARK: History (web saveSearchHistory/runHistory/delete/clear)
+
+    func saveSearchHistory() {
+        guard let fs = fromStation, let ts = toStation else { return }
+        TransferHistory.record(&history, city: city, from: fs.n, to: ts.n)
+    }
+
+    var historyForCity: [SearchHistoryEntry] {
+        history.filter { $0.city == city }
+    }
+
+    func runHistory(_ item: SearchHistoryEntry) {
+        if item.city != city {
+            pendingHistoryRun = item
+            bridge?.transferPickCity(item.city)
+            return
+        }
+        guard let e = engine else {
+            pendingHistoryRun = item
+            return
+        }
+        guard let fs = e.resolveStation(item.from), let ts = e.resolveStation(item.to) else {
+            routeError = t("tr.err.nocity")
+            return
+        }
+        fromStation = fs; fromQuery = e.stName(fs)
+        toStation = ts; toQuery = e.stName(ts)
+        doSearch()
+    }
+
+    func deleteHistoryItem(_ item: SearchHistoryEntry) {
+        guard let i = history.firstIndex(of: item) else { return }
+        history.remove(at: i)
+        TransferHistory.save(history)
+    }
+
+    func clearSearchHistory() {
+        history = history.filter { $0.city != city }
+        TransferHistory.save(history)
+    }
+
+    // MARK: Deep link (subwaymotion://route)
+
+    func applyDeepLinkRoute(from: String, to: String) {
+        if !from.isEmpty {
+            fromQuery = from
+            onQueryInput(.from)
+        }
+        if !to.isEmpty {
+            toQuery = to
+            onQueryInput(.to)
+        }
+        guard !from.isEmpty, !to.isEmpty, let e = engine else { return }
+        if e.resolveStation(from) != nil, e.resolveStation(to) != nil {
+            doSearch()
+        }
+    }
+
+    func showFastTransfer(_ r: RouteOption, _ i: Int) {
+        guard let e = engine, let entry = e.fastTransferEntry(r, i) else { return }
+        fastNote = FastNoteItem(station: e.stNameStr(entry.st), entry: entry)
+    }
+}
+
+// MARK: - Shared bits
+
+func transferColor(fromHex hex: String) -> Color {
+    var h = hex.trimmingCharacters(in: .whitespaces)
+    if h.hasPrefix("#") { h = String(h.dropFirst()) }
+    if h.count == 3 {
+        var out = ""
+        for ch in h { out.append(ch); out.append(ch) }
+        h = out
+    }
+    guard h.count == 6, let v = UInt32(h, radix: 16) else { return .gray }
+    return Color(red: Double((v >> 16) & 0xff) / 255.0,
+                 green: Double((v >> 8) & 0xff) / 255.0,
+                 blue: Double(v & 0xff) / 255.0)
+}
+
+/// Line badge mirroring the web .ln-badge (original line colour +
+/// name parts from badgeParts; never redrawn artwork). Two sizes:
+/// field/suggestion (16pt number) and route-chain/chip (19pt).
+struct LineBadgeView: View {
+    let parts: BadgeParts
+    let colorHex: String
+    let textHex: String
+    var large: Bool = false
+    var locked: Bool = false
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        let bg = transferColor(fromHex: colorHex)
+        let fg = transferColor(fromHex: textHex)
+        let numSize: CGFloat = large ? 19 : 16
+        HStack(spacing: 6) {
+            if !parts.left.isEmpty {
+                Text(parts.left)
+                    .font(.system(size: numSize, weight: .heavy))
+                    .foregroundColor(fg)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+            if parts.top.isEmpty {
+                if !parts.bottom.isEmpty {
+                    Text(parts.bottom)
+                        .font(.system(size: 7.5, weight: .semibold))
+                        .foregroundColor(fg.opacity(0.92))
+                        .lineLimit(1)
+                        .fixedSize()
+                }
+            } else if parts.named {
+                Text(parts.top)
+                    .font(.system(size: numSize, weight: .bold))
+                    .foregroundColor(fg)
+                    .lineLimit(1)
+                    .fixedSize()
+            } else {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(parts.top)
+                        .font(.system(size: 10.5, weight: .bold))
+                        .foregroundColor(fg)
+                        .lineLimit(1)
+                        .fixedSize()
+                    Text(parts.bottom)
+                        .font(.system(size: 7.5, weight: .semibold))
+                        .foregroundColor(fg.opacity(0.92))
+                        .lineLimit(1)
+                        .fixedSize()
+                }
+            }
+        }
+        .padding(.horizontal, large ? 9 : 10)
+        .padding(.vertical, large ? 4 : 5)
+        .background(bg)
+        .cornerRadius(8)
+        .overlay(
+            RoundedRectangle(cornerRadius: 8)
+                .stroke(locked ? (colorScheme == .dark ? Color.white : fg) : Color.clear, lineWidth: 2)
+        )
+    }
+}
+
+/// Fields-card glass: Liquid Glass on iOS 26+, system material below.
+struct TransferGlassCard: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.glassEffect(.regular, in: RoundedRectangle(cornerRadius: 16))
+        } else {
+            content
+                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
+        }
+    }
+}
+
+/// Native system button (glass on iOS 26+, bordered below) — the
+/// 26F131 action-row / depart-button treatment.
+struct TransferActionButtonStyle: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.buttonStyle(.glass)
+        } else {
+            content.buttonStyle(.bordered)
+        }
+    }
+}
+
+// MARK: - Transfer home
+
+struct TransferHomeView: View {
+    @EnvironmentObject var store: TransferStore
+    @EnvironmentObject var settings: SettingsStore
+    @FocusState private var focused: TransferField?
+    @State private var hideSuggestToken = 0
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    header
+                    fieldsCard
+                    if let which = store.suggestFor {
+                        suggestionPanel(which)
+                    }
+                    if !store.routeList.isEmpty, !store.noOperable {
+                        routeTabs
+                    }
+                    searchButton
+                    actionsRow
+                    scrollContent
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 24)
+                .id("transferTop")
+            }
+            .background(transferPageBackground)
+            .onChange(of: store.detailOpen) { open in
+                // 26G140: the results list returns to the top when
+                // the detail closes.
+                if !open {
+                    withAnimation { proxy.scrollTo("transferTop", anchor: .top) }
+                }
+            }
+        }
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .navigationBar)
+        .navigationDestination(isPresented: $store.detailOpen) {
+            RouteDetailView()
+        }
+        .alert(item: $store.fastNote) { item in
+            Alert(
+                title: Text("\(item.station) · \(store.t("tr.fastTag"))"),
+                message: Text(store.engine?.fastNoteText(item.entry) ?? ""),
+                dismissButton: .default(Text(store.t("tr.fastOk")))
+            )
+        }
+        .onChange(of: focused) { f in
+            if let f = f {
+                hideSuggestToken += 1
+                store.suggestFor = f
+            } else {
+                // Web hideSuggest: 200 ms grace for suggestion taps.
+                hideSuggestToken += 1
+                let token = hideSuggestToken
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                    if hideSuggestToken == token { store.suggestFor = nil }
+                }
+            }
+        }
+    }
+
+    private var transferPageBackground: Color {
+        // Web transfer page: white light / #101420 dark (matches
+        // AppDelegate.rootBackgroundColor for the transfer tab).
+        Color(uiColor: UIColor { trait in
+            trait.userInterfaceStyle == .dark
+                ? UIColor(red: 16.0 / 255.0, green: 20.0 / 255.0, blue: 32.0 / 255.0, alpha: 1)
+                : .white
+        })
+    }
+
+    // Header: city selector + depart button (web .tr-head).
+    private var header: some View {
+        HStack(spacing: 10) {
+            Button {
+                store.bridge?.transferPresentCityMenu()
+            } label: {
+                HStack(spacing: 6) {
+                    CityLogoImage(imageName: SettingsData.cities.first(where: { $0.key == store.city })?.logoImageName ?? "BeijingLogo", size: 24)
+                    Text(settings.t("city." + store.city))
+                        .font(.headline)
+                        .foregroundColor(.primary)
+                    Image(systemName: "chevron.down")
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(.secondary)
+                }
+            }
+            .buttonStyle(.plain)
+            Spacer()
+            if let dt = store.departTime {
+                Text(store.t("tr.departAt", ["t": dt]))
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+            }
+            Button {
+                store.bridge?.transferPresentSearchConditions(current: store.departTime)
+            } label: {
+                Image(systemName: "figure.walk")
+                    .font(.body.weight(.semibold))
+                    .frame(width: 40, height: 40)
+            }
+            .modifier(TransferActionButtonStyle())
+            .accessibilityLabel(store.t("tr.departNow"))
+        }
+    }
+
+    // From/to fields card (web .tr-fields).
+    private var fieldsCard: some View {
+        ZStack(alignment: .trailing) {
+            VStack(spacing: 0) {
+                fieldRow(.from)
+                Divider().padding(.leading, 52)
+                fieldRow(.to)
+            }
+            .padding(.vertical, 6)
+            .modifier(TransferGlassCard())
+            Button {
+                store.swapStations()
+            } label: {
+                Image(systemName: "arrow.up.arrow.down")
+                    .font(.body.weight(.semibold))
+                    .frame(width: 36, height: 36)
+            }
+            .modifier(TransferActionButtonStyle())
+            .padding(.trailing, 10)
+            .accessibilityLabel(store.t("tr.swap"))
+        }
+    }
+
+    private func fieldRow(_ which: TransferField) -> some View {
+        let isFrom = which == .from
+        let station = isFrom ? store.fromStation : store.toStation
+        let pinned = isFrom ? store.fromLineKey : store.toLineKey
+        return HStack(alignment: .top, spacing: 10) {
+            Circle()
+                .fill(isFrom ? Color(red: 0x22 / 255, green: 0xA0 / 255, blue: 0x6B / 255)
+                             : Color(red: 0xE5 / 255, green: 0x48 / 255, blue: 0x4D / 255))
+                .frame(width: 10, height: 10)
+                .padding(.top, 8)
+            Button {
+                store.bridge?.transferOpenPick(isFrom ? "from" : "to")
+            } label: {
+                Text(store.t(isFrom ? "tr.depart" : "tr.arrive"))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(.primary)
+                    .frame(width: 34, alignment: .leading)
+                    .padding(.top, 4)
+            }
+            .buttonStyle(.plain)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 6) {
+                    // Binding setter (not onChange) so ONLY user typing
+                    // runs onQueryInput — web @input semantics.
+                    // Programmatic query writes (pick / resolve /
+                    // swap) must not clear the just-picked station.
+                    TextField(store.t(isFrom ? "tr.phFrom" : "tr.phTo"),
+                              text: Binding(
+                                get: { isFrom ? store.fromQuery : store.toQuery },
+                                set: { v in
+                                    if isFrom { store.fromQuery = v } else { store.toQuery = v }
+                                    store.onQueryInput(which)
+                                }))
+                        .focused($focused, equals: which)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
+                        .onSubmit { store.doSearch() }
+                    if !(isFrom ? store.fromQuery : store.toQuery).isEmpty {
+                        Button {
+                            store.clearStation(which)
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundColor(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                if let st = station, let e = store.engine {
+                    MapBadgeFlowLayout(spacing: 6) {
+                        ForEach(e.stationLines(st.n), id: \.key) { ln in
+                            Button {
+                                store.fieldBadgeTapped(which, key: ln.key)
+                            } label: {
+                                LineBadgeView(parts: e.badgeParts(ln), colorHex: ln.color,
+                                              textHex: ln.text, locked: pinned == ln.key)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+            }
+            Spacer(minLength: 44)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 6)
+    }
+
+    // Suggestion list (web .tr-suggest).
+    private func suggestionPanel(_ which: TransferField) -> some View {
+        let list = store.suggestions(for: which)
+        let query = which == .from ? store.fromQuery : store.toQuery
+        return VStack(alignment: .leading, spacing: 0) {
+            ForEach(list, id: \.st.n) { sug in
+                // Tap gesture (not a Button) so the badge buttons
+                // inside keep their own taps (web @click.stop).
+                HStack(spacing: 8) {
+                        Text(store.engine?.stName(sug.st) ?? sug.st.n)
+                            .font(.body)
+                            .foregroundColor(.primary)
+                        Spacer()
+                        if let e = store.engine {
+                            MapBadgeFlowLayout(spacing: 5) {
+                                ForEach(sug.lines, id: \.key) { ln in
+                                    Button {
+                                        store.pickSuggest(sug, lineKey: ln.key)
+                                        focused = nil
+                                    } label: {
+                                        LineBadgeView(parts: e.badgeParts(ln), colorHex: ln.color,
+                                                      textHex: ln.text,
+                                                      locked: store.sugLineLocked(sug, lineKey: ln.key))
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                        }
+                        Text(store.engine?.stSub(sug.st) ?? "")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 9)
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        store.pickSuggest(sug, lineKey: nil)
+                        focused = nil
+                    }
+                if sug.st.n != list.last?.st.n {
+                    Divider().padding(.leading, 14)
+                }
+            }
+            if list.isEmpty {
+                Text(query.isEmpty ? store.t("tr.typeHint") : store.t("tr.noStation"))
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 12)
+            }
+        }
+        .modifier(TransferGlassCard())
+    }
+
+    // Route-sort tabs (web .tr-tabs; native segmented control).
+    private var routeTabs: some View {
+        Picker("", selection: $store.routeTab) {
+            Text(store.t("tr.tab.rec")).tag("rec")
+            Text(store.t("tr.tab.early")).tag("early")
+            Text(store.t("tr.tab.fewest")).tag("fewest")
+            Text(store.t("tr.tab.cheap")).tag("cheap")
+        }
+        .pickerStyle(.segmented)
+    }
+
+    // Search button (web .tr-search, city accent capsule).
+    private var searchButton: some View {
+        Button {
+            focused = nil
+            store.doSearch()
+        } label: {
+            Text(store.t("tr.search"))
+                .font(.headline)
+                .foregroundColor(searchButtonTextColor)
+                .frame(maxWidth: .infinity)
+                .frame(height: 48)
+                .background(Color(uiColor: store.accentColor), in: Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var searchButtonTextColor: Color {
+        // Same luminance rule as SearchConditionsViewController:
+        // light accents (Shenyang gold) get black text.
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        guard store.accentColor.getRed(&r, green: &g, blue: &b, alpha: &a) else { return .white }
+        func lin(_ c: CGFloat) -> CGFloat {
+            c <= 0.03928 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)
+        }
+        let lum = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+        return lum > 0.35 ? .black : .white
+    }
+
+    // 一卡通 / 附近车站 / Apple Pay row (web .tr-actions).
+    private var actionsRow: some View {
+        HStack(spacing: 8) {
+            Button {
+                store.bridge?.transferOpenTransitApp()
+            } label: {
+                HStack(spacing: 6) {
+                    CityLogoImage(imageName: SettingsData.cities.first(where: { $0.key == store.city })?.logoImageName ?? "BeijingLogo", size: 20)
+                    Text(settings.t("transit." + store.city))
+                        .lineLimit(1)
+                }
+                .frame(maxWidth: .infinity)
+                .frame(height: 40)
+            }
+            .modifier(TransferActionButtonStyle())
+            Button {
+                store.requestNearby()
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "mappin.and.ellipse")
+                    Text(store.t("tr.nearby"))
+                    if store.nearbyLoading {
+                        Text(store.t("tr.nearby.locating"))
+                            .font(.caption)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .frame(height: 40)
+            }
+            .modifier(TransferActionButtonStyle())
+            Button {
+                store.bridge?.transferOpenExternal(url: "wallet://", fallback: nil)
+            } label: {
+                Text(store.t("tr.applepay"))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 40)
+            }
+            .modifier(TransferActionButtonStyle())
+        }
+    }
+
+    // Scroll content (web .tr-scroll).
+    private var scrollContent: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if settings.nearbySmart, (!store.nearbyList.isEmpty || !store.nearbyMsg.isEmpty) {
+                smartCard
+            }
+            if !store.nearbyList.isEmpty {
+                VStack(spacing: 0) {
+                    ForEach(store.nearbyList, id: \.st.n) { item in
+                        nearbyRow(item)
+                    }
+                }
+                .modifier(TransferGlassCard())
+            }
+            if !store.nearbyMsg.isEmpty, !settings.nearbySmart {
+                Text(store.nearbyMsg)
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+            }
+            if !store.nearbyNote.isEmpty {
+                Text(store.nearbyNote)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
+            if !store.routeError.isEmpty {
+                Text(store.routeError)
+                    .font(.subheadline)
+                    .foregroundColor(.red)
+            }
+            if store.noOperable {
+                Text(store.t("tr.op.noService"))
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+            }
+            if !store.routeList.isEmpty, !store.noOperable {
+                ForEach(Array(store.sortedRoutes.enumerated()), id: \.offset) { idx, r in
+                    RouteCardView(route: r, number: idx + 1,
+                                  selected: store.routeResult == r)
+                }
+            }
+            if !store.historyForCity.isEmpty, store.routeResult == nil {
+                historyCard
+            }
+            if !store.dataReady, store.engine == nil {
+                HStack {
+                    Spacer()
+                    ProgressView()
+                    Spacer()
+                }
+                .padding(.top, 24)
+            }
+        }
+    }
+
+    private var smartCard: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Image(systemName: "sparkles")
+                    .foregroundColor(.accentColor)
+                Text(store.t("tr.smart.title"))
+                    .font(.subheadline.weight(.semibold))
+            }
+            if store.userLat != nil, !store.smartList.isEmpty {
+                ForEach(store.smartList, id: \.st.n) { item in
+                    nearbyRow(item)
+                }
+            } else if store.userLat != nil {
+                Text(store.t("tr.smart.none"))
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+            }
+            if store.userLat != nil, store.smartList.isEmpty, let first = store.nearbyList.first {
+                Text(store.t("tr.smart.far", ["n": store.engine?.stNameStr(first.st.n) ?? first.st.n, "d": first.distText]))
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+            }
+            if store.userLat == nil {
+                Text(store.t("tr.smart.noloc"))
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+            }
+            if !store.nearbyMsg.isEmpty {
+                Text(store.nearbyMsg)
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+            }
+        }
+        .padding(14)
+        .modifier(TransferGlassCard())
+    }
+
+    private func nearbyRow(_ item: TransferEngine.NearbyItem) -> some View {
+        Button {
+            store.pickNearby(item)
+        } label: {
+            HStack {
+                Text(store.engine?.stNameStr(item.st.n) ?? item.st.n)
+                    .foregroundColor(.primary)
+                Spacer()
+                Text(item.distText)
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var historyCard: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text(store.t("tr.history"))
+                    .font(.subheadline.weight(.semibold))
+                Spacer()
+                Button(store.t("tr.history.clear")) {
+                    store.clearSearchHistory()
+                }
+                .font(.subheadline)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            ForEach(store.historyForCity, id: \.self) { h in
+                HStack {
+                    Button {
+                        store.runHistory(h)
+                    } label: {
+                        Text("\(store.engine?.stNameStr(h.from) ?? h.from) → \(store.engine?.stNameStr(h.to) ?? h.to)")
+                            .foregroundColor(.primary)
+                    }
+                    .buttonStyle(.plain)
+                    Spacer()
+                    Button {
+                        store.deleteHistoryItem(h)
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.caption.weight(.semibold))
+                            .foregroundColor(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+            }
+        }
+        .modifier(TransferGlassCard())
+    }
+}
+
+// MARK: - Route card (web .ropt)
+
+struct RouteCardView: View {
+    @EnvironmentObject var store: TransferStore
+    let route: RouteOption
+    let number: Int
+    let selected: Bool
+
+    var body: some View {
+        // Tap gesture (not a Button) so the chain's transfer-name
+        // and fast-tag buttons keep their own taps (web
+        // @click.stop).
+        HStack(alignment: .top, spacing: 10) {
+                Text("\(number)")
+                    .font(.headline)
+                    .foregroundColor(.secondary)
+                    .frame(width: 22)
+                VStack(alignment: .leading, spacing: 5) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text("\(route.depart) → \(route.arrive)")
+                            .font(.headline)
+                            .foregroundColor(.primary)
+                        Text(store.t("tr.minutes", ["n": String(route.minutes)]))
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                    }
+                    Text(metaText)
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                    if let e = store.engine {
+                        let warn = e.routeOpWarning(route)
+                        if !warn.isEmpty {
+                            Text("⚠ \(warn)")
+                                .font(.caption.weight(.semibold))
+                                .foregroundColor(.orange)
+                        }
+                        RouteChainView(route: route)
+                    }
+                }
+                Spacer()
+                VStack(spacing: 5) {
+                    if route.isEarly { badgeCircle(store.t("tr.badge.early"), bg: Color(red: 0xFD / 255, green: 0xE8 / 255, blue: 0xE8 / 255), fg: Color(red: 0xDD / 255, green: 0x33 / 255, blue: 0x33 / 255)) }
+                    if route.isShortest { badgeCircle(store.t("tr.badge.few"), bg: Color(red: 0xE3 / 255, green: 0xF2 / 255, blue: 0xFD / 255), fg: Color(red: 0x19 / 255, green: 0x76 / 255, blue: 0xD2 / 255)) }
+                    if route.isCheap { badgeCircle(store.t("tr.badge.cheap"), bg: Color(red: 0xFF / 255, green: 0xF3 / 255, blue: 0xCD / 255), fg: Color(red: 0x8A / 255, green: 0x6D / 255, blue: 0x00 / 255)) }
+                }
+            }
+            .padding(14)
+            .contentShape(Rectangle())
+            .onTapGesture { store.pickSortedRoute(route) }
+        .modifier(TransferGlassCard())
+        .overlay(
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(selected ? Color.accentColor.opacity(0.6) : Color.clear, lineWidth: 1.5)
+        )
+    }
+
+    private var metaText: String {
+        var s = ""
+        if let f = route.fare, let e = store.engine {
+            s += e.fareRangeText(f) + " · "
+        }
+        s += store.t("tr.transfers", ["n": String(route.transfers)])
+        if let km = route.km {
+            s += " · " + store.t("tr.km", ["n": TransferEngine.jsNum(km)])
+        }
+        return s
+    }
+
+    private func badgeCircle(_ text: String, bg: Color, fg: Color) -> some View {
+        Text(text)
+            .font(.system(size: 12, weight: .bold))
+            .foregroundColor(fg)
+            .frame(width: 24, height: 24)
+            .background(bg, in: Circle())
+    }
+}
+
+/// The badge chain shared by route cards and the detail summary
+/// (web .ropt-chain): line badges, transfer station names (tap →
+/// detail focused at that transfer) and the virtual/nc/fast/tidal/
+/// walk tags.
+struct RouteChainView: View {
+    @EnvironmentObject var store: TransferStore
+    let route: RouteOption
+
+    var body: some View {
+        if let e = store.engine {
+            MapBadgeFlowLayout(spacing: 5) {
+                ForEach(Array(route.segments.enumerated()), id: \.offset) { si, seg in
+                    if seg.virtual {
+                        HStack(spacing: 3) {
+                            Image(systemName: "figure.walk")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                            if si == 0 {
+                                tag(store.t("tr.virtualTag"), kind: .virtual)
+                            }
+                        }
+                    } else {
+                        LineBadgeView(parts: e.badgeParts(lineKey: seg.line, lineName: seg.name),
+                                      colorHex: seg.color, textHex: seg.text, large: true)
+                    }
+                    if si < route.segments.count - 1 {
+                        HStack(spacing: 3) {
+                            Text("▸")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                            Button {
+                                store.showTransferAt(route, segIndex: si)
+                            } label: {
+                                Text(e.stNameStr(seg.to))
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundColor(.primary)
+                            }
+                            .buttonStyle(.plain)
+                            if e.isVirtualAt(route, si + 1) {
+                                tag(store.t("tr.virtualTag"), kind: .virtual)
+                            }
+                            if e.isNcAt(route, si + 1) {
+                                tag(store.t("tr.ncTag"), kind: .virtual)
+                            }
+                            if e.fastTransferAt(route, si + 1) {
+                                Button {
+                                    store.showFastTransfer(route, si + 1)
+                                } label: {
+                                    tag(store.t("tr.fastTag"), kind: .fast)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                            if e.tidalBlockedAtRoute(route, si + 1) {
+                                tag(store.t("tr.tidalBan"), kind: .tidal)
+                            }
+                            walkTag(e, si + 1)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func walkTag(_ e: TransferEngine, _ i: Int) -> some View {
+        let vd = e.virtualDistFor(route, i)
+        if !vd.isEmpty {
+            HStack(spacing: 2) {
+                Image(systemName: "figure.walk").font(.caption2)
+                Text(store.t("tr.transferWalk", ["dist": vd]))
+            }
+            .font(.caption)
+            .foregroundColor(.secondary)
+        } else if let est = e.transferEstFor(route, i), est.out {
+            HStack(spacing: 2) {
+                Image(systemName: "figure.walk").font(.caption2)
+                Text(store.t("tr.transferOut", estVars(est)))
+            }
+            .font(.caption)
+            .foregroundColor(.secondary)
+        } else if let est = e.transferEstFor(route, i), est.nc {
+            HStack(spacing: 2) {
+                Image(systemName: "figure.walk").font(.caption2)
+                Text(store.t("tr.transferNcWalk", estVars(est)))
+            }
+            .font(.caption)
+            .foregroundColor(.secondary)
+        }
+    }
+
+    private func estVars(_ est: TransferEst) -> [String: String] {
+        var v: [String: String] = [:]
+        if let d = est.dist { v["dist"] = String(d) }
+        if let m = est.min { v["min"] = String(m) }
+        return v
+    }
+
+    enum TagKind { case virtual, fast, tidal }
+
+    private func tag(_ text: String, kind: TagKind) -> some View {
+        let colors: (Color, Color)
+        switch kind {
+        case .virtual:
+            colors = (Color(red: 0xB2 / 255, green: 0x6A / 255, blue: 0x00 / 255),
+                      Color(red: 0xB2 / 255, green: 0x6A / 255, blue: 0x00 / 255).opacity(0.14))
+        case .fast:
+            colors = (Color(red: 0x17 / 255, green: 0x72 / 255, blue: 0x45 / 255),
+                      Color(red: 0x17 / 255, green: 0x72 / 255, blue: 0x45 / 255).opacity(0.13))
+        case .tidal:
+            colors = (.white, Color(red: 1, green: 0x3B / 255, blue: 0x30 / 255))
+        }
+        return Text(text)
+            .font(.system(size: 11, weight: .bold))
+            .foregroundColor(colors.0)
+            .padding(.horizontal, 5)
+            .padding(.vertical, 1)
+            .background(colors.1, in: RoundedRectangle(cornerRadius: 4))
+    }
+}
+
+// MARK: - Route detail (web .trd-page)
+
+struct RouteDetailView: View {
+    @EnvironmentObject var store: TransferStore
+    @EnvironmentObject var settings: SettingsStore
+    @State private var structPickerShown = false
+
+    var body: some View {
+        ScrollView {
+            if let r = store.routeResult, let e = store.engine {
+                VStack(alignment: .leading, spacing: 14) {
+                    summary(r, e)
+                    tripBar(r, e)
+                    detailHead(r, e)
+                    timeline(r, e)
+                    Text(store.t("tr.hint"))
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .padding(.top, 4)
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 10)
+                .padding(.bottom, 28)
+            }
+        }
+        .background(Color(uiColor: UIColor { trait in
+            trait.userInterfaceStyle == .dark
+                ? UIColor(red: 16.0 / 255.0, green: 20.0 / 255.0, blue: 32.0 / 255.0, alpha: 1)
+                : UIColor(red: 242.0 / 255.0, green: 242.0 / 255.0, blue: 247.0 / 255.0, alpha: 1)
+        }))
+        .navigationTitle(store.t("trd.title"))
+        .navigationBarTitleDisplayMode(.inline)
+        .onDisappear {
+            // Back navigation already flipped detailOpen to false
+            // (navigationDestination binding) — run the ephemeral
+            // resets of closeRouteDetail (pageTrip survives — the
+            // trip bar returns on reopen). When detailOpen is still
+            // true the hosting is being torn down for a tab switch:
+            // keep the detail open so map-jump return restores it.
+            if !store.detailOpen {
+                store.showAirMenu = false
+                store.editAltFor = -1
+            }
+        }
+    }
+
+    // Summary card (web .trd-summary).
+    private func summary(_ r: RouteOption, _ e: TransferEngine) -> some View {
+        let structStations = e.routeStructStations(r)
+        return ZStack(alignment: .topTrailing) {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text("\(r.depart) → \(r.arrive)")
+                        .font(.headline)
+                    Text(store.t("tr.minutes", ["n": String(r.minutes)]))
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                }
+                Text(metaText(r, e))
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+                let warn = e.routeOpWarning(r)
+                if !warn.isEmpty {
+                    Text("⚠ \(warn)")
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(.orange)
+                }
+                RouteChainView(route: r)
+                HStack(spacing: 8) {
+                    if r.isEarly { badgePill(store.t("tr.badge.early"), bg: Color(red: 0xFD / 255, green: 0xE8 / 255, blue: 0xE8 / 255), fg: Color(red: 0xDD / 255, green: 0x33 / 255, blue: 0x33 / 255)) }
+                    if r.isShortest { badgePill(store.t("tr.badge.few"), bg: Color(red: 0xE3 / 255, green: 0xF2 / 255, blue: 0xFD / 255), fg: Color(red: 0x19 / 255, green: 0x76 / 255, blue: 0xD2 / 255)) }
+                    if r.isCheap { badgePill(store.t("tr.badge.cheap"), bg: Color(red: 0xFF / 255, green: 0xF3 / 255, blue: 0xCD / 255), fg: Color(red: 0x8A / 255, green: 0x6D / 255, blue: 0x00 / 255)) }
+                    Spacer()
+                    Button {
+                        store.bridge?.transferOpenTransitApp()
+                    } label: {
+                        HStack(spacing: 5) {
+                            CityLogoImage(imageName: SettingsData.cities.first(where: { $0.key == store.city })?.logoImageName ?? "BeijingLogo", size: 18)
+                            Text(settings.t("transit." + store.city))
+                                .font(.subheadline)
+                        }
+                    }
+                    .modifier(TransferActionButtonStyle())
+                    if e.destIsRailway(r) {
+                        Button(store.t("tr.railway")) {
+                            store.bridge?.transferOpenExternal(url: "cn.12306://",
+                                                                fallback: "https://apps.apple.com/cn/app/id564818797")
+                        }
+                        .modifier(TransferActionButtonStyle())
+                    }
+                    if e.destIsAirport(r) {
+                        Menu {
+                            ForEach(Array(TransferTables.airlineApps.enumerated()), id: \.offset) { _, a in
+                                Button(a.name) {
+                                    store.bridge?.transferOpenExternal(url: a.url, fallback: nil)
+                                }
+                            }
+                        } label: {
+                            Text(store.t("tr.airlines"))
+                        }
+                        .modifier(TransferActionButtonStyle())
+                    }
+                }
+                if e.destIsRailway(r) || e.destIsAirport(r) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "person.fill.turn.right")
+                            .foregroundColor(.secondary)
+                        VStack(alignment: .leading, spacing: 2) {
+                            if e.destIsRailway(r) {
+                                Text(e.railDestLabel(r))
+                            }
+                            if e.destIsAirport(r) {
+                                Text(e.airportDestLabel(r))
+                            }
+                        }
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                    }
+                }
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .modifier(TransferGlassCard())
+
+            if !structStations.isEmpty {
+                Button {
+                    if structStations.count == 1 {
+                        store.bridge?.transferOpenStruct(structStations[0])
+                    } else {
+                        structPickerShown = true
+                    }
+                } label: {
+                    structIcon
+                        .frame(width: 40, height: 40)
+                }
+                .modifier(TransferActionButtonStyle())
+                .padding(8)
+                .confirmationDialog(store.t("struct.view"), isPresented: $structPickerShown, titleVisibility: .visible) {
+                    ForEach(structStations, id: \.self) { name in
+                        Button(name) {
+                            store.bridge?.transferOpenStruct(name)
+                        }
+                    }
+                    Button(store.t("search.cancel"), role: .cancel) {}
+                }
+            }
+        }
+    }
+
+    private var structIcon: some View {
+        Group {
+            if let img = store.bridge?.transferStructIcon() {
+                Image(uiImage: img)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 22, height: 22)
+            } else {
+                Image(systemName: "cube")
+                    .font(.body.weight(.semibold))
+            }
+        }
+    }
+
+    private func metaText(_ r: RouteOption, _ e: TransferEngine) -> String {
+        var s = ""
+        if let f = r.fare { s += e.fareRangeText(f) + " · " }
+        s += store.t("tr.transfers", ["n": String(r.transfers)])
+        if let km = r.km { s += " · " + store.t("tr.km", ["n": TransferEngine.jsNum(km)]) }
+        return s
+    }
+
+    private func badgePill(_ text: String, bg: Color, fg: Color) -> some View {
+        Text(text)
+            .font(.system(size: 12, weight: .bold))
+            .foregroundColor(fg)
+            .frame(width: 24, height: 24)
+            .background(bg, in: Circle())
+    }
+
+    // Trip start / trip bar (web .trd-trip-start / .trd-tripbar).
+    @ViewBuilder
+    private func tripBar(_ r: RouteOption, _ e: TransferEngine) -> some View {
+        if store.pageTripIdx == nil {
+            Button {
+                store.startPageTrip()
+            } label: {
+                Text(store.t("trip.start"))
+                    .font(.headline)
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 48)
+                    .background(Color.accentColor, in: Capsule())
+            }
+            .buttonStyle(.plain)
+        } else if let info = store.currentTripInfo {
+            HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 2) {
+                    if info.arrived {
+                        Text(store.t("trip.arrived"))
+                            .font(.headline)
+                    } else {
+                        Text("\(store.t("trip.next")) \(e.stNameStr(info.next ?? ""))")
+                            .font(.headline)
+                        Text("\(store.t("trip.remain", ["n": String(info.remainStops)])) · \(store.t("trip.eta", ["n": String(info.remainMin)]))")
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                    }
+                }
+                Spacer()
+                if !info.arrived {
+                    Button(store.t("trip.arriveBtn")) {
+                        store.pageTripAdvance()
+                    }
+                    .modifier(TransferActionButtonStyle())
+                }
+                Button(store.t("trip.exit")) {
+                    store.exitPageTrip()
+                }
+                .modifier(TransferActionButtonStyle())
+            }
+            .padding(14)
+            .modifier(TransferGlassCard())
+        }
+    }
+
+    // Detail head (web .trd-head): chips, sum, opwarn, fare note.
+    private func detailHead(_ r: RouteOption, _ e: TransferEngine) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            MapBadgeFlowLayout(spacing: 6) {
+                ForEach(Array(r.segments.enumerated()), id: \.offset) { si, seg in
+                    if si > 0, !seg.virtual, !r.segments[si - 1].virtual {
+                        Text("▸")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                    if !seg.virtual {
+                        LineBadgeView(parts: e.badgeParts(lineKey: seg.line, lineName: seg.name),
+                                      colorHex: seg.color, textHex: seg.text, large: true)
+                    }
+                }
+            }
+            Text(sumText(r, e))
+                .font(.subheadline.weight(.semibold))
+            let warn = e.routeOpWarning(r)
+            if !warn.isEmpty {
+                Text("⚠ \(warn)")
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(.orange)
+            }
+            HStack(spacing: 6) {
+                Image(systemName: "banknote")
+                    .font(.subheadline)
+                Text(e.fareText(r))
+                    .font(.subheadline.weight(.semibold))
+            }
+            .foregroundColor(e.fareWarn(r)
+                             ? Color(red: 0xB2 / 255, green: 0x6A / 255, blue: 0x00 / 255)
+                             : .secondary)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .modifier(TransferGlassCard())
+    }
+
+    private func sumText(_ r: RouteOption, _ e: TransferEngine) -> String {
+        var s = store.t("tr.minutes", ["n": String(r.minutes)])
+        let walk = e.walkDistTotal(r)
+        if !walk.isEmpty { s += " · " + store.t("trd.walk", ["dist": walk]) }
+        if let f = r.fare { s += " · " + e.fareRangeText(f) }
+        s += " · " + store.t("tr.stops", ["n": String(r.stops)])
+        return s
+    }
+
+    // Timeline (web .trd-body).
+    private func timeline(_ r: RouteOption, _ e: TransferEngine) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let first = r.segments.first {
+                stationNode(name: first.from, kind: .origin(color: first.virtual ? nil : first.color), e: e)
+            }
+            ForEach(Array(r.segments.enumerated()), id: \.offset) { i, seg in
+                if i > 0, !seg.virtual, !r.segments[i - 1].virtual {
+                    transferNode(r, e, i: i)
+                }
+                if seg.virtual {
+                    walkNode(r, e, i: i)
+                } else {
+                    segRow(r, e, i: i)
+                }
+            }
+            if let last = r.segments.last {
+                stationNode(name: last.to, kind: .dest(color: last.virtual ? nil : last.color), e: e)
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .modifier(TransferGlassCard())
+    }
+
+    enum NodeKind {
+        case origin(color: String?)
+        case dest(color: String?)
+    }
+
+    private func stationNode(name: String, kind: NodeKind, e: TransferEngine) -> some View {
+        let colorHex: String?
+        switch kind {
+        case .origin(let c): colorHex = c
+        case .dest(let c): colorHex = c
+        }
+        return Button {
+            store.bridge?.transferGoStationOnMap(name)
+        } label: {
+            HStack(spacing: 12) {
+                Circle()
+                    .stroke(colorHex.map { transferColor(fromHex: $0) } ?? Color.secondary, lineWidth: 3)
+                    .frame(width: 14, height: 14)
+                Text(e.stNameStr(name))
+                    .font(.headline)
+                    .foregroundColor(.primary)
+                Spacer()
+            }
+            .padding(.vertical, 6)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func segRow(_ r: RouteOption, _ e: TransferEngine, i: Int) -> some View {
+        let seg = r.segments[i]
+        let isNow = store.pageTripIdx != nil && e.tripSegIndex(route: r, pageTripIdx: store.pageTripIdx!) == i
+        let isDone = store.pageTripIdx != nil && e.tripSegIndex(route: r, pageTripIdx: store.pageTripIdx!) > i
+        return HStack(spacing: 10) {
+            RoundedRectangle(cornerRadius: 2)
+                .fill(transferColor(fromHex: seg.color))
+                .frame(width: 4, height: 30)
+            LineBadgeView(parts: e.badgeParts(lineKey: seg.line, lineName: seg.name),
+                          colorHex: seg.color, textHex: seg.text, large: true)
+            let dir = e.segDirection(seg)
+            if !dir.isEmpty {
+                Text(store.t("trd.toward", ["st": e.stNameStr(dir)]))
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+            }
+            Spacer()
+            Text(store.t("trd.ride", ["n": String(seg.stops), "min": String(seg.stops * 2)]))
+                .font(.subheadline)
+                .foregroundColor(.secondary)
+        }
+        .padding(.vertical, 8)
+        .padding(.horizontal, 6)
+        .background(isNow ? Color.accentColor.opacity(0.10) : Color.clear,
+                    in: RoundedRectangle(cornerRadius: 10))
+        .opacity(isDone ? 0.4 : 1)
+    }
+
+    private func transferNode(_ r: RouteOption, _ e: TransferEngine, i: Int) -> some View {
+        let seg = r.segments[i]
+        let prev = r.segments[i - 1]
+        return VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 12) {
+                splitDot(top: prev.color, bottom: seg.color)
+                VStack(alignment: .leading, spacing: 3) {
+                    Button {
+                        store.bridge?.transferGoStationOnMap(seg.from)
+                    } label: {
+                        Text(e.stNameStr(seg.from))
+                            .font(.headline)
+                            .foregroundColor(.primary)
+                    }
+                    .buttonStyle(.plain)
+                    HStack(spacing: 5) {
+                        Text(nodeLabel(r, e, i: i))
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                        if e.fastTransferAt(r, i) {
+                            Button {
+                                store.showFastTransfer(r, i)
+                            } label: {
+                                Text(store.t("tr.fastTag"))
+                                    .font(.system(size: 11, weight: .bold))
+                                    .foregroundColor(Color(red: 0x17 / 255, green: 0x72 / 255, blue: 0x45 / 255))
+                                    .padding(.horizontal, 5)
+                                    .padding(.vertical, 1)
+                                    .background(Color(red: 0x17 / 255, green: 0x72 / 255, blue: 0x45 / 255).opacity(0.13),
+                                                in: RoundedRectangle(cornerRadius: 4))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        if e.tidalBlockedAtRoute(r, i) {
+                            Text(store.t("tr.tidalBan"))
+                                .font(.system(size: 11, weight: .bold))
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 5)
+                                .padding(.vertical, 1)
+                                .background(Color(red: 1, green: 0x3B / 255, blue: 0x30 / 255),
+                                            in: RoundedRectangle(cornerRadius: 4))
+                        }
+                    }
+                    guideLines(e.carriageLines(r, i))
+                    guideLines(e.doorLines(r, i))
+                    guideLines(e.tipLines(r, i))
+                }
+                Spacer()
+                Image(systemName: store.transferFocus == i ? "chevron.up" : "chevron.down")
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(.secondary)
+            }
+            .contentShape(Rectangle())
+            .onTapGesture { store.toggleTd(i) }
+            if store.transferFocus == i {
+                transferDetail(r, e, i: i)
+                    .padding(.leading, 26)
+            }
+        }
+        .padding(.vertical, 6)
+    }
+
+    private func nodeLabel(_ r: RouteOption, _ e: TransferEngine, i: Int) -> String {
+        let vi = e.virtualInfoFor(r, i)
+        if !vi.isEmpty { return vi }
+        if e.isVirtualAt(r, i) { return store.t("tr.virtualTag") }
+        return e.transferNodeText(r, i)
+    }
+
+    private func walkNode(_ r: RouteOption, _ e: TransferEngine, i: Int) -> some View {
+        let seg = r.segments[i]
+        return VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 12) {
+                Circle()
+                    .fill(Color.secondary.opacity(0.5))
+                    .frame(width: 14, height: 14)
+                VStack(alignment: .leading, spacing: 3) {
+                    Button {
+                        store.bridge?.transferGoStationOnMap(seg.from)
+                    } label: {
+                        Text("\(e.stNameStr(seg.from)) → \(e.stNameStr(seg.to))")
+                            .font(.headline)
+                            .foregroundColor(.primary)
+                    }
+                    .buttonStyle(.plain)
+                    HStack(spacing: 4) {
+                        Image(systemName: "figure.walk")
+                            .font(.caption)
+                        Text(e.virtualInfoFor(r, i))
+                        Text("· \(store.t("trd.walkMin", ["n": String(e.walkMinutesAt(r, i))]))")
+                    }
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+                    guideLines(e.carriageLines(r, i))
+                    guideLines(e.doorLines(r, i))
+                    guideLines(e.tipLines(r, i))
+                }
+                Spacer()
+                Image(systemName: store.transferFocus == i ? "chevron.up" : "chevron.down")
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(.secondary)
+            }
+            .contentShape(Rectangle())
+            .onTapGesture { store.toggleTd(i) }
+            if store.transferFocus == i {
+                transferDetail(r, e, i: i)
+                    .padding(.leading, 26)
+            }
+        }
+        .padding(.vertical, 6)
+    }
+
+    private func guideLines(_ lines: [String]) -> some View {
+        ForEach(lines, id: \.self) { line in
+            Text(line)
+                .font(.caption)
+                .foregroundColor(.secondary)
+        }
+    }
+
+    private func splitDot(top: String, bottom: String) -> some View {
+        // Web .dot-split: conic-gradient(from 90deg, seg 0-180,
+        // prev 180-360) — seg colour on the bottom half, prev on top.
+        ZStack {
+            Circle().fill(transferColor(fromHex: top))
+            BottomHalfCircle().fill(transferColor(fromHex: bottom))
+            Circle().fill(Color(uiColor: .systemBackground)).frame(width: 5, height: 5)
+        }
+        .frame(width: 14, height: 14)
+    }
+
+    // Expanded transfer detail (web .tr-transfer-detail).
+    private func transferDetail(_ r: RouteOption, _ e: TransferEngine, i: Int) -> some View {
+        let seg = r.segments[i]
+        return VStack(alignment: .leading, spacing: 6) {
+            Text(store.t("tr.transferAt", ["st": e.stNameStr(seg.from)]))
+                .font(.subheadline.weight(.semibold))
+            if !seg.virtual, i > 0, !r.segments[i - 1].virtual {
+                HStack(spacing: 6) {
+                    let prev = r.segments[i - 1]
+                    LineBadgeView(parts: e.badgeParts(lineKey: prev.line, lineName: prev.name),
+                                  colorHex: prev.color, textHex: prev.text, large: true)
+                    Text("→").foregroundColor(.secondary)
+                    LineBadgeView(parts: e.badgeParts(lineKey: seg.line, lineName: seg.name),
+                                  colorHex: seg.color, textHex: seg.text, large: true)
+                }
+            }
+            Text(detailWalkText(r, e, i: i))
+                .font(.subheadline)
+                .foregroundColor(.secondary)
+            if e.fastTransferAt(r, i), let entry = e.fastTransferEntry(r, i) {
+                HStack(spacing: 5) {
+                    Text(store.t("tr.fastTag"))
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundColor(Color(red: 0x17 / 255, green: 0x72 / 255, blue: 0x45 / 255))
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 1)
+                        .background(Color(red: 0x17 / 255, green: 0x72 / 255, blue: 0x45 / 255).opacity(0.13),
+                                    in: RoundedRectangle(cornerRadius: 4))
+                    Text(store.t(entry.noteKey))
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                }
+            }
+            if e.tidalBlockedAtRoute(r, i) {
+                HStack(spacing: 5) {
+                    Text(store.t("tr.tidalBan"))
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 1)
+                        .background(Color(red: 1, green: 0x3B / 255, blue: 0x30 / 255),
+                                    in: RoundedRectangle(cornerRadius: 4))
+                    Text(store.t("tr.tidalHours"))
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                }
+            }
+            let exits = e.vtExitText(r, i)
+            if !exits.isEmpty {
+                Text(exits)
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+            }
+            if !seg.virtual {
+                Button(store.t("tr.editTransfer")) {
+                    store.toggleEditTransfer(i)
+                }
+                .modifier(TransferActionButtonStyle())
+                if store.editAltFor == i {
+                    let alts = e.transferAlternatives(r, i)
+                    if alts.isEmpty {
+                        Text(store.t("tr.editNone"))
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                    } else {
+                        MapBadgeFlowLayout(spacing: 6) {
+                            ForEach(alts, id: \.self) { alt in
+                                Button(e.stNameStr(alt)) {
+                                    store.applyTransferEdit(at: i, alt: alt)
+                                }
+                                .modifier(TransferActionButtonStyle())
+                            }
+                        }
+                    }
+                    if !store.editMsg.isEmpty {
+                        Text(store.editMsg)
+                            .font(.subheadline)
+                            .foregroundColor(.red)
+                    }
+                }
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func detailWalkText(_ r: RouteOption, _ e: TransferEngine, i: Int) -> String {
+        let td = e.tdWalkDist(r, i)
+        if !td.isEmpty { return store.t("tr.transferWalk", ["dist": td]) }
+        let est = e.transferEstFor(r, i)
+        if let est = est, est.nc {
+            if let d = e.transferDistFor(r, i) {
+                return store.t("tr.transferNcDist", ["dist": String(d)])
+            }
+            return store.t("tr.transferNc", estVars(est))
+        }
+        if let d = e.transferDistFor(r, i) {
+            return store.t("tr.transferDist", ["dist": String(d)])
+        }
+        if let est = est, est.out {
+            return store.t("tr.transferOut", estVars(est))
+        }
+        if let est = est {
+            return store.t("tr.transferEst", estVars(est))
+        }
+        let vi = e.virtualInfoFor(r, i)
+        if !vi.isEmpty { return vi }
+        return store.t("tr.inStation")
+    }
+
+    private func estVars(_ est: TransferEst) -> [String: String] {
+        var v: [String: String] = [:]
+        if let d = est.dist { v["dist"] = String(d) }
+        if let m = est.min { v["min"] = String(m) }
+        return v
+    }
+}
+
+/// Bottom semicircle (web .dot-split lower half).
+struct BottomHalfCircle: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        let center = CGPoint(x: rect.midX, y: rect.midY)
+        let radius = min(rect.width, rect.height) / 2
+        // SwiftUI angles grow clockwise (y down): 0° = right,
+        // 90° = down — the bottom half is 0°...180°.
+        p.addArc(center: center, radius: radius,
+                 startAngle: .degrees(0), endAngle: .degrees(180), clockwise: false)
+        p.closeSubpath()
+        return p
+    }
+}

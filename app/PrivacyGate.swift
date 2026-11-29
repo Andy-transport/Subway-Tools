@@ -322,6 +322,7 @@ final class PrivacyGate {
         guard let host = host else { return }
         host.updateSideBarLayout()
         host.updatePillVisibility()
+        host.presentNativeTransferIfNeeded()
     }
 
     // MARK: - Shared

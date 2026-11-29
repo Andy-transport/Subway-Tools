@@ -1,0 +1,942 @@
+import Foundation
+
+// MARK: - Transfer labels, operating checks, trip math (26H08)
+//
+// Ports of the web's label helpers (virtualInfoFor / transferEstFor /
+// transferNodeText / fast+tidal tables / carriage+door guides /
+// vtExitText), operating-hours checks (segOperatingAt /
+// routeOperable / routeOpWarning), trip progress math, fare-note
+// text and the route-tab sorting. Fast/tidal entries come ONLY from
+// the user-named tables below — never derived.
+
+extension TransferEngine {
+
+    // MARK: Virtual / out-of-gate / nc labels
+
+    func virtualInfoFor(_ r: RouteOption, _ i: Int) -> String {
+        let segs = r.segments
+        if i >= segs.count { return "" }
+        if segs[i].virtual {
+            if let vinfo = data.transfers[segs[i].from], vinfo.other == segs[i].to {
+                return vinfo.corridor ? t("tr.corridor") : t("tr.virtual", ["dist": vinfo.dist ?? ""])
+            }
+            if let vrev = data.transfers[segs[i].to], vrev.other == segs[i].from {
+                return vrev.corridor ? t("tr.corridor") : t("tr.virtual", ["dist": vrev.dist ?? ""])
+            }
+            return t("tr.virtualTag")
+        }
+        if i == 0 { return "" }
+        let st = segs[i].from
+        guard let info = data.transfers[st] else { return "" }
+        if info.other != nil { return "" }
+        let prev = segs[i - 1].line, cur = segs[i].line
+        if let pairs = info.pairs {
+            let ok = pairs.contains { $0.count >= 2 && (($0[0] == prev && $0[1] == cur) || ($0[0] == cur && $0[1] == prev)) }
+            if !ok { return "" }
+        } else {
+            if info.lines.isEmpty { return "" }
+            if !info.lines.contains(prev) || !info.lines.contains(cur) { return "" }
+        }
+        if let dist = info.dist { return t("tr.virtual", ["dist": dist]) }
+        return t("tr.virtualOut")
+    }
+
+    func virtualDistFor(_ r: RouteOption, _ i: Int) -> String {
+        if i == 0 { return "" }
+        let segs = r.segments
+        if i >= segs.count { return "" }
+        if segs[i].virtual {
+            if let vinfo = data.transfers[segs[i].from], vinfo.other == segs[i].to {
+                return vinfo.dist ?? ""
+            }
+            if let vrev = data.transfers[segs[i].to], vrev.other == segs[i].from {
+                return vrev.dist ?? ""
+            }
+            return ""
+        }
+        let st = segs[i].from
+        guard let info = data.transfers[st], let dist = info.dist else { return "" }
+        if info.other != nil { return "" }
+        let prev = segs[i - 1].line, cur = segs[i].line
+        if let pairs = info.pairs {
+            let ok = pairs.contains { $0.count >= 2 && (($0[0] == prev && $0[1] == cur) || ($0[0] == cur && $0[1] == prev)) }
+            if !ok { return "" }
+        } else {
+            if info.lines.isEmpty { return "" }
+            if !info.lines.contains(prev) || !info.lines.contains(cur) { return "" }
+        }
+        return dist
+    }
+
+    func transferDistFor(_ r: RouteOption, _ i: Int) -> Int? {
+        if city != "bj" { return nil }
+        if i == 0 { return nil }
+        let segs = r.segments
+        if i >= segs.count { return nil }
+        if segs[i].virtual || segs[i - 1].virtual { return nil }
+        guard let info = data.bjTransferDist?[segs[i].from] else { return nil }
+        return info[segs[i - 1].line + ">" + segs[i].line]
+    }
+
+    func tdWalkDist(_ r: RouteOption, _ i: Int) -> String {
+        let d = virtualDistFor(r, i)
+        if !d.isEmpty { return d }
+        let segs = r.segments
+        if i > 0, i < segs.count, segs[i - 1].virtual {
+            if let info = data.transfers[segs[i - 1].from], info.other == segs[i - 1].to {
+                return info.dist ?? ""
+            }
+        }
+        return ""
+    }
+
+    func transferEstFor(_ r: RouteOption, _ i: Int) -> TransferEst? {
+        if city != "bj" { return nil }
+        if i == 0 { return nil }
+        let segs = r.segments
+        if i >= segs.count { return nil }
+        guard let info = data.bjTransferTimes?[segs[i].from] else { return nil }
+        return info[segs[i - 1].line + ">" + segs[i].line]
+    }
+
+    private func estVars(_ e: TransferEst) -> [String: String] {
+        var v: [String: String] = [:]
+        if let d = e.dist { v["dist"] = String(d) }
+        if let m = e.min { v["min"] = String(m) }
+        return v
+    }
+
+    func transferNodeText(_ r: RouteOption, _ i: Int) -> String {
+        let gd = transferDistFor(r, i)
+        let est = transferEstFor(r, i)
+        if let est = est, est.nc {
+            return gd != nil ? t("tr.transferNcDist", ["dist": String(gd!)]) : t("tr.transferNc", estVars(est))
+        }
+        if let gd = gd { return t("tr.transferDist", ["dist": String(gd)]) }
+        if let est = est, est.out { return t("tr.transferOut", estVars(est)) }
+        if let est = est { return t("tr.transferEst", estVars(est)) }
+        return t("tr.inStation")
+    }
+
+    func isVirtualAt(_ r: RouteOption, _ i: Int) -> Bool {
+        if i == 0 || i >= r.segments.count { return false }
+        if r.segments[i].virtual { return true }
+        if !virtualInfoFor(r, i).isEmpty || !virtualDistFor(r, i).isEmpty { return true }
+        if let e = transferEstFor(r, i) { return e.out }
+        return false
+    }
+
+    func isNcAt(_ r: RouteOption, _ i: Int) -> Bool {
+        if i == 0 || i >= r.segments.count { return false }
+        if let e = transferEstFor(r, i) { return e.nc }
+        return false
+    }
+
+    func routeHasVirtual(_ r: RouteOption) -> Bool {
+        for seg in r.segments where seg.virtual { return true }
+        for i in 1..<r.segments.count where isVirtualAt(r, i) { return true }
+        return false
+    }
+
+    func walkMinutesAt(_ r: RouteOption, _ i: Int) -> Int {
+        guard i >= 0, i < r.segments.count, r.segments[i].virtual else { return 0 }
+        let w = walkMinutesFor(r.segments[i].from, r.segments[i].to)
+        return w == 0 ? 5 : w
+    }
+
+    func walkDistTotal(_ r: RouteOption) -> String {
+        if r.segments.isEmpty { return "" }
+        if r.segments.count == 1, r.segments[0].virtual {
+            if let info = data.transfers[r.segments[0].from], info.other == r.segments[0].to {
+                return info.dist ?? ""
+            }
+            return ""
+        }
+        var total = 0, count = 0, single = ""
+        for i in 1..<r.segments.count {
+            let d = virtualDistFor(r, i)
+            if d.isEmpty { continue }
+            // /(\d+)\s*米/
+            var digits = ""
+            var found = false
+            var prevWasDigit = false
+            for ch in d {
+                if ch.isNumber {
+                    digits.append(ch)
+                    prevWasDigit = true
+                } else if ch == "米", prevWasDigit {
+                    found = true
+                    break
+                } else if ch != " " {
+                    digits = ""
+                    prevWasDigit = false
+                }
+            }
+            if !found { continue }
+            total += Int(digits) ?? 0
+            count += 1
+            single = d
+        }
+        if count == 0 { return "" }
+        return count == 1 ? single : "约" + String(total) + "米"
+    }
+
+    // MARK: Fast / tidal transfer tables (user-named only)
+
+    struct FastEntry {
+        var city: String
+        var st: String
+        var lines: [String]
+        var noteKey: String
+        var typeKey: String?
+        var dir: Bool = false
+    }
+
+    func fastTransferTable() -> [FastEntry] {
+        [
+            FastEntry(city: "bj", st: "苏州街", lines: ["10", "16"], noteKey: "tr.fastNote.suzhoujie"),
+            FastEntry(city: "bj", st: "二里沟", lines: ["6", "16"], noteKey: "tr.fastNote.erligou"),
+            FastEntry(city: "bj", st: "永安里", lines: ["1", "17"], noteKey: "tr.fastNote.yonganli", typeKey: "tr.fastType.lift"),
+            FastEntry(city: "bj", st: "蒲黄榆", lines: ["5", "14"], noteKey: "tr.fastNote.channel"),
+            FastEntry(city: "bj", st: "磁器口", lines: ["5", "7"], noteKey: "tr.fastNote.channel"),
+            FastEntry(city: "bj", st: "东大桥", lines: ["6", "17"], noteKey: "tr.fastNote.dongdaqiao", typeKey: "tr.fastType.short"),
+            FastEntry(city: "bj", st: "望京西", lines: ["13", "15"], noteKey: "tr.fastNote.wangjingxi", typeKey: "tr.fastType.hub3"),
+            FastEntry(city: "bj", st: "望京西", lines: ["13", "17"], noteKey: "tr.fastNote.wangjingxi", typeKey: "tr.fastType.hub3"),
+            FastEntry(city: "bj", st: "望京西", lines: ["15", "17"], noteKey: "tr.fastNote.wangjingxi", typeKey: "tr.fastType.hub3"),
+            FastEntry(city: "bj", st: "慈寿寺", lines: ["6", "10"], noteKey: "tr.fastNote.cishousi", typeKey: "tr.fastType.timed"),
+            FastEntry(city: "bj", st: "首经贸", lines: ["10", "FS"], noteKey: "tr.fastNote.shoujingmao", typeKey: "tr.fastType.timed"),
+            FastEntry(city: "bj", st: "珠市口", lines: ["7", "8"], noteKey: "tr.fastNote.zhushikou", typeKey: "tr.fastType.timed"),
+            FastEntry(city: "bj", st: "蓟门桥", lines: ["12", "CP"], noteKey: "tr.fastNote.jimenqiao", typeKey: "tr.fastType.timed"),
+            FastEntry(city: "bj", st: "东四十条", lines: ["2", "3"], noteKey: "tr.fastNote.dongsishitiao", typeKey: "tr.fastType.dualNode"),
+            FastEntry(city: "bj", st: "北土城", lines: ["8", "10"], noteKey: "tr.fastNote.beitucheng"),
+            // 26F131 J (user 2026-11-26): nine more user-named entries.
+            // 复兴门 is DIRECTIONAL: 2→1 only.
+            FastEntry(city: "bj", st: "复兴门", lines: ["2", "1"], noteKey: "tr.fastNote.fuxingmen", dir: true),
+            FastEntry(city: "bj", st: "六里桥", lines: ["9", "10"], noteKey: "tr.fastNote.liuliqiao"),
+            FastEntry(city: "bj", st: "白石桥南", lines: ["9", "6"], noteKey: "tr.fastNote.baishiqiaonan"),
+            FastEntry(city: "bj", st: "崇文门", lines: ["2", "5"], noteKey: "tr.fastNote.chongwenmen"),
+            FastEntry(city: "bj", st: "东单", lines: ["1", "5"], noteKey: "tr.fastNote.dongdan"),
+            FastEntry(city: "bj", st: "惠新西街南口", lines: ["5", "10"], noteKey: "tr.fastNote.huixinxi"),
+            FastEntry(city: "bj", st: "七里庄", lines: ["9", "14"], noteKey: "tr.fastNote.qilizhuang"),
+            FastEntry(city: "bj", st: "西局", lines: ["10", "14"], noteKey: "tr.fastNote.xiju"),
+            FastEntry(city: "bj", st: "东坝北", lines: ["3", "12"], noteKey: "tr.fastNote.dongbabei"),
+        ]
+    }
+
+    func fastTransferEntry(_ r: RouteOption, _ i: Int) -> FastEntry? {
+        if i == 0 || i >= r.segments.count { return nil }
+        let segs = r.segments
+        if segs[i].virtual || segs[i - 1].virtual { return nil }
+        let st = segs[i].from, a = segs[i - 1].line, b = segs[i].line
+        for e in fastTransferTable() {
+            if e.city != city || e.st != st { continue }
+            if e.dir {
+                if e.lines[0] == a, e.lines[1] == b { return e }
+            } else if (e.lines[0] == a && e.lines[1] == b) || (e.lines[0] == b && e.lines[1] == a) {
+                return e
+            }
+        }
+        return nil
+    }
+
+    func fastTransferAt(_ r: RouteOption, _ i: Int) -> Bool {
+        fastTransferEntry(r, i) != nil
+    }
+
+    func fastNoteText(_ e: FastEntry?) -> String {
+        guard let e = e else { return "" }
+        if let tk = e.typeKey { return t(tk) + "\n" + t(e.noteKey) }
+        return t(e.noteKey)
+    }
+
+    struct TidalEntry {
+        var city: String
+        var st: String
+        var lines: [String]
+        var dir: Bool = false
+    }
+
+    func tidalTransferTable() -> [TidalEntry] {
+        [
+            TidalEntry(city: "bj", st: "复兴门", lines: ["1", "2"], dir: true),
+            TidalEntry(city: "bj", st: "建国门", lines: ["1", "2"]),
+            TidalEntry(city: "bj", st: "东四十条", lines: ["3", "2"]),
+        ]
+    }
+
+    func tidalTransferEntry(_ r: RouteOption, _ i: Int) -> TidalEntry? {
+        if i == 0 || i >= r.segments.count { return nil }
+        let segs = r.segments
+        if segs[i].virtual || segs[i - 1].virtual { return nil }
+        let st = segs[i].from, a = segs[i - 1].line, b = segs[i].line
+        for e in tidalTransferTable() {
+            if e.city != city || e.st != st { continue }
+            if e.dir {
+                if e.lines[0] == a, e.lines[1] == b { return e }
+            } else if (e.lines[0] == a && e.lines[1] == b) || (e.lines[0] == b && e.lines[1] == a) {
+                return e
+            }
+        }
+        return nil
+    }
+
+    func tidalBlockedAt(_ when: Date?) -> Bool {
+        let d = when ?? departBase()
+        let c = Calendar.current.dateComponents([.weekday, .hour, .minute], from: d)
+        // JS getDay: 0=Sun..6=Sat; Calendar weekday: 1=Sun..7=Sat.
+        let day = (c.weekday ?? 1) - 1
+        if day == 0 || day == 6 { return false }
+        let mins = (c.hour ?? 0) * 60 + (c.minute ?? 0)
+        return (mins >= 7 * 60 + 20 && mins < 9 * 60 + 20) || (mins >= 16 * 60 + 30 && mins < 20 * 60)
+    }
+
+    func tidalBlockedAtRoute(_ r: RouteOption, _ i: Int, when: Date? = nil) -> Bool {
+        tidalTransferEntry(r, i) != nil && tidalBlockedAt(when)
+    }
+
+    // MARK: Carriage / door / tip guides (Beijing)
+
+    struct TransferNodeSegs {
+        var prev: RouteSegment
+        var next: RouteSegment
+        var station: String
+    }
+
+    func transferNodeSegs(_ r: RouteOption, _ i: Int) -> TransferNodeSegs? {
+        let segs = r.segments
+        if i >= 0, i < segs.count, segs[i].virtual {
+            if i == 0 || i + 1 >= segs.count { return nil }
+            let prev = segs[i - 1], next = segs[i + 1]
+            if prev.virtual || next.virtual { return nil }
+            return TransferNodeSegs(prev: prev, next: next, station: segs[i].from)
+        }
+        if i == 0 || i >= segs.count { return nil }
+        let prev = segs[i - 1], next = segs[i]
+        if prev.virtual || next.virtual { return nil }
+        return TransferNodeSegs(prev: prev, next: next, station: segs[i].from)
+    }
+
+    func lineDirection(_ lineKey: String, _ from: String, _ to: String) -> String? {
+        guard let l = data.lines[lineKey], !l.loop else { return nil }
+        let ch = l.stations
+        guard let a = ch.firstIndex(of: from), let b = ch.firstIndex(of: to), a != b else { return nil }
+        return b > a ? ch[ch.count - 1] : ch[0]
+    }
+
+    func loopRing(_ lineKey: String, _ from: String, _ to: String) -> String? {
+        guard let l = data.lines[lineKey], l.loop else { return nil }
+        let ch = l.stations, n = ch.count
+        guard let a = ch.firstIndex(of: from), let b = ch.firstIndex(of: to), a != b else { return nil }
+        if (a + 1) % n == b { return "内环" }
+        if (a - 1 + n) % n == b { return "外环" }
+        return nil
+    }
+
+    func guideDirMatches(_ en: TransferJSON, _ n: TransferNodeSegs) -> Bool {
+        guard let dirLine = en["dirLine"]?.str else { return false }
+        let seg: RouteSegment?
+        if dirLine == n.prev.line { seg = n.prev }
+        else if dirLine == n.next.line { seg = n.next }
+        else { seg = nil }
+        guard let seg = seg else { return false }
+        let dir = en["dir"]?.str ?? ""
+        if dir == "内环" || dir == "外环" {
+            return loopRing(dirLine, seg.from, seg.to) == dir
+        }
+        return lineDirection(dirLine, seg.from, seg.to) == dir
+    }
+
+    func carriageLines(_ r: RouteOption, _ i: Int) -> [String] {
+        if city != "bj" { return [] }
+        guard let n = transferNodeSegs(r, i) else { return [] }
+        guard let data = data.bjCarriage?[n.station] else { return [] }
+        guard let entry = data[n.next.line] else { return [] }
+        var d: TransferJSON?
+        if let dir = lineDirection(n.prev.line, n.prev.from, n.station) {
+            d = entry[dir]
+        }
+        if d == nil {
+            if let dir = lineDirection(n.next.line, n.next.from, n.next.to) {
+                d = entry[dir]
+            }
+        }
+        guard let d = d else { return [] }
+        func noteStr(_ e: TransferJSON) -> String {
+            guard let note = e["note"]?.arr else { return "" }
+            let n2 = li(note.compactMap { $0.str })
+            if n2.isEmpty { return "" }
+            return lang == .english ? " (" + n2 + ")" : "（" + n2 + "）"
+        }
+        func carVars(_ e: TransferJSON) -> [String: String] {
+            var v: [String: String] = ["line": n.next.line, "note": noteStr(e)]
+            if let c = e["car"]?.num { v["car"] = TransferEngine.jsNum(c) }
+            else if let c = e["car"]?.str { v["car"] = c }
+            return v
+        }
+        func carLine(_ e: TransferJSON) -> String {
+            if e["car"]?.num != nil { return t("tr.carriage", carVars(e)) }
+            return t("tr.carriageText", carVars(e))
+        }
+        if d["内环"] != nil || d["外环"] != nil {
+            guard let ring = loopRing(n.next.line, n.next.from, n.next.to) else { return [] }
+            guard let re = d[ring] else { return [] }
+            var v = carVars(re)
+            v["ring"] = t(ring == "内环" ? "tr.carriageRingInner" : "tr.carriageRingOuter")
+            return [t("tr.carriageRing", v)]
+        }
+        if d["非高峰"] != nil || d["高峰"] != nil {
+            var out: [String] = []
+            if let e = d["非高峰"] { out.append(t("tr.carriageOffpeak", carVars(e))) }
+            if let e = d["高峰"] { out.append(t("tr.carriagePeak", carVars(e))) }
+            return out
+        }
+        return [carLine(d)]
+    }
+
+    func doorLines(_ r: RouteOption, _ i: Int) -> [String] {
+        transferGuideLines(r, i, kind: "doors")
+    }
+
+    func tipLines(_ r: RouteOption, _ i: Int) -> [String] {
+        transferGuideLines(r, i, kind: "tip")
+    }
+
+    func transferGuideLines(_ r: RouteOption, _ i: Int, kind: String) -> [String] {
+        if city != "bj" { return [] }
+        guard let n = transferNodeSegs(r, i) else { return [] }
+        guard let data = data.bjDoors?[n.station] else { return [] }
+        let list = data[n.prev.line]?.arr ?? []
+        var out: [String] = []
+        for en in list {
+            let toArr = (en["to"]?.arr ?? []).compactMap { $0.str }
+            if !toArr.contains(n.next.line) { continue }
+            let val = kind == "doors" ? en["doors"]?.str : en["tip"]?.str
+            guard let val = val, !val.isEmpty else { continue }
+            if kind == "doors", let lines = en["lines"]?.arr {
+                let ls = lines.compactMap { $0.str }
+                if !ls.contains(n.prev.line) { continue }
+            }
+            if let dir = en["dir"]?.str {
+                if dir == "4A" || dir == "8A" {
+                    out.append(t("tr.doorsBranch", [
+                        "line": n.next.line,
+                        "branch": t(dir == "4A" ? "tr.doorsForm4A" : "tr.doorsForm8A"),
+                        "doors": val,
+                    ]))
+                    continue
+                }
+                if let tag = en["tag"]?.str {
+                    if !guideDirMatches(en, n) { continue }
+                    out.append(t("tr.doorsBranch", ["line": n.next.line, "branch": tag, "doors": val]))
+                    continue
+                }
+                if !guideDirMatches(en, n) { continue }
+            }
+            out.append(kind == "doors" ? t("tr.doors", ["line": n.next.line, "doors": val]) : val)
+        }
+        return out
+    }
+
+    func vtExitText(_ r: RouteOption, _ i: Int) -> String {
+        if city != "bj" { return "" }
+        let list = data.bjVtExits
+        if list.isEmpty { return "" }
+        let segs = r.segments
+        let aSt: String, bSt: String
+        let aLine: String?, bLine: String?
+        if i >= 0, i < segs.count, segs[i].virtual {
+            aSt = segs[i].from; bSt = segs[i].to
+            aLine = i > 0 ? segs[i - 1].line : nil
+            bLine = (i + 1 < segs.count) ? segs[i + 1].line : nil
+            if aLine == nil || bLine == nil { return "" }
+        } else {
+            if i == 0 || i >= segs.count { return "" }
+            aSt = segs[i].from; bSt = segs[i].from
+            aLine = segs[i - 1].line; bLine = segs[i].line
+            guard let info = data.transfers[aSt], info.dist != nil, info.other == nil else { return "" }
+        }
+        for e in list {
+            if e.exit.isEmpty || e.entrance.isEmpty { continue }
+            if e.fromStation == aSt, e.toStation == bSt, e.fromLine == aLine, e.toLine == bLine {
+                return e.exit + "口出 → " + e.entrance + "口进"
+            }
+            if e.fromStation == bSt, e.toStation == aSt, e.fromLine == bLine, e.toLine == aLine {
+                return e.entrance + "口出 → " + e.exit + "口进"
+            }
+        }
+        return ""
+    }
+
+    // MARK: Operating hours
+
+    func segOperatingAt(_ seg: RouteSegment, _ tMin: Int) -> Bool {
+        guard let line = data.lines[seg.line] else { return true }
+        let sts = line.stations
+        guard let fi = sts.firstIndex(of: seg.from), let ti = sts.firstIndex(of: seg.to), fi != ti else { return true }
+        guard let dirs = data.timetable[seg.from]?[seg.line] else { return true }
+        var anyData = false
+        for d in dirs {
+            guard let di = sts.firstIndex(of: d.dir) else { continue }
+            if ti > fi ? di <= fi : di >= fi { continue }
+            guard let f = toMin(d.first), let l = toMin(d.last) else { return true }
+            anyData = true
+            let running = (l < f) ? (tMin >= f || tMin <= l) : (tMin >= f && tMin <= l)
+            if running { return true }
+        }
+        return !anyData
+    }
+
+    func routeOperable(_ r: RouteOption) -> Bool {
+        if r.segments.isEmpty || r.depart.isEmpty { return true }
+        guard let dep = toMin(r.depart) else { return true }
+        var elapsed = 0
+        for (k, seg) in r.segments.enumerated() {
+            if seg.virtual {
+                let w = walkMinutesAt(r, k)
+                elapsed += w == 0 ? 5 : w
+                continue
+            }
+            if k > 0, !r.segments[k - 1].virtual { elapsed += 5 }
+            if !segOperatingAt(seg, (dep + elapsed) % 1440) { return false }
+            elapsed += seg.stops * 2
+        }
+        return true
+    }
+
+    func routeOpWarning(_ r: RouteOption) -> String {
+        if r.segments.isEmpty || r.depart.isEmpty { return "" }
+        let seg = r.segments[0]
+        guard let line = data.lines[seg.line] else { return "" }
+        let sts = line.stations
+        guard let fi = sts.firstIndex(of: seg.from), let ti = sts.firstIndex(of: seg.to), fi != ti else { return "" }
+        let dirName = ti > fi ? sts[sts.count - 1] : sts[0]
+        guard let dirs = data.timetable[seg.from]?[seg.line] else { return "" }
+        guard let d = dirs.first(where: { $0.dir == dirName }) else { return "" }
+        guard let f = toMin(d.first), let l = toMin(d.last) else { return "" }
+        guard let dep = toMin(r.depart) else { return "" }
+        let running = (l < f) ? (dep >= f || dep <= l) : (dep >= f && dep <= l)
+        if running { return "" }
+        if l < f { return t("tr.op.notyet", ["t": d.first ?? ""]) }
+        if dep < f { return t("tr.op.notyet", ["t": d.first ?? ""]) }
+        return t("tr.op.over")
+    }
+
+    func noOperableRoute(_ list: [RouteOption]) -> Bool {
+        !list.isEmpty && list.allSatisfy { !routeOperable($0) }
+    }
+
+    func firstLastAt(from: String, line: String, to: String, mode: String) -> String {
+        guard let rows = data.timetable[from]?[line] else { return "" }
+        var dirName = ""
+        if let l = data.lines[line],
+           let fi = l.stations.firstIndex(of: from),
+           let ti = l.stations.firstIndex(of: to) {
+            dirName = l.stations[ti > fi ? l.stations.count - 1 : 0]
+        }
+        for row in rows {
+            if dirName.isEmpty || row.dir == dirName || row.dir == to {
+                return mode == "first" ? (row.first ?? "") : (row.last ?? "")
+            }
+        }
+        if let first = rows.first {
+            return mode == "first" ? (first.first ?? "") : (first.last ?? "")
+        }
+        return ""
+    }
+
+    // MARK: Trip math
+
+    func tripStationTimes(route: RouteOption, startMs: Double) -> [Double] {
+        var b: [Int] = []
+        var idx = 0
+        for j in 0..<(route.segments.count - 1) {
+            idx += route.segments[j].stops
+            b.append(idx)
+        }
+        var times: [Double] = []
+        for i in 0..<route.stations.count {
+            var tr = 0
+            for k in b where k < i { tr += 1 }
+            times.append(startMs + Double(i * 2 + tr * 5) * 60000)
+        }
+        return times
+    }
+
+    struct TripProgress {
+        var next: String
+        var remaining: Int
+        var etaMs: Double
+        var cur: Int
+        var done: Bool
+    }
+
+    func tripProgress(route: RouteOption?, startMs: Double, etaMs: Double,
+                      pageTripIdx: Int?, nowMs: Double) -> TripProgress {
+        guard let r = route, !r.stations.isEmpty else {
+            return TripProgress(next: "", remaining: 0, etaMs: etaMs, cur: -1, done: true)
+        }
+        let times = tripStationTimes(route: r, startMs: startMs)
+        var cur = -1
+        for i in 0..<times.count {
+            if times[i] <= nowMs { cur = i } else { break }
+        }
+        if let idx = pageTripIdx, idx > cur { cur = idx }
+        if cur >= r.stations.count - 1 {
+            return TripProgress(next: "", remaining: 0, etaMs: etaMs, cur: cur, done: true)
+        }
+        return TripProgress(next: stNameStr(r.stations[cur + 1]),
+                            remaining: r.stops - cur, etaMs: etaMs, cur: cur, done: false)
+    }
+
+    func tripSegForStation(_ r: RouteOption, _ stationIdx: Int) -> Int {
+        if r.segments.isEmpty { return -1 }
+        var acc = 0
+        for i in 0..<r.segments.count {
+            let span = r.segments[i].virtual ? 1 : r.segments[i].stops
+            if stationIdx < acc + span { return i }
+            acc += span
+        }
+        return r.segments.count - 1
+    }
+
+    func tripRiddenSeg(_ r: RouteOption?, _ stationIdx: Int) -> RouteSegment? {
+        guard let r = r else { return nil }
+        let i = tripSegForStation(r, stationIdx)
+        if i < 0 { return nil }
+        let segs = r.segments
+        if !segs[i].virtual { return segs[i] }
+        for j in (i + 1)..<segs.count where !segs[j].virtual { return segs[j] }
+        for k in stride(from: i - 1, through: 0, by: -1) where !segs[k].virtual { return segs[k] }
+        return segs[i]
+    }
+
+    func tripThemeHex(_ seg: RouteSegment?, route: RouteOption?) -> String {
+        if let seg = seg, !seg.color.isEmpty { return seg.color }
+        if let r = route {
+            for s in r.segments where !s.virtual && !s.color.isEmpty { return s.color }
+        }
+        let m = ["bj": "003380", "sy": "D4B686", "sh": "E60012",
+                 "hb": "C00030", "dl": "0D579A", "jh": "D8273D"]
+        return m[city] ?? "003380"
+    }
+
+    struct TripInfo {
+        var next: String?
+        var current: String
+        var remainStops: Int
+        var remainMin: Int
+        var arrived: Bool
+    }
+
+    func tripInfo(route: RouteOption, pageTripIdx: Int) -> TripInfo {
+        let idx = pageTripIdx
+        let total = route.stations.count - 1
+        let arrived = idx >= total
+        var remainMin = 0
+        if !arrived {
+            var acc = 0
+            for (i, seg) in route.segments.enumerated() {
+                let span = seg.virtual ? 1 : seg.stops
+                let segEnd = acc + span
+                if segEnd > idx {
+                    if seg.virtual {
+                        let w = walkMinutesAt(route, i)
+                        remainMin += w == 0 ? 5 : w
+                    } else {
+                        remainMin += (segEnd - max(idx, acc)) * 2
+                    }
+                }
+                acc = segEnd
+            }
+            acc = 0
+            for j in 0..<(route.segments.count - 1) {
+                acc += route.segments[j].virtual ? 1 : route.segments[j].stops
+                if acc > idx || (acc == idx && idx > 0) { remainMin += 5 }
+            }
+        }
+        return TripInfo(next: arrived ? nil : route.stations[idx + 1],
+                        current: route.stations[idx],
+                        remainStops: total - idx,
+                        remainMin: remainMin,
+                        arrived: arrived)
+    }
+
+    func tripSegIndex(route: RouteOption, pageTripIdx: Int) -> Int {
+        var acc = 0
+        for i in 0..<route.segments.count {
+            let span = route.segments[i].virtual ? 1 : route.segments[i].stops
+            if pageTripIdx < acc + span { return i }
+            acc += span
+        }
+        return route.segments.count - 1
+    }
+
+    // MARK: Route detail helpers
+
+    func segDirection(_ seg: RouteSegment) -> String {
+        if seg.virtual { return "" }
+        guard let l = data.lines[seg.line] else { return "" }
+        guard let a = l.stations.firstIndex(of: seg.from),
+              let b = l.stations.firstIndex(of: seg.to), a != b else { return "" }
+        return b > a ? l.stations[l.stations.count - 1] : l.stations[0]
+    }
+
+    func transferAlternatives(_ r: RouteOption, _ i: Int) -> [String] {
+        if i <= 0 || i >= r.segments.count { return [] }
+        let a = r.segments[i - 1].line, b = r.segments[i].line
+        if a.isEmpty || b.isEmpty || a == "VT" || b == "VT" { return [] }
+        guard let la = data.lines[a], let lb = data.lines[b] else { return [] }
+        let inB = Set(lb.stations)
+        let cur = r.segments[i].from
+        return la.stations.filter { inB.contains($0) && $0 != cur }
+    }
+
+    /// Pure part of the web's applyTransferEdit: returns the merged
+    /// route, or nil when either leg fails (web shows tr.editFailed).
+    func editedRoute(_ r: RouteOption, at i: Int, alt: String) -> RouteOption? {
+        if i <= 0 || i >= r.segments.count { return nil }
+        let origin = r.segments[0].from
+        let dest = r.segments[r.segments.count - 1].to
+        let lineA = r.segments[i - 1].line, lineB = r.segments[i].line
+        guard let leg1 = findRoute(fromName: origin, toName: alt, mode: .time,
+                                   fromLine: fromLineKey, toLine: lineA),
+              let leg2 = findRoute(fromName: alt, toName: dest, mode: .time,
+                                   fromLine: lineB, toLine: toLineKey),
+              !leg1.segments.isEmpty, !leg2.segments.isEmpty,
+              leg1.segments[leg1.segments.count - 1].line == lineA,
+              leg2.segments[0].line == lineB else { return nil }
+        var merged = RouteOption(
+            stops: leg1.stops + leg2.stops,
+            transfers: leg1.transfers + leg2.transfers + 1,
+            segments: leg1.segments + leg2.segments,
+            minutes: leg1.minutes + leg2.minutes + 5,
+            stations: leg1.stations + Array(leg2.stations.dropFirst()))
+        decorateRoute(&merged, fromName: origin, toName: dest)
+        return merged
+    }
+
+    // MARK: Fare note text
+
+    func cityMinFare() -> Int {
+        (city == "bj" || city == "sh") ? 3 : 2
+    }
+
+    func fareRangeNum(_ f: Int?) -> String {
+        guard let f = f else { return "" }
+        let lo = max(cityMinFare(), f - 1)
+        return String(lo) + "–" + String(f + 1)
+    }
+
+    func fareRangeText(_ f: Int?) -> String {
+        guard let f = f else { return "" }
+        return "¥" + fareRangeNum(f)
+    }
+
+    func hasAirportLine(_ r: RouteOption?) -> Bool {
+        guard let r = r else { return false }
+        return r.segments.contains { $0.line == "AP" || $0.line == "DAX" }
+    }
+
+    func hasTramLine(_ r: RouteOption?) -> Bool {
+        guard let r = r else { return false }
+        return r.segments.contains { $0.line == "XJ" || $0.line == "T1" }
+    }
+
+    func hasVirtual(_ r: RouteOption?) -> Bool {
+        guard let r = r else { return false }
+        for i in 1..<r.segments.count where !virtualInfoFor(r, i).isEmpty { return true }
+        return false
+    }
+
+    func tramLineName(_ r: RouteOption?) -> String {
+        guard let r = r else { return "" }
+        for seg in r.segments where seg.line == "XJ" || seg.line == "T1" {
+            return seg.name.isEmpty ? seg.line : seg.name
+        }
+        return ""
+    }
+
+    func fareAmount(_ r: RouteOption?) -> Int? {
+        guard let r = r, r.stations.count >= 2 else {
+            return r.flatMap { routeFare($0) }
+        }
+        return odFare(r.stations[0], r.stations[r.stations.count - 1])
+    }
+
+    func fareText(_ r: RouteOption?) -> String {
+        let amt = fareAmount(r)
+        var reasons: [String] = []
+        if hasVirtual(r), city != "nj", city != "wh", city != "hz", city != "tj" {
+            reasons.append(t("tr.fare.virtual"))
+        }
+        if hasAirportLine(r) { reasons.append(t("tr.fare.airport")) }
+        if hasTramLine(r), let r = r {
+            let tn = tramLineName(r)
+            let sp = tramFareSplit(r)
+            var tr = t("tr.fare.tramSep", ["line": tn])
+            if let sp = sp, sp.metro > 0 {
+                tr += "：" + t("tr.fare.split", ["line": tn, "m": String(sp.metro), "t": String(sp.tram)])
+            }
+            reasons.append(tr)
+        }
+        let cont = !reasons.isEmpty
+            ? t("tr.fare.nocont") + " (" + reasons.joined(separator: ", ") + ")"
+            : t("tr.fare.cont")
+        guard let amt = amt else { return cont }
+        return t("tr.fare.est", ["n": fareRangeNum(amt)]) + " · " + cont
+    }
+
+    func fareWarn(_ r: RouteOption?) -> Bool {
+        hasVirtual(r) || hasAirportLine(r) || hasTramLine(r)
+    }
+
+    // MARK: Route tab sorting
+
+    func sortedRoutes(_ list: [RouteOption], tab: String) -> [RouteOption] {
+        var list = list
+        func pinFirst(_ a: RouteOption, _ b: RouteOption) -> Int {
+            (b.pinMatch ? 1 : 0) - (a.pinMatch ? 1 : 0)
+        }
+        switch tab {
+        case "early":
+            list.sort { a, b in
+                let p = pinFirst(a, b)
+                if p != 0 { return p < 0 }
+                if a.minutes != b.minutes { return a.minutes < b.minutes }
+                return a.transfers < b.transfers
+            }
+        case "fewest":
+            list.sort { a, b in
+                let p = pinFirst(a, b)
+                if p != 0 { return p < 0 }
+                if a.stops != b.stops { return a.stops < b.stops }
+                return a.transfers < b.transfers
+            }
+        case "cheap":
+            list.sort { a, b in
+                let p = pinFirst(a, b)
+                if p != 0 { return p < 0 }
+                let fa = a.fare ?? 9999, fb = b.fare ?? 9999
+                if fa != fb { return fa < fb }
+                return a.minutes < b.minutes
+            }
+        default:
+            var minMin = Int.max
+            for r in list { minMin = min(minMin, r.minutes) }
+            list.sort { a, b in
+                let p = pinFirst(a, b)
+                if p != 0 { return p < 0 }
+                let ga = Double(a.minutes) <= Double(minMin) * 2 ? 0 : 1
+                let gb = Double(b.minutes) <= Double(minMin) * 2 ? 0 : 1
+                if ga != gb { return ga < gb }
+                if a.transfers != b.transfers { return a.transfers < b.transfers }
+                if a.minutes != b.minutes { return a.minutes < b.minutes }
+                return a.stops < b.stops
+            }
+        }
+        return list
+    }
+
+    // MARK: Destination extras (railway / airport)
+
+    func destIsRailway(_ r: RouteOption?) -> Bool {
+        guard let r = r, !r.segments.isEmpty else { return false }
+        let dest = r.segments[r.segments.count - 1].to
+        return (TransferTables.railwayStations[city] ?? []).contains(dest)
+    }
+
+    func destIsAirport(_ r: RouteOption?) -> Bool {
+        guard let r = r, !r.segments.isEmpty else { return false }
+        let dest = r.segments[r.segments.count - 1].to
+        return (TransferTables.airportStations[city] ?? []).contains(dest)
+    }
+
+    func railDestLabel(_ r: RouteOption?) -> String {
+        guard let r = r, !r.segments.isEmpty else { return "" }
+        let dest = r.segments[r.segments.count - 1].to
+        let cls = TransferTables.railwayClass[city]?[dest] ?? ""
+        var s = t("tr.toStation", ["st": stNameStr(dest)])
+        let en = lang == .english
+        if cls == "H" { s += (en ? " (" : "（") + t("tr.railH") + (en ? ")" : "）") }
+        else if cls == "P" { s += (en ? " (" : "（") + t("tr.railP") + (en ? ")" : "）") }
+        else if cls == "B" { s += (en ? " (" : "（") + t("tr.railB") + (en ? ")" : "）") }
+        return s
+    }
+
+    func destAirportInfo(_ r: RouteOption?) -> [String]? {
+        guard let r = r, !r.segments.isEmpty else { return nil }
+        let dest = r.segments[r.segments.count - 1].to
+        return TransferTables.airportInfo[city]?[dest]
+    }
+
+    func airportDestLabel(_ r: RouteOption?) -> String {
+        guard let info = destAirportInfo(r), info.count >= 3 else { return "" }
+        return info[0] + "（" + info[1] + "）（" + info[2] + "）"
+    }
+
+    // MARK: Structure diagrams
+
+    func structEntryFor(_ name: String) -> TransferJSON? {
+        data.structureIndex?[city + ":" + name]
+    }
+
+    func routeStructStations(_ r: RouteOption?) -> [String] {
+        guard let r = r else { return [] }
+        var names: [String] = []
+        var seen = Set<String>()
+        for seg in r.segments {
+            for nm in [seg.from, seg.to] where !nm.isEmpty && !seen.contains(nm) {
+                seen.insert(nm)
+                names.append(nm)
+            }
+        }
+        return names.filter { nm in
+            guard let e = structEntryFor(nm) else { return false }
+            if e["spatial"]?.truthy == true || e["plan"]?.truthy == true { return true }
+            if let sets = e["sets"]?.arr {
+                return sets.contains { $0["spatial"]?.truthy == true || $0["plan"]?.truthy == true }
+            }
+            return false
+        }
+    }
+
+    // MARK: Transit app (一卡通 row)
+
+    /// App Store id of the city's official transit app (web
+    /// openTransitApp table; the native shell opens the app's own
+    /// URL scheme first via the openTransitApp handler — the native
+    /// page asks the bridge, which reuses that handler).
+    func transitAppStoreId() -> String {
+        switch city {
+        case "sy": return "1441271928"
+        case "sh": return "1202750238"
+        case "hb": return "1448467024"
+        case "dl": return "1383655806"
+        case "jh": return "6503238645"
+        case "cz": return "1474201266"
+        case "cq": return "1491110313"
+        case "cc": return "1481796811"
+        case "sz": return "848926994"
+        case "cd": return "1303414976"
+        case "qd": return "1373547573"
+        case "sjz": return "6444716093"
+        case "tj": return "1445111714"
+        case "wx": return "1213366120"
+        case "ly": return "1533912596"
+        case "gz": return "580097761"
+        case "nj": return "1600886078"
+        case "wh": return "1121139634"
+        case "hz": return "1131121104"
+        case "zz": return "1451953437"
+        case "xa": return "1325483350"
+        case "su": return "1444380764"
+        case "hf": return "1305647279"
+        case "jn": return "1450891769"
+        case "cs": return "1437869733"
+        case "fz": return "1213366120"
+        case "km": return "1567723215"
+        case "nc": return "1434799948"
+        default: return "1071038870"
+        }
+    }
+}

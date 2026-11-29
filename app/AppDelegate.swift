@@ -271,6 +271,16 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     var settingsStore: SettingsStore?
     var settingsHosting: SettingsHostingController?
     var settingsActive = false
+    // Native Transfer page (26H08 full Swift port): the 换乘 tab is
+    // SwiftUI now (TransferHosting.swift). The store outlives the
+    // hosting controller so the detail page + trip survive tab
+    // switches (map-jump return). Nil while never presented.
+    var transferStore: TransferStore?
+    var transferHosting: TransferHostingController?
+    var transferActive = false
+    // Structure panel raised over the native Transfer page: the web
+    // view is unhidden above the hosting until the panel closes.
+    var structOverNative = false
     var tabBar: UITabBar!
     // Last bottom-clearance value reported to the web (26E115,
     // reportBarFrame): the distance from the screen's bottom edge
@@ -3971,6 +3981,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         UserDefaults.standard.set(city, forKey: "metro-city")
         if changed { refreshCityUI() }
         webView.evaluateJavaScript("window.metroApp && window.metroApp.switchCity('\(city)')", completionHandler: nil)
+        // Native Transfer page follows the city (web switchCity
+        // state reset + engine reload).
+        if changed { transferStore?.cityDidChange(city) }
     }
 
     @objc func openStationSearch() {
@@ -4214,6 +4227,13 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // no longer currentTab == "structure" (that tab is gone).
         let active = isTestBuild && ((dict["panel"] as? Bool) ?? false)
         structPanelOpen = active
+        // Native Transfer page (26H08): the structure panel was
+        // raised over the native page — when it closes, drop the
+        // web view back underneath the hosting.
+        if !active, structOverNative {
+            structOverNative = false
+            if transferActive { webView.isHidden = true }
+        }
         // 26H06: while the structure viewer is up, its own exit
         // chevron replaces the strip back button; restore the
         // strip button when the panel closes under an open
@@ -5002,10 +5022,18 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // through the unchanged __mapCardTap bridge.
         mapCardHost = MapStationCardHost()
         mapCardHost.model.onFrom = { [weak self] in
-            self?.webView.evaluateJavaScript("window.__mapCardTap && window.__mapCardTap('from', null)", completionHandler: nil)
+            guard let self = self else { return }
+            self.webView.evaluateJavaScript("window.__mapCardTap && window.__mapCardTap('from', null)", completionHandler: nil)
+            // Native Transfer page: adopt the endpoint the web just
+            // set (when both ends are set the web switches tab and
+            // the tabChanged pull covers it; a single end stays on
+            // the map, so pull it now).
+            self.pullWebEndpointsToTransferStore()
         }
         mapCardHost.model.onTo = { [weak self] in
-            self?.webView.evaluateJavaScript("window.__mapCardTap && window.__mapCardTap('to', null)", completionHandler: nil)
+            guard let self = self else { return }
+            self.webView.evaluateJavaScript("window.__mapCardTap && window.__mapCardTap('to', null)", completionHandler: nil)
+            self.pullWebEndpointsToTransferStore()
         }
         mapCardHost.model.onPin = { [weak self] key in
             guard let self = self else { return }
@@ -5533,6 +5561,24 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     }
     func placeTransfer(frame dict: [String: Any]) {
         lastTransferFrame = dict
+        // Native Transfer page (26H08): the detail-open flag now
+        // comes from the native store (the web detail never opens),
+        // and no web transfer chrome is ever placed while the
+        // native page is up — the web's frame posts must not
+        // resurrect the card / search / action pills over it.
+        if transferActive {
+            setRouteDetailOpenNative(transferStore?.detailOpen ?? false)
+            transferCard.isHidden = true
+            transferSearchButton.isHidden = true
+            hideActionButtons()
+            departButton?.isHidden = true
+            sortTabs.isHidden = true
+            structRouteButton?.isHidden = true
+            railButton?.isHidden = true
+            airportButton?.isHidden = true
+            cityAppButton?.isHidden = true
+            return
+        }
         setRouteDetailOpenNative(dict["detailOpen"] as? Bool == true)
         // 26E126: the route-detail page covers the transfer panel —
         // the native card / search button / action pills must hide
@@ -5666,7 +5712,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     }
 
     func updateTransferVisibility() {
-        if currentTab != "transfer" {
+        // Native Transfer page (26H08): while it is up, every piece
+        // of web transfer chrome stays hidden on every tab.
+        if currentTab != "transfer" || transferActive {
             transferCard.isHidden = true
             transferSearchButton.isHidden = true
             hideActionButtons()
@@ -6378,6 +6426,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // layout uses (build 63).
         updateSideBarLayout()
         updatePillVisibility()
+        // Native Transfer page (26H08): the transfer tab is the
+        // default tab — bring the native page up with the main UI.
+        presentNativeTransferIfNeeded()
         // 26E127 fix 8: first launch asks for location permission once, after the splash (and the What's New page, if any — that path returns above) and before the main interface is used.
         requestFirstLaunchLocation()
     }
@@ -6465,6 +6516,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         }
         updateSideBarLayout()
         updatePillVisibility()
+        presentNativeTransferIfNeeded()
         // 26E127 fix 8: the What's New page was in front of the splash — the first-launch location ask goes here, after it is dismissed.
         requestFirstLaunchLocation()
     }
@@ -6533,6 +6585,11 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
                 let now = dict["now"] as? Bool == true
                 let js = "if(window.metroApp && window.metroApp.applySearchConditions){window.metroApp.applySearchConditions({mode:\(self.jsString(mode)),date:\(self.jsString(date)),time:\(self.jsString(time)),payment:\(self.jsString(payment)),now:\(now)})}"
                 self.webView.evaluateJavaScript(js, completionHandler: nil)
+            }
+            // Native Transfer page applies the same conditions
+            // natively (depart/arrive/first/last + re-search).
+            if self.transferActive {
+                self.transferStore?.applySearchConditions(dict)
             }
         }
         // Presented inside a UINavigationController so the screen
@@ -6716,6 +6773,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         let lat = loc.coordinate.latitude
         let lng = loc.coordinate.longitude
         webView.evaluateJavaScript("window.metroApp && window.metroApp.showNearbyStations(\(lat), \(lng))", completionHandler: nil)
+        // Native Transfer page computes its own nearby lists from
+        // the same fix (additive — the web path is unchanged).
+        transferStore?.didReceiveLocation(lat: lat, lng: lng)
     }
 
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
@@ -6727,6 +6787,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     func notifyLocationError(_ message: String) {
         let escaped = message.replacingOccurrences(of: "'", with: "\\'")
         webView.evaluateJavaScript("window.metroApp && window.metroApp.nearbyError('\(escaped)')", completionHandler: nil)
+        transferStore?.locationFailed(message)
     }
 
     // 26E127 fix 8: first launch asks for location permission once, after the splash (and the What's New page, if any) and before the main interface is used. The flag is set only once the authorization actually leaves .notDetermined (in locationManagerDidChangeAuthorization), so killing the app mid-prompt does not burn the one ask. iOS itself only shows the system prompt while .notDetermined, so it can only fire once per install; the Settings location row already reports the real state.
@@ -6783,6 +6844,8 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // Leaving the Settings tab: take the native Settings page down
         // first so the web view is visible again before it switches.
         if key != "more" && settingsActive { dismissNativeSettings() }
+        // Leaving the Transfer tab: same for the native Transfer page.
+        if key != "transfer" && transferActive { dismissNativeTransfer() }
         currentTab = key
         setTopChromeHidden(false) // 26E126 R: a tab switch always re-shows the top chrome.
         // 26F128 F: sub-view chrome (back button + strip) belongs to
@@ -6799,7 +6862,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // 26E127 fix 10: re-apply the last transfer frame when entering the transfer tab (see lastTransferFrame).
         if key == "transfer", let f = lastTransferFrame { placeTransfer(frame: f) }
         updateSideBarSelection()
-        if key != "transfer" { sortTabs.isHidden = true }
+        if key != "transfer" || transferActive { sortTabs.isHidden = true }
         // The structure panel lives under "more" since 26E112:
         // leaving the Settings tab hides its native chrome at once
         // (the web closes the panel in the same setTab pass and its
@@ -6814,6 +6877,12 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // and still go through the web.
         if key == "more" {
             presentNativeSettings()
+        } else if key == "transfer" {
+            // Native Transfer tab (26H08 full Swift port): the
+            // transfer page is SwiftUI now — the web's transfer
+            // panel is never shown, so the web's setTab('transfer')
+            // is skipped (same pattern as Settings above).
+            presentNativeTransfer(webInitiated: false)
         } else {
             webView.evaluateJavaScript("window.metroApp && window.metroApp.setTab('\(key)')", completionHandler: nil)
         }
@@ -7376,6 +7445,15 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
            let tab = message.body as? String,
            let idx = tabKeys.firstIndex(of: tab) {
             currentTab = tab
+            // Native Transfer page (26H08): web-initiated switches
+            // INTO transfer (map-card endpoint set, stations-tab
+            // pick, map-jump exit) present the native page and pull
+            // the web endpoints; switches away dismiss it.
+            if tab == "transfer" {
+                presentNativeTransfer(webInitiated: true)
+            } else if transferActive {
+                dismissNativeTransfer()
+            }
             view.backgroundColor = rootBackgroundColor() // Sidebar strip follows the tab's page background.
             updatePillVisibility()
             updateTransferVisibility()
@@ -7948,6 +8026,14 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             setWebTab(index: 0)
             let from = q("from") ?? ""
             let to = q("to") ?? ""
+            // Native Transfer page (26H08): drive the native store
+            // (setNativeQuery semantics + resolve + search when
+            // both ends resolve; unresolvable names stay in the
+            // fields for the suggestion lists).
+            if let store = transferStore {
+                store.applyDeepLinkRoute(from: from, to: to)
+                return
+            }
             if !from.isEmpty {
                 webView.evaluateJavaScript("window.metroApp && window.metroApp.setNativeQuery('from', \(jsString(from)))", completionHandler: nil)
             }
