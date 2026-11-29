@@ -1672,6 +1672,7 @@ struct SiriView: View {
         "lastTrain": "https://www.icloud.com/shortcuts/b80d284f6a6a45868b500a2f9c0e1ac4",
         "timetable": "https://www.icloud.com/shortcuts/6dd132381c5c4a1d8b4d60896b7fd89e",
         "lineMap": "https://www.icloud.com/shortcuts/9e6dbbbb5c3e4972bd00a417f4d53ecf",
+        "diagram": "https://www.icloud.com/shortcuts/e348dc689d8947d5901e5662c23710de",
     ]
 
     private func openShortcutLink(_ id: String) {
