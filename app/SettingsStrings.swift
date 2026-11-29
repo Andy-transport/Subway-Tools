@@ -69,6 +69,8 @@ enum SettingsStrings {
         "more.about.disclaimer": ["非官方应用，线路、时刻与票价数据仅供参考，请以运营方公告为准", "非官方應用，線路、時刻與票價數據僅供參考，請以營運方公告為準", "Unofficial app. Lines, timetables and fares are for reference only — please follow operator announcements."],
         "more.about.douyin": ["作者抖音", "作者抖音", "Author on Douyin"],
         "more.about.github": ["作者 GitHub", "作者 GitHub", "Author on GitHub"],
+        "more.about.laDiag": ["灵动岛诊断", "靈動島診斷", "Live Activity check"],
+        "more.about.laDiag.none": ["暂无记录", "暫無記錄", "No record yet"],
         "more.about.test": ["测试", "測試", "Test"],
         "more.appearance": ["外观", "外觀", "Appearance"],
         "more.back": ["返回", "返回", "Back"],

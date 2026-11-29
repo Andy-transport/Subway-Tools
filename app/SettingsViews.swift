@@ -1444,6 +1444,15 @@ struct AboutView: View {
                     HStack { Text(store.t("more.about.debug")).foregroundColor(.primary); Spacer(); Text("75387112248").foregroundColor(.secondary); Image(systemName: "chevron.right").font(.footnote).foregroundColor(.secondary) }
                 }
             }
+            Section {
+                HStack {
+                    Text(store.t("more.about.laDiag"))
+                    Spacer()
+                    Text(UserDefaults.standard.string(forKey: "laLastResult") ?? store.t("more.about.laDiag.none"))
+                        .font(.footnote).foregroundColor(.secondary)
+                        .multilineTextAlignment(.trailing)
+                }
+            }
         }
         .navigationTitle(store.t("more.about"))
         .navigationBarTitleDisplayMode(.inline)

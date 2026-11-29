@@ -7083,13 +7083,25 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         }
     }
 
+    // Live Activity diagnostics (26H08): every 'start' outcome is
+    // written to UserDefaults so the native Settings About page can
+    // show why the island did or did not appear (the request failure
+    // used to be swallowed silently). Value: "MM-dd HH:mm:ss <result>"
+    // where result is ok:<id prefix> / guard:<field> / disabled /
+    // error:<domain>/<code>:<description> / os<16.2.
+    func recordLAResult(_ s: String) {
+        let f = DateFormatter()
+        f.dateFormat = "MM-dd HH:mm:ss"
+        UserDefaults.standard.set("\(f.string(from: Date())) \(s)", forKey: "laLastResult")
+    }
+
     func startTripActivity(_ dict: [String: Any]) {
-        guard #available(iOS 16.2, *) else { return }
-        guard let from = dict["from"] as? String, !from.isEmpty,
-              let to = dict["to"] as? String, !to.isEmpty,
-              let next = dict["nextStation"] as? String,
-              let remaining = dict["remainingStops"] as? Int,
-              let arrivalMs = dict["arrivalMs"] as? Double else { return }
+        guard #available(iOS 16.2, *) else { recordLAResult("os<16.2"); return }
+        guard let from = dict["from"] as? String, !from.isEmpty else { recordLAResult("guard:from"); return }
+        guard let to = dict["to"] as? String, !to.isEmpty else { recordLAResult("guard:to"); return }
+        guard let next = dict["nextStation"] as? String else { recordLAResult("guard:nextStation"); return }
+        guard let remaining = dict["remainingStops"] as? Int else { recordLAResult("guard:remainingStops"); return }
+        guard let arrivalMs = dict["arrivalMs"] as? Double else { recordLAResult("guard:arrivalMs"); return }
         let line = dict["line"] as? String ?? ""
         let totalStops = dict["totalStops"] as? Int ?? 0
         let theme = dict["themeHex"] as? String ?? themeHex()
@@ -7111,17 +7123,27 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             nextStation: next, remainingStops: remaining,
             arrivalDate: arrival, status: "active"
         )
-        do {
-            let activity = try Activity<TripAttributes>.request(
-                attributes: attrs,
-                content: .init(state: state, staleDate: arrival),
-                pushType: nil
-            )
-            tripActivity = activity
-        } catch {
-            // Live Activities disabled for this app, or the system
-            // refused: fail silently (the in-app trip UI still works).
+        if !ActivityAuthorizationInfo().areActivitiesEnabled {
+            // Live Activities off for this app (system Settings):
+            // record it instead of letting request() throw silently.
+            recordLAResult("disabled")
             tripActivity = nil
+        } else {
+            do {
+                let activity = try Activity<TripAttributes>.request(
+                    attributes: attrs,
+                    content: .init(state: state, staleDate: arrival),
+                    pushType: nil
+                )
+                tripActivity = activity
+                recordLAResult("ok:" + String(activity.id.prefix(8)))
+            } catch {
+                // System refused the request: record domain/code so
+                // the About page shows why (was silently swallowed).
+                tripActivity = nil
+                let e = error as NSError
+                recordLAResult("error:\(e.domain)/\(e.code):\(error.localizedDescription)")
+            }
         }
         // Notifications replace the Live Activity UI (the widget
         // extension is removed, so the activity above has no Dynamic
