@@ -749,11 +749,12 @@ func transferColor(fromHex hex: String) -> Color {
 /// decoded by build.sh to TransitIcon<CITY>.png; Beijing =
 /// yikatong-icon.b64). Falls back to the city logo when a city has
 /// no app icon (web slot post: transitIcon || cityLogoFor; Chengdu
-/// has no icon file, same as web). Corner radius mirrors the web
-/// (.tr-action-btn img 22px/r5, detail .rail-btn img 16px/r4).
+/// has no icon file, same as web). Sized 18pt on every page to
+/// match the 铁路12306 button icon (user request 2026-11-29);
+/// corner radius 0.23×size ≈ 4pt at 18pt, same ratio as that icon.
 struct TransitAppIcon: View {
     let city: String
-    var size: CGFloat = 22
+    var size: CGFloat = 18
     var body: some View {
         if let img = UIImage(named: "TransitIcon" + city.uppercased()) {
             Image(uiImage: img)
@@ -1203,7 +1204,7 @@ struct TransferHomeView: View {
                 store.bridge?.transferOpenTransitApp()
             } label: {
                 HStack(spacing: 6) {
-                    TransitAppIcon(city: store.city, size: 17)
+                    TransitAppIcon(city: store.city, size: 18)
                     Text(settings.t("transit." + store.city))
                         .lineLimit(1)
                 }
@@ -1679,7 +1680,7 @@ struct RouteDetailView: View {
                         store.bridge?.transferOpenTransitApp()
                     } label: {
                         HStack(spacing: 5) {
-                            TransitAppIcon(city: store.city, size: 12)
+                            TransitAppIcon(city: store.city, size: 18)
                             Text(settings.t("transit." + store.city))
                                 .font(.subheadline)
                         }
