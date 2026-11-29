@@ -131,6 +131,11 @@ html = sub_once(r'\n\t\t<script>\n\t\t\t//const pxSize',
 # (pypinyin is not on the Actions runner, so the index is precomputed).
 stations = (BASE / "stations.json").read_text(encoding="utf-8")
 logo_b64 = (BASE / "beijing-logo.b64").read_text(encoding="utf-8").strip()
+# Settings row icons (user-supplied colored tiles, cut out
+# 2026-11-29): web/seticon-<name>.b64 -> /*__SETICON_<NAME>__*/
+for _sn in ["general", "location", "features", "upcoming", "mileage", "flow", "briefing", "trains", "about", "appearance", "language", "clearcache", "cellular", "wifi", "test", "rmp"]:
+    _sb = (BASE / ("seticon-" + _sn + ".b64")).read_text(encoding="utf-8").strip()
+    html = html.replace('/*__SETICON_' + _sn.upper() + '__*/', _sb)
 assert "</script" not in stations, "stations json must not contain </script"
 html = sub_once(r'/\*__METRO_STATIONS__\*/\[\]', lambda _: stations, html, "stations json")
 html = sub_once(r'/\*__BJ_LOGO__\*/', lambda _: logo_b64, html, "bj logo")

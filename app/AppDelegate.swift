@@ -282,6 +282,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // so it can never be mistaken for a user toggle.
     var nearbySmartSwitch: UISwitch!
     var cellularSwitch: UISwitch!
+    var wifiSwitch: UISwitch!
     // 26F130 (fold-in 8): native UISearchTextFields overlaid on the
     // 搜索 / 时刻表 web search pills ("searchFieldFrame" reports,
     // same overlay pattern as the switches). Text edits go back to
@@ -311,6 +312,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     var toastPill: UILabel?
     var toastTimer: Timer?
     var cellularApplying = false
+    var wifiApplying = false
     var nearbySmartApplying = false
     // 26E122: the last Home City picker payload, kept so the
     // location-unavailable alert can hand the user straight back
@@ -1416,7 +1418,10 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         subViewBackButton = UIButton(type: .system)
         subViewBackButton.translatesAutoresizingMaskIntoConstraints = false
         subViewBackButton.tintColor = .label
-        let subViewBackChevron = UIImage(systemName: "chevron.backward")?.withConfiguration(UIImage.SymbolConfiguration(pointSize: 18, weight: .bold))
+        // 26H04 fix (user 2026-11-29): official SDK 27.2 back button —
+        // the system chevron.left at its default symbol size/weight
+        // (what UINavigationBar renders), not a custom bold glyph.
+        let subViewBackChevron = UIImage(systemName: "chevron.left")
         if #available(iOS 26.0, *) {
             var subViewBackConfig = UIButton.Configuration.glass()
             subViewBackConfig.image = subViewBackChevron
@@ -1581,6 +1586,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         setupThemeButtons()
         setupNearbySmartSwitch()
         setupCellularSwitch()
+        setupWifiSwitch()
         setupSearchFields()
         setupTransferControls()
         setupActionButtons()
@@ -2261,7 +2267,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
                 // 26G137: same stray-switch guard as the language
                 // picker — hide both Settings switches while up.
                 self.hideNearbySmartSwitch()
-                self.hideCellularSwitch()
+                self.hideCellularSwitch(); self.hideWifiSwitch()
                 // The native back button must stay on top of the picker
                 // (the picker covers the web view, tab bar and pills).
                 // Reset its position first: a frame-synced position left
@@ -2340,7 +2346,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
                 // over the picker (placeOneSwitch also refuses to
                 // re-show while a picker is up).
                 self.hideNearbySmartSwitch()
-                self.hideCellularSwitch()
+                self.hideCellularSwitch(); self.hideWifiSwitch()
                 self.resetSubViewBackButtonPosition()
                 self.setSubViewBackButtonVisible(true)
                 UIView.animate(withDuration: 0.25, delay: 0, options: [.curveEaseOut]) {
@@ -4155,6 +4161,27 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         webView?.scrollView.isScrollEnabled = true // same unfreeze as hideNearbySmartSwitch.
     }
 
+    func setupWifiSwitch() {
+        let sw = NoScrollSwitch()
+        sw.scrollViewToFreeze = webView?.scrollView
+        wifiSwitch = sw
+        wifiSwitch.onTintColor = .systemGreen
+        wifiSwitch.translatesAutoresizingMaskIntoConstraints = true
+        wifiSwitch.isHidden = true
+        wifiSwitch.addTarget(self, action: #selector(wifiSwitchChanged(_:)), for: .valueChanged)
+        view.addSubview(wifiSwitch)
+    }
+
+    @objc func wifiSwitchChanged(_ sender: UISwitch) {
+        guard !wifiApplying else { return }
+        webView.evaluateJavaScript("window.__setAllowWifi && window.__setAllowWifi(\(sender.isOn))", completionHandler: nil)
+    }
+
+    func hideWifiSwitch() {
+        wifiSwitch?.isHidden = true
+        webView?.scrollView.isScrollEnabled = true
+    }
+
     // Place the switch over the web slot's reported frame: trailing
     // aligned inside the slot, vertically centred. A zero-size rect
     // (Siri page not visible) hides it. The posted value is applied
@@ -4165,6 +4192,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         switch dict["id"] as? String {
         case "nearbySmart": placeOneSwitch(nearbySmartSwitch, frame: dict, applying: &nearbySmartApplying)
         case "cellular": placeOneSwitch(cellularSwitch, frame: dict, applying: &cellularApplying)
+        case "wifi": placeOneSwitch(wifiSwitch, frame: dict, applying: &wifiApplying)
         default: break
         }
     }
@@ -5945,7 +5973,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         guard splashShowing else { return }
         splashShowing = false
         hideNearbySmartSwitch()
-        hideCellularSwitch()
+        hideCellularSwitch(); hideWifiSwitch()
         // Remove the native launch splash WITHOUT its own fade (flash
         // fix, user 2026-11-19): splashDone is posted at the moment the
         // web overlay — the identical poster, underneath this view —
@@ -6912,7 +6940,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             updateSideBarSelection()
             // The native Siri-page switch only exists on the
             // Settings tab (26C101).
-            if tab != "more" { hideNearbySmartSwitch(); hideCellularSwitch() }
+            if tab != "more" { hideNearbySmartSwitch(); hideCellularSwitch(); hideWifiSwitch() }
             if tab != "map" { hideMapCard() }
         } else if message.name == "mapJumpMode" {
             // 26F132: detail→map jump mode on/off (exit button).
@@ -7234,7 +7262,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
                         // a DIFFERENT sub-view posts fresh zero frames
                         // from the web, which hide it the same way.
                         hideNearbySmartSwitch()
-                        hideCellularSwitch()
+                        hideCellularSwitch(); hideWifiSwitch()
                     }
                 }
             }
