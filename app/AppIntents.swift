@@ -487,6 +487,52 @@ enum SubwayTimetable {
         return best
     }
 
+    /// The LATEST last-train departure of the current service day
+    /// at a station, across every line/direction. The service day
+    /// runs 04:00 → next 04:00 (same after-midnight rule as
+    /// nextLastTrain): before 04:00 the running service day began
+    /// yesterday, so a 23:17 last train at 00:12 belongs to
+    /// yesterday and has already gone, while a 00:30 last train
+    /// is still ahead tonight. Nil when the station is unknown
+    /// or has no last-train rows. Used by LastTrainAlertIntent to
+    /// answer 「末班车已过」 instead of rolling over to tomorrow's
+    /// last train with a four-digit minute count.
+    static func latestLastTrainToday(station rawName: String) -> (line: String, dir: String, time: String, date: Date)? {
+        load()
+        let name = rawName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { return nil }
+        let cur = currentCity()
+        let ordered = [cur] + cityOrder.filter { $0 != cur }
+        let now = Date()
+        let cal = Calendar.current
+        let serviceStart = cal.date(byAdding: .day,
+                                     value: cal.component(.hour, from: now) < 4 ? -1 : 0,
+                                     to: cal.startOfDay(for: now)) ?? now
+        var latest: (line: String, dir: String, time: String, date: Date)? = nil
+        for city in ordered {
+            guard let stations = timetables[city] else { continue }
+            for cand in candidates(name) {
+                guard let lines = stations[cand] else { continue }
+                for (lineKey, dirs) in lines {
+                    for d in dirs {
+                        guard let last = d.last else { continue }
+                        let parts = last.split(separator: ":").compactMap { Int($0) }
+                        guard parts.count == 2 else { continue }
+                        var comps = cal.dateComponents([.year, .month, .day], from: serviceStart)
+                        comps.hour = parts[0]; comps.minute = parts[1]; comps.second = 0
+                        guard var date = cal.date(from: comps) else { continue }
+                        if parts[0] < 4 { date = cal.date(byAdding: .day, value: 1, to: date) ?? date }
+                        if latest == nil || date > latest!.date {
+                            latest = (lineName(city: city, key: lineKey), d.dir, last, date)
+                        }
+                    }
+                }
+            }
+            if latest != nil { break }
+        }
+        return latest
+    }
+
     // MARK: Line entity support (26H08 末班车提醒)
     // The 末班车提醒 intent asks 线路 first, then 车站. Same bundled
     // data as above; no new sources. Kept self-contained
@@ -1050,6 +1096,16 @@ struct LastTrainAlertIntent: AppIntent {
         let settings = await UNUserNotificationCenter.current().notificationSettings()
         guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else {
             return .result(dialog: IntentDialog("通知权限还没开，请先在城轨通的设置里开启末班车通知。"))
+        }
+        // If every last train of the current service day has
+        // already left, say so (with the latest one's passing
+        // time) instead of rolling over to tomorrow's last train
+        // and quoting a four-digit minute count. After-midnight
+        // last trains (00:00, 00:30…) still count as tonight's
+        // service, so they are not judged passed early.
+        if let latest = SubwayTimetable.latestLastTrainToday(station: station.name),
+           latest.date <= Date() {
+            return .result(dialog: IntentDialog("\(station.name)末班车已过，末班车通过时间：\(latest.line)往\(latest.dir) \(latest.time)。"))
         }
         guard let next = SubwayTimetable.nextLastTrain(station: station.name) else {
             return .result(dialog: IntentDialog("\(station.name)今天的末班车已经开走了，不用提醒了。"))
