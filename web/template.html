@@ -938,8 +938,10 @@
 			color: #000;
 		}
 
-		/* 26H05: Liquid Glass opacity sliders — the vars add an
-		   opaque base under the glass gradients (0 = untouched).
+		/* 26H05: Liquid Glass opacity sliders — the vars add a
+		   frosted tint under the glass gradients (0 = untouched;
+		   26H08: applyGlass caps the var at 0.5 so the backdrop
+		   blur always shows through).
 		   These rules must follow the background shorthands. */
 		.glass { background-color: rgba(255, 255, 255, var(--glass-general, 0)); }
 		html.dark .glass { background-color: rgba(28, 28, 30, var(--glass-general, 0)); }
@@ -7963,8 +7965,13 @@ function titlePy(py) {
 						try { window.localStorage.setItem('metro-glass', JSON.stringify(this.glass)); } catch (e) {}
 						try {
 							var el = document.documentElement;
-							el.style.setProperty('--glass-general', String(this.glass.general / 100));
-							el.style.setProperty('--glass-query', String(this.glass.query / 100));
+							// 26H08: cap the tint at half the slider
+							// value so the backdrop blur always
+							// shows through (frosted, never opaque).
+							// Stored percents and the native bridge
+							// values are unchanged.
+							el.style.setProperty('--glass-general', String((this.glass.general / 100) * 0.5));
+							el.style.setProperty('--glass-query', String((this.glass.query / 100) * 0.5));
 						} catch (e) {}
 						if (post) {
 							try {

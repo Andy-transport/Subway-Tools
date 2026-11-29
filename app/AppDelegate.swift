@@ -143,6 +143,14 @@ extension UIView {
     func applyAppleCorner(radius: CGFloat) {
         if #available(iOS 26.0, *) {
             cornerConfiguration = .corners(radius: .fixed(radius))
+            // 26H08: cornerConfiguration alone does not clip
+            // subviews (preview photo corners poked out of the
+            // card). Mirror the radius on the layer so
+            // clipsToBounds/masksToBounds cut with the same
+            // curve; the system corner still wins for the
+            // view's own rendering.
+            layer.cornerRadius = radius
+            layer.cornerCurve = .continuous
         } else {
             layer.cornerRadius = radius
             layer.cornerCurve = .continuous
@@ -5259,15 +5267,19 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         updateTransferSearchStyle()
     }
 
-    // 26H05: a glass effect tinted toward opaque by `opacity`
+    // 26H05: a glass effect tinted toward frosted by `opacity`
     // (0 = untouched system glass). The tint follows the
     // interface style (white in light, black in dark) so the
-    // slider reads as opacity in both modes.
+    // slider reads as opacity in both modes. 26H08: the tint
+    // alpha is capped at half the slider value — the slider
+    // now controls frost strength, and even at 100% the
+    // blurred background always shows through (frosted glass,
+    // never opaque black/white). Storage stays 0-1.
     func tintedGlassEffect(clear: Bool, opacity: Double) -> UIVisualEffect {
         if #available(iOS 26.0, *) {
             let e = UIGlassEffect(style: clear ? .clear : .regular)
             if opacity > 0.001 {
-                let a = CGFloat(min(max(opacity, 0), 1))
+                let a = CGFloat(min(max(opacity, 0), 1)) * 0.5
                 e.tintColor = UIColor(dynamicProvider: { trait in
                     trait.userInterfaceStyle == .dark ? UIColor(white: 0, alpha: a) : UIColor(white: 1, alpha: a)
                 })
@@ -5284,7 +5296,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     func applyGlassSettings() {
         if let ap = tabAppearance {
             if glassTab > 0.001 {
-                let a = CGFloat(min(max(glassTab, 0), 1))
+                // 26H08: capped like tintedGlassEffect — the bar
+                // stays frosted glass at 100%, never opaque.
+                let a = CGFloat(min(max(glassTab, 0), 1)) * 0.5
                 ap.backgroundColor = UIColor(dynamicProvider: { trait in
                     trait.userInterfaceStyle == .dark ? UIColor(white: 0, alpha: a) : UIColor(white: 1, alpha: a)
                 })

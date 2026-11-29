@@ -459,6 +459,11 @@ final class AppearanceView: UIView {
         previewCard.clipsToBounds = true
         previewCard.backgroundColor = .secondarySystemBackground
         previewImage.contentMode = .scaleAspectFill
+        // 26H08: round the photo itself with the card's radius
+        // so its square corners can never poke out, even if
+        // container clipping lags (iOS 26 cornerConfiguration
+        // does not clip subviews on its own).
+        previewImage.applyAppleCorner(radius: 28)
         previewImage.clipsToBounds = true
         if let img = UIImage(named: "GlassPreview") {
             previewImage.image = img
@@ -663,7 +668,10 @@ final class AppearanceView: UIView {
         if #available(iOS 26.0, *) {
             let e = UIGlassEffect(style: .regular)
             if opacity > 0.001 {
-                let a = CGFloat(min(max(opacity, 0), 1))
+                // 26H08: capped tint (same 0.5 factor as
+                // AppDelegate.tintedGlassEffect) so the preview
+                // frosts instead of going opaque at 100%.
+                let a = CGFloat(min(max(opacity, 0), 1)) * 0.5
                 e.tintColor = UIColor(dynamicProvider: { trait in
                     trait.userInterfaceStyle == .dark ? UIColor(white: 0, alpha: a) : UIColor(white: 1, alpha: a)
                 })
