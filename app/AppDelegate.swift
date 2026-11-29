@@ -997,7 +997,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         "transit.fz": ["码上行", "碼上行", "Mashangxing"],
         "transit.km": ["昆明地铁APP", "昆明地鐵APP", "Kunming Metro"],
         "transit.nc": ["鹭鹭行", "鷺鷺行", "Nanchang Metro"],
-        "tr.search": ["搜索", "搜索", "Search"],
         "tr.departNow": ["现在出发", "現在出發", "Depart now"],
         "time.confirm": ["确定", "確定", "Done"],
         "time.done": ["完成", "完成", "Done"],
