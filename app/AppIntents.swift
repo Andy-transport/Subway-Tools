@@ -796,8 +796,13 @@ final class OneShotLocation: NSObject, CLLocationManagerDelegate {
 // Station as an AppEntity (26H06, user direction): Siri can
 // then fill the station from speech — "城轨通查询东四十条末班车"
 // resolves 东四十条 through StationQuery. suggestedEntities
-// carries the current city's stations (capped); every station
-// in all 29 cities is reachable through entities(matching:).
+// carries ALL of the current city's stations (no cap — device
+// evidence 2026-11-29: the Siri voice path never calls
+// entities(matching:), it matches speech against the suggested
+// list as its vocabulary, so a capped list leaves stations like
+// 石佛营 unrecognisable and Siri falls back to listing the
+// whole table). Other cities stay reachable through
+// entities(matching:) (Shortcuts search box).
 struct StationEntity: AppEntity {
     static var typeDisplayRepresentation: TypeDisplayRepresentation = "车站"
     static var defaultQuery = StationQuery()
@@ -821,7 +826,6 @@ struct StationQuery: EntityStringQuery {
         let cur = SubwayTimetable.currentCity()
         let result = SubwayTimetable.allStations()
             .filter { $0.city == cur }
-            .prefix(100)
             .map { SubwayTimetable.stationEntity(city: $0.city, station: $0.station) }
         // Diagnostics: pair with siriLastQuery to tell whether the
         // system even called entities(matching:) (see recordSiriQuery).
