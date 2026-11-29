@@ -197,6 +197,11 @@ python3 app/decode_icons.py "build/Payload/Subway Tools.app"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/Splash.png','wb').write(base64.b64decode(open('app/splash.b64').read()))"
 # 26H06: Liquid Glass settings preview photo (user's train photo).
 python3 -c "import base64; open('build/Payload/Subway Tools.app/GlassPreview.jpg','wb').write(base64.b64decode(open('app/glass-preview.b64').read()))"
+# 26H08: Liquid Glass slider end glyphs (user-supplied outline/solid
+# overlapping-shapes artwork, cut to alpha template images; @3x so
+# UIImage(named:) reports ~20pt).
+python3 -c "import base64; open('build/Payload/Subway Tools.app/GlassSliderMin@3x.png','wb').write(base64.b64decode(open('app/glass-slider-min.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/GlassSliderMax@3x.png','wb').write(base64.b64decode(open('app/glass-slider-max.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SplashDark.jpg','wb').write(base64.b64decode(open('app/splash-dark.b64').read()))"
 # Universal launch splash (26D100): ONE pair for the whole app —
 # user-supplied 'Subway Tools' posters, picked by dark/light only.

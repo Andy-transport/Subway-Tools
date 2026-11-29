@@ -323,6 +323,16 @@ final class AppearanceView: UIView {
             slider.maximumValue = 100
             slider.minimumTrackTintColor = .systemBlue
             slider.maximumTrackTintColor = .systemGray4
+            // 26H08: user-supplied end glyphs (outline left, solid
+            // right) as template images; the dynamic secondaryLabel
+            // tint follows light/dark automatically.
+            if let minImg = UIImage(named: "GlassSliderMin") {
+                slider.minimumValueImage = minImg.withRenderingMode(.alwaysTemplate)
+            }
+            if let maxImg = UIImage(named: "GlassSliderMax") {
+                slider.maximumValueImage = maxImg.withRenderingMode(.alwaysTemplate)
+            }
+            slider.tintColor = .secondaryLabel
             slider.tag = scopes.firstIndex(where: { $0.0 == scope }) ?? 0
             slider.addTarget(self, action: #selector(glassSliderChanged(_:)), for: .valueChanged)
             let val = UILabel()
