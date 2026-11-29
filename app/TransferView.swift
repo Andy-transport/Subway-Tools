@@ -1414,7 +1414,7 @@ struct RouteChainView: View {
                             }
                         }
                     } else {
-                        LineBadgeView(parts: e.badgeParts(lineKey: seg.line, lineName: seg.name),
+                        LineBadgeView(parts: e.segBadgeParts(seg),
                                       colorHex: seg.color, textHex: seg.text, large: true)
                     }
                     if si < route.segments.count - 1 {
@@ -1748,7 +1748,7 @@ struct RouteDetailView: View {
                             .foregroundColor(.secondary)
                     }
                     if !seg.virtual {
-                        LineBadgeView(parts: e.badgeParts(lineKey: seg.line, lineName: seg.name),
+                        LineBadgeView(parts: e.segBadgeParts(seg),
                                       colorHex: seg.color, textHex: seg.text, large: true)
                     }
                 }
@@ -1847,7 +1847,7 @@ struct RouteDetailView: View {
             RoundedRectangle(cornerRadius: 2)
                 .fill(transferColor(fromHex: seg.color))
                 .frame(width: 4, height: 30)
-            LineBadgeView(parts: e.badgeParts(lineKey: seg.line, lineName: seg.name),
+            LineBadgeView(parts: e.segBadgeParts(seg),
                           colorHex: seg.color, textHex: seg.text, large: true)
             let dir = e.segDirection(seg)
             if !dir.isEmpty {
@@ -2007,10 +2007,10 @@ struct RouteDetailView: View {
             if !seg.virtual, i > 0, !r.segments[i - 1].virtual {
                 HStack(spacing: 6) {
                     let prev = r.segments[i - 1]
-                    LineBadgeView(parts: e.badgeParts(lineKey: prev.line, lineName: prev.name),
+                    LineBadgeView(parts: e.segBadgeParts(prev),
                                   colorHex: prev.color, textHex: prev.text, large: true)
                     Text("→").foregroundColor(.secondary)
-                    LineBadgeView(parts: e.badgeParts(lineKey: seg.line, lineName: seg.name),
+                    LineBadgeView(parts: e.segBadgeParts(seg),
                                   colorHex: seg.color, textHex: seg.text, large: true)
                 }
             }

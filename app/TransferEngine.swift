@@ -127,6 +127,20 @@ final class TransferEngine {
         return ""
     }
 
+    /// 26H08 (user 2026-11-29): English names for named lines —
+    /// badge English subtitles and en-mode display names use
+    /// these instead of "Line <code>" (web LINE_EN_NAMES).
+    /// Airport lines keep their I18N keys; 燕房线 spelling per user.
+    static let lineEnNames: [String: String] = [
+        "S1线": "S1 Line",
+        "西郊线": "Xijiao Line",
+        "亦庄线": "Yizhuang Line",
+        "亦庄T1线": "Yizhuang T1 Line",
+        "昌平线": "Changping Line",
+        "房山线": "Fangshan Line",
+        "燕房线": "Yanfang Line",
+    ]
+
     func lineName(_ name: String, _ key: String?) -> String {
         if name.isEmpty { return "" }
         if name == "磁浮线" { return t("line.maglev") }
@@ -134,6 +148,16 @@ final class TransferEngine {
         if name == "市域机场线" { return t("line.airport") }
         if name == "大兴机场线" { return t("line.daxingAirport") }
         if name == "首都机场线" { return t("line.capitalAirport") }
+        // 26H08 (user 2026-11-29): Beijing Line 1 / 4 display
+        // names merge their through-running sections — display
+        // only, data keys unchanged (web lineName).
+        if city == "bj", name == "1号线" {
+            return lang == .english ? "Line 1-Batong Line" : (lang == .zhHant ? transferToHant("1号线-八通线") : "1号线-八通线")
+        }
+        if city == "bj", name == "4号线" {
+            return lang == .english ? "Line 4-Daxing Line" : (lang == .zhHant ? transferToHant("4号线-大兴线") : "4号线-大兴线")
+        }
+        if lang == .english, let en = TransferEngine.lineEnNames[name] { return en }
         if let m = TransferEngine.numberedLineMatch(name) {
             if lang == .english { return "Line " + m.num + (m.branch ? " Branch" : "") }
             if lang == .zhHant { return transferToHant(name) }
@@ -177,8 +201,18 @@ final class TransferEngine {
         if !digits.isEmpty, String(name[idx...]).hasPrefix("号线") {
             isNumbered = true
             left = digits
-            top = "号线" + String(name[idx...].dropFirst(2))
+            let suffix = String(name[idx...].dropFirst(2))
+            top = "号线" + suffix
             bottom = "Line " + digits
+            // 26H08 (user 2026-11-29): Beijing merged display
+            // names (see lineName).
+            if city == "bj", suffix.isEmpty, digits == "1" {
+                top = "号线-八通线"
+                bottom = "Line 1-Batong Line"
+            } else if city == "bj", suffix.isEmpty, digits == "4" {
+                top = "号线-大兴线"
+                bottom = "Line 4-Daxing Line"
+            }
         } else if name.hasSuffix("线") {
             left = name
             top = ""
@@ -187,6 +221,16 @@ final class TransferEngine {
             left = key
             top = name
             bottom = "Line " + key
+        }
+        // Airport lines have official English names — the badge's
+        // English subtitle (always English, like "Line 5") must
+        // use them, not "Line AP" / "Line DAX" (user 2026-11-29).
+        if key == "AP" || name == "首都机场线" {
+            bottom = "Capital Airport Express"
+        } else if key == "DAX" || name == "大兴机场线" {
+            bottom = "Daxing Airport Express"
+        } else if let en = TransferEngine.lineEnNames[name] {
+            bottom = en
         }
         if lang == .zhHant {
             left = transferToHant(left)
@@ -197,6 +241,34 @@ final class TransferEngine {
 
     func badgeParts(_ line: LineBadgeInfo) -> BadgeParts {
         badgeParts(lineKey: line.key, lineName: line.name)
+    }
+
+    /// 26H08 (user 2026-11-29): sub-line badge definitions for
+    /// Beijing's through-running sections — 八通线 (Line 1 red,
+    /// Batong Line) east of 四惠东， 大兴线 (Line 4 teal, Daxing
+    /// Line) south of 公益西桥. Display only: data line keys stay
+    /// '1' / '4'. A segment fully inside the section (both
+    /// endpoints at or past the boundary station in the line's
+    /// station order) gets the sub-line badge; a segment spanning
+    /// the boundary keeps the merged 1号线-八通线 / 4号线-大兴线
+    /// badge (web segBadgeParts).
+    func segBadgeParts(_ seg: RouteSegment) -> BadgeParts {
+        if city == "bj", !seg.virtual {
+            var sub: (boundary: String, name: String, en: String)?
+            if seg.line == "1" { sub = ("四惠东", "八通线", "Batong Line") }
+            else if seg.line == "4" { sub = ("公益西桥", "大兴线", "Daxing Line") }
+            if let sub = sub {
+                let sts = data.lines[seg.line]?.stations ?? []
+                if let bi = sts.firstIndex(of: sub.boundary),
+                   let fi = sts.firstIndex(of: seg.from),
+                   let ti = sts.firstIndex(of: seg.to),
+                   min(fi, ti) >= bi {
+                    let left = lang == .zhHant ? transferToHant(sub.name) : sub.name
+                    return BadgeParts(left: left, top: "", bottom: sub.en, named: true)
+                }
+            }
+        }
+        return badgeParts(lineKey: seg.line, lineName: seg.name)
     }
 
     // MARK: Station display names
