@@ -2213,12 +2213,6 @@ struct AvatarPicker: UIViewControllerRepresentable {
 struct AboutView: View {
     @EnvironmentObject var store: SettingsStore
     @Environment(\.colorScheme) private var scheme
-    // 26H08: read the Live Activity diagnostic on every appearance
-    // (a body-time UserDefaults read can go stale while the view
-    // sits in the navigation stack).
-    @State private var laResult: String? = nil
-    @State private var siriQuery: String? = nil
-    @State private var siriSuggested: String? = nil
 
     private var appIcon: UIImage? {
         // Loose bundle files (decoded by build.sh from app/icons.json).
@@ -2266,42 +2260,8 @@ struct AboutView: View {
                     HStack { Text(store.t("more.about.debug")).foregroundColor(.primary); Spacer(); Text("75387112248").foregroundColor(.secondary); Image(systemName: "chevron.right").font(.footnote).foregroundColor(.secondary) }
                 }
             }
-            Section {
-                HStack {
-                    Text(store.t("more.about.laDiag"))
-                    Spacer()
-                    Text(laResult ?? store.t("more.about.laDiag.none"))
-                        .font(.footnote).foregroundColor(.secondary)
-                        .multilineTextAlignment(.trailing)
-                }
-            }
-            // Siri disambiguation diagnostics (26H08 hunt): what
-            // string the system passed to entities(matching:) and
-            // how many came back (siriLastQuery), plus whether
-            // suggestedEntities ran and its count (siriLastSuggested).
-            Section {
-                HStack {
-                    Text(store.t("more.about.siriDiag"))
-                    Spacer()
-                    Text(siriQuery ?? store.t("more.about.siriDiag.none"))
-                        .font(.footnote).foregroundColor(.secondary)
-                        .multilineTextAlignment(.trailing)
-                }
-                HStack {
-                    Text(store.t("more.about.siriDiag.suggested"))
-                    Spacer()
-                    Text(siriSuggested ?? store.t("more.about.siriDiag.none"))
-                        .font(.footnote).foregroundColor(.secondary)
-                        .multilineTextAlignment(.trailing)
-                }
-            }
         }
         .navigationTitle(store.t("more.about"))
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            laResult = UserDefaults.standard.string(forKey: "laLastResult")
-            siriQuery = UserDefaults.standard.string(forKey: "siriLastQuery")
-            siriSuggested = UserDefaults.standard.string(forKey: "siriLastSuggested")
-        }
     }
 }

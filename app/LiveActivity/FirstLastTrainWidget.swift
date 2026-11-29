@@ -52,10 +52,28 @@ struct WidgetStationQuery: EntityStringQuery {
         // load, no lock). A stale/unknown id still resolves to
         // an entity; the timeline then shows the no-data view
         // instead of dropping the configuration.
-        return ids.compactMap { id in
+        //
+        // NEVER drop an id (2026-11-29 grey-placeholder fix):
+        // this used to compactMap away ids that don't parse as
+        // "city|station", returning [] — and when the runtime
+        // gets no entity back for a stored configuration value
+        // it abandons intent reconstruction entirely, so
+        // chronod never calls the timeline provider and the
+        // widget sits on the redacted placeholder forever
+        // (device evidence #210: placeholder rendered, no
+        // timeline entry ever delivered, while the static and
+        // diagnostic widgets in the same appex render fine).
+        // Whatever form the stored id takes, hand back an
+        // entity carrying that exact id; an unparseable one
+        // gets an empty city key and the timeline shows the
+        // no-data view instead of nothing.
+        return ids.map { id in
             let parts = id.split(separator: "|", maxSplits: 1).map(String.init)
-            guard parts.count == 2 else { return nil }
-            return WidgetStationEntity(id: id, name: parts[1], cityKey: parts[0])
+            if parts.count == 2 {
+                return WidgetStationEntity(id: id, name: parts[1], cityKey: parts[0])
+            }
+            firstLastLog.notice("entities(for:) unparseable id=\(id, privacy: .public) - fallback entity")
+            return WidgetStationEntity(id: id, name: id, cityKey: "")
         }
     }
 
@@ -343,19 +361,23 @@ struct FirstLastTrainView: View {
     private func dirRow(_ d: WidgetData.DirEntry, colorHex: String, compact: Bool) -> some View {
         let next = nextKind(first: d.first, last: d.last, at: entry.date)
         let accent = colorHex.isEmpty ? Color.primary : colorFromHex(colorHex)
-        return HStack(spacing: 4) {
+        // One font size + weight for every segment in the row —
+        // the "next train" highlight changes COLOR only. The old
+        // bold-vs-regular split (with the HStack's default center
+        // alignment) put the regular segment's baseline visibly
+        // lower than the bold one's on device (2026-11-29
+        // screenshot: 「首」sitting below 「末 00:00」).
+        return HStack(alignment: .firstTextBaseline, spacing: 4) {
             Text(WidgetData.t("widget.toward", lang: lang) + d.dir)
                 .font(compact ? .caption : .subheadline)
                 .lineLimit(1)
             Spacer()
             Text(WidgetData.t("widget.first", lang: lang) + " " + (d.first ?? "—"))
                 .font(compact ? .caption : .subheadline)
-                .fontWeight(next == "first" ? .bold : .regular)
                 .foregroundColor(next == "first" ? accent : .primary)
                 .monospacedDigit()
             Text(WidgetData.t("widget.last", lang: lang) + " " + (d.last ?? "—"))
                 .font(compact ? .caption : .subheadline)
-                .fontWeight(next == "last" ? .bold : .regular)
                 .foregroundColor(next == "last" ? accent : .primary)
                 .monospacedDigit()
         }
