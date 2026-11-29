@@ -3923,6 +3923,8 @@ var I18N = {
   'line.maglev': ['磁浮线', '磁浮線', 'Maglev Line'],
   'line.maglevExpress': ['磁浮快线', '磁浮快線', 'Maglev Express'],
   'line.airport': ['市域机场线', '市域機場線', 'Airport Link Line'],
+  'line.daxingAirport': ['大兴机场线', '大興機場線', 'Daxing Airport Express'],
+  'line.capitalAirport': ['首都机场线', '首都機場線', 'Capital Airport Express'],
   'map.searchStation': ['搜车站', '搜車站', 'Search Stations'],
   'native.switchCity': ['切换城市', '切換城市', 'Switch City'],
   'loc.perm': ['需要定位权限才能查找附近车站，请在系统设置中开启。', '需要定位權限才能查找附近車站，請在系統設定中開啟。', 'Location permission is needed to find nearby stations. Please enable it in Settings.'],
@@ -5485,6 +5487,8 @@ function titlePy(py) {
 						if (name === '磁浮线') return this.t('line.maglev');
 						if (name === '磁浮快线') return this.t('line.maglevExpress');
 						if (name === '市域机场线') return this.t('line.airport');
+						if (name === '大兴机场线') return this.t('line.daxingAirport');
+						if (name === '首都机场线') return this.t('line.capitalAirport');
 						var m = name.match(/^(\d+)号线(支线)?$/);
 						if (m) {
 							if (this.lang === 'en') return 'Line ' + m[1] + (m[2] ? ' Branch' : '');
