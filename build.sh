@@ -279,28 +279,52 @@ plutil -extract NSExtension.NSExtensionPointIdentifier raw "$APPEX_DIR/Info.plis
 echo "== 2c. Widget configuration intent metadata (appex) =="
 # The first/last-train widget (FirstLastTrainWidget.swift) is
 # configured through AppIntentConfiguration, whose intent
-# (SelectStationIntent) is defined in the EXTENSION. iOS renders
-# the long-press configuration UI from the appex's own
+# (SelectStationIntent) is defined in the EXTENSION. iOS drives
+# AppIntentConfiguration widgets from the appex's own
 # Metadata.appintents, which a raw swiftc build does not produce —
-# same gap section 2a fills for the app. Harvest const values from
-# the appex sources, run the processor into the appex, flatten the
-# nesting. Warn-only (unlike 2a): without it the widget still
-# appears, only station picking would not work.
-xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.1 -O -parse-as-library -application-extension -emit-const-values \
-  -const-gather-protocols-list Metro_const_extract_protocols.json \
-  -module-name Metro \
+# same gap section 2a fills for the app. Without it the widget
+# still appears in the gallery (WidgetBundle registration lives in
+# the binary), but the system cannot construct the configuration
+# intent, never calls the timeline provider, and the widget stays
+# on the redacted placeholder (grey blocks) forever — the exact
+# symptom on the user's device 2026-11-29: CI #198 shipped an
+# appex with NO Metadata.appintents at all, and this section was
+# warn-only, so the failure was silent.
+#
+# Why #198 produced nothing: the old harvest was a multi-file LINK
+# invocation (no -c), unlike 2a's proven solo `-c` harvest whose
+# .swiftconstvalues lands beside the .o. A link-mode batch compile
+# keeps intermediates in a temp dir, and the old
+# `build/obj/*.swiftconstvalues` glob in any case mixed in 2a's
+# leftover AppIntents-harvest.swiftconstvalues — feeding the
+# processor the appex source list with the APP's const values,
+# which it rejects. Fix, mirroring 2a: `-c` compile (no -o, so no
+# #87 multi-output error) of all four appex sources as one module
+# (cross-file references resolve) inside a dedicated directory,
+# and list ONLY that directory's .swiftconstvalues.
+mkdir -p build/obj-widget
+WIDGET_SOURCES="app/LiveActivity/TripAttributes.swift app/LiveActivity/LiveActivityWidget.swift app/LiveActivity/WidgetData.swift app/LiveActivity/FirstLastTrainWidget.swift"
+WIDGET_SOURCES_ABS=""
+for src in $WIDGET_SOURCES; do WIDGET_SOURCES_ABS="$WIDGET_SOURCES_ABS $ROOT/$src"; done
+(cd build/obj-widget && xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.1 -O -parse-as-library -application-extension -emit-const-values \
+  -const-gather-protocols-list "$ROOT/Metro_const_extract_protocols.json" \
+  -module-name Metro -c \
   -framework SwiftUI -framework WidgetKit -framework ActivityKit -framework AppIntents \
-  app/LiveActivity/TripAttributes.swift app/LiveActivity/LiveActivityWidget.swift app/LiveActivity/WidgetData.swift app/LiveActivity/FirstLastTrainWidget.swift \
-  -o build/obj/Widget-harvest-bin \
-  || echo "WARNING: widget const-values harvest failed; widget station picking will not register"
+  $WIDGET_SOURCES_ABS) \
+  || echo "WARNING: widget const-values harvest failed; widget metadata will not register"
+ls -la build/obj-widget/*.swiftconstvalues || { echo "ERROR: widget const-values harvest produced no .swiftconstvalues in build/obj-widget" >&2; exit 1; }
 : > build/obj/widget-sources.txt
-for src in app/LiveActivity/TripAttributes.swift app/LiveActivity/LiveActivityWidget.swift app/LiveActivity/WidgetData.swift app/LiveActivity/FirstLastTrainWidget.swift; do echo "$ROOT/$src" >> build/obj/widget-sources.txt; done
+for src in $WIDGET_SOURCES; do echo "$ROOT/$src" >> build/obj/widget-sources.txt; done
 : > build/obj/widget-constvals.txt
-for f in build/obj/*.swiftconstvalues; do if [ -f "$f" ]; then echo "$ROOT/$f" >> build/obj/widget-constvals.txt; fi; done
+for f in build/obj-widget/*.swiftconstvalues; do if [ -f "$f" ]; then echo "$ROOT/$f" >> build/obj/widget-constvals.txt; fi; done
 echo "-- widget source-file-list (build/obj/widget-sources.txt) --"
 cat build/obj/widget-sources.txt
 echo "-- widget swift-const-vals-list (build/obj/widget-constvals.txt) --"
 cat build/obj/widget-constvals.txt
+# Mirror 2a: the processor locates the module's const values beside
+# the binary; copy the widget harvest in for the extraction step
+# (removed again by the rm at the end of this section).
+cp build/obj-widget/*.swiftconstvalues "$APPEX_DIR/"
 xcrun appintentsmetadataprocessor \
   --output "$ROOT/$APPEX_DIR/Metadata.appintents" \
   --toolchain-dir "$TOOLCHAIN_DIR" \
@@ -320,7 +344,17 @@ if [ -d "$WIDGET_META_DIR/Metadata.appintents" ]; then
   rm -rf "$WIDGET_META_DIR/Metadata.appintents"
   echo "flattened nested appex Metadata.appintents into the canonical layout"
 fi
-ls -la "$WIDGET_META_DIR" || echo "WARNING: no appex Metadata.appintents produced"
+ls -la "$WIDGET_META_DIR" || true
+# FAIL THE BUILD if the canonical metadata is missing or lacks the
+# widget intent — never ship a placeholder-only widget again (the
+# old warn-only flow is how #198 shipped broken; mirrors 2a's
+# canonical check for the app).
+if [ ! -f "$WIDGET_META_DIR/extract.actionsdata" ] || [ ! -f "$WIDGET_META_DIR/version.json" ]; then
+  echo "ERROR: widget App Intents metadata missing at canonical path $WIDGET_META_DIR (extract.actionsdata / version.json)" >&2
+  exit 1
+fi
+grep -q "SelectStationIntent" "$WIDGET_META_DIR/extract.actionsdata" || { echo "ERROR: SelectStationIntent missing from appex extract.actionsdata" >&2; exit 1; }
+echo "widget App Intents metadata verified at canonical path (SelectStationIntent)"
 rm -f "$APPEX_DIR"/*.swiftconstvalues
 
 echo "== 3. bundle resources =="

@@ -1985,7 +1985,8 @@
 		html.native-app .trd-page { padding-top: calc(env(safe-area-inset-top) + 52px); }
 		html.is-pad.native-app .trd-page { padding-top: calc(env(safe-area-inset-top) + 112px); }
 		/* 26E127 fix 13: the detail page is one colour — the timeline scroll area carries the same page background as .trd-page (it was transparent, so the timeline showed the white document background under the grey header/summary). Cards keep their own white. */
-		.trd-page-scroll { flex: 1; overflow-y: auto; padding: 4px 16px calc(104px + env(safe-area-inset-bottom)); -webkit-overflow-scrolling: touch; background: var(--bg, #f2f2f7); }
+		/* 26H08: the route-detail page keeps the native floating capsule bar (user "加入原生滑动底栏"), so the scroll tail follows --bar-clear (reported real bar frame; 0 on iPad/sidebar/jump-mode) with the old 104px as floor — content scrolls under the capsule, no solid strip. */
+			.trd-page-scroll { flex: 1; overflow-y: auto; padding: 4px 16px calc(max(104px, var(--bar-clear)) + env(safe-area-inset-bottom)); -webkit-overflow-scrolling: touch; background: var(--bg, #f2f2f7); }
 		html.dark .trd-page-scroll { background: #101420; }
 		.trd-summary { position: relative; background: var(--card, #ffffff); border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; }
 		/* 26F129 J: slot for the native 查看结构图 button at the
@@ -11284,9 +11285,18 @@ function titlePy(py) {
 						});
 					},
 					// ---- Live Activity trip (build 65) ----
-					// City theme colour for the Live Activity (matches the
-					// app theme). The widget parses the hex.
+					// Colour for the Live Activity line badge: the first
+					// ridden segment's line colour (6-digit hex, no '#',
+					// same format as seg.color everywhere else). Falls
+					// back to the city theme colour when no segment
+					// colour is available. The widget parses the hex.
 					tripThemeHex() {
+						var r = this.tripRoute;
+						if (r && r.segments) {
+							for (var i = 0; i < r.segments.length; i++) {
+								if (!r.segments[i].virtual && r.segments[i].color) return r.segments[i].color;
+							}
+						}
 						var m = { bj: '003380', sy: 'D4B686', sh: 'E60012', hb: 'C00030', dl: '0D579A', jh: 'D8273D' };
 						return m[this.city] || '003380';
 					},
@@ -13032,45 +13042,6 @@ function titlePy(py) {
 					// nativeEdgePanComplete() on a >60pt release —
 					// _edgeDone makes the two paths fire goBack
 					// exactly once between them.
-					// 26G142 drag-perf readout (TEMPORARY, removable in
-					// one place: delete this block + the dragPerfStart/
-					// dragPerfStop calls + the _dp increments). The
-					// swipe-back drag hitches once mid-slide on device
-					// (user 2026-11-28 「滑到一半卡」, strip too) and
-					// the exact cost cannot be pinned statically, so
-					// during an engaged drag a rAF loop records the
-					// worst frame gap, the drag dx + elapsed time when
-					// it hit, and move/post/frame counts; on release a
-					// small fixed readout shows them for ~6s. gapDx/
-					// gapT discriminate the candidates: engage-time
-					// layout/paint (small dx, small t) vs mid-drag
-					// rasterization (large dx) vs steady per-frame
-					// cost (frames << dur/16 with a modest maxGap).
-					var DRAGPERF_26G142 = true;
-					var _dp = null;
-					function dragPerfStart() {
-						if (!DRAGPERF_26G142) return;
-						if (_dp && _dp.raf) cancelAnimationFrame(_dp.raf);
-						_dp = { t0: performance.now(), last: performance.now(), maxGap: 0, gapDx: 0, gapT: 0, moves: 0, posts: 0, frames: 0, raf: 0 };
-						var tick = function(ts) {
-							if (!_dp) return;
-							var gap = ts - _dp.last; _dp.last = ts; _dp.frames++;
-							if (gap > _dp.maxGap) { _dp.maxGap = gap; _dp.gapDx = Math.round(self._edgeDragDx || 0); _dp.gapT = Math.round(ts - _dp.t0); }
-							_dp.raf = window.requestAnimationFrame(tick);
-						};
-						_dp.raf = window.requestAnimationFrame(tick);
-					}
-					function dragPerfStop() {
-						if (!_dp) return;
-						var d = _dp; _dp = null;
-						if (d.raf) cancelAnimationFrame(d.raf);
-						var dur = Math.round(performance.now() - d.t0);
-						var el = document.createElement('div');
-						el.textContent = 'drag maxGap=' + Math.round(d.maxGap) + 'ms @dx=' + d.gapDx + ' t=' + d.gapT + 'ms moves=' + d.moves + ' posts=' + d.posts + ' frames=' + d.frames + ' dur=' + dur + 'ms';
-						el.style.cssText = 'position:fixed;left:8px;bottom:100px;z-index:99999;background:rgba(0,0,0,0.78);color:#fff;font:11px monospace;padding:4px 6px;border-radius:4px;pointer-events:none;';
-						document.body.appendChild(el);
-						setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 6000);
-					}
 					var _edgeX = null, _edgeY = null;
 					var _edgeEl = null, _edgeEngaged = false, _edgeDone = false;
 					var _edgeDx = 0, _edgeDy = 0, _edgeTok = 0, _edgeSavedScroll = 0;
@@ -13168,18 +13139,17 @@ function titlePy(py) {
 					function edgeReportDragFramesFast() {
 						try {
 							self.reportSubDragFrame();
-							if (_dp) _dp.posts++;
 							if (_edgeKind === 'panel') {
-								if (self.routeDetailOpen) { self.reportStructBtnFrame(); self.reportRailBtnFrame(); self.reportAirportBtnFrame(); self.reportCityAppBtnFrame(); if (_dp) _dp.posts++; }
+								if (self.routeDetailOpen) { self.reportStructBtnFrame(); self.reportRailBtnFrame(); self.reportAirportBtnFrame(); self.reportCityAppBtnFrame(); }
 								return;
 							}
-							if (self.showCitySub) { self.reportMapsDownloadFrame(); self.reportCityDownloadFrames(); if (_dp) _dp.posts += 2; }
-							if (self.showProfileSub) { self.reportProfileFrame(); if (_dp) _dp.posts++; }
-							if (self.showLocSub) { self.reportSwitchFrame(); if (_dp) _dp.posts++; }
-							if (self.showGeneralSub) { self.reportCellularFrame(); if (_dp) _dp.posts++; }
+							if (self.showCitySub) { self.reportMapsDownloadFrame(); self.reportCityDownloadFrames(); }
+							if (self.showProfileSub) { self.reportProfileFrame(); }
+							if (self.showLocSub) { self.reportSwitchFrame(); }
+							if (self.showGeneralSub) { self.reportCellularFrame(); }
 							if (self.showTrainSub) {
 								var _h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.searchFieldFrame;
-								if (_h) { self.reportOneSearchField(_h, 'trains', document.querySelector('#moreSheet .more-search-input'), true, self.trainQuery, self.t('more.trains.ph')); if (_dp) _dp.posts++; }
+								if (_h) { self.reportOneSearchField(_h, 'trains', document.querySelector('#moreSheet .more-search-input'), true, self.trainQuery, self.t('more.trains.ph')); }
 							}
 						} catch (e) {}
 					}
@@ -13283,10 +13253,8 @@ function titlePy(py) {
 						// touchmove/touchend from the dead sequence
 						// must not re-transform the restored page.
 						_edgeX = null; _edgeY = null; _edgeEngaged = false;
-						// 26G142: drag over — drop the rect cache and
-						// stop the perf recorder (shows its readout).
+						// 26G142: drag over — drop the rect cache.
 						self._dragRectCache = null;
-						dragPerfStop();
 						if (!self._edgeBusyEl) return;
 						edgeClearInline(self._edgeBusyEl);
 						self._edgeBusyEl = null;
@@ -13386,9 +13354,7 @@ function titlePy(py) {
 						self._edgeBusyEl = el;
 						// 26G142: slot geometry is frozen for the
 						// whole drag — cache reporter rects, and
-						// start the perf recorder.
 						self._dragRectCache = {};
-						dragPerfStart();
 						edgeArmWatchdog();
 					}
 					function edgeEngage() {
@@ -13463,10 +13429,9 @@ function titlePy(py) {
 						// closes animate as before.
 						if (mm) { mm.style.display = ''; mm.style.animation = 'none'; self._edgeRevealedMain = true; }
 						self._edgeBusyEl = el;
-						// 26G142: rect cache + perf recorder (see
+						// 26G142: rect cache (see
 						// edgeEngagePanel).
 						self._dragRectCache = {};
-						dragPerfStart();
 						// 26G137: watchdog — if the gesture's
 						// touchend/touchcancel never arrives, nothing
 						// else ever finishes this drag (the sweep is
@@ -13477,9 +13442,6 @@ function titlePy(py) {
 					}
 					function edgeSettleBack() {
 						var el = _edgeEl, tok = ++_edgeTok;
-						// 26G142: finger released — stop the perf
-						// recorder (readout shows over the slide).
-						dragPerfStop();
 						if (!el) return;
 						// 26G136: JS-driven slide (edgeAnimateTo)
 						// instead of a CSS transition, so the page
@@ -13513,9 +13475,6 @@ function titlePy(py) {
 					}
 					function edgeComplete() {
 						var el = _edgeEl, tok = ++_edgeTok;
-						// 26G142: finger released — stop the perf
-						// recorder (readout shows over the slide).
-						dragPerfStop();
 						// 26G141: panel family — slide the pushed view
 						// fully off-screen, clear the freeze, then let
 						// goBack flip the flag (Vue unmounts the view;
@@ -13622,7 +13581,6 @@ function titlePy(py) {
 						}
 						var _tx = Math.max(0, dx);
 						self._edgeDragDx = _tx;
-						if (_dp) _dp.moves++;
 						if (_edgeEl && self._edgeBusyEl === _edgeEl) {
 							_edgeEl.style.transform = 'translate3d(' + _tx + 'px, 0, 0)';
 						}
@@ -13714,7 +13672,6 @@ function titlePy(py) {
 						// rAF-coalesced. translate3d rides the
 						// compositor layer from edgeEngage.
 						self._edgeDragDx = _tx;
-						if (_dp) _dp.moves++;
 						if (_edgeEl && self._edgeBusyEl === _edgeEl) {
 							_edgeEl.style.transform = 'translate3d(' + _tx + 'px, 0, 0)';
 						}

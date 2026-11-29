@@ -5519,8 +5519,8 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // 26F131 E: native mirror of the web's routeDetailOpen, fed
     // by the same detailOpen frame reports that hide the
     // transfer chrome. updateSideBarLayout folds it into the
-    // tab bar's visibility (iPhone bottom bar hides while the
-    // detail page is open on the transfer tab).
+    // tab bar's visibility (since 26H08 only jump mode hides
+    // the iPhone bottom bar; the detail page itself keeps it).
     var routeDetailOpenNative = false
     func setRouteDetailOpenNative(_ open: Bool) {
         if open == routeDetailOpenNative { return }
@@ -7080,21 +7080,24 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // UITabBar is the visible bar (bottom on iPhone, top
         // capsule on iPad); the Duo sidebar replaces it on a wide
         // iPhone, and the splash gate hides both.
-        // 26F131 E (user 2026-11-26 "这个界面不显示底栏"): the
-        // route-detail page hides the iPhone bottom tab bar —
-        // the detail content then runs to the real screen bottom
-        // (reportBarFrame posts clearance 0 while hidden, so the
-        // web's --bar-clear follows). Restored on return via the
-        // same detailOpen frame reports that drive the transfer
-        // chrome (placeTransfer / the sort-tabs placer). The
-        // Duo sidebar and the iPad top capsule are untouched.
-        // 26G134: jump mode (detail → map) keeps the bar hidden
-        // too — the detail is still open underneath, and the user
-        // ruled the missing bar in jump mode is correct. Without
-        // the mapJumpMode term the bar's state was stale-true from
-        // the detail page and flipped visible on the next
-        // layout/trait pass (user: "截图之后出现底栏").
-        let detailHidesBar = routeDetailOpenNative && (currentTab == "transfer" || mapJumpMode) && UIDevice.current.userInterfaceIdiom == .phone
+        // 26F131 E (user 2026-11-26 "这个界面不显示底栏") hid the
+        // iPhone bottom tab bar on the route-detail page.
+        // 26H08 REVERSED for the detail page itself (user
+        // 2026-11-29 "加入原生滑动底栏", clarified: the route-
+        // detail sub-page shows the same floating capsule bar as
+        // the home tabs — 5 tabs, current highlighted, tappable;
+        // reportBarFrame then posts the real clearance so the
+        // web's --bar-clear gives the detail scroll its capsule
+        // clearance). The back button + title strip are
+        // untouched (setSubChromeVisible owns them).
+        // 26G134 KEPT for jump mode (detail → map): the detail is
+        // still open underneath and the user ruled the missing
+        // bar in jump mode is correct — without the mapJumpMode
+        // term the bar's state was stale-true from the detail
+        // page and flipped visible on the next layout/trait pass
+        // (user: "截图之后出现底栏"). The Duo sidebar and the
+        // iPad top capsule are untouched.
+        let detailHidesBar = routeDetailOpenNative && mapJumpMode && UIDevice.current.userInterfaceIdiom == .phone
         tabBar.isHidden = show || splashShowing || whatsNewShowing || detailHidesBar
         sideBar.isHidden = !show || splashShowing || whatsNewShowing
         updateSideBarSelection()

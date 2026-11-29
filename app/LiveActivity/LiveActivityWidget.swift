@@ -43,6 +43,8 @@ struct LiveActivityWidget: Widget {
                 Text(context.state.arrivalDate, style: .timer)
                     .font(.caption2)
                     .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
             } minimal: {
                 Image(systemName: "tram.fill")
             }
@@ -86,6 +88,8 @@ struct TripLockScreenView: View {
                 Text(context.attributes.fromName + " → " + context.attributes.toName)
                     .font(.headline)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .allowsTightening(true)
             }
             if state.status == "arrived" {
                 Text(context.attributes.arrivedLabel)
@@ -95,6 +99,9 @@ struct TripLockScreenView: View {
                 HStack {
                     Text(context.attributes.nextLabel + " " + state.nextStation)
                         .font(.subheadline).fontWeight(.semibold)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .allowsTightening(true)
                     Spacer()
                     Text(stopsText(context.attributes.stopsFormat, state.remainingStops))
                         .font(.subheadline)
@@ -102,6 +109,8 @@ struct TripLockScreenView: View {
                     Text(state.arrivalDate, style: .timer)
                         .font(.subheadline).fontWeight(.bold)
                         .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                 }
             }
         }
@@ -118,6 +127,8 @@ struct TripIslandLeading: View {
             Text(context.attributes.fromName + " → " + context.attributes.toName)
                 .font(.headline)
                 .lineLimit(1)
+                .minimumScaleFactor(0.55)
+                .allowsTightening(true)
             if !context.attributes.lineName.isEmpty {
                 Text(context.attributes.lineName)
                     .font(.caption2)
@@ -132,8 +143,10 @@ struct TripIslandTrailing: View {
     var body: some View {
         VStack(alignment: .trailing, spacing: 2) {
             Text(context.state.arrivalDate, style: .timer)
-                .font(.headline)
+                .font(.subheadline).fontWeight(.semibold)
                 .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
             Text(stopsText(context.attributes.stopsFormat, context.state.remainingStops))
                 .font(.caption2)
                 .foregroundColor(.secondary)
@@ -147,6 +160,9 @@ struct TripIslandBottom: View {
         HStack {
             Label(context.attributes.nextLabel + " " + context.state.nextStation, systemImage: "tram.fill")
                 .font(.subheadline)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .allowsTightening(true)
             Spacer()
             Text(context.attributes.tripLabel)
                 .font(.caption2)
