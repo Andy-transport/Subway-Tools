@@ -7168,7 +7168,8 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
 
     // Handle the web's liveActivity posts:
     // {action: 'start'|'update'|'end', from, to, line, themeHex,
-    //  totalStops, minutes, nextStation, remainingStops, arrivalMs}.
+    //  destLine, destHex, totalStops, minutes, nextStation,
+    //  remainingStops, arrivalMs}.
     // The web computes the route + progress; native owns the ActivityKit
     // activity. Never crashes and never starts a stale activity: a
     // payload missing from/to or the route data is ignored.
@@ -7223,6 +7224,11 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         let line = dict["line"] as? String ?? ""
         let totalStops = dict["totalStops"] as? Int ?? 0
         let theme = dict["themeHex"] as? String ?? themeHex()
+        // Destination badge (26H08): static for the trip. Older
+        // payloads without destLine/destHex fall back to the
+        // current segment's line/colour.
+        let destLine = dict["destLine"] as? String ?? line
+        let destTheme = dict["destHex"] as? String ?? theme
         let arrival = Date(timeIntervalSince1970: arrivalMs / 1000)
         // End any running activity first (never two at once).
         if let old = tripActivity as? Activity<TripAttributes> {
@@ -7230,7 +7236,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             tripActivity = nil
         }
         let attrs = TripAttributes(
-            fromName: from, toName: to, totalStops: totalStops,
+            fromName: from, toName: to,
+            destLineName: destLine, destThemeHex: destTheme,
+            totalStops: totalStops,
             nextLabel: L("live.next"),
             stopsFormat: L("live.stopsLeft"),
             tripLabel: L("live.trip"),

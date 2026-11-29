@@ -11,6 +11,12 @@ struct TripAttributes: ActivityAttributes {
     // Fixed for the trip (set at start).
     var fromName: String
     var toName: String
+    // Destination segment's line badge (26H08): the destination
+    // never changes mid-trip, so these are static attributes —
+    // the lock-screen card badges the destination station with
+    // the line that actually arrives there.
+    var destLineName: String
+    var destThemeHex: String   // 6-digit hex, destination line colour
     var totalStops: Int
     // Localized labels (the app fills these from its LANG table).
     var nextLabel: String      // e.g. "下一站" / "Next stop"

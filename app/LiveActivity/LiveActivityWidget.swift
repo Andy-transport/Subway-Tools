@@ -102,7 +102,26 @@ struct TripLockScreenView: View {
                         .background(theme)
                         .clipShape(Capsule())
                 }
-                Text(context.attributes.fromName + " → " + context.attributes.toName)
+                Text(context.attributes.fromName + " →")
+                    .font(.headline)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .allowsTightening(true)
+                // Destination badge (26H08): the line that arrives
+                // at the destination, static attributes — same
+                // capsule style as the current-segment badge above.
+                // On a single-segment trip both badges show the
+                // same line, which is intended.
+                if !context.attributes.destLineName.isEmpty {
+                    Text(context.attributes.destLineName)
+                        .font(.caption2).fontWeight(.bold)
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 6).padding(.vertical, 2)
+                        .background(colorFromHex(context.attributes.destThemeHex))
+                        .clipShape(Capsule())
+                        .fixedSize()
+                }
+                Text(context.attributes.toName)
                     .font(.headline)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
@@ -154,11 +173,9 @@ struct TripIslandLeading: View {
                 // clip the first character.
                 .truncationMode(.tail)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            if !context.state.lineName.isEmpty {
-                Text(context.state.lineName)
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
-            }
+            // 26H08: the line name moved from under the title to
+            // the bottom "next station" row (TripIslandBottom) —
+            // the title row is just "from → to" now.
         }
         // Keep the title clear of the island's rounded left edge.
         .padding(.leading, 4)
@@ -190,6 +207,15 @@ struct TripIslandBottom: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .allowsTightening(true)
+            // 26H08: current line name beside the next-station
+            // label (moved here from under the island title).
+            if !context.state.lineName.isEmpty {
+                Text(context.state.lineName)
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
             Spacer()
             Text(context.attributes.tripLabel)
                 .font(.caption2)

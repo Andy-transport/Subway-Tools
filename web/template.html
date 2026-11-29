@@ -11368,12 +11368,25 @@ function titlePy(py) {
 						// the new line on arrival at a transfer station.
 						// At trip start cur is -1, i.e. the first segment.
 						var seg = this.tripRiddenSeg(r, (p && typeof p.cur === 'number' ? p.cur : -1) + 1);
+						// Destination badge (26H08): the last ridden
+						// segment's line + colour, fixed for the whole
+						// trip so the lock-screen card can badge the
+						// destination station too. A trailing virtual
+						// walking segment is skipped (it has no train).
+						var destSeg = null;
+						if (r && r.segments) {
+							for (var di = r.segments.length - 1; di >= 0; di--) {
+								if (!r.segments[di].virtual) { destSeg = r.segments[di]; break; }
+							}
+						}
 						return {
 							action: action,
 							from: this.stName(this.fromStation),
 							to: this.stName(this.toStation),
 							line: seg ? this.lineName(seg.name, seg.line) : '',
 							themeHex: this.tripThemeHex(seg),
+							destLine: destSeg ? this.lineName(destSeg.name, destSeg.line) : '',
+							destHex: this.tripThemeHex(destSeg),
 							totalStops: r.stops,
 							minutes: r.minutes,
 							nextStation: p.next,
