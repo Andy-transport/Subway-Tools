@@ -1081,6 +1081,10 @@ struct StationDiagramIntent: AppIntent {
 // without registration at the canonical path, none of this exists
 // on device).
 struct SubwayToolsShortcuts: AppShortcutsProvider {
+    // 26H08 (2026-11-29): CFBundleDisplayName is "Subway Tools",
+    // so \(.applicationName) resolves to that — but the user says
+    // 「城轨通」. Every shortcut therefore also carries literal
+    // 城轨通 phrases first; the applicationName forms stay.
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
             intent: OpenSubwayToolsIntent(),
@@ -1090,13 +1094,13 @@ struct SubwayToolsShortcuts: AppShortcutsProvider {
         )
         AppShortcut(
             intent: FirstTrainIntent(),
-            phrases: ["\(.applicationName)查询\(\.$station)首班车", "\(.applicationName)\(\.$station)首班车", "查询\(\.$station)首班车", "\(.applicationName)首班车几点", "首班车几点", "查询首班车"],
+            phrases: ["用城轨通查询\(\.$station)首班车", "城轨通查询\(\.$station)首班车", "\(.applicationName)查询\(\.$station)首班车", "\(.applicationName)\(\.$station)首班车", "查询\(\.$station)首班车", "\(.applicationName)首班车几点", "首班车几点", "查询首班车"],
             shortTitle: "查询首班车",
             systemImageName: "clock"
         )
         AppShortcut(
             intent: LastTrainIntent(),
-            phrases: ["\(.applicationName)查询\(\.$station)末班车", "\(.applicationName)\(\.$station)末班车", "查询\(\.$station)末班车", "\(.applicationName)末班车几点", "末班车几点", "查询末班车"],
+            phrases: ["用城轨通查询\(\.$station)末班车", "城轨通查询\(\.$station)末班车", "\(.applicationName)查询\(\.$station)末班车", "\(.applicationName)\(\.$station)末班车", "查询\(\.$station)末班车", "\(.applicationName)末班车几点", "末班车几点", "查询末班车"],
             shortTitle: "查询末班车",
             systemImageName: "clock.fill"
         )
@@ -1109,31 +1113,31 @@ struct SubwayToolsShortcuts: AppShortcutsProvider {
             // station picker. The older 从…到… forms stay as
             // alternates; the no-parameter forms still fall back
             // to the requestValueDialog questions.
-            phrases: ["\(.applicationName)从\(\.$from)出发到达\(\.$to)", "从\(\.$from)出发到达\(\.$to)", "\(.applicationName)从\(\.$from)到\(\.$to)", "从\(\.$from)到\(\.$to)怎么走", "用 \(.applicationName) 规划路线", "规划路线"],
+            phrases: ["用城轨通从\(\.$from)出发到达\(\.$to)", "城轨通从\(\.$from)出发到达\(\.$to)", "\(.applicationName)从\(\.$from)出发到达\(\.$to)", "从\(\.$from)出发到达\(\.$to)", "\(.applicationName)从\(\.$from)到\(\.$to)", "从\(\.$from)到\(\.$to)怎么走", "用 \(.applicationName) 规划路线", "用城轨通规划路线", "规划路线"],
             shortTitle: "规划路线",
             systemImageName: "arrow.triangle.2.circlepath"
         )
         AppShortcut(
             intent: NearestStationIntent(),
-            phrases: ["\(.applicationName)最近的地铁站", "最近的地铁站", "离我最近的地铁站", "最近的车站"],
+            phrases: ["用城轨通找最近的地铁站", "城轨通最近的地铁站", "\(.applicationName)最近的地铁站", "最近的地铁站", "离我最近的地铁站", "最近的车站"],
             shortTitle: "最近的车站",
             systemImageName: "location"
         )
         AppShortcut(
             intent: OpenLineMapIntent(),
-            phrases: ["\(.applicationName)打开线路图", "打开线路图", "看线路图"],
+            phrases: ["用城轨通打开线路图", "城轨通打开线路图", "\(.applicationName)打开线路图", "打开线路图", "看线路图"],
             shortTitle: "打开线路图",
             systemImageName: "map"
         )
         AppShortcut(
             intent: StationDiagramIntent(),
-            phrases: ["\(.applicationName)打开\(\.$station)结构图", "\(.applicationName)\(\.$station)结构图", "\(.applicationName)打开车站结构图", "打开车站结构图"],
+            phrases: ["用城轨通打开\(\.$station)结构图", "城轨通打开\(\.$station)结构图", "\(.applicationName)打开\(\.$station)结构图", "\(.applicationName)\(\.$station)结构图", "\(.applicationName)打开车站结构图", "打开车站结构图"],
             shortTitle: "打开车站结构图",
             systemImageName: "cube"
         )
         AppShortcut(
             intent: TimetableIntent(),
-            phrases: ["\(.applicationName)查看时刻表", "查询车站首末班车时间", "查看时刻表", "时刻表"],
+            phrases: ["用城轨通查看时刻表", "城轨通查看时刻表", "\(.applicationName)查看时刻表", "查询车站首末班车时间", "查看时刻表", "时刻表"],
             shortTitle: "查看时刻表",
             systemImageName: "calendar"
         )
