@@ -304,14 +304,16 @@ final class AppearanceView: UIView {
         glassTitleLabel.textColor = .label
         glassCardView.addSubview(glassTitleLabel)
         glassTitleLabel.translatesAutoresizingMaskIntoConstraints = false
-        let scopes: [(String, String)] = [("master", glassMasterTitle), ("tab", glassTabTitle), ("general", glassGeneralTitle), ("query", glassQueryTitle)]
+        // 26H06 (user: '就保留一个滑杆' + '去掉左侧文字'): ONE
+        // slider, no left label — it drives all three scopes
+        // together, like Apple's own Liquid Glass page. The
+        // per-scope titles are no longer shown.
+        _ = glassTabTitle; _ = glassGeneralTitle; _ = glassQueryTitle
+        let scopes: [(String, String)] = [("master", glassMasterTitle)]
         var prevRow: UIView = glassTitleLabel
-        for (scope, title) in scopes {
+        for (scope, _) in scopes {
             let row = UIView()
-            let lab = UILabel()
-            lab.text = title
-            lab.font = UIFont.systemFont(ofSize: 15)
-            lab.textColor = .label
+            let lab = UILabel() // tuple placeholder only; not shown
             let slider = UISlider()
             slider.minimumValue = 0
             slider.maximumValue = 100
@@ -324,14 +326,11 @@ final class AppearanceView: UIView {
             val.textColor = .secondaryLabel
             val.textAlignment = .right
             val.text = "0%"
-            for v in [lab, slider, val] { v.translatesAutoresizingMaskIntoConstraints = false; row.addSubview(v) }
+            for v in [slider, val] { v.translatesAutoresizingMaskIntoConstraints = false; row.addSubview(v) }
             row.translatesAutoresizingMaskIntoConstraints = false
             glassCardView.addSubview(row)
             NSLayoutConstraint.activate([
-                lab.leadingAnchor.constraint(equalTo: row.leadingAnchor),
-                lab.centerYAnchor.constraint(equalTo: row.centerYAnchor),
-                lab.widthAnchor.constraint(equalToConstant: 72),
-                slider.leadingAnchor.constraint(equalTo: lab.trailingAnchor, constant: 8),
+                slider.leadingAnchor.constraint(equalTo: row.leadingAnchor),
                 slider.centerYAnchor.constraint(equalTo: row.centerYAnchor),
                 val.leadingAnchor.constraint(equalTo: slider.trailingAnchor, constant: 8),
                 val.trailingAnchor.constraint(equalTo: row.trailingAnchor),
@@ -456,6 +455,12 @@ final class AppearanceView: UIView {
         glassPage.backgroundColor = .systemBackground
         glassPage.isHidden = true
         previewCard.applyAppleCorner(radius: 28)
+        // 26H06 fix (user screenshot: photo corners poke past the
+        // card's rounded corners): iOS 26 cornerConfiguration does
+        // not clip subviews to the corner shape, so set the layer
+        // radius too — clipsToBounds then clips the photo.
+        previewCard.layer.cornerRadius = 28
+        previewCard.layer.cornerCurve = .continuous
         previewCard.clipsToBounds = true
         previewCard.backgroundColor = .secondarySystemBackground
         previewImage.contentMode = .scaleAspectFill
@@ -663,7 +668,10 @@ final class AppearanceView: UIView {
         if #available(iOS 26.0, *) {
             let e = UIGlassEffect(style: .regular)
             if opacity > 0.001 {
-                let a = CGFloat(min(max(opacity, 0), 1))
+                // 26H06 fix (user: '应该是变模糊 不是变深'): cap the
+                // tint alpha so the slider frosts the glass instead
+                // of painting it solid black/white at 100%.
+                let a = CGFloat(min(max(opacity, 0), 1)) * 0.45
                 e.tintColor = UIColor(dynamicProvider: { trait in
                     trait.userInterfaceStyle == .dark ? UIColor(white: 0, alpha: a) : UIColor(white: 1, alpha: a)
                 })
@@ -779,12 +787,8 @@ final class AppearanceView: UIView {
             row.value.text = "\(Int(sender.value.rounded()))%"
         }
         if scope == "master" {
-            // Master drives all three scopes together.
-            for row in glassRows where row.scope != "master" {
-                row.slider.value = sender.value
-                row.value.text = "\(Int(sender.value.rounded()))%"
-                onGlassChange?(row.scope, v)
-            }
+            // The single slider drives all three scopes together.
+            for s in ["tab", "general", "query"] { onGlassChange?(s, v) }
             queryOpacity = v
             updatePreviewGlass()
         } else {

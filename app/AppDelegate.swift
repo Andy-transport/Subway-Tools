@@ -5257,7 +5257,10 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         if #available(iOS 26.0, *) {
             let e = UIGlassEffect(style: clear ? .clear : .regular)
             if opacity > 0.001 {
-                let a = CGFloat(min(max(opacity, 0), 1))
+                // 26H06 fix (user: '应该是变模糊 不是变深'): cap the
+                // tint alpha so the slider frosts the glass instead
+                // of painting it solid black/white at 100%.
+                let a = CGFloat(min(max(opacity, 0), 1)) * 0.45
                 e.tintColor = UIColor(dynamicProvider: { trait in
                     trait.userInterfaceStyle == .dark ? UIColor(white: 0, alpha: a) : UIColor(white: 1, alpha: a)
                 })
@@ -5274,7 +5277,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     func applyGlassSettings() {
         if let ap = tabAppearance {
             if glassTab > 0.001 {
-                let a = CGFloat(min(max(glassTab, 0), 1))
+                let a = CGFloat(min(max(glassTab, 0), 1)) * 0.45
                 ap.backgroundColor = UIColor(dynamicProvider: { trait in
                     trait.userInterfaceStyle == .dark ? UIColor(white: 0, alpha: a) : UIColor(white: 1, alpha: a)
                 })

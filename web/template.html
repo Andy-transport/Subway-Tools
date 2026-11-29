@@ -2887,7 +2887,7 @@
 				</div>
 								</div>
 				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
-				<div class="more-sub" v-show="showCitySub">
+				<div class="more-sub" data-subflag="showCitySub" v-show="showCitySub">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="closeCitySub"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
 						<div class="more-sub-title">{{ t('more.switchCity') }}</div>
@@ -2919,7 +2919,7 @@
 				</div>
 				</transition>
 				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
-				<div class="more-sub" v-show="showLangSub">
+				<div class="more-sub" data-subflag="showLangSub" v-show="showLangSub">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="showLangSub = false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
 						<div class="more-sub-title">{{ t('more.lang') }}</div>
@@ -2933,7 +2933,7 @@
 				</div>
 				</transition>
 				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
-				<div class="more-sub" v-show="showWhatsNewSub && relSel < 0">
+				<div class="more-sub" data-subflag="showWhatsNewSub" v-show="showWhatsNewSub && relSel < 0">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="showWhatsNewSub = false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
 						<div class="more-sub-title">{{ t('more.whatsnew.title') }}</div>
@@ -2951,7 +2951,7 @@
 				</div>
 				</transition>
 				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
-				<div class="more-sub" v-show="showWhatsNewSub && relSel >= 0">
+				<div class="more-sub" data-subflag="showWhatsNewSub" v-show="showWhatsNewSub && relSel >= 0">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="relSel = -1"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
 						<div class="more-sub-title">{{ t('more.whatsnew.title') }}</div>
@@ -2962,7 +2962,7 @@
 				</div>
 				</transition>
 				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
-				<div class="more-sub" v-show="showUpcomingSub">
+				<div class="more-sub" data-subflag="showUpcomingSub" v-show="showUpcomingSub">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="showUpcomingSub = false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
 						<div class="more-sub-title">{{ t('more.upcoming') }}</div>
@@ -2977,7 +2977,7 @@
 				</div>
 				</transition>
 				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
-				<div class="more-sub" v-show="showRankingSub">
+				<div class="more-sub" data-subflag="showRankingSub" v-show="showRankingSub">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="showRankingSub = false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
 						<div class="more-sub-title">{{ t('more.ranking') }}</div>
@@ -2989,7 +2989,7 @@
 				</div>
 				</transition>
 				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
-				<div class="more-sub" v-show="showFlowSub">
+				<div class="more-sub" data-subflag="showFlowSub" v-show="showFlowSub">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="showFlowSub = false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
 						<div class="more-sub-title">{{ t('more.flow') }}</div>
@@ -3022,7 +3022,7 @@
 				</div>
 				</transition>
 				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
-				<div class="more-sub" v-show="showAppearanceSub">
+				<div class="more-sub" data-subflag="showAppearanceSub" v-show="showAppearanceSub">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="showAppearanceSub = false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
 						<div class="more-sub-title">{{ t('more.appearance') }}</div>
@@ -3045,16 +3045,13 @@
 					     module in the app). -->
 					<div class="more-section">{{ t('more.glass') }}</div>
 					<div class="more-card">
-						<div class="glass-row"><span class="glass-lab">{{ t('more.glass.master') }}</span><input class="glass-slider" type="range" min="0" max="100" step="1" :value="glassMaster" @input="setGlassMaster($event.target.value)"><span class="glass-val">{{ glassMaster }}%</span></div>
-						<div class="glass-row"><span class="glass-lab">{{ t('more.glass.tab') }}</span><input class="glass-slider" type="range" min="0" max="100" step="1" :value="glass.tab" @input="setGlass('tab', $event.target.value)"><span class="glass-val">{{ glass.tab }}%</span></div>
-						<div class="glass-row"><span class="glass-lab">{{ t('more.glass.general') }}</span><input class="glass-slider" type="range" min="0" max="100" step="1" :value="glass.general" @input="setGlass('general', $event.target.value)"><span class="glass-val">{{ glass.general }}%</span></div>
-						<div class="glass-row"><span class="glass-lab">{{ t('more.glass.query') }}</span><input class="glass-slider" type="range" min="0" max="100" step="1" :value="glass.query" @input="setGlass('query', $event.target.value)"><span class="glass-val">{{ glass.query }}%</span></div>
+						<div class="glass-row"><input class="glass-slider" type="range" min="0" max="100" step="1" :value="glassMaster" @input="setGlassMaster($event.target.value)"><span class="glass-val">{{ glassMaster }}%</span></div>
 					</div>
 					<div class="more-up-note">{{ t('more.glass.hint') }}</div>
 				</div>
 				</transition>
 				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
-				<div class="more-sub" v-show="showLocSub">
+				<div class="more-sub" data-subflag="showLocSub" v-show="showLocSub">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="showLocSub = false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
 						<div class="more-sub-title">{{ t('more.loc') }}</div>
@@ -3074,7 +3071,7 @@
 				</div>
 				</transition>
 				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
-				<div class="more-sub" v-show="showTrainSub">
+				<div class="more-sub" data-subflag="showTrainSub" v-show="showTrainSub">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="showTrainSub = false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
 						<div class="more-sub-title">{{ t('more.trains') }}</div>
@@ -3099,7 +3096,7 @@
 									</div>
 				</transition>
 				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
-				<div class="more-sub" v-show="showGeneralSub">
+				<div class="more-sub" data-subflag="showGeneralSub" v-show="showGeneralSub">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="showGeneralSub = false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
 						<div class="more-sub-title">{{ t('more.general') }}</div>
@@ -3141,7 +3138,7 @@
 				</div>
 				</transition>
 				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
-				<div class="more-sub" v-show="showTestSub">
+				<div class="more-sub" data-subflag="showTestSub" v-show="showTestSub">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="openSubPage('showGeneralSub')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
 						<div class="more-sub-title">{{ t('more.moreTools') }}</div>
@@ -3168,7 +3165,7 @@
 				</div>
 				</transition>
 				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
-				<div class="more-sub" v-show="showReservedSub">
+				<div class="more-sub" data-subflag="showReservedSub" v-show="showReservedSub">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="openSubPage('showTestSub')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
 						<div class="more-sub-title">{{ t('more.reserved') }}</div>
@@ -3190,7 +3187,7 @@
 				</div>
 				</transition>
 				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
-				<div class="more-sub" v-show="showSiriSub">
+				<div class="more-sub" data-subflag="showSiriSub" v-show="showSiriSub">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="openSubPage('showGeneralSub')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
 						<div class="more-sub-title">{{ t('more.siri') }}</div>
@@ -3205,7 +3202,7 @@
 				</div>
 				</transition>
 				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
-				<div class="more-sub" v-show="showPrivacySub">
+				<div class="more-sub" data-subflag="showPrivacySub" v-show="showPrivacySub">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="showPrivacySub = false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
 						<div class="more-sub-title">{{ t('more.privacy') }}</div>
@@ -3216,7 +3213,7 @@
 				</div>
 				</transition>
 				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
-				<div class="more-sub" v-show="showCommonCitySub">
+				<div class="more-sub" data-subflag="showCommonCitySub" v-show="showCommonCitySub">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="openSubPage('showProfileSub')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
 						<div class="more-sub-title">{{ t('profile.commonCity') }}</div>
@@ -3228,7 +3225,7 @@
 				</div>
 				</transition>
 				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
-				<div class="more-sub" v-show="showBriefingSub">
+				<div class="more-sub" data-subflag="showBriefingSub" v-show="showBriefingSub">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="showBriefingSub = false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
 						<div class="more-sub-title">{{ t('more.briefing') }}</div>
@@ -3241,7 +3238,7 @@
 				</div>
 				</transition>
 				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
-				<div class="more-sub more-sub-static" v-show="showAboutSub">
+				<div class="more-sub more-sub-static" data-subflag="showAboutSub" v-show="showAboutSub">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="showAboutSub = false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
 						<div class="more-sub-title">{{ t('more.about') }}</div>
@@ -3263,7 +3260,7 @@
 				</div>
 				</transition>
 				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
-				<div class="more-sub more-sub-static" v-show="showProfileSub">
+				<div class="more-sub more-sub-static" data-subflag="showProfileSub" v-show="showProfileSub">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="showProfileSub = false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
 						<div class="more-sub-title">{{ t('profile.title') }}</div>
@@ -7375,12 +7372,30 @@ function titlePy(py) {
 							// Settings home beneath the sub-page and
 							// the gesture ended without the finisher
 							// running (interrupted), put it back.
-							if (this._edgeRevealedMain && !this._edgeBusyEl && this.anySubViewOpen && sheet) {
+							// 26H06 fix (device: home list + sub-page
+							// stacked and scrollable after tapping
+							// 客流数据): enforce final visibility
+							// from state, not just the drag case —
+							// an interrupted v-show transition or a
+							// drag reveal whose finisher cleared the
+							// flag without hiding can strand the
+							// home (or a closed sub-page) visible
+							// in flow under the open page. Hide-only:
+							// Vue owns showing; the sweep only ever
+							// hides what state says is closed.
+							if (!this._edgeBusyEl && sheet) {
 								var _mm = sheet.querySelector('.more-main');
 								// 26G142: also drop the drag-reveal
 								// animation suppression (see edgeEngage).
-								if (_mm) { _mm.style.display = 'none'; _mm.style.animation = ''; }
-								this._edgeRevealedMain = false;
+								if (_mm && this.anySubViewOpen) { _mm.style.display = 'none'; _mm.style.animation = ''; }
+								if (this._edgeRevealedMain) this._edgeRevealedMain = false;
+								var _subs2 = sheet.querySelectorAll('.more-sub[data-subflag]');
+								for (var _si = 0; _si < _subs2.length; _si++) {
+									var _se = _subs2[_si];
+									if (_se === this._edgeBusyEl) continue;
+									var _sf = _se.getAttribute('data-subflag');
+									if (_sf && !this[_sf] && _se.style.display !== 'none') _se.style.display = 'none';
+								}
 							}
 							// 26G141: the panel-family drag elements
 							// (route detail / timetable views) get the
@@ -7956,8 +7971,10 @@ function titlePy(py) {
 						try { window.localStorage.setItem('metro-glass', JSON.stringify(this.glass)); } catch (e) {}
 						try {
 							var el = document.documentElement;
-							el.style.setProperty('--glass-general', String(this.glass.general / 100));
-							el.style.setProperty('--glass-query', String(this.glass.query / 100));
+							// 26H06 fix (user: '应该是变模糊 不是变深'): cap
+							// the alpha so 100% frosts instead of going solid.
+							el.style.setProperty('--glass-general', String(this.glass.general / 100 * 0.45));
+							el.style.setProperty('--glass-query', String(this.glass.query / 100 * 0.45));
 						} catch (e) {}
 						if (post) {
 							try {
@@ -11819,6 +11836,11 @@ function titlePy(py) {
 						if (this._edgeForceFinish) { try { this._edgeForceFinish(); } catch (e) {} }
 						var subs = ['showCitySub', 'showLangSub', 'showWhatsNewSub', 'showUpcomingSub', 'showRankingSub', 'showFlowSub', 'showAppearanceSub', 'showLocSub', 'showTrainSub', 'showGeneralSub', 'showBriefingSub', 'showAboutSub', 'showProfileSub', 'showTestSub', 'showReservedSub', 'showCommonCitySub', 'showSiriSub', 'showPrivacySub'];
 						for (var i = 0; i < subs.length; i++) this[subs[i]] = (subs[i] === key);
+						// 26H06 fix: sub-page -> sub-page does not
+						// flip anySubViewOpen, so its watcher never
+						// schedules the settle sweep — schedule it
+						// here so stranded pages always self-heal.
+						this.scheduleSubSettle();
 						this.reportPwBtnFrame();
 						// 26H04: opening 客流数据 auto-scrolls the
 						// current city's row into view at the top
@@ -11865,7 +11887,7 @@ function titlePy(py) {
 						var self = this; this.$nextTick(function() { self.reportPwBtnFrame(); });
 					},
 					unlockTest() {
-						var want = this.testTool === 'rmp' ? 'ASDF-BJ-2184' : 'aB3xK8mP2vL5nQ4z';
+						var want = this.testTool === 'rmp' ? 'ASDF-BJ-2184' : 'ASDF-BJ-0211';
 						if ((this.testPw || '').trim() === want) { this.testUnlocked = true; this.testPwErr = false; }
 						else { this.testPwErr = true; }
 						var self = this; this.$nextTick(function() { self.reportPwBtnFrame(); });
@@ -13030,6 +13052,11 @@ function titlePy(py) {
 					var _edgeX = null, _edgeY = null;
 					var _edgeEl = null, _edgeEngaged = false, _edgeDone = false;
 					var _edgeDx = 0, _edgeDy = 0, _edgeTok = 0, _edgeSavedScroll = 0;
+					// 26H06 (user gesture-finish recipe): recent
+					// drag samples for release velocity — a fast
+					// flick commits at a smaller distance, a slow
+					// tiny drag cancels (see edgeDecide).
+					var _edgeVel = [];
 					// 26G141: which family the tracked element belongs
 					// to — 'sheet' (Settings sub-page inside #moreSheet,
 					// the original machinery) or 'panel' (route detail
@@ -13273,6 +13300,15 @@ function titlePy(py) {
 						function finish() {
 							if (finished || _edgeTok !== tok) return;
 							finished = true;
+							// 26H06 (user recipe point 1): explicitly
+							// set the final position before the
+							// finisher cleans up — if rAF stalled and
+							// only the setTimeout fallback fired, the
+							// page still lands exactly on the target
+							// (0 = snapped back, full width = gone),
+							// never stranded mid-slide.
+							self._edgeDragDx = targetDx;
+							el.style.transform = 'translate3d(' + targetDx + 'px, 0, 0)';
 							finisher();
 						}
 						function step(ts) {
@@ -13512,14 +13548,50 @@ function titlePy(py) {
 							self.scheduleSubSettle();
 						});
 					}
+					// 26H06 (user recipe point 4): release velocity
+					// from the drag samples of the last 120ms, in
+					// px/ms. 0 when there are not enough samples.
+					function edgeReleaseVelocity() {
+						var now = Date.now(), first = null, last = null;
+						for (var i = 0; i < _edgeVel.length; i++) {
+							if (now - _edgeVel[i].t <= 120) { if (!first) first = _edgeVel[i]; last = _edgeVel[i]; }
+						}
+						if (!first || !last || last === first || last.t <= first.t) return 0;
+						return (last.x - first.x) / (last.t - first.t);
+					}
 					function edgeDecide(dx, dy) {
 						if (_edgeDone) return;
 						_edgeDone = true;
+						// Commit needs real intent: dragged past
+						// 60px, or a fast flick (>0.45px/ms) past
+						// 24px. Anything smaller/slower is a
+						// cancel — snap back, never enter the
+						// commit flow.
+						var commit = (dx > 60 || (edgeReleaseVelocity() > 0.45 && dx > 24)) && dy <= 40;
 						if (_edgeEngaged && _edgeEl) {
-							if (dx > 60 && dy <= 40) edgeComplete(); else edgeSettleBack();
-						} else if (dx > 60 && dy <= 40) {
+							if (commit) edgeComplete(); else edgeSettleBack();
+						} else if (commit) {
 							self.goBack();
 						}
+					}
+					// 26H06 (user recipe point 3): ONE finisher for
+					// both touchend and touchcancel — a cancelled
+					// sequence (system gesture, recognizer takeover)
+					// runs the exact same disarm + snap-back path,
+					// so cleanup can never be skipped by the
+					// cancel route.
+					function edgeFinishGesture(cancelled, dx, dy, nativeOwns) {
+						_edgeX = null; _edgeY = null;
+						self._nativeEdgePan = false;
+						if (_edgeDone) return;
+						if (cancelled) {
+							if (_edgeEngaged && _edgeEl) { _edgeDone = true; edgeSettleBack(); }
+							_edgeEngaged = false;
+							return;
+						}
+						if (_edgeEngaged && _edgeEl) { edgeDecide(dx, dy); return; }
+						_edgeEl = null;
+						if (dx > 60 && dy <= 40 && !nativeOwns) { _edgeDone = true; self.goBack(); }
 					}
 					// 26G141: native-driven drag — a swipe that starts
 					// ON the native back button (top-left) never
@@ -13573,6 +13645,8 @@ function titlePy(py) {
 						if (!self._edgeNativeDriven || !_edgeEl || _edgeDone) return;
 						self._edgeLastTouchAt = Date.now();
 						_edgeDx = dx;
+						_edgeVel.push({ x: dx, t: Date.now() });
+						if (_edgeVel.length > 8) _edgeVel.shift();
 						if (!_edgeEngaged) {
 							if (dx > 8) edgeEngage(); else return;
 						}
@@ -13630,7 +13704,7 @@ function titlePy(py) {
 							self._edgeDragDx = 0;
 							edgeReportDragFrames();
 						}
-						_edgeDone = false; _edgeEngaged = false; _edgeDx = 0; _edgeDy = 0;
+						_edgeDone = false; _edgeEngaged = false; _edgeDx = 0; _edgeDy = 0; _edgeVel = [];
 						if (t && t.clientX <= 24 && self.anySubViewOpen && !structZoomed) {
 							_edgeX = t.clientX; _edgeY = t.clientY;
 							// 26G141: Settings subs (sheet) + route
@@ -13646,6 +13720,8 @@ function titlePy(py) {
 						if (!t) return;
 						var dx = t.clientX - _edgeX, dy = t.clientY - _edgeY;
 						_edgeDx = dx; _edgeDy = dy;
+						_edgeVel.push({ x: dx, t: Date.now() });
+						if (_edgeVel.length > 8) _edgeVel.shift();
 						if (!_edgeEngaged) {
 							if (Math.abs(dy) > 12 && Math.abs(dy) >= dx) { _edgeX = null; _edgeY = null; _edgeEl = null; return; }
 							if (dx > 8 && dx > Math.abs(dy)) edgeEngage(); else return;
@@ -13689,13 +13765,8 @@ function titlePy(py) {
 						var t = e.changedTouches && e.changedTouches[0];
 						var dx = t ? t.clientX - _edgeX : _edgeDx;
 						var dy = t ? Math.abs(t.clientY - _edgeY) : Math.abs(_edgeDy);
-						var nativeOwns = self._nativeEdgePan;
-						_edgeX = null; _edgeY = null;
-						self._nativeEdgePan = false;
-						if (_edgeDone) return;
-						if (_edgeEngaged && _edgeEl) { edgeDecide(dx, dy); return; }
-						_edgeEl = null;
-						if (dx > 60 && dy <= 40 && !nativeOwns) { _edgeDone = true; self.goBack(); }
+						// 26H06: shared finisher with touchcancel.
+						edgeFinishGesture(false, dx, dy, self._nativeEdgePan);
 					}, { passive: true });
 					// 26F131 C: a cancelled touch (the native edge-pan
 					// recognizer taking over, a system gesture) must
@@ -13705,11 +13776,9 @@ function titlePy(py) {
 					document.addEventListener('touchcancel', function() {
 						self._edgeTouchDown = false;
 						self._edgeLastTouchAt = Date.now();
-						var wasEngaged = _edgeEngaged && _edgeEl && !_edgeDone;
-						_edgeX = null; _edgeY = null;
-						self._nativeEdgePan = false;
-						if (wasEngaged) { _edgeDone = true; edgeSettleBack(); }
-						_edgeEngaged = false;
+						// 26H06: shared finisher with touchend —
+						// cancelled = always snap back.
+						edgeFinishGesture(true, _edgeDx, Math.abs(_edgeDy), false);
 						if (self.anySubViewOpen) self.scheduleSubSettle();
 					}, { passive: true });
 					// Row press highlight (26D100): JS-managed .pressing
