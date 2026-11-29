@@ -161,6 +161,12 @@ struct FirstLastEntry: TimelineEntry {
     /// snapshot/static entries leave it nil. Remove once the
     /// grey-placeholder fault layer is identified.
     var probeStationID: String? = nil
+    /// Static-widget station switcher (2026-11-30, user request
+    /// "静态小组件添加自己切换车站"): true only for entries
+    /// from FirstLastStaticProvider — the view then shows the
+    /// 上一站/下一站 buttons (iOS 17+ Button(intent:)). The
+    /// AppIntent-configured widget never sets it.
+    var stationSwitcher: Bool = false
 }
 
 @available(iOS 17.0, *)
@@ -321,8 +327,37 @@ struct FirstLastTrainView: View {
                 .font(.subheadline)
                 .foregroundColor(.secondary)
             stageTag("无数据")
+            stationSwitcherRow
         }
         .padding(12)
+    }
+
+    /// Static-widget station stepper (2026-11-30): 上一站 /
+    /// 下一站 buttons cycling through ALL stations of the
+    /// widget's city (user clarified: no line-level stepping).
+    /// Interactive widgets need iOS 17+ (Button(intent:));
+    /// below that the row is omitted and the static widget
+    /// keeps showing its stored station. Only rendered when
+    /// entry.stationSwitcher (static provider entries); the
+    /// AppIntent widget never sets it.
+    @ViewBuilder
+    private var stationSwitcherRow: some View {
+        if entry.stationSwitcher {
+            if #available(iOS 17.0, *) {
+                HStack(spacing: 4) {
+                    Button(intent: StaticStationStepIntent(delta: -1)) {
+                        Text("‹ 上一站")
+                    }
+                    Spacer()
+                    Button(intent: StaticStationStepIntent(delta: 1)) {
+                        Text("下一站 ›")
+                    }
+                }
+                .font(.caption2)
+                .foregroundColor(.secondary)
+                .buttonStyle(.plain)
+            }
+        }
     }
 
     /// TEMPORARY stage marker (2026-11-29 grey-placeholder hunt):
@@ -362,6 +397,7 @@ struct FirstLastTrainView: View {
                     .font(.caption2)
                     .foregroundColor(.secondary)
             }
+            stationSwitcherRow
         }
         .padding(12)
     }
@@ -378,6 +414,7 @@ struct FirstLastTrainView: View {
                     .font(.caption2)
                     .foregroundColor(.secondary)
             }
+            stationSwitcherRow
         }
         .padding(12)
     }
@@ -575,10 +612,14 @@ struct FirstLastDiagnosticWidget: Widget {
 // line) once diagnosed.
 
 struct FirstLastStaticProvider: TimelineProvider {
-    // Hardcoded comparison station: bj|安贞门 (Beijing Line 10,
-    // verified present in the appex timetable data).
-    private let cityKey = "bj"
-    private let stationName = "安贞门"
+    // The widget's city stays Beijing (the static widget has
+    // no configuration UI); the STATION within it is
+    // user-steppable since 2026-11-30 (StaticWidgetStationStore
+    // + StaticStationStepIntent below — station-level only,
+    // no line stepping, per user clarification). 安贞门
+    // remains the fallback station when nothing is stored yet.
+    private let cityKey = StaticWidgetStationStore.cityKey
+    private let stationName = StaticWidgetStationStore.defaultStationName
 
     func placeholder(in context: Context) -> FirstLastEntry {
         firstLastLog.notice("static placeholder")
@@ -620,17 +661,23 @@ struct FirstLastStaticProvider: TimelineProvider {
                            configured: base.configured,
                            stationName: base.stationName,
                            cityName: base.cityName,
-                           lines: base.lines)
+                           lines: base.lines,
+                           stationSwitcher: base.stationSwitcher)
         }
         completion(Timeline(entries: entries, policy: .atEnd))
     }
 
     private func entry(at date: Date) -> FirstLastEntry {
-        FirstLastEntry(date: date,
-                       configured: true,
-                       stationName: stationName,
-                       cityName: WidgetData.cityName(cityKey),
-                       lines: WidgetData.lines(city: cityKey, station: stationName))
+        // Station comes from the stepper store (extension's own
+        // UserDefaults); fall back to the hardcoded comparison
+        // station when the store has nothing usable.
+        let name = StaticWidgetStationStore.currentStation() ?? stationName
+        return FirstLastEntry(date: date,
+                              configured: true,
+                              stationName: name,
+                              cityName: WidgetData.cityName(cityKey),
+                              lines: WidgetData.lines(city: cityKey, station: name),
+                              stationSwitcher: true)
     }
 
     /// Copy of FirstLastProvider.dateToday (that one is private
@@ -652,7 +699,98 @@ struct FirstLastStaticWidget: Widget {
             FirstLastTrainView(entry: entry)
         }
         .configurationDisplayName("首末班车·静态")
-        .description("临时对照小组件：静态配置 + 安贞门真实首末班数据")
+        .description("临时对照小组件：静态配置 + 真实首末班数据，可点按钮切换车站")
         .supportedFamilies([.systemSmall, .systemMedium])
+    }
+}
+
+// MARK: - Static-widget station stepping (2026-11-30)
+//
+// User request: the static widget should let the user pick
+// its station ("自己选择车站"), station-level only — no
+// line stepping (user clarification "不包括线路"). Two
+// buttons cycle through ALL stations of the widget's city
+// in the index's stable order. State lives in the
+// EXTENSION's own UserDefaults.standard (no suiteName, no
+// App Group — the appex has no App Group entitlement and
+// its data path is the bundled timetable/ anyway).
+// Interactive widget buttons need iOS 17+; the intent is
+// gated, and FirstLastTrainView only renders the buttons
+// inside an #available check, so 16.1 keeps the old
+// read-only static widget.
+
+enum StaticWidgetStationStore {
+    /// The static widget's fixed city (it has no
+    /// configuration UI).
+    static let cityKey = "bj"
+    /// Shown when nothing is stored yet — the original
+    /// hardcoded comparison station.
+    static let defaultStationName = "安贞门"
+
+    private static let cityStoreKey = "staticWidget.city"
+    private static let indexStoreKey = "staticWidget.stationIndex"
+
+    /// All stations of the widget's city, in the timetable
+    /// index's order (stable across launches).
+    static func stations() -> [String] {
+        WidgetData.allStations().filter { $0.city == cityKey }.map { $0.station }
+    }
+
+    /// Index of the currently selected station. Falls back
+    /// to the default station (else the first) when nothing
+    /// is stored, the stored city differs, or the stored
+    /// index is out of range.
+    static func currentIndex(stations: [String]) -> Int {
+        let defaults = UserDefaults.standard
+        if defaults.string(forKey: cityStoreKey) == cityKey,
+           let idx = defaults.object(forKey: indexStoreKey) as? Int,
+           stations.indices.contains(idx) {
+            return idx
+        }
+        return stations.firstIndex(of: defaultStationName) ?? 0
+    }
+
+    static func currentStation() -> String? {
+        let list = stations()
+        guard !list.isEmpty else { return nil }
+        return list[currentIndex(stations: list)]
+    }
+
+    /// Move the selection by `delta` stations, wrapping
+    /// around, and persist it.
+    static func step(delta: Int) {
+        let list = stations()
+        guard !list.isEmpty else { return }
+        let cur = currentIndex(stations: list)
+        let next = ((cur + delta) % list.count + list.count) % list.count
+        let defaults = UserDefaults.standard
+        defaults.set(next, forKey: indexStoreKey)
+        defaults.set(cityKey, forKey: cityStoreKey)
+        firstLastLog.notice("static step delta=\(delta) station=\(list[next], privacy: .public) index=\(next)")
+    }
+}
+
+/// Plain (non-configuration) AppIntent behind the static
+/// widget's 上一站/下一站 buttons. Lives in the appex, so
+/// build.sh step 2c harvests it into the appex's
+/// Metadata.appintents with the rest of this file.
+/// isDiscoverable=false keeps it out of Shortcuts/Siri —
+/// it only exists for the widget buttons.
+@available(iOS 17.0, *)
+struct StaticStationStepIntent: AppIntent {
+    static var title: LocalizedStringResource = "切换车站"
+    static var description = IntentDescription("切换静态小组件显示的车站")
+    static var isDiscoverable: Bool = false
+
+    @Parameter(title: "步进")
+    var delta: Int
+
+    init() {}
+    init(delta: Int) { self.delta = delta }
+
+    func perform() async throws -> some IntentResult {
+        StaticWidgetStationStore.step(delta: delta)
+        WidgetCenter.shared.reloadTimelines(ofKind: "FirstLastStaticWidget")
+        return .result()
     }
 }
