@@ -276,19 +276,39 @@ enum SubwayTimetable {
     }
 
     static func entities(matching raw: String) -> [StationEntity] {
+        // Normalize: Siri/Shortcuts may pass spaces inside the name
+        // or trailing sentence punctuation (station names have
+        // neither, so stripping them is safe).
         let q = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            .components(separatedBy: CharacterSet.whitespacesAndNewlines
+                .union(CharacterSet(charactersIn: "，。！？；：")))
+            .joined()
         guard !q.isEmpty else { return [] }
         let variants = candidates(q)
-        var exact: [StationEntity] = []
+        let cur = currentCity()
+        var exactCurrent: [StationEntity] = []
+        var exactOther: [StationEntity] = []
         var fuzzy: [StationEntity] = []
         for item in allStations() {
             if variants.contains(item.station) {
-                exact.append(stationEntity(city: item.city, station: item.station))
+                let e = stationEntity(city: item.city, station: item.station)
+                if item.city == cur { exactCurrent.append(e) } else { exactOther.append(e) }
             } else if item.station.contains(q) {
                 fuzzy.append(stationEntity(city: item.city, station: item.station))
             }
         }
-        return Array((exact + fuzzy).prefix(50))
+        // Exact name (incl. dropped 站 suffix) wins ALONE: mixing
+        // substring hits in made Siri ask "哪一个？" for every name
+        // that is a substring of another （六里桥 vs 六里桥东， 东四
+        // vs 东四十条） and for cross-city duplicates （安定门 in
+        // Beijing and Xi'an). Same-name stations in other cities
+        // only surface when the current city has no exact match.
+        if !exactCurrent.isEmpty { return exactCurrent }
+        if !exactOther.isEmpty { return exactOther }
+        // No exact hit: only a few closest substring candidates —
+        // never the whole table; an empty result lets Siri run its
+        // not-found flow instead of listing stations.
+        return Array(fuzzy.prefix(10))
     }
 
     // MARK: Next last train (26H06 notifications + countdown)
