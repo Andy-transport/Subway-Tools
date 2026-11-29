@@ -3051,12 +3051,8 @@
 					     module in the app). -->
 					<div class="more-section">{{ t('more.glass') }}</div>
 					<div class="more-card">
-						<div class="glass-row"><span class="glass-lab">{{ t('more.glass.master') }}</span><input class="glass-slider" type="range" min="0" max="100" step="1" :value="glassMaster" @input="setGlassMaster($event.target.value)"><span class="glass-val">{{ glassMaster }}%</span></div>
-						<div class="glass-row"><span class="glass-lab">{{ t('more.glass.tab') }}</span><input class="glass-slider" type="range" min="0" max="100" step="1" :value="glass.tab" @input="setGlass('tab', $event.target.value)"><span class="glass-val">{{ glass.tab }}%</span></div>
-						<div class="glass-row"><span class="glass-lab">{{ t('more.glass.general') }}</span><input class="glass-slider" type="range" min="0" max="100" step="1" :value="glass.general" @input="setGlass('general', $event.target.value)"><span class="glass-val">{{ glass.general }}%</span></div>
-						<div class="glass-row"><span class="glass-lab">{{ t('more.glass.query') }}</span><input class="glass-slider" type="range" min="0" max="100" step="1" :value="glass.query" @input="setGlass('query', $event.target.value)"><span class="glass-val">{{ glass.query }}%</span></div>
+						<div class="glass-row"><input class="glass-slider" type="range" min="0" max="100" step="1" :value="glassMaster" @input="setGlassMaster($event.target.value)"><span class="glass-val">{{ glassMaster }}%</span></div>
 					</div>
-					<div class="more-up-note">{{ t('more.glass.hint') }}</div>
 				</div>
 				</transition>
 				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">

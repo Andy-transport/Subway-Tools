@@ -293,9 +293,12 @@ final class AppearanceView: UIView {
             glassCaptionLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -28),
         ])
 
-        // 26H05: Liquid Glass card — four opacity sliders
-        // (总 master + 底栏/通用/线路查询 scopes). 26H06: lives
-        // on the glass inner page under the live preview.
+        // 26H05: Liquid Glass card — opacity sliders. 26H06:
+        // lives on the glass inner page under the live preview.
+        // 26H08 (user): a SINGLE slider drives every glass
+        // surface (tab/general/query all follow it, storage
+        // keys unchanged), and the row carries no left label —
+        // just the slider and its percent value.
         glassCardView.backgroundColor = .secondarySystemBackground
         glassCardView.applyAppleCorner(radius: 28)
         glassCardView.clipsToBounds = true
@@ -304,14 +307,17 @@ final class AppearanceView: UIView {
         glassTitleLabel.textColor = .label
         glassCardView.addSubview(glassTitleLabel)
         glassTitleLabel.translatesAutoresizingMaskIntoConstraints = false
-        let scopes: [(String, String)] = [("master", glassMasterTitle), ("tab", glassTabTitle), ("general", glassGeneralTitle), ("query", glassQueryTitle)]
+        // Single slider (scope "master"): no left label. The
+        // per-scope title params stay in the init signature for
+        // the call site; the label object is kept in glassRows
+        // (never added to the hierarchy) so configureGlass /
+        // glassSliderChanged keep their existing shape.
+        let scopes: [(String, String)] = [("master", glassMasterTitle)]
         var prevRow: UIView = glassTitleLabel
         for (scope, title) in scopes {
             let row = UIView()
             let lab = UILabel()
             lab.text = title
-            lab.font = UIFont.systemFont(ofSize: 15)
-            lab.textColor = .label
             let slider = UISlider()
             slider.minimumValue = 0
             slider.maximumValue = 100
@@ -324,14 +330,11 @@ final class AppearanceView: UIView {
             val.textColor = .secondaryLabel
             val.textAlignment = .right
             val.text = "0%"
-            for v in [lab, slider, val] { v.translatesAutoresizingMaskIntoConstraints = false; row.addSubview(v) }
+            for v in [slider, val] { v.translatesAutoresizingMaskIntoConstraints = false; row.addSubview(v) }
             row.translatesAutoresizingMaskIntoConstraints = false
             glassCardView.addSubview(row)
             NSLayoutConstraint.activate([
-                lab.leadingAnchor.constraint(equalTo: row.leadingAnchor),
-                lab.centerYAnchor.constraint(equalTo: row.centerYAnchor),
-                lab.widthAnchor.constraint(equalToConstant: 72),
-                slider.leadingAnchor.constraint(equalTo: lab.trailingAnchor, constant: 8),
+                slider.leadingAnchor.constraint(equalTo: row.leadingAnchor),
                 slider.centerYAnchor.constraint(equalTo: row.centerYAnchor),
                 val.leadingAnchor.constraint(equalTo: slider.trailingAnchor, constant: 8),
                 val.trailingAnchor.constraint(equalTo: row.trailingAnchor),
@@ -340,7 +343,7 @@ final class AppearanceView: UIView {
                 row.leadingAnchor.constraint(equalTo: glassCardView.leadingAnchor, constant: 24),
                 row.trailingAnchor.constraint(equalTo: glassCardView.trailingAnchor, constant: -24),
                 row.heightAnchor.constraint(equalToConstant: 44),
-                row.topAnchor.constraint(equalTo: prevRow.bottomAnchor, constant: scope == "master" ? 10 : 2),
+                row.topAnchor.constraint(equalTo: prevRow.bottomAnchor, constant: 10),
             ])
             if scope == "master" { glassMasterSlider = slider; glassMasterValue = val }
             glassRows.append((scope, lab, slider, val))
@@ -763,7 +766,9 @@ final class AppearanceView: UIView {
     // 26H05: seed the Liquid Glass sliders from the stored
     // opacities (0...1). The master shows their average.
     func configureGlass(tab: Double, general: Double, query: Double) {
-        queryOpacity = query
+        // Single slider shows the average; the preview follows
+        // the slider, not the old per-scope query value.
+        queryOpacity = (tab + general + query) / 3
         updatePreviewGlass()
         let vals: [String: Double] = ["tab": tab, "general": general, "query": query]
         for row in glassRows {
@@ -787,11 +792,10 @@ final class AppearanceView: UIView {
             row.value.text = "\(Int(sender.value.rounded()))%"
         }
         if scope == "master" {
-            // Master drives all three scopes together.
-            for row in glassRows where row.scope != "master" {
-                row.slider.value = sender.value
-                row.value.text = "\(Int(sender.value.rounded()))%"
-                onGlassChange?(row.scope, v)
+            // The single slider drives all three scopes
+            // together (storage keys + bridge unchanged).
+            for s in ["tab", "general", "query"] {
+                onGlassChange?(s, v)
             }
             queryOpacity = v
             updatePreviewGlass()
