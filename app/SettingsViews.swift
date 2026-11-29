@@ -532,12 +532,52 @@ struct LocView: View {
 struct PrivacyView: View {
     @EnvironmentObject var store: SettingsStore
 
+    // The policy text is one string with blank-line-separated blocks:
+    // title, "updated" line, then "N. Heading\nbody" sections. Render
+    // each section as its own List section so headings read as
+    // headings (semibold) instead of one undifferentiated text blob.
+    private var blocks: [String] {
+        store.t("privacy.body")
+            .components(separatedBy: "\n\n")
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+    }
+
+    private var updatedLine: String? {
+        blocks.dropFirst().first
+    }
+
+    private var sections: [(heading: String, body: String)] {
+        blocks.dropFirst(2).map { block in
+            let lines = block.components(separatedBy: "\n")
+            let heading = lines.first ?? ""
+            let body = lines.dropFirst().joined(separator: "\n")
+            return (heading, body)
+        }
+    }
+
     var body: some View {
-        ScrollView {
-            Text(store.t("privacy.body"))
-                .font(.body)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding()
+        List {
+            if let updated = updatedLine {
+                Section {
+                    Text(updated)
+                        .font(.footnote)
+                        .foregroundColor(.secondary)
+                }
+            }
+            ForEach(sections.indices, id: \.self) { i in
+                Section {
+                    Text(sections[i].body)
+                        .font(.body)
+                        .lineSpacing(5)
+                        .padding(.vertical, 2)
+                } header: {
+                    Text(sections[i].heading)
+                        .font(.headline)
+                        .foregroundColor(.primary)
+                        .textCase(nil)
+                }
+            }
         }
         .navigationTitle(store.t("more.privacy"))
         .navigationBarTitleDisplayMode(.inline)

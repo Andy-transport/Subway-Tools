@@ -713,11 +713,17 @@ final class AppearanceView: UIView {
 
     private func previewGlassEffect(opacity: Double) -> UIVisualEffect {
         if #available(iOS 26.0, *) {
-            let e = UIGlassEffect(style: .regular)
+            // 26H08 fix (user: 「拉杆要真能调节透明度」): the
+            // preview pill mimics the 线路查询 search pill,
+            // whose real glass is .clear (makeClearGlassEffectView)
+            // — the preview used .regular, whose built-in frost
+            // left a grey layer even at 0%. .clear at 0% is
+            // almost fully transparent (blur only), and the
+            // tint alpha (same ×0.5 mapping as
+            // AppDelegate.tintedGlassEffect) drives it to
+            // noticeably occluding at 100%.
+            let e = UIGlassEffect(style: .clear)
             if opacity > 0.001 {
-                // 26H08: capped tint (same 0.5 factor as
-                // AppDelegate.tintedGlassEffect) so the preview
-                // frosts instead of going opaque at 100%.
                 let a = CGFloat(min(max(opacity, 0), 1)) * 0.5
                 e.tintColor = UIColor(dynamicProvider: { trait in
                     trait.userInterfaceStyle == .dark ? UIColor(white: 0, alpha: a) : UIColor(white: 1, alpha: a)
@@ -725,13 +731,15 @@ final class AppearanceView: UIView {
             }
             return e
         }
-        return UIBlurEffect(style: .systemMaterial)
+        return UIBlurEffect(style: .systemUltraThinMaterial)
     }
 
     private func updatePreviewGlass() {
-        let e = previewGlassEffect(opacity: queryOpacity)
-        previewCircle.effect = e
-        previewPill.effect = e
+        // Separate effect instances per view (a shared
+        // UIGlassEffect instance is not guaranteed to drive
+        // two effect views identically).
+        previewCircle.effect = previewGlassEffect(opacity: queryOpacity)
+        previewPill.effect = previewGlassEffect(opacity: queryOpacity)
     }
 
     // Initial state from the web's theme ("system" | "light" |

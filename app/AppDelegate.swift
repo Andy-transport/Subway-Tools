@@ -2283,6 +2283,12 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // and on every tab switch (setWebTab).
     var topChromeHidden = false
     var subChromeOpen = false // 26E127 fix 12: whether a native subview is actually open
+    // 26H08: true when presentAppearance opened the strip
+    // itself (native Settings flow — no web sub-view owns it
+    // underneath), so dismissAppearance must close it again.
+    // In the web flow the web sub-view owns the strip and its
+    // own subView(false) post closes it.
+    var appearanceOwnsChrome = false
 
     // 26F129 D: bottom edge of the native sub-header strip.
     // The city page's native download buttons must never cover
@@ -2294,7 +2300,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         return g.frame.maxY
     }
     func setTopChromeHidden(_ hidden: Bool) {
-        guard !splashShowing && !whatsNewShowing else { return }
+        guard !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing else { return }
         if hidden == topChromeHidden { return }
         topChromeHidden = hidden
         // 26F131 B: only the iPad floating tab pill hides on
@@ -2384,7 +2390,15 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
                 }
                 picker.onPageChange = { [weak self] page in
                     guard let self = self else { return }
-                    self.subHeaderTitle.text = page == "options" ? self.L("more.theme.options") : (page == "glass" ? self.L("more.glass") : self.L("more.appearance"))
+                    let title = page == "options" ? self.L("more.theme.options") : (page == "glass" ? self.L("more.glass") : self.L("more.appearance"))
+                    // 26H08: keep subDockTitle in sync —
+                    // applySubScrollState re-asserts it into the
+                    // label on every call (glass slider moves
+                    // included), so writing only the label let
+                    // the next re-assert clobber the picker's
+                    // page title with a stale/nil dock title.
+                    self.subDockTitle = title
+                    self.subHeaderTitle.text = title
                 }
                 picker.configure(theme: theme, effectiveDark: effectiveDark, lightAt: lightAt, darkAt: darkAt)
                 picker.translatesAutoresizingMaskIntoConstraints = false
@@ -2411,6 +2425,23 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
                 // (user 2026-11-20 screenshot: button on top of 语言).
                 self.resetSubViewBackButtonPosition()
                 self.setSubViewBackButtonVisible(true)
+                // 26H08 fix (user: 「外观两个字呢」— no title on
+                // the picker): the strip (glass + centred title)
+                // was never shown on this path — only the back
+                // button was — and applySubScrollState kept
+                // re-asserting subDockTitle (nil in the native
+                // Settings flow) over onPageChange's writes.
+                // Mirror the web subView-open path: dock the
+                // title, unhide the chrome, then refresh the
+                // header state. Ownership is captured first so
+                // dismiss only closes a strip the picker opened.
+                self.appearanceOwnsChrome = !self.subChromeOpen
+                self.subDockTitle = self.L("more.appearance")
+                self.subTimetableMode = false
+                self.subViewStatic = false
+                self.subScrolled = false
+                self.setSubChromeVisible(true)
+                self.applySubScrollState(animated: false)
                 UIView.animate(withDuration: 0.25, delay: 0, options: [.curveEaseOut]) {
                     picker.alpha = 1
                     picker.transform = .identity
@@ -2429,9 +2460,14 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // strip glass and onPageChange writes 外观 into
         // subHeaderTitle. The web flow closes the strip via its
         // subView(false) post, but the native Settings flow never
-        // posts one — so close it here the same way when no web
-        // sub-view is open underneath.
-        if !subChromeOpen {
+        // posts one — so close it here the same way when the
+        // picker opened the strip itself (appearanceOwnsChrome,
+        // captured in presentAppearance). The old `!subChromeOpen`
+        // test stopped working once presentAppearance started
+        // showing the strip (subChromeOpen is then true for the
+        // whole picker session); ownership is the real signal.
+        if appearanceOwnsChrome {
+            appearanceOwnsChrome = false
             setSubViewHeader(title: nil)
             setSubChromeVisible(false)
         }
@@ -2961,7 +2997,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         let h = (dict["height"] as? Double) ?? 0
         // 26F129 D+: also hide once the slot has scrolled fully below
         // the screen — a stale frame must never render off-row.
-        guard w > 0 && h > 0 && CGFloat(y) >= subHeaderBottomY && CGFloat(y) < view.bounds.height && currentTab == "more" && !splashShowing && !whatsNewShowing else {
+        guard w > 0 && h > 0 && CGFloat(y) >= subHeaderBottomY && CGFloat(y) < view.bounds.height && currentTab == "more" && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing else {
             mapsDownloadContainer?.isHidden = true
             return
         }
@@ -3165,7 +3201,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             departButtonIconURL = icon
             departButtonIcon = decodeDepartIcon(icon)
         }
-        guard w > 0 && h > 0 && currentTab == "transfer" && !splashShowing && !whatsNewShowing else {
+        guard w > 0 && h > 0 && currentTab == "transfer" && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing else {
             departButton?.isHidden = true
             return
         }
@@ -3223,7 +3259,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             structRouteIconURL = icon
             structRouteIcon = decodeStructIcon(icon)
         }
-        guard w > 0 && h > 0 && !stations.isEmpty && currentTab == "transfer" && !splashShowing && !whatsNewShowing else {
+        guard w > 0 && h > 0 && !stations.isEmpty && currentTab == "transfer" && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing else {
             structRouteButton?.isHidden = true
             return
         }
@@ -3289,7 +3325,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         mapLoadingLabel?.isHidden = true
     }
     func placeMapState(frame dict: [String: Any]) {
-        guard currentTab == "map" && !splashShowing && !whatsNewShowing else {
+        guard currentTab == "map" && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing else {
             hideMapStateOverlay()
             return
         }
@@ -3367,7 +3403,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         pwBackButton?.isHidden = true
     }
     func placePwButtons(frame dict: [String: Any]) {
-        guard currentTab == "more" && !splashShowing && !whatsNewShowing else {
+        guard currentTab == "more" && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing else {
             hidePwButtons()
             return
         }
@@ -3472,7 +3508,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         let y = ((dict["y"] as? Double) ?? 0) + webOffset.y
         let w = (dict["width"] as? Double) ?? 0
         let h = (dict["height"] as? Double) ?? 0
-        guard w > 0 && h > 0 && currentTab == "transfer" && !splashShowing && !whatsNewShowing else {
+        guard w > 0 && h > 0 && currentTab == "transfer" && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing else {
             railButton?.isHidden = true
             return
         }
@@ -3507,7 +3543,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         let y = ((dict["y"] as? Double) ?? 0) + webOffset.y
         let w = (dict["width"] as? Double) ?? 0
         let h = (dict["height"] as? Double) ?? 0
-        guard w > 0 && h > 0 && currentTab == "transfer" && !splashShowing && !whatsNewShowing else {
+        guard w > 0 && h > 0 && currentTab == "transfer" && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing else {
             airportButton?.isHidden = true
             return
         }
@@ -3564,7 +3600,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         let y = ((dict["y"] as? Double) ?? 0) + webOffset.y
         let w = (dict["width"] as? Double) ?? 0
         let h = (dict["height"] as? Double) ?? 0
-        guard w > 0 && h > 0 && currentTab == "transfer" && !splashShowing && !whatsNewShowing else {
+        guard w > 0 && h > 0 && currentTab == "transfer" && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing else {
             cityAppButton?.isHidden = true
             return
         }
@@ -3730,7 +3766,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     func placeCityDownloadButtons(frames: [[String: Any]]) {
         let keys = Set(frames.compactMap { $0["key"] as? String })
         for (k, b) in cityDownloadButtons where !keys.contains(k) { b.isHidden = true }
-        guard currentTab == "more" && !splashShowing && !whatsNewShowing else {
+        guard currentTab == "more" && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing else {
             for b in cityDownloadButtons.values { b.isHidden = true }
             return
         }
@@ -4412,7 +4448,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         let y = ((dict["y"] as? Double) ?? 0) + webOffset.y
         let w = (dict["width"] as? Double) ?? 0
         let h = (dict["height"] as? Double) ?? 0
-        if w > 0 && h > 0 && !splashShowing && !whatsNewShowing {
+        if w > 0 && h > 0 && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing {
             f.frame = CGRect(x: CGFloat(x), y: CGFloat(y), width: CGFloat(w), height: CGFloat(h))
             if let ph = dict["placeholder"] as? String, f.placeholder != ph { f.placeholder = ph }
             // Sync web-driven text changes (clear button, history
@@ -4525,7 +4561,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // re-show (and re-front) a switch over it — the web
         // sub-page that owns the switch is covered, so its slot
         // frame is meaningless until the picker dismisses.
-        if w > 0 && h > 0 && currentTab == "more" && !splashShowing && !whatsNewShowing && languageView == nil && appearanceView == nil && Date() >= subTransitionUntil {
+        if w > 0 && h > 0 && currentTab == "more" && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing && languageView == nil && appearanceView == nil && Date() >= subTransitionUntil {
             let size = sw.intrinsicContentSize
             var fx = CGFloat(x) + CGFloat(w) - size.width
             // 26E121 C (native backstop): a switch must never render
@@ -4717,7 +4753,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
                           y: ((r["y"] as? Double) ?? 0) + webOffset.y,
                           width: w, height: h)
         }
-        let show = currentTab == "more" && !splashShowing && !whatsNewShowing
+        let show = currentTab == "more" && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing
         // 26G142 (drag hitch): this runs on EVERY profileFrame
         // post — during a swipe-back drag, once per display
         // frame. bringSubviewToFront churns the hierarchy
@@ -4945,7 +4981,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         guard (dict["show"] as? Bool) == true,
               let name = dict["name"] as? String,
               let lines = dict["lines"] as? [[String: Any]],
-              currentTab == "map", !splashShowing, !whatsNewShowing else {
+              currentTab == "map", !splashShowing, !whatsNewShowing && !PrivacyGate.shared.isShowing else {
             hideMapCard()
             return
         }
@@ -5182,16 +5218,23 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     }
 
     // 26H05: a glass effect tinted toward frosted by `opacity`
-    // (0 = untouched system glass). The tint follows the
+    // (0 = most transparent). The tint follows the
     // interface style (white in light, black in dark) so the
     // slider reads as opacity in both modes. 26H08: the tint
     // alpha is capped at half the slider value — the slider
     // now controls frost strength, and even at 100% the
     // blurred background always shows through (frosted glass,
     // never opaque black/white). Storage stays 0-1.
+    // 26H08 fix (user: 「拉杆要真能调节透明度」): at 0% every
+    // surface is the .clear glass untinted — almost fully
+    // transparent, blur only, no grey layer left (the
+    // .regular style's built-in frost read as a grey film
+    // that never went away at 0%). Above 0 the designed
+    // style applies with the tint. Same mapping as the
+    // AppearanceView preview and the web CSS vars.
     func tintedGlassEffect(clear: Bool, opacity: Double) -> UIVisualEffect {
         if #available(iOS 26.0, *) {
-            let e = UIGlassEffect(style: clear ? .clear : .regular)
+            let e = UIGlassEffect(style: (clear || opacity <= 0.001) ? .clear : .regular)
             if opacity > 0.001 {
                 let a = CGFloat(min(max(opacity, 0), 1)) * 0.5
                 e.tintColor = UIColor(dynamicProvider: { trait in
@@ -6070,7 +6113,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     }
 
     func updatePillVisibility() {
-        let show = currentTab == "map" && !splashShowing && !whatsNewShowing
+        let show = currentTab == "map" && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing
         cityPill.isHidden = !show
         mapToolsPill.isHidden = !show
         refreshMapTopChrome()
@@ -6125,7 +6168,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // only arise via the detail→map jump (the tab bar is
         // hidden while the detail is open, so the map tab
         // cannot be reached manually in that state).
-        let show = routeDetailOpenNative && currentTab == "map" && !splashShowing && !whatsNewShowing
+        let show = routeDetailOpenNative && currentTab == "map" && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing
         if let btn = mapExitButton {
             btn.isHidden = !show
             if show {
@@ -6261,6 +6304,14 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             splash.removeFromSuperview()
             splashImageView = nil
         }
+        // 26H08: first launch (or a policy bump) asks for privacy
+        // consent before anything else — splash -> consent -> What's
+        // New -> location/notification permissions -> main UI. The
+        // chrome stays hidden through the same gate as the splash.
+        if PrivacyGate.shared.needsConsent() {
+            PrivacyGate.shared.presentConsent(on: self)
+            return
+        }
         // 26E125: if the web posted this build's What's New, show
         // the native page now — the chrome stays hidden until the
         // user confirms, exactly like the splash gate above.
@@ -6286,7 +6337,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // covers the webView and every native control (added last, on
     // top); chrome stays hidden through the whatsNewShowing gate.
     func showWhatsNewPage() {
-        guard let payload = pendingWhatsNew, !whatsNewShowing else { return }
+        guard let payload = pendingWhatsNew, !whatsNewShowing && !PrivacyGate.shared.isShowing else { return }
         whatsNewShowing = true
         pendingWhatsNew = nil
         let dark = splashDarkResolved()
@@ -6351,6 +6402,12 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         webView.evaluateJavaScript("try{localStorage.setItem('metro-lastSeenVersion','26H06')}catch(e){}", completionHandler: nil)
         whatsNewView?.removeFromSuperview()
         whatsNewView = nil
+        // 26H08: in the first-launch flow the permission step comes
+        // after the update notes, before the main UI is revealed.
+        if PrivacyGate.shared.firstFlowActive {
+            PrivacyGate.shared.presentPermissions(on: self)
+            return
+        }
         updateSideBarLayout()
         updatePillVisibility()
         // 26E127 fix 8: the What's New page was in front of the splash — the first-launch location ask goes here, after it is dismissed.
@@ -7271,7 +7328,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             // (late post), show it at once.
             if let dict = message.body as? [String: Any] {
                 pendingWhatsNew = dict
-                if !splashShowing && !whatsNewShowing { showWhatsNewPage() }
+                if !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing { showWhatsNewPage() }
             }
         } else if message.name == "splashState" {
             // 26C102: the page posts its resolved city + dark state
