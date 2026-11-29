@@ -11,8 +11,6 @@ struct TripAttributes: ActivityAttributes {
     // Fixed for the trip (set at start).
     var fromName: String
     var toName: String
-    var lineName: String
-    var themeHex: String   // 6-digit hex, city theme colour
     var totalStops: Int
     // Localized labels (the app fills these from its LANG table).
     var nextLabel: String      // e.g. "下一站" / "Next stop"
@@ -25,5 +23,9 @@ struct TripAttributes: ActivityAttributes {
         var remainingStops: Int
         var arrivalDate: Date
         var status: String   // "active" or "arrived"
+        // Current segment's line badge (26H08): in the state, not the
+        // attributes, so an update can switch it at a transfer.
+        var lineName: String
+        var themeHex: String   // 6-digit hex, current line colour
     }
 }

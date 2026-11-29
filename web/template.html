@@ -11281,13 +11281,44 @@ function titlePy(py) {
 						});
 					},
 					// ---- Live Activity trip (build 65) ----
-					// Colour for the Live Activity line badge: the first
-					// ridden segment's line colour (6-digit hex, no '#',
-					// same format as seg.color everywhere else). Falls
-					// back to the city theme colour when no segment
-					// colour is available. The widget parses the hex.
-					tripThemeHex() {
+					// Segment index containing a station index of the
+					// trip route (same span convention as tripSegIndex:
+					// a virtual walking segment counts as one station
+					// step). Used so the Live Activity badge follows
+					// the segment currently being ridden.
+					tripSegForStation(r, stationIdx) {
+						if (!r || !r.segments || !r.segments.length) return -1;
+						var acc = 0;
+						for (var i = 0; i < r.segments.length; i++) {
+							var span = r.segments[i].virtual ? 1 : r.segments[i].stops;
+							if (stationIdx < acc + span) return i;
+							acc += span;
+						}
+						return r.segments.length - 1;
+					},
+					// The ridden segment at a station index: a virtual
+					// walking segment has no train, so step forward to
+					// the next ridden segment (or back to the previous
+					// one at the route end).
+					tripRiddenSeg(r, stationIdx) {
+						var i = this.tripSegForStation(r, stationIdx);
+						if (i < 0) return null;
+						var segs = r.segments;
+						if (!segs[i].virtual) return segs[i];
+						for (var j = i + 1; j < segs.length; j++) if (!segs[j].virtual) return segs[j];
+						for (var k = i - 1; k >= 0; k--) if (!segs[k].virtual) return segs[k];
+						return segs[i];
+					},
+					// Colour for the Live Activity line badge: the
+					// CURRENT segment's line colour (6-digit hex, no
+					// '#', same format as seg.color everywhere else),
+					// so the badge switches at a transfer. With no
+					// segment given it falls back to the first ridden
+					// segment, then to the city theme colour. The
+					// widget parses the hex.
+					tripThemeHex(seg) {
 						var r = this.tripRoute;
+						if (seg && seg.color) return seg.color;
 						if (r && r.segments) {
 							for (var i = 0; i < r.segments.length; i++) {
 								if (!r.segments[i].virtual && r.segments[i].color) return r.segments[i].color;
@@ -11322,8 +11353,8 @@ function titlePy(py) {
 						// 26H08 fix: a manual 到站 tap ahead of the clock
 						// estimate wins, so the island follows the rider.
 						if (this.pageTrip && this.pageTrip.idx > cur) cur = this.pageTrip.idx;
-						if (cur >= r.stations.length - 1) return { next: '', remaining: 0, etaMs: this.tripEtaMs, done: true };
-						return { next: this.stNameStr(r.stations[cur + 1]), remaining: r.stops - cur, etaMs: this.tripEtaMs, done: false };
+						if (cur >= r.stations.length - 1) return { next: '', remaining: 0, etaMs: this.tripEtaMs, cur: cur, done: true };
+						return { next: this.stNameStr(r.stations[cur + 1]), remaining: r.stops - cur, etaMs: this.tripEtaMs, cur: cur, done: false };
 					},
 					tripPost(action, payload) {
 						var h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.liveActivity;
@@ -11332,12 +11363,17 @@ function titlePy(py) {
 					},
 					tripPayload(action, p) {
 						var r = this.tripRoute;
+						// Badge follows the segment being ridden toward
+						// the next station (cur + 1), so it switches to
+						// the new line on arrival at a transfer station.
+						// At trip start cur is -1, i.e. the first segment.
+						var seg = this.tripRiddenSeg(r, (p && typeof p.cur === 'number' ? p.cur : -1) + 1);
 						return {
 							action: action,
 							from: this.stName(this.fromStation),
 							to: this.stName(this.toStation),
-							line: (r.segments && r.segments.length) ? this.lineName(r.segments[0].name, r.segments[0].line) : '',
-							themeHex: this.tripThemeHex(),
+							line: seg ? this.lineName(seg.name, seg.line) : '',
+							themeHex: this.tripThemeHex(seg),
 							totalStops: r.stops,
 							minutes: r.minutes,
 							nextStation: p.next,

@@ -7230,16 +7230,18 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             tripActivity = nil
         }
         let attrs = TripAttributes(
-            fromName: from, toName: to, lineName: line,
-            themeHex: theme, totalStops: totalStops,
+            fromName: from, toName: to, totalStops: totalStops,
             nextLabel: L("live.next"),
             stopsFormat: L("live.stopsLeft"),
             tripLabel: L("live.trip"),
             arrivedLabel: L("live.arrived")
         )
+        // lineName/themeHex live in the state (26H08) so an update
+        // can switch the badge to the new line at a transfer.
         let state = TripAttributes.ContentState(
             nextStation: next, remainingStops: remaining,
-            arrivalDate: arrival, status: "active"
+            arrivalDate: arrival, status: "active",
+            lineName: line, themeHex: theme
         )
         if !ActivityAuthorizationInfo().areActivitiesEnabled {
             // Live Activities off for this app (system Settings):
@@ -7287,9 +7289,15 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
               let remaining = dict["remainingStops"] as? Int,
               let arrivalMs = dict["arrivalMs"] as? Double else { return }
         let arrival = Date(timeIntervalSince1970: arrivalMs / 1000)
+        // Badge follows the current segment: the web sends the
+        // current line + colour on every update; keep the running
+        // state's values if a payload ever omits them.
+        let line = dict["line"] as? String ?? activity.content.state.lineName
+        let theme = dict["themeHex"] as? String ?? activity.content.state.themeHex
         let state = TripAttributes.ContentState(
             nextStation: next, remainingStops: remaining,
-            arrivalDate: arrival, status: "active"
+            arrivalDate: arrival, status: "active",
+            lineName: line, themeHex: theme
         )
         Task { await activity.update(.init(state: state, staleDate: arrival)) }
     }

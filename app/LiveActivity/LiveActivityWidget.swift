@@ -38,13 +38,28 @@ struct LiveActivityWidget: Widget {
                     TripIslandBottom(context: context)
                 }
             } compactLeading: {
-                Label("\(context.state.remainingStops)", systemImage: "tram.fill")
+                // 26H08: device showed the compact island stretched
+                // almost full-width with a big empty gap. The default
+                // Label (body-sized icon + title) is wider than this
+                // content needs; use a caption-sized icon+number and
+                // fixedSize() on both sides so the pill hugs the
+                // content instead of taking a wide proposed width.
+                HStack(spacing: 3) {
+                    Image(systemName: "tram.fill")
+                        .font(.caption2)
+                    Text("\(context.state.remainingStops)")
+                        .font(.caption2).fontWeight(.semibold)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                }
+                .fixedSize()
             } compactTrailing: {
                 Text(context.state.arrivalDate, style: .timer)
                     .font(.caption2)
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
+                    .fixedSize()
             } minimal: {
                 Image(systemName: "tram.fill")
             }
@@ -73,12 +88,14 @@ func stopsText(_ format: String, _ n: Int) -> String {
 struct TripLockScreenView: View {
     let context: ActivityViewContext<TripAttributes>
     var body: some View {
-        let theme = colorFromHex(context.attributes.themeHex)
+        // Badge colour/name come from the state (26H08) so they can
+        // switch to the new line at a transfer.
+        let theme = colorFromHex(context.state.themeHex)
         let state = context.state
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
-                if !context.attributes.lineName.isEmpty {
-                    Text(context.attributes.lineName)
+                if !context.state.lineName.isEmpty {
+                    Text(context.state.lineName)
                         .font(.caption2).fontWeight(.bold)
                         .foregroundColor(.white)
                         .padding(.horizontal, 6).padding(.vertical, 2)
@@ -137,8 +154,8 @@ struct TripIslandLeading: View {
                 // clip the first character.
                 .truncationMode(.tail)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            if !context.attributes.lineName.isEmpty {
-                Text(context.attributes.lineName)
+            if !context.state.lineName.isEmpty {
+                Text(context.state.lineName)
                     .font(.caption2)
                     .foregroundColor(.secondary)
             }
@@ -178,5 +195,9 @@ struct TripIslandBottom: View {
                 .font(.caption2)
                 .foregroundColor(.secondary)
         }
+        // 26H08: device showed this last row hugging the island's
+        // bottom rounded corner with a slight clipped look — give
+        // it breathing room above the bottom edge.
+        .padding(.bottom, 6)
     }
 }
