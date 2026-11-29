@@ -566,6 +566,70 @@ enum SubwayTimetable {
         return lineKeys(city: cur).map { lineEntity(city: cur, key: $0) }
     }
 
+    // MARK: Pending line selection (26H08 末班车提醒: after the
+    // line is picked, the station list shows only that line's
+    // stations). suggestedEntities() cannot see sibling parameter
+    // values, so LineQuery records the resolved line here (with a
+    // timestamp) and StationQuery.suggestedEntities() filters by
+    // it while it is fresh. LastTrainAlertIntent.perform() clears
+    // it; the short TTL keeps an abandoned flow from leaking the
+    // filter into the other station intents （查询首/末班车， 规划路线）
+    // that share StationQuery. Only LastTrainAlertIntent has a
+    // LineEntity parameter, so the record can only be written
+    // inside that flow.
+    private static let pendingLineCityKey = "metro-pendingLineCity"
+    private static let pendingLineKeyKey = "metro-pendingLineKey"
+    private static let pendingLineAtKey = "metro-pendingLineAt"
+    private static let pendingLineTTL: TimeInterval = 300
+
+    static func recordLineSelection(city: String, key: String) {
+        let d = UserDefaults.standard
+        d.set(city, forKey: pendingLineCityKey)
+        d.set(key, forKey: pendingLineKeyKey)
+        d.set(Date().timeIntervalSince1970, forKey: pendingLineAtKey)
+    }
+
+    static func clearLineSelection() {
+        let d = UserDefaults.standard
+        d.removeObject(forKey: pendingLineCityKey)
+        d.removeObject(forKey: pendingLineKeyKey)
+        d.removeObject(forKey: pendingLineAtKey)
+    }
+
+    /// The freshly picked line, if any (nil once the TTL lapses).
+    static func pendingLineSelection() -> (city: String, key: String)? {
+        let d = UserDefaults.standard
+        guard let city = d.string(forKey: pendingLineCityKey),
+              let key = d.string(forKey: pendingLineKeyKey) else { return nil }
+        let at = d.double(forKey: pendingLineAtKey)
+        guard at > 0, Date().timeIntervalSince1970 - at <= pendingLineTTL else { return nil }
+        return (city, key)
+    }
+
+    /// Stations of one line in line order, from the bundled
+    /// transfer/<city>/routes.json (the same file the native
+    /// transfer page loads). Names not in the timetable index are
+    /// dropped so every returned entity stays resolvable through
+    /// entity(forID:). Falls back to timetable membership (in
+    /// cityStations order) when routes.json is unavailable.
+    static func stationsOnLine(city: String, key: String) -> [StationEntity] {
+        load()
+        let known = Set(cityStations[city] ?? [])
+        if let url = Bundle.main.url(forResource: "routes", withExtension: "json", subdirectory: "transfer/\(city)"),
+           let data = try? Data(contentsOf: url),
+           let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+           let lines = root["lines"] as? [String: Any],
+           let line = lines[key] as? [String: Any],
+           let names = line["stations"] as? [String] {
+            let out = names.filter { known.contains($0) }
+                .map { stationEntity(city: city, station: $0) }
+            if !out.isEmpty { return out }
+        }
+        return (cityStations[city] ?? [])
+            .filter { timetables[city]?[$0]?[key] != nil }
+            .map { stationEntity(city: city, station: $0) }
+    }
+
     /// Lines matching a spoken/typed name ("10号线", "昌平线", "S1线").
     /// Current city first; exact name/key hits win alone.
     static func lines(matching raw: String) -> [LineEntity] {
@@ -933,6 +997,20 @@ struct StationQuery: EntityStringQuery {
     }
     func suggestedEntities() async throws -> [StationEntity] {
         SubwayTimetable.load()
+        // 末班车提醒 flow: a line was just picked (LineQuery
+        // recorded it) — show only that line's stations, in line
+        // order. The record is short-lived and cleared by
+        // LastTrainAlertIntent.perform(), so the other station
+        // intents keep the full-city list below.
+        if let pending = SubwayTimetable.pendingLineSelection() {
+            let lineStations = SubwayTimetable.stationsOnLine(city: pending.city, key: pending.key)
+            if !lineStations.isEmpty {
+                let f = DateFormatter()
+                f.dateFormat = "MM-dd HH:mm:ss"
+                UserDefaults.standard.set("\(f.string(from: Date())) n=\(lineStations.count)", forKey: "siriLastSuggested")
+                return lineStations
+            }
+        }
         let cur = SubwayTimetable.currentCity()
         let result = SubwayTimetable.allStations()
             .filter { $0.city == cur }
@@ -979,10 +1057,27 @@ struct LineEntity: AppEntity {
 
 struct LineQuery: EntityStringQuery {
     func entities(for ids: [String]) async throws -> [LineEntity] {
-        ids.compactMap { SubwayTimetable.lineEntity(forID: $0) }
+        let out = ids.compactMap { SubwayTimetable.lineEntity(forID: $0) }
+        // A single resolved line means the user just picked it in
+        // the 末班车提醒 flow — remember it so the station list
+        // that follows shows only that line's stations.
+        if out.count == 1, let e = out.first {
+            let parts = e.id.split(separator: "|", maxSplits: 1).map(String.init)
+            if parts.count == 2 {
+                SubwayTimetable.recordLineSelection(city: parts[0], key: parts[1])
+            }
+        }
+        return out
     }
     func entities(matching s: String) async throws -> [LineEntity] {
-        SubwayTimetable.lines(matching: s)
+        let out = SubwayTimetable.lines(matching: s)
+        if out.count == 1, let e = out.first {
+            let parts = e.id.split(separator: "|", maxSplits: 1).map(String.init)
+            if parts.count == 2 {
+                SubwayTimetable.recordLineSelection(city: parts[0], key: parts[1])
+            }
+        }
+        return out
     }
     func suggestedEntities() async throws -> [LineEntity] {
         SubwayTimetable.currentCityLines()
@@ -1071,9 +1166,12 @@ struct LastTrainIntent: AppIntent {
 // 10 minutes before departure). The line parameter drives the
 // ask-line-first flow; the alerts themselves are station-scoped
 // (soonest last train across the station's lines), exactly like
-// LastTrainIntent. Station suggestions stay the current city's
-// full list — suggestedEntities has no access to the sibling
-// line parameter, so per-line filtering is not attempted.
+// LastTrainIntent. After the line is picked, the station list
+// shows only that line's stations: LineQuery records the
+// resolved line (SubwayTimetable.recordLineSelection) and
+// StationQuery.suggestedEntities filters by it while fresh;
+// perform() clears the record so the other station intents are
+// never filtered.
 struct LastTrainAlertIntent: AppIntent {
     static var title: LocalizedStringResource = "末班车提醒"
     static var description = IntentDescription("为所选车站开启末班车提醒：先通知还剩几分钟，临近发车再提醒一次")
@@ -1093,6 +1191,10 @@ struct LastTrainAlertIntent: AppIntent {
     }
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
+        // The picked-line record has served its purpose (station
+        // list filtering) — drop it so no later intent inherits
+        // the filter.
+        defer { SubwayTimetable.clearLineSelection() }
         let settings = await UNUserNotificationCenter.current().notificationSettings()
         guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else {
             return .result(dialog: IntentDialog("通知权限还没开，请先在城轨通的设置里开启末班车通知。"))
