@@ -14,10 +14,18 @@ import Combine
 //  * The other four tabs are untouched: leaving 设置 removes the hosted
 //    controller, unhides the web view, and setWebTab() proceeds to call
 //    the web's setTab(newKey) exactly as before.
-//  * Layout (native_fullscreen_gating_pages skill): the hosted view
-//    never relies on the area under a native bar —
-//      iPhone: top = safe area top, bottom = tab bar top - 8;
-//      iPad:   top = tab bar (top capsule) bottom + 8, bottom = safe area bottom;
+//  * Layout: the hosted view is FULL-BLEED (26H08 floating bar,
+//    user 2026-11-29 "能不能做成悬浮"): it runs edge to edge under
+//    the status bar and under the floating tab-bar capsule, so the
+//    page background paints those strips (no solid white/black band
+//    under the capsule, no white status-bar strip over the grouped
+//    page colour) and list content scrolls beneath the glass. The
+//    capsule clearance comes back as additionalSafeAreaInsets.bottom
+//    (screen bottom -> tab bar top), so the last row can always
+//    scroll clear of the capsule — the same contract the web pages
+//    get from --bar-clear.
+//      iPhone: top = view top, bottom = view bottom;
+//      iPad:   top = tab bar (top capsule) bottom + 8, bottom = view bottom;
 //      Duo unfolded (sideBarActive): trailing = sidebar leading - 8,
 //      otherwise trailing = safe area trailing.
 //    Constraints are re-applied in viewDidLayoutSubviews, so a fold /
@@ -48,7 +56,13 @@ final class SettingsHostingController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        // Grouped background (26H08): matches the SwiftUI pages' own
+        // grouped colour (#f2f2f7 light / black dark) so the strips
+        // under the status bar and the floating capsule — and any
+        // overscroll gap — never show as a mismatched solid band
+        // (user 2026-11-29: pure-white status-bar strip over the
+        // light-grey page, solid strip under the capsule).
+        view.backgroundColor = .systemGroupedBackground
         // The store must be injected on the NavigationStack itself, not on
         // SettingsHomeView inside it: pushed destinations inherit their
         // environment from the stack, so an injection scoped to the home
@@ -57,7 +71,7 @@ final class SettingsHostingController: UIViewController {
         let root = AnyView(NavigationStack { SettingsHomeView() }.environmentObject(store))
         let hc = UIHostingController(rootView: root)
         hc.view.translatesAutoresizingMaskIntoConstraints = false
-        hc.view.backgroundColor = .systemBackground
+        hc.view.backgroundColor = .systemGroupedBackground
         addChild(hc)
         view.addSubview(hc.view)
         hc.didMove(toParent: self)
@@ -114,15 +128,28 @@ final class SettingsHostingController: UIViewController {
             } else {
                 constraints.append(hc.view.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor))
             }
-            constraints.append(hc.view.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor))
+            constraints.append(hc.view.bottomAnchor.constraint(equalTo: view.bottomAnchor))
         } else {
-            constraints.append(hc.view.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor))
-            if let tabBar = parent.tabBar {
-                constraints.append(hc.view.bottomAnchor.constraint(equalTo: tabBar.topAnchor, constant: -8))
-            } else {
-                constraints.append(hc.view.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor))
-            }
+            // 26H08 floating bar: full-bleed under the status bar and
+            // the capsule (see the header note). The SwiftUI safe
+            // area keeps content clear of the status bar; the capsule
+            // clearance rides in as additionalSafeAreaInsets below.
+            constraints.append(hc.view.topAnchor.constraint(equalTo: view.topAnchor))
+            constraints.append(hc.view.bottomAnchor.constraint(equalTo: view.bottomAnchor))
         }
+        // Capsule clearance (26H08): screen bottom -> tab bar top,
+        // the same value reportBarFrame posts to the web as
+        // --bar-clear. Zero on iPad (bar at the top), on the Duo
+        // sidebar layout, and whenever the bar is hidden.
+        var bottomClearance: CGFloat = 0
+        if UIDevice.current.userInterfaceIdiom == .phone, !parent.sideBarActive,
+           let tabBar = parent.tabBar, !tabBar.isHidden, tabBar.frame.height > 0 {
+            bottomClearance = max(0, parent.view.bounds.height - tabBar.frame.minY)
+        }
+        // Set on the hosting controller itself so the SwiftUI root
+        // definitely receives it (its lists then scroll under the
+        // capsule and rest clear of it).
+        hc.additionalSafeAreaInsets = UIEdgeInsets(top: 0, left: 0, bottom: bottomClearance, right: 0)
         if parent.sideBarActive, let sideBar = parent.sideBar {
             // Duo unfolded: the 64pt sidebar owns the right edge.
             constraints.append(hc.view.trailingAnchor.constraint(equalTo: sideBar.leadingAnchor, constant: -8))

@@ -1026,7 +1026,10 @@
 			display: flex;
 			flex-direction: column;
 			padding-top: max(10px, env(safe-area-inset-top));
-			padding-bottom: calc(120px + env(safe-area-inset-bottom));
+			/* 26H08 floating bar: no solid band under the capsule —
+			   the list runs to the bottom edge and scrolls beneath
+			   the pill; clearance is the .sp-list::after spacer. */
+			padding-bottom: 0;
 			padding-left: env(safe-area-inset-left);
 			padding-right: env(safe-area-inset-right);
 		}
@@ -1047,7 +1050,9 @@
 			display: flex;
 			flex-direction: column;
 			padding-top: max(10px, env(safe-area-inset-top));
-			padding-bottom: calc(120px + env(safe-area-inset-bottom));
+			/* 26H08 floating bar: same as #stationPanel — list to
+			   the bottom edge, clearance via .sp-list::after. */
+			padding-bottom: 0;
 			padding-left: env(safe-area-inset-left);
 			padding-right: env(safe-area-inset-right);
 		}
@@ -1154,7 +1159,13 @@
 		.sp-cancel { border: none; background: transparent; color: #000; font-size: 16px; padding: 8px 4px; flex: none; }
 		.sp-count { padding: 6px 20px 2px; font-size: 12px; color: #888; }
 		.lang-en .sp-py, .lang-en .tr-sug-py { display: none; }
-		.sp-list { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 12px 64px; }
+		.sp-list { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 12px 12px; }
+		/* 26H08 floating bar: in-flow bottom spacer (26D107 form)
+		   so station/structure rows scroll under the capsule yet
+		   the last row can rest clear of it. --bar-clear is 0 when
+		   no bottom bar is on screen (iPad / bar hidden), leaving
+		   a plain 12px tail. */
+		.sp-list::after { content: ''; display: block; height: calc(var(--bar-clear) + 12px); }
 		/* 26H04 (user: switching to the Search tab sometimes hitches):
 		   the station list is 421 rows; content-visibility lets the
 		   browser skip layout/paint for off-screen rows so showing
@@ -1812,8 +1823,12 @@
 		.tr-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-top: 8px; }
 		/* Bottom room inside the scroller (was the panel's ::after
 		   spacer in the whole-panel-scroll model): the last row can
-		   always scroll clear of the floating tab bar. */
-		.tr-scroll-pad { height: calc(104px + env(safe-area-inset-bottom)); }
+		   always scroll clear of the floating tab bar. 26H08: sized
+		   from the bar's real reported frame (--bar-clear) + 12
+		   instead of the fixed 104px + safe-area guess, so it
+		   tracks the capsule in every orientation and collapses
+		   when the bar is hidden (route detail). */
+		.tr-scroll-pad { height: calc(var(--bar-clear) + 12px); }
 		.tr-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px 4px; }
 		.tr-city { display: flex; align-items: center; gap: 6px; font-size: 17px; font-weight: 700; color: #000; }
 		.tr-city img { width: 26px; height: 26px; border-radius: 50%; display: block; }
@@ -2156,21 +2171,20 @@
 			top: 0;
 			left: 0;
 			right: 0;
-			/* 26D108 (user's layout spec: safe area / chrome at the top,
-			   then the search bar, then the station timetable info):
-			   the panel is a SHEET ending above the floating tab bar,
-			   not a full-screen page whose list slides under the pill.
-			   Bottom inset (26E115) = the bar's REAL reported frame
-			   (--bar-clear: screen bottom to the system bar's top
-			   edge) + 12pt margin. The 26D108 formula (49pt content
-			   + safe area + 10 offset + 12) is what --bar-clear
-			   reduces to for the iOS 26 system bar, but it now
-			   follows the actual frame in portrait and landscape
-			   alike. The strip below the panel's box is covered by
-			   the panel's own background (see ::before below), so
-			   the map never shows through there any more.
-			   iPad restores bottom: 0 (its tab bar floats at the top). */
-			bottom: calc(var(--bar-clear) + 12px);
+			/* 26H08 (user 2026-11-29 "能不能做成悬浮"): the panel
+			   now runs to the screen's bottom edge and its list
+			   scrolls UNDER the floating capsule — the 26D108 sheet
+			   that ended above the bar (with the ::before solid
+			   extension below it) is retired. The capsule clearance
+			   moved into the scroller as an in-flow ::after spacer
+			   (.tt-view::after below, the 26D107 form that WKWebView
+			   counts as scrollable area), sized from the bar's REAL
+			   reported frame (--bar-clear: screen bottom to the
+			   system bar's top edge) + 12pt margin, so the last row
+			   can always scroll clear of the pill in portrait and
+			   landscape alike. iPad: --bar-clear reports 0 (its bar
+			   floats at the top), so the spacer collapses to 12px. */
+			bottom: 0;
 			z-index: 99925;
 			background: #ffffff;
 			display: flex;
@@ -2185,42 +2199,26 @@
 			padding-left: env(safe-area-inset-left);
 			padding-right: env(safe-area-inset-right);
 		}
-		/* Panel background reaches the screen's bottom edge (the
-		   2026-11-22 landscape fix, generalised to ALL orientations
-		   in 26E115): the panel box ends above the floating tab bar
-		   by design (bottom inset above), and the strip below it
-		   used to show the page behind — in portrait the near-
-		   full-width pill covered most of it, but the user still
-		   caught the map showing through below the bar on the
-		   Harbin timetable picker. So the panel's OWN opaque
-		   background extends down over that whole band in every
-		   orientation (a ::before layer of the panel itself,
-		   exactly the bottom inset tall): the background box's
-		   bottom edge IS the viewport's bottom edge. The panel
-		   box, the scrollers and their clearance are untouched, so
-		   no row can rest or pass under the bar. iPad is excluded
-		   (bottom: 0 there — nothing to extend). */
-		html:not(.is-pad) #timetablePanel::before {
-			content: '';
-			position: absolute;
-			left: 0;
-			right: 0;
-			top: 100%;
-			height: calc(var(--bar-clear) + 12px);
-			background: #ffffff;
-			pointer-events: none;
-		}
-		html.dark:not(.is-pad) #timetablePanel::before { background: #000000; }
+		/* 26H08: the 26E115 ::before solid extension under the
+		   panel is gone with the sheet layout (see #timetablePanel
+		   above) — the panel box itself now reaches the bottom
+		   edge, so nothing shows through and no solid band sits
+		   under the capsule. */
 		.tab img.tt-tab-icon { width: 25px; height: 25px; opacity: .55; }
 		.tab.active img.tt-tab-icon { opacity: 1; }
 		.tt-view { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 0; }
-		/* 26D108: the 26D107 ::after tab-bar spacers on .tt-view /
-		   .sp-list are gone — the clearance is now structural: the
-		   #timetablePanel box itself ends above the floating tab bar
-		   (see its bottom inset above), so no row can rest or pass
-		   under the pill at any scroll position. (History: 26D106's
-		   scroller padding-bottom counted as 0 scrollable area in
-		   WKWebView; 26D107's in-flow spacers fixed max-scroll only.) */
+		/* 26H08 floating bar: in-flow bottom spacer (26D107 form)
+		   so timetable rows scroll under the capsule yet the last
+		   row can rest clear of it. --bar-clear is 0 when no bottom
+		   bar is on screen (iPad / bar hidden). */
+		.tt-view::after { content: ''; display: block; height: calc(var(--bar-clear) + 12px); }
+		/* 26H08: the ::after tab-bar spacers are BACK (26D107 form)
+		   — the floating-bar layout runs every panel to the bottom
+		   edge and lets rows pass under the pill, so the clearance
+		   is once again an in-flow spacer sized by --bar-clear
+		   (26D106's lesson stands: scroller padding-bottom counted
+		   as 0 scrollable area in WKWebView, in-flow spacers are
+		   what actually extend max-scroll). */
 		.tt-list-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 		.tt-title { display: flex; align-items: center; gap: 10px; padding: 8px 44px 12px 0; position: relative; }
 		.tt-back { width: 34px; height: 34px; border: none; border-radius: 50%; background: rgba(120,120,128,0.24); color: #000; font-size: 22px; font-weight: 600; line-height: 1; display: flex; align-items: center; justify-content: center; padding: 0; flex: none; position: absolute; right: 0; top: 50%; transform: translateY(-50%); }

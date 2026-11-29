@@ -177,8 +177,8 @@ rm -f "build/Payload/Subway Tools.app"/*.swiftconstvalues
 
 echo "== 2b. Live Activity widget extension (LiveActivityWidget.appex) =="
 # Re-enabled for the separate appex test package (user 2026-11-29):
-# compile the WidgetKit extension with -application-extension (the
-# proven IslandCN / build-65 recipe) and embed it under PlugIns/ so
+# compile the WidgetKit extension with -application-extension AND
+# -Xlinker -application_extension, and embed it under PlugIns/ so
 # AppDelegate's Activity.request() has a real Dynamic Island / Lock
 # Screen UI. TripAttributes.swift is compiled into BOTH binaries.
 # Compatibility rules kept: no App Group, no push entitlement, and
@@ -192,7 +192,18 @@ mkdir -p "$APPEX_DIR"
 # appex used its own module name (LiveActivityWidget.TripAttributes)
 # the activity started but the island rendered completely blank on
 # iOS 27 (user device, 2026-11-29). Do not rename this back.
+# CRITICAL: swiftc's -application-extension is a FRONTEND-only flag
+# (extension-safe API checking); it does NOT set the Mach-O
+# MH_APP_EXTENSION_SAFE bit. That bit is set by ld64's
+# -application_extension, which Xcode passes at link time but a raw
+# swiftc invocation must pass explicitly via -Xlinker. Without the
+# bit the system refuses to launch the extension process at all:
+# Activity.request succeeds and the island appears, but the
+# extension never runs and the island stays blank (user device,
+# 2026-11-29, second blank-island round; the shipped appex binary
+# had flags 0x00200085 — no 0x02000000). Do not drop the -Xlinker.
 xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.1 -O -parse-as-library -application-extension \
+  -Xlinker -application_extension \
   -module-name Metro \
   -framework SwiftUI -framework WidgetKit -framework ActivityKit \
   app/LiveActivity/TripAttributes.swift app/LiveActivity/LiveActivityWidget.swift \
@@ -201,6 +212,23 @@ cp app/LiveActivity/LiveActivity-Info.plist "$APPEX_DIR/Info.plist"
 chmod +x "$APPEX_DIR/LiveActivityWidget"
 test -f "$APPEX_DIR/LiveActivityWidget" || { echo "ERROR: LiveActivityWidget.appex binary missing" >&2; exit 1; }
 test -f "$APPEX_DIR/Info.plist" || { echo "ERROR: LiveActivityWidget.appex Info.plist missing" >&2; exit 1; }
+# FAIL THE BUILD if the appex binary is not marked app-extension-safe
+# (MH_APP_EXTENSION_SAFE, 0x02000000 in the Mach-O header flags):
+# without it the system never launches the extension and the island
+# renders blank while Activity.request still reports success — the
+# exact silent failure shipped before this check existed.
+python3 - "$APPEX_DIR/LiveActivityWidget" <<'PYEOF'
+import struct, sys
+with open(sys.argv[1], "rb") as f:
+    header = f.read(32)
+magic, = struct.unpack("<I", header[:4])
+if magic != 0xFEEDFACF:
+    sys.exit("ERROR: appex binary is not a 64-bit Mach-O (magic %#x)" % magic)
+flags, = struct.unpack("<I", header[24:28])
+if not flags & 0x02000000:
+    sys.exit("ERROR: appex binary lacks MH_APP_EXTENSION_SAFE (flags %#010x); the system will refuse to launch the extension" % flags)
+print("appex binary is app-extension-safe (flags %#010x)" % flags)
+PYEOF
 plutil -lint "$APPEX_DIR/Info.plist"
 plutil -extract CFBundleIdentifier raw "$APPEX_DIR/Info.plist"
 plutil -extract NSExtension.NSExtensionPointIdentifier raw "$APPEX_DIR/Info.plist"

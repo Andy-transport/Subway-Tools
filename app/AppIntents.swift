@@ -327,22 +327,38 @@ enum SubwayTimetable {
         // Normalize: Siri/Shortcuts may pass spaces inside the name
         // or trailing sentence punctuation (station names have
         // neither, so stripping them is safe).
-        let q = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        let stripped = raw.trimmingCharacters(in: .whitespacesAndNewlines)
             .components(separatedBy: CharacterSet.whitespacesAndNewlines
                 .union(CharacterSet(charactersIn: "，。！？；：")))
             .joined()
+        // Dictation may hand back Traditional characters; the
+        // station data is Simplified. Unknown transform -> nil ->
+        // fall back to the stripped string.
+        let q = stripped.applyingTransform(StringTransform(rawValue: "Traditional-Simplified"), reverse: false) ?? stripped
+        let result = matchStations(q)
+        recordSiriQuery(raw: raw, count: result.count)
+        return result
+    }
+
+    private static func matchStations(_ q: String) -> [StationEntity] {
         guard !q.isEmpty else { return [] }
         let variants = candidates(q)
         let cur = currentCity()
         var exactCurrent: [StationEntity] = []
         var exactOther: [StationEntity] = []
-        var fuzzy: [StationEntity] = []
+        var prefix: [StationEntity] = []
+        var contains: [StationEntity] = []
+        var contained: [(pos: Int, len: Int, e: StationEntity)] = []
         for item in allStations() {
+            let e = stationEntity(city: item.city, station: item.station)
             if variants.contains(item.station) {
-                let e = stationEntity(city: item.city, station: item.station)
                 if item.city == cur { exactCurrent.append(e) } else { exactOther.append(e) }
+            } else if item.station.hasPrefix(q) {
+                prefix.append(e)
             } else if item.station.contains(q) {
-                fuzzy.append(stationEntity(city: item.city, station: item.station))
+                contains.append(e)
+            } else if item.station.count >= 2, let r = q.range(of: item.station) {
+                contained.append((q.distance(from: q.startIndex, to: r.lowerBound), item.station.count, e))
             }
         }
         // Exact name (incl. dropped 站 suffix) wins ALONE: mixing
@@ -353,10 +369,34 @@ enum SubwayTimetable {
         // only surface when the current city has no exact match.
         if !exactCurrent.isEmpty { return exactCurrent }
         if !exactOther.isEmpty { return exactOther }
-        // No exact hit: only a few closest substring candidates —
+        // Siri sometimes passes a whole spoken fragment instead of
+        // just the station name ("从东直门到西直门" for the from
+        // parameter): a station name contained in the fragment is
+        // a far better hit than substring fuzz, and returning it
+        // keeps Siri from falling back to the suggested-entities
+        // picker (the full alphabetical list). Earliest position
+        // first, longest name breaks ties.
+        if !contained.isEmpty {
+            let sorted = contained.sorted { ($0.pos, -$0.len) < ($1.pos, -$1.len) }
+            return Array(sorted.prefix(10).map { $0.e })
+        }
+        // No exact/contained hit: prefix matches first （东 -> 东直门、
+        // 东单…), then substring — only a few closest candidates,
         // never the whole table; an empty result lets Siri run its
         // not-found flow instead of listing stations.
-        return Array(fuzzy.prefix(10))
+        if !prefix.isEmpty { return Array(prefix.prefix(10)) }
+        return Array(contains.prefix(10))
+    }
+
+    /// Diagnostics (26H08 Siri disambiguation hunt): what string
+    /// did the system actually pass, and how many entities came
+    /// back? Readable in UserDefaults "siriLastQuery" — surfaced
+    /// next to the Live Activity diagnostic once the About row
+    /// lands.
+    static func recordSiriQuery(raw: String, count: Int) {
+        let f = DateFormatter()
+        f.dateFormat = "MM-dd HH:mm:ss"
+        UserDefaults.standard.set("\(f.string(from: Date())) q=\(raw) n=\(count)", forKey: "siriLastQuery")
     }
 
     // MARK: Next last train (26H06 notifications + countdown)
@@ -736,10 +776,16 @@ struct StationQuery: EntityStringQuery {
     func suggestedEntities() async throws -> [StationEntity] {
         SubwayTimetable.load()
         let cur = SubwayTimetable.currentCity()
-        return SubwayTimetable.allStations()
+        let result = SubwayTimetable.allStations()
             .filter { $0.city == cur }
             .prefix(100)
             .map { SubwayTimetable.stationEntity(city: $0.city, station: $0.station) }
+        // Diagnostics: pair with siriLastQuery to tell whether the
+        // system even called entities(matching:) (see recordSiriQuery).
+        let f = DateFormatter()
+        f.dateFormat = "MM-dd HH:mm:ss"
+        UserDefaults.standard.set("\(f.string(from: Date())) n=\(result.count)", forKey: "siriLastSuggested")
+        return result
     }
 }
 
@@ -767,7 +813,7 @@ struct FirstTrainIntent: AppIntent {
     static let supportedModes: IntentModes = .background
     static var openAppWhenRun: Bool = false
 
-    @Parameter(title: "车站")
+    @Parameter(title: "车站", requestValueDialog: "查哪个站？")
     var station: StationEntity
 
     static var parameterSummary: some ParameterSummary {
@@ -820,7 +866,7 @@ struct LastTrainIntent: AppIntent {
     static let supportedModes: IntentModes = .background
     static var openAppWhenRun: Bool = false
 
-    @Parameter(title: "车站")
+    @Parameter(title: "车站", requestValueDialog: "查哪个站？")
     var station: StationEntity
 
     static var parameterSummary: some ParameterSummary {
@@ -842,10 +888,10 @@ struct PlanRouteIntent: AppIntent {
     static let supportedModes: IntentModes = .foreground
     static var openAppWhenRun: Bool = true
 
-    @Parameter(title: "出发站")
+    @Parameter(title: "出发站", requestValueDialog: "从哪个站出发？")
     var from: StationEntity
 
-    @Parameter(title: "到达站")
+    @Parameter(title: "到达站", requestValueDialog: "到哪个站？")
     var to: StationEntity
 
     static var parameterSummary: some ParameterSummary {
@@ -951,7 +997,7 @@ struct StationDiagramIntent: AppIntent {
     static let supportedModes: IntentModes = .background
     static var openAppWhenRun: Bool = false
 
-    @Parameter(title: "车站")
+    @Parameter(title: "车站", requestValueDialog: "看哪个站的结构图？")
     var station: StationEntity
 
     static var parameterSummary: some ParameterSummary {

@@ -1234,14 +1234,13 @@ struct ToolWebView: UIViewRepresentable {
 
 /// china-emu.cn city page embedded in TrainsView (user 2026-11-29).
 /// Same coordinator as the toolbox tools (download + in-place
-/// navigation handling), plus a dark-mode CSS filter: the site is
-/// light-only, so in dark mode the whole page gets invert +
-/// hue-rotate (the map's dark auto-correction approach) with images
-/// counter-filtered so photos keep their colors (user 2026-11-29:
-/// 图片不要适配深色模式 — only page background/text go dark). The
-/// site's photos are mostly CSS background-image, so the script
-/// tags url() backgrounds (incl. ::before/::after) for the same
-/// counter-filter, and hides the site's own bottom tab bar.
+/// navigation handling). Dark mode （user 2026-11-29: 深色模式只改
+/// 背景，蓝色框也不动，文字也不动）: only the page-level background
+/// goes dark — html/body plus full-page shell containers get a dark
+/// background-color; text, line-color borders/blocks, card
+/// backgrounds and images all keep the site's original colors.
+/// The script also hides the site's own bottom tab bar and
+/// breadcrumb row in both modes.
 struct EmuCityWebView: UIViewRepresentable {
     let url: URL
     let dark: Bool
@@ -1355,39 +1354,36 @@ final class ToolWebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WK
     (function(){
       if (window.__emuDark) return;
       var st = document.createElement('style');
-      st.textContent = 'html.__emu-dark{filter:invert(1) hue-rotate(180deg);background:#000}' +
-        'html.__emu-dark img,html.__emu-dark video,html.__emu-dark canvas,html.__emu-dark iframe,' +
-        'html.__emu-dark object,html.__emu-dark embed,html.__emu-dark svg,' +
-        'html.__emu-dark .__emu-bgimg{filter:invert(1) hue-rotate(180deg)}' +
-        'html.__emu-dark .__emu-pbg::before,html.__emu-dark .__emu-pbg::after{filter:invert(1) hue-rotate(180deg)}';
+      st.textContent = 'html.__emu-dark{background:#000!important}' +
+        'html.__emu-dark body{background:#000!important}' +
+        'html.__emu-dark .__emu-shell{background-color:#000!important}';
       (document.head || document.documentElement).appendChild(st);
-      function isUrlBg(v){ return v && v.indexOf('url(') !== -1; }
-      // The site's photos/heroes are mostly CSS background-image (the
-      // fetched page text shows almost no <img>), which the plain
-      // img/video/canvas counter-filter never reaches — tag every
-      // element (and ::before/::after) carrying a url() background so
-      // the counter-filter restores its original colors. Gradients
-      // (no url) stay inverted with the page, as do text/backgrounds.
-      function scanBg(){
+      // Dark mode changes ONLY the page-level background (user
+      // 2026-11-29: 深色模式只改背景，蓝色框也不动，文字也不动）: text,
+      // line-color borders/blocks, card backgrounds and images keep
+      // the site's original colors. html/body are darkened by the
+      // CSS above; this tags full-page shell containers (≥90% of the
+      // viewport wide, ≥85% tall — the wrappers whose solid
+      // background-color is the canvas showing between cards) so
+      // their background-color goes dark too. background-image is
+      // never touched, and nothing smaller than a shell is tagged,
+      // so cards keep their own backgrounds.
+      function darkenShell(){
         if (!document.body) return;
         var vh = window.innerHeight || 0, vw = window.innerWidth || 0;
+        if (!vh || !vw) return;
         var els = document.querySelectorAll('body *');
         for (var i = 0; i < els.length; i++) {
           var el = els[i];
           var tag = el.tagName;
           if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK' || tag === 'META') continue;
-          if (el.classList.contains('__emu-bgimg') || el.classList.contains('__emu-pbg')) continue;
+          if (el.classList.contains('__emu-shell')) continue;
           try {
             var r = el.getBoundingClientRect();
-            // Skip full-page background wrappers: counter-filtering one
-            // would flip the whole subtree back to light.
-            if (vh > 0 && vw > 0 && r.height > vh * 0.85 && r.width > vw * 0.9) continue;
-            var cs = getComputedStyle(el);
-            if (isUrlBg(cs.backgroundImage)) { el.classList.add('__emu-bgimg'); continue; }
-            var b = getComputedStyle(el, '::before');
-            var a = getComputedStyle(el, '::after');
-            if ((b && b.content !== 'none' && isUrlBg(b.backgroundImage)) ||
-                (a && a.content !== 'none' && isUrlBg(a.backgroundImage))) el.classList.add('__emu-pbg');
+            if (r.width < vw * 0.9 || r.height < vh * 0.85) continue;
+            var bg = getComputedStyle(el).backgroundColor;
+            if (!bg || bg === 'transparent' || bg === 'rgba(0, 0, 0, 0)') continue;
+            el.classList.add('__emu-shell');
           } catch(e){}
         }
       }
@@ -1437,12 +1433,210 @@ final class ToolWebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WK
           }
         }
       }
+      // Hide the site's breadcrumb row （主页 > 动车组列车 > 城市轨道交通 >
+      // 北京的列车） in both modes — the app page already says where you are.
+      // Anchor on the 主页 link, then take the smallest ancestor that also
+      // carries another crumb label; the height cap keeps the hero image
+      // and content cards above/below out of reach.
+      function hideCrumb(){
+        if (!document.body) return;
+        var vh = window.innerHeight || 0;
+        var links = document.querySelectorAll('a');
+        for (var j = 0; j < links.length; j++) {
+          var t = (links[j].textContent || '').replace(/\\s+/g, '');
+          if (t !== '主页') continue;
+          var node = links[j];
+          for (var k = 0; k < 6 && node && node !== document.body; k++) {
+            node = node.parentElement;
+            if (!node || node === document.body) break;
+            try {
+              var txt = node.textContent || '';
+              if (txt.indexOf('动车组列车') === -1 && txt.indexOf('城市轨道交通') === -1) continue;
+              var r = node.getBoundingClientRect();
+              if (r.height === 0 || r.height > 120 || (vh > 0 && r.height > vh * 0.2)) continue;
+              if (node.style.display !== 'none') node.style.setProperty('display', 'none', 'important');
+              break;
+            } catch(e){}
+          }
+        }
+      }
+      // Hide the site footer (link columns 列车/线路/旅程/话题 +
+      // 关于本站/使用协议与版权信息/隐私政策/参考文献/友情链接/京ICP备
+      // + 慧伊创新 copyright line and logo) in both modes. Prefer a
+      // real <footer>; otherwise anchor on a column entry （干线动车组
+      // etc.) and take the smallest ancestor that also carries the
+      // ICP filing / 友情链接 row — that is the footer box. The
+      // copyright line and logo below it are hidden separately.
+      // Position/height guards keep content cards out of reach.
+      function hideFooter(){
+        if (!document.body) return;
+        var foots = document.querySelectorAll('footer');
+        for (var i = 0; i < foots.length; i++) {
+          if (foots[i].style.display !== 'none') foots[i].style.setProperty('display', 'none', 'important');
+        }
+        var docH = Math.max(document.body.scrollHeight || 0, document.documentElement.scrollHeight || 0);
+        var yoff = window.pageYOffset || 0;
+        var colMarks = ['干线动车组', '铁道搭乘指南', '高速综合检测列车', '全部内容'];
+        var rowMarks = ['京ICP备', '友情链接', '关于本站'];
+        var all = document.querySelectorAll('body *');
+        for (var j = 0; j < all.length; j++) {
+          var el = all[j];
+          if (el.children.length > 0) continue;
+          var txt = el.textContent || '';
+          var hit = false;
+          for (var m = 0; m < colMarks.length; m++) { if (txt.indexOf(colMarks[m]) !== -1) { hit = true; break; } }
+          if (!hit) continue;
+          var node = el;
+          for (var k = 0; k < 8 && node && node !== document.body; k++) {
+            node = node.parentElement;
+            if (!node || node === document.body) break;
+            try {
+              var ntxt = node.textContent || '';
+              var hasRow = false;
+              for (var m2 = 0; m2 < rowMarks.length; m2++) { if (ntxt.indexOf(rowMarks[m2]) !== -1) { hasRow = true; break; } }
+              if (!hasRow) continue;
+              var r = node.getBoundingClientRect();
+              if (r.height === 0) continue;
+              if (docH > 0 && r.height > docH * 0.7) continue;
+              if (docH > 0 && (r.top + yoff) < docH * 0.4) continue;
+              if (node.style.display !== 'none') node.style.setProperty('display', 'none', 'important');
+              break;
+            } catch(e){}
+          }
+        }
+        // Copyright line （慧伊创新 © …) and logo below the footer box.
+        for (var c = 0; c < all.length; c++) {
+          var cel = all[c];
+          if (cel.children.length > 0) continue;
+          var ctxt = cel.textContent || '';
+          if (ctxt.indexOf('慧伊创新 ©') === -1 && ctxt.indexOf('慧伊创新©') === -1) continue;
+          try {
+            var cr = cel.getBoundingClientRect();
+            if (docH > 0 && (cr.top + yoff) < docH * 0.4) continue;
+            var cnode = cel;
+            for (var ck = 0; ck < 2 && cnode.parentElement && cnode.parentElement !== document.body; ck++) {
+              var pr = cnode.parentElement.getBoundingClientRect();
+              if (pr.height > 120) break;
+              cnode = cnode.parentElement;
+            }
+            if (cnode.style.display !== 'none') cnode.style.setProperty('display', 'none', 'important');
+          } catch(e){}
+        }
+        var imgs = document.querySelectorAll('img');
+        for (var n = 0; n < imgs.length; n++) {
+          var im = imgs[n];
+          var alt = im.getAttribute('alt') || '';
+          var src = (im.getAttribute('src') || '').toLowerCase();
+          if (alt.indexOf('慧伊') === -1 && src.indexOf('huyii') === -1) continue;
+          try {
+            var ir = im.getBoundingClientRect();
+            if (docH > 0 && (ir.top + yoff) < docH * 0.4) continue;
+            if (im.style.display !== 'none') im.style.setProperty('display', 'none', 'important');
+          } catch(e){}
+        }
+      }
+      // Hide the numbered reference list ([02]…[14] style entries) on
+      // train detail pages. Anchor on an entry starting with [n],
+      // then take the smallest ancestor holding at least three such
+      // entries — that is the list container.
+      function hideRefs(){
+        if (!document.body) return;
+        var inlineTags = {BR:1, SPAN:1, A:1, I:1, B:1, EM:1, STRONG:1, FONT:1, SUP:1, SUB:1};
+        var all = document.querySelectorAll('body *');
+        for (var i = 0; i < all.length; i++) {
+          var el = all[i];
+          var onlyInline = true;
+          for (var q = 0; q < el.children.length; q++) {
+            if (!inlineTags[el.children[q].tagName]) { onlyInline = false; break; }
+          }
+          if (!onlyInline) continue;
+          var txt = el.textContent || '';
+          if (!/^\\s*\\[\\d+\\]/.test(txt)) continue;
+          var node = el;
+          for (var k = 0; k < 5 && node && node !== document.body; k++) {
+            node = node.parentElement;
+            if (!node || node === document.body) break;
+            try {
+              var ntxt = node.textContent || '';
+              var m = ntxt.match(/\\[\\d+\\]/g);
+              if (!m || m.length < 3) continue;
+              var r = node.getBoundingClientRect();
+              if (r.height === 0) continue;
+              if (node.style.display !== 'none') node.style.setProperty('display', 'none', 'important');
+              break;
+            } catch(e){}
+          }
+        }
+        // A standalone 参考文献 heading above the list (not the
+        // footer link of the same name).
+        for (var h = 0; h < all.length; h++) {
+          var hel = all[h];
+          if (hel.tagName === 'A') continue;
+          var ht = (hel.textContent || '').replace(/\\s+/g, '');
+          if (ht !== '参考文献') continue;
+          try {
+            var hp = hel.parentElement;
+            if (!hp) continue;
+            var hm = (hp.textContent || '').match(/\\[\\d+\\]/g);
+            if (!hm || hm.length < 3) continue;
+            if (hel.style.display !== 'none') hel.style.setProperty('display', 'none', 'important');
+          } catch(e){}
+        }
+      }
+      // Hide the 简要说明 section (heading + body) on train detail
+      // pages. Anchor on the exact heading text, then take the
+      // smallest ancestor that also carries the body anchor
+      // （本站并非CR或者CRRC官网…); fall back to heading + next
+      // sibling when the body sits beside the heading.
+      function hideBrief(){
+        if (!document.body) return;
+        var docH = Math.max(document.body.scrollHeight || 0, document.documentElement.scrollHeight || 0);
+        var all = document.querySelectorAll('body *');
+        for (var i = 0; i < all.length; i++) {
+          var el = all[i];
+          var t = (el.textContent || '').replace(/\\s+/g, '');
+          if (t !== '简要说明') continue;
+          // Innermost match only: skip wrappers whose child carries it.
+          var inner = false;
+          for (var q = 0; q < el.children.length; q++) {
+            if ((el.children[q].textContent || '').replace(/\\s+/g, '') === '简要说明') { inner = true; break; }
+          }
+          if (inner) continue;
+          try {
+            var node = el;
+            var hid = false;
+            for (var k = 0; k < 4 && node && node !== document.body; k++) {
+              node = node.parentElement;
+              if (!node || node === document.body) break;
+              var ntxt = node.textContent || '';
+              if (ntxt.indexOf('本站并非') === -1) continue;
+              var r = node.getBoundingClientRect();
+              if (r.height === 0) continue;
+              if (docH > 0 && r.height > docH * 0.6) continue;
+              if (node.style.display !== 'none') node.style.setProperty('display', 'none', 'important');
+              hid = true;
+              break;
+            }
+            if (!hid) {
+              if (el.style.display !== 'none') el.style.setProperty('display', 'none', 'important');
+              var sib = el.nextElementSibling;
+              if (sib && (sib.textContent || '').indexOf('本站并非') !== -1) {
+                if (sib.style.display !== 'none') sib.style.setProperty('display', 'none', 'important');
+              }
+            }
+          } catch(e){}
+        }
+      }
       var fixTimer = null;
       function fix(){
         if (fixTimer) clearTimeout(fixTimer);
         fixTimer = setTimeout(function(){
-          if (document.documentElement.classList.contains('__emu-dark')) scanBg();
+          if (document.documentElement.classList.contains('__emu-dark')) darkenShell();
           hideNav();
+          hideCrumb();
+          hideFooter();
+          hideRefs();
+          hideBrief();
         }, 60);
       }
       window.__emuFix = fix;

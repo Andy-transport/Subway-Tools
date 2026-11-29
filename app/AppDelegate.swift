@@ -46,9 +46,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     // lifecycle, so the window must be created in
     // scene(_:willConnectTo:options:).
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // 26F128: Siri Shortcuts removed (user: 砍掉快捷指令功能) —
-        // the App Intents, their launch-path registration call and
-        // the Settings row are all gone.
+        // 26H08: refresh Siri's App Shortcut parameter vocabulary
+        // from StationQuery.suggestedEntities() on every launch —
+        // parameterized phrases ("从$from到$to") are matched
+        // against those titles, and without this call the system
+        // keeps whatever list it cached at install time.
+        SubwayToolsShortcuts.updateAppShortcutParameters()
         return true
     }
 
@@ -1213,6 +1216,15 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         webView = WKWebView(frame: view.bounds, configuration: config)
         webView.navigationDelegate = self
         webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        // 26H08 (user 2026-11-29: status-bar strip pure white over
+        // the light-grey page; solid strip under the floating
+        // capsule): the web view's own backgrounds — shown during
+        // load and in the rubber-band overscroll at both ends —
+        // follow the page background (rootBackgroundColor, the same
+        // per-tab/per-theme colour the root view already uses)
+        // instead of WebKit's default white. Refreshed wherever
+        // view.backgroundColor is (trait changes, tab switches).
+        refreshWebBackground()
         // 26F133: WebKit's own back/forward edge-swipe is off —
         // the app implements swipe-back itself (native edge pan
         // + web finger-tracking), and WebKit's snapshot swipe
@@ -1729,11 +1741,54 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // the system bar's real frame (26E115). Self-guarded:
         // unchanged values are not re-posted.
         reportBarFrame()
+        updateTabBarShadow() // 26H08: capsule shadow path follows the real frame.
+    }
+
+    // 26H08: page-matched backgrounds for the web view itself
+    // (load + rubber-band overscroll at both ends). See the call
+    // in viewDidLoad. underPageBackgroundColor is iOS 15+; the
+    // deployment target is 16.0, so no availability guard needed.
+    func refreshWebBackground() {
+        guard webView != nil else { return }
+        let c = rootBackgroundColor()
+        webView.backgroundColor = c
+        webView.scrollView.backgroundColor = c
+        webView.underPageBackgroundColor = c
+    }
+
+    // 26H08 (user 2026-11-29 "能不能做成悬浮"): a native shadow
+    // under the floating capsule so it reads as floating over the
+    // content that now scrolls beneath it. A standalone UITabBar's
+    // layer has no alpha of its own (the glass is drawn by the
+    // system's background subview), so the shadow needs an
+    // explicit path: the visible capsule's rect inside the bar
+    // frame, from the 26E119/26E121 device measurements — ~16pt
+    // in from the frame's sides, its bottom edge ~21pt above the
+    // frame's bottom edge, ~64pt tall. iPhone + iOS 26 only (the
+    // iPad top capsule keeps its clipped material look; pre-26
+    // bars are full-width strips where a capsule shadow would be
+    // wrong). The glass itself is untouched — no tint change.
+    func updateTabBarShadow() {
+        guard tabBar != nil else { return }
+        guard #available(iOS 26.0, *), UIDevice.current.userInterfaceIdiom == .phone else { return }
+        let f = tabBar.bounds
+        guard f.width > 32 else { return }
+        // Clamp to the frame (keep at least an 8pt top inset) in
+        // case a future system bar lays out shorter than measured.
+        let capsuleH = min(64, f.height - 21 - 8)
+        guard capsuleH > 40 else { return }
+        let rect = CGRect(x: 16, y: f.height - 21 - capsuleH, width: f.width - 32, height: capsuleH)
+        tabBar.layer.shadowPath = UIBezierPath(roundedRect: rect, cornerRadius: capsuleH / 2).cgPath
+        tabBar.layer.shadowColor = UIColor.black.cgColor
+        tabBar.layer.shadowOpacity = 0.16
+        tabBar.layer.shadowRadius = 14
+        tabBar.layer.shadowOffset = CGSize(width: 0, height: 6)
     }
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
         view.backgroundColor = rootBackgroundColor()
+        refreshWebBackground() // 26H08: overscroll/load backgrounds follow too.
         refreshSolidChrome() // 26F128: de-glassed pieces follow the theme.
         subTopCover?.backgroundColor = rootBackgroundColor() // iPad sub-view top cover follows the page background (2026-11-22).
         updateSideBarLayout()
@@ -6738,6 +6793,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // sub-view is genuinely open on return.
         if key != "more" && key != "timetable" { setSubChromeVisible(false) }
         view.backgroundColor = rootBackgroundColor() // Sidebar strip follows the tab's page background.
+        refreshWebBackground() // 26H08: per-tab page colour for load/overscroll too.
         updatePillVisibility()
         updateTransferVisibility()
         // 26E127 fix 10: re-apply the last transfer frame when entering the transfer tab (see lastTransferFrame).
