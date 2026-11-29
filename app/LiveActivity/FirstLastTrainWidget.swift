@@ -35,12 +35,18 @@ struct WidgetStationEntity: AppEntity {
     var id: String
     var name: String
     var cityKey: String
+    /// Precomputed at construction (static table lookup, no
+    /// lock, no IO) so displayRepresentation is pure field
+    /// reads. The AppIntents runtime asks for display
+    /// representations while reconstructing the configuration
+    /// intent in a fresh appex process — the #217 probe
+    /// (hardcoded timeline entry, still grey) proved the stall
+    /// is in that reconstruction, before timeline(for:) is
+    /// ever called (2026-11-30). Keep this path zero-IO,
+    /// zero-lock.
+    var cityName: String
     var displayRepresentation: DisplayRepresentation {
-        // cityNameFast never loads the index: the AppIntents
-        // runtime asks for display representations while
-        // constructing/resolving the configuration intent, and
-        // that path must do zero file IO (2026-11-29 hang fix).
-        DisplayRepresentation(title: "\(name)", subtitle: "\(WidgetData.cityNameFast(cityKey))")
+        DisplayRepresentation(title: "\(name)", subtitle: "\(cityName)")
     }
 }
 
@@ -68,14 +74,26 @@ struct WidgetStationQuery: EntityStringQuery {
         // entity carrying that exact id; an unparseable one
         // gets an empty city key and the timeline shows the
         // no-data view instead of nothing.
-        return ids.map { id in
+        // Pure string construction (2026-11-30): split the id,
+        // look the city name up in the STATIC table
+        // (WidgetData.cityNameStatic — no lock, no file IO, no
+        // index load). The #217 probe proved the stall is in
+        // intent reconstruction, so this path must do nothing
+        // but string work; entry/exit logs below bracket it so
+        // one Console capture shows whether reconstruction
+        // reaches here and gets back out.
+        let result = ids.map { id -> WidgetStationEntity in
             let parts = id.split(separator: "|", maxSplits: 1).map(String.init)
             if parts.count == 2 {
-                return WidgetStationEntity(id: id, name: parts[1], cityKey: parts[0])
+                return WidgetStationEntity(id: id, name: parts[1], cityKey: parts[0],
+                                           cityName: WidgetData.cityNameStatic(parts[0]))
             }
             firstLastLog.notice("entities(for:) unparseable id=\(id, privacy: .public) - fallback entity")
-            return WidgetStationEntity(id: id, name: id, cityKey: "")
+            return WidgetStationEntity(id: id, name: id, cityKey: "",
+                                       cityName: WidgetData.cityNameStatic(""))
         }
+        firstLastLog.notice("entities(for:) exit count=\(result.count) ids=\(result.map(\.id).joined(separator: ","), privacy: .public)")
+        return result
     }
 
     func entities(matching s: String) async throws -> [WidgetStationEntity] {
@@ -98,7 +116,8 @@ struct WidgetStationQuery: EntityStringQuery {
     }
 
     private func entity(_ item: (city: String, station: String)) -> WidgetStationEntity {
-        WidgetStationEntity(id: "\(item.city)|\(item.station)", name: item.station, cityKey: item.city)
+        WidgetStationEntity(id: "\(item.city)|\(item.station)", name: item.station, cityKey: item.city,
+                            cityName: WidgetData.cityNameStatic(item.city))
     }
 }
 

@@ -71,6 +71,19 @@ enum WidgetData {
         return cached ?? fallbackCityNames[city] ?? city
     }
 
+    /// City display name from the STATIC fallback table only —
+    /// no lock, no file IO, no index load. For the AppIntents
+    /// entity-reconstruction path (entities(for:) /
+    /// displayRepresentation), which must stay pure string work:
+    /// chronod rebuilds the configuration intent in a fresh
+    /// appex process under a tight budget, and the #217 probe
+    /// (timeline returns a hardcoded entry, still grey) proved
+    /// the stall is before timeline(for:) is ever called
+    /// (2026-11-30).
+    static func cityNameStatic(_ city: String) -> String {
+        fallbackCityNames[city] ?? city
+    }
+
     static func loadIndex() {
         // Double-checked locking: parse OUTSIDE the lock so a
         // concurrent snapshot/timeline/query call is never stuck
