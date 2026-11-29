@@ -185,8 +185,15 @@ echo "== 2b. Live Activity widget extension (LiveActivityWidget.appex) =="
 # AppDelegate still requests activities with pushType: nil.
 APPEX_DIR="build/Payload/Subway Tools.app/PlugIns/LiveActivityWidget.appex"
 mkdir -p "$APPEX_DIR"
+# CRITICAL: the appex MUST compile TripAttributes.swift under the SAME
+# module name as the app ("Metro"). ActivityKit matches the app's
+# Activity<TripAttributes> to the extension's ActivityConfiguration by
+# the module-qualified type name (Metro.TripAttributes); when the
+# appex used its own module name (LiveActivityWidget.TripAttributes)
+# the activity started but the island rendered completely blank on
+# iOS 27 (user device, 2026-11-29). Do not rename this back.
 xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.1 -O -parse-as-library -application-extension \
-  -module-name LiveActivityWidget \
+  -module-name Metro \
   -framework SwiftUI -framework WidgetKit -framework ActivityKit \
   app/LiveActivity/TripAttributes.swift app/LiveActivity/LiveActivityWidget.swift \
   -o "$APPEX_DIR/LiveActivityWidget"
