@@ -42,8 +42,9 @@ struct LiveActivityWidget: Widget {
                 // almost full-width with a big empty gap. The default
                 // Label (body-sized icon + title) is wider than this
                 // content needs; use a caption-sized icon+number and
-                // fixedSize() on both sides so the pill hugs the
-                // content instead of taking a wide proposed width.
+                // fixedSize() so the pill hugs the content instead
+                // of taking a wide proposed width. (The trailing
+                // timer needed a different fix — see below.)
                 HStack(spacing: 3) {
                     Image(systemName: "tram.fill")
                         .font(.caption2)
@@ -54,12 +55,20 @@ struct LiveActivityWidget: Widget {
                 }
                 .fixedSize()
             } compactTrailing: {
+                // 26H08: Text(.timer) reserves a huge ideal width
+                // (the open-ended timer format), and fixedSize()
+                // let that width win — on device the compact pill
+                // stretched almost full-width and the digits were
+                // pushed out of the visible trailing region. Pin
+                // the timer to a snug fixed width sized for MM:SS
+                // at caption2; minimumScaleFactor shrinks H:MM:SS
+                // to fit instead of widening the pill.
                 Text(context.state.arrivalDate, style: .timer)
                     .font(.caption2)
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                    .fixedSize()
+                    .frame(width: 44, alignment: .trailing)
             } minimal: {
                 Image(systemName: "tram.fill")
             }
