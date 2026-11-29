@@ -31,6 +31,25 @@ let firstLastLog = Logger(subsystem: "com.andytransport.metro.LiveActivityWidget
 struct WidgetStationEntity: AppEntity {
     static var typeDisplayRepresentation: TypeDisplayRepresentation = "车站"
     static var defaultQuery = WidgetStationQuery()
+
+    /// Id prefix marking the reconstruction-fallback default
+    /// entity (2026-11-30 grey-placeholder fix, round 2): the
+    /// station parameter now carries a default entity so intent
+    /// reconstruction always has a value — chronod must never
+    /// abandon the timeline request over a missing parameter
+    /// (device #214: placeholder delivered, timeline never).
+    /// The default is a real station （安贞门， verified present
+    /// in the appex timetable data) but its id carries this
+    /// marker so the timeline can tell "never picked" apart
+    /// from a user who genuinely picked 安贞门 (stored id
+    /// "bj|安贞门", no marker) and keep showing the
+    /// pick-a-station hint for an unconfigured widget.
+    static let unpickedIDPrefix = "unpicked|"
+    static var fallback: WidgetStationEntity {
+        WidgetStationEntity(id: unpickedIDPrefix + "bj|安贞门", name: "安贞门", cityKey: "bj")
+    }
+    var isFallback: Bool { id.hasPrefix(Self.unpickedIDPrefix) }
+
     var id: String
     var name: String
     var cityKey: String
@@ -68,12 +87,20 @@ struct WidgetStationQuery: EntityStringQuery {
         // gets an empty city key and the timeline shows the
         // no-data view instead of nothing.
         return ids.map { id in
-            let parts = id.split(separator: "|", maxSplits: 1).map(String.init)
+            // The fallback default entity round-trips through
+            // here too (its id carries the unpicked marker):
+            // strip the marker for name/city parsing but KEEP
+            // it in the returned id, so the timeline still
+            // sees "never picked" and shows the hint.
+            let raw = id.hasPrefix(WidgetStationEntity.unpickedIDPrefix)
+                ? String(id.dropFirst(WidgetStationEntity.unpickedIDPrefix.count))
+                : id
+            let parts = raw.split(separator: "|", maxSplits: 1).map(String.init)
             if parts.count == 2 {
                 return WidgetStationEntity(id: id, name: parts[1], cityKey: parts[0])
             }
             firstLastLog.notice("entities(for:) unparseable id=\(id, privacy: .public) - fallback entity")
-            return WidgetStationEntity(id: id, name: id, cityKey: "")
+            return WidgetStationEntity(id: id, name: raw, cityKey: "")
         }
     }
 
@@ -108,15 +135,26 @@ struct SelectStationIntent: WidgetConfigurationIntent {
     static var title: LocalizedStringResource = "首末班车"
     static var description = IntentDescription("查看所选车站各线路、各方向的首班车和末班车时间")
 
-    @Parameter(title: "车站")
-    var station: WidgetStationEntity?
+    // Non-optional with a default entity (2026-11-30
+    // grey-placeholder fix, round 2): with an optional
+    // parameter and no stored value, intent reconstruction
+    // could end up with no station at all and chronod never
+    // asked for a timeline (placeholder delivered, timeline
+    // never — device #214, and the entities(for:) never-drop
+    // fix alone did not cure it). A default guarantees the
+    // parameter always has a value at reconstruction; the
+    // fallback entity's id carries the unpicked marker so
+    // the timeline still shows the pick-a-station hint until
+    // the user really chooses a station.
+    @Parameter(title: "车站", default: WidgetStationEntity.fallback)
+    var station: WidgetStationEntity
 
     var parameterSummary: some ParameterSummary {
-        Summary("车站 \(\.$station)")
+        Summary { \.$station }
     }
 
     init() { firstLastLog.notice("SelectStationIntent init()") }
-    init(station: WidgetStationEntity?) { self.station = station }
+    init(station: WidgetStationEntity) { self.station = station }
 }
 
 // MARK: - Timeline
@@ -140,12 +178,12 @@ struct FirstLastProvider: AppIntentTimelineProvider {
     }
 
     func snapshot(for configuration: SelectStationIntent, in context: Context) async -> FirstLastEntry {
-        firstLastLog.notice("snapshot preview=\(context.isPreview) station=\(configuration.station?.name ?? "nil", privacy: .public)")
+        firstLastLog.notice("snapshot preview=\(context.isPreview) station=\(configuration.station.name, privacy: .public) id=\(configuration.station.id, privacy: .public)")
         return entry(for: configuration, at: Date())
     }
 
     func timeline(for configuration: SelectStationIntent, in context: Context) async -> Timeline<FirstLastEntry> {
-        firstLastLog.notice("timeline station=\(configuration.station?.name ?? "nil", privacy: .public)")
+        firstLastLog.notice("timeline station=\(configuration.station.name, privacy: .public) id=\(configuration.station.id, privacy: .public)")
         let now = Date()
         let base = entry(for: configuration, at: now)
         // Refresh at every upcoming first/last moment today and at
@@ -181,7 +219,13 @@ struct FirstLastProvider: AppIntentTimelineProvider {
     }
 
     private func entry(for configuration: SelectStationIntent, at date: Date) -> FirstLastEntry {
-        guard let st = configuration.station else {
+        let st = configuration.station
+        // The fallback default entity means "never picked":
+        // keep the unconfigured hint instead of showing
+        // 安贞门 data for a widget the user hasn't set up.
+        // A user-picked 安贞门 carries the plain "bj|安贞门"
+        // id (no marker) and lands in the configured path.
+        guard !st.isFallback else {
             return FirstLastEntry(date: date, configured: false, stationName: "", cityName: "", lines: [])
         }
         return FirstLastEntry(date: date,
@@ -429,22 +473,62 @@ struct FirstLastTrainWidget: Widget {
 
 struct FirstLastDiagnosticEntry: TimelineEntry {
     let date: Date
+    // App Group diagnostics (2026-11-30): does the App Group
+    // container resolve at all, and is there anything shared in
+    // it? The widget's real data path reads the bundled
+    // timetable/ and does NOT depend on an App Group — these
+    // two lines are pure diagnostics. "AppGroup: nil" on
+    // device would mean the group id below is not entitled.
+    let appGroupContainer: Bool
+    let sharedData: Bool
+}
+
+/// App Group id probed by the diagnostic widget. No group id
+/// exists anywhere in the project (no entitlements file, no
+/// containerURL/suiteName use), so this is the conventional
+/// guess for the bundle id — if the diagnostic shows nil, the
+/// guess (or the missing entitlement) is the finding.
+private let diagnosticAppGroupID = "group.com.andytransport.metro"
+
+private func appGroupDiagnostics() -> (container: Bool, sharedData: Bool) {
+    guard let container = FileManager.default.containerURL(
+        forSecurityApplicationGroupIdentifier: diagnosticAppGroupID) else {
+        return (false, false)
+    }
+    var hasData = false
+    if let contents = try? FileManager.default.contentsOfDirectory(atPath: container.path),
+       !contents.isEmpty {
+        hasData = true
+    }
+    if let shared = UserDefaults(suiteName: diagnosticAppGroupID),
+       !shared.dictionaryRepresentation().isEmpty {
+        hasData = true
+    }
+    return (true, hasData)
 }
 
 struct FirstLastDiagnosticProvider: TimelineProvider {
     func placeholder(in context: Context) -> FirstLastDiagnosticEntry {
         firstLastLog.notice("diag placeholder")
-        return FirstLastDiagnosticEntry(date: Date())
+        return entry()
     }
 
     func getSnapshot(in context: Context, completion: @escaping (FirstLastDiagnosticEntry) -> Void) {
         firstLastLog.notice("diag snapshot preview=\(context.isPreview)")
-        completion(FirstLastDiagnosticEntry(date: Date()))
+        completion(entry())
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<FirstLastDiagnosticEntry>) -> Void) {
         firstLastLog.notice("diag timeline")
-        completion(Timeline(entries: [FirstLastDiagnosticEntry(date: Date())], policy: .never))
+        completion(Timeline(entries: [entry()], policy: .never))
+    }
+
+    private func entry() -> FirstLastDiagnosticEntry {
+        let diag = appGroupDiagnostics()
+        firstLastLog.notice("diag appGroup container=\(diag.container) sharedData=\(diag.sharedData)")
+        return FirstLastDiagnosticEntry(date: Date(),
+                                        appGroupContainer: diag.container,
+                                        sharedData: diag.sharedData)
     }
 }
 
@@ -456,6 +540,12 @@ struct FirstLastDiagnosticView: View {
             Text("诊断小组件")
                 .font(.headline)
             Text(entry.date, style: .time)
+                .font(.caption)
+                .foregroundColor(.secondary)
+            Text("AppGroup: \(entry.appGroupContainer ? "有" : "nil")")
+                .font(.caption)
+                .foregroundColor(.secondary)
+            Text("共享数据: \(entry.sharedData ? "有" : "无")")
                 .font(.caption)
                 .foregroundColor(.secondary)
         }

@@ -533,6 +533,40 @@ enum SubwayTimetable {
         return latest
     }
 
+    /// Every direction's last-train departure of the current
+    /// service day for ONE line at a station (same 04:00 →
+    /// next 04:00 service-day rule as latestLastTrainToday),
+    /// earliest first. Directions with no last-train row are
+    /// skipped. Used by LastTrainAlertIntent's 已过 answer so it
+    /// can list both directions of the picked line instead of
+    /// only the single latest one.
+    static func lastTrainsToday(city: String, station rawName: String, lineKey: String) -> [(dir: String, time: String, date: Date)] {
+        load()
+        let name = rawName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty, let stations = timetables[city] else { return [] }
+        let now = Date()
+        let cal = Calendar.current
+        let serviceStart = cal.date(byAdding: .day,
+                                     value: cal.component(.hour, from: now) < 4 ? -1 : 0,
+                                     to: cal.startOfDay(for: now)) ?? now
+        var out: [(dir: String, time: String, date: Date)] = []
+        for cand in candidates(name) {
+            guard let dirs = stations[cand]?[lineKey] else { continue }
+            for d in dirs {
+                guard let last = d.last else { continue }
+                let parts = last.split(separator: ":").compactMap { Int($0) }
+                guard parts.count == 2 else { continue }
+                var comps = cal.dateComponents([.year, .month, .day], from: serviceStart)
+                comps.hour = parts[0]; comps.minute = parts[1]; comps.second = 0
+                guard var date = cal.date(from: comps) else { continue }
+                if parts[0] < 4 { date = cal.date(byAdding: .day, value: 1, to: date) ?? date }
+                out.append((d.dir, last, date))
+            }
+            if !out.isEmpty { break }
+        }
+        return out.sorted { $0.date < $1.date }
+    }
+
     // MARK: Line entity support (26H08 末班车提醒)
     // The 末班车提醒 intent asks 线路 first, then 车站. Same bundled
     // data as above; no new sources. Kept self-contained
@@ -1200,11 +1234,25 @@ struct LastTrainAlertIntent: AppIntent {
             return .result(dialog: IntentDialog("通知权限还没开，请先在城轨通的设置里开启末班车通知。"))
         }
         // If every last train of the current service day has
-        // already left, say so (with the latest one's passing
-        // time) instead of rolling over to tomorrow's last train
-        // and quoting a four-digit minute count. After-midnight
-        // last trains (00:00, 00:30…) still count as tonight's
-        // service, so they are not judged passed early.
+        // already left, say so (with the passing times) instead
+        // of rolling over to tomorrow's last train and quoting a
+        // four-digit minute count. After-midnight last trains
+        // (00:00, 00:30…) still count as tonight's service, so
+        // they are not judged passed early. The answer lists
+        // every direction of the picked line at this station
+        // (user 2026-11-30: 不能就显示一个方向）, skipping any
+        // direction with no data.
+        let lineParts = line.id.split(separator: "|", maxSplits: 1).map(String.init)
+        let lineCity = lineParts.count == 2 ? lineParts[0] : station.cityKey
+        let lineKey = lineParts.count == 2 ? lineParts[1] : ""
+        let todays = SubwayTimetable.lastTrainsToday(city: lineCity, station: station.name, lineKey: lineKey)
+        if !todays.isEmpty, todays.allSatisfy({ $0.date <= Date() }) {
+            let name = SubwayTimetable.lineName(city: lineCity, key: lineKey)
+            let parts = todays.map { "往\($0.dir) \($0.time)" }
+            return .result(dialog: IntentDialog("\(station.name)末班车已过，末班车通过时间：\(name)\(parts.joined(separator: "，"))。"))
+        }
+        // Fallback (picked line has no rows at this station):
+        // the station-wide latest last train.
         if let latest = SubwayTimetable.latestLastTrainToday(station: station.name),
            latest.date <= Date() {
             return .result(dialog: IntentDialog("\(station.name)末班车已过，末班车通过时间：\(latest.line)往\(latest.dir) \(latest.time)。"))
