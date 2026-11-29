@@ -807,20 +807,26 @@ struct LineBadgeView: View {
     }
 }
 
-/// Fields-card glass: Liquid Glass on iOS 26+, system material below.
-struct TransferGlassCard: ViewModifier {
+/// Solid card (26H08 user: glass only on the swap button, the
+/// sort segmented control, the action row, and the detail
+/// back/walk/cube/一卡通 buttons — every card goes solid).
+/// Fill matches AppDelegate.solidCardColor (#e9e9ea light /
+/// #1c1c1e dark) so cards layer on both the white home page
+/// and the #f2f2f7 detail page.
+struct TransferSolidCard: ViewModifier {
     func body(content: Content) -> some View {
-        if #available(iOS 26.0, *) {
-            content.glassEffect(.regular, in: RoundedRectangle(cornerRadius: 16))
-        } else {
-            content
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
-        }
+        content
+            .background(Color(uiColor: UIColor { trait in
+                trait.userInterfaceStyle == .dark
+                    ? UIColor(red: 28.0 / 255.0, green: 28.0 / 255.0, blue: 30.0 / 255.0, alpha: 1)
+                    : UIColor(red: 233.0 / 255.0, green: 233.0 / 255.0, blue: 234.0 / 255.0, alpha: 1)
+            }), in: RoundedRectangle(cornerRadius: 16))
     }
 }
 
 /// Native system button (glass on iOS 26+, bordered below) — the
-/// 26F131 action-row / depart-button treatment.
+/// 26F131 action-row / depart-button treatment. Kept ONLY on
+/// the user-listed glass elements.
 struct TransferActionButtonStyle: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
@@ -828,6 +834,14 @@ struct TransferActionButtonStyle: ViewModifier {
         } else {
             content.buttonStyle(.bordered)
         }
+    }
+}
+
+/// Solid system button (bordered on every OS) — the non-glass
+/// counterpart for buttons outside the user's glass list.
+struct TransferSolidButtonStyle: ViewModifier {
+    func body(content: Content) -> some View {
+        content.buttonStyle(.bordered)
     }
 }
 
@@ -936,7 +950,7 @@ struct TransferHomeView: View {
                     .font(.body.weight(.semibold))
                     .frame(width: 40, height: 40)
             }
-            .modifier(TransferActionButtonStyle())
+            .modifier(TransferSolidButtonStyle())
             .accessibilityLabel(store.t("tr.departNow"))
         }
     }
@@ -950,7 +964,7 @@ struct TransferHomeView: View {
                 fieldRow(.to)
             }
             .padding(.vertical, 6)
-            .modifier(TransferGlassCard())
+            .modifier(TransferSolidCard())
             Button {
                 store.swapStations()
             } label: {
@@ -1082,7 +1096,7 @@ struct TransferHomeView: View {
                     .padding(.vertical, 12)
             }
         }
-        .modifier(TransferGlassCard())
+        .modifier(TransferSolidCard())
     }
 
     // Route-sort tabs (web .tr-tabs; native segmented control).
@@ -1177,7 +1191,7 @@ struct TransferHomeView: View {
                         nearbyRow(item)
                     }
                 }
-                .modifier(TransferGlassCard())
+                .modifier(TransferSolidCard())
             }
             if !store.nearbyMsg.isEmpty, !settings.nearbySmart {
                 Text(store.nearbyMsg)
@@ -1253,7 +1267,7 @@ struct TransferHomeView: View {
             }
         }
         .padding(14)
-        .modifier(TransferGlassCard())
+        .modifier(TransferSolidCard())
     }
 
     private func nearbyRow(_ item: TransferEngine.NearbyItem) -> some View {
@@ -1311,7 +1325,7 @@ struct TransferHomeView: View {
                 .padding(.vertical, 10)
             }
         }
-        .modifier(TransferGlassCard())
+        .modifier(TransferSolidCard())
     }
 }
 
@@ -1364,7 +1378,7 @@ struct RouteCardView: View {
             .padding(14)
             .contentShape(Rectangle())
             .onTapGesture { store.pickSortedRoute(route) }
-        .modifier(TransferGlassCard())
+        .modifier(TransferSolidCard())
         .overlay(
             RoundedRectangle(cornerRadius: 16)
                 .stroke(selected ? Color.accentColor.opacity(0.6) : Color.clear, lineWidth: 1.5)
@@ -1544,6 +1558,23 @@ struct RouteDetailView: View {
         }))
         .navigationTitle(store.t("trd.title"))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            // Depart-conditions button (user: detail walk button
+            // keeps glass — the iOS 26 nav bar renders toolbar
+            // items in glass capsules by itself, same plain-Button
+            // pattern as the Settings flow refresh item). Replaces
+            // the UIKit departButton that used to float over the
+            // native detail at the web slot rect.
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button {
+                    store.bridge?.transferPresentSearchConditions(current: store.departTime)
+                } label: {
+                    Image(systemName: "figure.walk")
+                        .font(.body.weight(.semibold))
+                }
+                .accessibilityLabel(store.t("tr.departNow"))
+            }
+        }
         .onDisappear {
             // Back navigation already flipped detailOpen to false
             // (navigationDestination binding) — run the ephemeral
@@ -1600,7 +1631,7 @@ struct RouteDetailView: View {
                             store.bridge?.transferOpenExternal(url: "cn.12306://",
                                                                 fallback: "https://apps.apple.com/cn/app/id564818797")
                         }
-                        .modifier(TransferActionButtonStyle())
+                        .modifier(TransferSolidButtonStyle())
                     }
                     if e.destIsAirport(r) {
                         Menu {
@@ -1612,7 +1643,7 @@ struct RouteDetailView: View {
                         } label: {
                             Text(store.t("tr.airlines"))
                         }
-                        .modifier(TransferActionButtonStyle())
+                        .modifier(TransferSolidButtonStyle())
                     }
                 }
                 if e.destIsRailway(r) || e.destIsAirport(r) {
@@ -1634,7 +1665,7 @@ struct RouteDetailView: View {
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .modifier(TransferGlassCard())
+            .modifier(TransferSolidCard())
 
             if !structStations.isEmpty {
                 Button {
@@ -1725,15 +1756,15 @@ struct RouteDetailView: View {
                     Button(store.t("trip.arriveBtn")) {
                         store.pageTripAdvance()
                     }
-                    .modifier(TransferActionButtonStyle())
+                    .modifier(TransferSolidButtonStyle())
                 }
                 Button(store.t("trip.exit")) {
                     store.exitPageTrip()
                 }
-                .modifier(TransferActionButtonStyle())
+                .modifier(TransferSolidButtonStyle())
             }
             .padding(14)
-            .modifier(TransferGlassCard())
+            .modifier(TransferSolidCard())
         }
     }
 
@@ -1773,7 +1804,7 @@ struct RouteDetailView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .modifier(TransferGlassCard())
+        .modifier(TransferSolidCard())
     }
 
     private func sumText(_ r: RouteOption, _ e: TransferEngine) -> String {
@@ -1807,7 +1838,7 @@ struct RouteDetailView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .modifier(TransferGlassCard())
+        .modifier(TransferSolidCard())
     }
 
     enum NodeKind {
@@ -2055,7 +2086,7 @@ struct RouteDetailView: View {
                 Button(store.t("tr.editTransfer")) {
                     store.toggleEditTransfer(i)
                 }
-                .modifier(TransferActionButtonStyle())
+                .modifier(TransferSolidButtonStyle())
                 if store.editAltFor == i {
                     let alts = e.transferAlternatives(r, i)
                     if alts.isEmpty {
@@ -2068,7 +2099,7 @@ struct RouteDetailView: View {
                                 Button(e.stNameStr(alt)) {
                                     store.applyTransferEdit(at: i, alt: alt)
                                 }
-                                .modifier(TransferActionButtonStyle())
+                                .modifier(TransferSolidButtonStyle())
                             }
                         }
                     }

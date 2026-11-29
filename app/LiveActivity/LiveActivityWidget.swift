@@ -16,9 +16,14 @@ import ActivityKit
 struct SubwayWidgets: WidgetBundle {
     var body: some Widget {
         LiveActivityWidget()
-        if #available(iOS 17.0, *) {
-            FirstLastTrainWidget()
-        }
+        // ISOLATION EXPERIMENT (2026-11-29 grey-placeholder
+        // investigation): FirstLastTrainWidget temporarily removed
+        // from the bundle to test whether the AppIntents widget is
+        // dragging down the whole extension process when the system
+        // launches it. Restore once the root cause is found.
+        // if #available(iOS 17.0, *) {
+        //     FirstLastTrainWidget()
+        // }
         // TEMPORARY diagnostic (2026-11-29 grey-placeholder
         // investigation): StaticConfiguration widget to isolate
         // whether the fault is in the AppIntents/async layer.
@@ -227,7 +232,7 @@ struct TripIslandBottom: View {
         // sized expanded island with a line badge). Three stacked
         // rows make the island taller: next station + line badge,
         // progress bar, remaining stops + trip label.
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 6) {
                 if state.status == "arrived" {
                     Text(context.attributes.arrivedLabel)
@@ -280,7 +285,10 @@ struct TripIslandBottom: View {
         }
         // 26H08: device showed this last row hugging the island's
         // bottom rounded corner with a slight clipped look — give
-        // it breathing room above the bottom edge.
-        .padding(.bottom, 6)
+        // it breathing room above the bottom edge. 6 was still too
+        // tight on device (#207 screenshot), raised to 12; the
+        // row spacing above was tightened 6→5 to keep the total
+        // height from growing much.
+        .padding(.bottom, 12)
     }
 }

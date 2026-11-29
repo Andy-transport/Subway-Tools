@@ -3266,7 +3266,13 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             departButtonIconURL = icon
             departButtonIcon = decodeDepartIcon(icon)
         }
-        guard w > 0 && h > 0 && currentTab == "transfer" && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing else {
+        // 26H08: the native Transfer page carries its own walk
+        // button (home header + detail toolbar) — the web keeps
+        // posting the slot rect (its routeDetailOpen never flips
+        // in native mode), and without this guard the UIKit
+        // circle resurrects over the native page, offset from
+        // the SwiftUI one (the double-circle screenshot).
+        guard w > 0 && h > 0 && currentTab == "transfer" && !transferActive && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing else {
             departButton?.isHidden = true
             return
         }
