@@ -33,7 +33,7 @@ SDIR = BASE / "structure"
 
 # Commit on test/structure whose tree holds the current .b64 image
 # files (the 26E112 head: 26E111 images + Pingguoyuan removal).
-CDN_SHA = "0aa3a918a738faba77f4212e6e779b08c698c69a"
+CDN_SHA = "8806398028423b477e2fc571a1aaddfc7c9ed2e6"
 CDN_BASE = "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@" + CDN_SHA + "/web/structure/"
 
 index = {}
