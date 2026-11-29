@@ -894,6 +894,9 @@ struct TrainsView: View {
     @Environment(\.colorScheme) private var colorScheme
     @StateObject private var trains = TrainsStore()
     @State private var query = ""
+    // china-emu page chosen by tapping a local result (line page when
+    // derivable, else the result city's page); nil = follow current city.
+    @State private var emuTargetURL: URL?
 
     // Verbatim from web TRAIN_OFFICIAL_SITES (template.html).
     private static let officialSites: [String: String] = [
@@ -925,6 +928,54 @@ struct TrainsView: View {
         return URL(string: "https://www.china-emu.cn/Trains/UrbanRails/City/\(slug)/")
     }
 
+    // GB/T 2260 administrative-code prefixes for china-emu line pages:
+    // /UrbanRails/Line/{gb4}{line:02d}/ — verified 2026-11-29 against
+    // Beijing L1 (110001), Shenyang L1 (210101), Guangzhou L3 (440103);
+    // the rest are the standard codes under the same scheme.
+    private static let emuGB4: [String: String] = [
+        "bj": "1100", "tj": "1200", "sh": "3100", "cq": "5000",
+        "sy": "2101", "dl": "2102", "cc": "2201", "hb": "2301",
+        "nj": "3201", "wx": "3202", "cz": "3204", "su": "3205",
+        "hz": "3301", "jh": "3307", "hf": "3401", "fz": "3501",
+        "nc": "3601", "jn": "3701", "qd": "3702", "zz": "4101",
+        "ly": "4103", "wh": "4201", "cs": "4301", "gz": "4401",
+        "sz": "4403", "cd": "5101", "km": "5301", "xa": "6101",
+        "sjz": "1301",
+    ]
+
+    /// Tap target for a local result (user 2026-11-29: 搜索点击直接在
+    /// App内跳转）: the china-emu line page for the result's line when
+    /// a line number is derivable, else the result city's page. Model
+    /// detail pages use site-internal ids (M-1015-T.html) that cannot
+    /// be derived from the model name, so the line page (which lists
+    /// the model) is the closest in-app target.
+    private func emuTapURL(cityKey: String, train: TrainEntry) -> URL? {
+        if let gb = Self.emuGB4[cityKey], let n = Self.lineNumber(train.line) {
+            return URL(string: "https://www.china-emu.cn/UrbanRails/Line/\(gb)\(String(format: "%02d", n))/")
+        }
+        let slug = Self.emuSlugs[cityKey] ?? "Beijing"
+        return URL(string: "https://www.china-emu.cn/Trains/UrbanRails/City/\(slug)/")
+    }
+
+    /// First number in a line label ("13号线/18号线" → 13,
+    /// "亦庄线（24号线）" → 24), ignoring letter-prefixed codes
+    /// ("S1线"/"T1线" → nil, those fall back to the city page).
+    private static func lineNumber(_ line: String) -> Int? {
+        let chars = Array(line)
+        var i = 0
+        while i < chars.count {
+            if chars[i].isNumber {
+                if i > 0, chars[i - 1].isLetter, chars[i - 1].isASCII { return nil }
+                var j = i
+                while j < chars.count, chars[j].isNumber { j += 1 }
+                guard j - i <= 2, let n = Int(String(chars[i..<j])), (1...99).contains(n) else { return nil }
+                return n
+            }
+            i += 1
+        }
+        return nil
+    }
+
     private var groups: [(city: TrainCity, trains: [TrainEntry])] {
         query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? [] : trains.results(for: query)
     }
@@ -935,6 +986,7 @@ struct TrainsView: View {
     }
 
     var body: some View {
+        ScrollViewReader { proxy in
         List {
             if !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && groups.isEmpty {
                 Text(store.t("more.trains.none")).foregroundColor(.secondary)
@@ -958,38 +1010,49 @@ struct TrainsView: View {
                 let group = groups[gi]
                 Section(store.effectiveLanguage == .english ? (group.city.name_en ?? group.city.name) : group.city.name) {
                     ForEach(group.trains, id: \.model) { tr in
-                        VStack(alignment: .leading, spacing: 2) {
-                            if let img = tr.img, let u = URL(string: img) {
-                                AsyncImage(url: u) { image in
-                                    image.resizable().scaledToFit()
-                                } placeholder: {
-                                    Color.clear.frame(height: 0)
+                        Button(action: {
+                            emuTargetURL = emuTapURL(cityKey: group.city.key, train: tr)
+                            withAnimation { proxy.scrollTo("emuWebSection", anchor: .top) }
+                        }) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                if let img = tr.img, let u = URL(string: img) {
+                                    AsyncImage(url: u) { image in
+                                        image.resizable().scaledToFit()
+                                    } placeholder: {
+                                        Color.clear.frame(height: 0)
+                                    }
+                                    .frame(maxHeight: 120)
                                 }
-                                .frame(maxHeight: 120)
+                                Text(tr.model).font(.headline)
+                                Text("\(tr.maker) · \(tr.line)").font(.subheadline).foregroundColor(.secondary)
+                                if let spec = tr.spec {
+                                    Text(spec).font(.footnote).foregroundColor(.secondary)
+                                }
                             }
-                            Text(tr.model).font(.headline)
-                            Text("\(tr.maker) · \(tr.line)").font(.subheadline).foregroundColor(.secondary)
-                            if let spec = tr.spec {
-                                Text(spec).font(.footnote).foregroundColor(.secondary)
-                            }
+                            .padding(.vertical, 2)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
                         }
-                        .padding(.vertical, 2)
+                        .buttonStyle(.plain)
                     }
                 }
             }
-            if let emu = emuURL {
+            if let emu = emuTargetURL ?? emuURL {
                 Section {
                     EmuCityWebView(url: emu, dark: colorScheme == .dark)
                         .frame(height: 560)
                         .listRowInsets(EdgeInsets())
+                        .id("emuWebSection")
                 }
             }
+        }
         }
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
                     prompt: store.t("more.trains.ph"))
         .navigationTitle(store.t("more.trains"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { trains.refresh() }
+        .onChange(of: store.city) { _ in emuTargetURL = nil }
     }
 }
 
@@ -1174,7 +1237,11 @@ struct ToolWebView: UIViewRepresentable {
 /// navigation handling), plus a dark-mode CSS filter: the site is
 /// light-only, so in dark mode the whole page gets invert +
 /// hue-rotate (the map's dark auto-correction approach) with images
-/// counter-filtered so photos keep their colors.
+/// counter-filtered so photos keep their colors (user 2026-11-29:
+/// 图片不要适配深色模式 — only page background/text go dark). The
+/// site's photos are mostly CSS background-image, so the script
+/// tags url() backgrounds (incl. ::before/::after) for the same
+/// counter-filter, and hides the site's own bottom tab bar.
 struct EmuCityWebView: UIViewRepresentable {
     let url: URL
     let dark: Bool
@@ -1289,15 +1356,113 @@ final class ToolWebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WK
       if (window.__emuDark) return;
       var st = document.createElement('style');
       st.textContent = 'html.__emu-dark{filter:invert(1) hue-rotate(180deg);background:#000}' +
-        'html.__emu-dark img,html.__emu-dark video,html.__emu-dark canvas,html.__emu-dark iframe{filter:invert(1) hue-rotate(180deg)}';
+        'html.__emu-dark img,html.__emu-dark video,html.__emu-dark canvas,html.__emu-dark iframe,' +
+        'html.__emu-dark object,html.__emu-dark embed,html.__emu-dark svg,' +
+        'html.__emu-dark .__emu-bgimg{filter:invert(1) hue-rotate(180deg)}' +
+        'html.__emu-dark .__emu-pbg::before,html.__emu-dark .__emu-pbg::after{filter:invert(1) hue-rotate(180deg)}';
       (document.head || document.documentElement).appendChild(st);
-      window.__emuDark = function(on){ document.documentElement.classList.toggle('__emu-dark', !!on); };
+      function isUrlBg(v){ return v && v.indexOf('url(') !== -1; }
+      // The site's photos/heroes are mostly CSS background-image (the
+      // fetched page text shows almost no <img>), which the plain
+      // img/video/canvas counter-filter never reaches — tag every
+      // element (and ::before/::after) carrying a url() background so
+      // the counter-filter restores its original colors. Gradients
+      // (no url) stay inverted with the page, as do text/backgrounds.
+      function scanBg(){
+        if (!document.body) return;
+        var vh = window.innerHeight || 0, vw = window.innerWidth || 0;
+        var els = document.querySelectorAll('body *');
+        for (var i = 0; i < els.length; i++) {
+          var el = els[i];
+          var tag = el.tagName;
+          if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK' || tag === 'META') continue;
+          if (el.classList.contains('__emu-bgimg') || el.classList.contains('__emu-pbg')) continue;
+          try {
+            var r = el.getBoundingClientRect();
+            // Skip full-page background wrappers: counter-filtering one
+            // would flip the whole subtree back to light.
+            if (vh > 0 && vw > 0 && r.height > vh * 0.85 && r.width > vw * 0.9) continue;
+            var cs = getComputedStyle(el);
+            if (isUrlBg(cs.backgroundImage)) { el.classList.add('__emu-bgimg'); continue; }
+            var b = getComputedStyle(el, '::before');
+            var a = getComputedStyle(el, '::after');
+            if ((b && b.content !== 'none' && isUrlBg(b.backgroundImage)) ||
+                (a && a.content !== 'none' && isUrlBg(a.backgroundImage))) el.classList.add('__emu-pbg');
+          } catch(e){}
+        }
+      }
+      // Hide the site's own bottom tab bar （动车组/线路/logo/旅程/话题）
+      // in both modes — the app has its own tab bar below.
+      function hideNav(){
+        if (!document.body) return;
+        var vh = window.innerHeight || 0;
+        var done = false;
+        var all = document.querySelectorAll('body *');
+        for (var i = 0; i < all.length; i++) {
+          var el = all[i];
+          try {
+            var cs = getComputedStyle(el);
+            if (cs.position !== 'fixed') continue;
+            var r = el.getBoundingClientRect();
+            if (r.height === 0 || (vh > 0 && r.height > vh * 0.3)) continue;
+            if (vh > 0 && Math.abs(r.bottom - vh) > 4) continue;
+            var txt = el.textContent || '';
+            if (txt.indexOf('动车组') !== -1 || txt.indexOf('话题') !== -1 || txt.indexOf('旅程') !== -1) {
+              if (el.style.display !== 'none') el.style.setProperty('display', 'none', 'important');
+              done = true;
+            }
+          } catch(e){}
+        }
+        if (!done) {
+          var links = document.querySelectorAll('a');
+          for (var j = 0; j < links.length && !done; j++) {
+            var t = (links[j].textContent || '').replace(/\\s+/g, '');
+            if (t !== '动车组' && t !== '话题' && t !== '旅程' && t !== '线路') continue;
+            var node = links[j];
+            for (var k = 0; k < 6 && node && node !== document.body; k++) {
+              node = node.parentElement;
+              if (!node) break;
+              try {
+                var ncs = getComputedStyle(node);
+                var nr = node.getBoundingClientRect();
+                if ((ncs.position === 'fixed' || ncs.position === 'sticky' ||
+                     node.tagName === 'NAV' || node.tagName === 'FOOTER') &&
+                    (vh === 0 || nr.height < vh * 0.3)) {
+                  if (node.style.display !== 'none') node.style.setProperty('display', 'none', 'important');
+                  done = true;
+                  break;
+                }
+              } catch(e){}
+            }
+          }
+        }
+      }
+      var fixTimer = null;
+      function fix(){
+        if (fixTimer) clearTimeout(fixTimer);
+        fixTimer = setTimeout(function(){
+          if (document.documentElement.classList.contains('__emu-dark')) scanBg();
+          hideNav();
+        }, 60);
+      }
+      window.__emuFix = fix;
+      window.__emuDark = function(on){
+        document.documentElement.classList.toggle('__emu-dark', !!on);
+        fix();
+      };
+      document.addEventListener('DOMContentLoaded', fix);
+      window.addEventListener('load', fix);
+      try {
+        var mo = new MutationObserver(function(){ fix(); });
+        mo.observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class']});
+      } catch(e){}
+      fix();
     })();
     """
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         if let on = emuDarkWanted {
-            webView.evaluateJavaScript("window.__emuDark && window.__emuDark(\(on))", completionHandler: nil)
+            webView.evaluateJavaScript("window.__emuDark && window.__emuDark(\(on)); window.__emuFix && window.__emuFix()", completionHandler: nil)
         }
     }
 
