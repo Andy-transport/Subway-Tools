@@ -4187,34 +4187,28 @@
    "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E6%85%88%E5%AF%BF%E5%AF%BA-spatial.jpg.b64"
   }
  },
- "bj:公主坟": {
-  "spatial": null,
-  "plan": "bj-公主坟-plan.jpg",
-  "sources": {
-   "plan": "https://upload.wikimedia.org/wikipedia/commons/d/d8/北京地铁公主坟站车站示意图.jpg"
-  },
-  "urls": {
-   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E5%85%AC%E4%B8%BB%E5%9D%9F-plan.jpg.b64"
-  }
- },
  "bj:苹果园": {
   "spatial": "bj-苹果园-spatial.jpg",
-  "plan": null,
+  "plan": "bj-苹果园-plan.jpg",
   "sources": {
-   "spatial": "网络平台"
+   "spatial": "网络平台",
+   "plan": "网络平台"
   },
   "urls": {
-   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E8%8B%B9%E6%9E%9C%E5%9B%AD-spatial.jpg.b64"
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E8%8B%B9%E6%9E%9C%E5%9B%AD-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E8%8B%B9%E6%9E%9C%E5%9B%AD-plan.jpg.b64"
   }
  },
  "bj:军事博物馆": {
   "spatial": "bj-军事博物馆-spatial.jpg",
-  "plan": null,
+  "plan": "bj-军事博物馆-plan.jpg",
   "sources": {
-   "spatial": "网络平台"
+   "spatial": "网络平台",
+   "plan": "网络平台"
   },
   "urls": {
-   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E5%86%9B%E4%BA%8B%E5%8D%9A%E7%89%A9%E9%A6%86-spatial.jpg.b64"
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E5%86%9B%E4%BA%8B%E5%8D%9A%E7%89%A9%E9%A6%86-spatial.jpg.b64",
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E5%86%9B%E4%BA%8B%E5%8D%9A%E7%89%A9%E9%A6%86-plan.jpg.b64"
   }
  },
  "bj:北京西站": {
@@ -4450,13 +4444,15 @@
   }
  },
  "bj:国贸": {
-  "spatial": null,
+  "spatial": "bj-国贸-spatial.jpg",
   "plan": "bj-国贸-plan.jpg",
   "sources": {
-   "plan": "网络平台"
+   "plan": "网络平台",
+   "spatial": "网络平台"
   },
   "urls": {
-   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E5%9B%BD%E8%B4%B8-plan.jpg.b64"
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E5%9B%BD%E8%B4%B8-plan.jpg.b64",
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E5%9B%BD%E8%B4%B8-spatial.jpg.b64"
   }
  },
  "bj:上地": {
@@ -4491,6 +4487,246 @@
   "urls": {
    "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E4%B8%89%E5%85%83%E6%A1%A5-spatial.jpg.b64",
    "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E4%B8%89%E5%85%83%E6%A1%A5-plan.jpg.b64"
+  }
+ },
+ "bj:双桥": {
+  "spatial": "bj-双桥-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E5%8F%8C%E6%A1%A5-spatial.jpg.b64"
+  }
+ },
+ "bj:八里桥": {
+  "spatial": "bj-八里桥-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E5%85%AB%E9%87%8C%E6%A1%A5-spatial.jpg.b64"
+  }
+ },
+ "bj:古城": {
+  "spatial": "bj-古城-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E5%8F%A4%E5%9F%8E-spatial.jpg.b64"
+  }
+ },
+ "bj:八宝山": {
+  "spatial": "bj-八宝山-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E5%85%AB%E5%AE%9D%E5%B1%B1-spatial.jpg.b64"
+  }
+ },
+ "bj:玉泉路": {
+  "spatial": "bj-玉泉路-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E7%8E%89%E6%B3%89%E8%B7%AF-spatial.jpg.b64"
+  }
+ },
+ "bj:五棵松": {
+  "spatial": "bj-五棵松-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E4%BA%94%E6%A3%B5%E6%9D%BE-spatial.jpg.b64"
+  }
+ },
+ "bj:万寿路": {
+  "spatial": "bj-万寿路-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E4%B8%87%E5%AF%BF%E8%B7%AF-spatial.jpg.b64"
+  }
+ },
+ "bj:南礼士路": {
+  "spatial": "bj-南礼士路-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E5%8D%97%E7%A4%BC%E5%A3%AB%E8%B7%AF-spatial.jpg.b64"
+  }
+ },
+ "bj:复兴门": {
+  "spatial": "bj-复兴门-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E5%A4%8D%E5%85%B4%E9%97%A8-spatial.jpg.b64"
+  }
+ },
+ "bj:天安门西": {
+  "spatial": "bj-天安门西-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E5%A4%A9%E5%AE%89%E9%97%A8%E8%A5%BF-spatial.jpg.b64"
+  }
+ },
+ "bj:果园": {
+  "spatial": "bj-果园-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E6%9E%9C%E5%9B%AD-spatial.jpg.b64"
+  }
+ },
+ "bj:公主坟": {
+  "spatial": "bj-公主坟-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E5%85%AC%E4%B8%BB%E5%9D%9F-spatial.jpg.b64"
+  }
+ },
+ "bj:天安门东": {
+  "spatial": "bj-天安门东-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E5%A4%A9%E5%AE%89%E9%97%A8%E4%B8%9C-spatial.jpg.b64"
+  }
+ },
+ "bj:东单": {
+  "spatial": "bj-东单-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E4%B8%9C%E5%8D%95-spatial.jpg.b64"
+  }
+ },
+ "bj:建国门": {
+  "spatial": "bj-建国门-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E5%BB%BA%E5%9B%BD%E9%97%A8-spatial.jpg.b64"
+  }
+ },
+ "bj:高碑店": {
+  "spatial": "bj-高碑店-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E9%AB%98%E7%A2%91%E5%BA%97-spatial.jpg.b64"
+  }
+ },
+ "bj:传媒大学": {
+  "spatial": "bj-传媒大学-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E4%BC%A0%E5%AA%92%E5%A4%A7%E5%AD%A6-spatial.jpg.b64"
+  }
+ },
+ "bj:管庄": {
+  "spatial": "bj-管庄-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E7%AE%A1%E5%BA%84-spatial.jpg.b64"
+  }
+ },
+ "bj:通州北苑": {
+  "spatial": "bj-通州北苑-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E9%80%9A%E5%B7%9E%E5%8C%97%E8%8B%91-spatial.jpg.b64"
+  }
+ },
+ "bj:九棵树": {
+  "spatial": "bj-九棵树-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E4%B9%9D%E6%A3%B5%E6%A0%91-spatial.jpg.b64"
+  }
+ },
+ "bj:梨园": {
+  "spatial": "bj-梨园-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E6%A2%A8%E5%9B%AD-spatial.jpg.b64"
+  }
+ },
+ "bj:临河里": {
+  "spatial": "bj-临河里-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E4%B8%B4%E6%B2%B3%E9%87%8C-spatial.jpg.b64"
+  }
+ },
+ "bj:土桥": {
+  "spatial": "bj-土桥-spatial.jpg",
+  "plan": null,
+  "sources": {
+   "spatial": "网络平台"
+  },
+  "urls": {
+   "spatial": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/bj-%E5%9C%9F%E6%A1%A5-spatial.jpg.b64"
+  }
+ },
+ "hz:江锦路": {
+  "spatial": null,
+  "plan": "hz-江锦路-plan.jpg",
+  "sources": {
+   "plan": "网络平台"
+  },
+  "urls": {
+   "plan": "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@b8b7df0cf662bd107aab7f832453a78607838167/web/structure/hz-%E6%B1%9F%E9%94%A6%E8%B7%AF-plan.jpg.b64"
   }
  }
 }

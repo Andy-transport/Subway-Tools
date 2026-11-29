@@ -151,6 +151,15 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // Distinct from backButton above, which is the bottom-anchored
     // "‹ 返回" web-history button driven by webView.canGoBack.
     var subViewBackButton: UIButton!
+    // 26H04: 客流数据 page refresh button — a 40pt glass circle with
+    // an arrow.clockwise symbol at the strip's trailing edge, shown
+    // only while the flow page is open (web flags it via the
+    // "subView" message's `flow` key; spinner state rides the
+    // "flowRefreshState" bridge). Visibility/alpha/drag-offset ride
+    // the same setSubChromeVisible / setSubDragOffset paths as the
+    // back button.
+    var flowRefreshButton: UIButton!
+    var subFlowRefreshVisible = false
     // Left-edge swipe-back recognizer (26D104): lives on the root view,
     // enabled only while a sub-view is open (mirrors the back button's
     // visibility via setSubViewBackButtonVisible / setSubChromeVisible),
@@ -1103,6 +1112,8 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         config.userContentController.add(self, name: "departFrame") // 26E127 fix 11
         config.userContentController.add(self, name: "structBtnFrame") // 26F129 J
         config.userContentController.add(self, name: "railBtnFrame") // 26H03 Item L
+        config.userContentController.add(self, name: "flowRefreshState") // 26H04
+        config.userContentController.add(self, name: "mapStateFrame") // 26H04
         config.userContentController.add(self, name: "airportBtnFrame") // 26H03 Item M
         config.userContentController.add(self, name: "searchFieldFrame") // 26F130 fold-in 8
         config.userContentController.add(self, name: "mapProgress")
@@ -1448,6 +1459,53 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             subViewBackButton.heightAnchor.constraint(equalToConstant: 40),
         ])
 
+        // 26H04: 客流数据 refresh button — mirrors the back button's
+        // glass circle at the strip's trailing edge (same top anchor
+        // and 40pt size, trailing inset 22 like the back button's
+        // leading). Shown only on the flow page (subFlowRefreshVisible,
+        // set from the subView message's `flow` flag); tapping calls
+        // the web's manualRefreshFlowDaily(), and the web reports the
+        // fetch state back over "flowRefreshState" for the spinner.
+        flowRefreshButton = UIButton(type: .system)
+        flowRefreshButton.translatesAutoresizingMaskIntoConstraints = false
+        flowRefreshButton.tintColor = .label
+        let flowRefreshSymbol = UIImage(systemName: "arrow.clockwise")?.withConfiguration(UIImage.SymbolConfiguration(pointSize: 16, weight: .semibold))
+        if #available(iOS 26.0, *) {
+            var flowRefreshConfig = UIButton.Configuration.glass()
+            flowRefreshConfig.image = flowRefreshSymbol
+            flowRefreshConfig.cornerStyle = .capsule
+            flowRefreshConfig.baseForegroundColor = .label
+            flowRefreshButton.configuration = flowRefreshConfig
+        } else {
+            flowRefreshButton.backgroundColor = .clear
+            flowRefreshButton.layer.cornerRadius = 20
+            flowRefreshButton.clipsToBounds = true
+            let flowRefreshGlass = makeGlassEffectView()
+            flowRefreshGlass.translatesAutoresizingMaskIntoConstraints = false
+            flowRefreshGlass.layer.cornerRadius = 20
+            flowRefreshGlass.clipsToBounds = true
+            flowRefreshGlass.isUserInteractionEnabled = false
+            flowRefreshButton.insertSubview(flowRefreshGlass, at: 0)
+            NSLayoutConstraint.activate([
+                flowRefreshGlass.leadingAnchor.constraint(equalTo: flowRefreshButton.leadingAnchor),
+                flowRefreshGlass.trailingAnchor.constraint(equalTo: flowRefreshButton.trailingAnchor),
+                flowRefreshGlass.topAnchor.constraint(equalTo: flowRefreshButton.topAnchor),
+                flowRefreshGlass.bottomAnchor.constraint(equalTo: flowRefreshButton.bottomAnchor),
+            ])
+            flowRefreshButton.setImage(flowRefreshSymbol, for: .normal)
+        }
+        flowRefreshButton.addTarget(self, action: #selector(flowRefreshTapped), for: .touchUpInside)
+        flowRefreshButton.isHidden = true
+        view.addSubview(flowRefreshButton)
+        NSLayoutConstraint.activate([
+            flowRefreshButton.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -22),
+            // top tracks the back button exactly (its top constant
+            // changes when docked), so the two circles always align
+            flowRefreshButton.topAnchor.constraint(equalTo: subViewBackButton.topAnchor),
+            flowRefreshButton.widthAnchor.constraint(equalToConstant: 40),
+            flowRefreshButton.heightAnchor.constraint(equalToConstant: 40),
+        ])
+
         // Native Settings header (user 2026-11-19, iOS Settings style,
         // SDK 27.2 Liquid Glass): a frosted-glass strip across the top
         // safe area with a centred 17pt title and a hairline at its
@@ -1627,6 +1685,13 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         webView.evaluateJavaScript("window.metroApp && window.metroApp.goBack()", completionHandler: nil)
     }
 
+    // 26H04: 客流数据 refresh button tap — the web owns the fetch
+    // (cache-busted flow-daily.json) and reports the loading state
+    // back over "flowRefreshState"; guarded like subViewBackTapped.
+    @objc func flowRefreshTapped() {
+        webView.evaluateJavaScript("window.metroApp && window.metroApp.manualRefreshFlowDaily()", completionHandler: nil)
+    }
+
     // Left-edge swipe-back (26D104): performs the identical action as
     // the native back button — dismisses a native picker if one is
     // showing and asks the web to goBack() (which closes an in-page
@@ -1701,7 +1766,11 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         guard let button = subViewBackButton else { return }
         button.isHidden = !visible
         subViewEdgePan?.isEnabled = visible
+        // 26H04: the flow refresh button follows the same show/hide,
+        // gated by the flow-page flag (native pickers never show it)
+        flowRefreshButton?.isHidden = !(visible && subFlowRefreshVisible)
         if visible { view.bringSubviewToFront(button) }
+        if visible, let flowBtn = flowRefreshButton, !flowBtn.isHidden { view.bringSubviewToFront(flowBtn) }
         updateCityPillLeading()
         // 26G134: the jump-mode exit button's visibility depends
         // on this button (refreshMapTopChrome's backUp gate), and
@@ -1891,6 +1960,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         let t = CGAffineTransform(translationX: dx, y: 0)
         subHeaderGlass?.transform = t
         subViewBackButton?.transform = t
+        flowRefreshButton?.transform = t // 26H04: rides the drag with the strip
         subTopCover?.transform = t
         // 26G142 (drag hitch): while the strip translates with
         // the drag, its glass backdrop re-blurs the moving page
@@ -1963,6 +2033,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             let wasHidden = glass.isHidden && button.isHidden
             glass.isHidden = false
             button.isHidden = false
+            // 26H04: the flow-page refresh button joins the chrome
+            // only while the flow page is the open sub-view
+            flowRefreshButton?.isHidden = !subFlowRefreshVisible
             // iPad top cover (2026-11-22 fix): show with the chrome,
             // recoloured and z-ordered under the pill/strip/button.
             if let cover = subTopCover {
@@ -1971,21 +2044,25 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             }
             view.bringSubviewToFront(glass)
             view.bringSubviewToFront(button)
+            if let flowBtn = flowRefreshButton { view.bringSubviewToFront(flowBtn) }
             if wasHidden {
                 // 26G139: a fresh show always starts at the
                 // resting offset (no drag can be in flight).
                 setSubDragOffset(0)
                 glass.alpha = 0
                 button.alpha = 0
+                flowRefreshButton?.alpha = 0
                 subTopCover?.alpha = 0
                 UIView.animate(withDuration: 0.28, delay: 0, options: [.curveEaseOut]) {
                     glass.alpha = 1
                     button.alpha = 1
+                    self.flowRefreshButton?.alpha = 1
                     self.subTopCover?.alpha = 1
                 }
             } else {
                 glass.alpha = 1
                 button.alpha = 1
+                flowRefreshButton?.alpha = 1
                 subTopCover?.alpha = 1
             }
             // 26F132: the button is up now — recompute the map
@@ -2003,6 +2080,8 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             guard !glass.isHidden || !button.isHidden else {
                 glass.alpha = 1
                 button.alpha = 1
+                flowRefreshButton?.isHidden = true
+                flowRefreshButton?.alpha = 1
                 subTopCover?.alpha = 1
                 setSubDragOffset(0)
                 refreshMapTopChrome()
@@ -2012,6 +2091,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             UIView.animate(withDuration: 0.45, delay: 0, options: [.curveEaseOut], animations: {
                 glass.alpha = 0
                 button.alpha = 0
+                self.flowRefreshButton?.alpha = 0
                 self.subTopCover?.alpha = 0
             }) { [weak self] _ in
                 // 26G140: hide iff the chrome should be CLOSED at
@@ -2030,6 +2110,8 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
                 button.isHidden = true
                 glass.alpha = 1
                 button.alpha = 1
+                self.flowRefreshButton?.isHidden = true
+                self.flowRefreshButton?.alpha = 1
                 // 26G139: hidden chrome carries no drag offset
                 // into its next show.
                 self.setSubDragOffset(0)
@@ -2060,11 +2142,14 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
                 self.subChromeClosing = false
                 glass.layer.removeAllAnimations()
                 button.layer.removeAllAnimations()
+                self.flowRefreshButton?.layer.removeAllAnimations()
                 self.subTopCover?.layer.removeAllAnimations()
                 glass.isHidden = true
                 button.isHidden = true
                 glass.alpha = 1
                 button.alpha = 1
+                self.flowRefreshButton?.isHidden = true
+                self.flowRefreshButton?.alpha = 1
                 self.setSubDragOffset(0)
                 if let cover = self.subTopCover {
                     cover.isHidden = true
@@ -2840,7 +2925,15 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     var structRouteButton: UIButton?
     var railButton: UIButton? // 26H03 Item L: 中国铁路 button on the route detail
     var airportButton: UIButton? // 26H03 Item M: 航空公司 menu button on the route detail
+    // 26H04: map-tab not-downloaded prompt （确认/取消 glass
+    // buttons over the web slots) + loading spinner/label,
+    // driven by the "mapStateFrame" bridge.
+    var mapConfirmButton: UIButton?
+    var mapCancelButton: UIButton?
+    var mapSpinner: UIActivityIndicatorView?
+    var mapLoadingLabel: UILabel?
     var airportMenuSig = "" // 26H03 Item M: skip UIMenu rebuild when items unchanged
+    var railIcon: UIImage? // 26H04: cached 18pt rounded 铁路12306 icon for the 中国铁路 button
     var structRouteUsesGlass = false
     var structRouteStations: [String] = []
     var structRouteTitle = ""
@@ -2952,21 +3045,159 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         btn.frame = CGRect(x: CGFloat(x), y: CGFloat(y), width: CGFloat(w), height: CGFloat(h))
         if btn.isHidden { btn.isHidden = false; view.bringSubviewToFront(btn) }
     }
-    // 26H03 Item L: 中国铁路 button — native system UIButton
-    // (tinted capsule, SDK 27.2 style) over the #railBtnSlot box
-    // at the right end of the route-detail badges row. Shown
-    // only when the web reports a non-zero frame (destination
-    // is a railway station); tap hands back to the web's
-    // openRailApp (scheme-first 12306 jump).
-    func makeRailButton() -> UIButton {
-        var cfg = UIButton.Configuration.tinted()
+    // 26H04: map-tab state overlay — the web posts one of
+    // {mode:'prompt', confirm:{...}, cancel:{...}} (current
+    // city's map deleted / not downloaded: native Liquid
+    // Glass 确认/取消 buttons over the web slots under the
+    // 「该城市未下载，是否立即下载？」 text), {mode:'loading',
+    // x, y, label} (map downloading/loading: native spinner +
+    // 加载中 label centred in the map area), or {mode:'none'}.
+    // Taps hand back to the web (confirmMapDownload /
+    // dismissMapPrompt); the web owns the download flow and
+    // the per-visit dismissal.
+    func makeMapPromptButton(id: String, action: Selector) -> UIButton {
+        let btn = UIButton(configuration: extButtonConfig())
+        btn.translatesAutoresizingMaskIntoConstraints = true
+        btn.accessibilityIdentifier = id
+        btn.addTarget(self, action: action, for: .touchUpInside)
+        btn.isHidden = true
+        view.addSubview(btn)
+        return btn
+    }
+    @objc func mapConfirmTapped() {
+        webView.evaluateJavaScript("window.metroApp && window.metroApp.confirmMapDownload()", completionHandler: nil)
+    }
+    @objc func mapCancelTapped() {
+        webView.evaluateJavaScript("window.metroApp && window.metroApp.dismissMapPrompt()", completionHandler: nil)
+    }
+    func hideMapStateOverlay() {
+        mapConfirmButton?.isHidden = true
+        mapCancelButton?.isHidden = true
+        mapSpinner?.stopAnimating()
+        mapSpinner?.isHidden = true
+        mapLoadingLabel?.isHidden = true
+    }
+    func placeMapState(frame dict: [String: Any]) {
+        guard currentTab == "map" && !splashShowing && !whatsNewShowing else {
+            hideMapStateOverlay()
+            return
+        }
+        let mode = (dict["mode"] as? String) ?? "none"
+        if mode == "prompt",
+           let cf = dict["confirm"] as? [String: Any],
+           let xf = dict["cancel"] as? [String: Any] {
+            mapSpinner?.stopAnimating()
+            mapSpinner?.isHidden = true
+            mapLoadingLabel?.isHidden = true
+            let confirm = mapConfirmButton ?? makeMapPromptButton(id: "mapConfirmButton", action: #selector(mapConfirmTapped))
+            mapConfirmButton = confirm
+            let cancel = mapCancelButton ?? makeMapPromptButton(id: "mapCancelButton", action: #selector(mapCancelTapped))
+            mapCancelButton = cancel
+            for (btn, f) in [(confirm, cf), (cancel, xf)] {
+                if let t = f["title"] as? String, !t.isEmpty, btn.configuration?.title != t {
+                    btn.configuration?.title = t
+                }
+                btn.frame = CGRect(x: CGFloat(((f["x"] as? Double) ?? 0) + webOffset.x),
+                                   y: CGFloat(((f["y"] as? Double) ?? 0) + webOffset.y),
+                                   width: CGFloat((f["width"] as? Double) ?? 0),
+                                   height: CGFloat((f["height"] as? Double) ?? 0))
+                if btn.isHidden { btn.isHidden = false; view.bringSubviewToFront(btn) }
+            }
+        } else if mode == "loading" {
+            mapConfirmButton?.isHidden = true
+            mapCancelButton?.isHidden = true
+            let spinner = mapSpinner ?? {
+                let s = UIActivityIndicatorView(style: .large)
+                s.color = .label
+                s.translatesAutoresizingMaskIntoConstraints = true
+                s.isHidden = true
+                view.addSubview(s)
+                mapSpinner = s
+                return s
+            }()
+            let cx = CGFloat(((dict["x"] as? Double) ?? 0) + webOffset.x)
+            let cy = CGFloat(((dict["y"] as? Double) ?? 0) + webOffset.y)
+            spinner.center = CGPoint(x: cx, y: cy)
+            if spinner.isHidden { spinner.isHidden = false; view.bringSubviewToFront(spinner) }
+            if !spinner.isAnimating { spinner.startAnimating() }
+            let label = mapLoadingLabel ?? {
+                let l = UILabel()
+                l.font = .systemFont(ofSize: 13)
+                l.textColor = .secondaryLabel
+                l.textAlignment = .center
+                l.translatesAutoresizingMaskIntoConstraints = true
+                l.isHidden = true
+                view.addSubview(l)
+                mapLoadingLabel = l
+                return l
+            }()
+            if let t = dict["label"] as? String, label.text != t { label.text = t }
+            label.sizeToFit()
+            label.center = CGPoint(x: cx, y: cy + 34)
+            if label.isHidden { label.isHidden = false; view.bringSubviewToFront(label) }
+        } else {
+            hideMapStateOverlay()
+        }
+    }
+    // 26H04 (user 2026-11-29 "改成Apple UI SDK27.2 液态玻璃效果"):
+    // shared Liquid Glass config for the two route-detail
+    // external buttons （中国铁路 + 航空公司） — the same SDK 27.2
+    // treatment as the 26F131 depart circle / quick-action row
+    // (Configuration.glass() capsule on iOS 26+, filled solid
+    // capsule below; the .glass() call must sit inside the
+    // #available check or it will not compile against the
+    // iOS 16 target). Font/insets keep the 26H03 footprint
+    // (13pt semibold, 4/10/4/10); only the rail slot grew wider
+    // on the web side to fit the icon.
+    func extButtonConfig() -> UIButton.Configuration {
+        var cfg: UIButton.Configuration
+        if #available(iOS 26.0, *) {
+            cfg = UIButton.Configuration.glass()
+        } else {
+            cfg = UIButton.Configuration.filled()
+            cfg.baseBackgroundColor = solidCardColor()
+        }
+        cfg.baseForegroundColor = .label
         cfg.cornerStyle = .capsule
         cfg.contentInsets = NSDirectionalEdgeInsets(top: 4, leading: 10, bottom: 4, trailing: 10)
+        cfg.imagePadding = 6
         cfg.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attrs in
             var a = attrs
             a.font = .systemFont(ofSize: 13, weight: .semibold)
             return a
         }
+        return cfg
+    }
+    // 26H04: the official 铁路12306 app icon (bundled as
+    // Rail12306Icon.png, decoded by build.sh from
+    // app/rail12306-icon.b64), rendered once at 18pt with
+    // app-icon rounded corners — the source artwork is square,
+    // so the corners are clipped here. Always-original so the
+    // glass button never tints it.
+    func rail12306Icon() -> UIImage? {
+        if let cached = railIcon { return cached }
+        guard let src = UIImage(named: "Rail12306Icon") else { return nil }
+        let side: CGFloat = 18
+        let target = CGSize(width: side, height: side)
+        let rendered = UIGraphicsImageRenderer(size: target).image { _ in
+            let rect = CGRect(origin: .zero, size: target)
+            UIBezierPath(roundedRect: rect, cornerRadius: side * 0.22).addClip()
+            src.draw(in: rect)
+        }
+        let img = rendered.withRenderingMode(.alwaysOriginal)
+        railIcon = img
+        return img
+    }
+    // 26H03 Item L: 中国铁路 button — native system UIButton
+    // over the #railBtnSlot box at the right end of the
+    // route-detail badges row. 26H04: Liquid Glass capsule
+    // (extButtonConfig) with the 12306 app icon left of the
+    // title. Shown only when the web reports a non-zero frame
+    // (destination is a railway station); tap hands back to
+    // the web's openRailApp (scheme-first 12306 jump).
+    func makeRailButton() -> UIButton {
+        var cfg = extButtonConfig()
+        cfg.image = rail12306Icon()
         let btn = UIButton(configuration: cfg)
         btn.translatesAutoresizingMaskIntoConstraints = true
         btn.accessibilityIdentifier = "railButton"
@@ -2997,22 +3228,15 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         if btn.isHidden { btn.isHidden = false; view.bringSubviewToFront(btn) }
     }
     // 26H03 Item M: 航空公司 button — native system UIButton
-    // (same tinted capsule as the 中国铁路 button) whose tap
-    // opens a UIMenu of airline apps. The web sends the menu
+    // whose tap opens a UIMenu of airline apps. 26H04: same
+    // Liquid Glass capsule as the 中国铁路 button
+    // (extButtonConfig, no icon). The web sends the menu
     // entries with every frame post; the menu is rebuilt only
     // when the entry list changes (drag frames post often).
     // A menu tap hands the entry index back to the web's
     // openAirlineApp, which owns the App Store jump.
     func makeAirportButton() -> UIButton {
-        var cfg = UIButton.Configuration.tinted()
-        cfg.cornerStyle = .capsule
-        cfg.contentInsets = NSDirectionalEdgeInsets(top: 4, leading: 10, bottom: 4, trailing: 10)
-        cfg.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attrs in
-            var a = attrs
-            a.font = .systemFont(ofSize: 13, weight: .semibold)
-            return a
-        }
-        let btn = UIButton(configuration: cfg)
+        let btn = UIButton(configuration: extButtonConfig())
         btn.translatesAutoresizingMaskIntoConstraints = true
         btn.accessibilityIdentifier = "airportButton"
         btn.showsMenuAsPrimaryAction = true
@@ -4964,6 +5188,11 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
                 applyBadge(which: "to", line: dict["toLine"] as? [String: Any])
             }
             updateClearButtons()
+            // 26H04: field text + clear visibility just synced and
+            // the card frame is set — re-place the badge stacks
+            // (line 1 vs line 2) against the current widths.
+            layoutTransferBadges(which: "from")
+            layoutTransferBadges(which: "to")
         } else {
             transferCard.isHidden = true
         }
@@ -5275,8 +5504,11 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // 26H02: the badge line (the stack's line-2 container in
         // makeTransferRow) collapses entirely when there are no
         // lines — no station picked, the row is single-line again,
-        // mirroring the web .tr-field-lines v-if.
-        stack.superview?.isHidden = lines.isEmpty
+        // mirroring the web .tr-field-lines v-if. 26H04: the
+        // stack now lives on line 1 (after the field) whenever it
+        // fits, so visibility is owned by layoutTransferBadges at
+        // the end of this function — hiding stack.superview here
+        // would hide line 1 itself once the stack has moved up.
         var pool = which == "from" ? fromBadges : toBadges
         while pool.count < lines.count {
             let b = makeTransferBadge(tag: which == "from" ? 0 : 1)
@@ -5322,6 +5554,62 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             b.backgroundColor = bg
             b.setTitleColor(fg, for: .normal)
             b.isHidden = false
+        }
+        // 26H04: place the badge stack on the field's own line
+        // when it fits, on line 2 when it does not.
+        layoutTransferBadges(which: which)
+    }
+
+    // 26H04 (user 2026-11-29: 「还是把这个线路放到和文字统一
+    // 水平面 当放不下的时候放到第二行」): the line badges sit on
+    // the SAME row as the station name (line 1, right after the
+    // field) and only drop to line 2 when dot + label + name text
+    // + badges + clear would overflow the row — superseding the
+    // 26H02 always-second-line rule (which existed because badges
+    // squeezed the name field to ".."). The badge stack is
+    // re-parented between line1 (index 3, before clear) and line2
+    // (index 2) by measured widths; line2 hides whenever the
+    // stack is up on line 1 or empty. Mirrors the web
+    // .tr-field-col row-wrap so the web-reported card height
+    // tracks. Called from applyBadges (badge set changed) and
+    // placeTransfer (card frame / field text synced).
+    func layoutTransferBadges(which: String) {
+        guard let stack = which == "from" ? fromBadgeStack : toBadgeStack,
+              let line = stack.superview as? UIStackView,
+              let row = line.superview as? UIStackView,
+              row.arrangedSubviews.count >= 2,
+              let line1 = row.arrangedSubviews[0] as? UIStackView,
+              let line2 = row.arrangedSubviews[1] as? UIStackView else { return }
+        let field = which == "from" ? fromField : toField
+        let clear = which == "from" ? fromClear : toClear
+        let hasBadges = stack.arrangedSubviews.contains { !$0.isHidden }
+        guard hasBadges else { line2.isHidden = true; return }
+        // Row width: the card frame is set from the web rect just
+        // before applyBadges runs, and bounds follow frame
+        // synchronously; the row spans card - 16 (leading) - 56
+        // (trailing, swap-button reserve). Fall back to the row's
+        // own laid-out width when the card has no frame yet.
+        let cardW = transferCard.bounds.width
+        let rowW = cardW > 0 ? cardW - 72 : row.bounds.width
+        guard rowW > 0 else { return }
+        let labelW = line1.arrangedSubviews.count > 1 ? line1.arrangedSubviews[1].intrinsicContentSize.width : 30
+        let font = field?.font ?? UIFont.systemFont(ofSize: 17, weight: .semibold)
+        let textW = ((field?.text ?? "") as NSString).size(withAttributes: [.font: font]).width
+        let badgesW = stack.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize).width
+        let clearW: CGFloat = (clear?.isHidden == false) ? 22 + 10 : 0
+        // dot 10 + spacing 10 + label + spacing 10 + name text +
+        // spacing 10 + badges + clear (with its spacing).
+        let needed = 10 + 10 + labelW + 10 + textW + 10 + badgesW + clearW
+        if needed <= rowW {
+            if stack.superview !== line1 {
+                line1.insertArrangedSubview(stack, at: min(3, line1.arrangedSubviews.count))
+            }
+            line2.isHidden = true
+        } else {
+            if stack.superview !== line2 {
+                line2.insertArrangedSubview(stack, at: min(2, line2.arrangedSubviews.count))
+            }
+            line2.isHidden = false
         }
     }
 
@@ -5757,7 +6045,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     @objc func dismissWhatsNewPage() {
         guard whatsNewShowing else { return }
         whatsNewShowing = false
-        webView.evaluateJavaScript("try{localStorage.setItem('metro-lastSeenVersion','26H03')}catch(e){}", completionHandler: nil)
+        webView.evaluateJavaScript("try{localStorage.setItem('metro-lastSeenVersion','26H04')}catch(e){}", completionHandler: nil)
         whatsNewView?.removeFromSuperview()
         whatsNewView = nil
         updateSideBarLayout()
@@ -6919,6 +7207,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
                             }
                         }
                         subViewStatic = (dict["static"] as? Bool) ?? false
+                        // 26H04: the web flags the 客流数据 page so its
+                        // native refresh button joins the strip
+                        subFlowRefreshVisible = (dict["flow"] as? Bool) ?? false
                         dockSubViewBackButton()
                         // 26C102 stale-title fix: unhide the chrome
                         // BEFORE refreshing the header state.
@@ -6934,6 +7225,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
                         applySubScrollState(animated: false)
                     } else {
                         subViewStatic = false
+                        subFlowRefreshVisible = false
                         setSubViewHeader(title: nil)
                         setSubChromeVisible(false)
                         setTopChromeHidden(false) // 26E126 R: closing a sub-view re-shows the top chrome.
@@ -6945,6 +7237,19 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
                         hideCellularSwitch()
                     }
                 }
+            }
+        } else if message.name == "flowRefreshState" {
+            // 26H04: the web reports the manual 客流 refresh fetch
+            // state; mirror it as the button's activity indicator
+            // and disable re-taps while a fetch is in flight. The
+            // pre-iOS-26 fallback button has no configuration, so
+            // the indicator simply doesn't show there.
+            if let dict = message.body as? [String: Any], let loading = dict["loading"] as? Bool {
+                if var cfg = flowRefreshButton?.configuration {
+                    cfg.showsActivityIndicator = loading
+                    flowRefreshButton?.configuration = cfg
+                }
+                flowRefreshButton?.isEnabled = !loading
             }
         } else if message.name == "subDrag" {
             // 26G139: swipe-back drag offset for the header strip
@@ -6982,6 +7287,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         } else if message.name == "structBtnFrame",
                   let dict = message.body as? [String: Any] {
             placeStructBtn(frame: dict)
+        } else if message.name == "mapStateFrame",
+                  let dict = message.body as? [String: Any] {
+            placeMapState(frame: dict)
         } else if message.name == "railBtnFrame",
                   let dict = message.body as? [String: Any] {
             placeRailBtn(frame: dict)

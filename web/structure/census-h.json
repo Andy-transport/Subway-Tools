@@ -21,6 +21,150 @@
      "file": "bj-三元桥-spatial.jpg",
      "source_url": "网络平台",
      "source_page": "https://www.xiaohongshu.com/explore/675e6a19000000000603e4ab"
+    },
+    {
+     "station": "双桥",
+     "file": "bj-双桥-spatial.jpg",
+     "source_url": "网络平台",
+     "source_page": "用户提供"
+    },
+    {
+     "station": "八里桥",
+     "file": "bj-八里桥-spatial.jpg",
+     "source_url": "网络平台",
+     "source_page": "用户提供"
+    },
+    {
+     "station": "古城",
+     "file": "bj-古城-spatial.jpg",
+     "source_url": "网络平台",
+     "source_page": "https://baike.baidu.com/item/古城站/2662893"
+    },
+    {
+     "station": "八宝山",
+     "file": "bj-八宝山-spatial.jpg",
+     "source_url": "网络平台",
+     "source_page": "https://baike.baidu.com/item/八宝山站/6822643"
+    },
+    {
+     "station": "玉泉路",
+     "file": "bj-玉泉路-spatial.jpg",
+     "source_url": "网络平台",
+     "source_page": "https://baike.baidu.com/item/玉泉路站/2563315"
+    },
+    {
+     "station": "五棵松",
+     "file": "bj-五棵松-spatial.jpg",
+     "source_url": "网络平台",
+     "source_page": "https://baike.baidu.com/item/五棵松站/2422198"
+    },
+    {
+     "station": "万寿路",
+     "file": "bj-万寿路-spatial.jpg",
+     "source_url": "网络平台",
+     "source_page": "https://baike.baidu.com/item/万寿路站/2421942"
+    },
+    {
+     "station": "南礼士路",
+     "file": "bj-南礼士路-spatial.jpg",
+     "source_url": "网络平台",
+     "source_page": "https://baike.baidu.com/item/南礼士路站/2664148"
+    },
+    {
+     "station": "复兴门",
+     "file": "bj-复兴门-spatial.jpg",
+     "source_url": "网络平台",
+     "source_page": "https://baike.baidu.com/item/复兴门站/2371198"
+    },
+    {
+     "station": "天安门西",
+     "file": "bj-天安门西-spatial.jpg",
+     "source_url": "网络平台",
+     "source_page": "用户提供"
+    },
+    {
+     "station": "果园",
+     "file": "bj-果园-spatial.jpg",
+     "source_url": "网络平台",
+     "source_page": "用户提供"
+    },
+    {
+     "station": "公主坟",
+     "file": "bj-公主坟-spatial.jpg",
+     "source_url": "网络平台",
+     "source_page": "用户提供"
+    },
+    {
+     "station": "国贸",
+     "file": "bj-国贸-spatial.jpg",
+     "source_url": "网络平台",
+     "source_page": "https://baike.baidu.com/item/国贸站/4341806"
+    },
+    {
+     "station": "天安门东",
+     "file": "bj-天安门东-spatial.jpg",
+     "source_url": "网络平台",
+     "source_page": "https://baike.baidu.com/item/天安门东站"
+    },
+    {
+     "station": "东单",
+     "file": "bj-东单-spatial.jpg",
+     "source_url": "网络平台",
+     "source_page": "https://baike.baidu.com/item/东单站"
+    },
+    {
+     "station": "建国门",
+     "file": "bj-建国门-spatial.jpg",
+     "source_url": "网络平台",
+     "source_page": "https://baike.baidu.com/item/建国门站"
+    },
+    {
+     "station": "高碑店",
+     "file": "bj-高碑店-spatial.jpg",
+     "source_url": "网络平台",
+     "source_page": "https://baike.baidu.com/item/高碑店站/15410420"
+    },
+    {
+     "station": "传媒大学",
+     "file": "bj-传媒大学-spatial.jpg",
+     "source_url": "网络平台",
+     "source_page": "https://baike.baidu.com/item/传媒大学站"
+    },
+    {
+     "station": "管庄",
+     "file": "bj-管庄-spatial.jpg",
+     "source_url": "网络平台",
+     "source_page": "https://baike.baidu.com/item/管庄站"
+    },
+    {
+     "station": "通州北苑",
+     "file": "bj-通州北苑-spatial.jpg",
+     "source_url": "网络平台",
+     "source_page": "https://baike.baidu.com/item/通州北苑站"
+    },
+    {
+     "station": "九棵树",
+     "file": "bj-九棵树-spatial.jpg",
+     "source_url": "网络平台",
+     "source_page": "https://baike.baidu.com/item/九棵树站"
+    },
+    {
+     "station": "梨园",
+     "file": "bj-梨园-spatial.jpg",
+     "source_url": "网络平台",
+     "source_page": "https://baike.baidu.com/item/梨园站/17955"
+    },
+    {
+     "station": "临河里",
+     "file": "bj-临河里-spatial.jpg",
+     "source_url": "网络平台",
+     "source_page": "https://baike.baidu.com/item/临河里站"
+    },
+    {
+     "station": "土桥",
+     "file": "bj-土桥-spatial.jpg",
+     "source_url": "网络平台",
+     "source_page": "https://baike.baidu.com/item/土桥站/4536893"
     }
    ],
    "plan": [
@@ -35,6 +179,18 @@
      "file": "bj-三元桥-plan.jpg",
      "source_url": "网络平台",
      "source_page": "https://www.xiaohongshu.com/explore/675e6a19000000000603e4ab"
+    },
+    {
+     "station": "苹果园",
+     "file": "bj-苹果园-plan.jpg",
+     "source_url": "网络平台",
+     "source_page": "http://www.sohu.com/a/971016314_100081921"
+    },
+    {
+     "station": "军事博物馆",
+     "file": "bj-军事博物馆-plan.jpg",
+     "source_url": "网络平台",
+     "source_page": "http://m.dianping.com/photos/1077954252"
     }
    ]
   }

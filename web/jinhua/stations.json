@@ -4,202 +4,231 @@
   "py": "jinhuazhan",
   "ini": "jhz",
   "x": 230.0,
-  "y": 375.0
+  "y": 375.0,
+  "en": "Jinhua Railway Station"
  },
  {
   "n": "双溪西路",
   "py": "shuangxixilu",
   "ini": "sxxl",
   "x": 230.0,
-  "y": 410.0
+  "y": 410.0,
+  "en": "West Shuangxi Road Station"
  },
  {
   "n": "八一南街",
   "py": "bayinanjie",
   "ini": "bynj",
   "x": 265.0,
-  "y": 440.0
+  "y": 440.0,
+  "en": "South Bayi Street Station"
  },
  {
   "n": "万达广场",
   "py": "wandaguangchang",
   "ini": "wdgc",
   "x": 310.0,
-  "y": 425.0
+  "y": 425.0,
+  "en": "Wanda Plaza Station"
  },
  {
   "n": "大堰河街",
   "py": "dayanhejie",
   "ini": "dyhj",
   "x": 350.0,
-  "y": 410.0
+  "y": 410.0,
+  "en": "Dayanhe Street Station"
  },
  {
   "n": "轨道大厦",
   "py": "guidaodasha",
   "ini": "gdds",
   "x": 380.0,
-  "y": 410.0
+  "y": 410.0,
+  "en": "Railway Building Station"
  },
  {
   "n": "金华南站",
   "py": "jinhuananzhan",
   "ini": "jhnz",
   "x": 400.0,
-  "y": 385.0
+  "y": 385.0,
+  "en": "Jinhuanan Railway Station"
  },
  {
   "n": "塘雅",
   "py": "tangya",
   "ini": "ty",
   "x": 505.0,
-  "y": 315.0
+  "y": 315.0,
+  "en": "Tangya Station"
  },
  {
   "n": "综保区",
   "py": "zongbaoqu",
   "ini": "zbq",
   "x": 588.72,
-  "y": 301.28
+  "y": 301.28,
+  "en": "Comprehensive Bonded Zone Station"
  },
  {
   "n": "新区",
   "py": "xinqu",
   "ini": "xq",
   "x": 646.08,
-  "y": 265.0
+  "y": 265.0,
+  "en": "Xinqu Station"
  },
  {
   "n": "东华街",
   "py": "donghuajie",
   "ini": "dhj",
   "x": 685.0,
-  "y": 265.0
+  "y": 265.0,
+  "en": "Donghua Street Station"
  },
  {
   "n": "义亭",
   "py": "yiting",
   "ini": "yt",
   "x": 741.61,
-  "y": 229.67
+  "y": 229.67,
+  "en": "Yiting Station"
  },
  {
   "n": "官塘",
   "py": "guantang",
   "ini": "gt",
   "x": 777.01,
-  "y": 194.27
+  "y": 194.27,
+  "en": "Guantang Station"
  },
  {
   "n": "稠江",
   "py": "choujiang",
   "ini": "cj",
   "x": 802.78,
-  "y": 168.5
+  "y": 168.5,
+  "en": "Choujiang Station"
  },
  {
   "n": "绣湖",
   "py": "xiuhu",
   "ini": "xh",
   "x": 831.03,
-  "y": 140.25
+  "y": 140.25,
+  "en": "Xiuhu Station"
  },
  {
   "n": "秦塘",
   "py": "qintang",
   "ini": "qt",
   "x": 859.28,
-  "y": 112.0
+  "y": 112.0,
+  "en": "Qintang Station"
  },
  {
   "n": "国际商贸城",
   "py": "guojishangmaocheng",
   "ini": "gjsmc",
   "x": 938.25,
-  "y": 70.0
+  "y": 70.0,
+  "en": "International Trade Center Station"
  },
  {
   "n": "浙医四院",
   "py": "zheyisiyuan",
   "ini": "zysy",
   "x": 963.42,
-  "y": 70.0
+  "y": 70.0,
+  "en": "The Fourth Affiliated Hospital (Zhejiang University School of Medicine Station)"
  },
  {
   "n": "江东",
   "py": "jiangdong",
   "ini": "jd",
   "x": 1000.0,
-  "y": 106.58
+  "y": 106.58,
+  "en": "Jiangdong Station"
  },
  {
   "n": "木雕城",
   "py": "mudiaocheng",
   "ini": "mdc",
   "x": 1017.42,
-  "y": 146.56
+  "y": 146.56,
+  "en": "Woodcarvings Center Station"
  },
  {
   "n": "歌山路",
   "py": "geshanlu",
   "ini": "gsl",
   "x": 1053.42,
-  "y": 160.0
+  "y": 160.0,
+  "en": "Geshan Road Station"
  },
  {
   "n": "人民路",
   "py": "renminlu",
   "ini": "rml",
   "x": 1080.0,
-  "y": 160.0
+  "y": 160.0,
+  "en": "Renmin Road Station"
  },
  {
   "n": "会展中心",
   "py": "huizhanzhongxin",
   "ini": "hzzx",
   "x": 1185.0,
-  "y": 196.2
+  "y": 196.2,
+  "en": "Conference & Exhibition Center Station"
  },
  {
   "n": "体育馆",
   "py": "tiyuguan",
   "ini": "tyg",
   "x": 1211.9,
-  "y": 223.1
+  "y": 223.1,
+  "en": "Sports Center Station"
  },
  {
   "n": "横店高铁站",
   "py": "hengdiangaotiezhan",
   "ini": "hdgtz",
   "x": 1170.0,
-  "y": 295.0
+  "y": 295.0,
+  "en": "Hengdian Railway Station"
  },
  {
   "n": "明清宫",
   "py": "mingqinggong",
   "ini": "mqg",
   "x": 1265.0,
-  "y": 375.0
+  "y": 375.0,
+  "en": "Ming & Qing Dynasty Palaces Station"
  },
  {
   "n": "义乌高铁站",
   "py": "yiwugaotiezhan",
   "ini": "ywgtz",
   "x": 790.19,
-  "y": -15.19
+  "y": -15.19,
+  "en": "Yiwu Railway Station"
  },
  {
   "n": "凌云",
   "py": "lingyun",
   "ini": "ly",
   "x": 800.0,
-  "y": 55.0
+  "y": 55.0,
+  "en": "Lingyun Station"
  },
  {
   "n": "春晗",
   "py": "chunhan",
   "ini": "ch",
   "x": 815.0,
-  "y": 85.0
+  "y": 85.0,
+  "en": "Chunhan Station"
  }
 ]

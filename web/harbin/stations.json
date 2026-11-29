@@ -4,510 +4,583 @@
   "py": "beimalu",
   "ini": "bml",
   "x": 10.0,
-  "y": -335.0
+  "y": -335.0,
+  "en": "Beima Road"
  },
  {
   "n": "冰雪大世界",
   "py": "bingxuedashijie",
   "ini": "bxdsj",
   "x": -350.0,
-  "y": -300.0
+  "y": -300.0,
+  "en": "Ice and Snow World"
  },
  {
   "n": "渤海路",
   "py": "bohailu",
   "ini": "bhl",
   "x": -130.0,
-  "y": 650.0
+  "y": 650.0,
+  "en": "Bohai Road"
  },
  {
   "n": "博物馆",
   "py": "bowuguan",
   "ini": "bwg",
   "x": 50.0,
-  "y": -50.0
+  "y": -50.0,
+  "en": "Museum of Heilongjiang Province"
  },
  {
   "n": "城乡路",
   "py": "chengxianglu",
   "ini": "cxl",
   "x": -390.0,
-  "y": 250.0
+  "y": 250.0,
+  "en": "Chengxiang Road"
  },
  {
   "n": "大耿家",
   "py": "dagengjia",
   "ini": "dgj",
   "x": -440.0,
-  "y": -545.0
+  "y": -545.0,
+  "en": "Dagengjia"
  },
  {
   "n": "大有坊街",
   "py": "dayoufangjie",
   "ini": "dyfj",
   "x": 300.0,
-  "y": -200.0
+  "y": -200.0,
+  "en": "Dayoufang Street"
  },
  {
   "n": "丁香公园",
   "py": "dingxianggongyuan",
   "ini": "dxgy",
   "x": -345.0,
-  "y": -55.0
+  "y": -55.0,
+  "en": "Lilac Park"
  },
  {
   "n": "东北农业大学",
   "py": "dongbeinongyedaxue",
   "ini": "dbnydx",
   "x": 550.0,
-  "y": 100.0
+  "y": 100.0,
+  "en": "Northeast Agricultural University"
  },
  {
   "n": "公滨路",
   "py": "gongbinlu",
   "ini": "gbl",
   "x": 350.0,
-  "y": 150.0
+  "y": 150.0,
+  "en": "Gongbin Road"
  },
  {
   "n": "工程大学",
   "py": "gongchengdaxue",
   "ini": "gcdx",
   "x": 200.0,
-  "y": -200.0
+  "y": -200.0,
+  "en": "Harbin Engineering University"
  },
  {
   "n": "公路大桥",
   "py": "gongludaqiao",
   "ini": "gldq",
   "x": -225.0,
-  "y": -175.0
+  "y": -175.0,
+  "en": "Highway bridge"
  },
  {
   "n": "工农大街",
   "py": "gongnongdajie",
   "ini": "gndj",
   "x": -420.0,
-  "y": 195.0
+  "y": 195.0,
+  "en": "Gongnong Street"
  },
  {
   "n": "工人文化宫",
   "py": "gongrenwenhuagong",
   "ini": "grwhg",
   "x": 100.0,
-  "y": 0.0
+  "y": 0.0,
+  "en": "Workers' Cultural Palace"
  },
  {
   "n": "哈达",
   "py": "hada",
   "ini": "hd",
   "x": -130.0,
-  "y": 400.0
+  "y": 400.0,
+  "en": "Hada"
  },
  {
   "n": "哈尔滨北站",
   "py": "haerbinbeizhan",
   "ini": "hebbz",
   "x": -440.0,
-  "y": -645.0
+  "y": -645.0,
+  "en": "Harbin North Railway Station"
  },
  {
   "n": "哈尔滨东站",
   "py": "haerbindongzhan",
   "ini": "hebdz",
   "x": 550.0,
-  "y": -300.0
+  "y": -300.0,
+  "en": "Harbin East Railway Station"
  },
  {
   "n": "哈尔滨南站",
   "py": "haerbinnanzhan",
   "ini": "hebnz",
   "x": -130.0,
-  "y": 450.0
+  "y": 450.0,
+  "en": "Harbin South Railway Station"
  },
  {
   "n": "哈尔滨西站",
   "py": "haerbinxizhan",
   "ini": "hebxz",
   "x": -340.0,
-  "y": 300.0
+  "y": 300.0,
+  "en": "Harbin West Railway Station"
  },
  {
   "n": "哈尔滨站",
   "py": "haerbinzhan",
   "ini": "hebz",
   "x": 0.0,
-  "y": -100.0
+  "y": -100.0,
+  "en": "Harbin Railway Station"
  },
  {
   "n": "哈工大",
   "py": "hagongda",
   "ini": "hgd",
   "x": -50.0,
-  "y": 50.0
+  "y": 50.0,
+  "en": "Harbin Institute of Technology"
  },
  {
   "n": "海河东路",
   "py": "haihedonglu",
   "ini": "hhdl",
   "x": 350.0,
-  "y": -50.0
+  "y": -50.0,
+  "en": "Haihe East Road"
  },
  {
   "n": "哈西大街",
   "py": "haxidajie",
   "ini": "hxdj",
   "x": -190.0,
-  "y": 350.0
+  "y": 350.0,
+  "en": "Haxi Street"
  },
  {
   "n": "黑龙江大学",
   "py": "heilongjiangdaxue",
   "ini": "hljdx",
   "x": -130.0,
-  "y": 300.0
+  "y": 300.0,
+  "en": "Heilongjiang University"
  },
  {
   "n": "河山街",
   "py": "heshanjie",
   "ini": "hsj",
   "x": -310.0,
-  "y": -90.0
+  "y": -90.0,
+  "en": "Heshan Street"
  },
  {
   "n": "河松街",
   "py": "hesongjie",
   "ini": "hsj",
   "x": -265.0,
-  "y": -135.0
+  "y": -135.0,
+  "en": "Hesong Street"
  },
  {
   "n": "和兴路",
   "py": "hexinglu",
   "ini": "hxl",
   "x": -130.0,
-  "y": 150.0
+  "y": 150.0,
+  "en": "Hexing Road"
  },
  {
   "n": "桦树街",
   "py": "huashujie",
   "ini": "hsj",
   "x": 450.0,
-  "y": -300.0
+  "y": -300.0,
+  "en": "Huashu Street"
  },
  {
   "n": "会展中心",
   "py": "huizhanzhongxin",
   "ini": "hzzx",
   "x": 350.0,
-  "y": 0.0
+  "y": 0.0,
+  "en": "Conference and Exhibition Center"
  },
  {
   "n": "江北大学城",
   "py": "jiangbeidaxuecheng",
   "ini": "jbdxc",
   "x": -440.0,
-  "y": -745.0
+  "y": -745.0,
+  "en": "Jiangbei University Town"
  },
  {
   "n": "交通学院",
   "py": "jiaotongxueyuan",
   "ini": "jtxy",
   "x": 350.0,
-  "y": -300.0
+  "y": -300.0,
+  "en": "Jiaotongxueyuan"
  },
  {
   "n": "镜泊路",
   "py": "jingpolu",
   "ini": "jpl",
   "x": -130.0,
-  "y": 600.0
+  "y": 600.0,
+  "en": "Jingpo Road"
  },
  {
   "n": "靖宇公园",
   "py": "jingyugongyuan",
   "ini": "jygy",
   "x": 200.0,
-  "y": -300.0
+  "y": -300.0,
+  "en": "Jingyu Park"
  },
  {
   "n": "进乡街",
   "py": "jinxiangjie",
   "ini": "jxj",
   "x": 350.0,
-  "y": 300.0
+  "y": 300.0,
+  "en": "Jinxiang Street"
  },
  {
   "n": "凯盛源广场",
   "py": "kaishengyuanguangchang",
   "ini": "ksygc",
   "x": -250.0,
-  "y": 350.0
+  "y": 350.0,
+  "en": "Kaishengyuan Plaza"
  },
  {
   "n": "劳动公园",
   "py": "laodonggongyuan",
   "ini": "ldgy",
   "x": 250.0,
-  "y": 350.0
+  "y": 350.0,
+  "en": "Labor Park"
  },
  {
   "n": "理工大学",
   "py": "ligongdaxue",
   "ini": "lgdx",
   "x": -130.0,
-  "y": 250.0
+  "y": 250.0,
+  "en": "Harbin University of Science and Technology"
  },
  {
   "n": "龙川路",
   "py": "longchuanlu",
   "ini": "lcl",
   "x": -440.0,
-  "y": -445.0
+  "y": -445.0,
+  "en": "Longchuan Road"
  },
  {
   "n": "南直路",
   "py": "nanzhilu",
   "ini": "nzl",
   "x": 450.0,
-  "y": 100.0
+  "y": 100.0,
+  "en": "Nanzhi Road"
  },
  {
   "n": "汽轮机厂",
   "py": "qilunjichang",
   "ini": "qljc",
   "x": 350.0,
-  "y": 250.0
+  "y": 250.0,
+  "en": "Turbine Co., Ltd."
  },
  {
   "n": "清真寺",
   "py": "qingzhensi",
   "ini": "qzs",
   "x": 140.0,
-  "y": -335.0
+  "y": -335.0,
+  "en": "Harbin Mosque"
  },
  {
   "n": "气象台",
   "py": "qixiangtai",
   "ini": "qxt",
   "x": 650.0,
-  "y": 100.0
+  "y": 100.0,
+  "en": "Meteorological Observatory"
  },
  {
   "n": "群力第五大道",
   "py": "qunlidiwudadao",
   "ini": "qldwdd",
   "x": -420.0,
-  "y": 50.0
+  "y": 50.0,
+  "en": "No.5 Qunli Avenue"
  },
  {
   "n": "人民广场",
   "py": "renminguangchang",
   "ini": "rmgc",
   "x": -150.0,
-  "y": -250.0
+  "y": -250.0,
+  "en": "People's Square"
  },
  {
   "n": "上海街",
   "py": "shanghaijie",
   "ini": "shj",
   "x": -185.0,
-  "y": -215.0
+  "y": -215.0,
+  "en": "Shanghai street"
  },
  {
   "n": "尚志大街",
   "py": "shangzhidajie",
   "ini": "szdj",
   "x": -50.0,
-  "y": -150.0
+  "y": -150.0,
+  "en": "Shangzhi Street"
  },
  {
   "n": "省医院",
   "py": "shengyiyuan",
   "ini": "syy",
   "x": 250.0,
-  "y": 100.0
+  "y": 100.0,
+  "en": "Provincial Hospital"
  },
  {
   "n": "省政府",
   "py": "shengzhengfu",
   "ini": "szf",
   "x": 150.0,
-  "y": 50.0
+  "y": 50.0,
+  "en": "The People's Government of Heilongjiang Province"
  },
  {
   "n": "市第二医院",
   "py": "shidieryiyuan",
   "ini": "sdeyy",
   "x": 350.0,
-  "y": -100.0
+  "y": -100.0,
+  "en": "Second Hospital of Harbin City"
  },
  {
   "n": "世茂大道",
   "py": "shimaodadao",
   "ini": "smdd",
   "x": -440.0,
-  "y": -345.0
+  "y": -345.0,
+  "en": "Shimao Avenue"
  },
  {
   "n": "太平桥",
   "py": "taipingqiao",
   "ini": "tpq",
   "x": 250.0,
-  "y": -250.0
+  "y": -250.0,
+  "en": "Taipingqiao"
  },
  {
   "n": "太阳岛",
   "py": "taiyangdao",
   "ini": "tyd",
   "x": -250.0,
-  "y": -300.0
+  "y": -300.0,
+  "en": "Sun Island"
  },
  {
   "n": "铁路局",
   "py": "tieluju",
   "ini": "tlj",
   "x": 0.0,
-  "y": 0.0
+  "y": 0.0,
+  "en": "Harbin Railway CO.,Ltd."
  },
  {
   "n": "体育公园",
   "py": "tiyugongyuan",
   "ini": "tygy",
   "x": -390.0,
-  "y": -10.0
+  "y": -10.0,
+  "en": "Sports Park"
  },
  {
   "n": "同江路",
   "py": "tongjianglu",
   "ini": "tjl",
   "x": -130.0,
-  "y": 500.0
+  "y": 500.0,
+  "en": "Tongjiang Road"
  },
  {
   "n": "瓦盆窑",
   "py": "wapenyao",
   "ini": "wpy",
   "x": -130.0,
-  "y": 550.0
+  "y": 550.0,
+  "en": "Wapenyao"
  },
  {
   "n": "湘江路",
   "py": "xiangjianglu",
   "ini": "xjl",
   "x": 350.0,
-  "y": 50.0
+  "y": 50.0,
+  "en": "Xiangjiang Road"
  },
  {
   "n": "西大桥",
   "py": "xidaqiao",
   "ini": "xdq",
   "x": -100.0,
-  "y": 100.0
+  "y": 100.0,
+  "en": "Xidaqiao"
  },
  {
   "n": "新疆大街",
   "py": "xinjiangdajie",
   "ini": "xjdj",
   "x": -200.0,
-  "y": 700.0
+  "y": 700.0,
+  "en": "Xinjiang Street"
  },
  {
   "n": "学府路",
   "py": "xuefulu",
   "ini": "xfl",
   "x": -130.0,
-  "y": 200.0
+  "y": 200.0,
+  "en": "Xuefu Road"
  },
  {
   "n": "旭升街",
   "py": "xushengjie",
   "ini": "xsj",
   "x": 150.0,
-  "y": 350.0
+  "y": 350.0,
+  "en": "Xusheng Street"
  },
  {
   "n": "烟厂",
   "py": "yanchang",
   "ini": "yc",
   "x": 150.0,
-  "y": -150.0
+  "y": -150.0,
+  "en": "Tobacco Manufacturer"
  },
  {
   "n": "医大二院",
   "py": "yidaeryuan",
   "ini": "ydey",
   "x": -130.0,
-  "y": 350.0
+  "y": 350.0,
+  "en": "The Second Affiliated Hospital of Harbin Medical University"
  },
  {
   "n": "医大一院",
   "py": "yidayiyuan",
   "ini": "ydyy",
   "x": 100.0,
-  "y": -100.0
+  "y": -100.0,
+  "en": "The First Affiliated Hospital of Harbin Medical University"
  },
  {
   "n": "医大一院群力院区",
   "py": "yidayiyuanqunliyuanqu",
   "ini": "ydyyqlyq",
   "x": -420.0,
-  "y": 120.0
+  "y": 120.0,
+  "en": "Qunli Hospital, the First Affiliated Hospital of Harbin Medical Univerisity"
  },
  {
   "n": "油坊街",
   "py": "youfangjie",
   "ini": "yfj",
   "x": 350.0,
-  "y": 200.0
+  "y": 200.0,
+  "en": "Youfang Street"
  },
  {
   "n": "友谊宫",
   "py": "youyigong",
   "ini": "yyg",
   "x": -105.0,
-  "y": -295.0
+  "y": -295.0,
+  "en": "Friendship Palace Hotel"
  },
  {
   "n": "兆麟公园",
   "py": "zhaolingongyuan",
   "ini": "zlgy",
   "x": -70.0,
-  "y": -330.0
+  "y": -330.0,
+  "en": "Zhaolin park"
  },
  {
   "n": "征仪路",
   "py": "zhengyilu",
   "ini": "zyl",
   "x": -50.0,
-  "y": 350.0
+  "y": 350.0,
+  "en": "Zhengyi Road"
  },
  {
   "n": "中华巴洛克街区",
   "py": "zhonghuabaluokejiequ",
   "ini": "zhblkjq",
   "x": 75.0,
-  "y": -335.0
+  "y": -335.0,
+  "en": "Chinese-baroque Block"
  },
  {
   "n": "肿瘤医院",
   "py": "zhongliuyiyuan",
   "ini": "zlyy",
   "x": 50.0,
-  "y": 350.0
+  "y": 350.0,
+  "en": "Harbin Medical University Cancer Hospital"
  },
  {
   "n": "中央大街",
   "py": "zhongyangdajie",
   "ini": "zydj",
   "x": -100.0,
-  "y": -200.0
+  "y": -200.0,
+  "en": "Zhongyang Street"
  },
  {
   "n": "珠江路",
   "py": "zhujianglu",
   "ini": "zjl",
   "x": 350.0,
-  "y": 100.0
+  "y": 100.0,
+  "en": "Zhujiang Road"
  }
 ]

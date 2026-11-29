@@ -1,1 +1,1880 @@
-{"generated":"2026-11-28","units":{"dailyAvgWan":"万人次/日","annualYi":"亿人次/年","peakDayWan":"万人次（单日）","lines.dailyAvgWan":"万人次/日","busiestStations.dailyWan":"万人次/日（period 字段注明是全年日均还是单日值）"},"cities":[{"key":"bj","city":"北京","dailyAvgWan":989.61,"dailyAvgPeriod":"2024年","dailyAvgDerived":false,"annualYi":36.22,"annualYear":2024,"peakDayWan":1375.38,"peakDayDate":"2019-07-12","lines":[{"dailyAvgWan":149.55,"line":"10号线","period":"2024年"},{"dailyAvgWan":91.77,"line":"4-大兴线","period":"2024年"}],"busiestStations":[{"dailyWan":20.76,"period":"2024年","station":"北京南站"}]},{"key":"sy","city":"沈阳","dailyAvgWan":179.81,"dailyAvgPeriod":"2024年","dailyAvgDerived":true,"annualYi":6.581,"annualYear":2024,"peakDayWan":288.93,"peakDayDate":"2025-12-31","lines":[],"busiestStations":[]},{"key":"sh","city":"上海","dailyAvgWan":1027,"dailyAvgPeriod":"2024年","dailyAvgDerived":false,"annualYi":null,"annualYear":null,"peakDayWan":1339.7,"peakDayDate":"2024-03-08","lines":[],"busiestStations":[]},{"key":"hb","city":"哈尔滨","dailyAvgWan":114,"dailyAvgPeriod":"2025年","dailyAvgDerived":false,"annualYi":4.16,"annualYear":2025,"peakDayWan":173,"peakDayDate":"2024-12-31","lines":[],"busiestStations":[]},{"key":"dl","city":"大连","dailyAvgWan":75.57,"dailyAvgPeriod":"2024年","dailyAvgDerived":true,"annualYi":2.766,"annualYear":2024,"peakDayWan":125.82,"peakDayDate":"2023-04-30","lines":[],"busiestStations":[]},{"key":"jh","city":"金华","dailyAvgWan":13.21,"dailyAvgPeriod":"2024年","dailyAvgDerived":true,"annualYi":0.4834,"annualYear":2024,"peakDayWan":28.02,"peakDayDate":"2025-05-01","lines":[],"busiestStations":[]},{"key":"cz","city":"常州","dailyAvgWan":19.76,"dailyAvgPeriod":"2024年","dailyAvgDerived":false,"annualYi":0.72109,"annualYear":2024,"peakDayWan":40.03,"peakDayDate":"2024-12-31","lines":[{"dailyAvgWan":13,"line":"1号线","period":"2021年6月28日—7月27日"},{"dailyAvgWan":5.1,"line":"2号线","period":"2021年6月28日—7月27日"}],"busiestStations":[]},{"key":"cq","city":"重庆","dailyAvgWan":394.85,"dailyAvgPeriod":"2024年","dailyAvgDerived":false,"annualYi":14.45,"annualYear":2024,"peakDayWan":615.0,"peakDayDate":"2025-12-31","lines":[],"busiestStations":[]},{"key":"cc","city":"长春","dailyAvgWan":74.07,"dailyAvgPeriod":"2024年","dailyAvgDerived":true,"annualYi":2.711,"annualYear":2024,"peakDayWan":107.21,"peakDayDate":"2025-09-20","lines":[],"busiestStations":[]},{"key":"sz","city":"深圳","dailyAvgWan":846.17,"dailyAvgPeriod":"2024年","dailyAvgDerived":true,"annualYi":30.97,"annualYear":2024,"peakDayWan":1305,"peakDayDate":"2025-12-31","lines":[],"busiestStations":[]},{"key":"cd","city":"成都","dailyAvgWan":603.68,"dailyAvgPeriod":"2024年","dailyAvgDerived":false,"annualYi":22.09,"annualYear":2024,"peakDayWan":1003.09,"peakDayDate":"2025-12-31","lines":[{"dailyAvgWan":80,"line":"1号线","period":"2024年（约）"}],"busiestStations":[]},{"key":"qd","city":"青岛","dailyAvgWan":144.97,"dailyAvgPeriod":"2024年","dailyAvgDerived":true,"annualYi":5.306,"annualYear":2024,"peakDayWan":235,"peakDayDate":"2024-05-02","lines":[],"busiestStations":[]},{"key":"sjz","city":"石家庄","dailyAvgWan":54.31,"dailyAvgPeriod":"2024年","dailyAvgDerived":false,"annualYi":1.98,"annualYear":2024,"peakDayWan":295.78,"peakDayDate":"2023-12-31","lines":[],"busiestStations":[]},{"key":"tj","city":"天津","dailyAvgWan":175.34,"dailyAvgPeriod":"2024年","dailyAvgDerived":false,"annualYi":6.4,"annualYear":2024,"peakDayWan":332.34,"peakDayDate":"2025-12-31","lines":[],"busiestStations":[{"dailyWan":13,"period":"2026年1月（天津日报报道，约数）","station":"营口道"}]},{"key":"wx","city":"无锡","dailyAvgWan":62.3,"dailyAvgPeriod":"2024年","dailyAvgDerived":false,"annualYi":2.28,"annualYear":2024,"peakDayWan":141.12,"peakDayDate":"2024-02-16","lines":[],"busiestStations":[]},{"key":"ly","city":"洛阳","dailyAvgWan":19.21,"dailyAvgPeriod":"2024年","dailyAvgDerived":false,"annualYi":0.70117,"annualYear":2024,"peakDayWan":54.32,"peakDayDate":"2024-04-05","lines":[],"busiestStations":[]},{"key":"gz","city":"广州","dailyAvgWan":887.9,"dailyAvgPeriod":"2024年","dailyAvgDerived":false,"annualYi":32.8,"annualYear":2024,"peakDayWan":1409.3,"peakDayDate":"2025-12-31","lines":[],"busiestStations":[{"dailyWan":32.64,"period":"2024年","station":"珠江新城"},{"dailyWan":32.61,"period":"2024年","station":"嘉禾望岗"}]},{"key":"nj","city":"南京","dailyAvgWan":299.3,"dailyAvgPeriod":"2024年","dailyAvgDerived":false,"annualYi":10.92,"annualYear":2024,"peakDayWan":533.1,"peakDayDate":"2025-12-31","lines":[],"busiestStations":[]},{"key":"wh","city":"武汉","dailyAvgWan":402.13,"dailyAvgPeriod":"2024年","dailyAvgDerived":false,"annualYi":14.68,"annualYear":2024,"peakDayWan":602.2,"peakDayDate":"2025-12-31","lines":[],"busiestStations":[]},{"key":"hz","city":"杭州","dailyAvgWan":402.7,"dailyAvgPeriod":"2024年","dailyAvgDerived":false,"annualYi":14.7,"annualYear":2024,"peakDayWan":581.58,"peakDayDate":"2025-12-31","lines":[],"busiestStations":[]},{"key":"zz","city":"郑州","dailyAvgWan":191,"dailyAvgPeriod":"2024年","dailyAvgDerived":false,"annualYi":6.97,"annualYear":2024,"peakDayWan":456.89,"peakDayDate":"2025-12-31","lines":[],"busiestStations":[]},{"key":"xa","city":"西安","dailyAvgWan":384.26,"dailyAvgPeriod":"2024年","dailyAvgDerived":true,"annualYi":14.06,"annualYear":2024,"peakDayWan":623.8,"peakDayDate":"2025-12-31","lines":[],"busiestStations":[]},{"key":"su","city":"苏州","dailyAvgWan":165.23,"dailyAvgPeriod":"2024年","dailyAvgDerived":false,"annualYi":6.03,"annualYear":2024,"peakDayWan":347.63,"peakDayDate":"2024-12-31","lines":[],"busiestStations":[{"dailyWan":15.3,"period":"2024-12-31单日","station":"乐桥"},{"dailyWan":15.1,"period":"2024-12-31单日","station":"东方之门"},{"dailyWan":12.3,"period":"2024-12-31单日","station":"星海广场"}]},{"key":"hf","city":"合肥","dailyAvgWan":143.68,"dailyAvgPeriod":"2024年","dailyAvgDerived":false,"annualYi":5.24,"annualYear":2024,"peakDayWan":361.28,"peakDayDate":"2025-12-31","lines":[],"busiestStations":[]},{"key":"jn","city":"济南","dailyAvgWan":31.8,"dailyAvgPeriod":"2024年","dailyAvgDerived":false,"annualYi":1.16,"annualYear":2024,"peakDayWan":145.23,"peakDayDate":"2025-12-31","lines":[],"busiestStations":[]},{"key":"cs","city":"长沙","dailyAvgWan":280.57,"dailyAvgPeriod":"2024年","dailyAvgDerived":false,"annualYi":10.27,"annualYear":2024,"peakDayWan":467.5,"peakDayDate":"2025-12-31","lines":[],"busiestStations":[{"dailyWan":31.74,"period":"2025-05-01单日","station":"五一广场"},{"dailyWan":26.19,"period":"2025-05-01单日","station":"万家丽广场"},{"dailyWan":21.56,"period":"2025-05-01单日","station":"长沙火车南站"}]},{"key":"fz","city":"福州","dailyAvgWan":83.52,"dailyAvgPeriod":"2024年","dailyAvgDerived":true,"annualYi":3.06,"annualYear":2024,"peakDayWan":189.35,"peakDayDate":"2026-05-01","lines":[],"busiestStations":[]},{"key":"km","city":"昆明","dailyAvgWan":84.22,"dailyAvgPeriod":"2024年","dailyAvgDerived":false,"annualYi":3.07,"annualYear":2024,"peakDayWan":126.04,"peakDayDate":"2023-12-31","lines":[],"busiestStations":[]},{"key":"nc","city":"南昌","dailyAvgWan":119.93,"dailyAvgPeriod":"2024年","dailyAvgDerived":false,"annualYi":4.39,"annualYear":2024,"peakDayWan":269.96,"peakDayDate":"2025-10-01","lines":[{"dailyAvgWan":44.34,"line":"1号线","period":"2024年"},{"dailyAvgWan":30.1,"line":"2号线","period":"2024年"},{"dailyAvgWan":22.55,"line":"3号线","period":"2024年"},{"dailyAvgWan":22.93,"line":"4号线","period":"2024年"}],"busiestStations":[{"dailyWan":44.75,"period":"2024-10-01","station":"地铁大厦"},{"dailyWan":22.7,"period":"2025-10-01","station":"地铁大厦"},{"dailyWan":20.81,"period":"2025-10-01","station":"八一广场"},{"dailyWan":17.77,"period":"2025-10-01","station":"八一馆"},{"dailyWan":15.25,"period":"2025-10-01","station":"秋水广场"},{"dailyWan":14.89,"period":"2025-10-01","station":"万寿宫"}]}]}
+{
+ "meta": {
+  "generated": "2026-11-29",
+  "purpose": "Subway Tools 客流数据页 (passenger-flow data page) — 2025 full-year update (research package; flow.json remains the 2024 file until swapped)",
+  "cities": 29,
+  "units": {
+   "dailyAvgWan": "万人次/日",
+   "annualYi": "亿人次/年",
+   "peakDayWan": "万人次（单日）",
+   "lines.dailyAvgWan": "万人次/日",
+   "busiestStations.dailyWan": "万人次/日（period 字段注明是全年日均还是单日值）"
+  },
+  "conventions": [
+   "annualYi/dailyAvgWan 默认 2025 年（CAMET《城市轨道交通2025年度统计和分析报告》表4 全制式口径为主源，2026-03-31 发布，2026-11-29 打开全文核实；各城 sources 注明）。口径例外：无锡采用地铁（大运能）口径以与 2024 年采用值同口径（全制式值见 conflicts）；沈阳采用地铁口径（市交通运输局精确值=CAMET 地铁表）；青岛采用运营方年度报告值。苏州 2025 全制式与 2024 MOT 口径可能不完全同口径，见 conflicts。",
+   "peakDayWan 为截至 2026-11-29 的历史单日最高纪录；2025 更新仅昆明（146.16万，2025-12-31）与洛阳（57.55万，2025-04-05）两城经核实刷新，其余保持。",
+   "dailyAvgDerived=true 表示日均由已核实的年总量÷当年天数推算（2025 年 365 天），非来源明示。本版推算城：沈阳、无锡（地铁口径）。",
+   "lines 仅收录来源明示的各线日均（杭州 1/5 号线为平均工作日客运量，period 已注明）；无 2025 分线发布的城市保留原有分线条目及其 period。busiestStations 仅收录来源公布的车站客流数值，period 注明口径（全年日均/单日客运量/单日最高乘降量）；CAMET 表4「车站最高日乘降量」仅补入原为空的城市，period 明示乘降口径，与客运量口径不可直接比较。",
+   "无法核实的字段一律为 null / 空数组；来源冲突记录在 conflicts 字段（2024 年冲突原文保留，2025 年冲突以「【2025更新】」续记），未静默取舍。"
+  ],
+  "sourcePriority": "CAMET 年度统计和分析报告 > 运营方官方发布/年报 > 市交通主管部门 > 引用运营方的权威媒体。2025 年主源为 CAMET《城市轨道交通2025年度统计和分析报告》（2026-03-31）表4/表5，全文 PDF 已于 2026-11-29 打开核实；交通运输部 2025 年速报城市级表为图片未能直开，城别值仅经维基引注追溯时在 conflicts 中注明；Railway Gazette International 年度表作交叉核对。"
+ },
+ "cities": [
+  {
+   "annualYear": 2025,
+   "annualYi": 35.756755,
+   "busiestStations": [
+    {
+     "dailyWan": 20.76,
+     "period": "2024年",
+     "station": "北京南站"
+    }
+   ],
+   "city": "北京",
+   "conflicts": "中文维基信息框日均991.55万人次（2024年）与北京市轨道交通指挥中心989.61不一致（维基似按365天计），采用指挥中心值。单日峰值为历史纪录1375.38万人次（2019-07-12）；2024年内单日最高为1255.12万人次（2024-07-19）。 【2025更新】采用CAMET表4：客运量357567.55万人次（35.756755亿）、日均979.64万人次（来源明示）。交叉核对：京投公司发布2025年度服务质量评价（北京日报客户端经新浪财经）记客运量35.76亿、日均979.80万、工作日日均1114.54万，与CAMET差0.16万/日（取整级）；《北京市2025年国民经济和社会发展统计公报》记轨道交通全年客运总量35.7亿人次（取整，30条/909公里）；中文维基信息框记35.74亿人次（2025年），疑为交通运输部速报口径（约35.7357亿），与CAMET差0.02亿（0.06%）。21世纪经济报道（东方财富转载）记35.7亿/日均约979万，为媒体汇总。峰值不更新：中华网（引北京市轨道交通指挥中心数据，已打开）记2025-07-11达1250.34万为当年单日新高、尚未突破历史最高纪录1375.38万（2019-07-12）；中文维基（2026-11-12抓取）仍记1375.38万（2019-07-12）为最高纪录。分线/车站年日均：北京市轨道交通指挥中心《2025年客流概况》经多轮搜索未找到（2024年版含10号线149.55万等分线日均+车站日均），10号线维基仍为2024年值，故lines2025留空；王府井35.94万为CAMET表4单日最高乘降量（进+出站），非全年日均，与2024年北京南站20.76万（年日均）口径不同，编码时已在period注明。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 979.64,
+   "key": "bj",
+   "lines": [
+    {
+     "dailyAvgWan": 149.55,
+     "line": "10号线",
+     "period": "2024年"
+    },
+    {
+     "dailyAvgWan": 91.77,
+     "line": "4-大兴线",
+     "period": "2024年"
+    }
+   ],
+   "peakDayDate": "2019-07-12",
+   "peakDayWan": 1375.38,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "北京日报（新浪财经转载），引北京市轨道交通指挥中心2024年客流概况",
+     "supports": "annualYi, dailyAvgWan, lines, busiestStations",
+     "url": "http://finance.sina.cn/2025-04-23/detail-ineuctzx4487094.d.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "《北京市2024年国民经济和社会发展统计公报》（北京市人民政府网站）",
+     "supports": "annualYi（交叉核对：36.2亿）",
+     "url": "https://www.beijing.gov.cn/renwen/bjgk/csjs/202503/t20250325_4044025.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "维基百科：北京地铁",
+     "supports": "peakDayWan",
+     "url": "https://zh.wikipedia.org/wiki/%E5%8C%97%E4%BA%AC%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》表4（2025年各城市全制式城轨交通客运情况统计汇总表）",
+     "supports": "北京客运量357567.55万人次、日均979.64万人次；车站最高日乘降量王府井35.94万（2025/05/02）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "北京市人民政府《北京市2025年国民经济和社会发展统计公报》",
+     "supports": "轨道交通全年客运总量35.7亿人次（取整），30条线路/909公里",
+     "url": "https://www.beijing.gov.cn/cs/gncs/zcwj/202603/t20260327_4568228.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "新浪财经/北京日报客户端（京投公司发布2025年度服务质量评价）",
+     "supports": "2025年客运量35.76亿人次、日均979.80万人次、工作日日均1114.54万人次",
+     "url": "https://finance.sina.cn/2026-04-26/detail-inhvvkkk8588910.d.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中华网《北京轨道交通客运量创新高 暑期出行高峰再现》（2025-07-15，引北京市轨道交通指挥中心数据）",
+     "supports": "2025-07-11客运量1250.34万人次为当年新高，未突破历史纪录1375.38万（2019-07-12）；peak unchanged依据",
+     "url": "https://news.china.com/socialgd/10000169/20250715/48609874.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科 北京地铁（交叉核对）",
+     "supports": "年客流量35.74亿人次（2025年，冲突记录）；日均仍为991.55万（2024年）；最高纪录1375.38万（2019-07-12）未变",
+     "url": "https://zh.wikipedia.org/wiki/%E5%8C%97%E4%BA%AC%E5%9C%B0%E9%93%81"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 6.975,
+   "busiestStations": [],
+   "city": "沈阳",
+   "conflicts": "2024年：沈阳市国资委转载运营方2024年度总结检索摘要称「全年总客运量突破6亿人次，日均客运量178万人次，单日最大客运量255万人次」（原文页429未能打开，仅摘要，且255万未注日期）；RGI年总量658.1百万人次（6.581亿，采用值）推导日均179.81万（65810万÷366，dailyAvgDerived=true），与摘要178万差约1%，可能为统计范围差异（RGI另列有轨电车表）。2025年：维基信息框记日均191.8万人次、年客流7.0亿人次，正文同引运营方2025-12-31发布称「全年客运量7.0亿乘次，日均客流量210万乘次」——同一条目内日均自相矛盾（191.8×365≈7.0亿，210万疑为阶段日均），故不采用2025日均，仅采用与RGI 2025年700.1百万人次互证的7.0亿量级与单日峰值288.93万乘次（2025-12-31，运营方发布）。无来源明示的分线日均与车站日均，lines/busiestStations留空。 【2025更新】沈阳市交通运输局（官方，已打开）：2025年沈阳地铁全线网累计客运量69747.85万人次（6.9748亿），与CAMET表5大运能（地铁）口径69747.85万完全一致；日均按/365推算191.09万（derived=true）。CAMET表4全制式口径70010.58万/日均191.81万，差额262.73万为沈阳有轨电车（CAMET表7低运能262.73万）；维基/RGI的7.0亿与191.8万即全制式取整口径。210万为阶段日均（中新网辽宁/商业报道称日均达210万、年接近7亿；210×365=7.67亿≠7.0亿），不是全年日均，不采用。191.8 vs 210冲突由此解决：全年日均约191万（地铁口径推算191.09/全制式191.81），210万为时点日均。峰值288.93万（2025-12-31）已是现值，无更新记录。",
+   "dailyAvgDerived": true,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 191.09,
+   "key": "sy",
+   "lines": [],
+   "peakDayDate": "2025-12-31",
+   "peakDayWan": 288.93,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "Railway Gazette International — Shenyang Metro (Traffic表：2024年658.1百万人次、2025年700.1百万人次；日均由此推导)",
+     "supports": "annualYi, dailyAvgWan（推导）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/shenyang-metro-co-ltd-sym/"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科「沈阳地铁」（最高288.93万乘次，2025-12-31，引沈阳地铁2025-12-31发布；2025年全年7.0亿乘次）",
+     "supports": "peakDayWan",
+     "url": "https://zh.wikipedia.org/wiki/%E6%B2%88%E9%98%B3%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "沈阳市交通运输局（2026-07-14发布）",
+     "supports": "2025年沈阳地铁全线网累计客运量69747.85万人次",
+     "url": "https://jtj.shenyang.gov.cn/zwgk/fdzdgknr/jyta/rdjy/202607/t20260723_5061617.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》表4/表5/表7",
+     "supports": "表5地铁口径69747.85万人次；表4全制式70010.58万人次、日均191.81万；表7有轨电车262.73万人次（差额来源）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "Railway Gazette International — Shenyang Metro Traffic表",
+     "supports": "2025年客运量700.1m（全制式取整，与CAMET表4一致）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/shenyang-metro-co-ltd-sym/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科 沈阳地铁（交叉核对）",
+     "supports": "信息框191.8万/年7.0亿（2025）、最高288.93万（2025-12-31）；正文210万为时点口径",
+     "url": "https://zh.wikipedia.org/wiki/%E6%B2%88%E9%98%B3%E5%9C%B0%E9%93%81"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 37.15927,
+   "busiestStations": [
+    {
+     "dailyWan": 67.99,
+     "period": "2025年车站最高日乘降量（2025-05-02，CAMET表4，乘降量口径，非全年日均）",
+     "station": "人民广场"
+    }
+   ],
+   "city": "上海",
+   "conflicts": "2024年全年客运量无权威来源明示值，未填：Fandom载37.49亿（无出处聚合）、Anystat/维基列表37.738亿、信息图37.74亿、中文维基日均1033.87万×366≈37.84亿、市交委日均1027万×366≈37.59亿，各源互不一致。日均：市交委年报1027万人次 vs 中文维基1033.87万人次，采用市交委值。各线与车站仅有排名（2号线、1号线、9号线日均前三；虹桥火车站、人民广场、上海火车站、南京东路、静安寺前五），无公开日均数值。 【2025更新】2025年总量已找到（flow.json现annualYi=null可填）：采用CAMET表4客运量371592.70万人次（37.15927亿）、日均1018.06万人次（来源明示；37.15927亿/365=1018.08万自洽）。《2025年上海市国民经济和社会发展统计公报》（轨道数据来自市交委）记轨道交通客运量37.16亿人次（22条含金山铁路+市域机场线/962公里/532站），与CAMET互证。冲突：上海市交通委《2025年上海市轨道交通客流情况分析报告》记全网37.1亿、日均1015万（906公里口径，取整），与37.16亿差约3万/日，属里程口径+取整差；中文维基记年37.0亿人次（2025年，交通运输部速报口径约37.004亿）；21世纪经济报道记37亿/日均1014万（媒体汇总）。峰值不更新：交委分析报告明示2025年全年最高日为2025-12-31的1293万，历史纪录仍为2024-03-08的1339万；中文维基仍记最高纪录1339.7万（2024-03-08）。分线日均仅机场联络线4.3万为明示数值（峰值7.2万，2025-12-31）；2/1/9号线仅排名前三，无数值。人民广场67.99万为CAMET单日最高乘降量，非全年日均，period已注明。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 1018.06,
+   "key": "sh",
+   "lines": [
+    {
+     "dailyAvgWan": 4.3,
+     "line": "机场联络线（市域机场线）",
+     "period": "2025全年日均（上海市交通委《2025年上海市轨道交通客流情况分析报告》）"
+    }
+   ],
+   "peakDayDate": "2024-03-08",
+   "peakDayWan": 1339.7,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "上海市交通委员会：《2024年上海交通运行年报》城市客运篇",
+     "supports": "dailyAvgWan, peakDayWan",
+     "url": "https://jtw.sh.gov.cn/xwfb2/20250910/9e1b77cc0d9544fb9fd383ca696aa995.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "维基百科：上海地铁（引上海地铁2024-03-09发布）",
+     "supports": "peakDayWan（1339.7精确值）",
+     "url": "https://zh.wikipedia.org/wiki/%E4%B8%8A%E6%B5%B7%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》表4",
+     "supports": "上海客运量371592.70万人次、日均1018.06万人次；车站最高日乘降量人民广场67.99万（2025/05/02）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "上海市交通委员会《2025年上海市轨道交通客流情况分析报告》",
+     "supports": "2025全网37.1亿、日均1015万（冲突记录）；2025最高日2025-12-31达1293万、历史纪录仍为2024-03-08的1339万；机场联络线2025日均4.3万（峰值7.2万，12-31）；2/1/9号线日均排名前三",
+     "url": "https://jtw.sh.gov.cn/xwfb2/20260313/ba36df53847348a593e9bf3293354ee8.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "上海市统计局《2025年上海市国民经济和社会发展统计公报》（轨道数据来自市交委）",
+     "supports": "轨道交通客运量37.16亿人次，22条（含金山铁路+市域机场线）/962公里/532站",
+     "url": "https://tjj.sh.gov.cn/tjgb/20260330/e0772941e8e041eaaad2df850b44ef98.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科 上海地铁（交叉核对）",
+     "supports": "年客流量37.0亿人次（2025年，冲突记录）；日均1033.87万（2024年平均）；最高纪录1339.7万（2024-03-08）未变",
+     "url": "https://zh.wikipedia.org/wiki/%E4%B8%8A%E6%B5%B7%E5%9C%B0%E9%93%81"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 4.162915,
+   "busiestStations": [
+    {
+     "dailyWan": 26.33,
+     "period": "2025年车站最高日乘降量（2025-12-31，CAMET表4，乘降量口径，非全年日均）",
+     "station": "博物馆"
+    }
+   ],
+   "city": "哈尔滨",
+   "conflicts": "2024年全年客运量未找到可核实来源，故日均/年客运量采用2025年数据（114万/日、4.16亿，中文维基百科信息框，与黑龙江日报/生活报所载2025年客流强度1.246万人次/公里·日×91.57km≈114万/日相互印证）。中文维基百科《世界城市轨道交通年乘客量列表》（引央视新闻客户端/四川在线2026-01-20）记哈尔滨2025年进站量268.751百万人次，与客运量口径不同（进站量不含换乘），不可直接比较。《哈尔滨日报》2025年12月报道称当月总量3561.76万、日均110.45万，两者÷31不自洽（3561.76÷31≈114.9万），该月日均未采用。 【2025更新】现行flow.json的2025年4.16亿/日均114万已获更强官方来源确认：CAMET《城市轨道交通2025年度统计和分析报告》表4记客运量41629.15万人次（=4.162915亿）、日均114.05万人次（来源明示，与41629.15÷365自洽）、客运强度1.25万人次/公里·日（生活报2026-01-26引交通运输部为1.246，舍入差）、进站量26875.76万人次（与此前世界年乘客量列表268.751百万进站口径一致）。峰值：未找到高于173万（2024-12-31）的已核实新纪录——新华社2026-01-02称2025-12-31全市地铁客运量“超172万人次”（未给精确值、未称纪录），中文维基（2026-11中旬抓取）仍记最高173.00万（2024-12-31），故peak不更新。分线日均：无2025年官方分线日均（CAMET仅有未注明线路名的线路最高日客运量63.89万）。车站26.33万为单日最高乘降量，非日均。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 114.05,
+   "key": "hb",
+   "lines": [],
+   "peakDayDate": "2024-12-31",
+   "peakDayWan": 173,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科《哈尔滨地铁》",
+     "supports": "dailyAvgWan, annualYi, peakDayWan, peakDayDate",
+     "url": "https://zh.wikipedia.org/wiki/%E5%93%88%E5%B0%94%E6%BB%A8%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "中国经营报（新浪财经转载）《情绪旅游风靡 文旅融合更需创新》2025-01-13",
+     "supports": "peakDayWan, peakDayDate",
+     "url": "https://finance.sina.cn/2025-01-13/detail-ineevkut2611614.d.html?vt=4&cid=76675&node_id=76675"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "哈尔滨日报（新浪财经转载）2026-01-23（2025年12月客流及车站月总量）",
+     "supports": "busiestStations context (monthly totals only, excluded from JSON)",
+     "url": "https://finance.sina.cn/2026-01-23/detail-inhifztz6575039.d.html?vt=4"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科《世界城市轨道交通年乘客量列表》",
+     "supports": "conflicts (2025 boardings 268.751M, different scope from passenger trips)",
+     "url": "https://zh.wikipedia.org/wiki/%E4%B8%96%E7%95%8C%E5%9F%8E%E5%B8%82%E8%BB%8C%E9%81%93%E4%BA%A4%E9%80%9A%E5%B9%B4%E4%B9%98%E5%AE%A2%E9%87%8F%E5%88%97%E8%A1%A8"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》（协会信息2026年第3期，总第78期，2026-03-31）表4/表5",
+     "supports": "annualYi2025, dailyAvgWan2025, busiestStations2025（博物馆26.33万，2025-12-31）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "新华社《中外游客相聚“尔滨”体验冰雪跨年》（西部网转载，2026-01-02）",
+     "supports": "conflicts（2025-12-31客运量超172万，未破173万纪录的旁证）",
+     "url": "http://news.cnwest.com/szyw/a/2026/01/02/23269478.html"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 2.713,
+   "busiestStations": [],
+   "city": "大连",
+   "conflicts": "年总量口径差异：RGI记2024年276.6百万人次（2.766亿，采用值）、2025年271.3百万人次（2.713亿）；中文维基记2025年2.61亿人次、日均71.57万人次（两者自洽：26100万÷365≈71.5万），与RGI 2025年值差约4%，疑为统计范围差异（是否含市郊线/有轨电车等），未擅自合并。2024日均无来源明示值，由RGI 2024年总量推导75.57万（27660万÷366，dailyAvgDerived=true）。单日峰值125.82万人次（2023-04-30）经维基、中国城市轨道交通系统表检索摘要、本地宝摘要多源一致。无来源明示的分线日均与车站日均，lines/busiestStations留空。 【2025更新】CAMET表4（官方协会报告，已打开）：大连客运量27131.72万人次（2.713亿）、日均74.33万人次（表5地铁20282.44万+表6中运能5843.28万+表7有轨电车1006.00万=27131.72万）；RGI 271.3m一致。维基信息框2.61亿/日均71.57万（标2025）与CAMET差约4%，且其引文为交通运输部2025-01-15速报（2024年数据），标注与来源不符，判定为陈旧/误标，不采用。未找到大连运营方2025年全年总结原文页（大连市2025统计公报摘要交通部分未含地铁客运量），以CAMET为准。峰值125.82万（2023-04-30）无更新证据，不更新。无2025分线/分站年均数据。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 74.33,
+   "key": "dl",
+   "lines": [],
+   "peakDayDate": "2023-04-30",
+   "peakDayWan": 125.82,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "Railway Gazette International — Dalian Rapid Transit (Traffic表：2024年276.6百万人次；日均由此推导)",
+     "supports": "annualYi, dailyAvgWan（推导）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china/dalian-rapid-transit-drt/"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科「大连地铁」（最高纪录125.82万人次，2023年4月30日；2025年日均71.57万人次、年乘客量2.61亿人次）",
+     "supports": "peakDayWan",
+     "url": "https://zh.wikipedia.org/wiki/%E5%A4%A7%E8%BF%9E%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》表4/表5/表6/表7",
+     "supports": "大连客运量27131.72万人次、日均74.33万人次；分系统构成20282.44+5843.28+1006.00万人次",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "Railway Gazette International — Dalian Rapid Transit Traffic表",
+     "supports": "2025年客运量271.3m，与CAMET一致",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china/dalian-rapid-transit-drt/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科 大连地铁（交叉核对）",
+     "supports": "信息框2.61亿/日均71.57万（标2025）引文为2025-01-15速报（2024数据），与CAMET冲突，作冲突记录",
+     "url": "https://zh.wikipedia.org/wiki/%E5%A4%A7%E8%BF%9E%E5%9C%B0%E9%93%81"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 0.501262,
+   "busiestStations": [],
+   "city": "金华",
+   "conflicts": "2024年日均13.21万为推算值（年客运量4834万÷366天），运营方未直接公布2024年日均。粤语维基百科仍记单日最高23.12万（2023年五一，《金华日报》2024-04-12），已被2025-05-01的28.02万刷新。Railway Gazette年客运量序列（2023年36.98M、2024年48.34M、2025年50.13M）与《金华日报》2023年3697.51万、金华轨道交通控股集团2025年“超5000万”表述相互印证。 【2025更新】2025年客运量5012.62万人次（=0.501262亿）、日均13.73万人次（CAMET明示，与÷365自洽）；RGI年表2025年50.13百万人次（舍入一致），金华市轨道交通控股集团2026-01-29新闻发布会“2025年全年客流超5000万人次”三源一致。峰值：CAMET表4记2025年线路最高日客运量28.02万（金义东线为单一线路，即全网最高日），与现行峰值28.02万（2025-05-01）一致；另有未核实线索——《金华晚报》电子版2026-05-07检索摘要称2026-05-01全线总客运量28.79万人次，若属实将刷新纪录，但该PDF本次打开返回429且未找到其他载有此数的可打开页面，按“须打开原文”规则不采用，待后续打开核实后更新。分线日均：无（单一线路，无分段日均发布）。车站：CAMET表4金华车站最高日乘降量为空（/），无合格车站日均，留空。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 13.73,
+   "key": "jh",
+   "lines": [],
+   "peakDayDate": "2025-05-01",
+   "peakDayWan": 28.02,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "Railway Gazette International（金华轨道交通机构数据页）",
+     "supports": "annualYi",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china/jinhua-rail-transit/"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "浙江在线/潮新闻 2025-05-07（引金华市轨道交通集团）",
+     "supports": "peakDayWan, peakDayDate",
+     "url": "https://jinhua.zjol.com.cn/yw18694/202505/t20250507_30980289.shtml"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "中国发展网 2026-01-29（金华轨道交通控股集团：2025年全年客流超5000万）",
+     "supports": "annualYi corroboration (2025)",
+     "url": "http://jjdf.chinadevelopment.com.cn/fzjj/2026/01/1981028.shtml"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "金华日报电子版 2024-04-12（2023年总客流3697.51万、日均10.13万、单日最高23.12万）",
+     "supports": "annualYi corroboration (2023), conflicts (superseded peak)",
+     "url": "https://epaper.jhnews.com.cn/jhrb/jhrbpaper/pc/att/202404/12/e1acfdaf-dcb1-4fff-b70d-120ca0494460.pdf"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "浙江在线（金华日报）2024-03-08（2024年春运40天客流）",
+     "supports": "busiestStations context (ranking and period totals only, excluded from JSON)",
+     "url": "https://zjnews.zjol.com.cn/zjnews/202403/t20240308_26698589.shtml"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》（2026-03-31）表4/表6",
+     "supports": "annualYi2025, dailyAvgWan2025, conflicts（2025年最高日28.02万）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "Railway Gazette International — Jinhua Rail Transit（Traffic表：2025年50.13百万人次）",
+     "supports": "annualYi2025（交叉核对）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china/jinhua-rail-transit/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国发展网2026-01-29（金华市轨道交通控股集团发布会：2025年全年客流超5000万人次）",
+     "supports": "annualYi2025（交叉核对）",
+     "url": "http://jjdf.chinadevelopment.com.cn/fzjj/2026/01/1981028.shtml"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 0.74085,
+   "busiestStations": [
+    {
+     "dailyWan": 10.71,
+     "period": "2025年车站最高日乘降量（2025-08-16，CAMET表4，乘降量口径，非全年日均）",
+     "station": "文化宫"
+    }
+   ],
+   "city": "常州",
+   "conflicts": "中文维基百科称单日最高41.3万乘次（2025-08-16，引常州地铁2025-08-17发布），本次未找到第二来源核实，暂不采用；峰值取双源核实的40.03万（2024-12-31，为含延运至次日01:55的运营日口径）。此前纪录为36.22万（2024-08-17）。2024年日均19.76万＝年总量7210.9万÷365天（÷366天为19.70万）。分线日均为2021年2号线开通首月运营数据，非2024年年均，使用时须注意时段。 【2025更新】2025年客运量7408.50万人次（=0.74085亿）、日均20.30万人次（CAMET明示，与÷365自洽）。峰值41.3万（2025-08-16）仍只有中文维基单源（引常州地铁2025-08-17发布，英文维基为同源转载），本次多轮检索未找到第二来源核实全网41.3万，故不采用、peak不更新；CAMET表4仅旁证该日为高峰日：文化宫站最高日乘降量10.71万发生于2025-08-16、2025年线路最高日客运量32.89万（未注明线路名），与41.3万量级不矛盾但不能替代全网值核实。分线日均：无2025年官方分线日均，flow.json中2021年开通首月数据（1号线13.0/2号线5.1）无2025年替代来源，lines2025留空。车站10.71万为单日最高乘降量，非日均。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 20.3,
+   "key": "cz",
+   "lines": [
+    {
+     "dailyAvgWan": 13,
+     "line": "1号线",
+     "period": "2021年6月28日—7月27日"
+    },
+    {
+     "dailyAvgWan": 5.1,
+     "line": "2号线",
+     "period": "2021年6月28日—7月27日"
+    }
+   ],
+   "peakDayDate": "2024-12-31",
+   "peakDayWan": 40.03,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科《常州地铁》（引交通运输部）",
+     "supports": "dailyAvgWan, annualYi",
+     "url": "https://zh.wikipedia.org/wiki/%E5%B8%B8%E5%B7%9E%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "江苏省国资委 2025-02-17（全年双线客流突破7200万）",
+     "supports": "annualYi corroboration",
+     "url": "https://jsgzw.jiangsu.gov.cn/art/2025/2/17/art_11708_11491893.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "新华日报·交汇点（新浪财经转载）2025-01-01",
+     "supports": "peakDayWan, peakDayDate",
+     "url": "https://finance.sina.cn/2025-01-01/detail-inecmwyx1603048.d.html?cre=tianyi&mod=wlocal&loc=15&r=0&rfunc=92&tj=cxvertical_wlocal&tr=1047&pos=341"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "常州市人民政府（英文）2021年（2号线开通首月客流）",
+     "supports": "lines",
+     "url": "https://www.changzhou.gov.cn/ns_news/549162789008428"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "江苏省交通运输厅（新华日报）2024-09-23",
+     "supports": "conflicts (earlier record 36.22万， 2024-08-17)",
+     "url": "http://jtyst.jiangsu.gov.cn/art/2024/9/23/art_41651_11367605.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》（2026-03-31）表4/表5",
+     "supports": "annualYi2025, dailyAvgWan2025, busiestStations2025（文化宫10.71万，2025-08-16）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 15.163831,
+   "busiestStations": [
+    {
+     "dailyWan": 35.37,
+     "period": "2025年车站最高日乘降量（2025-10-03，CAMET表4，乘降量口径，非全年日均）",
+     "station": "小什字"
+    }
+   ],
+   "city": "重庆",
+   "conflicts": "全年14.45亿乘次（交通运输部口径，含市郊铁路江跳线/璧铜线）与日均394.85万人次×366一致；另一口径14.17亿（信息图/Railway Gazette/历年交通发展年报告，疑不含市郊铁路）与之相差约0.28亿。单日峰值615.0万人次（2025-12-31）为历史纪录；2024年内最高614.8万人次（2024-12-31）。各线仅有单日数据（2号线+3号线单轨合计2024年日均约103万人次为两线合计，非单线值，未纳入）；车站无日均公开值。 【2025更新】口径辨析：采用CAMET表4客运量151638.31万人次（15.163831亿）、日均415.45万人次（来源明示）；重庆市人民政府网（引重庆交通开投集团，2026-04-19）记2025日均415.5万、全年突破15.16亿，与CAMET一致。冲突：《2025年重庆市国民经济和社会发展统计公报》记轨道营运里程501公里、日均410.59万——501公里与CAMET 580.76公里差约80公里，约等于江跳线28.2+璧铜线37.5+云巴15.4，判定公报不含市郊线+云巴（410.59万×365≈14.99亿）；flow.json 2024现值14.45亿为交通运输部含市郊口径，故2025须用全网口径15.16亿/415.45万，公报410.59万作冲突记录。峰值不更新：中文维基信息框记最高615万（2025-12-31）即现行峰值（正文614.8万/2024-12-31为旧值未同步）。分线：重庆市政府网文中4号线日均13.48万为2026年西延开通后阶段值，不作2025分线日均，lines2025留空。小什字35.37万为CAMET单日最高乘降量，非全年日均，period已注明。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 415.45,
+   "key": "cq",
+   "lines": [],
+   "peakDayDate": "2025-12-31",
+   "peakDayWan": 615.0,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "重庆市发展和改革委员会：听证会公告（2025-05-13）",
+     "supports": "dailyAvgWan",
+     "url": "http://fzggw.cq.gov.cn/zwxx/tzgg/202505/t20250513_14607383_wap.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "维基百科：重庆轨道交通（引交通运输部2025-01-15）",
+     "supports": "annualYi, peakDayWan（2024年内最高）",
+     "url": "https://zh.wikipedia.org/wiki/%E9%87%8D%E5%BA%86%E8%BD%A8%E9%81%93%E4%BA%A4%E9%80%9A"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "重庆市人民政府网（引重庆交通开投集团）",
+     "supports": "peakDayWan（2024年内最高）",
+     "url": "https://cq.gov.cn/ywdt/jrcq/202501/t20250120_14181130.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "上游新闻（中华网转载）",
+     "supports": "peakDayWan",
+     "url": "https://news.china.com/socialgd/10000169/20260101/49127590.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》表4",
+     "supports": "重庆客运量151638.31万人次、日均415.45万人次；车站最高日乘降量小什字35.37万（2025/10/03）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "重庆市人民政府网（引重庆交通开投集团，2026-04-19）",
+     "supports": "2025年日均415.5万人次、全年客运量突破15.16亿人次；4号线日均13.48万为2026年西延开通后阶段值（不作2025分线日均）",
+     "url": "https://www.cq.gov.cn/ywdt/jrcq/202604/t20260419_15620861.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "重庆市统计局《2025年重庆市国民经济和社会发展统计公报》",
+     "supports": "轨道营运里程501公里、日均410.59万人次（不含市郊线+云巴口径，冲突记录）",
+     "url": "https://www.cq.gov.cn/zwgk/zfxxgkml/sjfb_120853/tjgb/202603/t20260326_15568523.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科 重庆轨道交通（交叉核对）",
+     "supports": "信息框平均395.93万（2024年）、最高615万（2025-12-31）未变、年14.45亿（2024年）；正文614.8万（2024-12-31）为旧值",
+     "url": "https://zh.wikipedia.org/wiki/%E9%87%8D%E5%BA%86%E8%BD%A8%E9%81%93%E4%BA%A4%E9%80%9A"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 2.813,
+   "busiestStations": [],
+   "city": "长春",
+   "conflicts": "2024年：RGI年总量271.1百万人次（2.711亿，采用值）推导日均74.07万（27110万÷366，dailyAvgDerived=true）；旧版维基检索摘要记日均74.01万乘次、年客流2.71亿乘次（2024年，引交通运输部速报），两者仅差0.06万，互为印证。单日峰值：采用已打开核实的新浪/中国吉林网报道107.21万人次（2025-09-20，长春轨道交通集团数据，前纪录为2024-12-31的103.55万）；现行维基信息框记更高值115.68万乘次（2026-09-28，5号线开通首日），高楼迷论坛摘要另称2026-09-24全网「突破120万人次」（分线合计约120.77万）——论坛值与维基115.68万互相矛盾且均无运营方/主流媒体原文打开核实，不采用，待核实后更新。分线仅有单日分线值（如2025-09-20各线客运量），非日均，lines留空；无车站日均数据，busiestStations留空。 【2025更新】CAMET表4（官方协会报告，已打开）：长春客运量28130.71万人次（2.813亿）、日均77.07万人次（表5地铁19407.23万+表6中运能8723.48万=28130.71万）；RGI 281.3m、维基2.81亿一致。未找到运营方/统计公报的2025全年客运量原文页（长春市2025统计公报摘要未含地铁客运量），以CAMET为准。峰值不更新：2026-09-28的115.68万经《长春晚报》（已打开）核实确有其事（5号线开通首日，晚报未称纪录），但运营方微博（仅搜索摘要）称其为历史次高；更高值2026-09-24约120.77万（分线相加）与2026-08-28的108.05万仅见于高楼迷论坛，无已打开的运营方/媒体原文。维基信息框将115.68万标为最高与次高说法矛盾。按规则不采用任何峰值更新，保留107.21万（2025-09-20）并在此标注待核：真实纪录疑为2026-09-24的约120万，需运营方原文确认。维基信息框日均96.33万标注为2026年近期日均，非2025年，不采用。无2025分线/分站年均数据（仅有2026-09-28单日分线值）。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 77.07,
+   "key": "cc",
+   "lines": [],
+   "peakDayDate": "2025-09-20",
+   "peakDayWan": 107.21,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "Railway Gazette International — Changchun Rail Transit (Traffic表：2024年271.1百万人次；日均由此推导)",
+     "supports": "annualYi, dailyAvgWan（推导）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/changchun-rail-transit-corp-crt/"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "新浪财经/中国吉林网（2025-09-20客运量107.21万人次刷新纪录，数据来源长春轨道交通集团）",
+     "supports": "peakDayWan",
+     "url": "https://finance.sina.cn/2025-09-21/detail-infrhiah2406672.d.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科「长春轨道交通」（2025年2.81亿乘次；信息框115.68万乘次2026-09-28仅列入conflicts未采用）",
+     "supports": "annualYi（2025年交叉核对）",
+     "url": "https://zh.wikipedia.org/wiki/%E9%95%BF%E6%98%A5%E8%BD%A8%E9%81%93%E4%BA%A4%E9%80%9A"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》表4/表5/表6",
+     "supports": "长春客运量28130.71万人次、日均77.07万人次；车站最高日乘降量5.08万（长春站，2025/10/08）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "《长春晚报》2026-09-30（电子报PDF）",
+     "supports": "2026-09-28（5号线开通首日）全线网客运量115.68万人次及当日分线值；未称纪录",
+     "url": "https://epaper.changchunews.cn/ccwb/attachment/202609/30/dfaec0ec-9094-4024-a6cf-807ba0ac2cd5.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "Railway Gazette International — Changchun Rail Transit Traffic表",
+     "supports": "2025年客运量281.3m，与CAMET一致",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china/changchun-rail-transit-corp-crt/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科 长春轨道交通（交叉核对）",
+     "supports": "年2.81亿（2025）；信息框最高115.68万（2026-09-28）与运营方次高说法矛盾，作冲突记录",
+     "url": "https://zh.wikipedia.org/wiki/%E9%95%BF%E6%98%A5%E8%BD%A8%E9%81%93%E4%BA%A4%E9%80%9A"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 32.850731,
+   "busiestStations": [
+    {
+     "dailyWan": 76.49,
+     "period": "2025年车站最高日乘降量（2025-12-31，CAMET表4，乘降量口径，非全年日均）",
+     "station": "深圳北站"
+    }
+   ],
+   "city": "深圳",
+   "conflicts": "日均846.17万人次由全年30.97亿÷366推算（dailyAvgDerived）。另有深圳地铁2024年年度报告摘要（仅见搜索片段、页面未打开）载日均847.49万人次、全年30.97亿，其日均与31.02亿口径相符（847.49×366≈31.02亿）；Railway Gazette/信息图载2024年31.02亿，与年报30.97亿相差0.05亿，疑口径差异（含/不含港铁深圳及有轨电车）。单日峰值1305万人次（2025-12-31）为历史纪录（18条运营线路含有轨电车）；2024年内最高1188.49万人次（2024-12-31）。各线与车站仅有单日纪录，无年度日均公开值。 【2025更新】无冲突：CAMET表4客运量328507.31万人次（32.850731亿）、日均900.02万人次（来源明示），与深铁集团发布（新浪财经转深圳发布）2025全年32.85亿（+5.9%）、日均900.02万完全一致；中文维基同（年32.85亿、日均900.02万，2025年）；21世纪经济报道亦记32.85亿。峰值不更新：2025-12-31达1305万（18线含有轨，历史最高）即现行峰值，中文维基仍记1305万（2025-12-31）。分线：深铁发布含2025-12-31单日分线值（如5号线185.04万），为单日拆分，不作全年日均，lines2025留空。深圳北站76.49万为CAMET单日最高乘降量，非全年日均，period已注明。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 900.02,
+   "key": "sz",
+   "lines": [],
+   "peakDayDate": "2025-12-31",
+   "peakDayWan": 1305,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "南方+/深圳发布/深圳特区报（新浪财经转载）",
+     "supports": "annualYi, peakDayWan（2024年内最高）",
+     "url": "https://finance.sina.cn/2025-02-20/detail-inemctnx3643137.d.html?cid=76729&node_id=76729&vt=4"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "Shenzhen Daily（深圳日报英文版）",
+     "supports": "peakDayWan（2024年内最高）",
+     "url": "https://www.szdaily.com/content/2025-01/02/content_31420377.htm"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "广东省交通运输厅：2024-12-31单日客流峰值",
+     "supports": "peakDayWan（2024年内最高1188.49精确值）",
+     "url": "https://td.gd.gov.cn/zwgk_n/jslyxxgk/xmgs/content/post_4644257.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "维基百科：深圳地铁",
+     "supports": "peakDayWan",
+     "url": "https://zh.wikipedia.org/wiki/%E6%B7%B1%E5%9C%B3%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "21世纪经济报道（东方财富转载），引广州地铁及深圳数据",
+     "supports": "peakDayWan（1305交叉核对）",
+     "url": "https://finance.eastmoney.com/a/202601013607494140.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》表4",
+     "supports": "深圳客运量328507.31万人次、日均900.02万人次；车站最高日乘降量深圳北站76.49万（2025/12/31）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "新浪财经（转深圳发布/深铁集团，2026-01-01）",
+     "supports": "2025全年32.85亿人次（+5.9%）、日均900.02万人次；2025-12-31达1305万（18线含有轨，历史最高）；当日单日分线值（单日拆分，不作日均）",
+     "url": "https://finance.sina.cn/2026-01-01/detail-inheumpq8479701.d.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科 深圳地铁（交叉核对）",
+     "supports": "日均900.02万（2025年）、年32.85亿人次（2025年）；最高1305万（2025-12-31）未变",
+     "url": "https://zh.wikipedia.org/wiki/%E6%B7%B1%E5%9C%B3%E5%9C%B0%E9%93%81"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 22.564587,
+   "busiestStations": [
+    {
+     "dailyWan": 54.12,
+     "period": "2025年车站最高日乘降量（2025-09-30，CAMET表4，乘降量口径，非全年日均）",
+     "station": "成都东客站"
+    }
+   ],
+   "city": "成都",
+   "conflicts": "日均：成都轨道集团603.68万人次（2024年）与全年22.09亿÷366一致；中文维基605.2万乘次系按365天计；CAMET摘要转引（仅见搜索片段、页面未打开）载22.12亿/日均604.33万人次。单日峰值1003.09万人次（2025-12-31）为全线网合计（地铁991.20+市域郊铁路5.93+有轨电车5.96），不含轨电车为997.13万人次；2024年内最高826.80万乘次（2024-12-31）。1号线日均约80万人次为约数（全年累计超2.67亿人次，截至2024-12-26）。车站仅有工作日早高峰小时出站量前三（天府三街、世纪城、孵化园），无日均数值。四川在线一文误将1号线全年2.67亿写为线网全年，未采用。 【2025更新】仅CAMET一家全量官方源：表4客运量225645.87万人次（22.564587亿）、日均618.21万人次（来源明示）。冲突：21世纪经济报道（东方财富转载，媒体汇总）记22.44亿，差0.12亿（0.5%），未采用。运营方核查为负结果：成都轨道集团公司债券年度报告（2025年，已打开全文）中“客运量”仅见全国CAMET引文，无成都2025年总量/日均；成都市统计公报新浪转载页打开返回429（upstream unavailable），按规则未重试，公报是否含轨道年总量未核实（搜索摘要显示公报正文以周转量为主，未见轨道客运量句）。“截至2025年11月21.23亿/日均615万”为阶段值（仅搜索摘要，未打开原文），不采用。峰值不更新：现行1003.09万（2025-12-31）；中文维基仍为2024年值（日均605.2万、最高826.80万/2024-12-31、年22.09亿）未更新，2026年未见破纪录报道——成都峰值unchanged结论置信度弱于其他五城（维基未更新，无2025年内最高日官方发布打开核实）。无2025分线日均/车站年日均发布；成都东客站54.12万为CAMET单日最高乘降量，非全年日均，period已注明。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 618.21,
+   "key": "cd",
+   "lines": [
+    {
+     "dailyAvgWan": 80,
+     "line": "1号线",
+     "period": "2024年（约）"
+    }
+   ],
+   "peakDayDate": "2025-12-31",
+   "peakDayWan": 1003.09,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "四川在线（引成都轨道集团2024年数据）",
+     "supports": "dailyAvgWan",
+     "url": "https://sichuan.scol.com.cn/ggxw/202502/82900189.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "华西都市报2024-12-27 A5版（封面新闻PDF），引成都轨道集团",
+     "supports": "dailyAvgWan, lines",
+     "url": "http://wmgimg.thecover.cn//pdf/hxdsb/20241227/A5.pdf?=1735551215"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "维基百科：成都地铁",
+     "supports": "annualYi, peakDayWan（2024年内最高）",
+     "url": "https://zh.wikipedia.org/wiki/%E6%88%90%E9%83%BD%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "Wikipedia: Chengdu Metro（引成都地铁2026-01-01发布）",
+     "supports": "peakDayWan",
+     "url": "https://en.wikipedia.org/wiki/Chengdu_Metro"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》表4",
+     "supports": "成都客运量225645.87万人次、日均618.21万人次；车站最高日乘降量成都东客站54.12万（2025/09/30）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "成都轨道交通集团有限公司公司债券年度报告（2025年）",
+     "supports": "负结果：全文“客运量”仅全国CAMET引文，无成都2025年全年客运量/日均（conflicts记录）",
+     "url": "https://xppdf.stcn.com/bond/2026/04/30/5c718019e1e59a4f9ad633ea9536ec60.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "21世纪经济报道五城客流文（东方财富转载，2026-03-23，媒体汇总）",
+     "supports": "成都22.44亿（冲突记录，未采用）；另记上海37亿/日均1014万、北京35.7亿/日均约979万、广州33.21亿、深圳32.85亿",
+     "url": "https://finance.eastmoney.com/a/202603233681047884.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科 成都地铁（交叉核对，未更新）",
+     "supports": "信息框仍为2024年值：日均605.2万、最高826.80万（2024-12-31）、年22.09亿；2025年值未更新（conflicts/峰值置信度记录）",
+     "url": "https://zh.wikipedia.org/wiki/%E6%88%90%E9%83%BD%E5%9C%B0%E9%93%81"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 5.34,
+   "busiestStations": [],
+   "city": "青岛",
+   "conflicts": "2024年总量：RGI 530.6百万人次（5.306亿，采用值）与《青岛日报》2024大数据摘要5.29亿人次（PDF原文429未能打开，仅检索摘要）、旧版维基5.3亿人次（检索摘要）有约0.3%差异，属口径/舍入差异。2024日均：由RGI年总量推导144.97万（53060万÷366，dailyAvgDerived=true）；《青岛日报》摘要记「日均144万人次」（舍入值），旧版维基记145.36万人次（2024年，检索摘要），三者接近，采用推导值并标注。现行维基条目已更新为2025年口径（日均146.30万人次、年客流5.34亿人次），与2024年口径并存于此说明。单日峰值235万人次（2024-05-02）经维基、界面新闻、《青岛日报》摘要多源一致。分线：仅有2024年分线年总量摘要（1号线1.44亿、2号线/3号线各1.14亿人次），无来源明示的分线日均，不推导，lines留空。车站：仅有2024年客运量前十名次（青岛北站、台东、五四广场等，无数值）及2024-05-02单日车站值检索摘要（原文未能打开），busiestStations留空。 【2025更新】运营方《2025年度青岛地铁运营服务责任报告》（经观海新闻/新浪财经报道，已打开）：累计服务5.34亿人次；维基信息框日均146.30万（2025）恰等于53400/365。CAMET表4全制式口径为53577.96万人次（5.358亿）/日均146.79万，较运营方口径高约0.3%（含低运能系统168.40万等全制式范围），按运营方优先原则采用5.34亿/146.30万。运营报告称2025单日客运量10次超200万，但未公布超越235万（2024-05-02）的纪录值，峰值不更新。市交通运输局口径（仅搜索摘要，未打开）称年客运量5.3亿、日均约150万，为约数，未采用。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 146.3,
+   "key": "qd",
+   "lines": [],
+   "peakDayDate": "2024-05-02",
+   "peakDayWan": 235,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "Railway Gazette International — Qingdao Metro (Traffic表：2024年530.6百万人次；日均由此推导)",
+     "supports": "annualYi, dailyAvgWan（推导）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/qingdao-metro-co-ltd-qdm/"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科「青岛地铁」（最高235万人次，2024年5月2日）",
+     "supports": "peakDayWan",
+     "url": "https://zh.wikipedia.org/wiki/%E9%9D%92%E5%B2%9B%E5%B8%82%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "界面新闻（2023年全网客运量超4.7亿人次；单日最大客运量235万人次，2024年5月2日）",
+     "supports": "peakDayWan（交叉核对）",
+     "url": "https://www.jiemian.com/article/11161840.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "新浪财经/观海新闻（引《2025年度青岛地铁运营服务责任报告》）",
+     "supports": "2025累计服务5.34亿人次；单日客运量10次超200万人次",
+     "url": "https://finance.sina.cn/2026-02-08/detail-inhmapym0355444.d.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科 青岛地铁（信息框，引青岛日报2026-02-09）",
+     "supports": "日均146.30万人次（2025）、年客流量5.34亿人次（2025）；最高235万（2024-05-02）未变",
+     "url": "https://zh.wikipedia.org/wiki/%E9%9D%92%E5%B2%9B%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》表4",
+     "supports": "全制式口径客运量53577.96万人次、日均146.79万人次（与运营方口径差约0.3%，作冲突记录）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "Railway Gazette International — Qingdao Metro Traffic表",
+     "supports": "2025年客运量535.8m，与CAMET全制式口径一致",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/qingdao-metro-co-ltd-qdm/"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 1.893427,
+   "busiestStations": [
+    {
+     "dailyWan": 30.26,
+     "period": "2025年车站最高日乘降量（2025-12-31，CAMET表4，乘降量口径，非全年日均）",
+     "station": "新百广场"
+    }
+   ],
+   "city": "石家庄",
+   "conflicts": "单日最高295.78万发生在2023-12-16至2024-01-01免费乘车期间（日期据中文维基百科；数值经运营方官网首页与《河北经济日报》电子版2025-06-27核实）。2024年日均54.31万与年客运量1.98亿为四舍五入关系（54.31万×365天≈1.982亿）。世界年乘客量列表另记2025年进站量130.555百万人次（进站口径，与客运量不同）。 【2025更新】2025年客运量18934.27万人次（=1.893427亿）、日均51.87万人次（CAMET明示，与÷365自洽）；RGI年表2025年189.34百万人次、《石家庄日报》2026-04-22“2025年石家庄地铁日均客运量51.87万人次”三源一致。峰值：295.78万（2023-12-31，免费乘车期）未被刷新——2025年日均仅51.87万，CAMET线路最高日56.82万，量级远低于纪录，故peak不更新。分线日均：无2025年官方分线日均。车站30.26万为单日最高乘降量，非日均。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 51.87,
+   "key": "sjz",
+   "lines": [],
+   "peakDayDate": "2023-12-31",
+   "peakDayWan": 295.78,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科《石家庄地铁》（引交通运输部2025-01-15）",
+     "supports": "dailyAvgWan, annualYi, peakDayWan, peakDayDate",
+     "url": "https://zh.wikipedia.org/wiki/%E7%9F%B3%E5%AE%B6%E5%BA%84%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "河北经济日报电子版 2025-06-27",
+     "supports": "peakDayWan (value), annualYi corroboration (近1.96亿， 2024-06-26至2025-06-26)",
+     "url": "http://epaper.hbjjrb.com/att/202506/27/cad53f14-1da1-4b2c-8c97-4303a56c3a63.pdf"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "石家庄轨道交通官方网站首页",
+     "supports": "peakDayWan (value, via search index snippet; direct fetch failed)",
+     "url": "http://www.sjzmetro.cn/index.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》（2026-03-31）表4/表5",
+     "supports": "annualYi2025, dailyAvgWan2025, busiestStations2025（新百广场30.26万，2025-12-31）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "Railway Gazette International — Shijiazhuang Metro（Traffic表：2025年189.34百万人次）",
+     "supports": "annualYi2025（交叉核对）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/shijiazhuang-metro/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "《石家庄日报》2026-04-22（新浪财经转载：2025年日均客运量51.87万人次）",
+     "supports": "dailyAvgWan2025（交叉核对）",
+     "url": "https://finance.sina.cn/2026-04-22/detail-inhvinuq6313334.d.html"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 6.74,
+   "busiestStations": [
+    {
+     "dailyWan": 13,
+     "period": "2026年1月（天津日报报道，约数）",
+     "station": "营口道"
+    }
+   ],
+   "city": "天津",
+   "conflicts": "年客运量精度差异：中文维基百科（2024年版信息框）为6.4亿（约数）；Railway Gazette为2024年641.4百万人次（=6.414亿）。算术核对：64140万/366=175.25万，与日均175.34万接近。中文维基百科天津地铁条目现已更新为2025年数据（年6.74亿、日均184.69万、单日最高332.34万2025-12-31），与天津政务网/天津日报2026-01-02报道一致；该报道称2025年日均较2024年增长约5.4%，反推2024年日均约175.2万，与175.34万吻合。单日纪录：2024-12-31的281.7万已被2025-12-31的332.34万取代。各线日均客流无运营方公开年度数据。营口道站日均约13万人次为《天津日报》2026-01-30报道的当前约数（运营方人员介绍），非年度排名；同报道另有鞍山道站日均约3万、海光寺站约2.8万，未列入。 【2025更新】口径：CAMET表4全制式67411.45万人次/日均184.69万人次（原文数），与天津政务网转天津日报（2026-01-02）运营方口径日均184.69万/年6.74亿完全一致；CAMET表5地铁（大运能）口径61586.91万人次，差额约5825万人次为市域/有轨电车（津滨/津静等），采用全制式（运营方自报亦为6.74亿）。车站：CAMET为天津站2025-12-31乘降量37.16万（单日、上下车合计），与flow.json现有营口道约13万（2026-01约数、客运量口径）不可直接比较，合并时勿混口径。峰值：2025-12-31的332.34万仍为最高，2026年检索未见更高单日，故不更新。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 184.69,
+   "key": "tj",
+   "lines": [],
+   "peakDayDate": "2025-12-31",
+   "peakDayWan": 332.34,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科《天津地铁》（2024年信息框：日均175.34万、年6.4亿；条目现已更新至2025年数据）",
+     "supports": "annualYi, dailyAvgWan",
+     "url": "https://zh.wikipedia.org/wiki/%E5%A4%A9%E6%B4%A5%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "Railway Gazette International — Tianjin Rail Transit Group (TRT) Traffic表（2024年641.4百万人次）",
+     "supports": "annualYi（交叉核对）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china/tianjin-rail-transit-group-trt/"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "天津政务网转天津日报《332.34万人次！轨道交通日客运量创新高》（2026-01-02）",
+     "supports": "peakDayWan, peakDayDate（并核对2025年年/日均及2024年增速）",
+     "url": "https://www.tj.gov.cn/sy/tjxw/202601/t20260102_7213216.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "《天津日报》电子报2026-01-30第8版《一条地铁的50年》（营口道站日均客流量约13万人次）",
+     "supports": "busiestStations",
+     "url": "http://epaper.tianjinwe.com/tjrb/resfile/2026-01-30/08/08.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "CAMET《城市轨道交通2025年度统计和分析报告》（2026-03-31）表4/表5",
+     "supports": "天津2025全制式客运量67411.45万人次、日均184.69万人次；表5地铁口径61586.91万人次；车站最高日乘降量天津站37.16万人次（2025-12-31）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "天津政务网转天津日报《2025年天津地铁日均客运量184.69万人次》（2026-01-02）",
+     "supports": "天津地铁2025年日均184.69万人次、全年6.74亿人次（同比+5.4%）；2025-12-31单日332.34万人次（峰值确认）",
+     "url": "https://www.tj.gov.cn/sy/tjxw/202601/t20260102_7213216.html"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 2.280482,
+   "busiestStations": [
+    {
+     "dailyWan": 41.24,
+     "period": "2025年最高日乘降量（单日，2025-12-31，CAMET表4；乘降量=上车+下车，非日均客运量）",
+     "station": "三阳广场"
+    }
+   ],
+   "city": "无锡",
+   "conflicts": "年客运量冲突：中文维基百科（引交通运输部2025-01-15）为22803.4万人次（=2.28亿，日均62.3万，22803.4/366=62.30精确吻合）；无锡市统计局《2024年无锡市国民经济和社会发展统计公报》（2025-04-28，轨道交通数据来自市地铁集团）为线网客流总量2.42亿人次，差0.14亿（约6%），疑统计口径不同（如S1线江阴段计入方式）。JSON取与日均自洽的2.28亿，2.42亿在此记录。单日纪录141.12万人次（2024-02-16）处于春节免费乘车期；收费日纪录较低（2024-12-31约131.99万、2025-12-31约135.19万，仅见论坛/聚合站转述，未采用）。各线日均仅有2015—2016年旧数据（1号线约13.3万、2号线约9.3万，2016年），已过时不采用。车站单日进站量（三阳广场23.12万等，2024-12-31）仅见论坛转述，未采用。 【合并裁决】2025 年采用地铁（大运能）口径 2.280482 亿（CAMET 表5 22804.82 万人次），日均 62.48 万为推算值（22804.82÷365，dailyAvgDerived=true），以与 2024 年采用值（MOT 地铁口径 2.28 亿/62.3 万）同口径；全制式口径 2.42 亿/日均 66.20 万（CAMET 表4，无锡市统计局 2025 公报同值，含 S1 线约 1358 万）见下条冲突记录，未采用。 【2025更新】口径冲突延续2024年（2.28亿vs2.42亿）：CAMET表4全制式24162.57万人次/日均66.20万人次（原文数），无锡市统计局《2025年无锡市国民经济和社会发展统计公报》（数据来自市地铁集团）线网客流总量2.42亿人次与之吻合；CAMET表5地铁口径22804.82万人次，差额约1358万人次为S1线（市域）。采用全制式2.42亿/66.20万；注意flow.json 2024年采用2.28亿（MOT地铁口径），合并时两年口径不一致，须在flow.json中标注或统一。峰值：2025-12-31收费日135.19万仅见论坛/夸克百科（检索摘要，未打开官方页），且低于现峰值141.12万（2024-02-16免费期），故不更新；CAMET表4三阳广场41.24万为车站乘降量非线网峰值。",
+   "dailyAvgDerived": true,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 62.48,
+   "key": "wx",
+   "lines": [],
+   "peakDayDate": "2024-02-16",
+   "peakDayWan": 141.12,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科《无锡地铁》（信息框及客流量节，2024年数据引交通运输部2025-01-15）",
+     "supports": "annualYi, dailyAvgWan, peakDayWan, peakDayDate",
+     "url": "https://zh.wikipedia.org/wiki/%E6%97%A0%E9%94%A1%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "无锡市统计局《2024年无锡市国民经济和社会发展统计公报》（2025-04-28：线网客流总量2.42亿人次）",
+     "supports": "conflicts（annualYi另一数值2.42亿）",
+     "url": "http://tj.wuxi.gov.cn/doc/2025/04/28/4554442.shtml"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "CAMET《城市轨道交通2025年度统计和分析报告》（2026-03-31）表4/表5",
+     "supports": "无锡2025全制式客运量24162.57万人次、日均66.20万人次；表5地铁口径22804.82万人次；车站最高日乘降量三阳广场41.24万人次（2025-12-31）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "无锡市统计局《2025年无锡市国民经济和社会发展统计公报》（2026-05-09，新浪财经转载无锡日报）",
+     "supports": "2025年线网客流总量2.42亿人次（5条线、141.17公里，轨道交通数据来自市地铁集团），与CAMET全制式吻合",
+     "url": "https://finance.sina.cn/2026-05-09/detail-inhxfxrt3725586.d.html"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 0.674475,
+   "busiestStations": [
+    {
+     "dailyWan": 19.62,
+     "period": "2025年车站最高日乘降量（2025-04-05，CAMET表4，乘降量口径，非全年日均）",
+     "station": "解放路"
+    }
+   ],
+   "city": "洛阳",
+   "conflicts": "《洛阳日报》十四五专栏（洛阳交通投资集团2025年11月转发）称2025年牡丹文化节期间单日最高57.55万，未公布具体日期，如属实已刷新54.32万纪录，暂列冲突待核。高楼迷转引运营方2024年总结称2024-04-05单日为54.35万，与维基54.32万差0.03万。2024年日均19.21万＝年总量7011.7万÷365天（÷366天为19.16万）。运营方《洛阳地铁》杂志第6期另记2025年全年6744.75万、日均18.5万（任务优先2024年，仅作背景）。 【2025更新】2025年客运量6744.75万人次（=0.674475亿）、日均18.48万人次（CAMET明示精确值；运营方《洛阳地铁》第6期记日均18.5万为舍入值，两者一致）。峰值57.55万已核实并更新：运营方杂志《洛阳地铁》第6期（2026-04，洛阳市轨道交通集团主办）客运部2025年度纪实明示“清明节期间……4月5日单日客流量突破57.55万人次，创历史新高”，同刊服务数据栏记“单日峰值57.55万”；《洛阳日报》十四五专栏（洛阳交投转发）同记57.55万（未注日期）；CAMET表4解放路站最高日乘降量19.62万发生日期同为2025-04-05，三源互证，取代现行54.32万（2024-04-05）。分线日均：无2025年官方分线日均（CAMET仅有未注明线路名的线路最高日35.55万）。车站19.62万为单日最高乘降量，非日均。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 18.48,
+   "key": "ly",
+   "lines": [],
+   "peakDayDate": "2025-04-05",
+   "peakDayWan": 57.55,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科《洛阳轨道交通》（引交通运输部）",
+     "supports": "dailyAvgWan, annualYi, peakDayWan, peakDayDate",
+     "url": "https://zh.wikipedia.org/wiki/%E6%B4%9B%E9%98%B3%E8%BD%A8%E9%81%93%E4%BA%A4%E9%80%9A"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "洛阳日报《奋进洛阳·辉煌“十四五”》（洛阳交通投资集团转发）",
+     "supports": "conflicts (2025 festival peak 57.55万， undated)",
+     "url": "https://www.lyjtjt.com/company_news/218.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "《洛阳地铁》杂志第6期（FLBOOK）",
+     "supports": "conflicts/context (2025 annual 6744.75万， daily 18.5万）",
+     "url": "https://res.flbook.com.cn/t/60hCt22zUu"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》（2026-03-31）表4/表5",
+     "supports": "annualYi2025, dailyAvgWan2025, busiestStations2025（解放路19.62万，2025-04-05）, peakDayDate（旁证）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "《洛阳地铁》第6期（2026年04月，洛阳市轨道交通集团有限责任公司主办，FLBOOK文字版）",
+     "supports": "annualYi2025（6744.75万）, dailyAvgWan2025（18.5万舍入）, peakDayWan, peakDayDate（4月5日57.55万创历史新高）",
+     "url": "https://res.flbook.com.cn/t/60hCt22zUu"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 34.017125,
+   "busiestStations": [
+    {
+     "dailyWan": 40.63,
+     "period": "2025全年日均（广州地铁集团2025年《年报》，经羊城晚报）",
+     "station": "体育西路"
+    },
+    {
+     "dailyWan": 32.21,
+     "period": "2025全年日均（广州地铁集团2025年《年报》，经羊城晚报）",
+     "station": "嘉禾望岗"
+    },
+    {
+     "dailyWan": 26.42,
+     "period": "2025全年日均（广州地铁集团2025年《年报》，经羊城晚报）",
+     "station": "珠江新城"
+    }
+   ],
+   "city": "广州",
+   "conflicts": "日均：地铁线网887.9万人次 vs 全制式轨道交通线网约898万人次（广州地铁集团2024年年报）；全年约32.8亿与898×366≈32.87亿相符、与887.9×366≈32.50亿不符，32.8亿疑为全制式口径。单日峰值1409.3万人次（2025-12-31）为历史纪录；2024年内最高1220.2万人次（2024-12-31）。车站数值引自2024年年报，原文未明示“日均”；论坛转录的年报对比表标为日均客流量并列体育西路46.27万人次居首，未经权威页面核实未纳入。各线无年度日均公开值（仅有2024年暑期及单日数据）。 【2025更新】口径辨析（多源并存，已明示未静默取舍）：采用CAMET表4全制式客运量340171.25万人次（34.017125亿）、日均931.98万人次（来源明示；注广佛线全线计入广州）。广州地铁集团2025年《年报》地铁线网口径33.99亿/日均931.2万，与CAMET差0.03亿（0.09%），可互证；年报全制式口径34.39亿/日均943.6万另含城际铁路（广东城际），与CAMET全制式不同口径，不采用；21世纪经济报道33.21亿为更窄口径媒体汇总；中文维基日均931.2万（2025年）、年34亿人次。交通运输部2025年速报（经新浪转载，已打开）记广州日均931.2万、2025-12-31达1409.3万，城市级总量表为图片未直读。峰值不更新：1409.3万（2025-12-31）即现行峰值，中文维基仍记此值。分线日均仅18号线14.13万（2024年11.4万）、21号线29.83万（2024年28.57万）为年报明示值；13/18/22号线另有日均同比增速（+17.54%/+23.95%/+10.87%）、3号线-4.71%，仅增速不编码。车站采用年报2025年日均前三（体育西路40.63/嘉禾望岗32.21/珠江新城26.42）；CAMET表4另有体育西路单日最高乘降量72.21万（2025-12-31），为单日乘降量口径，未编码，避免与年日均混用。论坛（高楼迷）转录的前十车站表与羊城晚报前三一致，弱源不采用。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 931.98,
+   "key": "gz",
+   "lines": [
+    {
+     "dailyAvgWan": 14.13,
+     "line": "18号线",
+     "period": "2025全年日均（广州地铁集团2025年《年报》，经新快报）"
+    },
+    {
+     "dailyAvgWan": 29.83,
+     "line": "21号线",
+     "period": "2025全年日均（广州地铁集团2025年《年报》，经新快报）"
+    }
+   ],
+   "peakDayDate": "2025-12-31",
+   "peakDayWan": 1409.3,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "21世纪经济报道（东方财富转载），引广州地铁",
+     "supports": "dailyAvgWan, peakDayWan",
+     "url": "https://finance.eastmoney.com/a/202601013607494140.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "广东省交通运输厅：广州地铁集团2024年《年报》《社会责任报告》摘要",
+     "supports": "annualYi",
+     "url": "https://td.gd.gov.cn/dtxw_n/gdjrxw/content/mpost_4731922.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "广东省交通运输厅：2024-12-31单日客流峰值",
+     "supports": "peakDayWan（2024年内最高）",
+     "url": "https://td.gd.gov.cn/zwgk_n/jslyxxgk/xmgs/content/post_4644257.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "新快报（新浪科技转载），引广州地铁集团2024年《年报》",
+     "supports": "busiestStations",
+     "url": "https://finance.sina.cn/tech/2026-01-28/detail-inhiuqfs4342464.d.html?fromtech=1&oid=WA%200812%202782%205310%20Jasa%20Bikin%20Plafon%20Mewah%20Murah%20Gondangrejo%20Karanganyar&vt=4"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》表4",
+     "supports": "广州客运量340171.25万人次、日均931.98万人次（广佛线全线计入广州）；车站最高日乘降量体育西路72.21万（2025/12/31，单日乘降量，未编码）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "新浪科技/新快报《广州地铁集团发布2025年〈年报〉》（2026-06-09）",
+     "supports": "年报口径：全制式34.39亿/日均943.6万，其中地铁线网33.99亿/日均931.2万",
+     "url": "https://finance.sina.cn/tech/2026-06-09/detail-iniatpie5225975.d.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "羊城晚报电子报（2026-06-09，A06版，引广州地铁集团2025年《年报》）",
+     "supports": "全制式34.39亿/943.6万、地铁线网33.99亿/931.2万、2025-12-31达1409.3万；车站2025日均体育西路40.63万（首）、嘉禾望岗32.21万、珠江新城26.42万；13/18/22号线日均同比增速",
+     "url": "https://ep.ycwb.com/epaper/ycwb/resfile/2026-06-09/A06/ycwb20260609A06.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "新浪科技/新快报（引广州地铁集团2025年《年报》，2026-06-11）",
+     "supports": "地铁线网33.99亿/931.2万；18号线2025日均14.13万（2024年11.4万）；21号线2025日均29.83万（2024年28.57万）；3号线日均同比-4.71%",
+     "url": "https://finance.sina.cn/tech/2026-06-11/detail-iniaxzpm1141046.d.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "新浪财经（交通运输部2025年城市轨道交通运营数据速报转载，2026-01-21）",
+     "supports": "全国54城332.4亿（+3.1%）；广州日均931.2万、2025-12-31达1409.3万；深圳2025-12-31达1305万（城市级总量表为图片，未直读）",
+     "url": "https://finance.sina.cn/2026-01-21/detail-inhiaqzt6522025.d.html?cid=76729&node_id=76729&vt=4"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科 广州地铁（交叉核对）",
+     "supports": "日均931.2万（2025年）、年34亿人次（2025年）；最高1409.3万（2025-12-31）未变",
+     "url": "https://zh.wikipedia.org/wiki/%E5%B9%BF%E5%B7%9E%E5%9C%B0%E9%93%81"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 11.34,
+   "busiestStations": [
+    {
+     "dailyWan": 58.66,
+     "period": "2025年最高日乘降量（单日，2025-03-22，CAMET表4；乘降量=上车+下车，非日均客运量）",
+     "station": "新街口"
+    }
+   ],
+   "city": "南京",
+   "conflicts": "年客运量：中文维基百科历年表（引交通运输部2025-01-15）为10.92亿人次；Railway Gazette南京地铁页为2024年1093.5百万人次（=10.935亿），差0.015亿，属四舍五入/口径差异。南京地铁官网2024年总结为约11亿乘次（约数，与10.92亿一致）。单日纪录：2024-12-31为423.3万人次，2025-12-31的533.1万人次为现行最高。各线日均客流无运营方公开的年度数据（仅有单日分线数据，如2024-12-31：1号线109.6万、2号线97万、3号线86.1万、7号线29.9万，不可作日均）。新街口为全市日均进站客流最大车站（江苏省政府网2024-02-11），但无近期日均数值公开。 【2025更新】口径：CAMET《城市轨道交通2025年度统计和分析报告》表4全制式口径（113393.62万人次，日均310.67万人次，均为原文数，非推算）；同报告表5地铁（大运能）口径仅99287.04万人次，差额约14107万人次为市域线（宁句/宁溧/宁高/宁滁等）与有轨电车，合并时须注意与2024年MOT口径10.92亿是否同口径。中文维基历年表2025行作11.34亿/日均310.63万，与CAMET日均差0.04万（年量差13.67万人次），属四舍五入/统计时点微差，采用CAMET。峰值：2025-12-31的533.1万仍为最高，2026年检索未见更高单日（2026-11-27为443.15万列历史第9、2026-10-04为443.05万列历史第7，仅检索摘要），故不更新。分线日均：CAMET未公布各线2025日均客运量，故lines2025为空。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 310.67,
+   "key": "nj",
+   "lines": [],
+   "peakDayDate": "2025-12-31",
+   "peakDayWan": 533.1,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科《南京地铁》（信息框及历年客运量表，2024年数据引交通运输部2025-01-15）",
+     "supports": "annualYi, dailyAvgWan",
+     "url": "https://zh.wikipedia.org/wiki/%E5%8D%97%E4%BA%AC%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "Railway Gazette International — Nanjing Metro (NJM) Traffic表",
+     "supports": "annualYi（交叉核对）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/nanjing-metro-njm/"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "新浪财经转新京报《“跨年夜”我国多地轨道交通单日客运量创历史新高》（2026-01-01，据官方公开信息梳理）",
+     "supports": "peakDayWan, peakDayDate",
+     "url": "https://finance.sina.cn/tech/2026-01-01/detail-inhevhtp5274945.d.html?vt=4"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "CAMET《城市轨道交通2025年度统计和分析报告》（协会信息第3期总第78期，2026-03-31）表4",
+     "supports": "南京2025全制式客运量113393.62万人次、日均310.67万人次；车站最高日乘降量新街口58.66万人次（2025-03-22）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科「南京地铁」历年客流量表（交叉核对）",
+     "supports": "历年表2025行11.34亿/310.63万，与CAMET量级一致（微差见conflicts）；信息框仍为2024年数",
+     "url": "https://zh.wikipedia.org/wiki/%E5%8D%97%E4%BA%AC%E5%9C%B0%E9%93%81"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 14.44,
+   "busiestStations": [
+    {
+     "dailyWan": 38.19,
+     "period": "2025年最高日乘降量（单日，2025-10-03，CAMET表4；乘降量=上车+下车，非日均客运量）",
+     "station": "江汉路"
+    }
+   ],
+   "city": "武汉",
+   "conflicts": "年客运量冲突：中文维基百科（引交通运输部2025-01-15，历年表源自武汉市统计局）为14.68亿人次；《武汉晚报》2025-01-02引武汉地铁为14.57亿乘次，差0.11亿。日均402.13万×366=147180万，与14.68亿（146800万）不完全吻合（146800/366=401.09万），存在约0.26%内部不一致。Railway Gazette为2024年1467.0百万人次（=14.67亿），与14.68亿接近。单日纪录：2024-09-14的597.54万、2024-12-31的541.4万均已被2025-12-31的602.2万取代。各线日均客流无运营方公开年度数据（仅定性：2号线最繁忙，新闻称日均接近/约100万乘次，为约数不可编码）。车站：江汉路客运量最大、香港路换乘量最大（2019年定性说法），无年度日均数值公开；2025-12-31单日进站量（汉口火车站25.7万、光谷广场18.60万、武汉火车站13.04万）为单日数据，不作日均。 【2025更新】口径冲突（与2024年14.68亿vs14.57亿同类）：CAMET表4全制式144359.20万人次/日均395.50万人次（原文数），武汉市统计局客流表（经中文维基转引）2025年144300万人次与之吻合；运营方（武汉地铁，经新浪财经2026-01-01）地铁口径2025累计14.34亿乘次，与CAMET表5地铁口径143369.87万人次吻合，差额约989万人次为有轨电车。采用全制式14.44亿/395.50万；地铁口径年量÷365约392.79万仅为算术换算、非原文数，未编码。峰值：2025-12-31的602.2万仍为最高（2026-10极目新闻仍称最高日602.20万，仅检索摘要），故不更新。2025-12-31单日分线/车站量（2号线146.35万、汉口火车站25.7万等）为单日值非日均，未编码入lines2025。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 395.5,
+   "key": "wh",
+   "lines": [],
+   "peakDayDate": "2025-12-31",
+   "peakDayWan": 602.2,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科《武汉地铁》（信息框及客流量表，2024年数据引交通运输部2025-01-15/武汉市统计局）",
+     "supports": "annualYi, dailyAvgWan, peakDayWan",
+     "url": "https://zh.wikipedia.org/wiki/%E6%AD%A6%E6%B1%89%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "新浪财经转新京报《“跨年夜”我国多地轨道交通单日客运量创历史新高》（2026-01-01）",
+     "supports": "peakDayWan, peakDayDate",
+     "url": "https://finance.sina.cn/tech/2026-01-01/detail-inhevhtp5274945.d.html?vt=4"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "《武汉晚报》2025-01-02（引武汉地铁：2024年总客运量14.57亿乘次）",
+     "supports": "conflicts（annualYi另一数值14.57亿）",
+     "url": "https://whwb.cjn.cn/resfile/2025-01-02/5/B2025-01-02A0501.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "CAMET《城市轨道交通2025年度统计和分析报告》（2026-03-31）表4/表5",
+     "supports": "武汉2025全制式客运量144359.20万人次、日均395.50万人次；表5地铁口径143369.87万人次；车站最高日乘降量江汉路38.19万人次（2025-10-03）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "新浪财经《武汉地铁2025年12月31日客运量602.2万乘次创新高》（2026-01-01，运营方数据）",
+     "supports": "2025-12-31单日602.2万乘次（峰值确认）；2025累计14.34亿乘次（地铁口径，与CAMET表5吻合）；当日2号线146.35万等单日分线值",
+     "url": "https://finance.sina.cn/2026-01-01/detail-inheumpq8469734.d.html?vt=4"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科「武汉地铁」客流量表（源：武汉市统计局，交叉核对）",
+     "supports": "统计局口径2025年144300万人次，与CAMET全制式吻合；信息框仍为2024年数",
+     "url": "https://zh.wikipedia.org/wiki/%E6%AD%A6%E6%B1%89%E5%9C%B0%E9%93%81"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 15.01,
+   "busiestStations": [
+    {
+     "dailyWan": 34.58,
+     "period": "2025年最高日乘降量（单日，2025-05-02，CAMET表4；乘降量=上车+下车，非日均客运量）",
+     "station": "龙翔桥"
+    }
+   ],
+   "city": "杭州",
+   "conflicts": "日均冲突：中文维基百科信息框（引交通运输部2025-01-15）为402.7万人次；《都市快报》（杭州日报报业电子报2025-01-28）为401.6万人次。算术核对：14.7亿/366=401.64万，与401.6万吻合；402.7万×366=14.74亿。Railway Gazette为2024年1469.8百万人次（不含杭海线约5百万），与14.7亿一致。单日纪录：中文维基百科信息框仍列548.32万人次（2024-12-31），已被2025-12-31的581.58万人次取代。各线日均存在不可调和冲突，故lines留空：中文维基百科《杭州地铁1号线》信息框称1号线日均61.69万人次（2024年，引杭州网/都市快报2025-07-22，未能找到原文）；而《都市快报》2025-01-28称1号线2024年日均80多万人次、5号线60多万人次，《城市轨道交通研究》论文亦称1号线日均80万人次以上；且1号线2025年年客运量3.25亿人次（港铁公司新闻稿）对应日均约89万，支持80多万量级，61.69万疑为进站量口径或错误。80多万为约数不可编码为数值。车站：龙翔桥为1号线客流第一大站、单日最高超30万人次（节假日），无年度日均数值公开。 【2025更新】口径：CAMET表4全制式150149.60万人次/日均411.37万人次（原文数）；表5地铁口径与之相同，Railway Gazette 2025年1501.5百万并注明不含杭海线（另约5百万），即CAMET杭州数不含杭海城际，合并时注意。1号线2024年61.69万vs80+万冲突：港铁2025年度业绩公告（已打开原文）载1号线2025年客运量325百万、平均工作日90.2万，量级支持80+万一侧（全年÷365约89万仅为算术旁证，未编码）；61.69万（2024，维基引）与之不可调和，疑为进站量口径或误载，不采用。5号线同公告：全年246百万、平均工作日74.5万。lines2025中两值为工作日均值、非全日均值，已在period注明。峰值：2025-12-31的581.58万仍为最高，2026年检索未见更高单日（2026-03-14周六近500万，仅检索摘要），故不更新。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 411.37,
+   "key": "hz",
+   "lines": [
+    {
+     "dailyAvgWan": 90.2,
+     "line": "1号线",
+     "period": "2025年平均工作日客运量（港铁2025年度业绩公告原文；全年325百万人次）"
+    },
+    {
+     "dailyAvgWan": 74.5,
+     "line": "5号线",
+     "period": "2025年平均工作日客运量（港铁2025年度业绩公告原文；全年246百万人次）"
+    }
+   ],
+   "peakDayDate": "2025-12-31",
+   "peakDayWan": 581.58,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科《杭州地铁》（信息框，2024年数据引交通运输部2025-01-15）",
+     "supports": "annualYi, dailyAvgWan",
+     "url": "https://zh.wikipedia.org/wiki/%E6%9D%AD%E5%B7%9E%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "《都市快报》2025-01-28（杭州日报报业电子报：2024年日均401.6万人次；1号线日均80多万、5号线60多万）",
+     "supports": "conflicts（dailyAvgWan另一数值401.6万；各线约数）",
+     "url": "https://mdaily.hangzhou.com.cn/dskb/2025/01/28/article_detail_2_20250128A021.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科《杭州地铁1号线》（信息框：1号线日均61.69万人次2024年、年客运量3.25亿人次2025年）",
+     "supports": "conflicts（1号线日均61.69万，与80多万冲突）",
+     "url": "https://zh.wikipedia.org/wiki/%E6%9D%AD%E5%B7%9E%E5%9C%B0%E9%93%811%E5%8F%B7%E7%BA%BF"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "新浪财经转新京报《“跨年夜”我国多地轨道交通单日客运量创历史新高》（2026-01-01）",
+     "supports": "peakDayWan, peakDayDate",
+     "url": "https://finance.sina.cn/tech/2026-01-01/detail-inhevhtp5274945.d.html?vt=4"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "CAMET《城市轨道交通2025年度统计和分析报告》（2026-03-31）表4",
+     "supports": "杭州2025全制式客运量150149.60万人次、日均411.37万人次；车站最高日乘降量龙翔桥34.58万人次（2025-05-02）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "港铁公司2025年度业绩公告（PR-26-020-E，2026-03-12）",
+     "supports": "杭州地铁1号线2025年客运量325百万、平均工作日90.2万；5号线2025年客运量246百万、平均工作日74.5万",
+     "url": "https://www.mtr.com.hk/archive/corporate/en/press_release/PR-26-020-E.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "Railway Gazette International「Hangzhou Metro (HZM)」Traffic表（交叉核对）",
+     "supports": "2025年客运量1501.5百万（注明不含杭海线，杭海另约5百万），与CAMET吻合",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china/hangzhou-metro-hzm/"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 8.23,
+   "busiestStations": [
+    {
+     "dailyWan": 42.07,
+     "period": "2025年最高日乘降量（单日，2025-12-31，CAMET表4；乘降量=上车+下车，非日均客运量）",
+     "station": "郑州东站"
+    }
+   ],
+   "city": "郑州",
+   "conflicts": "无重大数值冲突。算术核对：6.97亿/366=190.4万，与日均191万（约数）吻合；Railway Gazette为2024年697.3百万人次，与6.97亿一致。单日纪录：2024-12-31的427.95万人次已被2025-12-31的456.89万人次取代。各线日均客流无运营方公开年度数据，仅有单日分线数据（2025-12-31：1号线83.30万、5号线76.17万、2号线66.90万等；2024-12-31：5号线74.66万、1号线73.89万、2号线63.96万等），不可作日均。车站无年度日均排名公开，仅单日进站量前三（2025-12-31：郑州东站16.73万、二七广场7.99万、郑州火车站7.46万；2024-12-31：二七广场11.81万、郑州东站9.10万、东风路8.13万）。 【2025更新】口径：CAMET表4全制式82332.77万人次/日均225.57万人次（原文数），表5地铁口径相同（无有轨电车差额）。Railway Gazette检索摘要2025年823.3百万与之吻合，但该页本次未打开（仅摘要），不列入sources。郑州地铁运营方2025年全年总结未检索到（博客称日均224万，仅检索摘要且来源弱，未采用）。峰值：2025-12-31的456.89万仍为最高，2026年检索未见更高单日，故不更新。分线日均：CAMET未公布各线2025日均，2025-12-31单日分线值（见SOURCES.md）为单日非日均，未编码。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 225.57,
+   "key": "zz",
+   "lines": [],
+   "peakDayDate": "2025-12-31",
+   "peakDayWan": 456.89,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科《郑州地铁》（信息框，2024年数据引交通运输部2025-01-15）",
+     "supports": "annualYi, dailyAvgWan",
+     "url": "https://zh.wikipedia.org/wiki/%E9%83%91%E5%B7%9E%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "新浪财经《456.89万人次！郑州地铁线网日客运量再创新高》（2026-01-01，郑州地铁数据）",
+     "supports": "peakDayWan, peakDayDate（单日分线/进站量见sources.md）",
+     "url": "https://finance.sina.cn/2026-01-01/detail-inheumpv3121354.d.html?vt=4"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "河南新浪转大象新闻《427.95万人次！郑州地铁线网单日客运量再创历史新高》（2025-01-02，引郑州地铁）",
+     "supports": "conflicts（2024-12-31单日纪录，已被取代）",
+     "url": "https://henan.sina.cn/news/z/2025-01-02/detail-inecprkc0708545.d.html?oid=3821722782466214&vt=4"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "CAMET《城市轨道交通2025年度统计和分析报告》（2026-03-31）表4",
+     "supports": "郑州2025全制式客运量82332.77万人次、日均225.57万人次；车站最高日乘降量郑州东站42.07万人次（2025-12-31）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 15.613878,
+   "busiestStations": [
+    {
+     "dailyWan": 44.85,
+     "period": "2025年车站最高日乘降量（2025-05-02，CAMET表4，乘降量口径，非全年日均）",
+     "station": "钟楼"
+    }
+   ],
+   "city": "西安",
+   "conflicts": "2024年年客运量：Railway Gazette为1406.4百万人次（14.064亿），英文维基为13.99亿（其引注[1]实为2021年成绩单，引注已失效，未采用）。2025-12-31单日最高：新京报/英文维基为623.8万，中文维基信息框为622.9万。2024年单日纪录为553.9万（2024-12-31）。日均384.26万由年客运量140640万÷366推算。 【2025更新】2025年客运量156138.78万人次（=15.613878亿）、日均427.78万人次（CAMET表4全制式口径明示，与÷365自洽）；RGI年表2025年1561.4百万人次（舍入一致）。口径冲突：中文维基信息框记2025年15.24亿乘次/日均417.56万（注：含西户线、不含西安云巴；信息框无可见引注），比CAMET全制式低约2.4%，差额与CAMET表5全制式−大运能1140.63万（市域快轨西户线+云巴导轨式胶轮+电子导向胶轮）量级相符，疑维基口径不含云巴等低运能制式；按flow.json来源优先级采用CAMET全制式。峰值：现行623.8万（2025-12-31）未发现更新纪录（中文维基信息框记622.9万同日，差0.9万，flow.json已记录此冲突）；2026年未检索到更高单日官方报道（CAMET 2026年五一通报检索摘要记西安大运能6日日均474.87万，原文未打开，量级低于纪录）。分线日均：CAMET仅公布客运强度（西安地铁2号线2.65万人次/公里·日），无逐线日均表，lines2025留空；CAMET表4线路最高日客运量126.23万为单线单日值、未注明线路名，非日均。车站44.85万为单日最高乘降量，非日均，且乘降口径与flow.json既有车站客运量口径不同。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 427.78,
+   "key": "xa",
+   "lines": [],
+   "peakDayDate": "2025-12-31",
+   "peakDayWan": 623.8,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "Railway Gazette International — Xian Metro (XAM) Traffic表",
+     "supports": "annualYi",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/xian-metro-xam/"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "新京报（新浪财经转载）《跨年夜我国多地轨道交通单日客运量创历史新高》2026-01-01",
+     "supports": "peakDayWan, peakDayDate",
+     "url": "https://finance.sina.cn/2026-01-01/detail-inhevhtm2797685.d.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "英文维基百科 Xi'an Metro（信息框：2025-12-31峰值6.238百万）",
+     "supports": "peakDayWan, peakDayDate",
+     "url": "https://en.wikipedia.org/wiki/Xi%27an_Metro"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科 西安地铁（正文：2024-12-31达553.9万；信息框2025年数据）",
+     "supports": "conflicts",
+     "url": "https://zh.wikipedia.org/wiki/%E8%A5%BF%E5%AE%89%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》（协会信息2026年第3期，总第78期，2026-03-31）表3/表4/表5",
+     "supports": "annualYi2025, dailyAvgWan2025, busiestStations2025（钟楼44.85万，2025-05-02）, conflicts（表5大运能154998.15万、2号线客运强度2.65、线路最高日126.23万）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "Railway Gazette International — Xian Metro (XAM)（Traffic表：2025年1561.4百万人次）",
+     "supports": "annualYi2025（交叉核对）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/xian-metro-xam/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科「西安地铁」（信息框：2025年15.24亿乘次、日均417.56万、最高622.9万（2025-12-31），注含西户线不含西安云巴）",
+     "supports": "conflicts（15.24亿/417.56万另一口径；峰值622.9万）",
+     "url": "https://zh.wikipedia.org/wiki/%E8%A5%BF%E5%AE%89%E5%9C%B0%E9%93%81"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 6.960674,
+   "busiestStations": [
+    {
+     "dailyWan": 15.3,
+     "period": "2024-12-31单日",
+     "station": "乐桥"
+    },
+    {
+     "dailyWan": 15.1,
+     "period": "2024-12-31单日",
+     "station": "东方之门"
+    },
+    {
+     "dailyWan": 12.3,
+     "period": "2024-12-31单日",
+     "station": "星海广场"
+    }
+   ],
+   "city": "苏州",
+   "conflicts": "2024年年客运量：中文维基引交通运输部《2024年城市轨道交通运营数据速报》为6.03亿（日均165.23万与之配套），Railway Gazette为637.9百万（6.379亿），口径不同（疑含昆山段/有轨电车差异），采用交通运输部口径。中文维基正文旧纪录307.4万（2024-10-02）已被2024-12-31的347.63万取代。 【2025更新】2025年客运量69606.74万人次（=6.960674亿）、日均190.70万人次（CAMET表4全制式口径明示，与÷365自洽）；RGI年表2025年696.1百万人次（舍入一致）。口径冲突：英文维基引运营方2026-02-13「数说2025」记日均193.5万/全年约7.00亿（运营方原文未打开），比CAMET高约1.5%，疑统计范围/舍入差异（CAMET表5大运能64701.37万，全制式−大运能4905.37万为市域快轨/有轨电车/电子导向等）；交通运输部2025速报苏州城别值未直接取得（速报原文页未打开）。按flow.json来源优先级采用CAMET全制式。峰值：现行347.63万（2024-12-31）未发现更新纪录——检索摘要（中共江苏省委新闻网转载，原文未打开核实）称2025-12-31跨年夜运送311.53万人次，低于纪录；2026年未检索到更高单日官方报道（CAMET 2026年五一通报检索摘要记苏州大运能6日日均253.29万，原文未打开，量级低于纪录）。分线日均：无2025年官方分线日均。车站：未找到运营方公布的2025年车站单日客运量（flow.json既有乐桥15.3/东方之门15.1/星海广场12.3为2024-12-31单日客运量）；CAMET表4东方之门30.79万为2025-05-02单日最高乘降量，乘降口径与客运量口径不同、不可直接比较。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 190.7,
+   "key": "su",
+   "lines": [],
+   "peakDayDate": "2024-12-31",
+   "peakDayWan": 347.63,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科 苏州地铁（信息框：日均165.23万、年6.03亿、最高347.63万；年客运量引交通运输部2025-01-15）",
+     "supports": "dailyAvgWan, annualYi, peakDayWan, peakDayDate",
+     "url": "http://zh.wikipedia.org/wiki/%E8%8B%8F%E5%B7%9E%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "新华日报·交汇点（新浪财经转载）《苏州347.6万人次！江苏多地地铁单日客流再刷新》2025-01-01",
+     "supports": "peakDayWan, peakDayDate, busiestStations",
+     "url": "https://finance.sina.cn/2025-01-01/detail-inecmwyx1603048.d.html?cre=tianyi&mod=wlocal&loc=15&r=0&rfunc=92&tj=cxvertical_wlocal&tr=1047&pos=341"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "Railway Gazette International — Suzhou Rail Transit Traffic表",
+     "supports": "conflicts",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china/suzhou-rail-transit-srt/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》（协会信息2026年第3期，总第78期，2026-03-31）表3/表4/表5",
+     "supports": "annualYi2025, dailyAvgWan2025, busiestStations2025（东方之门30.79万，2025-05-02）, conflicts（表5大运能64701.37万）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "Railway Gazette International — Suzhou Rail Transit (SRT)（Traffic表：2025年696.1百万人次）",
+     "supports": "annualYi2025（交叉核对）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china/suzhou-rail-transit-srt/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "英文维基百科 Suzhou Metro（信息框：2025年日均1.935百万、全年700百万，引运营方2026-02-13「跳动的数字里，藏着苏州地铁与你的365天」数说2025，原文未打开）",
+     "supports": "conflicts（193.5万/约7.00亿另一口径）",
+     "url": "https://en.wikipedia.org/wiki/Suzhou_Metro"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科「苏州地铁」（仍为2024年口径：日均165.23万、年6.03亿引交通运输部2025-01-15速报；最高347.63万（2024-12-31））",
+     "supports": "conflicts（2024年口径现状；峰值347.63万）",
+     "url": "http://zh.wikipedia.org/wiki/%E8%8B%8F%E5%B7%9E%E5%9C%B0%E9%93%81"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 5.69318,
+   "busiestStations": [
+    {
+     "dailyWan": 35.82,
+     "period": "2025年车站最高日乘降量（2025-12-31，CAMET表4，乘降量口径，非全年日均）",
+     "station": "合肥南站"
+    }
+   ],
+   "city": "合肥",
+   "conflicts": "年客运量两源一致（中文维基引交通运输部5.24亿；Railway Gazette 524.43百万）。2025-12-31单日361.28万见中文维基信息框（引合肥轨道交通2026-01-01发布），论坛转载的运营方分线数据与之吻合；此前纪录335.14万（2024-12-31）仅见论坛转载，未单独采用。安徽财经网2026-11-20称单日最高突破256万，与上述纪录矛盾，疑为旧闻，未采用。 【2025更新】2025年客运量56931.80万人次（=5.69318亿）、日均155.98万人次（CAMET表4明示，与÷365自洽）；RGI年表2025年569.32百万人次（舍入一致）。合肥2025年仅地铁制式运营（CAMET表5大运能=全制式56931.80万；S1线2026-11-19才开通），无制式口径差。中文维基仍为2024年口径（143.68万/5.24亿），其历年客运量表2025行空白；交通运输部2025速报合肥城别值未直接取得（速报原文页未打开）。峰值：现行361.28万（2025-12-31）未发现更新纪录——2026年检索仅见论坛日客流帖（量级约200–250万/日，非官方来源，未采用），未检索到官方创新高报道。分线日均：无2025年官方分线日均。车站35.82万为单日最高乘降量，非日均。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 155.98,
+   "key": "hf",
+   "lines": [],
+   "peakDayDate": "2025-12-31",
+   "peakDayWan": 361.28,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科 合肥轨道交通（信息框：日均143.68万、年5.24亿[交通运输部2025-01-15]、最高361.28万[合肥轨道交通2026-01-01]）",
+     "supports": "dailyAvgWan, annualYi, peakDayWan, peakDayDate",
+     "url": "https://zh.wikipedia.org/wiki/%E5%90%88%E8%82%A5%E8%BD%A8%E9%81%93%E4%BA%A4%E9%80%9A"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "Railway Gazette International — Hefei Metro Traffic表",
+     "supports": "annualYi",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/hefei-metro/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》（协会信息2026年第3期，总第78期，2026-03-31）表3/表4/表5",
+     "supports": "annualYi2025, dailyAvgWan2025, busiestStations2025（合肥南站35.82万，2025-12-31）, conflicts（表5大运能=全制式）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "Railway Gazette International — Hefei Metro（Traffic表：2025年569.32百万人次）",
+     "supports": "annualYi2025（交叉核对）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/hefei-metro/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科「合肥轨道交通」（仍为2024年口径：日均143.68万、年5.24亿引交通运输部2025-01-15速报；最高361.28万（2025-12-31）引合肥轨道交通2026-01-01发布；历年表2025行空白）",
+     "supports": "conflicts（2024年口径现状；峰值361.28万）",
+     "url": "https://zh.wikipedia.org/wiki/%E5%90%88%E8%82%A5%E8%BD%A8%E9%81%93%E4%BA%A4%E9%80%9A"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 1.337571,
+   "busiestStations": [
+    {
+     "dailyWan": 12.65,
+     "period": "2025年车站最高日乘降量（2025-12-31，CAMET表4，乘降量口径，非全年日均）",
+     "station": "八涧堡"
+    }
+   ],
+   "city": "济南",
+   "conflicts": "无重大冲突。中文维基运量数据表：2024年年客运量11639.9万人次（1.16399亿，取1.16）、日均31.80万人次，来源为交通运输部《2024年城市轨道交通运营数据速报》（中国交通企业管理协会转载）。2024年单日最高未见公开报道，缺。 【2025更新】2025年客运量13375.71万人次（=1.337571亿）、日均36.65万人次（CAMET表4明示，与÷365自洽）；中文维基运量数据表2025行（引交通运输部2026-01-20速报）同记13375.7万/36.65万，RGI年表2025年133.76百万人次，三源一致，无数值冲突。口径注：中文维基注明其数据不含云巴；CAMET表4济南值与之完全一致，但CAMET表6分制式明细未读到（见md缺口说明），无法确认CAMET济南全制式是否含云巴客流——两源数值一致，不影响采用值。峰值：现行145.23万（2025-12-31，不含云巴）未发现更新纪录——中华网2026-11-16（引交通运输部2026年8—10月速报）仍以2025-12-31的145万为历史峰值，2026年10月日均117.2万为月度日均非单日峰值；6号线西段截至2026-11-16尚未开通（年底开通在即）。分线日均：无2025年官方分线日均。车站12.65万为单日最高乘降量，非日均。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 36.65,
+   "key": "jn",
+   "lines": [],
+   "peakDayDate": "2025-12-31",
+   "peakDayWan": 145.23,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科 济南轨道交通（运量数据表及信息框：最高145.23万，2025-12-31）",
+     "supports": "dailyAvgWan, annualYi, peakDayWan, peakDayDate",
+     "url": "https://zh.wikipedia.org/wiki/%E6%B5%8E%E5%8D%97%E8%BD%A8%E9%81%93%E4%BA%A4%E9%80%9A"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "济南市人民政府国有资产监督管理委员会《145万人次！济南地铁高速发展背后的转型逻辑》",
+     "supports": "peakDayWan, peakDayDate",
+     "url": "https://jngzw.jinan.gov.cn/col/col25610/art/2026/art_3418d59af8754a088694447506ee72dc.html"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》（协会信息2026年第3期，总第78期，2026-03-31）表3/表4",
+     "supports": "annualYi2025, dailyAvgWan2025, busiestStations2025（八涧堡12.65万，2025-12-31）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "Railway Gazette International — Jinan Metro（Traffic表：2025年133.76百万人次）",
+     "supports": "annualYi2025（交叉核对）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china/jinan-metro/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科「济南轨道交通」（运量数据表2025行：年客运量13375.7万、日均36.65万，引交通运输部2026-01-20速报；注数据不含云巴；最高145.23万（2025-12-31））",
+     "supports": "annualYi2025, dailyAvgWan2025（交叉核对）, conflicts（不含云巴注；峰值145.23万）",
+     "url": "https://zh.wikipedia.org/wiki/%E6%B5%8E%E5%8D%97%E8%BD%A8%E9%81%93%E4%BA%A4%E9%80%9A"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中华网山东频道2026-11-16《连续3月两项指标进入全国前20，济南轨道交通客流大步迈入「常态高位」》（来源：天下泉城，引交通运输部2026年8—10月城市轨道交通运营数据速报）",
+     "supports": "conflicts（峰值旁证：2026-11-16仍以2025-12-31的145万为历史峰值；2026年10月日均117.2万为月度日均）",
+     "url": "https://sd.china.com/dsyw/20000932/20261116/26028766.html"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 10.178981,
+   "busiestStations": [
+    {
+     "dailyWan": 31.74,
+     "period": "2025-05-01单日",
+     "station": "五一广场"
+    },
+    {
+     "dailyWan": 26.19,
+     "period": "2025-05-01单日",
+     "station": "万家丽广场"
+    },
+    {
+     "dailyWan": 21.56,
+     "period": "2025-05-01单日",
+     "station": "长沙火车南站"
+    }
+   ],
+   "city": "长沙",
+   "conflicts": "2024年年客运量：中文维基引交通运输部为10.27亿，Railway Gazette为1031.6百万（10.316亿），小幅口径差，采用交通运输部口径。2024年单日纪录397.71万（2024-12-31，三湘都市报引长沙地铁），已被2025-12-31的467.5万取代。最忙车站为2025-05-01单日数据，非年日均。 【2025更新】2025年客运量101789.81万人次（=10.178981亿）、日均278.88万人次（CAMET表4全制式口径明示，与÷365自洽）；RGI年表2025年1017.9百万人次（舍入一致）。长沙2025年无新线开通（2号线西延二期2026-09-04开通），2025年总量略低于2024年交通运输部口径10.27亿。CAMET表5大运能101581.62万，全制式−大运能208.19万为磁浮+云巴。其他口径：LH Ratings报告检索摘要称日均280万/最高日468.1万（原文未打开，疑含磁浮口径），仅记录不采用；中文维基仍为2024年口径（280.57万/10.27亿）。峰值：现行467.5万（2025-12-31）未发现更新纪录——CAMET 2026年五一通报检索摘要记长沙大运能6日日均379.86万（原文未打开），量级低于纪录。分线日均：CAMET仅公布客运强度（长沙地铁2号线2.57万人次/公里·日），无逐线日均表，lines2025留空。车站：未找到运营方公布的2025年车站单日客运量（flow.json既有五一广场31.74/万家丽广场26.19/长沙火车南站21.56为2025-05-01单日客运量）；CAMET表4五一广场58.12万为2025-05-02单日最高乘降量，乘降口径与客运量口径不同（比值约1.83），不可直接比较。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 278.88,
+   "key": "cs",
+   "lines": [],
+   "peakDayDate": "2025-12-31",
+   "peakDayWan": 467.5,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科 长沙地铁（信息框：日均280.57万、年10.27亿[交通运输部2025-01-15]、最高467.5万）",
+     "supports": "dailyAvgWan, annualYi, peakDayWan, peakDayDate",
+     "url": "https://zh.wikipedia.org/wiki/%E9%95%BF%E6%B2%99%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "新京报（新浪财经转载）《跨年夜我国多地轨道交通单日客运量创历史新高》2026-01-01",
+     "supports": "peakDayWan, peakDayDate",
+     "url": "https://finance.sina.cn/2026-01-01/detail-inhevhtm2797685.d.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "三湘都市报 2025-04-06 A2版（引长沙地铁：2024-12-31达397.71万）",
+     "supports": "conflicts",
+     "url": "http://epaper.voc.com.cn/sxdsb//images/2025-04/06/A2/20250406A2_pdf.pdf"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "长沙晚报（湖南在线转载）《407.7万人次！长沙地铁客流创新高》2025-05-02（引长沙地铁车站排名）",
+     "supports": "busiestStations",
+     "url": "https://hunan.voc.com.cn/mobile/news/202505/29334887.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "Railway Gazette International — Changsha Metro Group Traffic表",
+     "supports": "conflicts",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/changsha-metro-group-csm/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》（协会信息2026年第3期，总第78期，2026-03-31）表3/表4/表5",
+     "supports": "annualYi2025, dailyAvgWan2025, busiestStations2025（五一广场58.12万，2025-05-02）, conflicts（表5大运能101581.62万、2号线客运强度2.57）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "Railway Gazette International — Changsha Metro Group (CSM)（Traffic表：2025年1017.9百万人次）",
+     "supports": "annualYi2025（交叉核对）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/changsha-metro-group-csm/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科「长沙地铁」（仍为2024年口径：日均280.57万、年10.27亿引交通运输部2025-01-15速报；最高467.5万（2025-12-31））",
+     "supports": "conflicts（2024年口径现状；峰值467.5万）",
+     "url": "https://zh.wikipedia.org/wiki/%E9%95%BF%E6%B2%99%E5%9C%B0%E9%93%81"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 3.207182,
+   "busiestStations": [
+    {
+     "dailyWan": 18.65,
+     "period": "2025年车站最高日乘降量（2025-12-31，CAMET表4，乘降量口径，非全年日均）",
+     "station": "东街口"
+    }
+   ],
+   "city": "福州",
+   "conflicts": "2024年年客运量仅Railway Gazette给出305.7百万（3.057亿，取3.06），未找到中文权威来源，日均83.52万由30570万÷366推算。2025年口径冲突：中文维基引交通运输部为3.15亿（不含滨海快线，日均86.29万），Railway Gazette为320.7百万。2024年单日最高未见公开报道，缺。2026-05-01的189.35万为免费乘车期间数据。 【2025更新】2025年客运量32071.82万人次（=3.207182亿）、日均87.87万人次（CAMET表4全制式口径明示，与÷365自洽）；RGI年表2025年320.7百万人次（舍入一致）。口径冲突：中文维基（引交通运输部2026-01-20速报）记2025年3.15亿/日均86.29万，与CAMET表5大运能31496.27万吻合，即不含滨海快线（市域快轨，2025-09-29开通，CAMET全制式−大运能575.55万）；按flow.json来源优先级采用CAMET全制式（含滨海快线）。峰值：现行189.35万（2026-05-01）未发现更新纪录——检索摘要称2026-05-02为183.83万（福州晚报）、2025-12-31为148.06万（福州日报），均未打开原文；2026年国庆报道为日均口径（超174万）非单日峰值。分线日均：无2025年官方分线日均。车站18.65万为单日最高乘降量，非日均。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 87.87,
+   "key": "fz",
+   "lines": [],
+   "peakDayDate": "2026-05-01",
+   "peakDayWan": 189.35,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "Railway Gazette International — Fuzhou Metro Traffic表",
+     "supports": "annualYi",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china/fuzhou-metro-fzm/"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "中新网（新浪财经转载）《福州地铁客流连创新高》2026-05-03（引福建省交通运输厅）",
+     "supports": "peakDayWan, peakDayDate",
+     "url": "https://finance.sina.cn/2026-05-03/detail-inhwqvrp0949956.d.html"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科 福州地铁（信息框：2025年日均86.29万、年3.15亿不含滨海快线、最高189.35万）",
+     "supports": "peakDayWan, peakDayDate, conflicts",
+     "url": "https://zh.wikipedia.org/wiki/%E7%A6%8F%E5%B7%9E%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》（协会信息2026年第3期，总第78期，2026-03-31）表3/表4/表5",
+     "supports": "annualYi2025, dailyAvgWan2025, busiestStations2025（东街口18.65万，2025-12-31）, conflicts（表5大运能31496.27万）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "Railway Gazette International — Fuzhou Metro (FZM)（Traffic表：2025年320.7百万人次）",
+     "supports": "annualYi2025（交叉核对）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china/fuzhou-metro-fzm/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科「福州地铁」（2025年日均86.29万、年3.15亿，引交通运输部2026-01-20速报；最高189.35万（2026-05-01））",
+     "supports": "conflicts（3.15亿/86.29万另一口径；峰值189.35万）",
+     "url": "https://zh.wikipedia.org/wiki/%E7%A6%8F%E5%B7%9E%E5%9C%B0%E9%93%81"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 2.986,
+   "busiestStations": [],
+   "city": "昆明",
+   "conflicts": "单日峰值：维基百科（引交通运输部2025-01-15速报）记126.04万乘次（2023-12-31）；新浪新闻检索摘要（原文页429未能打开）称2025-12-31线网客运量146.16万人次创历史最高（昆明市公共交通集团数据）——未打开原文核实，不采用，待核实后更新。日均：84.22万（维基/交通运输部口径）与RGI年总量307.4百万人次÷366≈83.99万有约0.2万差异，属统计口径/舍入差异，采用来源明示值84.22万。 【2025更新】昆明市统计公报为约数（约2.99亿/日均约81.8万）；CAMET表4精确值29855.46万人次（2.9855亿）/日均81.80万，RGI 298.6m一致。采用CAMET/RGI精确值2.986亿，公报约数互证。峰值：原126.04万（2023-12-31）已被2025-12-31的146.16万超越（昆明日报/掌上春城引昆明市公共交通集团，称创历史最高纪录，已打开核实）。无2025分线/分站年均数据。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 81.8,
+   "key": "km",
+   "lines": [],
+   "peakDayDate": "2025-12-31",
+   "peakDayWan": 146.16,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科「昆明地铁」（全年/日均引交通运输部2025-01-15速报）",
+     "supports": "annualYi, dailyAvgWan, peakDayWan",
+     "url": "https://zh.wikipedia.org/wiki/%E6%98%86%E6%98%8E%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "Railway Gazette International — Kunming Rail Transit (Traffic表：2024年307.4百万人次)",
+     "supports": "annualYi（交叉核对）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/kunming-rail-transit-kmrt/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "昆明市人民政府《2025年昆明市国民经济和社会发展统计公报》",
+     "supports": "2025全年线网累计客运量约2.99亿人次、日均约81.8万人次（地铁数据来自昆明轨道交通集团）",
+     "url": "https://www.km.gov.cn/c/2026-05-22/5108870.shtml"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》（协会信息2026年第3期/总第78期）表4",
+     "supports": "昆明客运量29855.46万人次、日均81.80万人次；车站最高日乘降量21.29万（东风广场，2025/12/31）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "新浪新闻/昆明日报掌上春城（引昆明市公共交通集团）",
+     "supports": "2025年12月31日昆明轨道交通线网客运量146.16万人次，创历史最高纪录",
+     "url": "https://k.sina.cn/article_5116298586_130f4855a02001fpwm.html?from=news&subch=onews"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "Railway Gazette International — Kunming Rail Transit (KMRT) Traffic表",
+     "supports": "2025年客运量298.6m，与CAMET/公报互证",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/kunming-rail-transit-kmrt/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科 昆明地铁（交叉核对）",
+     "supports": "旧峰值126.04万（2023-12-31）来源为交通运输部2025-01-15速报（2024数据），已被2025峰值超越",
+     "url": "https://zh.wikipedia.org/wiki/%E6%98%86%E6%98%8E%E5%9C%B0%E9%93%81"
+    }
+   ]
+  },
+  {
+   "annualYear": 2025,
+   "annualYi": 4.317,
+   "busiestStations": [
+    {
+     "dailyWan": 44.75,
+     "period": "2024-10-01",
+     "station": "地铁大厦"
+    },
+    {
+     "dailyWan": 22.7,
+     "period": "2025-10-01",
+     "station": "地铁大厦"
+    },
+    {
+     "dailyWan": 20.81,
+     "period": "2025-10-01",
+     "station": "八一广场"
+    },
+    {
+     "dailyWan": 17.77,
+     "period": "2025-10-01",
+     "station": "八一馆"
+    },
+    {
+     "dailyWan": 15.25,
+     "period": "2025-10-01",
+     "station": "秋水广场"
+    },
+    {
+     "dailyWan": 14.89,
+     "period": "2025-10-01",
+     "station": "万寿宫"
+    }
+   ],
+   "city": "南昌",
+   "conflicts": "日均：维基年度表119.93万人次（2024年，43895.36万人次÷366）与江西日报等报道「日均客流超120万人次」为舍入表述差异，采用精确值119.93万。单日峰值：维基单日客流表记269.96万乘次（2025-10-01，各线1号线115.41/2号线64.24/3号线49.45/4号线40.87万）；微博检索摘要另有「272.84万人次」及不同分线数值（1号线109.16/2号线77.61/3号线43.23/4号线42.84万），摘要未标明年份、原文未打开，可能为2026-10-01数据，不采用。车站44.75万为2024年「车站最高日乘降量」（地铁大厦，2024-10-01），与2025-10-01车站客流表数值口径/日期不同，period已分别标注单日日期，均非全年日均。 【2025更新】南昌地铁客流表2025行：年客运量43167.2万（CAMET表4为43167.15万，一致）、日均118.27万。分线表2025行四线日均合计118.27万与线网日均一致，但分线年客运量合计43059.38万与线网43167.2万差107.82万；3号线年7800万/365=21.37万与表列日均21.67万不符（7800/360=21.67），按表列值记录并标注。车站表2025-10-01地铁大厦22.70万与年度表同日车站最高日乘降量47.20万口径不同（乘降量含进出站），busiestStations采用车站表客运量口径。峰值269.96万（2025-10-01）已是现值，无更新记录。南昌日报2026-04-03报道（仅搜索摘要，未打开）称2025日均约118.27万、1号线43.42/2号线31.19，与表值一致，未作为已核实来源计入。",
+   "dailyAvgDerived": false,
+   "dailyAvgPeriod": "2025年",
+   "dailyAvgWan": 118.27,
+   "key": "nc",
+   "lines": [
+    {
+     "dailyAvgWan": 43.42,
+     "line": "1号线",
+     "period": "2025全年日均"
+    },
+    {
+     "dailyAvgWan": 31.19,
+     "line": "2号线",
+     "period": "2025全年日均"
+    },
+    {
+     "dailyAvgWan": 21.67,
+     "line": "3号线",
+     "period": "2025全年日均"
+    },
+    {
+     "dailyAvgWan": 21.99,
+     "line": "4号线",
+     "period": "2025全年日均"
+    }
+   ],
+   "peakDayDate": "2025-10-01",
+   "peakDayWan": 269.96,
+   "sources": [
+    {
+     "accessed": "2026-11-28",
+     "name": "中文维基百科「南昌地铁」客流章节（年度线网客流表、年度分线客流表、单日客流表、车站客流表；全年引交通运输部2025-01-15速报及CAMET）",
+     "supports": "annualYi, dailyAvgWan, peakDayWan, lines, busiestStations",
+     "url": "https://zh.wikipedia.org/wiki/%E5%8D%97%E6%98%8C%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-28",
+     "name": "Railway Gazette International — Nanchang Rail Transit (Traffic表：2024年439.0百万人次)",
+     "supports": "annualYi（交叉核对）",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/nanchang-rail-transit-co-ltd-ncrt/"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中文维基百科 南昌地铁 客流章节（年度线网客流表/年度分线客流表/车站客流表，源自运营方发布）",
+     "supports": "2025行：年客运量43167.2万人次、日均118.27万；分线日均1号线43.42/2号线31.19/3号线21.67/4号线21.99；2025-10-01五站单日客运量",
+     "url": "https://zh.wikipedia.org/wiki/%E5%8D%97%E6%98%8C%E5%9C%B0%E9%93%81"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "中国城市轨道交通协会《城市轨道交通2025年度统计和分析报告》表4",
+     "supports": "南昌客运量43167.15万人次、日均118.27万人次；车站最高日乘降量47.20万（地铁大厦，2025/10/01）",
+     "url": "https://infosharingp2-oss.camet.org.cn/resources/manual/2026/03/31/789660015317061.pdf"
+    },
+    {
+     "accessed": "2026-11-29",
+     "name": "Railway Gazette International — Nanchang Rail Transit Traffic表",
+     "supports": "2025年客运量431.7m，与CAMET/维基表互证",
+     "url": "https://www.railwaygazette.com/data/knowledge-hub/organisation-categories/organisation-countries/china-organisations/nanchang-rail-transit-co-ltd-ncrt/"
+    }
+   ]
+  }
+ ]
+}

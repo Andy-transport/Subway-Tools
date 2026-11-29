@@ -4,1610 +4,1840 @@
   "py": "chongqingxizhan",
   "ini": "cqxz",
   "x": 344.0,
-  "y": 1028.0
+  "y": 1028.0,
+  "en": "Chongqing West Station"
  },
  {
   "n": "上桥",
   "py": "shangqiao",
   "ini": "sq",
   "x": 340.0,
-  "y": 960.0
+  "y": 960.0,
+  "en": "Shangqiao"
  },
  {
   "n": "凤鸣山",
   "py": "fengmingshan",
   "ini": "fms",
   "x": 340.0,
-  "y": 929.42
+  "y": 929.42,
+  "en": "Fengmingshan"
  },
  {
   "n": "重庆图书馆",
   "py": "chongqingtushuguan",
   "ini": "cqtsg",
   "x": 340.0,
-  "y": 900.0
+  "y": 900.0,
+  "en": "Chongqing Library"
  },
  {
   "n": "天星桥",
   "py": "tianxingqiao",
   "ini": "txq",
   "x": 340.0,
-  "y": 872.2
+  "y": 872.2,
+  "en": "Tianxingqiao"
  },
  {
   "n": "沙坪坝",
   "py": "shapingba",
   "ini": "spb",
   "x": 340.17,
-  "y": 830.0
+  "y": 830.0,
+  "en": "Shapingba"
  },
  {
   "n": "重庆大学",
   "py": "chongqingdaxue",
   "ini": "cqdx",
   "x": 371.0,
-  "y": 795.0
+  "y": 795.0,
+  "en": "Chongqing University"
  },
  {
   "n": "玉带山",
   "py": "yudaishan",
   "ini": "yds",
   "x": 416.0,
-  "y": 750.0
+  "y": 750.0,
+  "en": "Yudaishan"
  },
  {
   "n": "南桥寺",
   "py": "nanqiaosi",
   "ini": "nqs",
   "x": 445.0,
-  "y": 700.0
+  "y": 700.0,
+  "en": "Nanqiaosi"
  },
  {
   "n": "体育公园",
   "py": "tiyugongyuan",
   "ini": "tygy",
   "x": 447.0,
-  "y": 670.0
+  "y": 670.0,
+  "en": "Sports Park"
  },
  {
   "n": "冉家坝",
   "py": "ranjiaba",
   "ini": "rjb",
   "x": 515.2,
-  "y": 661.6
+  "y": 661.6,
+  "en": "Ranjiaba"
  },
  {
   "n": "动步公园",
   "py": "dongbugongyuan",
   "ini": "dbgy",
   "x": 576.0,
-  "y": 661.6
+  "y": 661.6,
+  "en": "Dongbu Park"
  },
  {
   "n": "洪湖东路",
   "py": "honghudonglu",
   "ini": "hhdl",
   "x": 636.0,
-  "y": 661.6
+  "y": 661.6,
+  "en": "Honghu East Road"
  },
  {
   "n": "民安大道",
   "py": "minandadao",
   "ini": "madd",
   "x": 668.0,
-  "y": 661.43
+  "y": 661.43,
+  "en": "Min'an Ave."
  },
  {
   "n": "重庆北站南广场",
   "py": "chongqingbeizhannanguangchang",
   "ini": "cqbzngc",
   "x": 776.8,
-  "y": 661.6
+  "y": 661.6,
+  "en": "Chongqing North Station South Square"
  },
  {
   "n": "渝鲁",
   "py": "yulu",
   "ini": "yl",
   "x": 848.8,
-  "y": 696.0
+  "y": 696.0,
+  "en": "Yulu"
  },
  {
   "n": "五里店",
   "py": "wulidian",
   "ini": "wld",
   "x": 888.8,
-  "y": 723.0
+  "y": 723.0,
+  "en": "Wulidian"
  },
  {
   "n": "弹子石",
   "py": "danzishi",
   "ini": "dzs",
   "x": 988.0,
-  "y": 748.0
+  "y": 748.0,
+  "en": "Danzishi"
  },
  {
   "n": "涂山",
   "py": "tushan",
   "ini": "ts",
   "x": 988.0,
-  "y": 776.0
+  "y": 776.0,
+  "en": "Tushan"
  },
  {
   "n": "仁济",
   "py": "renji",
   "ini": "rj",
   "x": 988.0,
-  "y": 804.0
+  "y": 804.0,
+  "en": "Renji"
  },
  {
   "n": "上新街",
   "py": "shangxinjie",
   "ini": "sxj",
   "x": 988.0,
-  "y": 844.0
+  "y": 844.0,
+  "en": "Shangxinjie"
  },
  {
   "n": "上浩",
   "py": "shanghao",
   "ini": "sh",
   "x": 972.0,
-  "y": 884.0
+  "y": 884.0,
+  "en": "Shanghao"
  },
  {
   "n": "海棠溪",
   "py": "haitangxi",
   "ini": "htx",
   "x": 928.0,
-  "y": 928.0
+  "y": 928.0,
+  "en": "Haitangxi"
  },
  {
   "n": "罗家坝",
   "py": "luojiaba",
   "ini": "ljb",
   "x": 884.0,
-  "y": 972.0
+  "y": 972.0,
+  "en": "Luojiaba"
  },
  {
   "n": "四公里",
   "py": "sigongli",
   "ini": "sgl",
   "x": 819.4,
-  "y": 980.0
+  "y": 980.0,
+  "en": "Sigongli"
  },
  {
   "n": "南湖",
   "py": "nanhu",
   "ini": "nh",
   "x": 743.0,
-  "y": 980.0
+  "y": 980.0,
+  "en": "Nanhu"
  },
  {
   "n": "海峡路",
   "py": "haixialu",
   "ini": "hxl",
   "x": 700.0,
-  "y": 980.0
+  "y": 980.0,
+  "en": "Haixialu"
  },
  {
   "n": "谢家湾",
   "py": "xiejiawan",
   "ini": "xjw",
   "x": 602.0,
-  "y": 980.0
+  "y": 980.0,
+  "en": "Xiejiawan"
  },
  {
   "n": "奥体中心",
   "py": "aotizhongxin",
   "ini": "atzx",
   "x": 526.68,
-  "y": 980.0
+  "y": 980.0,
+  "en": "Olympic Sports Center"
  },
  {
   "n": "陈家坪",
   "py": "chenjiaping",
   "ini": "cjp",
   "x": 488.0,
-  "y": 980.0
+  "y": 980.0,
+  "en": "Chenjiaping"
  },
  {
   "n": "彩云湖",
   "py": "caiyunhu",
   "ini": "cyh",
   "x": 440.0,
-  "y": 1005.0
+  "y": 1005.0,
+  "en": "Caiyunhu"
  },
  {
   "n": "二郎",
   "py": "erlang",
   "ini": "el",
   "x": 410.0,
-  "y": 1035.0
+  "y": 1035.0,
+  "en": "Erlang"
  },
  {
   "n": "华龙",
   "py": "hualong",
   "ini": "hl",
   "x": 372.0,
-  "y": 1052.0
+  "y": 1052.0,
+  "en": "Hualong"
  },
  {
   "n": "朝天门",
   "py": "chaotianmen",
   "ini": "ctm",
   "x": 914.0,
-  "y": 800.0
+  "y": 800.0,
+  "en": "Chaotianmen"
  },
  {
   "n": "小什字",
   "py": "xiaoshenzi",
   "ini": "xsz",
   "x": 914.0,
-  "y": 844.0
+  "y": 844.0,
+  "en": "Xiaoshizi"
  },
  {
   "n": "较场口",
   "py": "jiaochangkou",
   "ini": "jck",
   "x": 855.0,
-  "y": 870.0
+  "y": 870.0,
+  "en": "Jiaochangkou"
  },
  {
   "n": "七星岗",
   "py": "qixinggang",
   "ini": "qxg",
   "x": 781.2,
-  "y": 870.0
+  "y": 870.0,
+  "en": "Qixinggang"
  },
  {
   "n": "两路口",
   "py": "lianglukou",
   "ini": "llk",
   "x": 668.0,
-  "y": 876.0
+  "y": 876.0,
+  "en": "Lianglukou"
  },
  {
   "n": "鹅岭",
   "py": "eling",
   "ini": "el",
   "x": 650.0,
-  "y": 893.0
+  "y": 893.0,
+  "en": "Eling"
  },
  {
   "n": "大坪",
   "py": "daping",
   "ini": "dp",
   "x": 602.0,
-  "y": 899.0
+  "y": 899.0,
+  "en": "Daping"
  },
  {
   "n": "石油路",
   "py": "shiyoulu",
   "ini": "syl",
   "x": 563.0,
-  "y": 899.0
+  "y": 899.0,
+  "en": "Shiyoulu"
  },
  {
   "n": "歇台子",
   "py": "xietaizi",
   "ini": "xtz",
   "x": 523.0,
-  "y": 900.64
+  "y": 900.64,
+  "en": "Xietaizi"
  },
  {
   "n": "石桥铺",
   "py": "shiqiaopu",
   "ini": "sqp",
   "x": 453.0,
-  "y": 903.0
+  "y": 903.0,
+  "en": "Shiqiaopu"
  },
  {
   "n": "高庙村",
   "py": "gaomiaocun",
   "ini": "gmc",
   "x": 425.0,
-  "y": 875.0
+  "y": 875.0,
+  "en": "Gaomiaocun"
  },
  {
   "n": "马家岩",
   "py": "majiayan",
   "ini": "mjy",
   "x": 405.0,
-  "y": 855.0
+  "y": 855.0,
+  "en": "Majiayan"
  },
  {
   "n": "小龙坎",
   "py": "xiaolongkan",
   "ini": "xlk",
   "x": 380.0,
-  "y": 830.0
+  "y": 830.0,
+  "en": "Xiaolongkan"
  },
  {
   "n": "杨公桥",
   "py": "yanggongqiao",
   "ini": "ygq",
   "x": 283.62,
-  "y": 805.6
+  "y": 805.6,
+  "en": "Yanggongqiao"
  },
  {
   "n": "烈士墓",
   "py": "lieshimu",
   "ini": "lsm",
   "x": 283.62,
-  "y": 769.6
+  "y": 769.6,
+  "en": "Lieshimu"
  },
  {
   "n": "磁器口",
   "py": "ciqikou",
   "ini": "cqk",
   "x": 283.62,
-  "y": 733.6
+  "y": 733.6,
+  "en": "Ciqikou"
  },
  {
   "n": "石井坡",
   "py": "shijingpo",
   "ini": "sjp",
   "x": 283.62,
-  "y": 697.6
+  "y": 697.6,
+  "en": "Shijingpo"
  },
  {
   "n": "双碑",
   "py": "shuangbei",
   "ini": "sb",
   "x": 283.62,
-  "y": 661.6
+  "y": 661.6,
+  "en": "Shuangbei"
  },
  {
   "n": "赖家桥",
   "py": "laijiaqiao",
   "ini": "ljq",
   "x": 268.0,
-  "y": 624.0
+  "y": 624.0,
+  "en": "Laijiaqiao"
  },
  {
   "n": "微电园",
   "py": "weidianyuan",
   "ini": "wdy",
   "x": 228.0,
-  "y": 624.0
+  "y": 624.0,
+  "en": "Weidianyuan"
  },
  {
   "n": "陈家桥",
   "py": "chenjiaqiao",
   "ini": "cjq",
   "x": 184.0,
-  "y": 624.0
+  "y": 624.0,
+  "en": "Chenjiaqiao"
  },
  {
   "n": "大学城",
   "py": "daxuecheng",
   "ini": "dxc",
   "x": 140.0,
-  "y": 624.0
+  "y": 624.0,
+  "en": "Daxuecheng"
  },
  {
   "n": "尖顶坡",
   "py": "jiandingpo",
   "ini": "jdp",
   "x": 96.0,
-  "y": 624.0
+  "y": 624.0,
+  "en": "Jiandingpo"
  },
  {
   "n": "璧山",
   "py": "bishan",
   "ini": "bs",
   "x": 52.0,
-  "y": 624.0
+  "y": 624.0,
+  "en": "Bishan"
  },
  {
   "n": "临江门",
   "py": "linjiangmen",
   "ini": "ljm",
   "x": 855.0,
-  "y": 830.0
+  "y": 830.0,
+  "en": "Linjiangmen"
  },
  {
   "n": "黄花园",
   "py": "huanghuayuan",
   "ini": "hhy",
   "x": 839.0,
-  "y": 808.0
+  "y": 808.0,
+  "en": "Huanghuayuan"
  },
  {
   "n": "大溪沟",
   "py": "daxigou",
   "ini": "dxg",
   "x": 808.0,
-  "y": 808.0
+  "y": 808.0,
+  "en": "Daxigou"
  },
  {
   "n": "曾家岩",
   "py": "cengjiayan",
   "ini": "cjy",
   "x": 781.2,
-  "y": 808.06
+  "y": 808.06,
+  "en": "Zengjiayan"
  },
  {
   "n": "牛角沱",
   "py": "niujiaotuo",
   "ini": "njt",
   "x": 668.0,
-  "y": 825.0
+  "y": 825.0,
+  "en": "Niujiaotuo"
  },
  {
   "n": "李子坝",
   "py": "liziba",
   "ini": "lzb",
   "x": 650.0,
-  "y": 845.0
+  "y": 845.0,
+  "en": "Liziba"
  },
  {
   "n": "佛图关",
   "py": "futuguan",
   "ini": "ftg",
   "x": 630.0,
-  "y": 865.0
+  "y": 865.0,
+  "en": "Fotuguan"
  },
  {
   "n": "袁家岗",
   "py": "yuanjiagang",
   "ini": "yjg",
   "x": 602.0,
-  "y": 940.0
+  "y": 940.0,
+  "en": "Yuanjiagang"
  },
  {
   "n": "杨家坪",
   "py": "yangjiaping",
   "ini": "yjp",
   "x": 602.0,
-  "y": 1020.0
+  "y": 1020.0,
+  "en": "Yangjiaping"
  },
  {
   "n": "动物园",
   "py": "dongwuyuan",
   "ini": "dwy",
   "x": 563.0,
-  "y": 1060.0
+  "y": 1060.0,
+  "en": "Zoo"
  },
  {
   "n": "大堰村",
   "py": "dayancun",
   "ini": "dyc",
   "x": 530.0,
-  "y": 1060.0
+  "y": 1060.0,
+  "en": "Dayancun"
  },
  {
   "n": "马王场",
   "py": "mawangchang",
   "ini": "mwc",
   "x": 497.0,
-  "y": 1060.0
+  "y": 1060.0,
+  "en": "Mawangchang"
  },
  {
   "n": "平安",
   "py": "pingan",
   "ini": "pa",
   "x": 476.0,
-  "y": 1076.8
+  "y": 1076.8,
+  "en": "Ping'an"
  },
  {
   "n": "大渡口",
   "py": "dadukou",
   "ini": "ddk",
   "x": 476.0,
-  "y": 1100.0
+  "y": 1100.0,
+  "en": "Dadukou"
  },
  {
   "n": "新山村",
   "py": "xinshancun",
   "ini": "xsc",
   "x": 476.0,
-  "y": 1123.2
+  "y": 1123.2,
+  "en": "Xinshancun"
  },
  {
   "n": "天堂堡",
   "py": "tiantangbao",
   "ini": "ttb",
   "x": 476.0,
-  "y": 1146.4
+  "y": 1146.4,
+  "en": "Tiantangbao"
  },
  {
   "n": "建桥",
   "py": "jianqiao",
   "ini": "jq",
   "x": 476.0,
-  "y": 1169.6
+  "y": 1169.6,
+  "en": "Jianqiao"
  },
  {
   "n": "金家湾",
   "py": "jinjiawan",
   "ini": "jjw",
   "x": 476.0,
-  "y": 1192.8
+  "y": 1192.8,
+  "en": "Jinjiawan"
  },
  {
   "n": "刘家坝",
   "py": "liujiaba",
   "ini": "ljb",
   "x": 476.0,
-  "y": 1216.0
+  "y": 1216.0,
+  "en": "Liujiaba"
  },
  {
   "n": "白居寺",
   "py": "baijusi",
   "ini": "bjs",
   "x": 476.0,
-  "y": 1240.0
+  "y": 1240.0,
+  "en": "Baijusi"
  },
  {
   "n": "大江",
   "py": "dajiang",
   "ini": "dj",
   "x": 508.0,
-  "y": 1310.0
+  "y": 1310.0,
+  "en": "Dajiang"
  },
  {
   "n": "鱼洞",
   "py": "yudong",
   "ini": "yd",
   "x": 556.0,
-  "y": 1310.0
+  "y": 1310.0,
+  "en": "Yudong"
  },
  {
   "n": "金竹",
   "py": "jinzhu",
   "ini": "jz",
   "x": 604.0,
-  "y": 1310.0
+  "y": 1310.0,
+  "en": "Jinzhu"
  },
  {
   "n": "鱼胡路",
   "py": "yuhulu",
   "ini": "yhl",
   "x": 648.0,
-  "y": 1302.4
+  "y": 1302.4,
+  "en": "Yuhulu"
  },
  {
   "n": "学堂湾",
   "py": "xuetangwan",
   "ini": "xtw",
   "x": 672.0,
-  "y": 1278.4
+  "y": 1278.4,
+  "en": "Xuetangwan"
  },
  {
   "n": "大山村",
   "py": "dashancun",
   "ini": "dsc",
   "x": 696.0,
-  "y": 1254.4
+  "y": 1254.4,
+  "en": "Dashancun"
  },
  {
   "n": "花溪",
   "py": "huaxi",
   "ini": "hx",
   "x": 720.0,
-  "y": 1230.4
+  "y": 1230.4,
+  "en": "Huaxi"
  },
  {
   "n": "岔路口",
   "py": "chalukou",
   "ini": "clk",
   "x": 744.0,
-  "y": 1206.4
+  "y": 1206.4,
+  "en": "Chalukou"
  },
  {
   "n": "九公里",
   "py": "jiugongli",
   "ini": "jgl",
   "x": 768.0,
-  "y": 1182.4
+  "y": 1182.4,
+  "en": "Jiugongli"
  },
  {
   "n": "麒龙",
   "py": "qilong",
   "ini": "ql",
   "x": 792.0,
-  "y": 1158.4
+  "y": 1158.4,
+  "en": "Qilong"
  },
  {
   "n": "八公里",
   "py": "bagongli",
   "ini": "bgl",
   "x": 819.4,
-  "y": 1125.0
+  "y": 1125.0,
+  "en": "Bagongli"
  },
  {
   "n": "重庆交通大学",
   "py": "chongqingjiaotongdaxue",
   "ini": "cqjtdx",
   "x": 819.4,
-  "y": 1095.0
+  "y": 1095.0,
+  "en": "Chongqing Jiaotong University"
  },
  {
   "n": "六公里",
   "py": "liugongli",
   "ini": "lgl",
   "x": 819.4,
-  "y": 1055.0
+  "y": 1055.0,
+  "en": "Liugongli"
  },
  {
   "n": "重庆工商大学",
   "py": "chongqinggongshangdaxue",
   "ini": "cqgsdx",
   "x": 819.4,
-  "y": 1025.0
+  "y": 1025.0,
+  "en": "Chongqing Technology and Business University"
  },
  {
   "n": "南坪",
   "py": "nanping",
   "ini": "np",
   "x": 781.2,
-  "y": 941.8
+  "y": 941.8,
+  "en": "Nanping"
  },
  {
   "n": "工贸",
   "py": "gongmao",
   "ini": "gm",
   "x": 748.0,
-  "y": 941.8
+  "y": 941.8,
+  "en": "Gongmao"
  },
  {
   "n": "铜元局",
   "py": "tongyuanju",
   "ini": "tyj",
   "x": 715.19,
-  "y": 941.8
+  "y": 941.8,
+  "en": "Tongyuanju"
  },
  {
   "n": "华新街",
   "py": "huaxinjie",
   "ini": "hxj",
   "x": 668.0,
-  "y": 775.0
+  "y": 775.0,
+  "en": "Huaxinjie"
  },
  {
   "n": "观音桥",
   "py": "guanyinqiao",
   "ini": "gyq",
   "x": 668.0,
-  "y": 754.4
+  "y": 754.4,
+  "en": "Guanyinqiao"
  },
  {
   "n": "红旗河沟",
   "py": "hongqihegou",
   "ini": "hqhg",
   "x": 668.0,
-  "y": 727.0
+  "y": 727.0,
+  "en": "Hongqihegou"
  },
  {
   "n": "嘉州路",
   "py": "jiazhoulu",
   "ini": "jzl",
   "x": 668.0,
-  "y": 692.42
+  "y": 692.42,
+  "en": "Jiazhoulu"
  },
  {
   "n": "郑家院子",
   "py": "zhengjiayuanzi",
   "ini": "zjyz",
   "x": 700.0,
-  "y": 687.0
+  "y": 687.0,
+  "en": "Zhengjiayuanzi"
  },
  {
   "n": "唐家院子",
   "py": "tangjiayuanzi",
   "ini": "tjyz",
   "x": 735.0,
-  "y": 687.0
+  "y": 687.0,
+  "en": "Tangjiayuanzi"
  },
  {
   "n": "狮子坪",
   "py": "shiziping",
   "ini": "szp",
   "x": 771.97,
-  "y": 674.82
+  "y": 674.82,
+  "en": "Shiziping"
  },
  {
   "n": "龙头寺",
   "py": "longtousi",
   "ini": "lts",
   "x": 772.4,
-  "y": 612.0
+  "y": 612.0,
+  "en": "Longtousi"
  },
  {
   "n": "童家院子",
   "py": "tongjiayuanzi",
   "ini": "tjyz",
   "x": 772.4,
-  "y": 584.0
+  "y": 584.0,
+  "en": "Tongjiayuanzi"
  },
  {
   "n": "金渝",
   "py": "jinyu",
   "ini": "jy",
   "x": 772.4,
-  "y": 556.0
+  "y": 556.0,
+  "en": "Jinyu"
  },
  {
   "n": "金童路",
   "py": "jintonglu",
   "ini": "jtl",
   "x": 772.4,
-  "y": 528.0
+  "y": 528.0,
+  "en": "Jintonglu"
  },
  {
   "n": "鸳鸯",
   "py": "yuanyang",
   "ini": "yy",
   "x": 772.4,
-  "y": 495.0
+  "y": 495.0,
+  "en": "Yuanyang"
  },
  {
   "n": "园博园",
   "py": "yuanboyuan",
   "ini": "yby",
   "x": 772.4,
-  "y": 464.0
+  "y": 464.0,
+  "en": "The EXPO Garden"
  },
  {
   "n": "翠云",
   "py": "cuiyun",
   "ini": "cy",
   "x": 788.8,
-  "y": 430.4
+  "y": 430.4,
+  "en": "Cuiyun"
  },
  {
   "n": "长福路",
   "py": "zhangfulu",
   "ini": "zfl",
   "x": 842.0,
-  "y": 430.4
+  "y": 430.4,
+  "en": "Changfulu"
  },
  {
   "n": "回兴",
   "py": "huixing",
   "ini": "hx",
   "x": 919.0,
-  "y": 430.4
+  "y": 430.4,
+  "en": "Huixing"
  },
  {
   "n": "双龙",
   "py": "shuanglong",
   "ini": "sl",
   "x": 996.0,
-  "y": 430.4
+  "y": 430.4,
+  "en": "Shuanglong"
  },
  {
   "n": "碧津",
   "py": "bijin",
   "ini": "bj",
   "x": 1040.0,
-  "y": 386.4
+  "y": 386.4,
+  "en": "Bijin"
  },
  {
   "n": "江北机场T2航站楼",
   "py": "jiangbeijichangt2hangzhanlou",
   "ini": "jbjcthzl",
   "x": 1078.13,
-  "y": 360.27
+  "y": 360.27,
+  "en": "Terminal 2 of Jiangbei Airport"
  },
  {
   "n": "双凤桥",
   "py": "shuangfengqiao",
   "ini": "sfq",
   "x": 1040.0,
-  "y": 316.0
+  "y": 316.0,
+  "en": "Shuangfengqiao"
  },
  {
   "n": "空港广场",
   "py": "konggangguangchang",
   "ini": "kggc",
   "x": 1040.0,
-  "y": 288.0
+  "y": 288.0,
+  "en": "Konggang Square"
  },
  {
   "n": "高堡湖",
   "py": "gaobaohu",
   "ini": "gbh",
   "x": 1040.0,
-  "y": 260.0
+  "y": 260.0,
+  "en": "Gaobaohu"
  },
  {
   "n": "观月路",
   "py": "guanyuelu",
   "ini": "gyl",
   "x": 1040.0,
-  "y": 232.0
+  "y": 232.0,
+  "en": "Guanyuelu"
  },
  {
   "n": "莲花",
   "py": "lianhua",
   "ini": "lh",
   "x": 1040.0,
-  "y": 204.0
+  "y": 204.0,
+  "en": "Lianhua"
  },
  {
   "n": "举人坝",
   "py": "jurenba",
   "ini": "jrb",
   "x": 1040.0,
-  "y": 176.0
+  "y": 176.0,
+  "en": "Jurenba"
  },
  {
   "n": "石马河立交",
   "py": "shimahelijiao",
   "ini": "smhlj",
   "x": 390.0,
-  "y": 700.0
+  "y": 700.0,
+  "en": "Shimahelijiao"
  },
  {
   "n": "盘溪",
   "py": "panxi",
   "ini": "px",
   "x": 462.98,
-  "y": 750.0
+  "y": 750.0,
+  "en": "Panxi"
  },
  {
   "n": "大石坝",
   "py": "dashiba",
   "ini": "dsb",
   "x": 519.36,
-  "y": 750.0
+  "y": 750.0,
+  "en": "Dashiba"
  },
  {
   "n": "大庆村",
   "py": "daqingcun",
   "ini": "dqc",
   "x": 545.22,
-  "y": 750.0
+  "y": 750.0,
+  "en": "Daqingcun"
  },
  {
   "n": "花卉园",
   "py": "huahuiyuan",
   "ini": "hhy",
   "x": 585.0,
-  "y": 727.0
+  "y": 727.0,
+  "en": "Huahuiyuan"
  },
  {
   "n": "龙溪",
   "py": "longxi",
   "ini": "lx",
   "x": 622.58,
-  "y": 692.42
+  "y": 692.42,
+  "en": "Longxi"
  },
  {
   "n": "重庆北站北广场",
   "py": "chongqingbeizhanbeiguangchang",
   "ini": "cqbzbgc",
   "x": 783.2,
-  "y": 628.0
+  "y": 628.0,
+  "en": "Chongqing North Station North Square"
  },
  {
   "n": "头塘",
   "py": "toutang",
   "ini": "tt",
   "x": 896.0,
-  "y": 616.0
+  "y": 616.0,
+  "en": "Toutang"
  },
  {
   "n": "保税港",
   "py": "baoshuigang",
   "ini": "bsg",
   "x": 918.0,
-  "y": 594.0
+  "y": 594.0,
+  "en": "Baoshuigang"
  },
  {
   "n": "寸滩",
   "py": "cuntan",
   "ini": "ct",
   "x": 999.0,
-  "y": 566.0
+  "y": 566.0,
+  "en": "Cuntan"
  },
  {
   "n": "黑石子",
   "py": "heishizi",
   "ini": "hsz",
   "x": 1030.0,
-  "y": 566.0
+  "y": 566.0,
+  "en": "Heishizi"
  },
  {
   "n": "港城",
   "py": "gangcheng",
   "ini": "gc",
   "x": 1064.0,
-  "y": 582.4
+  "y": 582.4,
+  "en": "Gangcheng"
  },
  {
   "n": "太平冲",
   "py": "taipingchong",
   "ini": "tpc",
   "x": 1084.0,
-  "y": 602.4
+  "y": 602.4,
+  "en": "Taipingchong"
  },
  {
   "n": "唐家沱",
   "py": "tangjiatuo",
   "ini": "tjt",
   "x": 1120.0,
-  "y": 622.4
+  "y": 622.4,
+  "en": "Tangjiatuo"
  },
  {
   "n": "铁山坪",
   "py": "tieshanping",
   "ini": "tsp",
   "x": 1165.0,
-  "y": 622.4
+  "y": 622.4,
+  "en": "Tieshanping"
  },
  {
   "n": "鹿栖",
   "py": "luqi",
   "ini": "lq",
   "x": 1210.0,
-  "y": 622.4
+  "y": 622.4,
+  "en": "Luqi"
  },
  {
   "n": "果园物流枢纽",
   "py": "guoyuanwuliushuniu",
   "ini": "gywlsn",
   "x": 1255.0,
-  "y": 622.4
+  "y": 622.4,
+  "en": "Guoyuan Logistics Hub"
  },
  {
   "n": "鱼嘴",
   "py": "yuzui",
   "ini": "yz",
   "x": 1295.35,
-  "y": 615.38
+  "y": 615.38,
+  "en": "Yuzui"
  },
  {
   "n": "雁坪",
   "py": "yanping",
   "ini": "yp",
   "x": 1300.0,
-  "y": 580.0
+  "y": 580.0,
+  "en": "Yanping"
  },
  {
   "n": "石河清",
   "py": "shiheqing",
   "ini": "shq",
   "x": 1300.0,
-  "y": 540.0
+  "y": 540.0,
+  "en": "Shiheqing"
  },
  {
   "n": "复盛",
   "py": "fusheng",
   "ini": "fs",
   "x": 1300.0,
-  "y": 500.0
+  "y": 500.0,
+  "en": "Fusheng"
  },
  {
   "n": "三板溪",
   "py": "sanbanxi",
   "ini": "sbx",
   "x": 1300.0,
-  "y": 460.0
+  "y": 460.0,
+  "en": "Sanbanxi"
  },
  {
   "n": "龙驿大道",
   "py": "longyidadao",
   "ini": "lydd",
   "x": 1300.0,
-  "y": 420.0
+  "y": 420.0,
+  "en": "Longyi Ave."
  },
  {
   "n": "龙兴",
   "py": "longxing",
   "ini": "lx",
   "x": 1300.0,
-  "y": 380.0
+  "y": 380.0,
+  "en": "Longxing"
  },
  {
   "n": "高石塔",
   "py": "gaoshita",
   "ini": "gst",
   "x": 1300.0,
-  "y": 340.0
+  "y": 340.0,
+  "en": "Gaoshita"
  },
  {
   "n": "普福",
   "py": "pufu",
   "ini": "pf",
   "x": 1300.0,
-  "y": 300.0
+  "y": 300.0,
+  "en": "Pufu"
  },
  {
   "n": "桐梓林",
   "py": "tongzilin",
   "ini": "tzl",
   "x": 1300.0,
-  "y": 260.0
+  "y": 260.0,
+  "en": "Tongzilin"
  },
  {
   "n": "石船",
   "py": "shichuan",
   "ini": "sc",
   "x": 1300.0,
-  "y": 220.0
+  "y": 220.0,
+  "en": "Shichuan"
  },
  {
   "n": "黄岭",
   "py": "huangling",
   "ini": "hl",
   "x": 1300.0,
-  "y": 180.0
+  "y": 180.0,
+  "en": "Huangling"
  },
  {
   "n": "悦港北路",
   "py": "yuegangbeilu",
   "ini": "ygbl",
   "x": 756.0,
-  "y": 252.0
+  "y": 252.0,
+  "en": "Yuegangbeilu"
  },
  {
   "n": "悦港大道",
   "py": "yuegangdadao",
   "ini": "ygdd",
   "x": 756.0,
-  "y": 284.0
+  "y": 284.0,
+  "en": "Yuegang Ave."
  },
  {
   "n": "椿萱大道",
   "py": "chunxuandadao",
   "ini": "cxdd",
   "x": 756.0,
-  "y": 316.0
+  "y": 316.0,
+  "en": "Chunxuan Ave."
  },
  {
   "n": "中央公园西",
   "py": "zhongyanggongyuanxi",
   "ini": "zygyx",
   "x": 756.0,
-  "y": 360.0
+  "y": 360.0,
+  "en": "Central Park West"
  },
  {
   "n": "鲁家沟",
   "py": "lujiagou",
   "ini": "ljg",
   "x": 756.0,
-  "y": 385.6
+  "y": 385.6,
+  "en": "Lujiagou"
  },
  {
   "n": "甘悦大道",
   "py": "ganyuedadao",
   "ini": "gydd",
   "x": 756.0,
-  "y": 411.2
+  "y": 411.2,
+  "en": "Ganyue Ave."
  },
  {
   "n": "玉河沟",
   "py": "yuhegou",
   "ini": "yhg",
   "x": 756.0,
-  "y": 436.8
+  "y": 436.8,
+  "en": "Yuhegou"
  },
  {
   "n": "园博中心",
   "py": "yuanbozhongxin",
   "ini": "ybzx",
   "x": 755.2,
-  "y": 464.0
+  "y": 464.0,
+  "en": "The EXPO Garden Center"
  },
  {
   "n": "丹鹤",
   "py": "danhe",
   "ini": "dh",
   "x": 723.68,
-  "y": 502.32
+  "y": 502.32,
+  "en": "Danhe"
  },
  {
   "n": "湖霞街",
   "py": "huxiajie",
   "ini": "hxj",
   "x": 687.42,
-  "y": 538.58
+  "y": 538.58,
+  "en": "Huxiajie"
  },
  {
   "n": "重光",
   "py": "chongguang",
   "ini": "cg",
   "x": 651.16,
-  "y": 574.84
+  "y": 574.84,
+  "en": "Chongguang"
  },
  {
   "n": "和睦路",
   "py": "hemulu",
   "ini": "hml",
   "x": 610.26,
-  "y": 615.74
+  "y": 615.74,
+  "en": "Hemulu"
  },
  {
   "n": "人和",
   "py": "renhe",
   "ini": "rh",
   "x": 576.0,
-  "y": 618.4
+  "y": 618.4,
+  "en": "Renhe"
  },
  {
   "n": "幸福广场",
   "py": "xingfuguangchang",
   "ini": "xfgc",
   "x": 539.2,
-  "y": 618.4
+  "y": 618.4,
+  "en": "Xingfu Square"
  },
  {
   "n": "大龙山",
   "py": "dalongshan",
   "ini": "dls",
   "x": 515.2,
-  "y": 719.98
+  "y": 719.98,
+  "en": "Dalongshan"
  },
  {
   "n": "忠恕沱",
   "py": "zhongshutuo",
   "ini": "zst",
   "x": 519.36,
-  "y": 778.24
+  "y": 778.24,
+  "en": "Zhongshutuo"
  },
  {
   "n": "红岩村",
   "py": "hongyancun",
   "ini": "hyc",
   "x": 519.36,
-  "y": 834.0
+  "y": 834.0,
+  "en": "Hongyancun"
  },
  {
   "n": "石新路",
   "py": "shixinlu",
   "ini": "sxl",
   "x": 420.0,
-  "y": 936.0
+  "y": 936.0,
+  "en": "Shixinlu"
  },
  {
   "n": "巴山",
   "py": "bashan",
   "ini": "bs",
   "x": 396.0,
-  "y": 960.0
+  "y": 960.0,
+  "en": "Bashan"
  },
  {
   "n": "凤西路",
   "py": "fengxilu",
   "ini": "fxl",
   "x": 368.0,
-  "y": 988.0
+  "y": 988.0,
+  "en": "Fengxilu"
  },
  {
   "n": "华岩寺",
   "py": "huayansi",
   "ini": "hys",
   "x": 348.0,
-  "y": 1076.0
+  "y": 1076.0,
+  "en": "Huayan Temple"
  },
  {
   "n": "华成路",
   "py": "huachenglu",
   "ini": "hcl",
   "x": 348.0,
-  "y": 1103.33
+  "y": 1103.33,
+  "en": "Huachenglu"
  },
  {
   "n": "半山",
   "py": "banshan",
   "ini": "bs",
   "x": 348.0,
-  "y": 1130.66
+  "y": 1130.66,
+  "en": "Banshan"
  },
  {
   "n": "中梁山",
   "py": "zhongliangshan",
   "ini": "zls",
   "x": 348.0,
-  "y": 1157.99
+  "y": 1157.99,
+  "en": "Zhongliangshan"
  },
  {
   "n": "金建路",
   "py": "jinjianlu",
   "ini": "jjl",
   "x": 348.0,
-  "y": 1185.32
+  "y": 1185.32,
+  "en": "Jinjianlu"
  },
  {
   "n": "华岩中心",
   "py": "huayanzhongxin",
   "ini": "hyzx",
   "x": 348.0,
-  "y": 1212.65
+  "y": 1212.65,
+  "en": "Huayan Center"
  },
  {
   "n": "跳磴",
   "py": "tiaodeng",
   "ini": "td",
   "x": 350.5,
-  "y": 1247.11
+  "y": 1247.11,
+  "en": "Tiaodeng"
  },
  {
   "n": "茶园",
   "py": "chayuan",
   "ini": "cy",
   "x": 1096.0,
-  "y": 1020.0
+  "y": 1020.0,
+  "en": "Chayuan"
  },
  {
   "n": "邱家湾",
   "py": "qiujiawan",
   "ini": "qjw",
   "x": 1096.0,
-  "y": 972.0
+  "y": 972.0,
+  "en": "Qiujiawan"
  },
  {
   "n": "长生桥",
   "py": "changshengqiao",
   "ini": "csq",
   "x": 1096.0,
-  "y": 924.0
+  "y": 924.0,
+  "en": "Changshengqiao"
  },
  {
   "n": "刘家坪",
   "py": "liujiaping",
   "ini": "ljp",
   "x": 1096.0,
-  "y": 875.0
+  "y": 875.0,
+  "en": "Liujiaping"
  },
  {
   "n": "大剧院",
   "py": "dajuyuan",
   "ini": "djy",
   "x": 893.74,
-  "y": 767.41
+  "y": 767.41,
+  "en": "Grand Theater"
  },
  {
   "n": "江北城",
   "py": "jiangbeicheng",
   "ini": "jbc",
   "x": 888.8,
-  "y": 744.63
+  "y": 744.63,
+  "en": "Jiangbeicheng"
  },
  {
   "n": "红土地",
   "py": "hongtudi",
   "ini": "htd",
   "x": 781.2,
-  "y": 727.0
+  "y": 727.0,
+  "en": "Hongtudi"
  },
  {
   "n": "黄泥塝",
   "py": "huangnibang",
   "ini": "hnb",
   "x": 724.6,
-  "y": 727.0
+  "y": 727.0,
+  "en": "Huangnibang"
  },
  {
   "n": "光电园",
   "py": "guangdianyuan",
   "ini": "gdy",
   "x": 491.2,
-  "y": 618.4
+  "y": 618.4,
+  "en": "Guangdianyuan"
  },
  {
   "n": "大竹林",
   "py": "dazhulin",
   "ini": "dzl",
   "x": 452.0,
-  "y": 618.4
+  "y": 618.4,
+  "en": "Dazhulin"
  },
  {
   "n": "康庄",
   "py": "kangzhuang",
   "ini": "kz",
   "x": 428.0,
-  "y": 582.4
+  "y": 582.4,
+  "en": "Kangzhuang"
  },
  {
   "n": "九曲河",
   "py": "jiuquhe",
   "ini": "jqh",
   "x": 428.0,
-  "y": 560.8
+  "y": 560.8,
+  "en": "Jiuquhe"
  },
  {
   "n": "礼嘉",
   "py": "lijia",
   "ini": "lj",
   "x": 428.0,
-  "y": 526.0
+  "y": 526.0,
+  "en": "Lijia"
  },
  {
   "n": "金山寺",
   "py": "jinshansi",
   "ini": "jss",
   "x": 428.0,
-  "y": 492.0
+  "y": 492.0,
+  "en": "Jinshansi"
  },
  {
   "n": "曹家湾",
   "py": "caojiawan",
   "ini": "cjw",
   "x": 404.0,
-  "y": 448.0
+  "y": 448.0,
+  "en": "Caojiawan"
  },
  {
   "n": "蔡家",
   "py": "caijia",
   "ini": "cj",
   "x": 380.0,
-  "y": 424.0
+  "y": 424.0,
+  "en": "Caijia"
  },
  {
   "n": "向家岗",
   "py": "xiangjiagang",
   "ini": "xjg",
   "x": 356.0,
-  "y": 400.0
+  "y": 400.0,
+  "en": "Xiangjiagang"
  },
  {
   "n": "龙凤溪",
   "py": "longfengxi",
   "ini": "lfx",
   "x": 332.0,
-  "y": 376.0
+  "y": 376.0,
+  "en": "Longfengxi"
  },
  {
   "n": "状元碑",
   "py": "zhuangyuanbei",
   "ini": "zyb",
   "x": 316.0,
-  "y": 344.0
+  "y": 344.0,
+  "en": "Zhuangyuanbei"
  },
  {
   "n": "西南大学",
   "py": "xinandaxue",
   "ini": "xndx",
   "x": 316.0,
-  "y": 312.0
+  "y": 312.0,
+  "en": "Southwest University"
  },
  {
   "n": "北碚",
   "py": "beibei",
   "ini": "bb",
   "x": 316.0,
-  "y": 280.0
+  "y": 280.0,
+  "en": "Beibei"
  },
  {
   "n": "欢乐谷",
   "py": "huanlegu",
   "ini": "hlg",
   "x": 519.2,
-  "y": 526.0
+  "y": 526.0,
+  "en": "Happy Valley"
  },
  {
   "n": "黄茅坪",
   "py": "huangmaoping",
   "ini": "hmp",
   "x": 598.0,
-  "y": 492.0
+  "y": 492.0,
+  "en": "Huangmaoping"
  },
  {
   "n": "高义口",
   "py": "gaoyikou",
   "ini": "gyk",
   "x": 598.0,
-  "y": 441.0
+  "y": 441.0,
+  "en": "Gaoyikou"
  },
  {
   "n": "国博中心",
   "py": "guobozhongxin",
   "ini": "gbzx",
   "x": 598.0,
-  "y": 390.0
+  "y": 390.0,
+  "en": "International Expo Center"
  },
  {
   "n": "悦来",
   "py": "yuelai",
   "ini": "yl",
   "x": 602.0,
-  "y": 348.0
+  "y": 348.0,
+  "en": "Yuelai"
  },
  {
   "n": "王家庄",
   "py": "wangjiazhuang",
   "ini": "wjz",
   "x": 602.0,
-  "y": 320.0
+  "y": 320.0,
+  "en": "Wangjiazhuang"
  },
  {
   "n": "清溪河",
   "py": "qingxihe",
   "ini": "qxh",
   "x": 598.0,
-  "y": 292.0
+  "y": 292.0,
+  "en": "Qingxihe"
  },
  {
   "n": "刘家院子",
   "py": "liujiayuanzi",
   "ini": "ljyz",
   "x": 598.0,
-  "y": 268.0
+  "y": 268.0,
+  "en": "Liujiayuanzi"
  },
  {
   "n": "思源",
   "py": "siyuan",
   "ini": "sy",
   "x": 598.0,
-  "y": 244.0
+  "y": 244.0,
+  "en": "Siyuan"
  },
  {
   "n": "复兴",
   "py": "fuxing",
   "ini": "fx",
   "x": 598.0,
-  "y": 220.0
+  "y": 220.0,
+  "en": "Fuxing"
  },
  {
   "n": "红岩坪",
   "py": "hongyanping",
   "ini": "hyp",
   "x": 598.0,
-  "y": 196.0
+  "y": 196.0,
+  "en": "Hongyanping"
  },
  {
   "n": "沙河坝",
   "py": "shaheba",
   "ini": "shb",
   "x": 598.0,
-  "y": 172.0
+  "y": 172.0,
+  "en": "Shaheba"
  },
  {
   "n": "百乐园",
   "py": "baileyuan",
   "ini": "bly",
   "x": 1135.0,
-  "y": 890.0
+  "y": 890.0,
+  "en": "Baileyuan"
  },
  {
   "n": "桃花桥",
   "py": "taohuaqiao",
   "ini": "thq",
   "x": 1135.0,
-  "y": 945.0
+  "y": 945.0,
+  "en": "Taohuaqiao"
  },
  {
   "n": "重庆东站",
   "py": "chongqingdongzhan",
   "ini": "cqdz",
   "x": 1195.0,
-  "y": 985.0
+  "y": 985.0,
+  "en": "Chongqing East Railway Station"
  },
  {
   "n": "高滩岩",
   "py": "gaotanyan",
   "ini": "gty",
   "x": 283.62,
-  "y": 894.4
+  "y": 894.4,
+  "en": "Gaotanyan"
  },
  {
   "n": "天梨路",
   "py": "tianlilu",
   "ini": "tll",
   "x": 283.62,
-  "y": 855.0
+  "y": 855.0,
+  "en": "Tianlilu"
  },
  {
   "n": "土湾",
   "py": "tuwan",
   "ini": "tw",
   "x": 448.06,
-  "y": 834.0
+  "y": 834.0,
+  "en": "Tuwan"
  },
  {
   "n": "富华路",
   "py": "fuhualu",
   "ini": "fhl",
   "x": 575.0,
-  "y": 834.0
+  "y": 834.0,
+  "en": "Fuhualu"
  },
  {
   "n": "化龙桥",
   "py": "hualongqiao",
   "ini": "hlq",
   "x": 600.0,
-  "y": 810.0
+  "y": 810.0,
+  "en": "Hualongqiao"
  },
  {
   "n": "李家坪",
   "py": "lijiaping",
   "ini": "ljp",
   "x": 600.0,
-  "y": 780.0
+  "y": 780.0,
+  "en": "Lijiaping"
  },
  {
   "n": "蚂蝗梁",
   "py": "mahuangliang",
   "ini": "mhl",
   "x": 623.0,
-  "y": 754.4
+  "y": 754.4,
+  "en": "Mahuangliang"
  },
  {
   "n": "鲤鱼池",
   "py": "liyuchi",
   "ini": "lyc",
   "x": 781.2,
-  "y": 754.4
+  "y": 754.4,
+  "en": "Liyuchi"
  },
  {
   "n": "刘家台",
   "py": "liujiatai",
   "ini": "ljt",
   "x": 836.0,
-  "y": 754.4
+  "y": 754.4,
+  "en": "Liujiatai"
  },
  {
   "n": "溉澜溪",
   "py": "gailanxi",
   "ini": "glx",
   "x": 883.86,
-  "y": 678.34
+  "y": 678.34,
+  "en": "Gailanxi"
  },
  {
   "n": "何家梁",
   "py": "hejialiang",
   "ini": "hjl",
   "x": 956.0,
-  "y": 552.16
+  "y": 552.16,
+  "en": "Hejialiang"
  },
  {
   "n": "石盘河",
   "py": "shipanhe",
   "ini": "sph",
   "x": 956.0,
-  "y": 534.08
+  "y": 534.08,
+  "en": "Shipanhe"
  },
  {
   "n": "上湾路",
   "py": "shangwanlu",
   "ini": "swl",
   "x": 956.0,
-  "y": 516.0
+  "y": 516.0,
+  "en": "Shangwanlu"
  },
  {
   "n": "青岗坪",
   "py": "qinggangping",
   "ini": "qgp",
   "x": 935.0,
-  "y": 495.0
+  "y": 495.0,
+  "en": "Qinggangping"
  },
  {
   "n": "宝圣湖",
   "py": "baoshenghu",
   "ini": "bsh",
   "x": 915.0,
-  "y": 475.0
+  "y": 475.0,
+  "en": "Baoshenghu"
  },
  {
   "n": "兴科大道",
   "py": "xingkedadao",
   "ini": "xkdd",
   "x": 895.0,
-  "y": 455.0
+  "y": 455.0,
+  "en": "Xingke Ave."
  },
  {
   "n": "春华大道",
   "py": "chunhuadadao",
   "ini": "chdd",
   "x": 890.0,
-  "y": 400.0
+  "y": 400.0,
+  "en": "Chunhua Ave."
  },
  {
   "n": "兰桂大道",
   "py": "languidadao",
   "ini": "lgdd",
   "x": 890.0,
-  "y": 380.0
+  "y": 380.0,
+  "en": "Langui Ave."
  },
  {
   "n": "中央公园东",
   "py": "zhongyanggongyuandong",
   "ini": "zygyd",
   "x": 890.0,
-  "y": 360.0
+  "y": 360.0,
+  "en": "Central Park East"
  },
  {
   "n": "丛岩寺",
@@ -1621,259 +1851,296 @@
   "py": "huashigou",
   "ini": "hsg",
   "x": 890.0,
-  "y": 252.0
+  "y": 252.0,
+  "en": "Huashigou"
  },
  {
   "n": "兰花路",
   "py": "lanhualu",
   "ini": "lhl",
   "x": 743.0,
-  "y": 1020.0
+  "y": 1020.0,
+  "en": "Lanhualu"
  },
  {
   "n": "万寿路",
   "py": "wanshoulu",
   "ini": "wsl",
   "x": 762.1,
-  "y": 960.9
+  "y": 960.9,
+  "en": "Wanshoulu"
  },
  {
   "n": "后堡",
   "py": "houbao",
   "ini": "hb",
   "x": 781.2,
-  "y": 920.75
+  "y": 920.75,
+  "en": "Houbao"
  },
  {
   "n": "大礼堂",
   "py": "dalitang",
   "ini": "dlt",
   "x": 781.2,
-  "y": 839.03
+  "y": 839.03,
+  "en": "Chongqing People's Auditorium"
  },
  {
   "n": "龙头寺公园",
   "py": "longtousigongyuan",
   "ini": "ltsgy",
   "x": 781.2,
-  "y": 687.14
+  "y": 687.14,
+  "en": "Longtousi Park"
  },
  {
   "n": "民心佳园",
   "py": "minxinjiayuan",
   "ini": "mxjy",
   "x": 830.0,
-  "y": 565.0
+  "y": 565.0,
+  "en": "Minxinjiayuan"
  },
  {
   "n": "三亚湾",
   "py": "sanyawan",
   "ini": "syw",
   "x": 865.0,
-  "y": 530.0
+  "y": 530.0,
+  "en": "Sanyawan"
  },
  {
   "n": "环山公园",
   "py": "huanshangongyuan",
   "ini": "hsgy",
   "x": 1013.0,
-  "y": 516.0
+  "y": 516.0,
+  "en": "Huanshan Park"
  },
  {
   "n": "长河",
   "py": "changhe",
   "ini": "ch",
   "x": 1064.0,
-  "y": 516.0
+  "y": 516.0,
+  "en": "Changhe"
  },
  {
   "n": "江北机场T3航站楼",
   "py": "jiangbeijichangt3hangzhanlou",
   "ini": "jbjcthzl",
   "x": 1090.0,
-  "y": 475.0
+  "y": 475.0,
+  "en": "Terminal 3 of Jiangbei Airport"
  },
  {
   "n": "渝北广场",
   "py": "yubeiguangchang",
   "ini": "ybgc",
   "x": 1004.0,
-  "y": 360.0
+  "y": 360.0,
+  "en": "Yubei Square"
  },
  {
   "n": "鹿山",
   "py": "lushan",
   "ini": "ls",
   "x": 965.0,
-  "y": 360.0
+  "y": 360.0,
+  "en": "Lushan"
  },
  {
   "n": "中央公园",
   "py": "zhongyanggongyuan",
   "ini": "zygy",
   "x": 823.0,
-  "y": 360.0
+  "y": 360.0,
+  "en": "Central Park"
  },
  {
   "n": "井口",
   "py": "jingkou",
   "ini": "jk",
   "x": 300.0,
-  "y": 492.0
+  "y": 492.0,
+  "en": "Jingkou"
  },
  {
   "n": "礼学路",
   "py": "lixuelu",
   "ini": "lxl",
   "x": 370.0,
-  "y": 492.0
+  "y": 492.0,
+  "en": "Lixuelu"
  },
  {
   "n": "重光立交",
   "py": "chongguanglijiao",
   "ini": "cglj",
   "x": 574.84,
-  "y": 574.84
+  "y": 574.84,
+  "en": "Chongguanglijiao"
  },
  {
   "n": "金福路",
   "py": "jinfulu",
   "ini": "jfl",
   "x": 735.0,
-  "y": 565.0
+  "y": 565.0,
+  "en": "Jinfulu"
  },
  {
   "n": "果塘路",
   "py": "guotanglu",
   "ini": "gtl",
   "x": 810.0,
-  "y": 490.4
+  "y": 490.4,
+  "en": "Guotanglu"
  },
  {
   "n": "西南政法大学",
   "py": "xinanzhengfadaxue",
   "ini": "xnzfdx",
   "x": 850.0,
-  "y": 475.0
+  "y": 475.0,
+  "en": "Southwest University of (Political Science and Law)"
  },
  {
   "n": "双龙湖",
   "py": "shuanglonghu",
   "ini": "slh",
   "x": 1030.0,
-  "y": 475.0
+  "y": 475.0,
+  "en": "Shuanglonghu"
  },
  {
   "n": "天堡",
   "py": "tianbao",
   "ini": "tb",
   "x": 1190.0,
-  "y": 485.0
+  "y": 485.0,
+  "en": "Tianbao"
  },
  {
   "n": "龙港大道",
   "py": "longgangdadao",
   "ini": "lgdd",
   "x": 1235.0,
-  "y": 500.0
+  "y": 500.0,
+  "en": "Longgangdadao"
  },
  {
   "n": "福惠大道",
   "py": "fuhuidadao",
   "ini": "fhdd",
   "x": 1375.0,
-  "y": 465.0
+  "y": 465.0,
+  "en": "Fuhuidadao"
  },
  {
   "n": "两江影视城",
   "py": "liangjiangyingshicheng",
   "ini": "ljysc",
   "x": 1375.0,
-  "y": 395.0
+  "y": 395.0,
+  "en": "Liangjiang Movie City"
  },
  {
   "n": "石坪桥",
   "py": "shipingqiao",
   "ini": "spq",
   "x": 563.0,
-  "y": 1020.0
+  "y": 1020.0,
+  "en": "Shipingqiao"
  },
  {
   "n": "滩子口",
   "py": "tanzikou",
   "ini": "tzk",
   "x": 633.0,
-  "y": 1026.0
+  "y": 1026.0,
+  "en": "Tanzikou"
  },
  {
   "n": "黄桷坪",
   "py": "huangjueping",
   "ini": "hjp",
   "x": 644.0,
-  "y": 1048.0
+  "y": 1048.0,
+  "en": "Huangjueping"
  },
  {
   "n": "四川美术学院",
   "py": "sichuanmeishuxueyuan",
   "ini": "scmsxy",
   "x": 644.0,
-  "y": 1076.0
+  "y": 1076.0,
+  "en": "Sichuan Fine Arts Institute"
  },
  {
   "n": "电厂",
   "py": "dianchang",
   "ini": "dc",
   "x": 644.0,
-  "y": 1104.0
+  "y": 1104.0,
+  "en": "Dianchang"
  },
  {
   "n": "李家沱大桥",
   "py": "lijiatuodaqiao",
   "ini": "ljtdq",
   "x": 644.0,
-  "y": 1175.0
+  "y": 1175.0,
+  "en": "Lijiatuo Daqiao"
  },
  {
   "n": "重庆理工大学",
   "py": "chongqingligongdaxue",
   "ini": "cqlgdx",
   "x": 638.99,
-  "y": 1224.39
+  "y": 1224.39,
+  "en": "Chongqing University of Technology"
  },
  {
   "n": "花溪工业园",
   "py": "huaxigongyeyuan",
   "ini": "hxgyy",
   "x": 610.0,
-  "y": 1240.0
+  "y": 1240.0,
+  "en": "Huaxi Industrial Park"
  },
  {
   "n": "巴滨路湿地公园",
   "py": "babinlushidigongyuan",
   "ini": "bblsdgy",
   "x": 562.4,
-  "y": 1240.0
+  "y": 1240.0,
+  "en": "Babinlu Wetland Park"
  },
  {
   "n": "茄子溪",
   "py": "qiezixi",
   "ini": "qzx",
   "x": 500.0,
-  "y": 1240.0
+  "y": 1240.0,
+  "en": "Qiezixi"
  },
  {
   "n": "伏牛溪",
   "py": "funiuxi",
   "ini": "fnx",
   "x": 412.0,
-  "y": 1240.0
+  "y": 1240.0,
+  "en": "Funiuxi"
  },
  {
   "n": "金鳌山",
   "py": "jinaoshan",
   "ini": "jas",
   "x": 376.0,
-  "y": 1240.0
+  "y": 1240.0,
+  "en": "Jin'aoshan"
  },
  {
   "n": "跳磴南",
@@ -1887,90 +2154,103 @@
   "py": "shilinsi",
   "ini": "sls",
   "x": 286.39,
-  "y": 1256.2
+  "y": 1256.2,
+  "en": "Shilinsi"
  },
  {
   "n": "九龙园",
   "py": "jiulongyuan",
   "ini": "jly",
   "x": 241.61,
-  "y": 1256.2
+  "y": 1256.2,
+  "en": "Jiulongyuan"
  },
  {
   "n": "双福",
   "py": "shuangfu",
   "ini": "sf",
   "x": 193.8,
-  "y": 1256.2
+  "y": 1256.2,
+  "en": "Shuangfu"
  },
  {
   "n": "享堂",
   "py": "xiangtang",
   "ini": "xt",
   "x": 152.46,
-  "y": 1256.2
+  "y": 1256.2,
+  "en": "Xiangtang"
  },
  {
   "n": "江津高铁",
   "py": "jiangjingaotie",
   "ini": "jjgt",
   "x": 124.0,
-  "y": 1286.73
+  "y": 1286.73,
+  "en": "Jiangjin High-Speed (Railway)"
  },
  {
   "n": "圣泉寺",
   "py": "shengquansi",
   "ini": "sqs",
   "x": 124.0,
-  "y": 1312.34
+  "y": 1312.34,
+  "en": "Shengquansi"
  },
  {
   "n": "铜梁西",
   "py": "tongliangxi",
   "ini": "tlx",
   "x": 32.0,
-  "y": 232.0
+  "y": 232.0,
+  "en": "Tongliangxi"
  },
  {
   "n": "铜梁龙城天街",
   "py": "tonglianglongchengtianjie",
   "ini": "tllctj",
   "x": 32.0,
-  "y": 280.0
+  "y": 280.0,
+  "en": "Tongliang Longcheng Paradise Walk"
  },
  {
   "n": "科创新城",
   "py": "kechuangxincheng",
   "ini": "kcxc",
   "x": 32.0,
-  "y": 328.0
+  "y": 328.0,
+  "en": "Sci-Tech Innovation Center"
  },
  {
   "n": "庆隆",
   "py": "qinglong",
   "ini": "ql",
   "x": 32.0,
-  "y": 376.0
+  "y": 376.0,
+  "en": "Qinglong"
  },
  {
   "n": "大路",
   "py": "dalu",
   "ini": "dl",
   "x": 32.0,
-  "y": 424.0
+  "y": 424.0,
+  "en": "Dalu"
  },
  {
   "n": "河边",
   "py": "hebian",
   "ini": "hb",
   "x": 32.0,
-  "y": 520.0
+  "y": 520.0,
+  "en": "Hebian"
  },
  {
   "n": "璧城",
   "py": "bicheng",
   "ini": "bc",
   "x": 32.0,
-  "y": 568.0
+  "y": 568.0,
+  "en": "Bicheng"
  }
 ]

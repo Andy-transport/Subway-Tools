@@ -1125,7 +1125,14 @@
 		.sp-count { padding: 6px 20px 2px; font-size: 12px; color: #888; }
 		.lang-en .sp-py, .lang-en .tr-sug-py { display: none; }
 		.sp-list { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 12px 64px; }
-		.sp-row { padding: 12px 8px; border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
+		/* 26H04 (user: switching to the Search tab sometimes hitches):
+		   the station list is 421 rows; content-visibility lets the
+		   browser skip layout/paint for off-screen rows so showing
+		   the panel only lays out the first screenful. `auto` in
+		   contain-intrinsic-size remembers each row's real height
+		   after first render (63px is the pre-render estimate:
+		   12+20+2+16+12+1). Ignored gracefully pre-Safari-18. */
+		.sp-row { padding: 12px 8px; border-bottom: 1px solid rgba(0, 0, 0, 0.06); content-visibility: auto; contain-intrinsic-size: auto 63px; }
 		.sp-name { font-size: 17px; color: #111; }
 		.sp-py { font-size: 13px; color: #888; text-transform: capitalize; margin-top: 2px; }
 		.tt-list-wrap .sp-row { display: flex; align-items: center; gap: 12px; }
@@ -1405,6 +1412,14 @@
 		.map-state-text { font-size: 14px; color: #888; margin-bottom: 12px; }
 		html.dark .map-state-text { color: #aaa; }
 		.map-state-btn { padding: 8px 20px; border: 1px solid #007aff; border-radius: 20px; background: none; color: #007aff; font-size: 15px; cursor: pointer; }
+		/* 26H04: not-downloaded prompt — two native Liquid Glass
+		   buttons ride these slots (web buttons are the browser
+		   fallback); the loading spinner rides .map-spin-slot. */
+		.map-prompt-btns { display: flex; justify-content: center; gap: 16px; }
+		.map-prompt-slot { display: block; width: 96px; height: 38px; flex: none; }
+		.map-prompt-slot .map-state-btn { width: 100%; height: 100%; padding: 0; }
+		.map-state-btn-cancel { border-color: rgba(120,120,128,0.5); color: inherit; }
+		.map-spin-slot { display: block; width: 40px; height: 40px; margin: 0 auto 12px; }
 		html.dark .map-state-btn { border-color: #0a84ff; color: #0a84ff; }
 		.more-row > span.more-glyph-icon:first-of-type { flex: none; }
 		.more-row > span.more-glyph-icon + span { flex: 1; }
@@ -1446,6 +1461,8 @@
 		.more-bj-type { padding-left: 36px; font-size: 15px; }
 		.more-bj-type .more-city-name { gap: 8px; }
 		.more-sub-head { display: flex; align-items: center; gap: 12px; padding: 4px 0 14px; }
+		.flow-refresh-btn { margin-left: auto; border: none; border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 600; background: rgba(120,120,128,0.14); color: inherit; cursor: pointer; }
+		.flow-refresh-btn:disabled { opacity: 0.55; cursor: default; }
 		.more-sub-back { width: 34px; height: 34px; border-radius: 50%; background: rgba(120, 120, 128, 0.24); border: none; color: #000; font-size: 22px; font-weight: 600; line-height: 1; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; flex: none; }
 		html.dark .more-sub-back { background: rgba(255, 255, 255, 0.16); color: #fff; }
 		.more-sub-title { font-size: 28px; font-weight: 700; color: #000; }
@@ -1463,8 +1480,12 @@
 		   enter fade at ~35% progress, no residual layer). */
 		.more-sub-enter-active { transition: transform .28s ease; }
 		/* 26D105: closing a sub-view (back button or left-edge swipe)
-		   runs slower and eases out, per the user's request. */
-		.more-sub-leave-active { transition: transform .45s ease-out; }
+		   runs slower and eases out, per the user's request.
+		   26H04 (user: 「左上角按钮的滑动速率改为和右滑返回一样」):
+		   the button-triggered leave now matches the swipe-back
+		   release slide (edgeAnimateTo: 250ms, easeOutCubic
+		   1-(1-p)^3 == cubic-bezier(.33,1,.68,1)). Was .45s ease-out. */
+		.more-sub-leave-active { transition: transform .25s cubic-bezier(.33,1,.68,1); }
 		/* 26F130 (fold-in 5): a LEAVING sub-page must overlay the
 		   sheet, not sit in flow after .more-main — in flow its top
 		   (the profile avatar) peeked above the tab bar on the
@@ -1744,9 +1765,15 @@
 		   single pinned badge). */
 		.tr-field { display: flex; align-items: flex-start; gap: 10px; padding: 13px 10px; }
 		.tr-field + .tr-field { border-top: 1px solid rgba(0, 0, 0, 0.06); }
-		.tr-field-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-		.tr-field-line1 { display: flex; align-items: center; gap: 10px; }
-		.tr-field-lines { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+		/* 26H04: badges flow inline after the station name on the
+		   same row (user: 「放到和文字统一水平面 当放不下的时候放到
+		   第二行」) — the column becomes a wrapping row; the badge
+		   container wraps to row 2 only on overflow. Mirrors the
+		   native layoutTransferBadges line1/line2 placement so the
+		   reported card height tracks. */
+		.tr-field-col { flex: 1; min-width: 0; display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 10px; row-gap: 6px; }
+		.tr-field-line1 { display: flex; align-items: center; gap: 10px; flex: 0 1 auto; min-width: 0; }
+		.tr-field-lines { display: flex; gap: 4px; flex-wrap: wrap; flex: 0 0 auto; }
 		.tr-field-lines .ln-badge { padding: 5px 10px 5px 9px; gap: 6px; border-radius: 8px; height: auto; flex: none; }
 		.tr-field-lines .ln-num { font-size: 16px; }
 		.tr-field-lines .ln-zh { font-size: 10.5px; }
@@ -1772,7 +1799,11 @@
 		.tr-label { font-size: 15px; color: #888; flex: none; margin-top: 2px; }
 		.tr-value { font-size: 17px; font-weight: 600; color: #111; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 		.tr-value.empty { color: #aaa; font-weight: 400; }
-		.tr-input { flex: 1; min-width: 0; border: none; background: transparent; outline: none; font-size: 17px; font-weight: 600; color: #111; -webkit-text-fill-color: #111; caret-color: #111; padding: 0; -webkit-appearance: none; }
+		/* 26H04: the input shrink-wraps its text (field-sizing) so
+		   the badges sit right after the name; engines without
+		   field-sizing keep the default input width and the badges
+		   simply wrap sooner. */
+		.tr-input { flex: 0 1 auto; field-sizing: content; min-width: 90px; max-width: 100%; border: none; background: transparent; outline: none; font-size: 17px; font-weight: 600; color: #111; -webkit-text-fill-color: #111; caret-color: #111; padding: 0; -webkit-appearance: none; }
 		.tr-input::placeholder { color: #aaa; font-weight: 400; }
 		.tr-clear { flex: none; width: 22px; height: 22px; border-radius: 50%; border: none; background: rgba(0, 0, 0, 0.08); color: #666; font-size: 12px; line-height: 1; padding: 0; display: flex; align-items: center; justify-content: center; }
 		/* 26E121 A: flex: none is load-bearing. The dropdown is an
@@ -1874,9 +1905,11 @@
 		.trd-summary-badges { margin-top: 8px; display: flex; gap: 6px; align-items: center; }
 		/* 26H03 Item L: native 中国铁路 button slot (right end of
 		   the badges row); in native mode the UIButton overlays
-		   this empty box, in browser mode the .rail-btn shows. */
+		   this empty box, in browser mode the .rail-btn shows.
+		   26H04: widened 88 -> 104px — the native glass button
+		   now carries the 12306 app icon left of the title. */
 		.trd-ext-btns { margin-left: auto; display: flex; gap: 6px; flex: none; align-items: center; }
-		#railBtnSlot { width: 88px; height: 28px; display: block; flex: none; }
+		#railBtnSlot { width: 104px; height: 28px; display: block; flex: none; }
 		#airportBtnSlot { width: 88px; height: 28px; display: block; flex: none; }
 		.rail-btn { width: 100%; height: 100%; border: none; border-radius: 14px; background: rgba(0, 122, 255, 0.12); color: #007aff; font-size: 13px; font-weight: 600; cursor: pointer; }
 		.trd-dest-label { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; color: var(--text2, #6e6e73); }
@@ -2429,7 +2462,7 @@
 				<div class="sp-list">
 					<div class="sp-row" v-for="st in filteredStations" :key="st.n" @click="goStation(st)">
 						<div class="sp-name">{{ stName(st) }}</div>
-						<div class="sp-py">{{ st.py }}</div>
+						<div class="sp-py">{{ stSub(st) }}</div>
 					</div>
 					<div class="sp-empty" v-if="filteredStations.length === 0">{{ t('search.empty') }}</div>
 				</div>
@@ -2608,7 +2641,7 @@
 					<div class="tr-sug-row" v-for="opt in suggestList" :key="opt.st.n" :class="{ many: opt.lines.length >= 3 }" @click="pickSuggest(opt)">
 						<span class="tr-sug-name">{{ stName(opt.st) }}</span>
 						<span class="tr-sug-lines"><span class="ln-badge" v-for="ln in opt.lines" :key="ln.key" :class="{ named: badgeParts(ln).named, locked: sugLineLocked(opt, ln) }" :style="{ background: '#' + ln.color, color: ln.text }" @click.stop="pickSuggestLine(opt, ln)"><span class="ln-num">{{ badgeParts(ln).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(ln).top }}</span><span class="ln-en">{{ badgeParts(ln).bottom }}</span></span></span></span>
-						<span class="tr-sug-py">{{ opt.st.py }}</span>
+						<span class="tr-sug-py">{{ stSub(opt.st) }}</span>
 					</div>
 					<div class="tr-sug-hint" v-if="suggestList.length === 0 && (!nativeApp || (suggestFor === 'from' ? (fromQueryLive || fromQuery) : (toQueryLive || toQuery)))">{{ (suggestFor === 'from' ? (fromQueryLive || fromQuery) : (toQueryLive || toQuery)) ? t('tr.noStation') : t('tr.typeHint') }}</div>
 				</div>
@@ -2873,6 +2906,7 @@
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="showFlowSub = false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
 						<div class="more-sub-title">{{ t('more.flow') }}</div>
+						<button class="flow-refresh-btn" v-if="!nativeApp" :disabled="flowRefreshing" @click="manualRefreshFlowDaily">{{ flowRefreshing ? t('flow.refreshing') : t('flow.refresh') }}</button>
 					</div>
 					<div class="more-card">
 						<template v-for="f in flowList" :key="f.key">
@@ -2975,7 +3009,7 @@
 						 tap-to-reveal-build behaviour. -->
 					<div class="more-card">
 						<div class="more-row"><span>{{ t('app.name') }}</span></div>
-						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.1.0 (26H03)' : '1.1.0'}) }}</span></div>
+						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.1.0 (26H04)' : '1.1.0'}) }}</span></div>
 					</div>
 					<div class="more-card">
 						<div class="more-row" @click="openAppearance"><span class="more-glyph-icon" :style="{ '--gi': 'url(' + appearanceIcon + ')' }"></span><span>{{ t('more.appearance') }}</span><span class="more-chev">›</span></div>
@@ -3019,7 +3053,7 @@
 						<img class="more-about-icon" :src="appIconNow" alt="">
 						<div class="more-about-name">{{ t('app.name') }}</div>
 						<div class="more-about-tag">{{ t('more.about.desc') }}</div>
-						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.1.0 (26H03)' : '1.1.0'}) }}</div>
+						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.1.0 (26H04)' : '1.1.0'}) }}</div>
 					</div>
 					<div class="more-disclaimer">{{ t('more.about.disclaimer') }}</div>
 					<div class="more-card">
@@ -3134,7 +3168,18 @@
 	<button class="map-state-btn" @click="ensureMap(city)">{{ t('map.retry') }}</button>
 </div>
 <div class="map-state" v-else-if="tab === 'map' && !curr.svgDom && mapState[city] === 'loading'">
-	<div class="map-state-text">{{ t('map.downloading') }}</div>
+	<span id="mapSpinSlot" class="map-spin-slot"></span>
+	<div class="map-state-text" v-if="!nativeApp">{{ t('map.downloading') }}</div>
+</div>
+<!-- 26H04: current city's map deleted / never downloaded — ask
+     before downloading (native glass buttons over the slots;
+     取消 dismisses for this map-tab visit only). -->
+<div class="map-state" v-else-if="mapPromptShow">
+	<div class="map-state-text">{{ t('map.notDownloaded') }}</div>
+	<div class="map-prompt-btns">
+		<span id="mapConfirmSlot" class="map-prompt-slot"><button class="map-state-btn" v-if="!nativeApp" @click="confirmMapDownload">{{ t('map.confirm') }}</button></span>
+		<span id="mapCancelSlot" class="map-prompt-slot"><button class="map-state-btn map-state-btn-cancel" v-if="!nativeApp" @click="dismissMapPrompt">{{ t('native.cancel') }}</button></span>
+	</div>
 </div>
 <span id="svgDiv" v-html="curr.svgDom"></span>
 <!-- 26E124: the map station card is rendered ENTIRELY natively
@@ -3202,6 +3247,9 @@ var I18N = {
   'map.download': ['下载', '下載', 'Download'],
   'map.delete': ['删除', '刪除', 'Delete'],
   'map.downloading': ['正在下载线路图…', '正在下載線路圖…', 'Downloading line map…'],
+  'map.notDownloaded': ['该城市未下载，是否立即下载？', '該城市未下載，是否立即下載？', 'This city is not downloaded. Download it now?'],
+  'map.confirm': ['确认', '確認', 'Confirm'],
+  'map.loading': ['加载中', '加載中', 'Loading'],
   'map.downloadingShort': ['下载中…', '下載中…', 'Downloading…'],
   'map.downloadingCount': ['正在下载 {done}/{total}', '正在下載 {done}/{total}', 'Downloading {done}/{total}'],
   'map.downloadedCount': ['已下载 {n}/29 张线路图', '已下載 {n}/29 張線路圖', 'Downloaded {n}/29 line maps'],
@@ -3564,7 +3612,9 @@ var I18N = {
   'flow.lines': ['各线日均客流', '各線日均客流', 'Daily average by line'],
   'flow.stations': ['客流较大车站', '客流較大車站', 'Busiest stations'],
   'flow.current': ['当前城市', '當前城市', 'Current city'],
-  'flow.note': ['口径：日均与年客流默认 2024 年（哈尔滨为 2025 年）；单日最高为截至 2026-11-28 的历史纪录。标「推算」的日均由已核实的年总量除以当年天数算得，非来源明示。各线与车站数据仅收录来源明示的数值，缺失即不显示。', '口徑：日均與年客流默認 2024 年（哈爾濱為 2025 年）；單日最高為截至 2026-11-28 的歷史紀錄。標「推算」的日均由已核實的年總量除以當年天數算得，非來源明示。各線與車站數據僅收錄來源明示的數值，缺失即不顯示。', 'Scope: daily averages and annual ridership are 2024 unless noted (Harbin: 2025); single-day records are all-time highs as of 2026-11-28. A daily average marked “derived” is computed from the verified annual total divided by the days in that year, not stated directly by the source. Per-line and station figures appear only where a source states them.'],
+  'flow.refresh': ['刷新', '刷新', 'Refresh'],
+  'flow.refreshing': ['刷新中…', '刷新中…', 'Refreshing…'],
+  'flow.note': ['口径：日均与年客流默认 2025 年；单日最高为截至 2026-11-29 的历史纪录。标「推算」的日均由已核实的年总量除以当年天数算得，非来源明示。各线与车站数据仅收录来源明示的数值，缺失即不显示。', '口徑：日均與年客流默認 2025 年；單日最高為截至 2026-11-29 的歷史紀錄。標「推算」的日均由已核實的年總量除以當年天數算得，非來源明示。各線與車站數據僅收錄來源明示的數值，缺失即不顯示。', 'Scope: daily averages and annual ridership are 2025 unless noted; single-day records are all-time highs as of 2026-11-29. A daily average marked “derived” is computed from the verified annual total divided by the days in that year, not stated directly by the source. Per-line and station figures appear only where a source states them.'],
   'ranking.km': ['{n} 公里', '{n} 公里', '{n} km'],
   'ranking.src': ['来源：{s} · {d}', '來源：{s} · {d}', 'Source: {s} · {d}'],
   'ranking.note': ['口径：各市官方头条运营总里程（各市官方公布，含其自报的市域线、磁浮、有轨电车等制式）。本表按头条口径汇总，与交通运输部全国总计（11,992.5 公里）口径不同，不可直接比较。咸阳、昆山、海宁、句容为跨市线路属地段，里程已分别计入西安、上海（及苏州）、杭州、南京的头条总数，为避免重复计算不单独列名次。', '口徑：各市官方頭條營運總里程（各市官方公布，含其自報的市域線、磁浮、有軌電車等制式）。本表按頭條口徑彙總，與交通運輸部全國總計（11,992.5 公里）口徑不同，不可直接比較。咸陽、昆山、海寧、句容為跨市線路屬地段，里程已分別計入西安、上海（及蘇州）、杭州、南京的頭條總數，為避免重複計算不單獨列名次。', 'Scope: each city’s official headline total operating mileage (as published by the city, including modes it counts such as suburban lines, maglev and trams). Summed on this headline basis, the table differs in scope from the Ministry of Transport national total (11,992.5 km) and the two are not directly comparable. Xianyang, Kunshan, Haining and Jurong are segments of cross-city lines whose mileage is already counted in the Xi’an, Shanghai (and Suzhou), Hangzhou and Nanjing headlines respectively, so they are not ranked separately.'],
@@ -4248,6 +4298,7 @@ function titlePy(py) {
 					showFlowSub: false,
 					flowCities: (window.FLOW_SEED && window.FLOW_SEED.cities) || [],
 					flowSel: '',
+					flowRefreshing: false,
 						structQuery: '',
 						structStation: null,
 						structKind: 'spatial',
@@ -4488,6 +4539,14 @@ function titlePy(py) {
 						// Beijing's default (track) map still comes from its
 						// own loadProd path; 'bj' here is the LINE map.
 						mapState: { bj: '', sy: '', sh: '', hb: '', dl: '', jh: '', cz: '', cq: '', cc: '', sz: '', cd: '', qd: '', sjz: '', tj: '', wx: '', ly: '', gz: '', nj: '', wh: '', hz: '', zz: '', xa: '', su: '', hf: '', jn: '', cs: '', fz: '', km: '', nc: '' },
+						// 26H04: not-downloaded prompt on the map tab.
+						// mapPromptDismissed = 取消 tapped this visit
+						// (reset on tab leave / city switch);
+						// mapIdbScanned gates the prompt until the
+						// launch IndexedDB scan has marked cached
+						// maps ready (no flash for downloaded cities).
+						mapPromptDismissed: false,
+						mapIdbScanned: false,
 						mapDownloadingAll: false,
 						mapDownloadProgress: null,
 						wxTimetable: (window.WX_TIMETABLE || {}),
@@ -4751,6 +4810,17 @@ function titlePy(py) {
 						relSel: -1,
 						verFull: false,
 						releaseNotes: [
+							{ v: '1.1.0 (26H04)', date: '2026-11-29', lines: [
+								['客流数据更新到2025年：各城市日均与年客流都换成了2025年数据', '客流數據更新到2025年：各城市日均與年客流都換成了2025年數據', 'Passenger Flow is updated to 2025: daily averages and annual ridership now use 2025 figures'],
+								['客流数据页新增刷新按钮：点一下就能重新拉取最新的昨日客流，不用退出重进', '客流數據頁新增刷新按鈕：點一下就能重新拉取最新的昨日客流，不用退出重進', 'Passenger Flow now has a refresh button — one tap re-fetches the latest yesterday ridership without leaving the page'],
+								['客流数据打开时会自动滚到当前城市那一行，不用自己往下找', '客流數據打開時會自動滾到當前城市那一行，不用自己往下找', 'Passenger Flow now opens scrolled to your current city’s row'],
+								['选站时站名旁边的英文改成直接同步线网图上的英文名，没有英文名的站仍显示拼音', '選站時站名旁邊的英文改成直接同步線網圖上的英文名，沒有英文名的站仍顯示拼音', 'The English next to station names when picking a station now comes straight from the network map; stations without a map English name still show pinyin'],
+								['路线详情的「中国铁路」按钮换成了液态玻璃样式，还加上了铁路12306的图标；「航空公司」按钮也同步换成液态玻璃', '路線詳情的「中國鐵路」按鈕換成了液態玻璃樣式，還加上了鐵路12306的圖標；「航空公司」按鈕也同步換成液態玻璃', 'The China Railway button in route details now uses the Liquid Glass style with the 12306 app icon; the Airlines button got the same glass look'],
+								['修复了北京地图重开App后会变回配线图的问题，现在会记住在设置里选好的地图类型', '修復了北京地圖重開App後會變回配線圖的問題，現在會記住在設定裏選好的地圖類型', 'Fixed the Beijing map reverting to the track layout on relaunch — it now keeps the map type chosen in Settings'],
+								['线路图没下载的城市，打开线路图时会先提示是否立即下载，不再是空白；下载和加载时地图中间会显示加载动画', '線路圖沒下載的城市，打開線路圖時會先提示是否立即下載，不再是空白；下載和加載時地圖中間會顯示加載動畫', 'Cities whose line map is not downloaded now ask before downloading instead of showing a blank map, and a loading spinner shows while a map downloads or loads'],
+								['左上角返回按钮的滑动速度改成和右滑返回一致', '左上角返回按鈕的滑動速度改成和右滑返回一致', 'The top-left back button’s slide now runs at the same speed as the swipe-back gesture'],
+								['换乘页选好站后，线路徽章改成跟在站名后面同一行，放不下才换到第二行', '換乘頁選好站後，線路徽章改成跟在站名後面同一行，放不下才換到第二行', 'After picking a station on the transfer page, its line badges now sit on the same row as the station name and only wrap to a second row when they do not fit']
+							] },
 							{ v: '1.1.0 (26H03)', date: '2026-11-29', lines: [
 								['换乘页选站时，卡片下方的提示框换成了系统搜索框，可以直接在里面输入站名、拼音或首字母选站', '換乘頁選站時，卡片下方的提示框換成了系統搜索框，可以直接在裏面輸入站名、拼音或首字母選站', 'When picking a station on the transfer page, the hint box below the card is now a system search field — type a station name, pinyin or initials right in it'],
 								['客流数据新增昨日各线客流：有官方分线数据的城市（如北京）可看每条线昨天的客流', '客流數據新增昨日各線客流：有官方分線數據的城市（如北京）可看每條線昨天的客流', 'Passenger Flow now breaks yesterday’s ridership down by line where official per-line figures exist (e.g. Beijing)'],
@@ -5104,6 +5174,12 @@ function titlePy(py) {
 						if (this.lang === 'zh-Hant') return toHant(st.n);
 						return st.n;
 					},
+					stSub(st) {
+						// 26H04: subtitle synced from the network map's English
+						// label (st.en) when present; pinyin fallback otherwise
+						if (!st) return '';
+						return st.en || st.py || '';
+					},
 					stNameStr(name) {
 						if (this.lang === 'zh-Hant') return toHant(name);
 						if (this.lang === 'en') { var p = this.pyFor(name); return p ? titlePy(p) : name; }
@@ -5284,6 +5360,11 @@ function titlePy(py) {
 						// 26E123 ⑧: the map station card belongs
 						// to the map tab only.
 						if (t !== 'map') this.mapCard = null;
+						// 26H04: leaving the map tab ends the visit —
+						// the not-downloaded prompt may show again on
+						// the next map-tab open (but never nags twice
+						// within one visit after 取消）.
+						if (t !== 'map') this.mapPromptDismissed = false;
 						if (t === 'stations') {
 							this.tab = 'stations';
 							this.showStations = true;
@@ -5679,6 +5760,40 @@ function titlePy(py) {
 					// whenever the detail is closed, the structure
 					// viewer is open, or the destination is not a
 					// railway station (destIsRailway).
+					// 26H04: map-tab prompt/loading bridge. Posts the
+					// prompt's two button slots (native Liquid Glass
+					// 确认/取消） or the loading spinner centre
+					// (native UIActivityIndicatorView + 加载中 label);
+					// 'none' hides all of them. Runs in the updated()
+					// frame batch like the other slot reporters.
+					reportMapStateFrame() {
+						var h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.mapStateFrame;
+						if (!h) return;
+						if (this.mapPromptShow) {
+							var cEl = document.getElementById('mapConfirmSlot'), xEl = document.getElementById('mapCancelSlot');
+							if (!cEl || !xEl) { h.postMessage({ mode: 'none' }); return; }
+							var cr = cEl.getBoundingClientRect(), xr = xEl.getBoundingClientRect();
+							h.postMessage({ mode: 'prompt',
+								confirm: { x: cr.left, y: cr.top, width: cr.width, height: cr.height, title: this.t('map.confirm') },
+								cancel: { x: xr.left, y: xr.top, width: xr.width, height: xr.height, title: this.t('native.cancel') } });
+							return;
+						}
+						if (this.tab === 'map' && !this.curr.svgDom && this.mapState[this.city] === 'loading') {
+							var sEl = document.getElementById('mapSpinSlot');
+							if (!sEl) { h.postMessage({ mode: 'none' }); return; }
+							var sr = sEl.getBoundingClientRect();
+							h.postMessage({ mode: 'loading', x: sr.left + sr.width / 2, y: sr.top + sr.height / 2, label: this.t('map.loading') });
+							return;
+						}
+						h.postMessage({ mode: 'none' });
+					},
+					confirmMapDownload() {
+						this.mapPromptDismissed = false;
+						this.downloadCityMap(this.city);
+					},
+					dismissMapPrompt() {
+						this.mapPromptDismissed = true;
+					},
 					reportRailBtnFrame() {
 						var h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.railBtnFrame;
 						if (!h) return;
@@ -5713,6 +5828,9 @@ function titlePy(py) {
 						// the city name). Normal user switches pass nothing
 						// and keep the early return.
 						if (c === this.city && !force) return;
+						// 26H04: a city switch is a fresh visit for the
+						// not-downloaded prompt.
+						this.mapPromptDismissed = false;
 						if (c === 'sy' && !this.syStations.length) return;
 						if (c === 'sh' && !this.shStations.length) return;
 						if (c === 'hb' && !this.hbStations.length) return;
@@ -6448,6 +6566,56 @@ function titlePy(py) {
 							.then(function (data) { if (timer) clearTimeout(timer); self.applyFlowDaily(data); })
 							.catch(function () { if (timer) clearTimeout(timer); /* offline: keep the cached copy */ });
 					},
+					// 26H04: manual refresh from the 客流数据 page header
+					// button — cache-busted re-fetch, updates 昨日客流 /
+					// 昨日各线客流 in place; fail-silent like the launch
+					// fetch. The native button's spinner rides the
+					// flowRefreshState bridge.
+					manualRefreshFlowDaily() {
+						if (this.flowRefreshing) return;
+						this.flowRefreshing = true;
+						this.postFlowRefreshState();
+						var self = this;
+						var done = function () { self.flowRefreshing = false; self.postFlowRefreshState(); };
+						if (!window.fetch) { done(); return; }
+						var ctrl = null, timer = null;
+						try {
+							if (typeof AbortController !== 'undefined') {
+								ctrl = new AbortController();
+								timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 8000);
+							}
+						} catch (e) { ctrl = null; }
+						fetch('https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@test/structure/web/flow-daily.json?t=' + Date.now(), { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+							.then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+							.then(function (data) { if (timer) clearTimeout(timer); self.applyFlowDaily(data); done(); })
+							.catch(function () { if (timer) clearTimeout(timer); done(); /* keep existing data */ });
+					},
+					postFlowRefreshState() {
+						try {
+							var h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.flowRefreshState;
+							if (h) h.postMessage({ loading: !!this.flowRefreshing });
+						} catch (e) {}
+					},
+					// 26H04: scroll the 客流数据 list so the current
+					// city's row sits at the top when the page opens
+					// (it is auto-expanded but may rank far down).
+					// No row (city has no flow data) -> do nothing.
+					scrollFlowToCurrent() {
+						var self = this;
+						this.$nextTick(function () {
+							try {
+								var sheet = document.getElementById('moreSheet');
+								var row = sheet && sheet.querySelector('.flow-row.cur');
+								if (!sheet || !row) return;
+								var sr = sheet.getBoundingClientRect();
+								var rr = row.getBoundingClientRect();
+								var pad = parseFloat(window.getComputedStyle(sheet).paddingTop);
+								if (!isFinite(pad)) pad = 0;
+								var target = sheet.scrollTop + (rr.top - sr.top) - pad - 44;
+								sheet.scrollTop = Math.max(0, target);
+							} catch (e) {}
+						});
+					},
 					flowDailyFor(key) {
 						var e = (this.flowDaily || {})[key];
 						return (e && typeof e.dailyWan === 'number' && typeof e.date === 'string') ? e : null;
@@ -6642,6 +6810,10 @@ function titlePy(py) {
 									if (!msg.title && ttT) msg.ttTitle = ttT;
 									var sheet = document.getElementById(msg.title ? 'moreSheet' : (msg.ttTitle ? 'timetablePanel' : ''));
 									msg.scrolled = sheet ? (sheet.scrollTop > 8) : false;
+									// 26H04: the 客流数据 page carries a native
+									// refresh button in the strip — flag it so
+									// the native side shows it only there
+									if (self.tab === 'more' && self.showFlowSub) msg.flow = true;
 								} catch (e) {}
 								h.postMessage(msg);
 							});
@@ -9810,11 +9982,21 @@ function titlePy(py) {
 					sortByLineOrder(list) {
 						var R = this.routes;
 						if (!R || !R.lines || !list.length) return list;
-						var rank = {}, pos = {};
-						var keys = Object.keys(R.lines);
-						for (var li = 0; li < keys.length; li++) {
-							var sts = (R.lines[keys[li]] || {}).stations || [];
-							for (var si = 0; si < sts.length; si++) if (rank[sts[si]] === undefined) { rank[sts[si]] = li; pos[sts[si]] = si; }
+						// 26H04: rank/pos depend only on the routes object —
+						// cache them per routes identity instead of rebuilding
+						// on every call (filteredStations re-evaluates per
+						// query keystroke; the Search-tab switch hitch).
+						var rank, pos;
+						if (this._lineRankCache && this._lineRankCache.routes === R) {
+							rank = this._lineRankCache.rank; pos = this._lineRankCache.pos;
+						} else {
+							rank = {}; pos = {};
+							var keys = Object.keys(R.lines);
+							for (var li = 0; li < keys.length; li++) {
+								var sts = (R.lines[keys[li]] || {}).stations || [];
+								for (var si = 0; si < sts.length; si++) if (rank[sts[si]] === undefined) { rank[sts[si]] = li; pos[sts[si]] = si; }
+							}
+							this._lineRankCache = { routes: R, rank: rank, pos: pos };
 						}
 						return list.map(function (st, i) { return { st: st, i: i }; }).sort(function (a, b) {
 							var ra = rank[a.st.n] === undefined ? 9999 : rank[a.st.n];
@@ -10433,7 +10615,7 @@ function titlePy(py) {
 						if (!h || !this.releaseNotes.length) return;
 						var seen = null;
 						try { seen = window.localStorage.getItem('metro-lastSeenVersion'); } catch (e) {}
-						if (seen === '26H03') return;
+						if (seen === '26H04') return;
 						var self = this;
 						var entry = this.releaseNotes[0];
 						h.postMessage({
@@ -11129,6 +11311,9 @@ function titlePy(py) {
 						if (this._edgeForceFinish) { try { this._edgeForceFinish(); } catch (e) {} }
 						var subs = ['showCitySub', 'showLangSub', 'showWhatsNewSub', 'showUpcomingSub', 'showRankingSub', 'showFlowSub', 'showAppearanceSub', 'showLocSub', 'showTrainSub', 'showGeneralSub', 'showBriefingSub', 'showAboutSub', 'showProfileSub'];
 						for (var i = 0; i < subs.length; i++) this[subs[i]] = (subs[i] === key);
+						// 26H04: opening 客流数据 auto-scrolls the
+						// current city's row into view at the top
+						if (key === 'showFlowSub') this.scrollFlowToCurrent();
 					},
 					// 26G137: true only when `key` is the ONLY open
 					// Settings sub-page — the native-switch frame
@@ -11552,6 +11737,13 @@ function titlePy(py) {
 					departIconThemed() { return this.darkNow ? this.departIconDark : this.departIcon; },
 					pinIconThemed() { return this.darkNow ? this.pinIcon : this.pinIconInk; },
 					historyForCity() { var c = this.city; return (this.searchHistory || []).filter(function (h) { return h.city === c; }); },
+					// 26H04: show the not-downloaded prompt on the map
+					// tab when the current city has no map (deleted /
+					// never downloaded), the launch cache scan has
+					// run, and the user hasn't dismissed it this visit.
+					mapPromptShow() {
+						return this.tab === 'map' && !this.curr.svgDom && this.mapState[this.city] === '' && !this.mapPromptDismissed && this.mapIdbScanned;
+					},
 					filteredStations() {
 						var q = this.query.trim().toLowerCase();
 						var list;
@@ -11935,9 +12127,9 @@ function titlePy(py) {
 					}
 					if (this.nativeApp) {
 						var self = this;
-						window.requestAnimationFrame(function() { self.reportTabsFrame(); self.reportTransferFrame(); self.reportDepartFrame(); self.reportStructBtnFrame(); self.reportRailBtnFrame(); self.reportAirportBtnFrame(); self.reportProfileFrame(); self.reportThemeFrame(); self.reportSwitchFrame(); self.reportCellularFrame(); self.reportStructFrame(); self.reportProfileFrame(); self.reportMapsDownloadFrame(); self.reportCityDownloadFrames(); self.reportSearchFieldFrames(); });
+						window.requestAnimationFrame(function() { self.reportTabsFrame(); self.reportTransferFrame(); self.reportDepartFrame(); self.reportStructBtnFrame(); self.reportRailBtnFrame(); self.reportAirportBtnFrame(); self.reportProfileFrame(); self.reportThemeFrame(); self.reportSwitchFrame(); self.reportCellularFrame(); self.reportStructFrame(); self.reportProfileFrame(); self.reportMapsDownloadFrame(); self.reportCityDownloadFrames(); self.reportSearchFieldFrames(); self.reportMapStateFrame(); });
 						clearTimeout(window._metroTabsTimer);
-						window._metroTabsTimer = setTimeout(function() { self.reportTabsFrame(); self.reportTransferFrame(); self.reportDepartFrame(); self.reportStructBtnFrame(); self.reportRailBtnFrame(); self.reportAirportBtnFrame(); self.reportProfileFrame(); self.reportThemeFrame(); self.reportSwitchFrame(); self.reportCellularFrame(); self.reportStructFrame(); self.reportProfileFrame(); self.reportMapsDownloadFrame(); self.reportCityDownloadFrames(); self.reportSearchFieldFrames(); }, 300);
+						window._metroTabsTimer = setTimeout(function() { self.reportTabsFrame(); self.reportTransferFrame(); self.reportDepartFrame(); self.reportStructBtnFrame(); self.reportRailBtnFrame(); self.reportAirportBtnFrame(); self.reportProfileFrame(); self.reportThemeFrame(); self.reportSwitchFrame(); self.reportCellularFrame(); self.reportStructFrame(); self.reportProfileFrame(); self.reportMapsDownloadFrame(); self.reportCityDownloadFrames(); self.reportSearchFieldFrames(); self.reportMapStateFrame(); }, 300);
 					}
 				},
 				mounted: function() {
@@ -12115,7 +12307,7 @@ function titlePy(py) {
 						return mapIdbGet('map:' + k).then(function(v) {
 							if (v) { var f = _ms.mapFieldFor(k); if (f) _ms[f] = v; _ms.mapState[k] = 'ready'; }
 						});
-					})).then(function() { _ms.reportMapState(); });
+					})).then(function() { _ms.mapIdbScanned = true; _ms.reportMapState(); });
 					var _lh0 = (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.langChanged);
 					if (_lh0) { _lh0.postMessage({ lang: this.lang, explicit: false }); }
 					// Sub-view scroll state for the native header
@@ -13043,9 +13235,15 @@ function titlePy(py) {
 			// offline build, clobbering the city mounted() restored from
 			// localStorage. Re-apply the saved non-Beijing city now so the
 			// map matches the pill. No-op when the saved city is Beijing.
+			// 26H04: Beijing with the 线路图 selected needs the same
+			// re-apply — loadProd always installs the 配线图 (env.prod),
+			// and neither restore called switchCity for Beijing, so a
+			// saved 'line' choice silently reverted to 配线图 on every
+			// relaunch (user report 2026-11-29).
 			try {
 				var _rc2 = (window._metroCommonCity ? window._metroCommonCity() : null) || window.localStorage.getItem('metro-city');
 				if (_rc2 && _rc2 !== 'bj' && window.metroApp && window.metroApp.switchCity) { window.metroApp.switchCity(_rc2, true); }
+				else if (window.metroApp && window.metroApp.bjMapType === 'line' && window.metroApp.switchCity) { window.metroApp.switchCity('bj', true); }
 			} catch (e) {}
 
 			// ================================================
@@ -13102,7 +13300,10 @@ function titlePy(py) {
 									// current when Beijing is the active city. Without
 									// this, loadProd clobbers the non-Beijing city
 									// mounted() restored from localStorage.
-									if (vm.city === 'bj') { vm.curr = env.prod; }
+									// 26H04: also keep off when the 线路图 is the
+									// selected Beijing map type — switchCity owns
+									// curr then (this XHR lands after the restore).
+									if (vm.city === 'bj' && vm.bjMapType !== 'line') { vm.curr = env.prod; }
 									//setPanZoom();
 								} else if (this.readyState == 4 && this.status != 0) {
 									env.prod.verInfo = "{ " + i18n('load.failed', savedLang()) + " }";
