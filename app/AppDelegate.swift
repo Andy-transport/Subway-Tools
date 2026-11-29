@@ -205,6 +205,28 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // (see setSubChromeVisible) — bumped on every show/hide call so
     // a stale watchdog can never cut a newer fade short.
     var subChromeHideGen = 0
+    // 26H05: while a sub-page slide transition runs, native
+    // switches stay hidden (their reported frames are layout
+    // positions, so mid-slide they would float at the settled
+    // spot over the still-moving page — user screenshots
+    // 2026-11-29). Frame reports after this instant re-show them.
+    var subTransitionUntil: Date = .distantPast
+    // 26H05: Liquid Glass opacity settings (user 2026-11-29,
+    // 外观 → Liquid Glass module, four sliders 总/底栏/通用/
+    // 线路查询）. Values are OPACITY 0...1 per scope; 0 keeps
+    // the system glass untouched. 线路查询 defaults to 0.4 so
+    // the map tap card reads over the map (user: 过于透明）.
+    // Persisted in UserDefaults; the web mirrors them in
+    // localStorage and syncs over the "glassSettings" bridge.
+    var glassTab: Double = UserDefaults.standard.object(forKey: "metro-glass-tab") as? Double ?? 0
+    var glassGeneral: Double = UserDefaults.standard.object(forKey: "metro-glass-general") as? Double ?? 0
+    var glassQuery: Double = UserDefaults.standard.object(forKey: "metro-glass-query") as? Double ?? 0.4
+    var tabAppearance: UITabBarAppearance?
+    // Registered glass effect views per scope, rebuilt with a
+    // tinted effect whenever a slider moves (see
+    // applyGlassSettings). All call sites are persistent UI.
+    var generalGlassViews: [UIVisualEffectView] = []
+    var queryGlassViews: [UIVisualEffectView] = []
     var subDockTitle: String?
     // True while a structurally static sub-view is open (About, 通用
     // and the web fallbacks for 外观/语言 — pages whose content fits
@@ -902,6 +924,11 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         "more.theme.dark": ["深色", "深色", "Dark"],
         "more.theme.auto": ["自动", "自動", "Automatic"],
         "more.appearance": ["外观", "外觀", "Appearance"],
+        "more.glass": ["Liquid Glass", "Liquid Glass", "Liquid Glass"],
+        "more.glass.master": ["总", "總", "All"],
+        "more.glass.tab": ["底栏", "底欄", "Tab Bar"],
+        "more.glass.general": ["通用", "通用", "General"],
+        "more.glass.query": ["线路查询", "路線查詢", "Route Query"],
         "more.lang": ["语言", "語言", "Language"],
         "more.lang.system": ["跟随系统", "跟隨系統", "Follow System"],
         "more.lang.hans": ["简体中文", "簡體中文", "Simplified Chinese"],
@@ -1115,6 +1142,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         config.userContentController.add(self, name: "structBtnFrame") // 26F129 J
         config.userContentController.add(self, name: "railBtnFrame") // 26H03 Item L
         config.userContentController.add(self, name: "flowRefreshState") // 26H04
+        config.userContentController.add(self, name: "glassSettings") // 26H05
         config.userContentController.add(self, name: "mapStateFrame") // 26H04
         config.userContentController.add(self, name: "airportBtnFrame") // 26H03 Item M
         config.userContentController.add(self, name: "searchFieldFrame") // 26F130 fold-in 8
@@ -1201,6 +1229,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             // modes; the selected item is system blue via
             // tabBar.tintColor (26E112: no longer the city accent).
             let appearance = UITabBarAppearance()
+            tabAppearance = appearance // 26H05: kept so the Liquid Glass 底栏 slider can re-tint it live
             if UIDevice.current.userInterfaceIdiom == .pad {
                 // iPad top capsule — UNCHANGED (26E115 does not touch
                 // the iPad bar): the transparent background with the
@@ -1576,6 +1605,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         }
 
         setupNativePills()
+        // 26H05: apply persisted Liquid Glass opacities (tab bar
+        // tint + registered glass surfaces) once everything exists.
+        applyGlassSettings()
         // Splash fallback: if the web never posts splashDone, reveal the
         // controls after 4s anyway.
         DispatchQueue.main.asyncAfter(deadline: .now() + 4.0) { [weak self] in
@@ -1623,6 +1655,12 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // "black bars top and bottom" the user reported.
         refreshSplashImage()
         webView.addObserver(self, forKeyPath: "canGoBack", options: .new, context: nil)
+        // 26H05: App Intents in-process deep links (ported from
+        // the formal line, 26C101): perform() posts this
+        // notification and stashes the URL in UserDefaults; the
+        // didBecomeActive consume covers a cold start.
+        NotificationCenter.default.addObserver(self, selector: #selector(handleIntentDeepLink(_:)), name: SubwayDeepLink.notification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(consumePendingIntentDeepLink), name: UIApplication.didBecomeActiveNotification, object: nil)
         loadMap()
         // iPhone Duo sidebar (build 63): pick sidebar vs bottom tab
         // bar for the launch width; viewDidLayoutSubviews re-picks it
@@ -1916,10 +1954,15 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             }
             self.view.bringSubviewToFront(glass)
             if let button = self.subViewBackButton { self.view.bringSubviewToFront(button) }
+            // 26H05: the flow refresh button must ride above the
+            // glass too — without this the strip (brought front
+            // above) swallowed its taps (user: 点不动).
+            if let flowBtn = self.flowRefreshButton, !flowBtn.isHidden { self.view.bringSubviewToFront(flowBtn) }
             self.dockSubViewBackButton()
         } else if chromeUp {
             glass.isHidden = true
             if let button = self.subViewBackButton { self.view.bringSubviewToFront(button) }
+            if let flowBtn = self.flowRefreshButton, !flowBtn.isHidden { self.view.bringSubviewToFront(flowBtn) }
             self.dockSubViewBackButton()
         }
         if animated {
@@ -1946,6 +1989,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         view.bringSubviewToFront(tabBar)
         if let glass = subHeaderGlass { view.bringSubviewToFront(glass) }
         if let button = subViewBackButton { view.bringSubviewToFront(button) }
+        if let flowBtn = flowRefreshButton, !flowBtn.isHidden { view.bringSubviewToFront(flowBtn) }
     }
 
     func setSubScrolled(_ scrolled: Bool) {
@@ -2029,6 +2073,11 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // along with the scroll-hide of the strip itself.
         subChromeOpen = visible
         subViewEdgePan?.isEnabled = visible
+        // 26H05: hide the native switches for the slide (see
+        // subTransitionUntil) — the settle sweep re-reports
+        // their frames once the page rests.
+        subTransitionUntil = Date().addingTimeInterval(0.35)
+        hideCellularSwitch(); hideWifiSwitch()
         // 26G140: every show/hide supersedes earlier fade work.
         subChromeHideGen += 1
         if visible {
@@ -2094,7 +2143,10 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
                 return
             }
             subChromeClosing = true
-            UIView.animate(withDuration: 0.45, delay: 0, options: [.curveEaseOut], animations: {
+            // 26H05: 0.25s to match the web leave (.25s since
+            // 26H04) — the old 0.45s fade lagged the slide and
+            // read as 卡顿返回 on device.
+            UIView.animate(withDuration: 0.25, delay: 0, options: [.curveEaseOut], animations: {
                 glass.alpha = 0
                 button.alpha = 0
                 self.flowRefreshButton?.alpha = 0
@@ -2243,10 +2295,27 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
                     lightTitle: self.L("more.theme.light"),
                     darkTitle: self.L("more.theme.dark"),
                     autoTitle: self.L("more.theme.auto"),
-                    appearanceTitle: self.L("more.appearance")
+                    appearanceTitle: self.L("more.appearance"),
+                    glassTitle: self.L("more.glass"),
+                    glassMasterTitle: self.L("more.glass.master"),
+                    glassTabTitle: self.L("more.glass.tab"),
+                    glassGeneralTitle: self.L("more.glass.general"),
+                    glassQueryTitle: self.L("more.glass.query")
                 )
                 picker.onThemeChange = { [weak self] key in
                     self?.applyAppearanceTheme(key)
+                }
+                // 26H05: Liquid Glass sliders — native picker is
+                // the primary UI; values apply live.
+                picker.configureGlass(tab: self.glassTab, general: self.glassGeneral, query: self.glassQuery)
+                picker.onGlassChange = { [weak self] scope, value in
+                    guard let self = self else { return }
+                    switch scope {
+                    case "tab": self.setGlassOpacity(tab: value)
+                    case "general": self.setGlassOpacity(general: value)
+                    case "query": self.setGlassOpacity(query: value)
+                    default: break
+                    }
                 }
                 picker.lightPreview.refreshPoster(city: self.currentCity)
                 picker.darkPreview.refreshPoster(city: self.currentCity)
@@ -2287,8 +2356,8 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         guard let picker = appearanceView else { return }
         appearanceView = nil
         setSubViewBackButtonVisible(false)
-        // 26D105: slower, ease-out close (matches the shared back path).
-        UIView.animate(withDuration: 0.45, delay: 0, options: [.curveEaseOut], animations: {
+        // 26H05: 0.25s, matching the shared back path.
+        UIView.animate(withDuration: 0.25, delay: 0, options: [.curveEaseOut], animations: {
             picker.alpha = 0
             picker.transform = CGAffineTransform(translationX: 24, y: 0)
         }, completion: { _ in picker.removeFromSuperview() })
@@ -2361,8 +2430,8 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         guard let picker = languageView else { return }
         languageView = nil
         setSubViewBackButtonVisible(false)
-        // 26D105: slower, ease-out close (matches the shared back path).
-        UIView.animate(withDuration: 0.45, delay: 0, options: [.curveEaseOut], animations: {
+        // 26H05: 0.25s, matching the shared back path.
+        UIView.animate(withDuration: 0.25, delay: 0, options: [.curveEaseOut], animations: {
             picker.alpha = 0
             picker.transform = CGAffineTransform(translationX: 24, y: 0)
         }, completion: { _ in picker.removeFromSuperview() })
@@ -3273,7 +3342,16 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
                     let name = (item["name"] as? String) ?? ""
                     if name.isEmpty { continue }
                     let idx = i
-                    actions.append(UIAction(title: name) { [weak self] _ in
+                    // 26H05: each airline's own app icon rides
+                    // in the menu (bundled air-<slug>.png).
+                    var img: UIImage? = nil
+                    if let slug = item["icon"] as? String, !slug.isEmpty,
+                       let raw = UIImage(named: "air-" + slug) {
+                        let sz = CGSize(width: 24, height: 24)
+                        let r = UIGraphicsImageRenderer(size: sz)
+                        img = r.image { _ in raw.draw(in: CGRect(origin: .zero, size: sz)) }.withRenderingMode(.alwaysOriginal)
+                    }
+                    actions.append(UIAction(title: name, image: img) { [weak self] _ in
                         self?.webView.evaluateJavaScript("window.metroApp && window.metroApp.openAirlineApp(\(idx))", completionHandler: nil)
                     })
                 }
@@ -4210,7 +4288,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // re-show (and re-front) a switch over it — the web
         // sub-page that owns the switch is covered, so its slot
         // frame is meaningless until the picker dismisses.
-        if w > 0 && h > 0 && currentTab == "more" && !splashShowing && !whatsNewShowing && languageView == nil && appearanceView == nil {
+        if w > 0 && h > 0 && currentTab == "more" && !splashShowing && !whatsNewShowing && languageView == nil && appearanceView == nil && Date() >= subTransitionUntil {
             let size = sw.intrinsicContentSize
             var fx = CGFloat(x) + CGFloat(w) - size.width
             // 26E121 C (native backstop): a switch must never render
@@ -4967,11 +5045,64 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         updateTransferSearchStyle()
     }
 
-    func makeGlassEffectView() -> UIVisualEffectView {
+    // 26H05: a glass effect tinted toward opaque by `opacity`
+    // (0 = untouched system glass). The tint follows the
+    // interface style (white in light, black in dark) so the
+    // slider reads as opacity in both modes.
+    func tintedGlassEffect(style: UIGlassEffect.Style, opacity: Double) -> UIVisualEffect {
         if #available(iOS 26.0, *) {
-            return UIVisualEffectView(effect: UIGlassEffect(style: .regular))
+            let e = UIGlassEffect(style: style)
+            if opacity > 0.001 {
+                let a = CGFloat(min(max(opacity, 0), 1))
+                e.tintColor = UIColor(dynamicProvider: { trait in
+                    trait.userInterfaceStyle == .dark ? UIColor(white: 0, alpha: a) : UIColor(white: 1, alpha: a)
+                })
+            }
+            return e
         }
-        return UIVisualEffectView(effect: UIBlurEffect(style: .systemMaterial))
+        return UIBlurEffect(style: style == .clear ? .systemUltraThinMaterial : .systemMaterial)
+    }
+
+    // 26H05: apply the Liquid Glass slider values everywhere —
+    // tab bar tint, every registered glass surface, and the
+    // sub-header scroll-toggle sync. Called on slider moves
+    // (native picker or web bridge) and once after setup.
+    func applyGlassSettings() {
+        if let ap = tabAppearance {
+            if glassTab > 0.001 {
+                let a = CGFloat(min(max(glassTab, 0), 1))
+                ap.backgroundColor = UIColor(dynamicProvider: { trait in
+                    trait.userInterfaceStyle == .dark ? UIColor(white: 0, alpha: a) : UIColor(white: 1, alpha: a)
+                })
+            } else {
+                ap.backgroundColor = .clear
+            }
+            tabBar.standardAppearance = ap
+            tabBar.scrollEdgeAppearance = ap
+        }
+        for v in generalGlassViews { v.effect = tintedGlassEffect(style: .regular, opacity: glassGeneral) }
+        for v in queryGlassViews { v.effect = tintedGlassEffect(style: .clear, opacity: glassQuery) }
+        if let g = subHeaderGlass { subHeaderEffect = g.effect }
+        applySubScrollState(animated: false)
+    }
+
+    // 26H05: persist + apply one scope's opacity, then mirror
+    // to the web (CSS vars + localStorage) without a loop —
+    // the web's __setGlass never posts back.
+    func setGlassOpacity(tab: Double? = nil, general: Double? = nil, query: Double? = nil, notifyWeb: Bool = true) {
+        if let v = tab { glassTab = min(max(v, 0), 1); UserDefaults.standard.set(glassTab, forKey: "metro-glass-tab") }
+        if let v = general { glassGeneral = min(max(v, 0), 1); UserDefaults.standard.set(glassGeneral, forKey: "metro-glass-general") }
+        if let v = query { glassQuery = min(max(v, 0), 1); UserDefaults.standard.set(glassQuery, forKey: "metro-glass-query") }
+        applyGlassSettings()
+        if notifyWeb {
+            webView.evaluateJavaScript("window.__setGlass && window.__setGlass(\(glassTab), \(glassGeneral), \(glassQuery))", completionHandler: nil)
+        }
+    }
+
+    func makeGlassEffectView() -> UIVisualEffectView {
+        let v = UIVisualEffectView(effect: tintedGlassEffect(style: .regular, opacity: glassGeneral))
+        generalGlassViews.append(v)
+        return v
     }
 
     // Clear glass for the transfer card (user 2026-11-17 "改为纯色透明玻璃"):
@@ -4980,10 +5111,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // single solid colour comes only from the uniform accent tint overlay.
     // Fallback on older iOS is the thinnest material.
     func makeClearGlassEffectView() -> UIVisualEffectView {
-        if #available(iOS 26.0, *) {
-            return UIVisualEffectView(effect: UIGlassEffect(style: .clear))
-        }
-        return UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterial))
+        let v = UIVisualEffectView(effect: tintedGlassEffect(style: .clear, opacity: glassQuery))
+        queryGlassViews.append(v)
+        return v
     }
 
     func makeTransferRow(dotColor: UIColor, labelTitle: String, labelTag: Int, field: UITextField, badgeStack: UIStackView, clear: UIButton) -> UIStackView {
@@ -6073,7 +6203,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     @objc func dismissWhatsNewPage() {
         guard whatsNewShowing else { return }
         whatsNewShowing = false
-        webView.evaluateJavaScript("try{localStorage.setItem('metro-lastSeenVersion','26H04')}catch(e){}", completionHandler: nil)
+        webView.evaluateJavaScript("try{localStorage.setItem('metro-lastSeenVersion','26H05')}catch(e){}", completionHandler: nil)
         whatsNewView?.removeFromSuperview()
         whatsNewView = nil
         updateSideBarLayout()
@@ -7266,6 +7396,15 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
                     }
                 }
             }
+        } else if message.name == "glassSettings",
+                  let dict = message.body as? [String: Any] {
+            // 26H05: the web fallback 外观 page's Liquid Glass
+            // sliders post opacities (0...1) per scope; apply
+            // natively without echoing back to the web.
+            setGlassOpacity(tab: (dict["tab"] as? NSNumber)?.doubleValue,
+                            general: (dict["general"] as? NSNumber)?.doubleValue,
+                            query: (dict["query"] as? NSNumber)?.doubleValue,
+                            notifyWeb: false)
         } else if message.name == "flowRefreshState" {
             // 26H04: the web reports the manual 客流 refresh fetch
             // state; mirror it as the button's activity indicator
@@ -7384,6 +7523,19 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         flushPendingDeepLink()
     }
 
+    // 26H05: App Intent deep link delivered in-process; clear
+    // the stash so the didBecomeActive consume cannot re-apply.
+    @objc func handleIntentDeepLink(_ note: Notification) {
+        guard let url = note.userInfo?["url"] as? URL else { return }
+        UserDefaults.standard.removeObject(forKey: SubwayDeepLink.pendingKey)
+        handleDeepLink(url)
+    }
+
+    @objc func consumePendingIntentDeepLink() {
+        guard let url = SubwayDeepLink.consumePending() else { return }
+        handleDeepLink(url)
+    }
+
     func handleDeepLink(_ url: URL) {
         guard url.scheme == "subwaymotion" else { return }
         guard webPageReady else { pendingDeepLinkURL = url; return }
@@ -7451,9 +7603,20 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             if !from.isEmpty && !to.isEmpty {
                 webView.evaluateJavaScript("window.metroApp && window.metroApp.doSearch()", completionHandler: nil)
             }
-        case "nearby":
+        case "nearby", "nearest-station":
+            // 26H05: nearest-station is the user's named link
+            // （查询最近车站）; same flow as the older nearby host.
             setWebTab(index: 0)
             requestNearbyLocation()
+        case "line-map":
+            // 26H05: 打开线路图 (user's named link).
+            setWebTab(index: 1)
+        case "diagram":
+            // 26H05: 打开某结构图 (user's named link,
+            // subwaymotion://diagram?name=XX).
+            if let name = q("name"), !name.isEmpty {
+                webView.evaluateJavaScript("window.metroApp && window.metroApp.openStructFromRoute(\(jsString(name)))", completionHandler: nil)
+            }
         case "timetable":
             setWebTab(index: 3)
             if let line = q("line"), !line.isEmpty {

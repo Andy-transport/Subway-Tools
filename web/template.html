@@ -610,6 +610,7 @@
 		   .ropt-walk, small pill. Shown for EVERY out-of-station
 		   boundary, even when no walking distance is known. */
 		.ropt-virtual { font-size: 11px; font-weight: 700; color: #b26a00; background: rgba(178,106,0,0.14); border-radius: 4px; padding: 1px 5px; margin-left: 4px; white-space: nowrap; }
+		.ropt-nc { font-size: 11px; font-weight: 700; color: #b26a00; background: rgba(178,106,0,0.14); border-radius: 4px; padding: 1px 5px; margin-left: 4px; white-space: nowrap; }
 		html.dark .ropt-virtual { color: #e8a33d; background: rgba(232,163,61,0.16); }
 		/* Fast-transfer tag (26E120): same pill family as
 		   .ropt-virtual, green for "this transfer is quick";
@@ -929,6 +930,18 @@
 			color: #000;
 		}
 
+		/* 26H05: Liquid Glass opacity sliders — the vars add an
+		   opaque base under the glass gradients (0 = untouched).
+		   These rules must follow the background shorthands. */
+		.glass { background-color: rgba(255, 255, 255, var(--glass-general, 0)); }
+		html.dark .glass { background-color: rgba(28, 28, 30, var(--glass-general, 0)); }
+		#brandChip, #searchPill { background-color: rgba(255, 255, 255, var(--glass-query, 0)); }
+		html.dark #brandChip, html.dark #searchPill { background-color: rgba(28, 28, 30, var(--glass-query, 0)); }
+		.glass-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
+		.glass-lab { width: 72px; flex: none; font-size: 15px; }
+		.glass-slider { flex: 1; min-width: 0; accent-color: #007aff; }
+		.glass-val { width: 44px; flex: none; text-align: right; font-size: 13px; color: #8e8e93; }
+
 		.map-strip { position: fixed; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); bottom: calc(118px + env(safe-area-inset-bottom)); z-index: 99900; background: #fff; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
 		html.dark .map-strip { background: #2c2c2e; }
 		.map-strip-row { display: flex; gap: 8px; overflow-x: auto; padding: 6px 2px; scrollbar-width: none; }
@@ -1062,7 +1075,14 @@
 		   placeholder, spilled off the left screen edge. With the
 		   inset the placeholder spans x 16-50 and the circle lands
 		   at x 13-53, fully on screen like the settings sub-pages. */
-		#structurePanel .tt-title { padding: 8px 52px 12px 16px; }
+		#structurePanel .tt-title { padding: 8px 52px 12px 60px; }
+		/* 26H05 (user 2026-11-29 '删除这个按钮'): the structure
+		   detail's back placeholder sat at the RIGHT (base .tt-back
+		   rule), so the native exit chevron docked top-right as a
+		   stray duplicate. Pin the placeholder to the LEFT like
+		   every other sub-page — the native chevron docks top-left
+		   and the title clears it via the 60px left padding. */
+		#structurePanel .tt-back { left: 16px; right: auto; }
 		.native-app .struct-seg { background: transparent; }
 		.native-app .struct-seg button { visibility: hidden; }
 		.struct-seg button { flex: 1; border: none; background: transparent; padding: 7px 0; font-size: 14px; font-weight: 600; color: #333; border-radius: 8px; cursor: pointer; font-family: inherit; }
@@ -1258,12 +1278,15 @@
 			#moreSheet.home-lock .more-main { display: flex; flex-direction: column; height: 100%; }
 			#moreSheet.home-lock .more-main .more-credit { margin-top: auto; }
 		}
-		#moreSheet.home-lock .more-title { font-size: 30px; margin: 0 4px 4px; }
-		#moreSheet.home-lock .more-card { margin-bottom: 12px; border-radius: 32px; padding: 2px 16px; }
-		#moreSheet.home-lock .more-account { padding: 10px 16px; }
+		#moreSheet.home-lock .more-title { font-size: 30px; margin: 0 4px 2px; }
+		#moreSheet.home-lock .more-card { margin-bottom: 10px; border-radius: 32px; padding: 2px 16px; }
+		#moreSheet.home-lock .more-account { padding: 9px 16px; }
 		#moreSheet.home-lock .more-account-avatar { width: 42px; height: 42px; }
 		#moreSheet.home-lock .more-section { margin-bottom: 2px; }
-		#moreSheet.home-lock .more-row { padding: 9px 0; }
+		/* 26H05 (user 2026-11-29 '不要上下滑动'): the home stays
+		   locked to one screen — spacing tightened so the taller
+		   28px tile icons still fit without releasing the lock. */
+		#moreSheet.home-lock .more-row { padding: 8px 0; }
 		/* 26E114: home blocks keep their natural height — see the
 		   recount in the home-lock comment above (an overflow may
 		   no longer shrink the overflow:hidden fused card and clip
@@ -1428,6 +1451,22 @@
 		.test-back { font-size: 22px; line-height: 1; margin-right: 6px; color: #8e8e93; }
 		.test-pw-input { flex: 1; border: 0; outline: 0; background: transparent; font-size: 17px; color: inherit; }
 		.test-frame { width: 100%; height: calc(100dvh - 190px); border: 0; border-radius: 16px; background: #fff; }
+		/* 26H05: 预留检索 */
+		.rsv-ic-d { display: none; }
+		html.dark .rsv-ic-l { display: none; }
+		html.dark .rsv-ic-d { display: block; }
+		.rsv-item { padding: 12px 0; border-bottom: 0.5px solid rgba(120,120,128,0.25); }
+		.rsv-item:last-child { border-bottom: none; }
+		.rsv-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+		.rsv-st { font-size: 16px; font-weight: 700; }
+		.rsv-badges { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+		.rsv-ln { flex: none; }
+		.rsv-grey { display: inline-flex; align-items: center; background: #8e8e93; color: #fff; border-radius: 6px; padding: 2px 7px; font-size: 12px; font-weight: 600; line-height: 1.5; }
+		.rsv-kv { display: flex; gap: 10px; margin-top: 6px; font-size: 14px; }
+		.rsv-k { flex: none; width: 64px; color: #8e8e93; }
+		.rsv-v { white-space: pre-line; }
+		.rsv-sec { margin: 16px 0 4px; background: rgba(120,120,128,0.12); border-radius: 16px; padding: 12px 14px; }
+		.rsv-sec-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
 		/* Local profile (26E109): account card at the top of Settings
 		   (iOS Settings Apple-account card layout) + profile page. */
 		.more-account { display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; }
@@ -2526,6 +2565,14 @@
 							<div class="tt-time" v-else>{{ t('tt.nodata') }}</div>
 						</div>
 					</div>
+					<div class="rsv-sec" v-if="reservedForStation(ttStation).length">
+						<div class="rsv-sec-title">{{ t('rsv.section') }}</div>
+						<div class="rsv-item" v-for="e in reservedForStation(ttStation)" :key="'st-' + e.station + '|' + e.reserved">
+							<div class="rsv-head"><span class="rsv-badges"><span class="tt-badge ln-badge rsv-ln" v-for="chip in reservedOpenedChips(e)" :key="chip.name" :class="{ named: badgeParts(chip).named }" :style="{ background: '#' + chip.color, color: chip.text }"><span class="ln-num">{{ badgeParts(chip).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(chip).top }}</span><span class="ln-en">{{ badgeParts(chip).bottom }}</span></span></span><span class="rsv-grey" v-if="e.reserved">{{ e.reserved }}</span></span></div>
+							<div class="rsv-kv" v-if="e.location"><span class="rsv-k">{{ t('rsv.location') }}</span><span class="rsv-v">{{ e.location }}</span></div>
+							<div class="rsv-kv" v-if="e.status"><span class="rsv-k">{{ t('rsv.status') }}</span><span class="rsv-v">{{ e.status }}</span></div>
+						</div>
+					</div>
 					<div class="tt-note">{{ t('tt.note') }}<span v-if="city==='sy'">{{ t('tt.note.sy') }}</span><span v-if="city==='hb'">{{ t('tt.note.hb') }}</span><span v-if="city==='dl'">{{ t('tt.note.dl') }}</span><span v-if="city==='cq'">{{ t('tt.note.cq') }}</span><span v-if="city==='cc'">{{ t('tt.note.cc') }}</span><span v-if="city==='cd'">{{ t('tt.note.cd') }}</span><span v-if="city==='qd'">{{ t('tt.note.qd') }}</span><span v-if="city==='sjz'">{{ t('tt.note.sjz') }}</span><span v-if="city==='wx'">{{ t('tt.note.wx') }}</span></div>
 				</div>
 				<div v-else class="tt-view">
@@ -2693,7 +2740,7 @@
 							<div class="ropt-time">{{ r.depart }} → {{ r.arrive }}<span>{{ t('tr.minutes', {n: r.minutes}) }}</span></div>
 							<div class="ropt-meta"><span v-if="r.fare != null">{{ fareRangeText(r.fare) }} · </span>{{ t('tr.transfers', {n: r.transfers}) }}<span v-if="r.km != null"> · {{ t('tr.km', {n: r.km}) }}</span></div>
 							<div class="ropt-opwarn" v-if="routeOpWarning(r)">⚠ {{ routeOpWarning(r) }}</div>
-							<div class="ropt-chain"><template v-for="(seg, si) in r.segments" :key="seg.line + seg.from"><span v-if="seg.virtual" class="ropt-walkseg"><img :src="walkIconThemed" alt=""><span v-if="si === 0" class="ropt-virtual">{{ t('tr.virtualTag') }}</span></span><span v-else class="ropt-line ln-badge" :class="{ named: badgeParts(seg.line).named }" :style="{ background: '#' + seg.color, color: seg.text }"><span class="ln-num">{{ badgeParts(seg.line).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(seg.line).top }}</span><span class="ln-en">{{ badgeParts(seg.line).bottom }}</span></span></span><span v-if="si < r.segments.length - 1" class="ropt-arrow">▸ <span class="ropt-transfer" @click.stop="showTransferAt(r, si)">{{ stNameStr(seg.to) }}</span><span v-if="isVirtualAt(r, si+1)" class="ropt-virtual">{{ t('tr.virtualTag') }}</span><span v-if="fastTransferAt(r, si+1)" class="ropt-fast" @click.stop="showFastTransfer(r, si+1)">{{ t('tr.fastTag') }}</span><span v-if="tidalBlockedAtRoute(r, si+1)" class="ropt-tidal">{{ t('tr.tidalBan') }}</span><span v-if="virtualDistFor(r, si+1)" class="ropt-walk"><img :src="walkIconThemed" alt="">{{ t('tr.transferWalk', {dist: virtualDistFor(r, si+1)}) }}</span><span v-else-if="transferEstFor(r, si+1) && transferEstFor(r, si+1).out" class="ropt-walk"><img :src="walkIconThemed" alt="">{{ t('tr.transferOut', transferEstFor(r, si+1)) }}</span></span></template></div>
+							<div class="ropt-chain"><template v-for="(seg, si) in r.segments" :key="seg.line + seg.from"><span v-if="seg.virtual" class="ropt-walkseg"><img :src="walkIconThemed" alt=""><span v-if="si === 0" class="ropt-virtual">{{ t('tr.virtualTag') }}</span></span><span v-else class="ropt-line ln-badge" :class="{ named: badgeParts(seg.line).named }" :style="{ background: '#' + seg.color, color: seg.text }"><span class="ln-num">{{ badgeParts(seg.line).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(seg.line).top }}</span><span class="ln-en">{{ badgeParts(seg.line).bottom }}</span></span></span><span v-if="si < r.segments.length - 1" class="ropt-arrow">▸ <span class="ropt-transfer" @click.stop="showTransferAt(r, si)">{{ stNameStr(seg.to) }}</span><span v-if="isVirtualAt(r, si+1)" class="ropt-virtual">{{ t('tr.virtualTag') }}</span><span v-if="isNcAt(r, si+1)" class="ropt-nc">{{ t('tr.ncTag') }}</span><span v-if="fastTransferAt(r, si+1)" class="ropt-fast" @click.stop="showFastTransfer(r, si+1)">{{ t('tr.fastTag') }}</span><span v-if="tidalBlockedAtRoute(r, si+1)" class="ropt-tidal">{{ t('tr.tidalBan') }}</span><span v-if="virtualDistFor(r, si+1)" class="ropt-walk"><img :src="walkIconThemed" alt="">{{ t('tr.transferWalk', {dist: virtualDistFor(r, si+1)}) }}</span><span v-else-if="transferEstFor(r, si+1) && transferEstFor(r, si+1).out" class="ropt-walk"><img :src="walkIconThemed" alt="">{{ t('tr.transferOut', transferEstFor(r, si+1)) }}</span><span v-else-if="transferEstFor(r, si+1) && transferEstFor(r, si+1).nc" class="ropt-walk"><img :src="walkIconThemed" alt="">{{ t('tr.transferNc', transferEstFor(r, si+1)) }}</span></span></template></div>
 						</div>
 						<div class="ropt-badges"><span class="ropt-badge early" v-if="r.isEarly">{{ t('tr.badge.early') }}</span><span class="ropt-badge few" v-if="r.isShortest">{{ t('tr.badge.few') }}</span><span class="ropt-badge cheap" v-if="r.isCheap">{{ t('tr.badge.cheap') }}</span></div>
 					</div>
@@ -2724,7 +2771,7 @@
 							<div class="ropt-time">{{ routeResult.depart }} → {{ routeResult.arrive }}<span>{{ t('tr.minutes', {n: routeResult.minutes}) }}</span></div>
 							<div class="ropt-meta"><span v-if="routeResult.fare != null">{{ fareRangeText(routeResult.fare) }} · </span>{{ t('tr.transfers', {n: routeResult.transfers}) }}<span v-if="routeResult.km != null"> · {{ t('tr.km', {n: routeResult.km}) }}</span></div>
 							<div class="ropt-opwarn" v-if="routeOpWarning(routeResult)">⚠ {{ routeOpWarning(routeResult) }}</div>
-							<div class="ropt-chain"><template v-for="(seg, si) in routeResult.segments" :key="seg.line + seg.from"><span v-if="seg.virtual" class="ropt-walkseg"><img :src="walkIconThemed" alt=""><span v-if="si === 0" class="ropt-virtual">{{ t('tr.virtualTag') }}</span></span><span v-else class="ropt-line ln-badge" :class="{ named: badgeParts(seg.line).named }" :style="{ background: '#' + seg.color, color: seg.text }"><span class="ln-num">{{ badgeParts(seg.line).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(seg.line).top }}</span><span class="ln-en">{{ badgeParts(seg.line).bottom }}</span></span></span><span v-if="si < routeResult.segments.length - 1" class="ropt-arrow">▸ <span class="ropt-transfer" @click.stop="showTransferAt(routeResult, si)">{{ stNameStr(seg.to) }}</span><span v-if="isVirtualAt(routeResult, si+1)" class="ropt-virtual">{{ t('tr.virtualTag') }}</span><span v-if="fastTransferAt(routeResult, si+1)" class="ropt-fast" @click.stop="showFastTransfer(routeResult, si+1)">{{ t('tr.fastTag') }}</span><span v-if="tidalBlockedAtRoute(routeResult, si+1)" class="ropt-tidal">{{ t('tr.tidalBan') }}</span><span v-if="virtualDistFor(routeResult, si+1)" class="ropt-walk"><img :src="walkIconThemed" alt="">{{ t('tr.transferWalk', {dist: virtualDistFor(routeResult, si+1)}) }}</span><span v-else-if="transferEstFor(routeResult, si+1) && transferEstFor(routeResult, si+1).out" class="ropt-walk"><img :src="walkIconThemed" alt="">{{ t('tr.transferOut', transferEstFor(routeResult, si+1)) }}</span></span></template></div>
+							<div class="ropt-chain"><template v-for="(seg, si) in routeResult.segments" :key="seg.line + seg.from"><span v-if="seg.virtual" class="ropt-walkseg"><img :src="walkIconThemed" alt=""><span v-if="si === 0" class="ropt-virtual">{{ t('tr.virtualTag') }}</span></span><span v-else class="ropt-line ln-badge" :class="{ named: badgeParts(seg.line).named }" :style="{ background: '#' + seg.color, color: seg.text }"><span class="ln-num">{{ badgeParts(seg.line).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(seg.line).top }}</span><span class="ln-en">{{ badgeParts(seg.line).bottom }}</span></span></span><span v-if="si < routeResult.segments.length - 1" class="ropt-arrow">▸ <span class="ropt-transfer" @click.stop="showTransferAt(routeResult, si)">{{ stNameStr(seg.to) }}</span><span v-if="isVirtualAt(routeResult, si+1)" class="ropt-virtual">{{ t('tr.virtualTag') }}</span><span v-if="isNcAt(routeResult, si+1)" class="ropt-nc">{{ t('tr.ncTag') }}</span><span v-if="fastTransferAt(routeResult, si+1)" class="ropt-fast" @click.stop="showFastTransfer(routeResult, si+1)">{{ t('tr.fastTag') }}</span><span v-if="tidalBlockedAtRoute(routeResult, si+1)" class="ropt-tidal">{{ t('tr.tidalBan') }}</span><span v-if="virtualDistFor(routeResult, si+1)" class="ropt-walk"><img :src="walkIconThemed" alt="">{{ t('tr.transferWalk', {dist: virtualDistFor(routeResult, si+1)}) }}</span><span v-else-if="transferEstFor(routeResult, si+1) && transferEstFor(routeResult, si+1).out" class="ropt-walk"><img :src="walkIconThemed" alt="">{{ t('tr.transferOut', transferEstFor(routeResult, si+1)) }}</span><span v-else-if="transferEstFor(routeResult, si+1) && transferEstFor(routeResult, si+1).nc" class="ropt-walk"><img :src="walkIconThemed" alt="">{{ t('tr.transferNc', transferEstFor(routeResult, si+1)) }}</span></span></template></div>
 							<div class="ropt-badges trd-summary-badges"><span class="ropt-badge early" v-if="routeResult.isEarly">{{ t('tr.badge.early') }}</span><span class="ropt-badge few" v-if="routeResult.isShortest">{{ t('tr.badge.few') }}</span><span class="ropt-badge cheap" v-if="routeResult.isCheap">{{ t('tr.badge.cheap') }}</span><span class="trd-ext-btns" v-if="destIsRailway || destIsAirport"><span id="railBtnSlot" v-if="destIsRailway"><button class="rail-btn" v-if="!nativeApp" @click="openRailApp">{{ t('tr.railway') }}</button></span><span id="airportBtnSlot" v-if="destIsAirport"><button class="rail-btn" v-if="!nativeApp" @click="showAirMenu = !showAirMenu">{{ t('tr.airlines') }}</button></span></span></div>
 							<div class="trd-dest-label" v-if="destIsRailway || destIsAirport"><img :src="travelerIconThemed" alt=""><span class="trd-dest-labels"><span v-if="destIsRailway">{{ railDestLabel }}</span><span v-if="destIsAirport">{{ airportDestLabel }}</span></span></div>
 							<div class="air-menu" v-if="!nativeApp && destIsAirport && showAirMenu"><button class="air-menu-item" v-for="(a, ai) in airlineApps" :key="a.name" @click="openAirlineApp(ai)">{{ a.name }}</button></div>
@@ -2746,8 +2793,8 @@
 					<div class="trd-body">
 						<div class="trd-node trd-origin" @click="goStationOnMap(routeResult.segments[0].from)"><span class="trd-dot dot-origin" :style="routeResult.segments[0].virtual ? null : { borderColor: '#' + routeResult.segments[0].color }"></span><span class="trd-stname">{{ stNameStr(routeResult.segments[0].from) }}</span></div>
 						<template v-for="(seg, i) in routeResult.segments" :key="seg.line + seg.from">
-							<div class="trd-node trd-transfer" v-if="i > 0 && !seg.virtual && !routeResult.segments[i - 1].virtual" @click="toggleTd(i)"><span class="trd-dot dot-split" :style="{ background: 'conic-gradient(from 90deg, #' + seg.color + ' 0deg 180deg, #' + routeResult.segments[i - 1].color + ' 180deg 360deg)' }"><span class="trd-dot-hole"></span></span><div class="trd-node-main"><div class="trd-stname" @click.stop="goStationOnMap(seg.from)">{{ stNameStr(seg.from) }}</div><div class="trd-tline"><span v-if="virtualInfo(i)">{{ virtualInfo(i) }}</span><span v-else-if="isVirtualAt(routeResult, i)">{{ t('tr.virtualTag') }}</span><span v-else>{{ transferNodeText(routeResult, i) }}</span><span v-if="fastTransferAt(routeResult, i)" class="ropt-fast" @click.stop="showFastTransfer(routeResult, i)">{{ t('tr.fastTag') }}</span><span v-if="tidalBlockedAtRoute(routeResult, i)" class="ropt-tidal">{{ t('tr.tidalBan') }}</span></div><div class="trd-carriage" v-for="(cl, ci) in carriageLines(routeResult, i)" :key="'cg' + ci">{{ cl }}</div><div class="trd-doors" v-for="(dl, di) in doorLines(routeResult, i)" :key="'dr' + di">{{ dl }}</div><div class="trd-tip" v-for="(tp, ti) in tipLines(routeResult, i)" :key="'tp' + ti">{{ tp }}</div><div class="tr-transfer-detail" v-if="transferFocus === i"><div class="tr-td-head">{{ t('tr.transferAt', {st: stNameStr(seg.from)}) }}</div><div class="tr-td-lines" v-if="!seg.virtual && !routeResult.segments[i-1].virtual"><span class="tr-chip ln-badge" :class="{ named: badgeParts(routeResult.segments[i-1].line).named }" :style="{ background: '#' + routeResult.segments[i-1].color, color: routeResult.segments[i-1].text }"><span class="ln-num">{{ badgeParts(routeResult.segments[i-1].line).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(routeResult.segments[i-1].line).top }}</span><span class="ln-en">{{ badgeParts(routeResult.segments[i-1].line).bottom }}</span></span></span><span class="tr-td-arrow">→</span><span class="tr-chip ln-badge" :class="{ named: badgeParts(seg.line).named }" :style="{ background: '#' + seg.color, color: seg.text }"><span class="ln-num">{{ badgeParts(seg.line).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(seg.line).top }}</span><span class="ln-en">{{ badgeParts(seg.line).bottom }}</span></span></span></div><div class="tr-td-walk" v-if="tdWalkDist(routeResult, i)"><img :src="walkIconThemed" alt="">{{ t('tr.transferWalk', {dist: tdWalkDist(routeResult, i)}) }}</div><div class="tr-td-walk" v-else-if="transferDistFor(routeResult, i) != null">{{ t('tr.transferDist', {dist: transferDistFor(routeResult, i)}) }}</div><div class="tr-td-walk" v-else-if="transferEstFor(routeResult, i) && transferEstFor(routeResult, i).out"><img :src="walkIconThemed" alt="">{{ t('tr.transferOut', transferEstFor(routeResult, i)) }}</div><div class="tr-td-walk" v-else-if="transferEstFor(routeResult, i)">{{ t('tr.transferEst', transferEstFor(routeResult, i)) }}</div><div class="tr-td-walk" v-else-if="virtualInfoFor(routeResult, i)">{{ virtualInfoFor(routeResult, i) }}</div><div class="tr-td-walk" v-else>{{ t('tr.inStation') }}</div><div class="tr-td-walk tr-td-fast" v-if="fastTransferAt(routeResult, i)"><span class="ropt-fast ropt-fast-static">{{ t('tr.fastTag') }}</span> {{ t(fastTransferEntry(routeResult, i).noteKey) }}</div><div class="tr-td-walk tr-td-tidal" v-if="tidalBlockedAtRoute(routeResult, i)"><span class="ropt-tidal">{{ t('tr.tidalBan') }}</span> {{ t('tr.tidalHours') }}</div><div class="tr-td-walk tr-td-exits" v-if="vtExitText(routeResult, i)">{{ vtExitText(routeResult, i) }}</div><div class="tr-td-edit" v-if="!seg.virtual"><button class="tr-td-edit-btn" @click.stop="toggleEditTransfer(i)">{{ t('tr.editTransfer') }}</button><div class="tr-td-alts" v-if="editAltFor === i"><div class="tr-td-alt-none" v-if="!transferAlternatives(routeResult, i).length">{{ t('tr.editNone') }}</div><button class="tr-td-alt" v-for="alt in transferAlternatives(routeResult, i)" :key="alt" @click.stop="applyTransferEdit(i, alt)">{{ stNameStr(alt) }}</button><div class="tr-td-alt-msg" v-if="editMsg">{{ editMsg }}</div></div></div></div></div></div>
-							<div class="trd-node trd-walknode" v-if="seg.virtual" @click="toggleTd(i)"><span class="trd-dot dot-walk"></span><div class="trd-node-main"><div class="trd-stname" @click.stop="goStationOnMap(seg.from)">{{ stNameStr(seg.from) }} → {{ stNameStr(seg.to) }}</div><div class="trd-walkline"><img :src="walkIconThemed" alt=""><span>{{ virtualInfoFor(routeResult, i) }}</span><span> · {{ t('trd.walkMin', {n: walkMinutesAt(routeResult, i)}) }}</span></div><div class="trd-carriage" v-for="(cl, ci) in carriageLines(routeResult, i)" :key="'cg' + ci">{{ cl }}</div><div class="trd-doors" v-for="(dl, di) in doorLines(routeResult, i)" :key="'dr' + di">{{ dl }}</div><div class="trd-tip" v-for="(tp, ti) in tipLines(routeResult, i)" :key="'tp' + ti">{{ tp }}</div><div class="tr-transfer-detail" v-if="transferFocus === i"><div class="tr-td-head">{{ t('tr.transferAt', {st: stNameStr(seg.from)}) }}</div><div class="tr-td-lines" v-if="!seg.virtual && !routeResult.segments[i-1].virtual"><span class="tr-chip ln-badge" :class="{ named: badgeParts(routeResult.segments[i-1].line).named }" :style="{ background: '#' + routeResult.segments[i-1].color, color: routeResult.segments[i-1].text }"><span class="ln-num">{{ badgeParts(routeResult.segments[i-1].line).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(routeResult.segments[i-1].line).top }}</span><span class="ln-en">{{ badgeParts(routeResult.segments[i-1].line).bottom }}</span></span></span><span class="tr-td-arrow">→</span><span class="tr-chip ln-badge" :class="{ named: badgeParts(seg.line).named }" :style="{ background: '#' + seg.color, color: seg.text }"><span class="ln-num">{{ badgeParts(seg.line).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(seg.line).top }}</span><span class="ln-en">{{ badgeParts(seg.line).bottom }}</span></span></span></div><div class="tr-td-walk" v-if="tdWalkDist(routeResult, i)"><img :src="walkIconThemed" alt="">{{ t('tr.transferWalk', {dist: tdWalkDist(routeResult, i)}) }}</div><div class="tr-td-walk" v-else-if="transferDistFor(routeResult, i) != null">{{ t('tr.transferDist', {dist: transferDistFor(routeResult, i)}) }}</div><div class="tr-td-walk" v-else-if="transferEstFor(routeResult, i) && transferEstFor(routeResult, i).out"><img :src="walkIconThemed" alt="">{{ t('tr.transferOut', transferEstFor(routeResult, i)) }}</div><div class="tr-td-walk" v-else-if="transferEstFor(routeResult, i)">{{ t('tr.transferEst', transferEstFor(routeResult, i)) }}</div><div class="tr-td-walk" v-else-if="virtualInfoFor(routeResult, i)">{{ virtualInfoFor(routeResult, i) }}</div><div class="tr-td-walk" v-else>{{ t('tr.inStation') }}</div><div class="tr-td-walk tr-td-fast" v-if="fastTransferAt(routeResult, i)"><span class="ropt-fast ropt-fast-static">{{ t('tr.fastTag') }}</span> {{ t(fastTransferEntry(routeResult, i).noteKey) }}</div><div class="tr-td-walk tr-td-tidal" v-if="tidalBlockedAtRoute(routeResult, i)"><span class="ropt-tidal">{{ t('tr.tidalBan') }}</span> {{ t('tr.tidalHours') }}</div><div class="tr-td-walk tr-td-exits" v-if="vtExitText(routeResult, i)">{{ vtExitText(routeResult, i) }}</div><div class="tr-td-edit" v-if="!seg.virtual"><button class="tr-td-edit-btn" @click.stop="toggleEditTransfer(i)">{{ t('tr.editTransfer') }}</button><div class="tr-td-alts" v-if="editAltFor === i"><div class="tr-td-alt-none" v-if="!transferAlternatives(routeResult, i).length">{{ t('tr.editNone') }}</div><button class="tr-td-alt" v-for="alt in transferAlternatives(routeResult, i)" :key="alt" @click.stop="applyTransferEdit(i, alt)">{{ stNameStr(alt) }}</button><div class="tr-td-alt-msg" v-if="editMsg">{{ editMsg }}</div></div></div></div></div></div>
+							<div class="trd-node trd-transfer" v-if="i > 0 && !seg.virtual && !routeResult.segments[i - 1].virtual" @click="toggleTd(i)"><span class="trd-dot dot-split" :style="{ background: 'conic-gradient(from 90deg, #' + seg.color + ' 0deg 180deg, #' + routeResult.segments[i - 1].color + ' 180deg 360deg)' }"><span class="trd-dot-hole"></span></span><div class="trd-node-main"><div class="trd-stname" @click.stop="goStationOnMap(seg.from)">{{ stNameStr(seg.from) }}</div><div class="trd-tline"><span v-if="virtualInfo(i)">{{ virtualInfo(i) }}</span><span v-else-if="isVirtualAt(routeResult, i)">{{ t('tr.virtualTag') }}</span><span v-else>{{ transferNodeText(routeResult, i) }}</span><span v-if="fastTransferAt(routeResult, i)" class="ropt-fast" @click.stop="showFastTransfer(routeResult, i)">{{ t('tr.fastTag') }}</span><span v-if="tidalBlockedAtRoute(routeResult, i)" class="ropt-tidal">{{ t('tr.tidalBan') }}</span></div><div class="trd-carriage" v-for="(cl, ci) in carriageLines(routeResult, i)" :key="'cg' + ci">{{ cl }}</div><div class="trd-doors" v-for="(dl, di) in doorLines(routeResult, i)" :key="'dr' + di">{{ dl }}</div><div class="trd-tip" v-for="(tp, ti) in tipLines(routeResult, i)" :key="'tp' + ti">{{ tp }}</div><div class="tr-transfer-detail" v-if="transferFocus === i"><div class="tr-td-head">{{ t('tr.transferAt', {st: stNameStr(seg.from)}) }}</div><div class="tr-td-lines" v-if="!seg.virtual && !routeResult.segments[i-1].virtual"><span class="tr-chip ln-badge" :class="{ named: badgeParts(routeResult.segments[i-1].line).named }" :style="{ background: '#' + routeResult.segments[i-1].color, color: routeResult.segments[i-1].text }"><span class="ln-num">{{ badgeParts(routeResult.segments[i-1].line).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(routeResult.segments[i-1].line).top }}</span><span class="ln-en">{{ badgeParts(routeResult.segments[i-1].line).bottom }}</span></span></span><span class="tr-td-arrow">→</span><span class="tr-chip ln-badge" :class="{ named: badgeParts(seg.line).named }" :style="{ background: '#' + seg.color, color: seg.text }"><span class="ln-num">{{ badgeParts(seg.line).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(seg.line).top }}</span><span class="ln-en">{{ badgeParts(seg.line).bottom }}</span></span></span></div><div class="tr-td-walk" v-if="tdWalkDist(routeResult, i)"><img :src="walkIconThemed" alt="">{{ t('tr.transferWalk', {dist: tdWalkDist(routeResult, i)}) }}</div><div class="tr-td-walk" v-else-if="transferDistFor(routeResult, i) != null">{{ t('tr.transferDist', {dist: transferDistFor(routeResult, i)}) }}</div><div class="tr-td-walk" v-else-if="transferEstFor(routeResult, i) && transferEstFor(routeResult, i).out"><img :src="walkIconThemed" alt="">{{ t('tr.transferOut', transferEstFor(routeResult, i)) }}</div><div class="tr-td-walk" v-else-if="transferEstFor(routeResult, i) && transferEstFor(routeResult, i).nc">{{ t('tr.transferNc', transferEstFor(routeResult, i)) }}</div><div class="tr-td-walk" v-else-if="transferEstFor(routeResult, i)">{{ t('tr.transferEst', transferEstFor(routeResult, i)) }}</div><div class="tr-td-walk" v-else-if="virtualInfoFor(routeResult, i)">{{ virtualInfoFor(routeResult, i) }}</div><div class="tr-td-walk" v-else>{{ t('tr.inStation') }}</div><div class="tr-td-walk tr-td-fast" v-if="fastTransferAt(routeResult, i)"><span class="ropt-fast ropt-fast-static">{{ t('tr.fastTag') }}</span> {{ t(fastTransferEntry(routeResult, i).noteKey) }}</div><div class="tr-td-walk tr-td-tidal" v-if="tidalBlockedAtRoute(routeResult, i)"><span class="ropt-tidal">{{ t('tr.tidalBan') }}</span> {{ t('tr.tidalHours') }}</div><div class="tr-td-walk tr-td-exits" v-if="vtExitText(routeResult, i)">{{ vtExitText(routeResult, i) }}</div><div class="tr-td-edit" v-if="!seg.virtual"><button class="tr-td-edit-btn" @click.stop="toggleEditTransfer(i)">{{ t('tr.editTransfer') }}</button><div class="tr-td-alts" v-if="editAltFor === i"><div class="tr-td-alt-none" v-if="!transferAlternatives(routeResult, i).length">{{ t('tr.editNone') }}</div><button class="tr-td-alt" v-for="alt in transferAlternatives(routeResult, i)" :key="alt" @click.stop="applyTransferEdit(i, alt)">{{ stNameStr(alt) }}</button><div class="tr-td-alt-msg" v-if="editMsg">{{ editMsg }}</div></div></div></div></div></div>
+							<div class="trd-node trd-walknode" v-if="seg.virtual" @click="toggleTd(i)"><span class="trd-dot dot-walk"></span><div class="trd-node-main"><div class="trd-stname" @click.stop="goStationOnMap(seg.from)">{{ stNameStr(seg.from) }} → {{ stNameStr(seg.to) }}</div><div class="trd-walkline"><img :src="walkIconThemed" alt=""><span>{{ virtualInfoFor(routeResult, i) }}</span><span> · {{ t('trd.walkMin', {n: walkMinutesAt(routeResult, i)}) }}</span></div><div class="trd-carriage" v-for="(cl, ci) in carriageLines(routeResult, i)" :key="'cg' + ci">{{ cl }}</div><div class="trd-doors" v-for="(dl, di) in doorLines(routeResult, i)" :key="'dr' + di">{{ dl }}</div><div class="trd-tip" v-for="(tp, ti) in tipLines(routeResult, i)" :key="'tp' + ti">{{ tp }}</div><div class="tr-transfer-detail" v-if="transferFocus === i"><div class="tr-td-head">{{ t('tr.transferAt', {st: stNameStr(seg.from)}) }}</div><div class="tr-td-lines" v-if="!seg.virtual && !routeResult.segments[i-1].virtual"><span class="tr-chip ln-badge" :class="{ named: badgeParts(routeResult.segments[i-1].line).named }" :style="{ background: '#' + routeResult.segments[i-1].color, color: routeResult.segments[i-1].text }"><span class="ln-num">{{ badgeParts(routeResult.segments[i-1].line).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(routeResult.segments[i-1].line).top }}</span><span class="ln-en">{{ badgeParts(routeResult.segments[i-1].line).bottom }}</span></span></span><span class="tr-td-arrow">→</span><span class="tr-chip ln-badge" :class="{ named: badgeParts(seg.line).named }" :style="{ background: '#' + seg.color, color: seg.text }"><span class="ln-num">{{ badgeParts(seg.line).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(seg.line).top }}</span><span class="ln-en">{{ badgeParts(seg.line).bottom }}</span></span></span></div><div class="tr-td-walk" v-if="tdWalkDist(routeResult, i)"><img :src="walkIconThemed" alt="">{{ t('tr.transferWalk', {dist: tdWalkDist(routeResult, i)}) }}</div><div class="tr-td-walk" v-else-if="transferDistFor(routeResult, i) != null">{{ t('tr.transferDist', {dist: transferDistFor(routeResult, i)}) }}</div><div class="tr-td-walk" v-else-if="transferEstFor(routeResult, i) && transferEstFor(routeResult, i).out"><img :src="walkIconThemed" alt="">{{ t('tr.transferOut', transferEstFor(routeResult, i)) }}</div><div class="tr-td-walk" v-else-if="transferEstFor(routeResult, i) && transferEstFor(routeResult, i).nc">{{ t('tr.transferNc', transferEstFor(routeResult, i)) }}</div><div class="tr-td-walk" v-else-if="transferEstFor(routeResult, i)">{{ t('tr.transferEst', transferEstFor(routeResult, i)) }}</div><div class="tr-td-walk" v-else-if="virtualInfoFor(routeResult, i)">{{ virtualInfoFor(routeResult, i) }}</div><div class="tr-td-walk" v-else>{{ t('tr.inStation') }}</div><div class="tr-td-walk tr-td-fast" v-if="fastTransferAt(routeResult, i)"><span class="ropt-fast ropt-fast-static">{{ t('tr.fastTag') }}</span> {{ t(fastTransferEntry(routeResult, i).noteKey) }}</div><div class="tr-td-walk tr-td-tidal" v-if="tidalBlockedAtRoute(routeResult, i)"><span class="ropt-tidal">{{ t('tr.tidalBan') }}</span> {{ t('tr.tidalHours') }}</div><div class="tr-td-walk tr-td-exits" v-if="vtExitText(routeResult, i)">{{ vtExitText(routeResult, i) }}</div><div class="tr-td-edit" v-if="!seg.virtual"><button class="tr-td-edit-btn" @click.stop="toggleEditTransfer(i)">{{ t('tr.editTransfer') }}</button><div class="tr-td-alts" v-if="editAltFor === i"><div class="tr-td-alt-none" v-if="!transferAlternatives(routeResult, i).length">{{ t('tr.editNone') }}</div><button class="tr-td-alt" v-for="alt in transferAlternatives(routeResult, i)" :key="alt" @click.stop="applyTransferEdit(i, alt)">{{ stNameStr(alt) }}</button><div class="tr-td-alt-msg" v-if="editMsg">{{ editMsg }}</div></div></div></div></div></div>
 							<div class="trd-seg" v-if="!seg.virtual" :class="{ 'trip-now': pageTrip && tripSegIndex() === i, 'trip-done': pageTrip && tripSegIndex() > i }"><span class="trd-rail" :style="{ background: '#' + seg.color }"></span><span class="tr-chip ln-badge" :class="{ named: badgeParts(seg.line).named }" :style="{ background: '#' + seg.color, color: seg.text }"><span class="ln-num">{{ badgeParts(seg.line).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(seg.line).top }}</span><span class="ln-en">{{ badgeParts(seg.line).bottom }}</span></span></span><span class="trd-dir" v-if="segDirection(seg)">{{ t('trd.toward', {st: stNameStr(segDirection(seg))}) }}</span><span class="trd-ride">{{ t('trd.ride', {n: seg.stops, min: seg.stops * 2}) }}</span></div>
 						</template>
 						<div class="trd-node trd-dest" @click="goStationOnMap(routeResult.segments[routeResult.segments.length - 1].to)"><span class="trd-dot dot-dest" :style="routeResult.segments[routeResult.segments.length - 1].virtual ? null : { borderColor: '#' + routeResult.segments[routeResult.segments.length - 1].color }"></span><span class="trd-stname">{{ stNameStr(routeResult.segments[routeResult.segments.length - 1].to) }}</span></div>
@@ -2760,7 +2807,7 @@
 
 			<div id="sheetBackdrop" v-show="showMore" @click="closeMore"></div>
 			<div id="moreSheet" class="glass" :class="{ 'home-lock': showMore && !anySubViewOpen && !locPermHint && !homeOverflow, 'home-scroll': showMore && !anySubViewOpen && homeOverflow, 'profile-lock': showMore && showProfileSub && !profileOverflow, 'profile-scroll': showMore && showProfileSub && profileOverflow, 'sub-open': showMore && anySubViewOpen }" v-show="showMore">
-				<div class="more-main" v-show="!showCitySub && !showLangSub && !showWhatsNewSub && !showUpcomingSub && !showBriefingSub && !showAppearanceSub && !showGeneralSub && !showTrainSub && !showLocSub && !showAboutSub && !showProfileSub && !showRankingSub && !showFlowSub">
+				<div class="more-main" v-show="!showCitySub && !showLangSub && !showWhatsNewSub && !showUpcomingSub && !showBriefingSub && !showAppearanceSub && !showGeneralSub && !showTrainSub && !showLocSub && !showAboutSub && !showProfileSub && !showRankingSub && !showFlowSub && !showTestSub && !showReservedSub && !showCommonCitySub">
 				<div class="more-title">{{ t('app.name') }}</div>
 				<!-- 26E117: the account (login) card is FIRST on the
 					 Settings home (user 2026-11-22), and the standalone
@@ -2915,9 +2962,9 @@
 						<button class="flow-refresh-btn" v-if="!nativeApp" :disabled="flowRefreshing" @click="manualRefreshFlowDaily">{{ flowRefreshing ? t('flow.refreshing') : t('flow.refresh') }}</button>
 					</div>
 					<div class="more-card">
-						<template v-for="f in flowList" :key="f.key">
-							<div class="rank-row flow-row" :class="{ top: f.r <= 3, cur: f.key === city }" @click="flowSel = (flowSel === f.key ? '' : f.key)"><span class="rank-no">{{ f.r }}</span><img class="rank-logo" :src="cityLogoFor(f.key)" alt=""><span class="rank-main"><span class="rank-city">{{ t('city.' + f.key) }}</span><span class="flow-cur-tag" v-if="f.key === city">{{ t('flow.current') }}</span></span><span class="flow-daily"><span class="flow-daily-num">{{ t('flow.wanDay', {n: f.dailyAvgWan}) }}</span><span class="flow-derived" v-if="f.dailyAvgDerived">{{ t('flow.derived') }}</span><div class="flow-daily-per">{{ f.dailyAvgPeriod }}</div></span></div>
-							<div class="flow-detail" v-if="flowSel === f.key">
+						<template v-for="f in flowCurrentList" :key="f.key">
+							<div class="rank-row flow-row" :class="{ top: f.r <= 3, cur: f.key === city }" ><span class="rank-no">{{ f.r }}</span><img class="rank-logo" :src="cityLogoFor(f.key)" alt=""><span class="rank-main"><span class="rank-city">{{ t('city.' + f.key) }}</span><span class="flow-cur-tag" v-if="f.key === city">{{ t('flow.current') }}</span></span><span class="flow-daily"><span class="flow-daily-num">{{ t('flow.wanDay', {n: f.dailyAvgWan}) }}</span><span class="flow-derived" v-if="f.dailyAvgDerived">{{ t('flow.derived') }}</span><div class="flow-daily-per">{{ f.dailyAvgPeriod }}</div></span></div>
+							<div class="flow-detail">
 								<div class="flow-kv"><span class="flow-k">{{ t('flow.daily') }}</span><span class="flow-v">{{ t('flow.wanDay', {n: f.dailyAvgWan}) }}</span><span class="flow-derived" v-if="f.dailyAvgDerived">{{ t('flow.derived') }}</span><span class="flow-sub">{{ f.dailyAvgPeriod }}</span></div>
 								<div class="flow-kv" v-if="flowDailyFor(f.key)"><span class="flow-k">{{ t('flow.yesterday') }}</span><span class="flow-v">{{ t('flow.wanDay', {n: flowDailyFor(f.key).dailyWan}) }}</span><span class="flow-sub">{{ flowDailyDateText(flowDailyFor(f.key)) }}</span></div>
 								<template v-if="flowDailyLinesFor(f.key).length">
@@ -2956,6 +3003,17 @@
 							</div>
 						</div>
 					</div>
+					<!-- 26H05: Liquid Glass opacity sliders (browser
+					     fallback; the native picker carries the same
+					     module in the app). -->
+					<div class="more-section">{{ t('more.glass') }}</div>
+					<div class="more-card">
+						<div class="glass-row"><span class="glass-lab">{{ t('more.glass.master') }}</span><input class="glass-slider" type="range" min="0" max="100" step="1" :value="glassMaster" @input="setGlassMaster($event.target.value)"><span class="glass-val">{{ glassMaster }}%</span></div>
+						<div class="glass-row"><span class="glass-lab">{{ t('more.glass.tab') }}</span><input class="glass-slider" type="range" min="0" max="100" step="1" :value="glass.tab" @input="setGlass('tab', $event.target.value)"><span class="glass-val">{{ glass.tab }}%</span></div>
+						<div class="glass-row"><span class="glass-lab">{{ t('more.glass.general') }}</span><input class="glass-slider" type="range" min="0" max="100" step="1" :value="glass.general" @input="setGlass('general', $event.target.value)"><span class="glass-val">{{ glass.general }}%</span></div>
+						<div class="glass-row"><span class="glass-lab">{{ t('more.glass.query') }}</span><input class="glass-slider" type="range" min="0" max="100" step="1" :value="glass.query" @input="setGlass('query', $event.target.value)"><span class="glass-val">{{ glass.query }}%</span></div>
+					</div>
+					<div class="more-up-note">{{ t('more.glass.hint') }}</div>
 				</div>
 				</transition>
 				<transition name="more-sub">
@@ -3015,7 +3073,7 @@
 						 tap-to-reveal-build behaviour. -->
 					<div class="more-card">
 						<div class="more-row"><span>{{ t('app.name') }}</span></div>
-						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.1.0 (26H04)' : '1.1.0'}) }}</span></div>
+						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.1.0 (26H05)' : '1.1.0'}) }}</span></div>
 					</div>
 					<div class="more-card">
 						<div class="more-row" @click="openAppearance"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_APPEARANCE__*/" alt=""><span>{{ t('more.appearance') }}</span><span class="more-chev">›</span></div>
@@ -3053,6 +3111,7 @@
 					<div class="more-card" v-if="!testTool">
 						<div class="more-row" @click="pickTestTool('vitool')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_TEST__*/" alt=""><span>{{ t('more.test') }}</span><span class="more-chev">›</span></div>
 						<div class="more-row" @click="pickTestTool('rmp')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_RMP__*/" alt=""><span>RMP</span><span class="more-chev">›</span></div>
+						<div class="more-row" @click="openReserved"><img class="more-row-icon rsv-ic-l" src="data:image/png;base64,/*__SETICON_RESERVED__*/" alt=""><img class="more-row-icon rsv-ic-d" src="data:image/png;base64,/*__SETICON_RESERVED-DARK__*/" alt=""><span>{{ t('more.reserved') }}<span class="beta-badge">BETA</span></span><span class="more-chev">›</span></div>
 					</div>
 					<div class="more-card" v-else-if="!testUnlocked">
 						<div class="more-row" @click="testTool = ''"><span class="test-back">‹</span><span>{{ t('more.test.back') }}</span></div>
@@ -3063,6 +3122,40 @@
 						<div class="more-loc-hint" v-if="testPwErr">{{ t('more.test.wrong') }}</div>
 					</div>
 					<iframe v-else class="test-frame" :src="testTool === 'rmp' ? 'https://railmapgen.org/?app=rmp' : 'https://centralgo.site/vitool/vitool.html'"></iframe>
+				</div>
+				</transition>
+				<transition name="more-sub">
+				<div class="more-sub" v-show="showReservedSub">
+					<div class="more-sub-head">
+						<button class="more-sub-back" @click="openSubPage('showTestSub')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
+						<div class="more-sub-title">{{ t('more.reserved') }}</div>
+					</div>
+					<div class="more-card">
+						<div class="more-row"><input class="test-pw-input" type="search" v-model="reservedQuery" :placeholder="t('rsv.searchPh')" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+					</div>
+					<template v-for="g in reservedGroups" :key="g.lines">
+						<div class="more-section">{{ g.lines }}</div>
+						<div class="more-card">
+							<div class="rsv-item" v-for="e in g.items" :key="e.station + '|' + e.reserved">
+								<div class="rsv-head"><span class="rsv-st">{{ e.station }}</span><span class="rsv-badges"><span class="tt-badge ln-badge rsv-ln" v-for="chip in reservedOpenedChips(e)" :key="chip.name" :class="{ named: badgeParts(chip).named }" :style="{ background: '#' + chip.color, color: chip.text }"><span class="ln-num">{{ badgeParts(chip).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(chip).top }}</span><span class="ln-en">{{ badgeParts(chip).bottom }}</span></span></span><span class="rsv-grey" v-if="e.reserved">{{ e.reserved }}</span></span></div>
+								<div class="rsv-kv" v-if="e.location"><span class="rsv-k">{{ t('rsv.location') }}</span><span class="rsv-v">{{ e.location }}</span></div>
+								<div class="rsv-kv" v-if="e.status"><span class="rsv-k">{{ t('rsv.status') }}</span><span class="rsv-v">{{ e.status }}</span></div>
+							</div>
+						</div>
+					</template>
+					<div class="more-up-note" v-if="reservedGroups.length === 0">{{ t('rsv.empty') }}</div>
+				</div>
+				</transition>
+				<transition name="more-sub">
+				<div class="more-sub" v-show="showCommonCitySub">
+					<div class="more-sub-head">
+						<button class="more-sub-back" @click="openSubPage('showProfileSub')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
+						<div class="more-sub-title">{{ t('profile.commonCity') }}</div>
+					</div>
+					<div class="more-card">
+						<div class="more-city-row" @click="recommendCommonCityByLoc()"><span class="more-city-name"><span>{{ t('profile.commonCityLoc') }}</span></span><span class="more-chev">›</span></div>
+						<div class="more-city-row" v-for="c in cityList" :key="'ccp-' + c.key" @click="setCommonCity(c.key)"><span class="more-city-name"><img class="more-city-logo" :src="cityLogoFor(c.key)" alt=""><span>{{ c.name }}</span></span><span class="more-check" v-if="profile && profile.commonCity === c.key">✓</span></div>
+					</div>
 				</div>
 				</transition>
 				<transition name="more-sub">
@@ -3088,7 +3181,7 @@
 						<img class="more-about-icon" :src="appIconNow" alt="">
 						<div class="more-about-name">{{ t('app.name') }}</div>
 						<div class="more-about-tag">{{ t('more.about.desc') }}</div>
-						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.1.0 (26H04)' : '1.1.0'}) }}</div>
+						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.1.0 (26H05)' : '1.1.0'}) }}</div>
 					</div>
 					<div class="more-disclaimer">{{ t('more.about.disclaimer') }}</div>
 					<div class="more-card">
@@ -3423,6 +3516,8 @@ var I18N = {
   'tr.doorsForm4A': ['4A编组', '4A編組', '4A formation'],
   'tr.doorsForm8A': ['8A编组', '8A編組', '8A formation'],
   'tr.transferOut': ['出站换乘 · 约{dist}米 · 约{min}分钟（预估）', '出站換乘 · 約{dist}米 · 約{min}分鐘（預估）', 'Out-of-station transfer · about {dist} m · about {min} min (estimate)'],
+  'tr.ncTag': ['不连续计费', '不連續計費', 'Separate fare'],
+  'tr.transferNc': ['不连续计费 · 约{dist}米 · 约{min}分钟（预估）', '不連續計費 · 約{dist}米 · 約{min}分鐘（預估）', 'Separate fare · about {dist} m · about {min} min (estimate)'],
   'tr.hint': ['点车站可在图上定位', '點車站可在圖上定位', 'Tap a station to locate it on the map'],
   'tr.history': ['搜索记录', '搜索記錄', 'Search History'],
   'tr.history.clear': ['清除', '清除', 'Clear'],
@@ -3535,6 +3630,18 @@ var I18N = {
   'more.loc.hint': ['已拒绝定位权限，请在 iPhone 设置 → 隐私与安全性 → 定位服务中为本 App 开启。', '已拒絕定位權限，請在 iPhone 設定 → 隱私權與安全性 → 定位服務中為本 App 開啟。', 'Location permission is denied. Enable it in iPhone Settings → Privacy & Security → Location Services for this app.'],
   'more.dev': ['查看开发版', '查看開發版', 'View dev version'],
   'more.theme': ['深色模式', '深色模式', 'Dark mode'],
+  'more.glass': ['Liquid Glass', 'Liquid Glass', 'Liquid Glass'],
+  'more.glass.master': ['总', '總', 'All'],
+  'more.glass.tab': ['底栏', '底欄', 'Tab Bar'],
+  'more.glass.general': ['通用', '通用', 'General'],
+  'more.glass.query': ['线路查询', '路線查詢', 'Route Query'],
+  'more.glass.hint': ['数值越大越不透明；「总」同时调整下面三项', '數值越大越不透明；「總」同時調整下面三項', 'Higher means more opaque; All adjusts the three below together'],
+  'more.reserved': ['预留检索', '預留檢索', 'Reserved Structures'],
+  'rsv.searchPh': ['搜索车站、预留线路或状态', '搜尋車站、預留路線或狀態', 'Search station, reserved line or status'],
+  'rsv.location': ['预留位置', '預留位置', 'Location'],
+  'rsv.status': ['状态', '狀態', 'Status'],
+  'rsv.empty': ['没有找到匹配的预留记录', '沒有找到匹配的預留記錄', 'No matching reserved records'],
+  'rsv.section': ['预留结构', '預留結構', 'Reserved structure'],
   'more.appearance': ['外观', '外觀', 'Appearance'],
   'more.theme.system': ['跟随系统', '跟隨系統', 'Follow system'],
   'more.theme.light': ['浅色', '淺色', 'Light'],
@@ -3861,19 +3968,19 @@ var AIRPORT_INFO = {
 // source, so every entry opens its App Store product page.
 // Airlines without a verifiable official app are left out.
 var AIRLINE_APPS = [
-  { name: '中国国航', url: 'https://apps.apple.com/cn/app/id361964929' },
-  { name: '东方航空', url: 'https://apps.apple.com/cn/app/id419275564' },
-  { name: '南方航空', url: 'https://apps.apple.com/cn/app/id460310138' },
-  { name: '海南航空', url: 'https://apps.apple.com/cn/app/id465617429' },
-  { name: '厦门航空', url: 'https://apps.apple.com/cn/app/id903408156' },
-  { name: '四川航空', url: 'https://apps.apple.com/cn/app/id1396362214' },
-  { name: '春秋航空', url: 'https://apps.apple.com/cn/app/id460033035' },
-  { name: '吉祥航空', url: 'https://apps.apple.com/cn/app/id639531062' },
-  { name: '山东航空', url: 'https://apps.apple.com/cn/app/id437502959' },
-  { name: '深圳航空', url: 'https://apps.apple.com/cn/app/id437741433' },
-  { name: '长龙航空', url: 'https://apps.apple.com/cn/app/id1048828178' },
-  { name: '河北航空', url: 'https://apps.apple.com/cn/app/id1441284761' },
-  { name: '西藏航空', url: 'https://apps.apple.com/cn/app/id1632863748' }
+  { name: '中国国航', icon: 'airchina', url: 'https://apps.apple.com/cn/app/id361964929' },
+  { name: '东方航空', icon: 'chinaeastern', url: 'https://apps.apple.com/cn/app/id419275564' },
+  { name: '南方航空', icon: 'chinasouthern', url: 'https://apps.apple.com/cn/app/id460310138' },
+  { name: '海南航空', icon: 'hainan', url: 'https://apps.apple.com/cn/app/id465617429' },
+  { name: '厦门航空', icon: 'xiamen', url: 'https://apps.apple.com/cn/app/id903408156' },
+  { name: '四川航空', icon: 'sichuan', url: 'https://apps.apple.com/cn/app/id1396362214' },
+  { name: '春秋航空', icon: 'spring', url: 'https://apps.apple.com/cn/app/id460033035' },
+  { name: '吉祥航空', icon: 'juneyao', url: 'https://apps.apple.com/cn/app/id639531062' },
+  { name: '山东航空', icon: 'shandong', url: 'https://apps.apple.com/cn/app/id437502959' },
+  { name: '深圳航空', icon: 'shenzhen', url: 'https://apps.apple.com/cn/app/id437741433' },
+  { name: '长龙航空', icon: 'loong', url: 'https://apps.apple.com/cn/app/id1048828178' },
+  { name: '河北航空', icon: 'hebei', url: 'https://apps.apple.com/cn/app/id1441284761' },
+  { name: '西藏航空', icon: 'tibet', url: 'https://apps.apple.com/cn/app/id1632863748' }
 ];
 function systemLangValid(l) { return l === 'zh-Hans' || l === 'zh-Hant' || l === 'en'; }
 function savedLangPref() { try { var l = window.localStorage.getItem('metro-lang'); return systemLangValid(l) ? l : 'system'; } catch (e) { return 'system'; } }
@@ -4847,6 +4954,10 @@ function titlePy(py) {
 						profileOverflow: false,
 						searchHistory: (function () { try { var h = JSON.parse(window.localStorage.getItem('metro-search-history') || '[]'); return Array.isArray(h) ? h : []; } catch (e) { return []; } })(),
 						theme: (function() { try { var it = window._metroInitTheme; if (it === 'light' || it === 'dark' || it === 'system') return it; var t = window.localStorage.getItem('metro-theme'); return (t === 'light' || t === 'dark' || t === 'system') ? t : 'system'; } catch (e) { return 'system'; } })(),
+					// 26H05: Liquid Glass opacities (percent 0-100
+					// per scope; query defaults 40 so the map tap
+					// card reads over the map).
+					glass: (function() { try { var g = JSON.parse(window.localStorage.getItem('metro-glass') || 'null'); if (g && typeof g === 'object') return { tab: +g.tab || 0, general: +g.general || 0, query: (g.query == null ? 40 : +g.query || 0) }; } catch (e) {} return { tab: 0, general: 0, query: 40 }; })(),
 						darkNow: (typeof window._metroInitDark === 'boolean') ? window._metroInitDark : false,
 					showCitySub: false,
 					bjMapType: (function() { try { var m = window.localStorage.getItem('metro-bj-maptype'); return m === 'line' ? 'line' : 'track'; } catch (e) { return 'track'; } })(),
@@ -4856,7 +4967,18 @@ function titlePy(py) {
 						relSel: -1,
 						verFull: false,
 						releaseNotes: [
-							{ v: '1.1.0 (26H04)', date: '2026-11-29', lines: [
+							{ v: '1.1.0 (26H05)', date: '2026-11-29', lines: [
+								['设置「外观」新增 Liquid Glass 模块：总、底栏、通用、线路查询四个拉杆可以分别调玻璃的透明度；地图点站卡片默认也更不透明了，看得清字', '設定「外觀」新增 Liquid Glass 模組：總、底欄、通用、路線查詢四個拉杆可以分別調玻璃的透明度；地圖點站卡片預設也更不透明了，看得清字', 'Appearance gains a Liquid Glass module: four sliders (All, Tab Bar, General, Route Query) adjust glass opacity per area, and the map station card is more opaque by default'],
+								['设置「测试」里新增「预留检索」：北京26处预留换乘结构的位置和状态都能查，车站页里也会显示预留结构', '設定「測試」裏新增「預留檢索」：北京26處預留換乘結構的位置和狀態都能查，車站頁裏也會顯示預留結構', 'The Test page gains Reserved Structures: look up the location and status of 26 reserved interchanges in Beijing, also shown on station pages'],
+								['个人资料「常用城市」改成打开二级页面选择，城市名前带城市标志', '個人資料「常用城市」改成打開二級頁面選擇，城市名前帶城市標誌', 'Home City in the profile now opens a full picker page with each city’s logo before its name'],
+								['航空公司菜单里每家都带上了自己的App图标', '航空公司菜單裏每家都帶上了自己的App圖標', 'Every airline in the Airlines menu now carries its own app icon'],
+								['Siri快捷指令回来了：8条指令可以在快捷指令和Siri里用，查首末班车和最近车站能直接报出答案，不用打开App', 'Siri快捷指令回來了：8條指令可以在快捷指令和Siri裏用，查首末班車和最近車站能直接報出答案，不用打開App', 'Siri Shortcuts are back: 8 actions work in Shortcuts and Siri, and first/last-train and nearest-station queries answer in place without opening the app'],
+								['线路锁定改成优先排序：锁定线路的方案排前面，但不再强制只能走锁定线路', '路線鎖定改成優先排序：鎖定路線的方案排前面，但不再強制只能走鎖定路線', 'Line pinning is now a preference: routes using pinned lines rank first, but direct routes are no longer forced away'],
+								['客流数据页只显示当前城市；刷新按钮点不动的问题修好了', '客流數據頁只顯示當前城市；刷新按鈕點不動的問題修好了', 'Passenger Flow now shows only the current city, and its refresh button works again'],
+								['草桥换乘大兴机场线、三元桥/东直门/北新桥换乘首都机场线改标「不连续计费」，不再标成虚拟换乘', '草橋換乘大興機場線、三元橋/東直門/北新橋換乘首都機場線改標「不連續計費」，不再標成虛擬換乘', 'Transfers to the airport expresses (Caoqiao to Daxing; Sanyuanqiao, Dongzhimen and Beixinqiao to Capital) are now labelled Separate Fare instead of Virtual Transfer'],
+								['修复了设计工具点开就弹回上一页、结构图查看器多出一个返回按钮、页面滑动时原生开关错位等问题，返回动画速度也和右滑返回对齐了', '修復了設計工具點開就彈回上一頁、結構圖查看器多出一個返回按鈕、頁面滑動時原生開關錯位等問題，返回動畫速度也和右滑返回對齊了', 'Fixed the Design Tool bouncing back on tap, a stray back button in the structure viewer, and native switches drifting during page slides; the back animation now matches swipe-back speed']
+							] },
+						{ v: '1.1.0 (26H04)', date: '2026-11-29', lines: [
 								['客流数据更新到2025年：各城市日均与年客流都换成了2025年数据', '客流數據更新到2025年：各城市日均與年客流都換成了2025年數據', 'Passenger Flow is updated to 2025: daily averages and annual ridership now use 2025 figures'],
 								['客流数据页新增刷新按钮：点一下就能重新拉取最新的昨日客流，不用退出重进', '客流數據頁新增刷新按鈕：點一下就能重新拉取最新的昨日客流，不用退出重進', 'Passenger Flow now has a refresh button — one tap re-fetches the latest yesterday ridership without leaving the page'],
 								['客流数据打开时会自动滚到当前城市那一行，不用自己往下找', '客流數據打開時會自動滾到當前城市那一行，不用自己往下找', 'Passenger Flow now opens scrolled to your current city’s row'],
@@ -5164,7 +5286,7 @@ function titlePy(py) {
 					profileNameDraft: '', profileAvatarDraft: '', logoutArm: false,
 					showTrainSub: false, trainQuery: '', trainItems: [],
 					showAppearanceSub: false,
-					showGeneralSub: false, showTestSub: false, testPw: '', testUnlocked: false, testPwErr: false, testTool: '', cacheCleared: false,
+					showGeneralSub: false, showTestSub: false, testPw: '', testUnlocked: false, testPwErr: false, testTool: '', showReservedSub: false, reservedQuery: '', showCommonCitySub: false, cacheCleared: false,
 						lastTab: 'transfer',
 
 						sideMenu: [{
@@ -5873,7 +5995,7 @@ function titlePy(py) {
 						var x = _r.x, y = _r.y, w = _r.width, hh = _r.height;
 						if (!w || y + hh < 0 || y > window.innerHeight) { h.postMessage({ x: 0, y: 0, width: 0, height: 0, title: '', items: [] }); return; }
 						x += (this._edgeDragDx || 0);
-						h.postMessage({ x: x, y: y, width: w, height: hh, title: this.t('tr.airlines'), items: AIRLINE_APPS.map(function (a) { return { name: a.name, url: a.url }; }) });
+						h.postMessage({ x: x, y: y, width: w, height: hh, title: this.t('tr.airlines'), items: AIRLINE_APPS.map(function (a) { return { name: a.name, url: a.url, icon: a.icon || '' }; }) });
 					},
 					switchCity(c, force) {
 						// force (build 63): relaunch restore passes true so
@@ -6257,6 +6379,21 @@ function titlePy(py) {
 					// from the current city's lines by name, trying
 					// the first part of a combined name (4号线 for
 					// 4-大兴线), else a grey badge with the name.
+					// 26H05: Beijing reserved transfer structures
+					// (user-supplied 2026-11-29, verbatim).
+					reservedData() { return [{"lines": "1号线-八通线/7号线", "station": "花庄", "reserved": "S6", "location": "站厅南侧（对称接口）", "status": "预留中，等待新线路接入"}, {"lines": "3号线", "station": "朝阳站", "reserved": "M20（R4）", "location": "3号线站台北侧（蓝色卷帘门）\n3号线站厅北侧（空白区域）", "status": "预留中，等待新线路接入"}, {"lines": "3号线", "station": "东坝北", "reserved": "L4", "location": "3/12号线站厅南侧 预留空白区", "status": "预留中，等待新线路接入"}, {"lines": "4号线", "station": "西四", "reserved": "M6/M3", "location": "4号线站台中部（中间三角房）\n4号线站厅中部（钢卷帘门）", "status": "可能预留废弃"}, {"lines": "6号线", "station": "田村", "reserved": "M3", "location": "6号线站台中部（节点楼梯）\n6号线站厅中部（台阶）", "status": "预留中，等待新线路"}, {"lines": "6号线", "station": "东四", "reserved": "中国美术馆-东四 3-5-6-8枢纽", "location": "6号线站厅西侧（深入接口）", "status": "规划变动，预留废弃"}, {"lines": "6号线", "station": "运河商务区", "reserved": "M18", "location": "6号线站台南侧（节点楼梯）\n6号线站厅南侧（对称接口）", "status": "改造中，已经接入22号线"}, {"lines": "6号线", "station": "通运门", "reserved": "S6", "location": "6号线站台（节点楼梯）\n6号线站厅（对称接口）", "status": "预留中，后续未知"}, {"lines": "7号线", "station": "大郊亭", "reserved": "M28", "location": "7号线站厅", "status": "改造中，已经接入28号线"}, {"lines": "7号线", "station": "万盛西", "reserved": "S6", "location": "7号线站厅南侧", "status": "预留中，等待新线路接入"}, {"lines": "8号线", "station": "奥林匹克森林公园", "reserved": "快速公交（BRT）", "location": "8号线站台（北侧）\n8号线站厅/15号线G口\n（入口通道按换乘站规模设计，预留了扩展空间）", "status": "规划变动，预留废弃"}, {"lines": "8号线", "station": "中国美术馆", "reserved": "中国美术馆-东四 3-5-6-8枢纽", "location": "8号线站厅北侧，站厅东北侧呈斜面 下面可活动\n（内部有一钢质卷帘门）", "status": "规划变动，预留废弃"}, {"lines": "8号线", "station": "天桥", "reserved": "M20（R4）", "location": "8号线站厅", "status": "预留中，等待新线路接入"}, {"lines": "9号线", "station": "六里桥东", "reserved": "M11", "location": "7号线站厅北侧卷帘门", "status": "规划变动，预留废弃"}, {"lines": "9号线", "station": "白堆子", "reserved": "M3", "location": "9号线站台南侧（卷帘门），直梯预留B2层\n9号线站厅", "status": "预留可能需要做些调整，启用需改造"}, {"lines": "10号线", "station": "西钓鱼台", "reserved": "M3", "location": "10号线站台北侧（铁门）\n10号线站厅北侧（预留）", "status": "预留中，等待新线路接入"}, {"lines": "10号线", "station": "安贞门", "reserved": "8-10联络线", "location": "10号线站台", "status": "联络线，偶尔使用"}, {"lines": "10号线", "station": "劲松", "reserved": "M7", "location": "10号线站厅中部（结构性）", "status": "规划变动，预留废弃"}, {"lines": "10号线", "station": "潘家园", "reserved": "M11", "location": "10号线站台北侧（节点）\n10号线站厅北侧（预留空间）", "status": "预留中，等待新线路\n（是否可以启用或者改造未知）"}, {"lines": "14号线", "station": "高家园", "reserved": null, "location": null, "status": "预留车站，等待周边拆迁"}, {"lines": "14号线", "station": "红庙", "reserved": "M22/20（R4）", "location": "14号线站台中部（准节点点）", "status": "优化中，已经接入22号线\n持续预留20（R4）号线"}, {"lines": "15号线", "station": "顺义", "reserved": "S6", "location": "15号线站厅中部，共同站厅（南侧，北侧）\n15号线进站通道，两线共用，直梯预留B3层", "status": "预留中，等待新线路"}, {"lines": "4/16号线", "station": "西苑", "reserved": "M15", "location": "16-4换乘通道中部空白区（西北/东南侧）", "status": "预留中，等待新线路"}, {"lines": "14/16号线", "station": "丽泽商务区", "reserved": "大兴机场线/M11/房山线（北延）", "location": "14/16号线站厅/16号线站台", "status": "预留中，等待新线路\n（是否可以启用或者改造未知）"}, {"lines": "17号线", "station": "天通苑东", "reserved": "M17支", "location": "17号线轨道", "status": "预留中，等待新线路"}, {"lines": "17号线", "station": "潘家园西", "reserved": "M11", "location": "17号线叠落式站厅北侧，上下两层（预留空间）", "status": "预留中，等待新线路"}]; },
+					reservedOpenedChips(entry) {
+						var parts = String(entry.lines || '').split(/[\/\-]/).map(function(x) { return x.trim(); }).filter(function(x) { return x; });
+						var self = this;
+						return parts.map(function(nm) {
+							if (/^\d+$/.test(nm)) nm = nm + '号线';
+							return self.flowLineChip(nm);
+						});
+					},
+					reservedForStation(name) {
+						if (this.city !== 'bj' || !name) return [];
+						return this.reservedData().filter(function(e) { return e.station === name; });
+					},
 					flowLineChip(name) {
 						var lines = (this.routes && this.routes.lines) || {};
 						var hit = null, hitKey = '', k;
@@ -6768,6 +6905,8 @@ function titlePy(py) {
 						// busy flag before calling goBack).
 						if (this._edgeForceFinish) { try { this._edgeForceFinish(); } catch (e) {} }
 						try {
+							if (this.showCommonCitySub) { this.openSubPage('showProfileSub'); return true; }
+							if (this.showReservedSub) { this.openSubPage('showTestSub'); return true; }
 							if (this.showTestSub) { this.openSubPage('showGeneralSub'); return true; }
 						if (this.showCitySub) { this.bjMapExpanded = false; this.showCitySub = false; return true; }
 							if (this.showLangSub) { this.showLangSub = false; return true; }
@@ -6850,6 +6989,9 @@ function titlePy(py) {
 									else if (this.showFlowSub) expT = this.t('more.flow');
 									else if (this.showAppearanceSub) expT = this.t('more.appearance');
 									else if (this.showLangSub) expT = this.t('more.lang');
+									else if (this.showTestSub) expT = this.t('more.test');
+									else if (this.showReservedSub) expT = this.t('more.reserved');
+									else if (this.showCommonCitySub) expT = this.t('profile.commonCity');
 								}
 								// 26E127 fix 3: route detail page (transfer tab) —
 								// its title rides in the same native strip.
@@ -7592,6 +7734,40 @@ function titlePy(py) {
 						if (this.lang) h.classList.add('lang-' + this.lang);
 						var nl = (navigator.language || '');
 						h.classList.toggle('lang-hant-hk', this.lang === 'zh-Hant' && (/-HK(-|$)/i.test(nl) || /-MO(-|$)/i.test(nl) || /^zh-HK/i.test(nl) || /^zh-MO/i.test(nl)));
+					},
+					// 26H05: Liquid Glass sliders. Values are
+					// opacity percents; CSS vars take 0-1, the
+					// native bridge takes 0-1 per scope.
+					setGlass(scope, v) {
+						v = Math.max(0, Math.min(100, Math.round(+v || 0)));
+						this.glass[scope] = v;
+						this.applyGlass(true);
+					},
+					setGlassMaster(v) {
+						v = Math.max(0, Math.min(100, Math.round(+v || 0)));
+						this.glass.tab = v; this.glass.general = v; this.glass.query = v;
+						this.applyGlass(true);
+					},
+					applyGlass(post) {
+						try { window.localStorage.setItem('metro-glass', JSON.stringify(this.glass)); } catch (e) {}
+						try {
+							var el = document.documentElement;
+							el.style.setProperty('--glass-general', String(this.glass.general / 100));
+							el.style.setProperty('--glass-query', String(this.glass.query / 100));
+						} catch (e) {}
+						if (post) {
+							try {
+								var h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.glassSettings;
+								if (h) h.postMessage({ tab: this.glass.tab / 100, general: this.glass.general / 100, query: this.glass.query / 100 });
+							} catch (e) {}
+						}
+					},
+					// Native picker -> web sync (no post back).
+					setGlassFromNative(tab, general, query) {
+						this.glass.tab = Math.round((+tab || 0) * 100);
+						this.glass.general = Math.round((+general || 0) * 100);
+						this.glass.query = Math.round((+query || 0) * 100);
+						this.applyGlass(false);
 					},
 					setTheme(t) {
 						this.theme = t;
@@ -9010,6 +9186,15 @@ function titlePy(py) {
 						var e = this.transferEstFor(r, i);
 						return !!(e && e.out);
 					},
+					// 26H05 (user 2026-11-29): same-station
+					// interchange whose fare does NOT carry over
+					// （不连续计费， e.g. 草桥 10/19 <-> 大兴机场线） —
+					// NOT a virtual/out-of-station transfer.
+					isNcAt(r, i) {
+						if (!i || !r || !r.segments || i >= r.segments.length) return false;
+						var e = this.transferEstFor(r, i);
+						return !!(e && e.nc);
+					},
 					// True when route r contains an out-of-station
 					// transfer at any segment boundary (26E110 T).
 					routeHasVirtual(r) {
@@ -9283,6 +9468,7 @@ function titlePy(py) {
 						var gd = this.transferDistFor(r, i);
 						if (gd != null) return this.t('tr.transferDist', {dist: gd});
 						var est = this.transferEstFor(r, i);
+						if (est && est.nc) return this.t('tr.transferNc', est);
 						if (est && est.out) return this.t('tr.transferOut', est);
 						if (est) return this.t('tr.transferEst', est);
 						return this.t('tr.inStation');
@@ -10701,7 +10887,7 @@ function titlePy(py) {
 						if (!h || !this.releaseNotes.length) return;
 						var seen = null;
 						try { seen = window.localStorage.getItem('metro-lastSeenVersion'); } catch (e) {}
-						if (seen === '26H04') return;
+						if (seen === '26H05') return;
 						var self = this;
 						var entry = this.releaseNotes[0];
 						h.postMessage({
@@ -11125,9 +11311,14 @@ function titlePy(py) {
 						}
 						var fl = this.fromLine ? this.fromLine.key : null;
 						var tl = this.toLine ? this.toLine.key : null;
-						add(this.findRoute(fromName, toName, 'time', null, fl, tl));
-						add(this.findRoute(fromName, toName, 'fewest', null, fl, tl));
-						add(this.findRoute(fromName, toName, 'shortest', null, fl, tl));
+						// 26H05 (user 2026-11-29 '改成优先，不强制'):
+						// pinned lines are a PREFERENCE, not a hard
+						// constraint. Global optima run unpinned;
+						// every line combo is enumerated; routes
+						// matching the pins sort first (pinMatch).
+						add(this.findRoute(fromName, toName, 'time', null, null, null));
+						add(this.findRoute(fromName, toName, 'fewest', null, null, null));
+						add(this.findRoute(fromName, toName, 'shortest', null, null, null));
 						// 26E120 C: per-combo optima. For EVERY
 						// (origin line x destination line) pair, run
 						// the time-optimal search pinned to that pair
@@ -11141,8 +11332,8 @@ function titlePy(py) {
 						// never even became a candidate, so it could
 						// not be shown at all. User-pinned lines
 						// collapse the combos to the pinned pair.
-						var fromLineKeys = fl ? [fl] : self.stationLines(fromName).map(function(x) { return x.key; });
-						var toLineKeys = tl ? [tl] : self.stationLines(toName).map(function(x) { return x.key; });
+						var fromLineKeys = self.stationLines(fromName).map(function(x) { return x.key; });
+						var toLineKeys = self.stationLines(toName).map(function(x) { return x.key; });
 						fromLineKeys.forEach(function(a) {
 							toLineKeys.forEach(function(b) {
 								add(self.findRoute(fromName, toName, 'time', null, a, b));
@@ -11167,7 +11358,7 @@ function titlePy(py) {
 							for (var j = 0; j < trs.length && list.length < 6; j++) {
 								if (tried[trs[j]]) continue;
 								tried[trs[j]] = 1;
-								add(this.findRoute(fromName, toName, 'time', [trs[j]], fl, tl));
+								add(this.findRoute(fromName, toName, 'time', [trs[j]], null, null));
 							}
 						}
 						var now = self.departBase();
@@ -11178,6 +11369,7 @@ function titlePy(py) {
 						// changes the price.
 						var odf = self.odFare(fromName, toName);
 						list.forEach(function(r) {
+							r.pinMatch = (!fl || (r.segments.length && r.segments[0].line === fl)) && (!tl || (r.segments.length && r.segments[r.segments.length - 1].line === tl));
 							r.depart = fmt(now);
 							var arr = new Date(now.getTime() + r.minutes * 60000);
 							r.arrive = fmt(arr);
@@ -11300,6 +11492,27 @@ function titlePy(py) {
 								pool.sort(function(a, b) { return a.transfers - b.transfers || a.minutes - b.minutes; });
 								kept.push(pool[0]);
 							});
+							// 26H05: pin-preference floor — when
+							// lines are pinned, keep the best
+							// pin-matching candidate visible
+							// (same hard rules + 2x bound as the
+							// transfer floor) so the preference
+							// is never filtered away entirely.
+							if ((fl || tl) && !kept.some(function(r) { return r.pinMatch; })) {
+								var ppool = list.filter(function(r) {
+									if (!r.pinMatch || r.hasRepeat) return false;
+									if (r.minutes > minMin * 2) return false;
+									if (r.hasVirtual && inStationRoutes.length) {
+										var dom = inStationRoutes.some(function(q) { return q.minutes <= r.minutes && q.transfers <= r.transfers; });
+										if (dom) return false;
+									}
+									return true;
+								});
+								if (ppool.length) {
+									ppool.sort(function(a, b) { return a.minutes - b.minutes || a.transfers - b.transfers; });
+									kept.push(ppool[0]);
+								}
+							}
 							list = kept;
 						})();
 						var minMin2 = Infinity, minTr2 = Infinity, minFare2 = Infinity, maxFare2 = -Infinity, minStops2 = Infinity;
@@ -11330,7 +11543,7 @@ function titlePy(py) {
 						list.forEach(function(r) { if (r.minutes < recMin) recMin = r.minutes; });
 						list.sort(function(a, b) {
 							var ga = a.minutes <= recMin * 2 ? 0 : 1, gb = b.minutes <= recMin * 2 ? 0 : 1;
-							return ga - gb || a.transfers - b.transfers || a.minutes - b.minutes || a.stops - b.stops;
+							return (b.pinMatch ? 1 : 0) - (a.pinMatch ? 1 : 0) || ga - gb || a.transfers - b.transfers || a.minutes - b.minutes || a.stops - b.stops;
 						});
 						return list.slice(0, 6);
 					},
@@ -11393,7 +11606,7 @@ function titlePy(py) {
 					// (clean element, like goBack), then sole-open.
 					openSubPage(key) {
 						if (this._edgeForceFinish) { try { this._edgeForceFinish(); } catch (e) {} }
-						var subs = ['showCitySub', 'showLangSub', 'showWhatsNewSub', 'showUpcomingSub', 'showRankingSub', 'showFlowSub', 'showAppearanceSub', 'showLocSub', 'showTrainSub', 'showGeneralSub', 'showBriefingSub', 'showAboutSub', 'showProfileSub', 'showTestSub'];
+						var subs = ['showCitySub', 'showLangSub', 'showWhatsNewSub', 'showUpcomingSub', 'showRankingSub', 'showFlowSub', 'showAppearanceSub', 'showLocSub', 'showTrainSub', 'showGeneralSub', 'showBriefingSub', 'showAboutSub', 'showProfileSub', 'showTestSub', 'showReservedSub', 'showCommonCitySub'];
 						for (var i = 0; i < subs.length; i++) this[subs[i]] = (subs[i] === key);
 						// 26H04: opening 客流数据 auto-scrolls the
 						// current city's row into view at the top
@@ -11405,9 +11618,13 @@ function titlePy(py) {
 					// never float over a different sub-page even if
 					// two flags somehow end up true.
 					soleSubOpen(key) {
-						var subs = ['showCitySub', 'showLangSub', 'showWhatsNewSub', 'showUpcomingSub', 'showRankingSub', 'showFlowSub', 'showAppearanceSub', 'showLocSub', 'showTrainSub', 'showGeneralSub', 'showBriefingSub', 'showAboutSub', 'showProfileSub', 'showTestSub'];
+						var subs = ['showCitySub', 'showLangSub', 'showWhatsNewSub', 'showUpcomingSub', 'showRankingSub', 'showFlowSub', 'showAppearanceSub', 'showLocSub', 'showTrainSub', 'showGeneralSub', 'showBriefingSub', 'showAboutSub', 'showProfileSub', 'showTestSub', 'showReservedSub', 'showCommonCitySub'];
 						for (var i = 0; i < subs.length; i++) { if (this[subs[i]] && subs[i] !== key) return false; }
 						return !!this[key];
+					},
+					openReserved() {
+						this.reservedQuery = '';
+						this.openSubPage('showReservedSub');
 					},
 					openTest() {
 						this.testPw = '';
@@ -11464,12 +11681,11 @@ function titlePy(py) {
 					// rows, same order). The pick lands in
 					// window.__commonCityPicked / __commonCityLoc.
 					askCommonCity() {
-						var h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.commonCityPick;
-						if (h) {
-							h.postMessage({ title: this.t('profile.commonCity'), locLabel: this.t('profile.commonCityLoc'), cities: this.cityList.map(function(c) { return { key: c.key, name: c.name }; }), cancel: this.t('native.cancel') });
-						} else {
-							this.commonCityOpen = !this.commonCityOpen;
-						}
+						// 26H05 (user 2026-11-29): tapping 常用城市
+						// opens a secondary page (city logo before
+						// each name) instead of the action sheet /
+						// inline expansion.
+						this.openSubPage('showCommonCitySub');
 					},
 					commonCityPicked(key) {
 						// null = the sheet was cancelled: stay silent.
@@ -11484,6 +11700,7 @@ function titlePy(py) {
 						this.profile.commonCity = key;
 						try { window.localStorage.setItem('metro-profile', JSON.stringify(this.profile)); } catch (err) {}
 						this.commonCityOpen = false;
+						if (this.showCommonCitySub) this.openSubPage('showProfileSub');
 					},
 					// Location recommendation: one fix through the
 					// SAME one-shot channel as Nearest Stations (the
@@ -11493,6 +11710,7 @@ function titlePy(py) {
 					// of showNearbyStations / nearbyError).
 					recommendCommonCityByLoc() {
 						this.commonCityOpen = false;
+						if (this.showCommonCitySub) this.openSubPage('showProfileSub');
 						this._locPurpose = 'commonCity';
 						var h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.requestLocation;
 						if (h) { h.postMessage({}); return; }
@@ -11778,8 +11996,30 @@ function titlePy(py) {
 						for (var i = 0; i < list.length; i++) list[i] = Object.assign({}, list[i], { r: i + 1 });
 						return list;
 					},
+					// 26H05 (user 2026-11-29): the flow page shows
+					// ONLY the currently selected city's flow.
+					flowCurrentList() {
+						var c = this.city;
+						return this.flowList.filter(function(f) { return f.key === c; });
+					},
+					// 26H05: 预留检索 list, grouped by opened-line
+					// text, filtered by the search box.
+					reservedGroups() {
+						var q = (this.reservedQuery || '').trim();
+						var list = this.reservedData().filter(function(e) {
+							if (!q) return true;
+							return (e.station || '').indexOf(q) >= 0 || (e.reserved || '').indexOf(q) >= 0 || (e.lines || '').indexOf(q) >= 0 || (e.status || '').indexOf(q) >= 0 || (e.location || '').indexOf(q) >= 0;
+						});
+						var groups = [], byKey = {};
+						list.forEach(function(e) {
+							var k = e.lines || '';
+							if (!byKey[k]) { byKey[k] = { lines: k, items: [] }; groups.push(byKey[k]); }
+							byKey[k].items.push(e);
+						});
+						return groups;
+					},
 					anySubViewOpen() {
-						var settingsSub = this.showCitySub || this.showLangSub || this.showWhatsNewSub || this.showUpcomingSub || this.showAppearanceSub || this.showLocSub || this.showTrainSub || this.showGeneralSub || this.showBriefingSub || this.showAboutSub || this.showProfileSub || this.showRankingSub || this.showFlowSub;
+						var settingsSub = this.showCitySub || this.showLangSub || this.showWhatsNewSub || this.showUpcomingSub || this.showAppearanceSub || this.showLocSub || this.showTrainSub || this.showGeneralSub || this.showBriefingSub || this.showAboutSub || this.showProfileSub || this.showRankingSub || this.showFlowSub || this.showTestSub || this.showReservedSub || this.showCommonCitySub;
 						if (this.tab === 'more' && settingsSub) return true;
 						if (this.tab === 'timetable' && (this.ttLine != null || this.ttStation)) return true;
 						if (this.tab === 'transfer' && this.routeDetailOpen) return true;
@@ -12173,12 +12413,17 @@ function titlePy(py) {
 						var self = this;
 						return this.routeList.length > 0 && this.routeList.every(function(r) { return !self.routeOperable(r); });
 					},
+					glassMaster() { return Math.round((this.glass.tab + this.glass.general + this.glass.query) / 3); },
 					sortedRoutes() {
 						var list = this.routeList.slice();
 						var tab = this.routeTab;
-						if (tab === 'early') list.sort(function(a, b) { return a.minutes - b.minutes || a.transfers - b.transfers; });
-						else if (tab === 'fewest') list.sort(function(a, b) { return a.stops - b.stops || a.transfers - b.transfers; });
-						else if (tab === 'cheap') list.sort(function(a, b) { return (a.fare == null ? 9999 : a.fare) - (b.fare == null ? 9999 : b.fare) || a.minutes - b.minutes; });
+						// 26H05: pinned lines are a preference —
+						// pin-matching routes sort first in
+						// every tab, the rest still show.
+						var pinFirst = function(a, b) { return (b.pinMatch ? 1 : 0) - (a.pinMatch ? 1 : 0); };
+						if (tab === 'early') list.sort(function(a, b) { return pinFirst(a, b) || a.minutes - b.minutes || a.transfers - b.transfers; });
+						else if (tab === 'fewest') list.sort(function(a, b) { return pinFirst(a, b) || a.stops - b.stops || a.transfers - b.transfers; });
+						else if (tab === 'cheap') list.sort(function(a, b) { return pinFirst(a, b) || (a.fare == null ? 9999 : a.fare) - (b.fare == null ? 9999 : b.fare) || a.minutes - b.minutes; });
 						else {
 							// 26E120 C: Recommended — transfers before
 							// minutes, except that a route slower than
@@ -12189,7 +12434,7 @@ function titlePy(py) {
 							list.forEach(function(r) { if (r.minutes < minMin) minMin = r.minutes; });
 							list.sort(function(a, b) {
 								var ga = a.minutes <= minMin * 2 ? 0 : 1, gb = b.minutes <= minMin * 2 ? 0 : 1;
-								return ga - gb || a.transfers - b.transfers || a.minutes - b.minutes || a.stops - b.stops;
+								return pinFirst(a, b) || ga - gb || a.transfers - b.transfers || a.minutes - b.minutes || a.stops - b.stops;
 							});
 						}
 						return list;
@@ -12241,6 +12486,9 @@ function titlePy(py) {
 					// build equal to this one posts nothing, so the
 					// same version never re-shows.
 					this.reportWhatsNew();
+					// 26H05: apply stored Liquid Glass opacities
+					// (CSS vars + native sync) at startup.
+					this.applyGlass(true);
 					// Re-check native shell (build 36): the data() check can run
 					// before the native handlers are injected, which left the
 					// web tab row visible under the native segmented control.
@@ -13258,6 +13506,8 @@ function titlePy(py) {
 			window.__setNearbySmart = function(v) { if (window.metroApp) window.metroApp.setNearbySmart(v); };
 			window.__setAllowCellular = function(v) { if (window.metroApp) window.metroApp.setAllowCellular(v); };
 			window.__setAllowWifi = function(v) { if (window.metroApp) window.metroApp.setAllowWifi(v); };
+		// 26H05: native Liquid Glass sliders -> web CSS vars.
+		window.__setGlass = function(tab, general, query) { if (window.metroApp) window.metroApp.setGlassFromNative(tab, general, query); };
 			window.__openStructFromRoute = function(n) { if (window.metroApp) window.metroApp.openStructFromRoute(n); };
 		// 26F130 (fold-in 8): the native search fields hand their
 		// text back here on every edit.
