@@ -406,12 +406,10 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // 26E124: the map station card — rendered ENTIRELY natively
     // (Liquid Glass card, native badges at 60% of the web badge
     // size, native buttons) from the web's mapCardFrame posts.
+    // 26H08: the card content is SwiftUI (MapStationCard.swift);
+    // mapCardView stays as the glass container it rides in.
     var mapCardView: UIView!
-    var mapCardNameLabel: UILabel!
-    var mapCardBadgeArea: UIView!
-    var mapCardBadgeHeight: NSLayoutConstraint?
-    var mapCardFromButton: UIButton!
-    var mapCardToButton: UIButton!
+    var mapCardHost: MapStationCardHost!
     var profileSaveRow: UIView!
     var profileSaveLabel: UILabel!
     var profileRedeemRow: UIView!
@@ -4908,112 +4906,41 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         } else {
             mapCardView.backgroundColor = solidCardColor()
         }
-        mapCardNameLabel = UILabel()
-        mapCardNameLabel.font = .systemFont(ofSize: 17, weight: .bold)
-        mapCardNameLabel.textColor = .label
-        mapCardBadgeArea = UIView()
-        mapCardBadgeHeight = mapCardBadgeArea.heightAnchor.constraint(equalToConstant: 0)
-        func makeButton(_ color: UIColor, _ action: Selector) -> UIButton {
-            let b = UIButton(type: .custom)
-            b.backgroundColor = UIColor(red: 120.0 / 255.0, green: 120.0 / 255.0, blue: 128.0 / 255.0, alpha: 0.12)
-            b.layer.cornerRadius = 12
-            b.titleLabel?.font = .systemFont(ofSize: 15, weight: .semibold)
-            b.setTitleColor(color, for: .normal)
-            b.addTarget(self, action: action, for: .touchUpInside)
-            return b
+        // 26H08: card content is SwiftUI (MapStationCard.swift),
+        // hosted inside this same glass container; taps return
+        // through the unchanged __mapCardTap bridge.
+        mapCardHost = MapStationCardHost()
+        mapCardHost.model.onFrom = { [weak self] in
+            self?.webView.evaluateJavaScript("window.__mapCardTap && window.__mapCardTap('from', null)", completionHandler: nil)
         }
-        mapCardFromButton = makeButton(.systemBlue, #selector(mapCardFromTapped))
-        mapCardToButton = makeButton(UIColor(red: 229.0 / 255.0, green: 72.0 / 255.0, blue: 77.0 / 255.0, alpha: 1), #selector(mapCardToTapped))
-        let actions = UIStackView(arrangedSubviews: [mapCardFromButton, mapCardToButton])
-        actions.axis = .horizontal
-        actions.spacing = 10
-        actions.distribution = .fillEqually
-        let stack = UIStackView(arrangedSubviews: [mapCardNameLabel, mapCardBadgeArea, actions])
-        stack.axis = .vertical
-        stack.spacing = 8
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        mapCardView.addSubview(stack)
+        mapCardHost.model.onTo = { [weak self] in
+            self?.webView.evaluateJavaScript("window.__mapCardTap && window.__mapCardTap('to', null)", completionHandler: nil)
+        }
+        mapCardHost.model.onPin = { [weak self] key in
+            guard let self = self else { return }
+            self.webView.evaluateJavaScript("window.__mapCardTap && window.__mapCardTap('pin', \(self.jsStringLiteral(key)))", completionHandler: nil)
+        }
+        let hostVC = mapCardHost.viewController
+        hostVC.view.translatesAutoresizingMaskIntoConstraints = false
+        addChild(hostVC)
+        mapCardView.addSubview(hostVC.view)
+        hostVC.didMove(toParent: self)
         mapCardView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(mapCardView)
         NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: mapCardView.leadingAnchor, constant: 16),
-            stack.trailingAnchor.constraint(equalTo: mapCardView.trailingAnchor, constant: -16),
-            stack.topAnchor.constraint(equalTo: mapCardView.topAnchor, constant: 14),
-            stack.bottomAnchor.constraint(equalTo: mapCardView.bottomAnchor, constant: -14),
-            mapCardBadgeHeight!,
-            mapCardFromButton.heightAnchor.constraint(equalToConstant: 41),
+            hostVC.view.leadingAnchor.constraint(equalTo: mapCardView.leadingAnchor),
+            hostVC.view.trailingAnchor.constraint(equalTo: mapCardView.trailingAnchor),
+            hostVC.view.topAnchor.constraint(equalTo: mapCardView.topAnchor),
+            hostVC.view.bottomAnchor.constraint(equalTo: mapCardView.bottomAnchor),
             mapCardView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             mapCardView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
             mapCardView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -84),
         ])
     }
 
-    // One line badge (26F129, user reference image 2026-11-26):
-    // rectangular badge at the 26E124 native-card footprint
-    // (~51pt tall), big number left, 号线 / Line N stacked right,
-    // background = the line's official colour, system font
-    // unchanged. Internal proportions moved toward the reference
-    // (digit glyph ≈75% of badge height there vs ≈56% before):
-    // number 38pt, zh 14pt, en 9pt, vertical padding +6 — digit
-    // glyph now ≈67% of the badge height at the same footprint.
-    // Both map cards (line map + Beijing track map) share this
-    // one native card, so both badges follow the same spec.
-    // A pinned line keeps its green check disc.
-    func makeMapBadge(_ line: [String: Any]) -> UIView {
-        let badge = UIView()
-        badge.backgroundColor = colorFromHex(line["color"] as? String ?? "") ?? .systemGray
-        badge.layer.cornerRadius = 7
-        let fg = colorFromHex(line["text"] as? String ?? "") ?? .white
-        let num = UILabel()
-        num.text = line["left"] as? String ?? ""
-        num.font = .systemFont(ofSize: 38, weight: .heavy)
-        num.textColor = fg
-        num.sizeToFit()
-        let top = line["top"] as? String ?? ""
-        let zh = UILabel()
-        zh.text = top
-        zh.font = .systemFont(ofSize: 14, weight: .bold)
-        zh.textColor = fg
-        zh.sizeToFit()
-        let en = UILabel()
-        en.text = line["bottom"] as? String ?? ""
-        en.font = .systemFont(ofSize: 9, weight: .semibold)
-        en.textColor = fg.withAlphaComponent(0.92)
-        en.sizeToFit()
-        let txtW = top.isEmpty ? en.frame.width : max(zh.frame.width, en.frame.width)
-        let txtH = top.isEmpty ? en.frame.height : zh.frame.height + en.frame.height + 1
-        let w = 10 + num.frame.width + 6 + txtW + 11
-        let h = max(num.frame.height, txtH) + 6
-        badge.frame = CGRect(x: 0, y: 0, width: w, height: h)
-        num.frame.origin = CGPoint(x: 10, y: (h - num.frame.height) / 2)
-        badge.addSubview(num)
-        if top.isEmpty {
-            en.frame.origin = CGPoint(x: 10 + num.frame.width + 6, y: (h - en.frame.height) / 2)
-            badge.addSubview(en)
-        } else {
-            zh.frame.origin = CGPoint(x: 10 + num.frame.width + 6, y: (h - txtH) / 2)
-            en.frame.origin = CGPoint(x: 10 + num.frame.width + 6, y: (h - txtH) / 2 + zh.frame.height + 1)
-            badge.addSubview(zh)
-            badge.addSubview(en)
-        }
-        if (line["pinned"] as? Bool) == true {
-            // 26H03 (user 2026-11-29): pinned = outline ring in
-            // the badge's own text colour only — the green ✓
-            // disc is gone (mirrors applyBadges + web .locked).
-            // 26H08: in dark mode the ring goes white — a dark-blue
-            // text colour (Beijing 7/9/13/14/19...) vanished into
-            // the dark background (mirrors web html.dark override).
-            badge.layer.borderWidth = 2
-            badge.layer.borderColor = traitCollection.userInterfaceStyle == .dark ? UIColor.white.cgColor : fg.cgColor
-        }
-        let tap = UIButton(type: .custom)
-        tap.frame = badge.bounds
-        tap.accessibilityIdentifier = line["key"] as? String ?? ""
-        tap.addTarget(self, action: #selector(mapCardBadgeTapped(_:)), for: .touchUpInside)
-        badge.addSubview(tap)
-        return badge
-    }
-
+    // 26H08: the badge drawing moved to MapStationCard.swift
+    // (MapStationBadgeView, same 26F129 metrics); this side only
+    // forwards the web's card state into the SwiftUI model.
     func placeMapCard(_ dict: [String: Any]) {
         guard (dict["show"] as? Bool) == true,
               let name = dict["name"] as? String,
@@ -5022,49 +4949,16 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             hideMapCard()
             return
         }
-        mapCardNameLabel.text = name
-        mapCardFromButton.setTitle(dict["fromLabel"] as? String ?? "", for: .normal)
-        mapCardToButton.setTitle(dict["toLabel"] as? String ?? "", for: .normal)
-        for v in mapCardBadgeArea.subviews { v.removeFromSuperview() }
-        let avail = view.bounds.width - 64
-        var x: CGFloat = 0, y: CGFloat = 0, rowH: CGFloat = 0
-        // 26F130 (fold-in 2): build badges for EVERY line, including
-        // single-line stations （茶棚 on the 西郊线 showed none — the
-        // old gate required 2+ lines). The area hides only when a
-        // station somehow has no lines at all.
-        for line in lines {
-            let badge = makeMapBadge(line)
-            if x > 0 && x + badge.frame.width > avail {
-                x = 0
-                y += rowH + 6
-                rowH = 0
-            }
-            badge.frame.origin = CGPoint(x: x, y: y)
-            mapCardBadgeArea.addSubview(badge)
-            x += badge.frame.width + 6
-            rowH = max(rowH, badge.frame.height)
-        }
-        mapCardBadgeHeight?.constant = lines.isEmpty ? 0 : y + rowH
-        mapCardBadgeArea.isHidden = lines.isEmpty
+        mapCardHost.update(name: name,
+                           rawLines: lines,
+                           fromLabel: dict["fromLabel"] as? String ?? "",
+                           toLabel: dict["toLabel"] as? String ?? "")
         mapCardView.isHidden = false
         view.bringSubviewToFront(mapCardView)
     }
 
     func hideMapCard() {
         mapCardView?.isHidden = true
-    }
-
-    @objc func mapCardFromTapped() {
-        webView.evaluateJavaScript("window.__mapCardTap && window.__mapCardTap('from', null)", completionHandler: nil)
-    }
-
-    @objc func mapCardToTapped() {
-        webView.evaluateJavaScript("window.__mapCardTap && window.__mapCardTap('to', null)", completionHandler: nil)
-    }
-
-    @objc func mapCardBadgeTapped(_ sender: UIButton) {
-        let key = sender.accessibilityIdentifier ?? ""
-        webView.evaluateJavaScript("window.__mapCardTap && window.__mapCardTap('pin', \(jsStringLiteral(key)))", completionHandler: nil)
     }
 
     // MARK: - Creator redemption (26E122)

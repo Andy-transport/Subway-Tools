@@ -339,3 +339,17 @@ trains originate at 潞阳 — NOT re-verified; needs a post-2025-12-27 source
 （北京地铁官网 / dushiquan Line 6 page re-read) for: 潞阳 westbound
 first/last, 潞城 eastbound first/last, and confirmation of Line 6
 westbound times network-wide. bj.json now 416 stations.
+
+Follow-up 2026-11-29 (same day): 潞阳 westbound and 潞城 eastbound
+first/last filled from the operator's station pages (bjsubway.com,
+checked 2026-11-29; 潞阳 page:
+`https://www.bjsubway.com/mobile/station/detail.html?loc=150996559`):
+潞阳往金安桥 first 05:29, full-train last 22:44 (short-turn to
+海淀五路居 last 23:24 NOT used — full-train-only rule); 潞城往潞阳
+first 05:22, full-train last 23:51. 潞阳 eastbound stays null/null
+(terminus arrivals → null, cf. 苹果园/金安桥）. Cross-check: 潞城
+westbound existing 04:51/22:48 vs official 04:49/22:48 (+short-turn
+23:28) — last matches the full-train value exactly; first differs by
+2 min, left as-is pending the network-wide westbound re-verification
+above. Firsts at both stations are depot-start values (non-monotonic
+vs neighbours, same pattern as 慈寿寺/草房 — kept as sourced).

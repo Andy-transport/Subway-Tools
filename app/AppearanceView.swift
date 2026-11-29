@@ -90,6 +90,19 @@ final class AppearanceView: UIView {
     private var glassMasterSlider: UISlider?
     private var glassMasterValue: UILabel?
 
+    // 26H08 fix (user screenshots 2026-11-29): the host's docked
+    // back button sits in the 44pt header strip below the safe
+    // area (safeTop+2 .. safeTop+42), but the fixed 64pt top
+    // inset put the cards inside that strip — the glass disc
+    // straddled the card corners and refracted the card edge
+    // (the "distorted" texture). The three page-top constraints
+    // are kept so safeAreaInsetsDidChange can push the content
+    // below the strip on every device.
+    private var titleTopConstraint: NSLayoutConstraint?
+    private var optionsCardTopConstraint: NSLayoutConstraint?
+    private var previewCardTopConstraint: NSLayoutConstraint?
+    private var baseTopInset: CGFloat = 64
+
     init(lightTitle: String, darkTitle: String, autoTitle: String, appearanceTitle: String, glassTitle: String, glassMasterTitle: String, glassTabTitle: String, glassGeneralTitle: String, glassQueryTitle: String, optionsTitle: String, systemTitle: String, scheduleTitle: String, lightAtTitle: String, darkAtTitle: String, autoDesc: String, systemDesc: String, glassDesc: String, glassHint: String, searchTitle: String) {
         super.init(frame: .zero)
         backgroundColor = .systemBackground
@@ -190,8 +203,11 @@ final class AppearanceView: UIView {
         contentView.addSubview(glassCaptionLabel)
 
         let topInset: CGFloat = UIDevice.current.userInterfaceIdiom == .pad ? 132 : 64 // iPad: the top tab bar + native header strip occupy ~106pt, so the title starts below them (user 2026-11-21).
+        baseTopInset = topInset
+        let titleTop = titleLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: topInset)
+        titleTopConstraint = titleTop
         NSLayoutConstraint.activate([
-            titleLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: topInset),
+            titleTop,
             titleLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 28),
             titleLabel.trailingAnchor.constraint(lessThanOrEqualTo: contentView.trailingAnchor, constant: -28),
 
@@ -404,12 +420,14 @@ final class AppearanceView: UIView {
         for v in [systemRow, optDivider1, scheduleRow, optDivider2, lightAtRow, optDivider3, darkAtRow] { optionsCard.addSubview(v) }
         optionsPage.addSubview(optionsCard)
         addSubview(optionsPage)
+        let optionsCardTop = optionsCard.topAnchor.constraint(equalTo: optionsPage.topAnchor, constant: topInset)
+        optionsCardTopConstraint = optionsCardTop
         NSLayoutConstraint.activate([
             optionsPage.topAnchor.constraint(equalTo: topAnchor),
             optionsPage.leadingAnchor.constraint(equalTo: leadingAnchor),
             optionsPage.trailingAnchor.constraint(equalTo: trailingAnchor),
             optionsPage.bottomAnchor.constraint(equalTo: bottomAnchor),
-            optionsCard.topAnchor.constraint(equalTo: optionsPage.topAnchor, constant: topInset),
+            optionsCardTop,
             optionsCard.centerXAnchor.constraint(equalTo: optionsPage.centerXAnchor),
             optionsCard.leadingAnchor.constraint(greaterThanOrEqualTo: optionsPage.leadingAnchor, constant: 16),
             optionsCard.trailingAnchor.constraint(lessThanOrEqualTo: optionsPage.trailingAnchor, constant: -16),
@@ -512,12 +530,14 @@ final class AppearanceView: UIView {
         glassPage.addSubview(glassCardView)
         glassPage.addSubview(glassHintLabel)
         addSubview(glassPage)
+        let previewCardTop = previewCard.topAnchor.constraint(equalTo: glassPage.topAnchor, constant: topInset)
+        previewCardTopConstraint = previewCardTop
         NSLayoutConstraint.activate([
             glassPage.topAnchor.constraint(equalTo: topAnchor),
             glassPage.leadingAnchor.constraint(equalTo: leadingAnchor),
             glassPage.trailingAnchor.constraint(equalTo: trailingAnchor),
             glassPage.bottomAnchor.constraint(equalTo: bottomAnchor),
-            previewCard.topAnchor.constraint(equalTo: glassPage.topAnchor, constant: topInset),
+            previewCardTop,
             previewCard.centerXAnchor.constraint(equalTo: glassPage.centerXAnchor),
             previewCard.leadingAnchor.constraint(greaterThanOrEqualTo: glassPage.leadingAnchor, constant: 16),
             previewCard.trailingAnchor.constraint(lessThanOrEqualTo: glassPage.trailingAnchor, constant: -16),
@@ -570,6 +590,20 @@ final class AppearanceView: UIView {
 
         updateRadios()
         updateOptionsUI()
+    }
+
+    // 26H08 fix: keep the page content below the host's 44pt
+    // header strip (the docked back button occupies
+    // safeTop+2 .. safeTop+42). The designed inset is the
+    // floor; on tall-safe-area phones (Dynamic Island) the
+    // strip bottom + 12pt breathing room wins, so the glass
+    // back disc no longer straddles the card corners.
+    override func safeAreaInsetsDidChange() {
+        super.safeAreaInsetsDidChange()
+        let inset = max(baseTopInset, safeAreaInsets.top + 56)
+        titleTopConstraint?.constant = inset
+        optionsCardTopConstraint?.constant = inset
+        previewCardTopConstraint?.constant = inset
     }
 
     required init?(coder: NSCoder) {
