@@ -1,12 +1,14 @@
 import UIKit
 
-// Native Appearance picker (user 2026-11-19, 外观 → Apple UI SDK 27.2):
-// two preview cards (Light / Dark) side by side with radio circles below,
-// plus an 自动 (Automatic) row with a UISwitch. The preview cards show
-// the universal launch splash poster (26C105: one 'Subway Tools' pair
-// for the whole app — the light card the light poster, the dark card
-// the dark poster), loaded from the same bundle images the launch
-// splash uses.
+// Native Appearance picker (user 2026-11-19, 外观 → Apple UI SDK 27.2;
+// restructured 2026-11-29 per the user's iOS-Settings-style mockups):
+// main page = section header + card (Light/Dark preview cards with
+// radios — images unchanged — 自动 switch row, 选项 row) + caption +
+// Liquid Glass entry card + caption. 选项 opens an inner page where
+// the automatic flavour is chosen （跟随系统 / 自定义时间 with
+// 浅色开始/深色开始 time pickers). Liquid Glass opens an inner page
+// with a live preview (train photo + glass search pill/circle) over
+// the four opacity sliders （总/底栏/通用/线路查询）.
 // The view's own background follows the current appearance
 // (.systemBackground); the two preview cards are FIXED light/dark so
 // they show what each mode looks like.
@@ -17,9 +19,18 @@ final class AppearanceView: UIView {
     // scope is "tab" | "general" | "query"; value is opacity 0...1.
     // The 总 (master) slider drives all three scope sliders.
     var onGlassChange: ((String, Double) -> Void)?
+    // 26H06: custom schedule (user 2026-11-29) — "HH:mm" strings.
+    var onScheduleChange: ((String, String) -> Void)?
+    // 26H06: inner-page changes ("main" | "options" | "glass") so
+    // the host can retitle the native strip.
+    var onPageChange: ((String) -> Void)?
 
     private var autoMode: Bool = true
+    private var autoFlavor: String = "system" // "system" | "schedule"
     private var selectedKey: String = "dark"
+    private var lightAt: String = "07:00"
+    private var darkAt: String = "19:00"
+    private var currentPage: String = "main"
 
     private let scrollView = UIScrollView()
     private let contentView = UIView()
@@ -37,6 +48,41 @@ final class AppearanceView: UIView {
     private let autoRow = UIView()
     private let autoLabel = UILabel()
     private let autoSwitch = UISwitch()
+    // 26H06: 选项 row + captions + Liquid Glass entry
+    private let divider2 = UIView()
+    private let optionsRow = UIView()
+    private let optionsLabel = UILabel()
+    private let optionsValueLabel = UILabel()
+    private let optionsChevron = UILabel()
+    private let autoCaptionLabel = UILabel()
+    private let glassEntryCard = UIView()
+    private let glassEntryLabel = UILabel()
+    private let glassEntryChevron = UILabel()
+    private let glassCaptionLabel = UILabel()
+    private var autoDescText: String = ""
+    private var systemDescText: String = ""
+    // 26H06: inner pages
+    private let optionsPage = UIView()
+    private let optionsCard = UIView()
+    private let systemRow = UIView()
+    private let systemRowLabel = UILabel()
+    private let systemCheck = UIImageView()
+    private let scheduleRow = UIView()
+    private let scheduleRowLabel = UILabel()
+    private let scheduleCheck = UIImageView()
+    private let lightAtRow = UIView()
+    private let lightAtLabel = UILabel()
+    private let lightAtPicker = UIDatePicker()
+    private let darkAtRow = UIView()
+    private let darkAtLabel = UILabel()
+    private let darkAtPicker = UIDatePicker()
+    private let glassPage = UIView()
+    private let previewCard = UIView()
+    private let previewImage = UIImageView()
+    private let previewCircle = UIVisualEffectView()
+    private let previewPill = UIVisualEffectView()
+    private let glassHintLabel = UILabel()
+    private var queryOpacity: Double = 0.4
     // 26H05: Liquid Glass card
     private let glassCardView = UIView()
     private let glassTitleLabel = UILabel()
@@ -44,13 +90,18 @@ final class AppearanceView: UIView {
     private var glassMasterSlider: UISlider?
     private var glassMasterValue: UILabel?
 
-    init(lightTitle: String, darkTitle: String, autoTitle: String, appearanceTitle: String, glassTitle: String, glassMasterTitle: String, glassTabTitle: String, glassGeneralTitle: String, glassQueryTitle: String) {
+    init(lightTitle: String, darkTitle: String, autoTitle: String, appearanceTitle: String, glassTitle: String, glassMasterTitle: String, glassTabTitle: String, glassGeneralTitle: String, glassQueryTitle: String, optionsTitle: String, systemTitle: String, scheduleTitle: String, lightAtTitle: String, darkAtTitle: String, autoDesc: String, systemDesc: String, glassDesc: String, glassHint: String, searchTitle: String) {
         super.init(frame: .zero)
         backgroundColor = .systemBackground
+        autoDescText = autoDesc
+        systemDescText = systemDesc
 
+        // 26H06: the old 22pt in-view title becomes the small
+        // section header above the card (the strip carries the
+        // page title).
         titleLabel.text = appearanceTitle
-        titleLabel.font = UIFont.systemFont(ofSize: 22, weight: .semibold)
-        titleLabel.textColor = .label
+        titleLabel.font = UIFont.systemFont(ofSize: 13, weight: .regular)
+        titleLabel.textColor = .secondaryLabel
 
         cardView.backgroundColor = .secondarySystemBackground
         cardView.applyAppleCorner(radius: 28)
@@ -74,6 +125,7 @@ final class AppearanceView: UIView {
         darkRadio.tag = 1
 
         divider.backgroundColor = .separator
+        divider2.backgroundColor = .separator
 
         autoLabel.text = autoTitle
         autoLabel.font = UIFont.systemFont(ofSize: 17, weight: .regular)
@@ -81,14 +133,48 @@ final class AppearanceView: UIView {
         autoSwitch.onTintColor = .systemGreen
         autoSwitch.addTarget(self, action: #selector(autoSwitchChanged), for: .valueChanged)
 
+        optionsLabel.text = optionsTitle
+        optionsLabel.font = UIFont.systemFont(ofSize: 17, weight: .regular)
+        optionsLabel.textColor = .label
+        optionsValueLabel.font = UIFont.systemFont(ofSize: 15, weight: .regular)
+        optionsValueLabel.textColor = .secondaryLabel
+        optionsValueLabel.textAlignment = .right
+        optionsChevron.text = "›"
+        optionsChevron.font = UIFont.systemFont(ofSize: 20, weight: .regular)
+        optionsChevron.textColor = .tertiaryLabel
+        optionsRow.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(optionsRowTapped)))
+
+        autoCaptionLabel.font = UIFont.systemFont(ofSize: 13, weight: .regular)
+        autoCaptionLabel.textColor = .secondaryLabel
+        autoCaptionLabel.numberOfLines = 0
+
+        glassEntryCard.backgroundColor = .secondarySystemBackground
+        glassEntryCard.applyAppleCorner(radius: 28)
+        glassEntryCard.clipsToBounds = true
+        glassEntryLabel.text = glassTitle
+        glassEntryLabel.font = UIFont.systemFont(ofSize: 17, weight: .regular)
+        glassEntryLabel.textColor = .label
+        glassEntryChevron.text = "›"
+        glassEntryChevron.font = UIFont.systemFont(ofSize: 20, weight: .regular)
+        glassEntryChevron.textColor = .tertiaryLabel
+        glassEntryCard.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(glassEntryTapped)))
+
+        glassCaptionLabel.text = glassDesc
+        glassCaptionLabel.font = UIFont.systemFont(ofSize: 13, weight: .regular)
+        glassCaptionLabel.textColor = .secondaryLabel
+        glassCaptionLabel.numberOfLines = 0
+
         lightColumn.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(lightColumnTapped)))
         darkColumn.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(darkColumnTapped)))
 
         for v in [titleLabel, cardView] { v.translatesAutoresizingMaskIntoConstraints = false } // added to contentView below (26H05 scroll view)
-        for v in [lightColumn, darkColumn, divider, autoRow] { v.translatesAutoresizingMaskIntoConstraints = false; cardView.addSubview(v) }
+        for v in [lightColumn, darkColumn, divider, autoRow, divider2, optionsRow] { v.translatesAutoresizingMaskIntoConstraints = false; cardView.addSubview(v) }
         for v in [lightPreview, lightNameLabel, lightRadio] { v.translatesAutoresizingMaskIntoConstraints = false; lightColumn.addSubview(v) }
         for v in [darkPreview, darkNameLabel, darkRadio] { v.translatesAutoresizingMaskIntoConstraints = false; darkColumn.addSubview(v) }
         for v in [autoLabel, autoSwitch] { v.translatesAutoresizingMaskIntoConstraints = false; autoRow.addSubview(v) }
+        for v in [optionsLabel, optionsValueLabel, optionsChevron] { v.translatesAutoresizingMaskIntoConstraints = false; optionsRow.addSubview(v) }
+        for v in [autoCaptionLabel, glassEntryCard, glassCaptionLabel] { v.translatesAutoresizingMaskIntoConstraints = false }
+        for v in [glassEntryLabel, glassEntryChevron] { v.translatesAutoresizingMaskIntoConstraints = false; glassEntryCard.addSubview(v) }
 
         // 26H05: scroll-view hierarchy first, so the constraint
         // block below installs against a real ancestor chain.
@@ -99,14 +185,17 @@ final class AppearanceView: UIView {
         scrollView.addSubview(contentView)
         contentView.addSubview(titleLabel)
         contentView.addSubview(cardView)
-        contentView.addSubview(glassCardView)
+        contentView.addSubview(autoCaptionLabel)
+        contentView.addSubview(glassEntryCard)
+        contentView.addSubview(glassCaptionLabel)
 
+        let topInset: CGFloat = UIDevice.current.userInterfaceIdiom == .pad ? 132 : 64 // iPad: the top tab bar + native header strip occupy ~106pt, so the title starts below them (user 2026-11-21).
         NSLayoutConstraint.activate([
-            titleLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: UIDevice.current.userInterfaceIdiom == .pad ? 132 : 64), // iPad: the top tab bar + native header strip occupy ~106pt, so the title starts below them (user 2026-11-21).
+            titleLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: topInset),
             titleLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 28),
             titleLabel.trailingAnchor.constraint(lessThanOrEqualTo: contentView.trailingAnchor, constant: -28),
 
-            cardView.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 20),
+            cardView.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 10),
             cardView.centerXAnchor.constraint(equalTo: contentView.centerXAnchor),
             cardView.leadingAnchor.constraint(greaterThanOrEqualTo: contentView.leadingAnchor, constant: 16),
             cardView.trailingAnchor.constraint(lessThanOrEqualTo: contentView.trailingAnchor, constant: -16),
@@ -159,16 +248,54 @@ final class AppearanceView: UIView {
             autoRow.leadingAnchor.constraint(equalTo: cardView.leadingAnchor, constant: 24),
             autoRow.trailingAnchor.constraint(equalTo: cardView.trailingAnchor, constant: -24),
             autoRow.heightAnchor.constraint(equalToConstant: 56),
-            autoRow.bottomAnchor.constraint(equalTo: cardView.bottomAnchor, constant: -12),
 
             autoLabel.leadingAnchor.constraint(equalTo: autoRow.leadingAnchor),
             autoLabel.centerYAnchor.constraint(equalTo: autoRow.centerYAnchor),
             autoSwitch.trailingAnchor.constraint(equalTo: autoRow.trailingAnchor),
             autoSwitch.centerYAnchor.constraint(equalTo: autoRow.centerYAnchor),
+
+            divider2.topAnchor.constraint(equalTo: autoRow.bottomAnchor, constant: 8),
+            divider2.leadingAnchor.constraint(equalTo: cardView.leadingAnchor, constant: 24),
+            divider2.trailingAnchor.constraint(equalTo: cardView.trailingAnchor, constant: -24),
+            divider2.heightAnchor.constraint(equalToConstant: 0.5),
+
+            optionsRow.topAnchor.constraint(equalTo: divider2.bottomAnchor, constant: 8),
+            optionsRow.leadingAnchor.constraint(equalTo: cardView.leadingAnchor, constant: 24),
+            optionsRow.trailingAnchor.constraint(equalTo: cardView.trailingAnchor, constant: -24),
+            optionsRow.heightAnchor.constraint(equalToConstant: 56),
+            optionsRow.bottomAnchor.constraint(equalTo: cardView.bottomAnchor, constant: -12),
+
+            optionsLabel.leadingAnchor.constraint(equalTo: optionsRow.leadingAnchor),
+            optionsLabel.centerYAnchor.constraint(equalTo: optionsRow.centerYAnchor),
+            optionsChevron.trailingAnchor.constraint(equalTo: optionsRow.trailingAnchor),
+            optionsChevron.centerYAnchor.constraint(equalTo: optionsRow.centerYAnchor),
+            optionsValueLabel.trailingAnchor.constraint(equalTo: optionsChevron.leadingAnchor, constant: -6),
+            optionsValueLabel.centerYAnchor.constraint(equalTo: optionsRow.centerYAnchor),
+
+            autoCaptionLabel.topAnchor.constraint(equalTo: cardView.bottomAnchor, constant: 8),
+            autoCaptionLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 28),
+            autoCaptionLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -28),
+
+            glassEntryCard.topAnchor.constraint(equalTo: autoCaptionLabel.bottomAnchor, constant: 20),
+            glassEntryCard.centerXAnchor.constraint(equalTo: contentView.centerXAnchor),
+            glassEntryCard.leadingAnchor.constraint(greaterThanOrEqualTo: contentView.leadingAnchor, constant: 16),
+            glassEntryCard.trailingAnchor.constraint(lessThanOrEqualTo: contentView.trailingAnchor, constant: -16),
+            glassEntryCard.widthAnchor.constraint(lessThanOrEqualToConstant: 600),
+            glassEntryCard.heightAnchor.constraint(equalToConstant: 56),
+
+            glassEntryLabel.leadingAnchor.constraint(equalTo: glassEntryCard.leadingAnchor, constant: 24),
+            glassEntryLabel.centerYAnchor.constraint(equalTo: glassEntryCard.centerYAnchor),
+            glassEntryChevron.trailingAnchor.constraint(equalTo: glassEntryCard.trailingAnchor, constant: -24),
+            glassEntryChevron.centerYAnchor.constraint(equalTo: glassEntryCard.centerYAnchor),
+
+            glassCaptionLabel.topAnchor.constraint(equalTo: glassEntryCard.bottomAnchor, constant: 8),
+            glassCaptionLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 28),
+            glassCaptionLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -28),
         ])
 
         // 26H05: Liquid Glass card — four opacity sliders
-        // (总 master + 底栏/通用/线路查询 scopes).
+        // (总 master + 底栏/通用/线路查询 scopes). 26H06: lives
+        // on the glass inner page under the live preview.
         glassCardView.backgroundColor = .secondarySystemBackground
         glassCardView.applyAppleCorner(radius: 28)
         glassCardView.clipsToBounds = true
@@ -188,6 +315,8 @@ final class AppearanceView: UIView {
             let slider = UISlider()
             slider.minimumValue = 0
             slider.maximumValue = 100
+            slider.minimumTrackTintColor = .systemBlue
+            slider.maximumTrackTintColor = .systemGray4
             slider.tag = scopes.firstIndex(where: { $0.0 == scope }) ?? 0
             slider.addTarget(self, action: #selector(glassSliderChanged(_:)), for: .valueChanged)
             let val = UILabel()
@@ -224,6 +353,189 @@ final class AppearanceView: UIView {
             prevRow.bottomAnchor.constraint(equalTo: glassCardView.bottomAnchor, constant: -16),
         ])
 
+        // 26H06: options inner page — flavour rows + time pickers.
+        optionsPage.backgroundColor = .systemBackground
+        optionsPage.isHidden = true
+        optionsCard.backgroundColor = .secondarySystemBackground
+        optionsCard.applyAppleCorner(radius: 28)
+        optionsCard.clipsToBounds = true
+        systemRowLabel.text = systemTitle
+        scheduleRowLabel.text = scheduleTitle
+        lightAtLabel.text = lightAtTitle
+        darkAtLabel.text = darkAtTitle
+        for lab in [systemRowLabel, scheduleRowLabel, lightAtLabel, darkAtLabel] {
+            lab.font = UIFont.systemFont(ofSize: 17, weight: .regular)
+            lab.textColor = .label
+        }
+        for check in [systemCheck, scheduleCheck] {
+            check.image = UIImage(systemName: "checkmark")?.withConfiguration(UIImage.SymbolConfiguration(pointSize: 15, weight: .semibold))
+            check.tintColor = .systemBlue
+            check.contentMode = .scaleAspectFit
+        }
+        for picker in [lightAtPicker, darkAtPicker] {
+            picker.datePickerMode = .time
+            picker.preferredDatePickerStyle = .compact
+            picker.minuteInterval = 5
+            picker.addTarget(self, action: #selector(schedulePickerChanged), for: .valueChanged)
+        }
+        systemRow.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(systemRowTapped)))
+        scheduleRow.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(scheduleRowTapped)))
+        let optDivider1 = UIView(); optDivider1.backgroundColor = .separator
+        let optDivider2 = UIView(); optDivider2.backgroundColor = .separator
+        let optDivider3 = UIView(); optDivider3.backgroundColor = .separator
+        for v in [optionsPage, optionsCard, systemRow, scheduleRow, lightAtRow, darkAtRow, optDivider1, optDivider2, optDivider3] { v.translatesAutoresizingMaskIntoConstraints = false }
+        for v in [systemRowLabel, systemCheck] { v.translatesAutoresizingMaskIntoConstraints = false; systemRow.addSubview(v) }
+        for v in [scheduleRowLabel, scheduleCheck] { v.translatesAutoresizingMaskIntoConstraints = false; scheduleRow.addSubview(v) }
+        for v in [lightAtLabel, lightAtPicker] { v.translatesAutoresizingMaskIntoConstraints = false; lightAtRow.addSubview(v) }
+        for v in [darkAtLabel, darkAtPicker] { v.translatesAutoresizingMaskIntoConstraints = false; darkAtRow.addSubview(v) }
+        for v in [systemRow, optDivider1, scheduleRow, optDivider2, lightAtRow, optDivider3, darkAtRow] { optionsCard.addSubview(v) }
+        optionsPage.addSubview(optionsCard)
+        addSubview(optionsPage)
+        NSLayoutConstraint.activate([
+            optionsPage.topAnchor.constraint(equalTo: topAnchor),
+            optionsPage.leadingAnchor.constraint(equalTo: leadingAnchor),
+            optionsPage.trailingAnchor.constraint(equalTo: trailingAnchor),
+            optionsPage.bottomAnchor.constraint(equalTo: bottomAnchor),
+            optionsCard.topAnchor.constraint(equalTo: optionsPage.topAnchor, constant: topInset),
+            optionsCard.centerXAnchor.constraint(equalTo: optionsPage.centerXAnchor),
+            optionsCard.leadingAnchor.constraint(greaterThanOrEqualTo: optionsPage.leadingAnchor, constant: 16),
+            optionsCard.trailingAnchor.constraint(lessThanOrEqualTo: optionsPage.trailingAnchor, constant: -16),
+            optionsCard.widthAnchor.constraint(lessThanOrEqualToConstant: 600),
+            systemRow.topAnchor.constraint(equalTo: optionsCard.topAnchor, constant: 8),
+            systemRow.leadingAnchor.constraint(equalTo: optionsCard.leadingAnchor, constant: 24),
+            systemRow.trailingAnchor.constraint(equalTo: optionsCard.trailingAnchor, constant: -24),
+            systemRow.heightAnchor.constraint(equalToConstant: 56),
+            systemRowLabel.leadingAnchor.constraint(equalTo: systemRow.leadingAnchor),
+            systemRowLabel.centerYAnchor.constraint(equalTo: systemRow.centerYAnchor),
+            systemCheck.trailingAnchor.constraint(equalTo: systemRow.trailingAnchor),
+            systemCheck.centerYAnchor.constraint(equalTo: systemRow.centerYAnchor),
+            systemCheck.widthAnchor.constraint(equalToConstant: 20),
+            systemCheck.heightAnchor.constraint(equalToConstant: 20),
+            optDivider1.topAnchor.constraint(equalTo: systemRow.bottomAnchor),
+            optDivider1.leadingAnchor.constraint(equalTo: optionsCard.leadingAnchor, constant: 24),
+            optDivider1.trailingAnchor.constraint(equalTo: optionsCard.trailingAnchor, constant: -24),
+            optDivider1.heightAnchor.constraint(equalToConstant: 0.5),
+            scheduleRow.topAnchor.constraint(equalTo: optDivider1.bottomAnchor),
+            scheduleRow.leadingAnchor.constraint(equalTo: optionsCard.leadingAnchor, constant: 24),
+            scheduleRow.trailingAnchor.constraint(equalTo: optionsCard.trailingAnchor, constant: -24),
+            scheduleRow.heightAnchor.constraint(equalToConstant: 56),
+            scheduleRowLabel.leadingAnchor.constraint(equalTo: scheduleRow.leadingAnchor),
+            scheduleRowLabel.centerYAnchor.constraint(equalTo: scheduleRow.centerYAnchor),
+            scheduleCheck.trailingAnchor.constraint(equalTo: scheduleRow.trailingAnchor),
+            scheduleCheck.centerYAnchor.constraint(equalTo: scheduleRow.centerYAnchor),
+            scheduleCheck.widthAnchor.constraint(equalToConstant: 20),
+            scheduleCheck.heightAnchor.constraint(equalToConstant: 20),
+            optDivider2.topAnchor.constraint(equalTo: scheduleRow.bottomAnchor),
+            optDivider2.leadingAnchor.constraint(equalTo: optionsCard.leadingAnchor, constant: 24),
+            optDivider2.trailingAnchor.constraint(equalTo: optionsCard.trailingAnchor, constant: -24),
+            optDivider2.heightAnchor.constraint(equalToConstant: 0.5),
+            lightAtRow.topAnchor.constraint(equalTo: optDivider2.bottomAnchor),
+            lightAtRow.leadingAnchor.constraint(equalTo: optionsCard.leadingAnchor, constant: 24),
+            lightAtRow.trailingAnchor.constraint(equalTo: optionsCard.trailingAnchor, constant: -24),
+            lightAtRow.heightAnchor.constraint(equalToConstant: 56),
+            lightAtLabel.leadingAnchor.constraint(equalTo: lightAtRow.leadingAnchor),
+            lightAtLabel.centerYAnchor.constraint(equalTo: lightAtRow.centerYAnchor),
+            lightAtPicker.trailingAnchor.constraint(equalTo: lightAtRow.trailingAnchor),
+            lightAtPicker.centerYAnchor.constraint(equalTo: lightAtRow.centerYAnchor),
+            optDivider3.topAnchor.constraint(equalTo: lightAtRow.bottomAnchor),
+            optDivider3.leadingAnchor.constraint(equalTo: optionsCard.leadingAnchor, constant: 24),
+            optDivider3.trailingAnchor.constraint(equalTo: optionsCard.trailingAnchor, constant: -24),
+            optDivider3.heightAnchor.constraint(equalToConstant: 0.5),
+            darkAtRow.topAnchor.constraint(equalTo: optDivider3.bottomAnchor),
+            darkAtRow.leadingAnchor.constraint(equalTo: optionsCard.leadingAnchor, constant: 24),
+            darkAtRow.trailingAnchor.constraint(equalTo: optionsCard.trailingAnchor, constant: -24),
+            darkAtRow.heightAnchor.constraint(equalToConstant: 56),
+            darkAtRow.bottomAnchor.constraint(equalTo: optionsCard.bottomAnchor, constant: -8),
+            darkAtLabel.leadingAnchor.constraint(equalTo: darkAtRow.leadingAnchor),
+            darkAtLabel.centerYAnchor.constraint(equalTo: darkAtRow.centerYAnchor),
+            darkAtPicker.trailingAnchor.constraint(equalTo: darkAtRow.trailingAnchor),
+            darkAtPicker.centerYAnchor.constraint(equalTo: darkAtRow.centerYAnchor),
+        ])
+
+        // 26H06: glass inner page — live preview + slider card.
+        glassPage.backgroundColor = .systemBackground
+        glassPage.isHidden = true
+        previewCard.applyAppleCorner(radius: 28)
+        previewCard.clipsToBounds = true
+        previewCard.backgroundColor = .secondarySystemBackground
+        previewImage.contentMode = .scaleAspectFill
+        previewImage.clipsToBounds = true
+        if let img = UIImage(named: "GlassPreview") {
+            previewImage.image = img
+        } else if let path = Bundle.main.path(forResource: "GlassPreview", ofType: "jpg") {
+            previewImage.image = UIImage(contentsOfFile: path)
+        }
+        previewCircle.applyAppleCorner(radius: 22)
+        previewCircle.clipsToBounds = true
+        previewPill.applyAppleCorner(radius: 22)
+        previewPill.clipsToBounds = true
+        let circleIcon = UIImageView(image: UIImage(systemName: "line.3.horizontal")?.withConfiguration(UIImage.SymbolConfiguration(pointSize: 16, weight: .semibold)))
+        circleIcon.tintColor = .label
+        circleIcon.contentMode = .scaleAspectFit
+        let pillIcon = UIImageView(image: UIImage(systemName: "magnifyingglass")?.withConfiguration(UIImage.SymbolConfiguration(pointSize: 15, weight: .semibold)))
+        pillIcon.tintColor = .secondaryLabel
+        pillIcon.contentMode = .scaleAspectFit
+        let pillLabel = UILabel()
+        pillLabel.text = searchTitle
+        pillLabel.font = UIFont.systemFont(ofSize: 16, weight: .regular)
+        pillLabel.textColor = .secondaryLabel
+        glassHintLabel.text = glassHint
+        glassHintLabel.font = UIFont.systemFont(ofSize: 13, weight: .regular)
+        glassHintLabel.textColor = .secondaryLabel
+        glassHintLabel.numberOfLines = 0
+        for v in [glassPage, previewCard, previewImage, previewCircle, previewPill, circleIcon, pillIcon, pillLabel, glassHintLabel] { v.translatesAutoresizingMaskIntoConstraints = false }
+        previewCircle.contentView.addSubview(circleIcon)
+        previewPill.contentView.addSubview(pillIcon)
+        previewPill.contentView.addSubview(pillLabel)
+        previewCard.addSubview(previewImage)
+        previewCard.addSubview(previewCircle)
+        previewCard.addSubview(previewPill)
+        glassPage.addSubview(previewCard)
+        glassPage.addSubview(glassCardView)
+        glassPage.addSubview(glassHintLabel)
+        addSubview(glassPage)
+        NSLayoutConstraint.activate([
+            glassPage.topAnchor.constraint(equalTo: topAnchor),
+            glassPage.leadingAnchor.constraint(equalTo: leadingAnchor),
+            glassPage.trailingAnchor.constraint(equalTo: trailingAnchor),
+            glassPage.bottomAnchor.constraint(equalTo: bottomAnchor),
+            previewCard.topAnchor.constraint(equalTo: glassPage.topAnchor, constant: topInset),
+            previewCard.centerXAnchor.constraint(equalTo: glassPage.centerXAnchor),
+            previewCard.leadingAnchor.constraint(greaterThanOrEqualTo: glassPage.leadingAnchor, constant: 16),
+            previewCard.trailingAnchor.constraint(lessThanOrEqualTo: glassPage.trailingAnchor, constant: -16),
+            previewCard.widthAnchor.constraint(lessThanOrEqualToConstant: 600),
+            previewCard.heightAnchor.constraint(equalTo: previewCard.widthAnchor, multiplier: 0.8),
+            previewImage.topAnchor.constraint(equalTo: previewCard.topAnchor),
+            previewImage.leadingAnchor.constraint(equalTo: previewCard.leadingAnchor),
+            previewImage.trailingAnchor.constraint(equalTo: previewCard.trailingAnchor),
+            previewImage.bottomAnchor.constraint(equalTo: previewCard.bottomAnchor),
+            previewCircle.leadingAnchor.constraint(equalTo: previewCard.leadingAnchor, constant: 16),
+            previewCircle.bottomAnchor.constraint(equalTo: previewCard.bottomAnchor, constant: -16),
+            previewCircle.widthAnchor.constraint(equalToConstant: 44),
+            previewCircle.heightAnchor.constraint(equalToConstant: 44),
+            circleIcon.centerXAnchor.constraint(equalTo: previewCircle.contentView.centerXAnchor),
+            circleIcon.centerYAnchor.constraint(equalTo: previewCircle.contentView.centerYAnchor),
+            previewPill.leadingAnchor.constraint(equalTo: previewCircle.trailingAnchor, constant: 10),
+            previewPill.trailingAnchor.constraint(equalTo: previewCard.trailingAnchor, constant: -16),
+            previewPill.bottomAnchor.constraint(equalTo: previewCard.bottomAnchor, constant: -16),
+            previewPill.heightAnchor.constraint(equalToConstant: 44),
+            pillIcon.leadingAnchor.constraint(equalTo: previewPill.contentView.leadingAnchor, constant: 14),
+            pillIcon.centerYAnchor.constraint(equalTo: previewPill.contentView.centerYAnchor),
+            pillIcon.widthAnchor.constraint(equalToConstant: 18),
+            pillIcon.heightAnchor.constraint(equalToConstant: 18),
+            pillLabel.leadingAnchor.constraint(equalTo: pillIcon.trailingAnchor, constant: 8),
+            pillLabel.centerYAnchor.constraint(equalTo: previewPill.contentView.centerYAnchor),
+            glassCardView.topAnchor.constraint(equalTo: previewCard.bottomAnchor, constant: 16),
+            glassCardView.centerXAnchor.constraint(equalTo: glassPage.centerXAnchor),
+            glassCardView.leadingAnchor.constraint(equalTo: glassPage.leadingAnchor, constant: 16),
+            glassCardView.trailingAnchor.constraint(equalTo: glassPage.trailingAnchor, constant: -16),
+            glassCardView.widthAnchor.constraint(lessThanOrEqualToConstant: 600),
+            glassHintLabel.topAnchor.constraint(equalTo: glassCardView.bottomAnchor, constant: 8),
+            glassHintLabel.leadingAnchor.constraint(equalTo: glassPage.leadingAnchor, constant: 28),
+            glassHintLabel.trailingAnchor.constraint(equalTo: glassPage.trailingAnchor, constant: -28),
+        ])
+        updatePreviewGlass()
+
         // 26H05: scroll-view constraints (hierarchy set up above).
         NSLayoutConstraint.activate([
             scrollView.topAnchor.constraint(equalTo: topAnchor),
@@ -235,40 +547,168 @@ final class AppearanceView: UIView {
             contentView.trailingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.trailingAnchor),
             contentView.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor),
             contentView.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor),
-            glassCardView.topAnchor.constraint(equalTo: cardView.bottomAnchor, constant: 16),
-            glassCardView.centerXAnchor.constraint(equalTo: contentView.centerXAnchor),
-            glassCardView.leadingAnchor.constraint(greaterThanOrEqualTo: contentView.leadingAnchor, constant: 16),
-            glassCardView.trailingAnchor.constraint(lessThanOrEqualTo: contentView.trailingAnchor, constant: -16),
-            glassCardView.widthAnchor.constraint(lessThanOrEqualToConstant: 600),
-            glassCardView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -24),
+            glassCaptionLabel.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -24),
         ])
 
         updateRadios()
+        updateOptionsUI()
     }
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 
-    // Initial state from the web's theme ("system" | "light" | "dark").
-    // When the theme is "system", the checked card is the effective
-    // (system) appearance, passed in as effectiveDark.
-    func configure(theme: String, effectiveDark: Bool) {
+    // MARK: - Inner pages (26H06)
+
+    private func showPage(_ page: String) {
+        guard page != currentPage else { return }
+        let incoming: UIView = page == "options" ? optionsPage : (page == "glass" ? glassPage : scrollView)
+        let outgoing: UIView = currentPage == "options" ? optionsPage : (currentPage == "glass" ? glassPage : scrollView)
+        currentPage = page
+        incoming.isHidden = false
+        incoming.alpha = 0
+        incoming.transform = CGAffineTransform(translationX: page == "main" ? -24 : 24, y: 0)
+        UIView.animate(withDuration: 0.25, delay: 0, options: [.curveEaseOut], animations: {
+            incoming.alpha = 1
+            incoming.transform = .identity
+            outgoing.alpha = 0
+        }, completion: { _ in
+            outgoing.isHidden = true
+            outgoing.alpha = 1
+        })
+        onPageChange?(page)
+    }
+
+    // Host back-button interception: true when an inner page was
+    // open and has been closed back to the main page.
+    func handleBack() -> Bool {
+        guard currentPage != "main" else { return false }
+        showPage("main")
+        return true
+    }
+
+    @objc private func optionsRowTapped() { showPage("options") }
+    @objc private func glassEntryTapped() { showPage("glass") }
+
+    @objc private func systemRowTapped() {
+        autoFlavor = "system"
+        autoMode = true
+        selectedKey = effectiveKey()
+        onThemeChange?("system")
+        updateRadios()
+        updateOptionsUI()
+    }
+
+    @objc private func scheduleRowTapped() {
+        autoFlavor = "schedule"
+        autoMode = true
+        selectedKey = scheduleIsDark() ? "dark" : "light"
+        onScheduleChange?(lightAt, darkAt)
+        updateRadios()
+        updateOptionsUI()
+    }
+
+    @objc private func schedulePickerChanged() {
+        lightAt = Self.timeString(lightAtPicker.date)
+        darkAt = Self.timeString(darkAtPicker.date)
+        if autoFlavor == "schedule" {
+            selectedKey = scheduleIsDark() ? "dark" : "light"
+            onScheduleChange?(lightAt, darkAt)
+            updateRadios()
+        }
+        updateOptionsUI()
+    }
+
+    private static func timeString(_ date: Date) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "HH:mm"
+        return f.string(from: date)
+    }
+
+    private static func date(fromTimeString s: String) -> Date {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "HH:mm"
+        return f.date(from: s) ?? Date()
+    }
+
+    private func scheduleIsDark() -> Bool {
+        func mins(_ s: String) -> Int {
+            let p = s.split(separator: ":")
+            return (Int(p.first ?? "0") ?? 0) * 60 + (Int(p.last ?? "0") ?? 0)
+        }
+        let c = Calendar.current.dateComponents([.hour, .minute], from: Date())
+        let n = (c.hour ?? 0) * 60 + (c.minute ?? 0)
+        let l = mins(lightAt), d = mins(darkAt)
+        if l <= d { return n >= d || n < l }
+        return n >= d && n < l
+    }
+
+    private func updateOptionsUI() {
+        let sched = autoFlavor == "schedule"
+        systemCheck.isHidden = sched
+        scheduleCheck.isHidden = !sched
+        lightAtPicker.isEnabled = sched
+        darkAtPicker.isEnabled = sched
+        lightAtRow.alpha = sched ? 1 : 0.4
+        darkAtRow.alpha = sched ? 1 : 0.4
+        optionsValueLabel.text = sched ? "\(lightAt)–\(darkAt)" : systemRowLabel.text
+        autoCaptionLabel.text = sched ? autoDescText : systemDescText
+    }
+
+    // MARK: - Preview glass (26H06)
+
+    private func previewGlassEffect(opacity: Double) -> UIVisualEffect {
+        if #available(iOS 26.0, *) {
+            let e = UIGlassEffect(style: .regular)
+            if opacity > 0.001 {
+                let a = CGFloat(min(max(opacity, 0), 1))
+                e.tintColor = UIColor(dynamicProvider: { trait in
+                    trait.userInterfaceStyle == .dark ? UIColor(white: 0, alpha: a) : UIColor(white: 1, alpha: a)
+                })
+            }
+            return e
+        }
+        return UIBlurEffect(style: .systemMaterial)
+    }
+
+    private func updatePreviewGlass() {
+        let e = previewGlassEffect(opacity: queryOpacity)
+        previewCircle.effect = e
+        previewPill.effect = e
+    }
+
+    // Initial state from the web's theme ("system" | "light" |
+    // "dark" | "schedule"). When the theme is "system", the
+    // checked card is the effective (system) appearance, passed
+    // in as effectiveDark.
+    func configure(theme: String, effectiveDark: Bool, lightAt: String, darkAt: String) {
+        self.lightAt = lightAt.isEmpty ? "07:00" : lightAt
+        self.darkAt = darkAt.isEmpty ? "19:00" : darkAt
+        lightAtPicker.date = Self.date(fromTimeString: self.lightAt)
+        darkAtPicker.date = Self.date(fromTimeString: self.darkAt)
         if theme == "light" || theme == "dark" {
             autoMode = false
             selectedKey = theme
+        } else if theme == "schedule" {
+            autoMode = true
+            autoFlavor = "schedule"
+            selectedKey = scheduleIsDark() ? "dark" : "light"
         } else {
             autoMode = true
+            autoFlavor = "system"
             selectedKey = effectiveDark ? "dark" : "light"
         }
         updateRadios()
+        updateOptionsUI()
     }
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
-        // System appearance changed while 自动 is ON: the checked card
-        // follows the new effective appearance.
-        if autoMode, previousTraitCollection?.userInterfaceStyle != traitCollection.userInterfaceStyle {
+        // System appearance changed while 自动 is ON (system
+        // flavour): the checked card follows the new appearance.
+        if autoMode && autoFlavor == "system", previousTraitCollection?.userInterfaceStyle != traitCollection.userInterfaceStyle {
             selectedKey = effectiveKey()
             updateRadios()
         }
@@ -295,12 +735,17 @@ final class AppearanceView: UIView {
     @objc private func autoSwitchChanged() {
         autoMode = autoSwitch.isOn
         if autoMode {
-            onThemeChange?("system")
-            selectedKey = effectiveKey()
+            if autoFlavor == "schedule" {
+                selectedKey = scheduleIsDark() ? "dark" : "light"
+                onScheduleChange?(lightAt, darkAt)
+            } else {
+                onThemeChange?("system")
+                selectedKey = effectiveKey()
+            }
         } else {
             // Turning 自动 off keeps the current look as the explicit
             // choice, so the appearance does not jump.
-            let key = effectiveKey()
+            let key = autoFlavor == "schedule" ? (scheduleIsDark() ? "dark" : "light") : effectiveKey()
             selectedKey = key
             onThemeChange?(key)
         }
@@ -310,6 +755,8 @@ final class AppearanceView: UIView {
     // 26H05: seed the Liquid Glass sliders from the stored
     // opacities (0...1). The master shows their average.
     func configureGlass(tab: Double, general: Double, query: Double) {
+        queryOpacity = query
+        updatePreviewGlass()
         let vals: [String: Double] = ["tab": tab, "general": general, "query": query]
         for row in glassRows {
             if row.scope == "master" {
@@ -338,8 +785,14 @@ final class AppearanceView: UIView {
                 row.value.text = "\(Int(sender.value.rounded()))%"
                 onGlassChange?(row.scope, v)
             }
+            queryOpacity = v
+            updatePreviewGlass()
         } else {
             onGlassChange?(scope, v)
+            if scope == "query" {
+                queryOpacity = v
+                updatePreviewGlass()
+            }
         }
     }
 

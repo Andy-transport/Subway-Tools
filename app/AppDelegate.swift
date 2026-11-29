@@ -99,7 +99,17 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // the stored flag until the web's first report this session.
         let themeMode = UserDefaults.standard.string(forKey: "metro-theme") ?? "system"
         let sceneDark = windowScene.traitCollection.userInterfaceStyle == .dark
-        let resolvedDark = themeMode == "dark" || (themeMode == "system" && sceneDark)
+        // 26H06: custom schedule resolves from the stored times.
+        func schedMins(_ s: String) -> Int {
+            let p = s.split(separator: ":")
+            return (Int(p.first ?? "0") ?? 0) * 60 + (Int(p.last ?? "0") ?? 0)
+        }
+        let schedNow = Calendar.current.dateComponents([.hour, .minute], from: Date())
+        let schedN = (schedNow.hour ?? 0) * 60 + (schedNow.minute ?? 0)
+        let schedL = schedMins(UserDefaults.standard.string(forKey: "metro-theme-light-at") ?? "07:00")
+        let schedD = schedMins(UserDefaults.standard.string(forKey: "metro-theme-dark-at") ?? "19:00")
+        let schedDark = schedL <= schedD ? (schedN >= schedD || schedN < schedL) : (schedN >= schedD && schedN < schedL)
+        let resolvedDark = themeMode == "dark" || (themeMode == "system" && sceneDark) || (themeMode == "schedule" && schedDark)
         UserDefaults.standard.set(resolvedDark, forKey: "metro-dark")
         let rootVC = MapViewController()
         rootVC.launchResolvedDark = resolvedDark
@@ -330,6 +340,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // bridge, id 'structure'; user 2026-11-29 — it was the one
     // .sp-search left web-drawn).
     var structureSearchField: UISearchTextField!
+    // 26H06: the 预留检索 sub-page search field (same bridge,
+    // id 'reserved'; user 2026-11-29 改成 Apple UI SDK 27.2).
+    var reservedSearchField: UISearchTextField!
     // 26H03: transient toast pill (note bridge).
     var toastPill: UILabel?
     var toastTimer: Timer?
@@ -929,6 +942,15 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         "more.glass.tab": ["底栏", "底欄", "Tab Bar"],
         "more.glass.general": ["通用", "通用", "General"],
         "more.glass.query": ["线路查询", "路線查詢", "Route Query"],
+        "more.theme.options": ["选项", "選項", "Options"],
+        "more.theme.schedule": ["自定义时间", "自定義時間", "Custom Schedule"],
+        "more.theme.lightAt": ["浅色开始", "淺色開始", "Light Starts"],
+        "more.theme.darkAt": ["深色开始", "深色開始", "Dark Starts"],
+        "more.theme.autoDesc": ["按自定义时间，自动在浅色和深色之间切换。", "按自定義時間，自動在淺色和深色之間切換。", "Switch between light and dark at your chosen times."],
+        "more.theme.systemDesc": ["自动跟随系统外观。", "自動跟隨系統外觀。", "Follow the system appearance automatically."],
+        "more.glass.desc": ["Liquid Glass 可动态适配背景内容。", "Liquid Glass 可動態適配背景內容。", "Liquid Glass adapts to the content behind it."],
+        "more.glass.hint2": ["“透明”更通透，“色调”可增加不透明度，提升内容和控制项的对比度。", "「透明」更通透，「色調」可增加不透明度，提升內容和控制項的對比度。", "\u201CClear\u201D is more transparent; \u201CTinted\u201D adds opacity for contrast."],
+        "tr.search": ["搜索", "搜尋", "Search"],
         "more.lang": ["语言", "語言", "Language"],
         "more.lang.system": ["跟随系统", "跟隨系統", "Follow System"],
         "more.lang.hans": ["简体中文", "簡體中文", "Simplified Chinese"],
@@ -1006,7 +1028,11 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // Bundle.main.preferredLocalizations reflects the per-app choice when
     // the bundle has .lproj localizations; otherwise the device language.
     static func systemLang() -> String {
-        let pref = Bundle.main.preferredLocalizations.first ?? ""
+        // 26H06: read the true system preference order
+        // (Locale.preferredLanguages), not the bundle's
+        // preferredLocalizations, so 跟随系统 tracks the iOS
+        // language exactly (incl. per-app language overrides).
+        let pref = Locale.preferredLanguages.first ?? Bundle.main.preferredLocalizations.first ?? ""
         if pref.hasPrefix("zh-Hant") || pref.hasPrefix("zh-HK") || pref.hasPrefix("zh-TW") || pref.hasPrefix("zh-MO") { return "zh-Hant" }
         if pref.hasPrefix("en") { return "en" }
         return "zh-Hans"
@@ -1017,8 +1043,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // false until the user taps a language in the in-app picker, so a
     // fresh install follows the system language.
     var currentLang: String = {
-        if UserDefaults.standard.bool(forKey: "metro-lang-explicit"),
-           let saved = UserDefaults.standard.string(forKey: "metro-lang") { return saved }
+        // 26H06 (user: 不用三种语言，跟随系统语言): the in-app
+        // language picker is gone — the app language always
+        // follows the system language.
         return MapViewController.systemLang()
     }()
     func L(_ key: String) -> String {
@@ -1144,7 +1171,11 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         config.userContentController.add(self, name: "flowRefreshState") // 26H04
         config.userContentController.add(self, name: "glassSettings") // 26H05
         config.userContentController.add(self, name: "mapStateFrame") // 26H04
+        config.userContentController.add(self, name: "pwBtnFrame") // 26H06
         config.userContentController.add(self, name: "airportBtnFrame") // 26H03 Item M
+        config.userContentController.add(self, name: "cityAppBtnFrame") // 26H06: city transit-app button
+        config.userContentController.add(self, name: "addShortcut") // 26H06: Siri shortcut rows
+        config.userContentController.add(self, name: "notifAuth") // 26H06: last-train notification permission
         config.userContentController.add(self, name: "searchFieldFrame") // 26F130 fold-in 8
         config.userContentController.add(self, name: "mapProgress")
         config.userContentController.add(self, name: "openAppearance")
@@ -1724,6 +1755,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // native view too. goBack() is still evaluated: it is a safe
         // no-op when the web has nothing open, and it closes a web
         // sub-view if one somehow is open.
+        if let av = appearanceView, av.handleBack() { return }
         if appearanceView != nil { dismissAppearance() }
         if languageView != nil { dismissLanguage() }
         webView.evaluateJavaScript("window.metroApp && window.metroApp.goBack()", completionHandler: nil)
@@ -1808,7 +1840,10 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // to show — the web back button remains the fallback.
     func setSubViewBackButtonVisible(_ visible: Bool) {
         guard let button = subViewBackButton else { return }
-        button.isHidden = !visible
+        // 26H06: the structure viewer carries its own exit
+        // chevron — the strip back button must not double it
+        // (user screenshot 2026-11-29: two back buttons).
+        button.isHidden = !visible || structPanelOpen
         subViewEdgePan?.isEnabled = visible
         // 26H04: the flow refresh button follows the same show/hide,
         // gated by the flow-page flag (native pickers never show it)
@@ -2087,7 +2122,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             subTopCover?.layer.removeAllAnimations()
             let wasHidden = glass.isHidden && button.isHidden
             glass.isHidden = false
-            button.isHidden = false
+            button.isHidden = structPanelOpen // 26H06: structure has its own exit chevron
             // 26H04: the flow-page refresh button joins the chrome
             // only while the flow page is the open sub-view
             flowRefreshButton?.isHidden = !subFlowRefreshVisible
@@ -2285,11 +2320,14 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // web is not ready. No-op if the picker is already showing.
     func presentAppearance() {
         guard appearanceView == nil else { return }
-        webView.evaluateJavaScript("window.metroApp ? window.metroApp.theme : null") { [weak self] result, _ in
+        webView.evaluateJavaScript("window.metroApp ? (window.metroApp.theme + '|' + (window.metroApp.themeLightAt || '07:00') + '|' + (window.metroApp.themeDarkAt || '19:00')) : null") { [weak self] result, _ in
             guard let self = self else { return }
             DispatchQueue.main.async {
                 guard self.appearanceView == nil else { return }
-                let theme = (result as? String).flatMap { ["system", "light", "dark"].contains($0) ? $0 : nil } ?? "system"
+                let parts = ((result as? String) ?? "").split(separator: "|").map(String.init)
+                let theme = (parts.first).flatMap { ["system", "light", "dark", "schedule"].contains($0) ? $0 : nil } ?? "system"
+                let lightAt = parts.count > 1 ? parts[1] : "07:00"
+                let darkAt = parts.count > 2 ? parts[2] : "19:00"
                 let effectiveDark = self.traitCollection.userInterfaceStyle == .dark
                 let picker = AppearanceView(
                     lightTitle: self.L("more.theme.light"),
@@ -2300,7 +2338,17 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
                     glassMasterTitle: self.L("more.glass.master"),
                     glassTabTitle: self.L("more.glass.tab"),
                     glassGeneralTitle: self.L("more.glass.general"),
-                    glassQueryTitle: self.L("more.glass.query")
+                    glassQueryTitle: self.L("more.glass.query"),
+                    optionsTitle: self.L("more.theme.options"),
+                    systemTitle: self.L("more.theme.system"),
+                    scheduleTitle: self.L("more.theme.schedule"),
+                    lightAtTitle: self.L("more.theme.lightAt"),
+                    darkAtTitle: self.L("more.theme.darkAt"),
+                    autoDesc: self.L("more.theme.autoDesc"),
+                    systemDesc: self.L("more.theme.systemDesc"),
+                    glassDesc: self.L("more.glass.desc"),
+                    glassHint: self.L("more.glass.hint2"),
+                    searchTitle: self.L("tr.search")
                 )
                 picker.onThemeChange = { [weak self] key in
                     self?.applyAppearanceTheme(key)
@@ -2319,7 +2367,14 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
                 }
                 picker.lightPreview.refreshPoster(city: self.currentCity)
                 picker.darkPreview.refreshPoster(city: self.currentCity)
-                picker.configure(theme: theme, effectiveDark: effectiveDark)
+                picker.onScheduleChange = { [weak self] lightAt, darkAt in
+                    self?.applyAppearanceSchedule(lightAt: lightAt, darkAt: darkAt)
+                }
+                picker.onPageChange = { [weak self] page in
+                    guard let self = self else { return }
+                    self.subHeaderTitle.text = page == "options" ? self.L("more.theme.options") : (page == "glass" ? self.L("more.glass") : self.L("more.appearance"))
+                }
+                picker.configure(theme: theme, effectiveDark: effectiveDark, lightAt: lightAt, darkAt: darkAt)
                 picker.translatesAutoresizingMaskIntoConstraints = false
                 // Entry animation (user 2026-11-19, 进入动画优化）:
                 // slide in from the right + fade, like an iOS push.
@@ -2361,6 +2416,28 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             picker.alpha = 0
             picker.transform = CGAffineTransform(translationX: 24, y: 0)
         }, completion: { _ in picker.removeFromSuperview() })
+    }
+
+    // Siri Shortcuts setup (Settings -> 通用 -> Siri快捷指令 ->
+    // tap a row). App Intents cannot use the system Add-to-Siri
+    // sheet (INUIAddVoiceShortcutViewController only accepts
+    // INIntent/NSUserActivity); the AppShortcuts provider lists
+    // them in the Shortcuts app automatically. A tap donates
+    // the intent (feeds Siri suggestions) and opens the
+    // Shortcuts app's editor, where the user adds the action.
+    func presentShortcutSetup(for id: String) {
+        guard let shortcut = SubwayShortcutID(rawValue: id) else { return }
+        Task { try? await shortcut.makeIntent().donate() }
+        openShortcutsAppForAdding()
+    }
+
+    func openShortcutsAppForAdding() {
+        guard let editorURL = URL(string: "shortcuts://create-shortcut") else { return }
+        UIApplication.shared.open(editorURL, options: [:]) { success in
+            if !success, let homeURL = URL(string: "shortcuts://") {
+                UIApplication.shared.open(homeURL, options: [:], completionHandler: nil)
+            }
+        }
     }
 
     // MARK: - Native Language picker (user 2026-11-19)
@@ -2458,6 +2535,26 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         UserDefaults.standard.set(dark, forKey: "metro-dark")
         themeResolvedThisSession = true
         webView.evaluateJavaScript("window.metroApp && window.metroApp.setTheme('\(key)')", completionHandler: nil)
+    }
+
+    // 26H06: custom light/dark schedule (user 2026-11-29).
+    // Persists natively (launch splash reads metro-dark) and
+    // hands the times to the web, which owns the minute tick.
+    func applyAppearanceSchedule(lightAt: String, darkAt: String) {
+        UserDefaults.standard.set("schedule", forKey: "metro-theme")
+        UserDefaults.standard.set(lightAt, forKey: "metro-theme-light-at")
+        UserDefaults.standard.set(darkAt, forKey: "metro-theme-dark-at")
+        func mins(_ s: String) -> Int {
+            let p = s.split(separator: ":")
+            return (Int(p.first ?? "0") ?? 0) * 60 + (Int(p.last ?? "0") ?? 0)
+        }
+        let c = Calendar.current.dateComponents([.hour, .minute], from: Date())
+        let n = (c.hour ?? 0) * 60 + (c.minute ?? 0)
+        let l = mins(lightAt), d = mins(darkAt)
+        let dark = l <= d ? (n >= d || n < l) : (n >= d && n < l)
+        UserDefaults.standard.set(dark, forKey: "metro-dark")
+        themeResolvedThisSession = true
+        webView.evaluateJavaScript("window.metroApp && window.metroApp.setThemeSchedule('\(lightAt)', '\(darkAt)')", completionHandler: nil)
     }
 
     // MARK: - Native Liquid Glass top pills
@@ -3000,11 +3097,18 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     var structRouteButton: UIButton?
     var railButton: UIButton? // 26H03 Item L: 中国铁路 button on the route detail
     var airportButton: UIButton? // 26H03 Item M: 航空公司 menu button on the route detail
+    var cityAppButton: UIButton? // 26H06: city transit-app button on the route detail
+    var cityAppIconSig: String = ""
     // 26H04: map-tab not-downloaded prompt （确认/取消 glass
     // buttons over the web slots) + loading spinner/label,
     // driven by the "mapStateFrame" bridge.
     var mapConfirmButton: UIButton?
     var mapCancelButton: UIButton?
+    // 26H06: 更多工具 password card native 确定/取消 glass
+    // buttons over the web slots, driven by "pwBtnFrame".
+    var pwOkButton: UIButton?
+    var pwCancelButton: UIButton?
+    var pwBackButton: UIButton?
     var mapSpinner: UIActivityIndicatorView?
     var mapLoadingLabel: UILabel?
     var airportMenuSig = "" // 26H03 Item M: skip UIMenu rebuild when items unchanged
@@ -3214,6 +3318,52 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             hideMapStateOverlay()
         }
     }
+    // 26H06: 更多工具 password card — native Liquid Glass
+    // 确定/取消 buttons over the web slots (same treatment as
+    // the map prompt). Taps hand back to the web
+    // (unlockTest / cancelTestPw); the web owns the password
+    // check and the card state.
+    @objc func pwOkTapped() {
+        webView.evaluateJavaScript("window.metroApp && window.metroApp.unlockTest()", completionHandler: nil)
+    }
+    @objc func pwCancelTapped() {
+        webView.evaluateJavaScript("window.metroApp && window.metroApp.cancelTestPw()", completionHandler: nil)
+    }
+    func hidePwButtons() {
+        pwOkButton?.isHidden = true
+        pwCancelButton?.isHidden = true
+        pwBackButton?.isHidden = true
+    }
+    func placePwButtons(frame dict: [String: Any]) {
+        guard currentTab == "more" && !splashShowing && !whatsNewShowing else {
+            hidePwButtons()
+            return
+        }
+        let mode = (dict["mode"] as? String) ?? "none"
+        if mode == "prompt",
+           let of = dict["ok"] as? [String: Any],
+           let xf = dict["cancel"] as? [String: Any],
+           let bf = dict["back"] as? [String: Any] {
+            let ok = pwOkButton ?? makeMapPromptButton(id: "pwOkButton", action: #selector(pwOkTapped))
+            pwOkButton = ok
+            let cancel = pwCancelButton ?? makeMapPromptButton(id: "pwCancelButton", action: #selector(pwCancelTapped))
+            pwCancelButton = cancel
+            let back = pwBackButton ?? makeMapPromptButton(id: "pwBackButton", action: #selector(pwCancelTapped))
+            pwBackButton = back
+            for (btn, f) in [(ok, of), (cancel, xf), (back, bf)] {
+                if let t = f["title"] as? String, !t.isEmpty, btn.configuration?.title != t {
+                    btn.configuration?.title = t
+                }
+                btn.frame = CGRect(x: CGFloat(((f["x"] as? Double) ?? 0) + webOffset.x),
+                                   y: CGFloat(((f["y"] as? Double) ?? 0) + webOffset.y),
+                                   width: CGFloat((f["width"] as? Double) ?? 0),
+                                   height: CGFloat((f["height"] as? Double) ?? 0))
+                if btn.isHidden { btn.isHidden = false; view.bringSubviewToFront(btn) }
+            }
+        } else {
+            hidePwButtons()
+        }
+    }
     // 26H04 (user 2026-11-29 "改成Apple UI SDK27.2 液态玻璃效果"):
     // shared Liquid Glass config for the two route-detail
     // external buttons （中国铁路 + 航空公司） — the same SDK 27.2
@@ -3356,6 +3506,48 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
                     })
                 }
                 btn.menu = UIMenu(children: actions)
+            }
+        }
+        btn.frame = CGRect(x: CGFloat(x), y: CGFloat(y), width: CGFloat(w), height: CGFloat(h))
+        if btn.isHidden { btn.isHidden = false; view.bringSubviewToFront(btn) }
+    }
+    // 26H06: city transit-app button — same Liquid Glass
+    // capsule as 中国铁路; icon = the city's transit app
+    // icon (web sends its data URI; decoded once per change).
+    func makeCityAppButton() -> UIButton {
+        let btn = UIButton(configuration: extButtonConfig())
+        btn.translatesAutoresizingMaskIntoConstraints = true
+        btn.accessibilityIdentifier = "cityAppButton"
+        btn.addTarget(self, action: #selector(cityAppButtonTapped), for: .touchUpInside)
+        btn.isHidden = true
+        view.addSubview(btn)
+        cityAppButton = btn
+        return btn
+    }
+    @objc func cityAppButtonTapped() {
+        webView.evaluateJavaScript("window.metroApp && window.metroApp.openTransitApp()", completionHandler: nil)
+    }
+    func placeCityAppBtn(frame dict: [String: Any]) {
+        let x = ((dict["x"] as? Double) ?? 0) + webOffset.x
+        let y = ((dict["y"] as? Double) ?? 0) + webOffset.y
+        let w = (dict["width"] as? Double) ?? 0
+        let h = (dict["height"] as? Double) ?? 0
+        guard w > 0 && h > 0 && currentTab == "transfer" && !splashShowing && !whatsNewShowing else {
+            cityAppButton?.isHidden = true
+            return
+        }
+        let btn = cityAppButton ?? makeCityAppButton()
+        if let t = dict["title"] as? String, !t.isEmpty, btn.configuration?.title != t {
+            btn.configuration?.title = t
+        }
+        if let icon = dict["icon"] as? String, !icon.isEmpty, icon != cityAppIconSig {
+            cityAppIconSig = icon
+            var b64 = icon
+            if let r = b64.range(of: "base64,") { b64 = String(b64[r.upperBound...]) }
+            if let data = Data(base64Encoded: b64), let raw = UIImage(data: data) {
+                let sz = CGSize(width: 18, height: 18)
+                let r = UIGraphicsImageRenderer(size: sz)
+                btn.configuration?.image = r.image { _ in raw.draw(in: CGRect(origin: .zero, size: sz)) }.withRenderingMode(.alwaysOriginal)
             }
         }
         btn.frame = CGRect(x: CGFloat(x), y: CGFloat(y), width: CGFloat(w), height: CGFloat(h))
@@ -3899,6 +4091,15 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // no longer currentTab == "structure" (that tab is gone).
         let active = isTestBuild && ((dict["panel"] as? Bool) ?? false)
         structPanelOpen = active
+        // 26H06: while the structure viewer is up, its own exit
+        // chevron replaces the strip back button; restore the
+        // strip button when the panel closes under an open
+        // sub-view (route detail / station page beneath).
+        if active {
+            subViewBackButton?.isHidden = true
+        } else if subChromeOpen {
+            subViewBackButton?.isHidden = false
+        }
         // Segmented control: full-width header row under the title.
         let segOK = active && plausible(segR, 120, max(bounds.width, 120), 24, 64)
         if segOK {
@@ -4099,11 +4300,13 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         trainsSearchField = makeSearchField()
         suggestSearchField = makeSearchField()
         structureSearchField = makeSearchField()
+        reservedSearchField = makeSearchField()
         view.addSubview(stationsSearchField)
         view.addSubview(timetableSearchField)
         view.addSubview(trainsSearchField)
         view.addSubview(suggestSearchField)
         view.addSubview(structureSearchField)
+        view.addSubview(reservedSearchField)
     }
 
     // 26H03: transient toast — a centred pill that fades out on
@@ -4162,6 +4365,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         case "trains": field = trainsSearchField
         case "transferSuggest": field = suggestSearchField
         case "structure": field = structureSearchField
+        case "reserved": field = reservedSearchField
         default: field = timetableSearchField
         }
         guard let f = field else { return }
@@ -4213,6 +4417,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         else if let ttf = timetableSearchField, tf === ttf { id = "timetable" }
         else if let sgf = suggestSearchField, tf === sgf { id = "transferSuggest" }
         else if let stf = structureSearchField, tf === stf { id = "structure" }
+        else if let rvf = reservedSearchField, tf === rvf { id = "reserved" }
         else { return }
         let esc = (tf.text ?? "").replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "'", with: "\\'")
         webView?.evaluateJavaScript("window.__nativeSearchText && window.__nativeSearchText('\(id)', '\(esc)')", completionHandler: nil)
@@ -5858,6 +6063,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         if let tf = timetableSearchField, textField === tf { textField.resignFirstResponder(); return true }
         if let trf = trainsSearchField, textField === trf { textField.resignFirstResponder(); return true }
         if let stf = structureSearchField, textField === stf { textField.resignFirstResponder(); return true }
+        if let rvf = reservedSearchField, textField === rvf { textField.resignFirstResponder(); return true }
         // 26E124: Done on the nickname field just resigns (the
         // transfer fields keep their search-on-return behaviour).
         if let pf = profileNameField, textField === pf {
@@ -6203,7 +6409,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     @objc func dismissWhatsNewPage() {
         guard whatsNewShowing else { return }
         whatsNewShowing = false
-        webView.evaluateJavaScript("try{localStorage.setItem('metro-lastSeenVersion','26H05')}catch(e){}", completionHandler: nil)
+        webView.evaluateJavaScript("try{localStorage.setItem('metro-lastSeenVersion','26H06')}catch(e){}", completionHandler: nil)
         whatsNewView?.removeFromSuperview()
         whatsNewView = nil
         updateSideBarLayout()
@@ -6544,6 +6750,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // (the web closes the panel in the same setTab pass and its
         // next structFrame post reports panel: false).
         if key != "more" { hideStructChrome() }
+        if key != "more" { hidePwButtons() }
         webView.evaluateJavaScript("window.metroApp && window.metroApp.setTab('\(key)')", completionHandler: nil)
     }
 
@@ -7457,12 +7664,30 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         } else if message.name == "mapStateFrame",
                   let dict = message.body as? [String: Any] {
             placeMapState(frame: dict)
+        } else if message.name == "pwBtnFrame",
+                  let dict = message.body as? [String: Any] {
+            placePwButtons(frame: dict)
         } else if message.name == "railBtnFrame",
                   let dict = message.body as? [String: Any] {
             placeRailBtn(frame: dict)
         } else if message.name == "airportBtnFrame",
                   let dict = message.body as? [String: Any] {
             placeAirportBtn(frame: dict)
+        } else if message.name == "cityAppBtnFrame",
+                  let dict = message.body as? [String: Any] {
+            placeCityAppBtn(frame: dict)
+        } else if message.name == "addShortcut",
+                  let dict = message.body as? [String: Any],
+                  let sid = dict["id"] as? String,
+                  SubwayShortcutID(rawValue: sid) != nil {
+            // Siri Shortcuts (Settings -> 通用 -> Siri快捷指令):
+            // the web posts {id} when the user taps a shortcut row.
+            presentShortcutSetup(for: sid)
+        } else if message.name == "notifAuth" {
+            // 26H06: Siri settings page asks for notification
+            // permission (last-train alerts). Reuses the trip
+            // permission ask: prompts only when undecided.
+            requestTripNotificationPermission()
         } else if message.name == "mapProgress",
                   let dict = message.body as? [String: Any],
                   let done = dict["done"] as? Int,

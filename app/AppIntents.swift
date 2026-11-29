@@ -1,6 +1,7 @@
 import AppIntents
 import CoreLocation
 import Foundation
+import UserNotifications
 
 // 26H05 (test line, user 2026-11-29 "用swift代码定义一下Siri
 // 快捷指令" + deep links): the six intents are back on the test
@@ -69,6 +70,8 @@ enum SubwayShortcutID: String, CaseIterable {
     case planRoute
     case nearestStation
     case timetable
+    case lineMap
+    case diagram
 
     /// A fresh instance of the AppIntent for this shortcut, used for
     /// donation from the "addShortcut" handler.
@@ -80,6 +83,8 @@ enum SubwayShortcutID: String, CaseIterable {
         case .planRoute: return PlanRouteIntent()
         case .nearestStation: return NearestStationIntent()
         case .timetable: return TimetableIntent()
+        case .lineMap: return OpenLineMapIntent()
+        case .diagram: return StationDiagramIntent()
         }
     }
 
@@ -93,6 +98,8 @@ enum SubwayShortcutID: String, CaseIterable {
         case .planRoute: return "规划路线"
         case .nearestStation: return "最近的车站"
         case .timetable: return "查看时刻表"
+        case .lineMap: return "打开线路图"
+        case .diagram: return "打开车站结构图"
         }
     }
 }
@@ -154,7 +161,7 @@ enum SubwayTimetable {
         let last: String?
     }
 
-    static let cityOrder = ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx"]
+    static let cityOrder = ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx", "gz", "nj", "wh", "hz", "zz", "xa", "su", "hf", "jn", "cs", "fz", "km", "nc", "ly"]
     private static var loaded = false
     private static var cityNames: [String: String] = [:]
     private static var lineNames: [String: [String: String]] = [:]
@@ -240,6 +247,90 @@ enum SubwayTimetable {
             out.append(String(name.dropLast()))
         }
         return out
+    }
+
+    // MARK: Station entity support (26H06: Siri station-name
+    // parameters). The entity id is "city|station" so same-name
+    // stations in different cities stay distinct.
+
+    static func allStations() -> [(city: String, station: String)] {
+        load()
+        let cur = currentCity()
+        let ordered = [cur] + cityOrder.filter { $0 != cur }
+        var out: [(city: String, station: String)] = []
+        for city in ordered {
+            for st in cityStations[city] ?? [] { out.append((city, st)) }
+        }
+        return out
+    }
+
+    static func stationEntity(city: String, station: String) -> StationEntity {
+        StationEntity(id: "\(city)|\(station)", name: station, cityKey: city)
+    }
+
+    static func entity(forID id: String) -> StationEntity? {
+        load()
+        let parts = id.split(separator: "|", maxSplits: 1).map(String.init)
+        guard parts.count == 2, (cityStations[parts[0]] ?? []).contains(parts[1]) else { return nil }
+        return stationEntity(city: parts[0], station: parts[1])
+    }
+
+    static func entities(matching raw: String) -> [StationEntity] {
+        let q = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty else { return [] }
+        let variants = candidates(q)
+        var exact: [StationEntity] = []
+        var fuzzy: [StationEntity] = []
+        for item in allStations() {
+            if variants.contains(item.station) {
+                exact.append(stationEntity(city: item.city, station: item.station))
+            } else if item.station.contains(q) {
+                fuzzy.append(stationEntity(city: item.city, station: item.station))
+            }
+        }
+        return Array((exact + fuzzy).prefix(50))
+    }
+
+    // MARK: Next last train (26H06 notifications + countdown)
+
+    /// The soonest upcoming last-train departure at a station,
+    /// across every line/direction. Times before 04:00 count as
+    /// after-midnight (next day). Nil when every last train has
+    /// already gone (or the station is unknown).
+    static func nextLastTrain(station rawName: String) -> (minutes: Int, line: String, dir: String, time: String, date: Date)? {
+        load()
+        let name = rawName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { return nil }
+        let cur = currentCity()
+        let ordered = [cur] + cityOrder.filter { $0 != cur }
+        let now = Date()
+        let cal = Calendar.current
+        var best: (minutes: Int, line: String, dir: String, time: String, date: Date)? = nil
+        for city in ordered {
+            guard let stations = timetables[city] else { continue }
+            for cand in candidates(name) {
+                guard let lines = stations[cand] else { continue }
+                for (lineKey, dirs) in lines {
+                    for d in dirs {
+                        guard let last = d.last else { continue }
+                        let parts = last.split(separator: ":").compactMap { Int($0) }
+                        guard parts.count == 2 else { continue }
+                        var comps = cal.dateComponents([.year, .month, .day], from: now)
+                        comps.hour = parts[0]; comps.minute = parts[1]; comps.second = 0
+                        guard var date = cal.date(from: comps) else { continue }
+                        if parts[0] < 4 { date = cal.date(byAdding: .day, value: 1, to: date) ?? date }
+                        let delta = date.timeIntervalSince(now)
+                        guard delta > 0 else { continue }
+                        let mins = Int(delta / 60)
+                        if best == nil || mins < best!.minutes {
+                            best = (mins, lineName(city: city, key: lineKey), d.dir, last, date)
+                        }
+                    }
+                }
+            }
+            if best != nil { break }
+        }
+        return best
     }
 
     // MARK: Station query — first/last per line and direction
@@ -464,6 +555,39 @@ final class OneShotLocation: NSObject, CLLocationManagerDelegate {
 
 // MARK: - Intents
 
+// Station as an AppEntity (26H06, user direction): Siri can
+// then fill the station from speech — "城轨通查询东四十条末班车"
+// resolves 东四十条 through StationQuery. suggestedEntities
+// carries the current city's stations (capped); every station
+// in all 29 cities is reachable through entities(matching:).
+struct StationEntity: AppEntity {
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "车站"
+    static var defaultQuery = StationQuery()
+    var id: String
+    var name: String
+    var cityKey: String
+    var displayRepresentation: DisplayRepresentation {
+        DisplayRepresentation(title: "\(name)", subtitle: "\(SubwayTimetable.cityName(cityKey))")
+    }
+}
+
+struct StationQuery: EntityStringQuery {
+    func entities(for ids: [String]) async throws -> [StationEntity] {
+        ids.compactMap { SubwayTimetable.entity(forID: $0) }
+    }
+    func entities(matching s: String) async throws -> [StationEntity] {
+        SubwayTimetable.entities(matching: s)
+    }
+    func suggestedEntities() async throws -> [StationEntity] {
+        SubwayTimetable.load()
+        let cur = SubwayTimetable.currentCity()
+        return SubwayTimetable.allStations()
+            .filter { $0.city == cur }
+            .prefix(100)
+            .map { SubwayTimetable.stationEntity(city: $0.city, station: $0.station) }
+    }
+}
+
 struct OpenSubwayToolsIntent: AppIntent {
     static var title: LocalizedStringResource = "打开城轨通"
     static var description = IntentDescription("打开城轨通")
@@ -488,13 +612,48 @@ struct FirstTrainIntent: AppIntent {
     static let supportedModes: IntentModes = .background
     static var openAppWhenRun: Bool = false
 
-    // 如果操作需要用户输入，用 @Parameter 定义参数
     @Parameter(title: "车站")
-    var station: String
+    var station: StationEntity
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("查询\(\.$station)首班车")
+    }
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
-        let text = SubwayTimetable.stationAnswer(station)
+        let text = SubwayTimetable.stationAnswer(station.name)
         return .result(value: text, dialog: IntentDialog("\(text)"))
+    }
+}
+
+// Last-train local notifications (26H06, user direction):
+// after a Siri last-train query, post an immediate notice with
+// the minutes remaining, and schedule a time-sensitive warning
+// 10 minutes before that last train departs. Local only — no
+// server, no push. Silent when notification permission is not
+// granted (the Siri settings page offers the permission ask).
+enum SubwayNotify {
+    static func lastTrainAlerts(station: String) async {
+        guard let next = SubwayTimetable.nextLastTrain(station: station) else { return }
+        let center = UNUserNotificationCenter.current()
+        let settings = await center.notificationSettings()
+        guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return }
+        let nowContent = UNMutableNotificationContent()
+        nowContent.title = "\(station)末班车"
+        nowContent.body = "还剩 \(next.minutes) 分钟（\(next.line) 往\(next.dir) \(next.time) 发车）"
+        nowContent.sound = .default
+        nowContent.interruptionLevel = .timeSensitive
+        try? await center.add(UNNotificationRequest(identifier: "lasttrain-now-\(station)", content: nowContent, trigger: nil))
+        let warnDate = next.date.addingTimeInterval(-600)
+        if warnDate.timeIntervalSinceNow > 30 {
+            let warn = UNMutableNotificationContent()
+            warn.title = "\(station)末班车"
+            warn.body = "10 分钟后发车（\(next.line) 往\(next.dir) \(next.time)）"
+            warn.sound = .default
+            warn.interruptionLevel = .timeSensitive
+            let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: warnDate)
+            let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
+            try? await center.add(UNNotificationRequest(identifier: "lasttrain-warn-\(station)-\(next.time)", content: warn, trigger: trigger))
+        }
     }
 }
 
@@ -507,10 +666,15 @@ struct LastTrainIntent: AppIntent {
     static var openAppWhenRun: Bool = false
 
     @Parameter(title: "车站")
-    var station: String
+    var station: StationEntity
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("查询\(\.$station)末班车")
+    }
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
-        let text = SubwayTimetable.stationAnswer(station)
+        let text = SubwayTimetable.stationAnswer(station.name)
+        await SubwayNotify.lastTrainAlerts(station: station.name)
         return .result(value: text, dialog: IntentDialog("\(text)"))
     }
 }
@@ -524,16 +688,20 @@ struct PlanRouteIntent: AppIntent {
     static var openAppWhenRun: Bool = true
 
     @Parameter(title: "出发站")
-    var from: String
+    var from: StationEntity
 
     @Parameter(title: "到达站")
-    var to: String
+    var to: StationEntity
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("从\(\.$from)到\(\.$to)规划路线")
+    }
 
     func perform() async throws -> some IntentResult {
         // The routing engine lives in the web layer; the deep link
         // lands on the transfer tab with both stations applied and
         // the search already run (handleDeepLink, host "route").
-        let url = SubwayDeepLink.url(host: "route", query: ["from": from, "to": to])
+        let url = SubwayDeepLink.url(host: "route", query: ["from": from.name, "to": to.name])
         SubwayDeepLink.open(url)
         return .result()
     }
@@ -601,10 +769,14 @@ struct StationDiagramIntent: AppIntent {
     static var openAppWhenRun: Bool = true
 
     @Parameter(title: "车站")
-    var station: String
+    var station: StationEntity
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("打开\(\.$station)结构图")
+    }
 
     func perform() async throws -> some IntentResult {
-        SubwayDeepLink.open(SubwayDeepLink.url(host: "diagram", query: ["name": station]))
+        SubwayDeepLink.open(SubwayDeepLink.url(host: "diagram", query: ["name": station.name]))
         return .result()
     }
 }
@@ -625,19 +797,19 @@ struct SubwayToolsShortcuts: AppShortcutsProvider {
         )
         AppShortcut(
             intent: FirstTrainIntent(),
-            phrases: ["\(.applicationName)首班车几点", "查询车站首班车时间", "首班车几点", "查询首班车", "首班车时间"],
+            phrases: ["\(.applicationName)查询\(\.$station)首班车", "\(.applicationName)\(\.$station)首班车", "查询\(\.$station)首班车", "\(.applicationName)首班车几点", "首班车几点", "查询首班车"],
             shortTitle: "查询首班车",
             systemImageName: "clock"
         )
         AppShortcut(
             intent: LastTrainIntent(),
-            phrases: ["\(.applicationName)末班车几点", "查询车站末班车时间", "用 \(.applicationName) 查询车站末班车时间", "末班车几点", "查询末班车", "末班车时间"],
+            phrases: ["\(.applicationName)查询\(\.$station)末班车", "\(.applicationName)\(\.$station)末班车", "查询\(\.$station)末班车", "\(.applicationName)末班车几点", "末班车几点", "查询末班车"],
             shortTitle: "查询末班车",
             systemImageName: "clock.fill"
         )
         AppShortcut(
             intent: PlanRouteIntent(),
-            phrases: ["用 \(.applicationName) 规划路线", "规划路线", "规划地铁路线"],
+            phrases: ["\(.applicationName)从\(\.$from)到\(\.$to)", "从\(\.$from)到\(\.$to)怎么走", "用 \(.applicationName) 规划路线", "规划路线"],
             shortTitle: "规划路线",
             systemImageName: "arrow.triangle.2.circlepath"
         )
@@ -655,7 +827,7 @@ struct SubwayToolsShortcuts: AppShortcutsProvider {
         )
         AppShortcut(
             intent: StationDiagramIntent(),
-            phrases: ["\(.applicationName)打开车站结构图", "打开车站结构图", "看车站结构图"],
+            phrases: ["\(.applicationName)打开\(\.$station)结构图", "\(.applicationName)\(\.$station)结构图", "\(.applicationName)打开车站结构图", "打开车站结构图"],
             shortTitle: "打开车站结构图",
             systemImageName: "cube"
         )

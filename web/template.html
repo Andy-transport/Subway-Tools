@@ -892,6 +892,10 @@
 		   double-renders under the native field; its layout box
 		   stays as the reported frame. */
 		.native-app .more-search-input { visibility: hidden !important; }
+		/* 26H06 (user 2026-11-29): 预留检索 search joins the
+		   native-field pattern (Apple UI SDK 27.2) — same slot
+		   treatment as 车型检索 above. */
+		.native-app .rsv-search-input { visibility: hidden !important; }
 		.native-app .tr-tabs { visibility: hidden !important; }
 		/* Native app: the quick-action row under the search button
 		   (transit app / nearby stations / Apple Pay) is native Liquid
@@ -1442,6 +1446,12 @@
 		.map-prompt-slot { display: block; width: 96px; height: 38px; flex: none; }
 		.map-prompt-slot .map-state-btn { width: 100%; height: 100%; padding: 0; }
 		.map-state-btn-cancel { border-color: rgba(120,120,128,0.5); color: inherit; }
+		.pw-btn-row { gap: 12px; }
+		.pw-btn-slot { display: block; flex: 1; height: 44px; }
+		.pw-btn-slot .map-state-btn { width: 100%; height: 100%; padding: 0; }
+		.pw-back-row { padding: 10px 0; }
+		.pw-back-slot { display: block; width: 84px; height: 38px; flex: none; }
+		.pw-back-slot .map-state-btn { width: 100%; height: 100%; padding: 0; }
 		.map-spin-slot { display: block; width: 40px; height: 40px; margin: 0 auto 12px; }
 		html.dark .map-state-btn { border-color: #0a84ff; color: #0a84ff; }
 		.more-row > span.more-glyph-icon:first-of-type { flex: none; }
@@ -1453,15 +1463,22 @@
 		.test-frame { width: 100%; height: calc(100dvh - 190px); border: 0; border-radius: 16px; background: #fff; }
 		/* 26H05: 预留检索 */
 		.rsv-ic-d { display: none; }
+		.siri-ic-d { display: none; }
+		html.dark .siri-ic-l { display: none; }
+		html.dark .siri-ic-d { display: block; }
+		.siri-row-sub { display: block; font-size: 12px; color: #8e8e93; margin-top: 2px; }
+		.tt-countdown { margin: 2px 0 10px; font-size: 14px; font-weight: 600; color: #ff9500; }
+		.privacy-body { white-space: pre-wrap; font-size: 14px; line-height: 1.7; color: #3a3a3c; padding: 4px 2px; }
+		html.dark .privacy-body { color: #d1d1d6; }
 		html.dark .rsv-ic-l { display: none; }
 		html.dark .rsv-ic-d { display: block; }
 		.rsv-item { padding: 12px 0; border-bottom: 0.5px solid rgba(120,120,128,0.25); }
 		.rsv-item:last-child { border-bottom: none; }
 		.rsv-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 		.rsv-st { font-size: 16px; font-weight: 700; }
-		.rsv-badges { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+		.rsv-badges { display: inline-flex; align-items: stretch; gap: 6px; flex-wrap: wrap; }
 		.rsv-ln { flex: none; }
-		.rsv-grey { display: inline-flex; align-items: center; background: #8e8e93; color: #fff; border-radius: 6px; padding: 2px 7px; font-size: 12px; font-weight: 600; line-height: 1.5; }
+		.rsv-grey { display: inline-flex; align-items: center; justify-content: center; background: #8e8e93; color: #fff; border-radius: 8px; padding: 5px 10px; font-size: 16px; font-weight: 800; line-height: 1; }
 		.rsv-kv { display: flex; gap: 10px; margin-top: 6px; font-size: 14px; }
 		.rsv-k { flex: none; width: 64px; color: #8e8e93; }
 		.rsv-v { white-space: pre-line; }
@@ -1512,7 +1529,7 @@
 		.more-sub-title { font-size: 28px; font-weight: 700; color: #000; }
 		html.dark .more-sub-title { color: #fff; }
 		.more-sub { padding-bottom: 120px; }
-		/* Settings sub-view push/pop (task A): Vue <transition name="more-sub">
+		/* Settings sub-view push/pop (task A): Vue <transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
 		   wraps each .more-sub (v-show). Opening slides in from the right,
 		   closing slides out to the right, both .28s ease + fade. The
 		   leave runs on every close path incl. goBack() (Vue delays the
@@ -1522,7 +1539,7 @@
 		   the incoming sub-page render dimmed mid-transition
 		   (user: 「切换城市页内容变暗」; pixel-verified as the
 		   enter fade at ~35% progress, no residual layer). */
-		.more-sub-enter-active { transition: transform .28s ease; }
+		.more-sub-enter-active { transition: transform .28s ease; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: #f2f2f7; }
 		/* 26D105: closing a sub-view (back button or left-edge swipe)
 		   runs slower and eases out, per the user's request.
 		   26H04 (user: 「左上角按钮的滑动速率改为和右滑返回一样」):
@@ -1535,7 +1552,7 @@
 		   (the profile avatar) peeked above the tab bar on the
 		   Settings home during the .45s leave. #moreSheet is
 		   position:fixed, so absolute inset-0 anchors to it. */
-		.more-sub-leave-active { position: absolute; top: 0; left: 0; right: 0; background: #f2f2f7; }
+		.more-sub-leave-active { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: #f2f2f7; }
 		/* 26F133: the absolute leave anchors to the sheet's
 		   padding box, so without compensation the content
 		   jumped up by the sheet's top padding and left by
@@ -1543,16 +1560,16 @@
 		   「动画错误」 report). Mirror the in-flow geometry:
 		   horizontal = the sheet's side padding, top = the
 		   sheet's top padding plus .more-sub's own. */
-		.more-sub.more-sub-leave-active { padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); padding-top: calc(env(safe-area-inset-top) + 20px); }
-		html.is-pad .more-sub.more-sub-leave-active { padding-top: calc(env(safe-area-inset-top) + 118px); }
-		html.native-app .more-sub.more-sub-leave-active { padding-top: calc(env(safe-area-inset-top) + 52px); }
-		html.is-pad.native-app .more-sub.more-sub-leave-active { padding-top: calc(env(safe-area-inset-top) + 158px); }
+		.more-sub.more-sub-leave-active, .more-sub.more-sub-enter-active { padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); padding-top: calc(env(safe-area-inset-top) + 20px); }
+		html.is-pad .more-sub.more-sub-leave-active, html.is-pad .more-sub.more-sub-enter-active { padding-top: calc(env(safe-area-inset-top) + 118px); }
+		html.native-app .more-sub.more-sub-leave-active, html.native-app .more-sub.more-sub-enter-active { padding-top: calc(env(safe-area-inset-top) + 52px); }
+		html.is-pad.native-app .more-sub.more-sub-leave-active, html.is-pad.native-app .more-sub.more-sub-enter-active { padding-top: calc(env(safe-area-inset-top) + 158px); }
 		/* Static sub-pages (About/Profile) cancel part of the
 		   top padding with a negative margin — their leave
 		   compensation is correspondingly smaller. */
-		html.native-app .more-sub.more-sub-static.more-sub-leave-active { padding-top: calc(env(safe-area-inset-top) + 38px); }
-		html.is-pad.native-app .more-sub.more-sub-static.more-sub-leave-active { padding-top: calc(env(safe-area-inset-top) + 136px); }
-		html.dark .more-sub-leave-active { background: #000000; }
+		html.native-app .more-sub.more-sub-static.more-sub-leave-active, html.native-app .more-sub.more-sub-static.more-sub-enter-active { padding-top: calc(env(safe-area-inset-top) + 38px); }
+		html.is-pad.native-app .more-sub.more-sub-static.more-sub-leave-active, html.is-pad.native-app .more-sub.more-sub-static.more-sub-enter-active { padding-top: calc(env(safe-area-inset-top) + 136px); }
+		html.dark .more-sub-leave-active, html.dark .more-sub-enter-active { background: #000000; }
 		.more-sub-enter-from, .more-sub-leave-to { transform: translateX(48px); }
 		.more-main { animation: moreMainIn .35s cubic-bezier(.32,.72,0,1); }
 		@keyframes moreMainIn { from { transform: translateX(-24px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
@@ -1705,6 +1722,11 @@
 		.more-search { padding: 4px 2px 10px; }
 		.more-search-input { width: 100%; box-sizing: border-box; border: 1px solid rgba(120,120,128,0.3); border-radius: 10px; background: #fff; color: #000; font-size: 15px; padding: 9px 12px; outline: none; }
 		html.dark .more-search-input { background: #1c1c1e; color: #fff; border-color: rgba(255,255,255,0.2); }
+		/* 26H06: 预留检索 search slot — same pill box as
+		   .more-search-input so the native UISearchTextField
+		   overlays at system height. */
+		.rsv-search-input { width: 100%; box-sizing: border-box; border: 1px solid rgba(120,120,128,0.3); border-radius: 10px; background: #fff; color: #000; font-size: 15px; padding: 9px 12px; outline: none; }
+		html.dark .rsv-search-input { background: #1c1c1e; color: #fff; border-color: rgba(255,255,255,0.2); }
 		.more-train-row { padding: 10px 2px; border-bottom: 1px solid rgba(120,120,128,0.18); }
 		.more-train-row:last-child { border-bottom: none; }
 		.more-train-model { font-size: 15px; font-weight: 700; color: #000; }
@@ -1864,22 +1886,30 @@
 		   itself is drawn by the shell over this box; 36px matches
 		   the system search field's height). */
 		.tr-sug-search { height: 36px; margin: 10px 12px 4px; }
-		.tr-sug-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; }
+		/* 26H06 (user 2026-11-29): suggestion rows — line badges
+		   on the LEFT, Chinese name above the English subtitle
+		   on the right (grid areas over the existing DOM order
+		   name/lines/py). The name gets the full right column,
+		   so a long English subtitle can no longer squeeze it
+		   to 北…; only the subtitle truncates. */
+		.tr-sug-row { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "lines name" "lines py"; align-items: center; column-gap: 10px; row-gap: 2px; padding: 10px 16px; }
+		.tr-sug-lines { grid-area: lines; }
 		.tr-sug-row + .tr-sug-row { border-top: 1px solid rgba(0, 0, 0, 0.06); }
 		/* 26H03 (user 2026-11-29, 浦东1号2号航站楼）: a long name +
 		   pinyin must never squeeze the line badges — badges keep
 		   their intrinsic size (flex:none on .tr-sug-lines and the
-		   badges, nowrap text); the name and pinyin truncate with
-		   an ellipsis instead. */
-		.tr-sug-name { font-size: 16px; font-weight: 600; color: #111; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-		.tr-sug-py { font-size: 13px; color: #888; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+		   badges, nowrap text). Since the 26H06 grid layout the
+		   name and subtitle truncate only within their own
+		   right-hand column. */
+		.tr-sug-name { grid-area: name; font-size: 16px; font-weight: 600; color: #111; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+		.tr-sug-py { grid-area: py; font-size: 13px; color: #888; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 		.tr-sug-lines .ln-badge { flex: none; }
 		.tr-sug-lines .ln-zh, .tr-sug-lines .ln-en { white-space: nowrap; }
 		/* 26H03 (user 2026-11-29, 草桥 3 lines): 3+ line stations
 		   get a two-line row — name + pinyin on line 1, ALL badges
 		   in ONE row on line 2 (compact, no Line X subtext, no
 		   wrap). 1-2 line stations keep the single-line row. */
-		.tr-sug-row.many { flex-wrap: wrap; justify-content: flex-start; row-gap: 6px; }
+		.tr-sug-row.many { display: flex; flex-wrap: wrap; justify-content: flex-start; row-gap: 6px; }
 		.tr-sug-row.many .tr-sug-name { order: 1; flex: 0 1 auto; }
 		.tr-sug-row.many .tr-sug-py { order: 2; }
 		.tr-sug-row.many .tr-sug-lines { order: 3; flex-basis: 100%; justify-content: flex-start; flex-wrap: nowrap; }
@@ -1955,6 +1985,8 @@
 		   now carries the 12306 app icon left of the title. */
 		.trd-ext-btns { margin-left: auto; display: flex; gap: 6px; flex: none; align-items: center; }
 		#railBtnSlot { width: 104px; height: 28px; display: block; flex: none; }
+		#cityAppBtnSlot { width: 104px; height: 28px; display: block; flex: none; }
+		#cityAppBtnSlot .rail-btn img { width: 16px; height: 16px; border-radius: 4px; vertical-align: -3px; margin-right: 4px; }
 		#airportBtnSlot { width: 88px; height: 28px; display: block; flex: none; }
 		.rail-btn { width: 100%; height: 100%; border: none; border-radius: 14px; background: rgba(0, 122, 255, 0.12); color: #007aff; font-size: 13px; font-weight: 600; cursor: pointer; }
 		.trd-dest-label { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; color: var(--text2, #6e6e73); }
@@ -2421,7 +2453,7 @@
 			if (typeof window._metroInitDark === 'boolean') { _sd = window._metroInitDark; }
 			else {
 				var _st = window._metroInitTheme || window.localStorage.getItem('metro-theme') || 'system';
-				_sd = _st === 'dark' || (_st === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+				_sd = _st === 'dark' || (_st === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) || (_st === 'schedule' && (function() { function mins(x) { var p = String(x || '').split(':'); return (+p[0] || 0) * 60 + (+p[1] || 0); } var d = new Date(), n = d.getHours() * 60 + d.getMinutes(), l = mins(window.localStorage.getItem('metro-theme-light-at') || '07:00'), dk = mins(window.localStorage.getItem('metro-theme-dark-at') || '19:00'); return l <= dk ? (n >= dk || n < l) : (n >= dk && n < l); })());
 			}
 			if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.splashState) {
 				window.webkit.messageHandlers.splashState.postMessage({ city: _sc, dark: _sd });
@@ -2551,6 +2583,7 @@
 						<button class="tt-back" @click="ttStation=null"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
 						<span class="tt-st-name">{{ stNameStr(ttStation) }}</span>
 					</div>
+					<div class="tt-countdown" v-if="ttNextLast">{{ t('tt.countdown') }} · {{ t('tt.countdownTo', {d: stNameStr(ttNextLast.dir), t: ttNextLast.text}) }}</div>
 					<div class="tt-lines">
 						<div class="tt-station" v-for="blk in ttStationLines" :key="blk.line.key">
 							<div class="tt-st-name"><span class="tt-badge ln-badge" :class="{ named: badgeParts(blk.line).named }" :style="{ background: '#' + blk.line.color, color: blk.line.text }"><span class="ln-num">{{ badgeParts(blk.line).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(blk.line).top }}</span><span class="ln-en">{{ badgeParts(blk.line).bottom }}</span></span></span></div>
@@ -2740,7 +2773,7 @@
 							<div class="ropt-time">{{ r.depart }} → {{ r.arrive }}<span>{{ t('tr.minutes', {n: r.minutes}) }}</span></div>
 							<div class="ropt-meta"><span v-if="r.fare != null">{{ fareRangeText(r.fare) }} · </span>{{ t('tr.transfers', {n: r.transfers}) }}<span v-if="r.km != null"> · {{ t('tr.km', {n: r.km}) }}</span></div>
 							<div class="ropt-opwarn" v-if="routeOpWarning(r)">⚠ {{ routeOpWarning(r) }}</div>
-							<div class="ropt-chain"><template v-for="(seg, si) in r.segments" :key="seg.line + seg.from"><span v-if="seg.virtual" class="ropt-walkseg"><img :src="walkIconThemed" alt=""><span v-if="si === 0" class="ropt-virtual">{{ t('tr.virtualTag') }}</span></span><span v-else class="ropt-line ln-badge" :class="{ named: badgeParts(seg.line).named }" :style="{ background: '#' + seg.color, color: seg.text }"><span class="ln-num">{{ badgeParts(seg.line).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(seg.line).top }}</span><span class="ln-en">{{ badgeParts(seg.line).bottom }}</span></span></span><span v-if="si < r.segments.length - 1" class="ropt-arrow">▸ <span class="ropt-transfer" @click.stop="showTransferAt(r, si)">{{ stNameStr(seg.to) }}</span><span v-if="isVirtualAt(r, si+1)" class="ropt-virtual">{{ t('tr.virtualTag') }}</span><span v-if="isNcAt(r, si+1)" class="ropt-nc">{{ t('tr.ncTag') }}</span><span v-if="fastTransferAt(r, si+1)" class="ropt-fast" @click.stop="showFastTransfer(r, si+1)">{{ t('tr.fastTag') }}</span><span v-if="tidalBlockedAtRoute(r, si+1)" class="ropt-tidal">{{ t('tr.tidalBan') }}</span><span v-if="virtualDistFor(r, si+1)" class="ropt-walk"><img :src="walkIconThemed" alt="">{{ t('tr.transferWalk', {dist: virtualDistFor(r, si+1)}) }}</span><span v-else-if="transferEstFor(r, si+1) && transferEstFor(r, si+1).out" class="ropt-walk"><img :src="walkIconThemed" alt="">{{ t('tr.transferOut', transferEstFor(r, si+1)) }}</span><span v-else-if="transferEstFor(r, si+1) && transferEstFor(r, si+1).nc" class="ropt-walk"><img :src="walkIconThemed" alt="">{{ t('tr.transferNc', transferEstFor(r, si+1)) }}</span></span></template></div>
+							<div class="ropt-chain"><template v-for="(seg, si) in r.segments" :key="seg.line + seg.from"><span v-if="seg.virtual" class="ropt-walkseg"><img :src="walkIconThemed" alt=""><span v-if="si === 0" class="ropt-virtual">{{ t('tr.virtualTag') }}</span></span><span v-else class="ropt-line ln-badge" :class="{ named: badgeParts(seg.line).named }" :style="{ background: '#' + seg.color, color: seg.text }"><span class="ln-num">{{ badgeParts(seg.line).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(seg.line).top }}</span><span class="ln-en">{{ badgeParts(seg.line).bottom }}</span></span></span><span v-if="si < r.segments.length - 1" class="ropt-arrow">▸ <span class="ropt-transfer" @click.stop="showTransferAt(r, si)">{{ stNameStr(seg.to) }}</span><span v-if="isVirtualAt(r, si+1)" class="ropt-virtual">{{ t('tr.virtualTag') }}</span><span v-if="isNcAt(r, si+1)" class="ropt-nc">{{ t('tr.ncTag') }}</span><span v-if="fastTransferAt(r, si+1)" class="ropt-fast" @click.stop="showFastTransfer(r, si+1)">{{ t('tr.fastTag') }}</span><span v-if="tidalBlockedAtRoute(r, si+1)" class="ropt-tidal">{{ t('tr.tidalBan') }}</span><span v-if="virtualDistFor(r, si+1)" class="ropt-walk"><img :src="walkIconThemed" alt="">{{ t('tr.transferWalk', {dist: virtualDistFor(r, si+1)}) }}</span><span v-else-if="transferEstFor(r, si+1) && transferEstFor(r, si+1).out" class="ropt-walk"><img :src="walkIconThemed" alt="">{{ t('tr.transferOut', transferEstFor(r, si+1)) }}</span><span v-else-if="transferEstFor(r, si+1) && transferEstFor(r, si+1).nc" class="ropt-walk"><img :src="walkIconThemed" alt="">{{ t('tr.transferNcWalk', transferEstFor(r, si+1)) }}</span></span></template></div>
 						</div>
 						<div class="ropt-badges"><span class="ropt-badge early" v-if="r.isEarly">{{ t('tr.badge.early') }}</span><span class="ropt-badge few" v-if="r.isShortest">{{ t('tr.badge.few') }}</span><span class="ropt-badge cheap" v-if="r.isCheap">{{ t('tr.badge.cheap') }}</span></div>
 					</div>
@@ -2771,8 +2804,8 @@
 							<div class="ropt-time">{{ routeResult.depart }} → {{ routeResult.arrive }}<span>{{ t('tr.minutes', {n: routeResult.minutes}) }}</span></div>
 							<div class="ropt-meta"><span v-if="routeResult.fare != null">{{ fareRangeText(routeResult.fare) }} · </span>{{ t('tr.transfers', {n: routeResult.transfers}) }}<span v-if="routeResult.km != null"> · {{ t('tr.km', {n: routeResult.km}) }}</span></div>
 							<div class="ropt-opwarn" v-if="routeOpWarning(routeResult)">⚠ {{ routeOpWarning(routeResult) }}</div>
-							<div class="ropt-chain"><template v-for="(seg, si) in routeResult.segments" :key="seg.line + seg.from"><span v-if="seg.virtual" class="ropt-walkseg"><img :src="walkIconThemed" alt=""><span v-if="si === 0" class="ropt-virtual">{{ t('tr.virtualTag') }}</span></span><span v-else class="ropt-line ln-badge" :class="{ named: badgeParts(seg.line).named }" :style="{ background: '#' + seg.color, color: seg.text }"><span class="ln-num">{{ badgeParts(seg.line).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(seg.line).top }}</span><span class="ln-en">{{ badgeParts(seg.line).bottom }}</span></span></span><span v-if="si < routeResult.segments.length - 1" class="ropt-arrow">▸ <span class="ropt-transfer" @click.stop="showTransferAt(routeResult, si)">{{ stNameStr(seg.to) }}</span><span v-if="isVirtualAt(routeResult, si+1)" class="ropt-virtual">{{ t('tr.virtualTag') }}</span><span v-if="isNcAt(routeResult, si+1)" class="ropt-nc">{{ t('tr.ncTag') }}</span><span v-if="fastTransferAt(routeResult, si+1)" class="ropt-fast" @click.stop="showFastTransfer(routeResult, si+1)">{{ t('tr.fastTag') }}</span><span v-if="tidalBlockedAtRoute(routeResult, si+1)" class="ropt-tidal">{{ t('tr.tidalBan') }}</span><span v-if="virtualDistFor(routeResult, si+1)" class="ropt-walk"><img :src="walkIconThemed" alt="">{{ t('tr.transferWalk', {dist: virtualDistFor(routeResult, si+1)}) }}</span><span v-else-if="transferEstFor(routeResult, si+1) && transferEstFor(routeResult, si+1).out" class="ropt-walk"><img :src="walkIconThemed" alt="">{{ t('tr.transferOut', transferEstFor(routeResult, si+1)) }}</span><span v-else-if="transferEstFor(routeResult, si+1) && transferEstFor(routeResult, si+1).nc" class="ropt-walk"><img :src="walkIconThemed" alt="">{{ t('tr.transferNc', transferEstFor(routeResult, si+1)) }}</span></span></template></div>
-							<div class="ropt-badges trd-summary-badges"><span class="ropt-badge early" v-if="routeResult.isEarly">{{ t('tr.badge.early') }}</span><span class="ropt-badge few" v-if="routeResult.isShortest">{{ t('tr.badge.few') }}</span><span class="ropt-badge cheap" v-if="routeResult.isCheap">{{ t('tr.badge.cheap') }}</span><span class="trd-ext-btns" v-if="destIsRailway || destIsAirport"><span id="railBtnSlot" v-if="destIsRailway"><button class="rail-btn" v-if="!nativeApp" @click="openRailApp">{{ t('tr.railway') }}</button></span><span id="airportBtnSlot" v-if="destIsAirport"><button class="rail-btn" v-if="!nativeApp" @click="showAirMenu = !showAirMenu">{{ t('tr.airlines') }}</button></span></span></div>
+							<div class="ropt-chain"><template v-for="(seg, si) in routeResult.segments" :key="seg.line + seg.from"><span v-if="seg.virtual" class="ropt-walkseg"><img :src="walkIconThemed" alt=""><span v-if="si === 0" class="ropt-virtual">{{ t('tr.virtualTag') }}</span></span><span v-else class="ropt-line ln-badge" :class="{ named: badgeParts(seg.line).named }" :style="{ background: '#' + seg.color, color: seg.text }"><span class="ln-num">{{ badgeParts(seg.line).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(seg.line).top }}</span><span class="ln-en">{{ badgeParts(seg.line).bottom }}</span></span></span><span v-if="si < routeResult.segments.length - 1" class="ropt-arrow">▸ <span class="ropt-transfer" @click.stop="showTransferAt(routeResult, si)">{{ stNameStr(seg.to) }}</span><span v-if="isVirtualAt(routeResult, si+1)" class="ropt-virtual">{{ t('tr.virtualTag') }}</span><span v-if="isNcAt(routeResult, si+1)" class="ropt-nc">{{ t('tr.ncTag') }}</span><span v-if="fastTransferAt(routeResult, si+1)" class="ropt-fast" @click.stop="showFastTransfer(routeResult, si+1)">{{ t('tr.fastTag') }}</span><span v-if="tidalBlockedAtRoute(routeResult, si+1)" class="ropt-tidal">{{ t('tr.tidalBan') }}</span><span v-if="virtualDistFor(routeResult, si+1)" class="ropt-walk"><img :src="walkIconThemed" alt="">{{ t('tr.transferWalk', {dist: virtualDistFor(routeResult, si+1)}) }}</span><span v-else-if="transferEstFor(routeResult, si+1) && transferEstFor(routeResult, si+1).out" class="ropt-walk"><img :src="walkIconThemed" alt="">{{ t('tr.transferOut', transferEstFor(routeResult, si+1)) }}</span><span v-else-if="transferEstFor(routeResult, si+1) && transferEstFor(routeResult, si+1).nc" class="ropt-walk"><img :src="walkIconThemed" alt="">{{ t('tr.transferNcWalk', transferEstFor(routeResult, si+1)) }}</span></span></template></div>
+							<div class="ropt-badges trd-summary-badges"><span class="ropt-badge early" v-if="routeResult.isEarly">{{ t('tr.badge.early') }}</span><span class="ropt-badge few" v-if="routeResult.isShortest">{{ t('tr.badge.few') }}</span><span class="ropt-badge cheap" v-if="routeResult.isCheap">{{ t('tr.badge.cheap') }}</span><span class="trd-ext-btns"><span id="cityAppBtnSlot"><button class="rail-btn" v-if="!nativeApp" @click="openTransitApp"><img v-if="transitIcon" :src="transitIcon" alt="">{{ transitLabel }}</button></span><span id="railBtnSlot" v-if="destIsRailway"><button class="rail-btn" v-if="!nativeApp" @click="openRailApp">{{ t('tr.railway') }}</button></span><span id="airportBtnSlot" v-if="destIsAirport"><button class="rail-btn" v-if="!nativeApp" @click="showAirMenu = !showAirMenu">{{ t('tr.airlines') }}</button></span></span></div>
 							<div class="trd-dest-label" v-if="destIsRailway || destIsAirport"><img :src="travelerIconThemed" alt=""><span class="trd-dest-labels"><span v-if="destIsRailway">{{ railDestLabel }}</span><span v-if="destIsAirport">{{ airportDestLabel }}</span></span></div>
 							<div class="air-menu" v-if="!nativeApp && destIsAirport && showAirMenu"><button class="air-menu-item" v-for="(a, ai) in airlineApps" :key="a.name" @click="openAirlineApp(ai)">{{ a.name }}</button></div>
 						</div>
@@ -2793,8 +2826,8 @@
 					<div class="trd-body">
 						<div class="trd-node trd-origin" @click="goStationOnMap(routeResult.segments[0].from)"><span class="trd-dot dot-origin" :style="routeResult.segments[0].virtual ? null : { borderColor: '#' + routeResult.segments[0].color }"></span><span class="trd-stname">{{ stNameStr(routeResult.segments[0].from) }}</span></div>
 						<template v-for="(seg, i) in routeResult.segments" :key="seg.line + seg.from">
-							<div class="trd-node trd-transfer" v-if="i > 0 && !seg.virtual && !routeResult.segments[i - 1].virtual" @click="toggleTd(i)"><span class="trd-dot dot-split" :style="{ background: 'conic-gradient(from 90deg, #' + seg.color + ' 0deg 180deg, #' + routeResult.segments[i - 1].color + ' 180deg 360deg)' }"><span class="trd-dot-hole"></span></span><div class="trd-node-main"><div class="trd-stname" @click.stop="goStationOnMap(seg.from)">{{ stNameStr(seg.from) }}</div><div class="trd-tline"><span v-if="virtualInfo(i)">{{ virtualInfo(i) }}</span><span v-else-if="isVirtualAt(routeResult, i)">{{ t('tr.virtualTag') }}</span><span v-else>{{ transferNodeText(routeResult, i) }}</span><span v-if="fastTransferAt(routeResult, i)" class="ropt-fast" @click.stop="showFastTransfer(routeResult, i)">{{ t('tr.fastTag') }}</span><span v-if="tidalBlockedAtRoute(routeResult, i)" class="ropt-tidal">{{ t('tr.tidalBan') }}</span></div><div class="trd-carriage" v-for="(cl, ci) in carriageLines(routeResult, i)" :key="'cg' + ci">{{ cl }}</div><div class="trd-doors" v-for="(dl, di) in doorLines(routeResult, i)" :key="'dr' + di">{{ dl }}</div><div class="trd-tip" v-for="(tp, ti) in tipLines(routeResult, i)" :key="'tp' + ti">{{ tp }}</div><div class="tr-transfer-detail" v-if="transferFocus === i"><div class="tr-td-head">{{ t('tr.transferAt', {st: stNameStr(seg.from)}) }}</div><div class="tr-td-lines" v-if="!seg.virtual && !routeResult.segments[i-1].virtual"><span class="tr-chip ln-badge" :class="{ named: badgeParts(routeResult.segments[i-1].line).named }" :style="{ background: '#' + routeResult.segments[i-1].color, color: routeResult.segments[i-1].text }"><span class="ln-num">{{ badgeParts(routeResult.segments[i-1].line).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(routeResult.segments[i-1].line).top }}</span><span class="ln-en">{{ badgeParts(routeResult.segments[i-1].line).bottom }}</span></span></span><span class="tr-td-arrow">→</span><span class="tr-chip ln-badge" :class="{ named: badgeParts(seg.line).named }" :style="{ background: '#' + seg.color, color: seg.text }"><span class="ln-num">{{ badgeParts(seg.line).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(seg.line).top }}</span><span class="ln-en">{{ badgeParts(seg.line).bottom }}</span></span></span></div><div class="tr-td-walk" v-if="tdWalkDist(routeResult, i)"><img :src="walkIconThemed" alt="">{{ t('tr.transferWalk', {dist: tdWalkDist(routeResult, i)}) }}</div><div class="tr-td-walk" v-else-if="transferDistFor(routeResult, i) != null">{{ t('tr.transferDist', {dist: transferDistFor(routeResult, i)}) }}</div><div class="tr-td-walk" v-else-if="transferEstFor(routeResult, i) && transferEstFor(routeResult, i).out"><img :src="walkIconThemed" alt="">{{ t('tr.transferOut', transferEstFor(routeResult, i)) }}</div><div class="tr-td-walk" v-else-if="transferEstFor(routeResult, i) && transferEstFor(routeResult, i).nc">{{ t('tr.transferNc', transferEstFor(routeResult, i)) }}</div><div class="tr-td-walk" v-else-if="transferEstFor(routeResult, i)">{{ t('tr.transferEst', transferEstFor(routeResult, i)) }}</div><div class="tr-td-walk" v-else-if="virtualInfoFor(routeResult, i)">{{ virtualInfoFor(routeResult, i) }}</div><div class="tr-td-walk" v-else>{{ t('tr.inStation') }}</div><div class="tr-td-walk tr-td-fast" v-if="fastTransferAt(routeResult, i)"><span class="ropt-fast ropt-fast-static">{{ t('tr.fastTag') }}</span> {{ t(fastTransferEntry(routeResult, i).noteKey) }}</div><div class="tr-td-walk tr-td-tidal" v-if="tidalBlockedAtRoute(routeResult, i)"><span class="ropt-tidal">{{ t('tr.tidalBan') }}</span> {{ t('tr.tidalHours') }}</div><div class="tr-td-walk tr-td-exits" v-if="vtExitText(routeResult, i)">{{ vtExitText(routeResult, i) }}</div><div class="tr-td-edit" v-if="!seg.virtual"><button class="tr-td-edit-btn" @click.stop="toggleEditTransfer(i)">{{ t('tr.editTransfer') }}</button><div class="tr-td-alts" v-if="editAltFor === i"><div class="tr-td-alt-none" v-if="!transferAlternatives(routeResult, i).length">{{ t('tr.editNone') }}</div><button class="tr-td-alt" v-for="alt in transferAlternatives(routeResult, i)" :key="alt" @click.stop="applyTransferEdit(i, alt)">{{ stNameStr(alt) }}</button><div class="tr-td-alt-msg" v-if="editMsg">{{ editMsg }}</div></div></div></div></div></div>
-							<div class="trd-node trd-walknode" v-if="seg.virtual" @click="toggleTd(i)"><span class="trd-dot dot-walk"></span><div class="trd-node-main"><div class="trd-stname" @click.stop="goStationOnMap(seg.from)">{{ stNameStr(seg.from) }} → {{ stNameStr(seg.to) }}</div><div class="trd-walkline"><img :src="walkIconThemed" alt=""><span>{{ virtualInfoFor(routeResult, i) }}</span><span> · {{ t('trd.walkMin', {n: walkMinutesAt(routeResult, i)}) }}</span></div><div class="trd-carriage" v-for="(cl, ci) in carriageLines(routeResult, i)" :key="'cg' + ci">{{ cl }}</div><div class="trd-doors" v-for="(dl, di) in doorLines(routeResult, i)" :key="'dr' + di">{{ dl }}</div><div class="trd-tip" v-for="(tp, ti) in tipLines(routeResult, i)" :key="'tp' + ti">{{ tp }}</div><div class="tr-transfer-detail" v-if="transferFocus === i"><div class="tr-td-head">{{ t('tr.transferAt', {st: stNameStr(seg.from)}) }}</div><div class="tr-td-lines" v-if="!seg.virtual && !routeResult.segments[i-1].virtual"><span class="tr-chip ln-badge" :class="{ named: badgeParts(routeResult.segments[i-1].line).named }" :style="{ background: '#' + routeResult.segments[i-1].color, color: routeResult.segments[i-1].text }"><span class="ln-num">{{ badgeParts(routeResult.segments[i-1].line).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(routeResult.segments[i-1].line).top }}</span><span class="ln-en">{{ badgeParts(routeResult.segments[i-1].line).bottom }}</span></span></span><span class="tr-td-arrow">→</span><span class="tr-chip ln-badge" :class="{ named: badgeParts(seg.line).named }" :style="{ background: '#' + seg.color, color: seg.text }"><span class="ln-num">{{ badgeParts(seg.line).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(seg.line).top }}</span><span class="ln-en">{{ badgeParts(seg.line).bottom }}</span></span></span></div><div class="tr-td-walk" v-if="tdWalkDist(routeResult, i)"><img :src="walkIconThemed" alt="">{{ t('tr.transferWalk', {dist: tdWalkDist(routeResult, i)}) }}</div><div class="tr-td-walk" v-else-if="transferDistFor(routeResult, i) != null">{{ t('tr.transferDist', {dist: transferDistFor(routeResult, i)}) }}</div><div class="tr-td-walk" v-else-if="transferEstFor(routeResult, i) && transferEstFor(routeResult, i).out"><img :src="walkIconThemed" alt="">{{ t('tr.transferOut', transferEstFor(routeResult, i)) }}</div><div class="tr-td-walk" v-else-if="transferEstFor(routeResult, i) && transferEstFor(routeResult, i).nc">{{ t('tr.transferNc', transferEstFor(routeResult, i)) }}</div><div class="tr-td-walk" v-else-if="transferEstFor(routeResult, i)">{{ t('tr.transferEst', transferEstFor(routeResult, i)) }}</div><div class="tr-td-walk" v-else-if="virtualInfoFor(routeResult, i)">{{ virtualInfoFor(routeResult, i) }}</div><div class="tr-td-walk" v-else>{{ t('tr.inStation') }}</div><div class="tr-td-walk tr-td-fast" v-if="fastTransferAt(routeResult, i)"><span class="ropt-fast ropt-fast-static">{{ t('tr.fastTag') }}</span> {{ t(fastTransferEntry(routeResult, i).noteKey) }}</div><div class="tr-td-walk tr-td-tidal" v-if="tidalBlockedAtRoute(routeResult, i)"><span class="ropt-tidal">{{ t('tr.tidalBan') }}</span> {{ t('tr.tidalHours') }}</div><div class="tr-td-walk tr-td-exits" v-if="vtExitText(routeResult, i)">{{ vtExitText(routeResult, i) }}</div><div class="tr-td-edit" v-if="!seg.virtual"><button class="tr-td-edit-btn" @click.stop="toggleEditTransfer(i)">{{ t('tr.editTransfer') }}</button><div class="tr-td-alts" v-if="editAltFor === i"><div class="tr-td-alt-none" v-if="!transferAlternatives(routeResult, i).length">{{ t('tr.editNone') }}</div><button class="tr-td-alt" v-for="alt in transferAlternatives(routeResult, i)" :key="alt" @click.stop="applyTransferEdit(i, alt)">{{ stNameStr(alt) }}</button><div class="tr-td-alt-msg" v-if="editMsg">{{ editMsg }}</div></div></div></div></div></div>
+							<div class="trd-node trd-transfer" v-if="i > 0 && !seg.virtual && !routeResult.segments[i - 1].virtual" @click="toggleTd(i)"><span class="trd-dot dot-split" :style="{ background: 'conic-gradient(from 90deg, #' + seg.color + ' 0deg 180deg, #' + routeResult.segments[i - 1].color + ' 180deg 360deg)' }"><span class="trd-dot-hole"></span></span><div class="trd-node-main"><div class="trd-stname" @click.stop="goStationOnMap(seg.from)">{{ stNameStr(seg.from) }}</div><div class="trd-tline"><span v-if="virtualInfo(i)">{{ virtualInfo(i) }}</span><span v-else-if="isVirtualAt(routeResult, i)">{{ t('tr.virtualTag') }}</span><span v-else>{{ transferNodeText(routeResult, i) }}</span><span v-if="fastTransferAt(routeResult, i)" class="ropt-fast" @click.stop="showFastTransfer(routeResult, i)">{{ t('tr.fastTag') }}</span><span v-if="tidalBlockedAtRoute(routeResult, i)" class="ropt-tidal">{{ t('tr.tidalBan') }}</span></div><div class="trd-carriage" v-for="(cl, ci) in carriageLines(routeResult, i)" :key="'cg' + ci">{{ cl }}</div><div class="trd-doors" v-for="(dl, di) in doorLines(routeResult, i)" :key="'dr' + di">{{ dl }}</div><div class="trd-tip" v-for="(tp, ti) in tipLines(routeResult, i)" :key="'tp' + ti">{{ tp }}</div><div class="tr-transfer-detail" v-if="transferFocus === i"><div class="tr-td-head">{{ t('tr.transferAt', {st: stNameStr(seg.from)}) }}</div><div class="tr-td-lines" v-if="!seg.virtual && !routeResult.segments[i-1].virtual"><span class="tr-chip ln-badge" :class="{ named: badgeParts(routeResult.segments[i-1].line).named }" :style="{ background: '#' + routeResult.segments[i-1].color, color: routeResult.segments[i-1].text }"><span class="ln-num">{{ badgeParts(routeResult.segments[i-1].line).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(routeResult.segments[i-1].line).top }}</span><span class="ln-en">{{ badgeParts(routeResult.segments[i-1].line).bottom }}</span></span></span><span class="tr-td-arrow">→</span><span class="tr-chip ln-badge" :class="{ named: badgeParts(seg.line).named }" :style="{ background: '#' + seg.color, color: seg.text }"><span class="ln-num">{{ badgeParts(seg.line).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(seg.line).top }}</span><span class="ln-en">{{ badgeParts(seg.line).bottom }}</span></span></span></div><div class="tr-td-walk" v-if="tdWalkDist(routeResult, i)"><img :src="walkIconThemed" alt="">{{ t('tr.transferWalk', {dist: tdWalkDist(routeResult, i)}) }}</div><div class="tr-td-walk" v-else-if="transferEstFor(routeResult, i) && transferEstFor(routeResult, i).nc">{{ transferDistFor(routeResult, i) != null ? t('tr.transferNcDist', {dist: transferDistFor(routeResult, i)}) : t('tr.transferNc', transferEstFor(routeResult, i)) }}</div><div class="tr-td-walk" v-else-if="transferDistFor(routeResult, i) != null">{{ t('tr.transferDist', {dist: transferDistFor(routeResult, i)}) }}</div><div class="tr-td-walk" v-else-if="transferEstFor(routeResult, i) && transferEstFor(routeResult, i).out"><img :src="walkIconThemed" alt="">{{ t('tr.transferOut', transferEstFor(routeResult, i)) }}</div><div class="tr-td-walk" v-else-if="transferEstFor(routeResult, i)">{{ t('tr.transferEst', transferEstFor(routeResult, i)) }}</div><div class="tr-td-walk" v-else-if="virtualInfoFor(routeResult, i)">{{ virtualInfoFor(routeResult, i) }}</div><div class="tr-td-walk" v-else>{{ t('tr.inStation') }}</div><div class="tr-td-walk tr-td-fast" v-if="fastTransferAt(routeResult, i)"><span class="ropt-fast ropt-fast-static">{{ t('tr.fastTag') }}</span> {{ t(fastTransferEntry(routeResult, i).noteKey) }}</div><div class="tr-td-walk tr-td-tidal" v-if="tidalBlockedAtRoute(routeResult, i)"><span class="ropt-tidal">{{ t('tr.tidalBan') }}</span> {{ t('tr.tidalHours') }}</div><div class="tr-td-walk tr-td-exits" v-if="vtExitText(routeResult, i)">{{ vtExitText(routeResult, i) }}</div><div class="tr-td-edit" v-if="!seg.virtual"><button class="tr-td-edit-btn" @click.stop="toggleEditTransfer(i)">{{ t('tr.editTransfer') }}</button><div class="tr-td-alts" v-if="editAltFor === i"><div class="tr-td-alt-none" v-if="!transferAlternatives(routeResult, i).length">{{ t('tr.editNone') }}</div><button class="tr-td-alt" v-for="alt in transferAlternatives(routeResult, i)" :key="alt" @click.stop="applyTransferEdit(i, alt)">{{ stNameStr(alt) }}</button><div class="tr-td-alt-msg" v-if="editMsg">{{ editMsg }}</div></div></div></div></div></div>
+							<div class="trd-node trd-walknode" v-if="seg.virtual" @click="toggleTd(i)"><span class="trd-dot dot-walk"></span><div class="trd-node-main"><div class="trd-stname" @click.stop="goStationOnMap(seg.from)">{{ stNameStr(seg.from) }} → {{ stNameStr(seg.to) }}</div><div class="trd-walkline"><img :src="walkIconThemed" alt=""><span>{{ virtualInfoFor(routeResult, i) }}</span><span> · {{ t('trd.walkMin', {n: walkMinutesAt(routeResult, i)}) }}</span></div><div class="trd-carriage" v-for="(cl, ci) in carriageLines(routeResult, i)" :key="'cg' + ci">{{ cl }}</div><div class="trd-doors" v-for="(dl, di) in doorLines(routeResult, i)" :key="'dr' + di">{{ dl }}</div><div class="trd-tip" v-for="(tp, ti) in tipLines(routeResult, i)" :key="'tp' + ti">{{ tp }}</div><div class="tr-transfer-detail" v-if="transferFocus === i"><div class="tr-td-head">{{ t('tr.transferAt', {st: stNameStr(seg.from)}) }}</div><div class="tr-td-lines" v-if="!seg.virtual && !routeResult.segments[i-1].virtual"><span class="tr-chip ln-badge" :class="{ named: badgeParts(routeResult.segments[i-1].line).named }" :style="{ background: '#' + routeResult.segments[i-1].color, color: routeResult.segments[i-1].text }"><span class="ln-num">{{ badgeParts(routeResult.segments[i-1].line).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(routeResult.segments[i-1].line).top }}</span><span class="ln-en">{{ badgeParts(routeResult.segments[i-1].line).bottom }}</span></span></span><span class="tr-td-arrow">→</span><span class="tr-chip ln-badge" :class="{ named: badgeParts(seg.line).named }" :style="{ background: '#' + seg.color, color: seg.text }"><span class="ln-num">{{ badgeParts(seg.line).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(seg.line).top }}</span><span class="ln-en">{{ badgeParts(seg.line).bottom }}</span></span></span></div><div class="tr-td-walk" v-if="tdWalkDist(routeResult, i)"><img :src="walkIconThemed" alt="">{{ t('tr.transferWalk', {dist: tdWalkDist(routeResult, i)}) }}</div><div class="tr-td-walk" v-else-if="transferEstFor(routeResult, i) && transferEstFor(routeResult, i).nc">{{ transferDistFor(routeResult, i) != null ? t('tr.transferNcDist', {dist: transferDistFor(routeResult, i)}) : t('tr.transferNc', transferEstFor(routeResult, i)) }}</div><div class="tr-td-walk" v-else-if="transferDistFor(routeResult, i) != null">{{ t('tr.transferDist', {dist: transferDistFor(routeResult, i)}) }}</div><div class="tr-td-walk" v-else-if="transferEstFor(routeResult, i) && transferEstFor(routeResult, i).out"><img :src="walkIconThemed" alt="">{{ t('tr.transferOut', transferEstFor(routeResult, i)) }}</div><div class="tr-td-walk" v-else-if="transferEstFor(routeResult, i)">{{ t('tr.transferEst', transferEstFor(routeResult, i)) }}</div><div class="tr-td-walk" v-else-if="virtualInfoFor(routeResult, i)">{{ virtualInfoFor(routeResult, i) }}</div><div class="tr-td-walk" v-else>{{ t('tr.inStation') }}</div><div class="tr-td-walk tr-td-fast" v-if="fastTransferAt(routeResult, i)"><span class="ropt-fast ropt-fast-static">{{ t('tr.fastTag') }}</span> {{ t(fastTransferEntry(routeResult, i).noteKey) }}</div><div class="tr-td-walk tr-td-tidal" v-if="tidalBlockedAtRoute(routeResult, i)"><span class="ropt-tidal">{{ t('tr.tidalBan') }}</span> {{ t('tr.tidalHours') }}</div><div class="tr-td-walk tr-td-exits" v-if="vtExitText(routeResult, i)">{{ vtExitText(routeResult, i) }}</div><div class="tr-td-edit" v-if="!seg.virtual"><button class="tr-td-edit-btn" @click.stop="toggleEditTransfer(i)">{{ t('tr.editTransfer') }}</button><div class="tr-td-alts" v-if="editAltFor === i"><div class="tr-td-alt-none" v-if="!transferAlternatives(routeResult, i).length">{{ t('tr.editNone') }}</div><button class="tr-td-alt" v-for="alt in transferAlternatives(routeResult, i)" :key="alt" @click.stop="applyTransferEdit(i, alt)">{{ stNameStr(alt) }}</button><div class="tr-td-alt-msg" v-if="editMsg">{{ editMsg }}</div></div></div></div></div></div>
 							<div class="trd-seg" v-if="!seg.virtual" :class="{ 'trip-now': pageTrip && tripSegIndex() === i, 'trip-done': pageTrip && tripSegIndex() > i }"><span class="trd-rail" :style="{ background: '#' + seg.color }"></span><span class="tr-chip ln-badge" :class="{ named: badgeParts(seg.line).named }" :style="{ background: '#' + seg.color, color: seg.text }"><span class="ln-num">{{ badgeParts(seg.line).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(seg.line).top }}</span><span class="ln-en">{{ badgeParts(seg.line).bottom }}</span></span></span><span class="trd-dir" v-if="segDirection(seg)">{{ t('trd.toward', {st: stNameStr(segDirection(seg))}) }}</span><span class="trd-ride">{{ t('trd.ride', {n: seg.stops, min: seg.stops * 2}) }}</span></div>
 						</template>
 						<div class="trd-node trd-dest" @click="goStationOnMap(routeResult.segments[routeResult.segments.length - 1].to)"><span class="trd-dot dot-dest" :style="routeResult.segments[routeResult.segments.length - 1].virtual ? null : { borderColor: '#' + routeResult.segments[routeResult.segments.length - 1].color }"></span><span class="trd-stname">{{ stNameStr(routeResult.segments[routeResult.segments.length - 1].to) }}</span></div>
@@ -2807,7 +2840,7 @@
 
 			<div id="sheetBackdrop" v-show="showMore" @click="closeMore"></div>
 			<div id="moreSheet" class="glass" :class="{ 'home-lock': showMore && !anySubViewOpen && !locPermHint && !homeOverflow, 'home-scroll': showMore && !anySubViewOpen && homeOverflow, 'profile-lock': showMore && showProfileSub && !profileOverflow, 'profile-scroll': showMore && showProfileSub && profileOverflow, 'sub-open': showMore && anySubViewOpen }" v-show="showMore">
-				<div class="more-main" v-show="!showCitySub && !showLangSub && !showWhatsNewSub && !showUpcomingSub && !showBriefingSub && !showAppearanceSub && !showGeneralSub && !showTrainSub && !showLocSub && !showAboutSub && !showProfileSub && !showRankingSub && !showFlowSub && !showTestSub && !showReservedSub && !showCommonCitySub">
+				<div class="more-main" v-show="!showCitySub && !showLangSub && !showWhatsNewSub && !showUpcomingSub && !showBriefingSub && !showAppearanceSub && !showGeneralSub && !showTrainSub && !showLocSub && !showAboutSub && !showProfileSub && !showRankingSub && !showFlowSub && !showTestSub && !showReservedSub && !showCommonCitySub && !showSiriSub && !showPrivacySub">
 				<div class="more-title">{{ t('app.name') }}</div>
 				<!-- 26E117: the account (login) card is FIRST on the
 					 Settings home (user 2026-11-22), and the standalone
@@ -2843,6 +2876,7 @@
 						<span class="more-chev">›</span>
 					</div>
 					<div class="more-loc-hint" v-if="locPermHint">{{ t('more.loc.hint') }}</div>
+					<div class="more-row" @click="openSubPage('showPrivacySub')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_PRIVACY__*/" alt=""><span>{{ t('more.privacy') }}</span><span class="more-chev">›</span></div>
 					<div class="more-row" @click="relSel = -1; openSubPage('showWhatsNewSub')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_FEATURES__*/" alt=""><span>{{ t('more.whatsnew.title') }}</span><span class="more-row-value">1.1.0</span><span class="more-chev">›</span></div>
 					<div class="more-row" @click="openSubPage('showUpcomingSub')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_UPCOMING__*/" alt=""><span>{{ t('more.upcoming') }}</span><span class="more-row-value">{{ t('more.upcoming.count', {n: currentCityUpcoming().length}) }}</span><span class="more-chev">›</span></div>
 					<div class="more-row" @click="openSubPage('showRankingSub')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_MILEAGE__*/" alt=""><span>{{ t('more.ranking') }}</span><span class="more-chev">›</span></div>
@@ -2852,7 +2886,7 @@
 					<div class="more-row" @click="openSubPage('showAboutSub')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_ABOUT__*/" alt=""><span>{{ t('more.about') }}</span><span class="more-chev">›</span></div>
 				</div>
 								</div>
-				<transition name="more-sub">
+				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
 				<div class="more-sub" v-show="showCitySub">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="closeCitySub"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
@@ -2884,7 +2918,7 @@
 					</div>
 				</div>
 				</transition>
-				<transition name="more-sub">
+				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
 				<div class="more-sub" v-show="showLangSub">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="showLangSub = false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
@@ -2898,7 +2932,7 @@
 					</div>
 				</div>
 				</transition>
-				<transition name="more-sub">
+				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
 				<div class="more-sub" v-show="showWhatsNewSub && relSel < 0">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="showWhatsNewSub = false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
@@ -2916,7 +2950,7 @@
 					</div>
 				</div>
 				</transition>
-				<transition name="more-sub">
+				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
 				<div class="more-sub" v-show="showWhatsNewSub && relSel >= 0">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="relSel = -1"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
@@ -2927,7 +2961,7 @@
 					</div>
 				</div>
 				</transition>
-				<transition name="more-sub">
+				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
 				<div class="more-sub" v-show="showUpcomingSub">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="showUpcomingSub = false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
@@ -2942,7 +2976,7 @@
 					<div class="more-up-note" v-if="city === 'bj'">{{ t('upcoming.note.bjjx') }}</div>
 				</div>
 				</transition>
-				<transition name="more-sub">
+				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
 				<div class="more-sub" v-show="showRankingSub">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="showRankingSub = false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
@@ -2954,7 +2988,7 @@
 					<div class="more-up-note">{{ t('ranking.note') }}</div>
 				</div>
 				</transition>
-				<transition name="more-sub">
+				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
 				<div class="more-sub" v-show="showFlowSub">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="showFlowSub = false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
@@ -2987,7 +3021,7 @@
 					<div class="more-up-note">{{ t('flow.note') }}</div>
 				</div>
 				</transition>
-				<transition name="more-sub">
+				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
 				<div class="more-sub" v-show="showAppearanceSub">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="showAppearanceSub = false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
@@ -3000,7 +3034,10 @@
 								<button :class="{ on: theme==='system' }" @click="setTheme('system')">{{ t('more.theme.system') }}</button>
 								<button :class="{ on: theme==='light' }" @click="setTheme('light')">{{ t('more.theme.light') }}</button>
 								<button :class="{ on: theme==='dark' }" @click="setTheme('dark')">{{ t('more.theme.dark') }}</button>
+								<button :class="{ on: theme==='schedule' }" @click="setTheme('schedule')">{{ t('more.theme.schedule') }}</button>
 							</div>
+							<div class="more-row" v-if="theme==='schedule'"><span>{{ t('more.theme.lightAt') }}</span><input type="time" :value="themeLightAt" @change="setThemeSchedule($event.target.value, themeDarkAt)"></div>
+							<div class="more-row" v-if="theme==='schedule'"><span>{{ t('more.theme.darkAt') }}</span><input type="time" :value="themeDarkAt" @change="setThemeSchedule(themeLightAt, $event.target.value)"></div>
 						</div>
 					</div>
 					<!-- 26H05: Liquid Glass opacity sliders (browser
@@ -3016,7 +3053,7 @@
 					<div class="more-up-note">{{ t('more.glass.hint') }}</div>
 				</div>
 				</transition>
-				<transition name="more-sub">
+				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
 				<div class="more-sub" v-show="showLocSub">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="showLocSub = false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
@@ -3036,7 +3073,7 @@
 					</div>
 				</div>
 				</transition>
-				<transition name="more-sub">
+				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
 				<div class="more-sub" v-show="showTrainSub">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="showTrainSub = false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
@@ -3061,7 +3098,7 @@
 					<div class="more-up-note" v-else>{{ t('more.trains.hint') }}</div>
 									</div>
 				</transition>
-				<transition name="more-sub">
+				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
 				<div class="more-sub" v-show="showGeneralSub">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="showGeneralSub = false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
@@ -3073,16 +3110,18 @@
 						 tap-to-reveal-build behaviour. -->
 					<div class="more-card">
 						<div class="more-row"><span>{{ t('app.name') }}</span></div>
-						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.1.0 (26H05)' : '1.1.0'}) }}</span></div>
+						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.1.0 (26H06)' : '1.1.0'}) }}</span></div>
 					</div>
 					<div class="more-card">
 						<div class="more-row" @click="openAppearance"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_APPEARANCE__*/" alt=""><span>{{ t('more.appearance') }}</span><span class="more-chev">›</span></div>
-						<div class="more-row" @click="openLanguage"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_LANGUAGE__*/" alt=""><span>{{ t('more.lang') }}</span><span class="more-row-value">{{ langDisplayName }}</span><span class="more-chev">›</span></div>
+						<div class="more-row"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_LANGUAGE__*/" alt=""><span>{{ t('more.lang') }}</span><span class="more-row-value">{{ langDisplayName }}</span></div>
+						<div class="more-row" @click="openSubPage('showSiriSub')"><img class="more-row-icon siri-ic-l" src="data:image/png;base64,/*__SETICON_SIRI__*/" alt=""><img class="more-row-icon siri-ic-d" src="data:image/png;base64,/*__SETICON_SIRI-DARK__*/" alt=""><span>{{ t('more.siri') }}</span><span class="more-chev">›</span></div>
+						<div class="more-row" @click="requestNotif"><span>{{ t('siri.notif') }}<span class="siri-row-sub">{{ t('siri.notif.desc') }}</span></span><span class="more-chev">›</span></div>
 					</div>
 					<div class="more-section">{{ t('more.general') }}</div>
 					<div class="more-card">
 						<div class="more-row" @click="clearCache"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_CLEARCACHE__*/" alt=""><span>{{ t('more.cache') }}</span><span class="more-row-value" v-if="cacheCleared">{{ t('more.cache.cleared') }}</span><span class="more-chev">›</span></div>
-						<div class="more-row" @click="openTest"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_TEST__*/" alt=""><span>{{ t('more.test') }}<span class="beta-badge">BETA</span></span><span class="more-chev">›</span></div>
+						<div class="more-row" @click="openTest"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_MORETOOLS__*/" alt=""><span>{{ t('more.moreTools') }}<span class="beta-badge">BETA</span></span><span class="more-chev">›</span></div>
 					</div>
 					<div class="more-up-note">{{ t('more.cache.note') }}</div>
 					<div class="more-card">
@@ -3098,40 +3137,44 @@
 							<button v-if="!nativeApp" class="more-switch" :class="{ on: allowWifi }" @click="toggleAllowWifi" role="switch" :aria-checked="allowWifi ? 'true' : 'false'"><span class="more-switch-knob"></span></button>
 							<span v-else id="wifiSlot" class="more-switch-slot"></span>
 						</div>
-						<div class="more-loc-hint">{{ t('more.download.desc') }}</div>
 					</div>
 				</div>
 				</transition>
-				<transition name="more-sub">
+				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
 				<div class="more-sub" v-show="showTestSub">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="openSubPage('showGeneralSub')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
-						<div class="more-sub-title">{{ t('more.test') }}</div>
+						<div class="more-sub-title">{{ t('more.moreTools') }}</div>
 					</div>
 					<div class="more-card" v-if="!testTool">
-						<div class="more-row" @click="pickTestTool('vitool')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_TEST__*/" alt=""><span>{{ t('more.test') }}</span><span class="more-chev">›</span></div>
-						<div class="more-row" @click="pickTestTool('rmp')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_RMP__*/" alt=""><span>RMP</span><span class="more-chev">›</span></div>
+						<div class="more-row" @click="pickTestTool('vitool')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_TEST__*/" alt=""><span>{{ t('more.test') }}<span class="beta-badge">BETA</span></span><span class="more-chev">›</span></div>
+						<div class="more-row" @click="pickTestTool('rmp')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_RMP__*/" alt=""><span>RMP<span class="beta-badge">BETA</span></span><span class="more-chev">›</span></div>
 						<div class="more-row" @click="openReserved"><img class="more-row-icon rsv-ic-l" src="data:image/png;base64,/*__SETICON_RESERVED__*/" alt=""><img class="more-row-icon rsv-ic-d" src="data:image/png;base64,/*__SETICON_RESERVED-DARK__*/" alt=""><span>{{ t('more.reserved') }}<span class="beta-badge">BETA</span></span><span class="more-chev">›</span></div>
 					</div>
 					<div class="more-card" v-else-if="!testUnlocked">
-						<div class="more-row" @click="testTool = ''"><span class="test-back">‹</span><span>{{ t('more.test.back') }}</span></div>
+						<div class="more-row pw-back-row">
+							<span id="pwBackSlot" class="pw-back-slot"><button class="map-state-btn map-state-btn-cancel" v-if="!nativeApp" @click="cancelTestPw">{{ t('more.test.back') }}</button></span>
+						</div>
 						<div class="more-row">
 							<input class="test-pw-input" type="password" v-model="testPw" :placeholder="t('more.test.pw')" @keyup.enter="unlockTest">
 						</div>
-						<div class="more-row" @click="unlockTest"><span>{{ t('more.test.enter') }}</span><span class="more-chev">›</span></div>
+						<div class="more-row pw-btn-row">
+							<span id="pwCancelSlot" class="pw-btn-slot"><button class="map-state-btn map-state-btn-cancel" v-if="!nativeApp" @click="cancelTestPw">{{ t('native.cancel') }}</button></span>
+							<span id="pwOkSlot" class="pw-btn-slot"><button class="map-state-btn" v-if="!nativeApp" @click="unlockTest">{{ t('more.test.ok') }}</button></span>
+						</div>
 						<div class="more-loc-hint" v-if="testPwErr">{{ t('more.test.wrong') }}</div>
 					</div>
 					<iframe v-else class="test-frame" :src="testTool === 'rmp' ? 'https://railmapgen.org/?app=rmp' : 'https://centralgo.site/vitool/vitool.html'"></iframe>
 				</div>
 				</transition>
-				<transition name="more-sub">
+				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
 				<div class="more-sub" v-show="showReservedSub">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="openSubPage('showTestSub')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
 						<div class="more-sub-title">{{ t('more.reserved') }}</div>
 					</div>
 					<div class="more-card">
-						<div class="more-row"><input class="test-pw-input" type="search" v-model="reservedQuery" :placeholder="t('rsv.searchPh')" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+						<div class="more-row"><input class="rsv-search-input" type="search" v-model="reservedQuery" :placeholder="t('rsv.searchPh')" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
 					</div>
 					<template v-for="g in reservedGroups" :key="g.lines">
 						<div class="more-section">{{ g.lines }}</div>
@@ -3146,7 +3189,33 @@
 					<div class="more-up-note" v-if="reservedGroups.length === 0">{{ t('rsv.empty') }}</div>
 				</div>
 				</transition>
-				<transition name="more-sub">
+				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
+				<div class="more-sub" v-show="showSiriSub">
+					<div class="more-sub-head">
+						<button class="more-sub-back" @click="openSubPage('showGeneralSub')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
+						<div class="more-sub-title">{{ t('more.siri') }}</div>
+					</div>
+					<div class="more-up-note">{{ t('siri.intro') }}</div>
+					<div class="more-card">
+						<div class="more-row" v-for="sc in siriShortcuts" :key="sc.id" @click="addShortcut(sc.id)"><span>{{ t('siri.' + sc.id) }}<span class="siri-row-sub">{{ t('siri.say', {p: t('siri.' + sc.id + '.p')}) }}</span></span><span class="more-chev">›</span></div>
+					</div>
+					<div class="more-card">
+						<div class="more-row" @click="requestNotif"><span>{{ t('siri.notif') }}<span class="siri-row-sub">{{ t('siri.notif.desc') }}</span></span><span class="more-chev">›</span></div>
+					</div>
+				</div>
+				</transition>
+				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
+				<div class="more-sub" v-show="showPrivacySub">
+					<div class="more-sub-head">
+						<button class="more-sub-back" @click="showPrivacySub = false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
+						<div class="more-sub-title">{{ t('more.privacy') }}</div>
+					</div>
+					<div class="more-card">
+						<div class="more-row"><div class="privacy-body">{{ t('privacy.body') }}</div></div>
+					</div>
+				</div>
+				</transition>
+				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
 				<div class="more-sub" v-show="showCommonCitySub">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="openSubPage('showProfileSub')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
@@ -3158,7 +3227,7 @@
 					</div>
 				</div>
 				</transition>
-				<transition name="more-sub">
+				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
 				<div class="more-sub" v-show="showBriefingSub">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="showBriefingSub = false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
@@ -3171,7 +3240,7 @@
 					</div>
 				</div>
 				</transition>
-				<transition name="more-sub">
+				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
 				<div class="more-sub more-sub-static" v-show="showAboutSub">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="showAboutSub = false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
@@ -3181,7 +3250,7 @@
 						<img class="more-about-icon" :src="appIconNow" alt="">
 						<div class="more-about-name">{{ t('app.name') }}</div>
 						<div class="more-about-tag">{{ t('more.about.desc') }}</div>
-						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.1.0 (26H05)' : '1.1.0'}) }}</div>
+						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.1.0 (26H06)' : '1.1.0'}) }}</div>
 					</div>
 					<div class="more-disclaimer">{{ t('more.about.disclaimer') }}</div>
 					<div class="more-card">
@@ -3193,7 +3262,7 @@
 					</div>
 				</div>
 				</transition>
-				<transition name="more-sub">
+				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
 				<div class="more-sub more-sub-static" v-show="showProfileSub">
 					<div class="more-sub-head">
 						<button class="more-sub-back" @click="showProfileSub = false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
@@ -3518,6 +3587,8 @@ var I18N = {
   'tr.transferOut': ['出站换乘 · 约{dist}米 · 约{min}分钟（预估）', '出站換乘 · 約{dist}米 · 約{min}分鐘（預估）', 'Out-of-station transfer · about {dist} m · about {min} min (estimate)'],
   'tr.ncTag': ['不连续计费', '不連續計費', 'Separate fare'],
   'tr.transferNc': ['不连续计费 · 约{dist}米 · 约{min}分钟（预估）', '不連續計費 · 約{dist}米 · 約{min}分鐘（預估）', 'Separate fare · about {dist} m · about {min} min (estimate)'],
+  'tr.transferNcWalk': ['约{dist}米 · 约{min}分钟（预估）', '約{dist}米 · 約{min}分鐘（預估）', 'About {dist} m · about {min} min (estimate)'],
+  'tr.transferNcDist': ['不连续计费 · 约{dist}米', '不連續計費 · 約{dist}米', 'Separate fare · about {dist} m'],
   'tr.hint': ['点车站可在图上定位', '點車站可在圖上定位', 'Tap a station to locate it on the map'],
   'tr.history': ['搜索记录', '搜索記錄', 'Search History'],
   'tr.history.clear': ['清除', '清除', 'Clear'],
@@ -3636,6 +3707,39 @@ var I18N = {
   'more.glass.general': ['通用', '通用', 'General'],
   'more.glass.query': ['线路查询', '路線查詢', 'Route Query'],
   'more.glass.hint': ['数值越大越不透明；「总」同时调整下面三项', '數值越大越不透明；「總」同時調整下面三項', 'Higher means more opaque; All adjusts the three below together'],
+  'more.theme.options': ['选项', '選項', 'Options'],
+  'more.theme.schedule': ['自定义时间', '自定義時間', 'Custom Schedule'],
+  'more.theme.lightAt': ['浅色开始', '淺色開始', 'Light Starts'],
+  'more.theme.darkAt': ['深色开始', '深色開始', 'Dark Starts'],
+  'more.theme.autoDesc': ['按自定义时间，自动在浅色和深色之间切换。', '按自定義時間，自動在淺色和深色之間切換。', 'Switch between light and dark at your chosen times.'],
+  'more.theme.systemDesc': ['自动跟随系统外观。', '自動跟隨系統外觀。', 'Follow the system appearance automatically.'],
+  'more.glass.desc': ['Liquid Glass 可动态适配背景内容。', 'Liquid Glass 可動態適配背景內容。', 'Liquid Glass adapts to the content behind it.'],
+  'more.glass.hint2': ['“透明”更通透，“色调”可增加不透明度，提升内容和控制项的对比度。', '「透明」更通透，「色調」可增加不透明度，提升內容和控制項的對比度。', '“Clear” is more transparent; “Tinted” adds opacity for contrast.'],
+  'more.siri': ['Siri快捷指令', 'Siri快捷指令', 'Siri Shortcuts'],
+  'siri.intro': ['点任意一条，打开「快捷指令」App 添加；也可以直接对 Siri 说下面的话。', '點任意一條，打開「快捷指令」App 添加；也可以直接對 Siri 說下面的話。', 'Tap any item to add it in the Shortcuts app, or just say the phrase to Siri.'],
+  'siri.say': ['对 Siri 说「{p}」', '對 Siri 說「{p}」', 'Say “{p}” to Siri'],
+  'siri.openApp': ['打开城轨通', '打開城軌通', 'Open Subway Tools'],
+  'siri.openApp.p': ['打开城轨通', '打開城軌通', 'Open Subway Tools'],
+  'siri.firstTrain': ['查询首班车', '查詢首班車', 'First Train'],
+  'siri.firstTrain.p': ['城轨通查询东四十条首班车', '城軌通查詢東四十條首班車', 'Subway Tools, first train at Dongsi Shitiao'],
+  'siri.lastTrain': ['查询末班车', '查詢末班車', 'Last Train'],
+  'siri.lastTrain.p': ['城轨通查询东四十条末班车', '城軌通查詢東四十條末班車', 'Subway Tools, last train at Dongsi Shitiao'],
+  'siri.planRoute': ['规划路线', '規劃路線', 'Plan Route'],
+  'siri.planRoute.p': ['城轨通从西直门到东直门', '城軌通從西直門到東直門', 'Subway Tools, from Xizhimen to Dongzhimen'],
+  'siri.nearestStation': ['最近的车站', '最近的車站', 'Nearest Station'],
+  'siri.nearestStation.p': ['最近的地铁站', '最近的地鐵站', 'Nearest metro station'],
+  'siri.timetable': ['查看时刻表', '查看時刻表', 'Timetable'],
+  'siri.timetable.p': ['查看时刻表', '查看時刻表', 'Show timetable'],
+  'siri.lineMap': ['打开线路图', '打開線路圖', 'Open Line Map'],
+  'siri.lineMap.p': ['打开线路图', '打開線路圖', 'Open the line map'],
+  'siri.diagram': ['打开车站结构图', '打開車站結構圖', 'Station Diagram'],
+  'siri.diagram.p': ['城轨通打开望京西结构图', '城軌通打開望京西結構圖', 'Subway Tools, open the Wangjingxi diagram'],
+  'siri.notif': ['开启末班车通知', '開啟末班車通知', 'Enable last-train notifications'],
+  'siri.notif.desc': ['查末班车后通知还剩几分钟，临近发车再提醒一次', '查末班車後通知還剩幾分鐘，臨近發車再提醒一次', 'After a last-train query, get the minutes remaining and a reminder before departure'],
+  'tt.countdown': ['末班车倒计时', '末班車倒計時', 'Last train countdown'],
+  'tt.countdownTo': ['往{d} · 还剩 {t}', '往{d} · 還剩 {t}', 'To {d} · {t} left'],
+  'more.privacy': ['隐私政策', '隱私政策', 'Privacy Policy'],
+  'privacy.body': ['城轨通隐私政策\n\n1. 本地数据\n城轨通不收集、不上传您的个人信息。登录资料（头像、昵称、自动生成的 ID、登录日期）只保存在您的设备上，不经过任何服务器。搜索历史、常用城市和各项设置同样只保存在本机，您可以在设置中清除缓存。\n\n2. 定位\n定位仅用于「附近车站」和最近车站查询，位置在本机计算，不会上传。您可以随时在系统设置中关闭定位权限。\n\n3. 数据更新\n线路、时刻表、客流等公开数据通过 GitHub / jsDelivr 下载更新，请求中不包含您的个人信息。\n\n4. 通知\n末班车提醒为本地通知，由您的设备按时刻表生成，不经过服务器。\n\n5. 第三方服务\nApp 内的外部链接（如中国铁路、航空公司、设计工具等）打开后，适用其各自的隐私政策。\n\n6. 变更\n本政策如有更新，会在新版 App 中公布。', '城軌通隱私政策\n\n1. 本地資料\n城軌通不收集、不上傳您的個人資訊。登入資料（頭像、暱稱、自動生成的 ID、登入日期）只保存在您的裝置上，不經過任何伺服器。搜尋歷史、常用城市和各項設定同樣只保存在本機，您可以在設定中清除快取。\n\n2. 定位\n定位僅用於「附近車站」和最近車站查詢，位置在本機計算，不會上傳。您可以隨時在系統設定中關閉定位權限。\n\n3. 資料更新\n線路、時刻表、客流等公開資料透過 GitHub / jsDelivr 下載更新，請求中不包含您的個人資訊。\n\n4. 通知\n末班車提醒為本地通知，由您的裝置按時刻表生成，不經過伺服器。\n\n5. 第三方服務\nApp 內的外部連結（如中國鐵路、航空公司、設計工具等）開啟後，適用其各自的隱私政策。\n\n6. 變更\n本政策如有更新，會在新版 App 中公布。', 'Subway Tools Privacy Policy\n\n1. On-device data\nSubway Tools does not collect or upload your personal information. Sign-in details (avatar, nickname, auto-generated ID, sign-in date) stay on your device and never pass through a server. Search history, common cities and settings are also stored only on-device; you can clear the cache in Settings.\n\n2. Location\nLocation is used only for nearby-station features and is computed on-device, never uploaded. You can turn it off anytime in system Settings.\n\n3. Data updates\nPublic data such as lines, timetables and ridership is downloaded from GitHub / jsDelivr; requests contain no personal information.\n\n4. Notifications\nLast-train reminders are local notifications generated on your device from the timetable, with no server involved.\n\n5. Third-party services\nExternal links in the app (such as China Railway, airlines and design tools) are governed by their own privacy policies once opened.\n\n6. Changes\nUpdates to this policy will be published in new app versions.'],
   'more.reserved': ['预留检索', '預留檢索', 'Reserved Structures'],
   'rsv.searchPh': ['搜索车站、预留线路或状态', '搜尋車站、預留路線或狀態', 'Search station, reserved line or status'],
   'rsv.location': ['预留位置', '預留位置', 'Location'],
@@ -3728,8 +3832,10 @@ var I18N = {
   'more.cache': ['清除缓存', '清除快取', 'Clear Cache'],
   'more.cache.cleared': ['已清除', '已清除', 'Cleared'],
   'more.test': ['设计工具', '設計工具', 'Design Tool'],
+  'more.moreTools': ['工具箱', '工具箱', 'Toolbox'],
   'more.test.pw': ['输入密码', '輸入密碼', 'Enter password'],
   'more.test.enter': ['进入', '進入', 'Enter'],
+  'more.test.ok': ['确定', '確定', 'OK'],
   'more.test.wrong': ['密码不正确', '密碼不正確', 'Wrong password'],
   'more.test.back': ['返回', '返回', 'Back'],
   'more.cache.note': ['清除网页缓存与已缓存的简报数据，不会删除城市、语言、主题设置或搜索记录。', '清除網頁快取與已快取的簡報資料，不會刪除城市、語言、主題設定或搜尋記錄。', 'Clears the web cache and cached briefing data. Your city, language, theme and search history are kept.'],
@@ -3983,8 +4089,8 @@ var AIRLINE_APPS = [
   { name: '西藏航空', icon: 'tibet', url: 'https://apps.apple.com/cn/app/id1632863748' }
 ];
 function systemLangValid(l) { return l === 'zh-Hans' || l === 'zh-Hant' || l === 'en'; }
-function savedLangPref() { try { var l = window.localStorage.getItem('metro-lang'); return systemLangValid(l) ? l : 'system'; } catch (e) { return 'system'; } }
-function savedLang() { try { var l = window.localStorage.getItem('metro-lang'); if (systemLangValid(l)) return l; var s = window._metroSystemLang; if (systemLangValid(s)) return s; return 'zh-Hans'; } catch (e) { return 'zh-Hans'; } }
+function savedLangPref() { return 'system'; } // 26H06: language always follows the system
+function savedLang() { try { var s = window._metroSystemLang; if (systemLangValid(s)) return s; return 'zh-Hans'; } catch (e) { return 'zh-Hans'; } } // 26H06: system language only
 var HANT_MAP = {'万':'萬', '业':'業', '东':'東', '个':'個', '丰':'豐', '临':'臨', '为':'為', '丽':'麗', '义':'義', '乌':'烏', '乐':'樂', '乡':'鄉', '书':'書', '于':'於', '云':'雲', '产':'產', '仓':'倉', '仪':'儀', '价':'價', '会':'會', '传':'傳', '伦':'倫', '体':'體', '余':'餘', '儿':'兒', '兰':'蘭', '关':'關', '兴':'興', '内':'內', '军':'軍', '农':'農', '准':'準', '凉':'涼', '凯':'凱', '刘':'劉', '创':'創', '刹':'剎', '剑':'劍', '务':'務', '动':'動', '劲':'勁', '劳':'勞', '区':'區', '医':'醫', '华':'華', '单':'單', '卫':'衛', '厂':'廠', '厦':'廈', '双':'雙', '发':'發', '台':'臺', '号':'號', '后':'後', '启':'啓', '吴':'吳', '团':'團', '园':'園', '国':'國', '图':'圖', '圆':'圓', '场':'場', '坛':'壇', '坝':'壩', '坞':'塢', '坟':'墳', '复':'復', '头':'頭', '奥':'奧', '娄':'婁', '孙':'孫', '学':'學', '宁':'寧', '宝':'寶', '宫':'宮', '宾':'賓', '寿':'壽', '将':'將', '尔':'爾', '属':'屬', '岚':'嵐', '岛':'島', '岩':'巖', '岭':'嶺', '峰':'峯', '巩':'鞏', '师':'師', '广':'廣', '庄':'莊', '应':'應', '庙':'廟', '开':'開', '张':'張', '当':'當', '征':'徵', '径':'徑', '怀':'懷', '恒':'恆', '戏':'戲', '户':'戶', '执':'執', '抚':'撫', '拟':'擬', '择':'擇', '换':'換', '据':'據', '数':'數', '无':'無', '旧':'舊', '时':'時', '暂':'暫', '术':'術', '机':'機', '权':'權', '条':'條', '来':'來', '杨':'楊', '杰':'傑', '枣':'棗', '枫':'楓', '标':'標', '栏':'欄', '树':'樹', '栗':'慄', '桥':'橋', '桦':'樺', '检':'檢', '楼':'樓', '横':'橫', '欢':'歡', '气':'氣', '汇':'匯', '汉':'漢', '沟':'溝', '没':'沒', '泽':'澤', '泾':'涇', '洼':'窪', '浅':'淺', '济':'濟', '浑':'渾', '涛':'濤', '淀':'澱', '渊':'淵', '温':'溫', '游':'遊', '湾':'灣', '滨':'濱', '滩':'灘', '澜':'瀾', '灯':'燈', '灵':'靈', '炉':'爐', '点':'點', '烟':'煙', '爱':'愛', '独':'獨', '玮':'瑋', '环':'環', '现':'現', '电':'電', '画':'畫', '盐':'鹽', '盘':'盤', '码':'碼', '确':'確', '礼':'禮', '离':'離', '积':'積', '税':'稅', '窑':'窯', '筑':'築', '简':'簡', '篮':'籃', '篱':'籬', '粤':'粵', '红':'紅', '约':'約', '纪':'紀', '纬':'緯', '线':'線', '细':'細', '终':'終', '经':'經', '结':'結', '络':'絡', '统':'統', '绣':'繡', '续':'續', '综':'綜', '绿':'綠', '缩':'縮', '网':'網', '罗':'羅', '群':'羣', '联':'聯', '肿':'腫', '胜':'勝', '艺':'藝', '节':'節', '芦':'蘆', '苏':'蘇', '苹':'蘋', '范':'範', '荐':'薦', '荣':'榮', '药':'藥', '莲':'蓮', '营':'營', '萧':'蕭', '蓝':'藍', '蓟':'薊', '虚':'虛', '裢':'褳', '观':'觀', '览':'覽', '计':'計', '议':'議', '设':'設', '试':'試', '该':'該', '语':'語', '请':'請', '谊':'誼', '贝':'貝', '贞':'貞', '财':'財', '贤':'賢', '败':'敗', '购':'購', '贸':'貿', '费':'費', '资':'資', '赛':'賽', '赵':'趙', '车':'車', '轨':'軌', '轮':'輪', '载':'載', '辉':'輝', '输':'輸', '边':'邊', '辽':'遼', '达':'達', '过':'過', '运':'運', '这':'這', '进':'進', '远':'遠', '连':'連', '选':'選', '遗':'遺', '邮':'郵', '里':'裏', '钓':'釣', '钟':'鍾', '钢':'鋼', '铁':'鐵', '铜':'銅', '银':'銀', '锣':'鑼', '锦':'錦', '镇':'鎮', '镜':'鏡', '长':'長', '门':'門', '间':'間', '闵':'閔', '闸':'閘', '阎':'閻', '阳':'陽', '际':'際', '陆':'陸', '陈':'陳', '陕':'陝', '随':'隨', '静':'靜', '韵':'韻', '页':'頁', '项':'項', '顺':'順', '顾':'顧', '预':'預', '颐':'頤', '颛':'顓', '风':'風', '饶':'饒', '馆':'館', '马':'馬', '驼':'駝', '鱼':'魚', '鲁':'魯', '鸟':'鳥', '鸿':'鴻', '鹏':'鵬', '鹤':'鶴', '黄':'黃', '龙':'龍'};
 var HANT_EXC = {'七里庄':'七里莊', '三十里堡':'三十里堡', '上海游泳馆':'上海游泳館', '九里':'九里', '二十里堡':'二十里堡', '二里沟':'二里溝', '五里河':'五里河', '八里桥':'八里橋', '六里桥':'六里橋', '六里桥东':'六里橋東', '分钟寺':'分鐘寺', '十三里':'十三里', '十八里店':'十八里店', '十里堡':'十里堡', '十里河':'十里河', '和平里北街':'和平里北街', '大钟寺':'大鐘寺', '安德里北街':'安德里北街', '平安里':'平安里', '徐家汇':'徐家彙', '沈阳北站':'瀋陽北站', '沈阳南站':'瀋陽南站', '沈阳大学':'瀋陽大學', '沈阳站':'瀋陽站', '海淀五路居':'海淀五路居', '海淀黄庄':'海淀黃莊', '灵境胡同':'靈境衚衕', '烟厂':'菸廠', '金鱼胡同':'金魚衚衕'};
 function toHant(s) {
@@ -4953,7 +5059,9 @@ function titlePy(py) {
 						homeOverflow: false,
 						profileOverflow: false,
 						searchHistory: (function () { try { var h = JSON.parse(window.localStorage.getItem('metro-search-history') || '[]'); return Array.isArray(h) ? h : []; } catch (e) { return []; } })(),
-						theme: (function() { try { var it = window._metroInitTheme; if (it === 'light' || it === 'dark' || it === 'system') return it; var t = window.localStorage.getItem('metro-theme'); return (t === 'light' || t === 'dark' || t === 'system') ? t : 'system'; } catch (e) { return 'system'; } })(),
+						theme: (function() { try { var it = window._metroInitTheme; if (it === 'light' || it === 'dark' || it === 'system' || it === 'schedule') return it; var t = window.localStorage.getItem('metro-theme'); return (t === 'light' || t === 'dark' || t === 'system' || t === 'schedule') ? t : 'system'; } catch (e) { return 'system'; } })(),
+					themeLightAt: (function() { try { return window.localStorage.getItem('metro-theme-light-at') || '07:00'; } catch (e) { return '07:00'; } })(),
+					themeDarkAt: (function() { try { return window.localStorage.getItem('metro-theme-dark-at') || '19:00'; } catch (e) { return '19:00'; } })(),
 					// 26H05: Liquid Glass opacities (percent 0-100
 					// per scope; query defaults 40 so the map tap
 					// card reads over the map).
@@ -4967,6 +5075,16 @@ function titlePy(py) {
 						relSel: -1,
 						verFull: false,
 						releaseNotes: [
+							{ v: '1.1.0 (26H06)', date: '2026-11-29', lines: [
+								['外观页重做：自动深浅色可以自己选时间（浅色开始/深色开始），Liquid Glass 改为点进去的独立页面，带预览图实时看效果，滑杆也修好了', '外觀頁重做：自動深淺色可以自己選時間（淺色開始/深色開始），Liquid Glass 改為點進去的獨立頁面，帶預覽圖即時看效果，滑杆也修好了', 'Appearance redesigned: auto light/dark can follow your own times, and Liquid Glass is now its own page with a live preview; the sliders are fixed'],
+								['设置「通用」新增 Siri快捷指令：8 条指令都在，点一条打开「快捷指令」App 添加；说法可以带站名，如「城轨通查询东四十条末班车」', '設定「通用」新增 Siri快捷指令：8 條指令都在，點一條打開「快捷指令」App 添加；說法可以帶站名，如「城軌通查詢東四十條末班車」', 'General gains Siri Shortcuts: all 8 actions listed, tap one to add it in the Shortcuts app; phrases can include the station, e.g. “Subway Tools, last train at Dongsi Shitiao”'],
+								['末班车通知：查末班车后通知还剩几分钟，发车前 10 分钟再提醒一次；在通用里开启。车站时刻表页顶部有末班车倒计时', '末班車通知：查末班車後通知還剩幾分鐘，發車前 10 分鐘再提醒一次；在通用裏開啟。車站時刻表頁頂部有末班車倒計時', 'Last-train notifications: after a query you get the minutes remaining plus a reminder 10 minutes before departure (enable in General). Station timetable pages show a live countdown'],
+								['语言改为直接跟随系统语言，不再单独选择', '語言改為直接跟隨系統語言，不再單獨選擇', 'Language now simply follows the system language'],
+								['新增隐私政策，在功能介绍前面', '新增隱私政策，在功能介紹前面', 'A Privacy Policy page joins Settings, before What’s New'],
+								['工具箱改名并换新图标，里面的条目都带 BETA；输入密码页改为原生返回、取消、确定按钮', '工具箱改名並換新圖標，裏面的條目都帶 BETA；輸入密碼頁改為原生返回、取消、確定按鈕', 'The toolbox is renamed with a new icon and BETA badges throughout; the password page uses native Back, Cancel and OK buttons'],
+								['路线详情加了城市 App 按钮：对应城市的地铁 App 图标，点开直接打开', '路線詳情加了城市 App 按鈕：對應城市的地鐵 App 圖標，點開直接打開', 'Route details gain a city app button with the local metro app’s icon'],
+								['修复：设置子页返回和进入的滑动、结构图返回按钮重复、不连续计费重复显示、八通线徽章红色、灰色预留徽章和开通线路同高', '修復：設定子頁返回和進入的滑動、結構圖返回按鈕重複、不連續計費重複顯示、八通線徽章紅色、灰色預留徽章和開通線路同高', 'Fixes: Settings subpage slide-in/out, duplicated structure back button, duplicated non-continuous-fare label, Batong Line badge in red, reserved badges matching opened-line height'],
+							] },
 							{ v: '1.1.0 (26H05)', date: '2026-11-29', lines: [
 								['设置「外观」新增 Liquid Glass 模块：总、底栏、通用、线路查询四个拉杆可以分别调玻璃的透明度；地图点站卡片默认也更不透明了，看得清字', '設定「外觀」新增 Liquid Glass 模組：總、底欄、通用、路線查詢四個拉杆可以分別調玻璃的透明度；地圖點站卡片預設也更不透明了，看得清字', 'Appearance gains a Liquid Glass module: four sliders (All, Tab Bar, General, Route Query) adjust glass opacity per area, and the map station card is more opaque by default'],
 								['设置「测试」里新增「预留检索」：北京26处预留换乘结构的位置和状态都能查，车站页里也会显示预留结构', '設定「測試」裏新增「預留檢索」：北京26處預留換乘結構的位置和狀態都能查，車站頁裏也會顯示預留結構', 'The Test page gains Reserved Structures: look up the location and status of 26 reserved interchanges in Beijing, also shown on station pages'],
@@ -5286,7 +5404,7 @@ function titlePy(py) {
 					profileNameDraft: '', profileAvatarDraft: '', logoutArm: false,
 					showTrainSub: false, trainQuery: '', trainItems: [],
 					showAppearanceSub: false,
-					showGeneralSub: false, showTestSub: false, testPw: '', testUnlocked: false, testPwErr: false, testTool: '', showReservedSub: false, reservedQuery: '', showCommonCitySub: false, cacheCleared: false,
+					showGeneralSub: false, showTestSub: false, testPw: '', testUnlocked: false, testPwErr: false, testTool: '', showReservedSub: false, reservedQuery: '', showCommonCitySub: false, showSiriSub: false, showPrivacySub: false, nowTs: Date.now(), siriShortcuts: [{id: 'openApp'}, {id: 'firstTrain'}, {id: 'lastTrain'}, {id: 'planRoute'}, {id: 'nearestStation'}, {id: 'timetable'}, {id: 'lineMap'}, {id: 'diagram'}], cacheCleared: false,
 						lastTab: 'transfer',
 
 						sideMenu: [{
@@ -5997,6 +6115,21 @@ function titlePy(py) {
 						x += (this._edgeDragDx || 0);
 						h.postMessage({ x: x, y: y, width: w, height: hh, title: this.t('tr.airlines'), items: AIRLINE_APPS.map(function (a) { return { name: a.name, url: a.url, icon: a.icon || '' }; }) });
 					},
+					// 26H06: native city transit-app button on
+					// the route-detail summary card (left of
+					// 中国铁路/航空公司): city app icon + name,
+					// tap opens the city's transit app.
+					reportCityAppBtnFrame() {
+						var h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.cityAppBtnFrame;
+						if (!h) return;
+						var el = document.getElementById('cityAppBtnSlot');
+						if (!this.routeDetailOpen || !this.routeResult || this.showStructure || !el) { h.postMessage({ x: 0, y: 0, width: 0, height: 0, title: '', icon: '' }); return; }
+						var _r = this.dragBaseRect(el, 'cityAppBtn');
+						var x = _r.x, y = _r.y, w = _r.width, hh = _r.height;
+						if (!w || y + hh < 0 || y > window.innerHeight) { h.postMessage({ x: 0, y: 0, width: 0, height: 0, title: '', icon: '' }); return; }
+						x += (this._edgeDragDx || 0);
+						h.postMessage({ x: x, y: y, width: w, height: hh, title: this.transitLabel, icon: this.transitIcon || this.cityLogoFor(this.city) || '' });
+					},
 					switchCity(c, force) {
 						// force (build 63): relaunch restore passes true so
 						// the saved city's map/stations/routes are applied
@@ -6387,6 +6520,10 @@ function titlePy(py) {
 						var self = this;
 						return parts.map(function(nm) {
 							if (/^\d+$/.test(nm)) nm = nm + '号线';
+							// 八通线 runs as part of 1号线 (red) — the
+							// routes table has no separate entry, so
+							// borrow Line 1's chip and keep the name.
+							if (nm === '八通线') { var c = self.flowLineChip('1号线'); c.name = '八通线'; return c; }
 							return self.flowLineChip(nm);
 						});
 					},
@@ -6882,7 +7019,7 @@ function titlePy(py) {
 						this.showMore = false;
 						this.setTab(this.lastTab && this.lastTab !== 'more' ? this.lastTab : 'transfer');
 					},
-					goBack() {
+					_goBackInner() {
 						// 26G138: the structure viewer is the topmost
 						// layer when open (it covers the route detail
 						// since the z-index fix) — the native back
@@ -6907,10 +7044,19 @@ function titlePy(py) {
 						try {
 							if (this.showCommonCitySub) { this.openSubPage('showProfileSub'); return true; }
 							if (this.showReservedSub) { this.openSubPage('showTestSub'); return true; }
-							if (this.showTestSub) { this.openSubPage('showGeneralSub'); return true; }
+						if (this.showSiriSub) { this.openSubPage('showGeneralSub'); return true; }
+							if (this.showTestSub) {
+							// 26H06: inside the password card or the tool
+							// iframe, back returns to the tool list
+							// first — exiting straight to 通用 stranded
+							// the card state (user: 「退出也有问题」).
+							if (this.testTool) { this.cancelTestPw(); return true; }
+							this.openSubPage('showGeneralSub'); this.reportPwBtnFrame(); return true;
+						}
 						if (this.showCitySub) { this.bjMapExpanded = false; this.showCitySub = false; return true; }
 							if (this.showLangSub) { this.showLangSub = false; return true; }
 							if (this.showWhatsNewSub) { this.showWhatsNewSub = false; return true; }
+						if (this.showPrivacySub) { this.showPrivacySub = false; return true; }
 							if (this.showUpcomingSub) { this.showUpcomingSub = false; return true; }
 							if (this.showRankingSub) { this.showRankingSub = false; return true; }
 							if (this.showFlowSub) { this.showFlowSub = false; return true; }
@@ -6925,6 +7071,49 @@ function titlePy(py) {
 							if (this.ttLine != null) { this.ttLine = null; this.ttQuery = ''; return true; }
 						} catch (e) {}
 						return false;
+					},
+					// 26H06: wrap goBack with a repaint + stuck-leave
+					// cleanup on #moreSheet. A lost transitionend in
+					// WKWebView can strand a leaving sub-page at its
+					// leave-to position (translateX(48px), opaque) over
+					// the Settings home; the explicit :duration on the
+					// transitions makes Vue timer-based, and this sweep
+					// hides any element still carrying leave classes
+					// after the animation window. Opacity (not
+					// transform) kicks the repaint so fixed positioning
+					// never shifts.
+					goBack() {
+						var handled = this._goBackInner();
+						this._refreshMoreSheet();
+						return handled;
+					},
+					_refreshMoreSheet() {
+						var el = document.getElementById('moreSheet');
+						if (!el) return;
+						var kick = function() {
+							var top = el.scrollTop;
+							el.style.opacity = '0.99';
+							requestAnimationFrame(function() { el.style.opacity = ''; el.scrollTop = top; });
+						};
+						requestAnimationFrame(function() { requestAnimationFrame(kick); });
+						setTimeout(function() {
+							var stuck = el.querySelectorAll('.more-sub-leave-active, .more-sub-leave-to');
+							// TEMP 26H06 diagnostic (remove after the
+							// device verdict): badge proves the ghost
+							// was a stuck leave state.
+							if (stuck.length) {
+								var b = document.createElement('div');
+								b.textContent = 'cleaned ' + stuck.length;
+								b.style.cssText = 'position:fixed;top:60px;right:8px;z-index:99999;background:#d62828;color:#fff;font:12px sans-serif;padding:4px 8px;border-radius:8px';
+								document.body.appendChild(b);
+								setTimeout(function() { b.remove(); }, 1500);
+							}
+							for (var i = 0; i < stuck.length; i++) {
+								stuck[i].classList.remove('more-sub-leave-active', 'more-sub-leave-to', 'more-sub-leave-from');
+								stuck[i].style.display = 'none';
+							}
+							kick();
+						}, 400);
 					},
 					// 26F132: route-detail → map jump mode. goStationOnMap
 					// sets _mapJump after switching to the map tab;
@@ -6977,7 +7166,8 @@ function titlePy(py) {
 								// (26H03: it showed 客流数据 too).
 								if (this.showStructure) { /* no strip title */ }
 								else if (this.tab === 'more') {
-									if (this.showWhatsNewSub) expT = (this.relSel >= 0) ? this.t('more.whatsnew.title') : this.t('more.whatsnew', {v: '1.1.0'});
+									if (this.showCitySub) expT = this.t('more.switchCity');
+								else if (this.showWhatsNewSub) expT = (this.relSel >= 0) ? this.t('more.whatsnew.title') : this.t('more.whatsnew', {v: '1.1.0'});
 									else if (this.showLocSub) expT = this.t('more.loc');
 									else if (this.showAboutSub) expT = this.t('more.about');
 									else if (this.showProfileSub) expT = this.t('profile.title');
@@ -6989,9 +7179,11 @@ function titlePy(py) {
 									else if (this.showFlowSub) expT = this.t('more.flow');
 									else if (this.showAppearanceSub) expT = this.t('more.appearance');
 									else if (this.showLangSub) expT = this.t('more.lang');
-									else if (this.showTestSub) expT = this.t('more.test');
+									else if (this.showTestSub) expT = this.t('more.moreTools');
 									else if (this.showReservedSub) expT = this.t('more.reserved');
 									else if (this.showCommonCitySub) expT = this.t('profile.commonCity');
+								else if (this.showSiriSub) expT = this.t('more.siri');
+								else if (this.showPrivacySub) expT = this.t('more.privacy');
 								}
 								// 26E127 fix 3: route detail page (transfer tab) —
 								// its title rides in the same native strip.
@@ -7704,8 +7896,20 @@ function titlePy(py) {
 						}
 						return matches.length === 1 ? matches[0] : null;
 					},
+					scheduleDarkNow() {
+						function mins(x) { var p = String(x || '').split(':'); return (+p[0] || 0) * 60 + (+p[1] || 0); }
+						var d = new Date(), n = d.getHours() * 60 + d.getMinutes();
+						var l = mins(this.themeLightAt), dk = mins(this.themeDarkAt);
+						return l <= dk ? (n >= dk || n < l) : (n >= dk && n < l);
+					},
+					setThemeSchedule(lightAt, darkAt) {
+						this.themeLightAt = lightAt || '07:00';
+						this.themeDarkAt = darkAt || '19:00';
+						try { window.localStorage.setItem('metro-theme-light-at', this.themeLightAt); window.localStorage.setItem('metro-theme-dark-at', this.themeDarkAt); } catch (e) {}
+						this.setTheme('schedule');
+					},
 					applyTheme() {
-						var dark = this.theme === 'dark' || (this.theme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+						var dark = this.theme === 'dark' || (this.theme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) || (this.theme === 'schedule' && this.scheduleDarkNow());
 						document.documentElement.classList.toggle('dark', dark);
 						this.darkNow = dark;
 						// Tell native the effective appearance (user 2026-11-19):
@@ -9466,9 +9670,9 @@ function titlePy(py) {
 						// 26E123: a measured infographic value outranks
 						// the planner-derived estimate.
 						var gd = this.transferDistFor(r, i);
-						if (gd != null) return this.t('tr.transferDist', {dist: gd});
 						var est = this.transferEstFor(r, i);
-						if (est && est.nc) return this.t('tr.transferNc', est);
+						if (est && est.nc) return gd != null ? this.t('tr.transferNcDist', {dist: gd}) : this.t('tr.transferNc', est);
+						if (gd != null) return this.t('tr.transferDist', {dist: gd});
 						if (est && est.out) return this.t('tr.transferOut', est);
 						if (est) return this.t('tr.transferEst', est);
 						return this.t('tr.inStation');
@@ -10025,6 +10229,10 @@ function titlePy(py) {
 						// only while the sub-page is open (zero frame ->
 						// native hides + resigns, no auto-focus).
 						this.reportOneSearchField(h, 'trains', document.querySelector('#moreSheet .more-search-input'), this.showMore && this.showTrainSub, this.trainQuery, this.t('more.trains.ph'));
+					// 26H06 (user 2026-11-29): 预留检索 search gets
+					// the same native field over its .rsv-search-input
+					// pill; visible only while the sub-page is open.
+					this.reportOneSearchField(h, 'reserved', document.querySelector('#moreSheet .rsv-search-input'), this.showMore && this.showReservedSub, this.reservedQuery, this.t('rsv.searchPh'));
 						// 26H03: the transfer suggestion panel's native
 						// search field (user 2026-11-28: the hint box
 						// below the card becomes a real native field).
@@ -10046,7 +10254,7 @@ function titlePy(py) {
 						// sub-page — ride with the swipe-back drag
 						// (the other two fields are on tabs that
 						// never drag).
-						if (id === 'trains') x += (this._edgeDragDx || 0);
+						if (id === 'trains' || id === 'reserved') x += (this._edgeDragDx || 0);
 						h.postMessage({ id: id, x: x, y: y, width: w, height: hh, text: text || '', placeholder: placeholder || '' });
 					},
 					// Called by the native search field on every edit;
@@ -10056,6 +10264,7 @@ function titlePy(py) {
 						else if (id === 'structure') { if (this.structQuery !== text) this.structQuery = text; }
 						else if (id === 'timetable') { if (this.ttQuery !== text) this.ttQuery = text; }
 						else if (id === 'trains') { if (this.trainQuery !== text) this.trainQuery = text; }
+					else if (id === 'reserved') { if (this.reservedQuery !== text) this.reservedQuery = text; }
 						// 26H03: typing in the suggestion panel's native
 						// search field drives the ACTIVE side through
 						// the exact same path as the native card fields
@@ -10887,7 +11096,7 @@ function titlePy(py) {
 						if (!h || !this.releaseNotes.length) return;
 						var seen = null;
 						try { seen = window.localStorage.getItem('metro-lastSeenVersion'); } catch (e) {}
-						if (seen === '26H05') return;
+						if (seen === '26H06') return;
 						var self = this;
 						var entry = this.releaseNotes[0];
 						h.postMessage({
@@ -11107,6 +11316,8 @@ function titlePy(py) {
 						var self = this;
 						if (this.tripTimer) clearInterval(this.tripTimer);
 						this.tripTimer = setInterval(function() { self.tripTick(); }, 30000);
+					this.themeTimer = setInterval(function() { if (self.theme === 'schedule') self.applyTheme(); }, 60000);
+					this.nowTimer = setInterval(function() { self.nowTs = Date.now(); }, 1000);
 					},
 					tripTick() {
 						if (!this.tripActive) return;
@@ -11606,8 +11817,9 @@ function titlePy(py) {
 					// (clean element, like goBack), then sole-open.
 					openSubPage(key) {
 						if (this._edgeForceFinish) { try { this._edgeForceFinish(); } catch (e) {} }
-						var subs = ['showCitySub', 'showLangSub', 'showWhatsNewSub', 'showUpcomingSub', 'showRankingSub', 'showFlowSub', 'showAppearanceSub', 'showLocSub', 'showTrainSub', 'showGeneralSub', 'showBriefingSub', 'showAboutSub', 'showProfileSub', 'showTestSub', 'showReservedSub', 'showCommonCitySub'];
+						var subs = ['showCitySub', 'showLangSub', 'showWhatsNewSub', 'showUpcomingSub', 'showRankingSub', 'showFlowSub', 'showAppearanceSub', 'showLocSub', 'showTrainSub', 'showGeneralSub', 'showBriefingSub', 'showAboutSub', 'showProfileSub', 'showTestSub', 'showReservedSub', 'showCommonCitySub', 'showSiriSub', 'showPrivacySub'];
 						for (var i = 0; i < subs.length; i++) this[subs[i]] = (subs[i] === key);
+						this.reportPwBtnFrame();
 						// 26H04: opening 客流数据 auto-scrolls the
 						// current city's row into view at the top
 						if (key === 'showFlowSub') this.scrollFlowToCurrent();
@@ -11618,9 +11830,21 @@ function titlePy(py) {
 					// never float over a different sub-page even if
 					// two flags somehow end up true.
 					soleSubOpen(key) {
-						var subs = ['showCitySub', 'showLangSub', 'showWhatsNewSub', 'showUpcomingSub', 'showRankingSub', 'showFlowSub', 'showAppearanceSub', 'showLocSub', 'showTrainSub', 'showGeneralSub', 'showBriefingSub', 'showAboutSub', 'showProfileSub', 'showTestSub', 'showReservedSub', 'showCommonCitySub'];
+						var subs = ['showCitySub', 'showLangSub', 'showWhatsNewSub', 'showUpcomingSub', 'showRankingSub', 'showFlowSub', 'showAppearanceSub', 'showLocSub', 'showTrainSub', 'showGeneralSub', 'showBriefingSub', 'showAboutSub', 'showProfileSub', 'showTestSub', 'showReservedSub', 'showCommonCitySub', 'showSiriSub', 'showPrivacySub'];
 						for (var i = 0; i < subs.length; i++) { if (this[subs[i]] && subs[i] !== key) return false; }
 						return !!this[key];
+					},
+					requestNotif() {
+						try {
+							var h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.notifAuth;
+							if (h) h.postMessage({});
+						} catch (e) {}
+					},
+					addShortcut(id) {
+						try {
+							var h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.addShortcut;
+							if (h) h.postMessage({ id: id });
+						} catch (e) {}
 					},
 					openReserved() {
 						this.reservedQuery = '';
@@ -11638,11 +11862,38 @@ function titlePy(py) {
 						this.testPw = '';
 						this.testUnlocked = false;
 						this.testPwErr = false;
+						var self = this; this.$nextTick(function() { self.reportPwBtnFrame(); });
 					},
 					unlockTest() {
-						var want = this.testTool === 'rmp' ? 'ASDF-BJ-2184' : 'ASDF-BJ-0211';
+						var want = this.testTool === 'rmp' ? 'ASDF-BJ-2184' : 'aB3xK8mP2vL5nQ4z';
 						if ((this.testPw || '').trim() === want) { this.testUnlocked = true; this.testPwErr = false; }
 						else { this.testPwErr = true; }
+						var self = this; this.$nextTick(function() { self.reportPwBtnFrame(); });
+					},
+					cancelTestPw() {
+						this.testTool = '';
+						this.testPw = '';
+						this.testPwErr = false;
+						var self = this; this.$nextTick(function() { self.reportPwBtnFrame(); });
+					},
+					// 26H06 (user: password card gets native Apple UI
+					// 确定/取消）: post the two slot frames to the
+					// native glass buttons, mirroring reportMapStateFrame.
+					reportPwBtnFrame() {
+						var h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.pwBtnFrame;
+						if (!h) return;
+						if (this.showTestSub && this.testTool && !this.testUnlocked) {
+							var oEl = document.getElementById('pwOkSlot'), xEl = document.getElementById('pwCancelSlot'), bEl = document.getElementById('pwBackSlot');
+							if (!oEl || !xEl || !bEl) { h.postMessage({ mode: 'none' }); return; }
+							var orr = oEl.getBoundingClientRect(), xr = xEl.getBoundingClientRect(), br = bEl.getBoundingClientRect();
+							if (!orr.width || !xr.width || !br.width) { h.postMessage({ mode: 'none' }); return; }
+							h.postMessage({ mode: 'prompt',
+								ok: { x: orr.left, y: orr.top, width: orr.width, height: orr.height, title: this.t('more.test.ok') },
+								cancel: { x: xr.left, y: xr.top, width: xr.width, height: xr.height, title: this.t('native.cancel') },
+								back: { x: br.left, y: br.top, width: br.width, height: br.height, title: this.t('more.test.back') } });
+							return;
+						}
+						h.postMessage({ mode: 'none' });
 					},
 					openProfile() {
 						this.profileNameDraft = this.profile ? this.profile.name : '';
@@ -12019,7 +12270,7 @@ function titlePy(py) {
 						return groups;
 					},
 					anySubViewOpen() {
-						var settingsSub = this.showCitySub || this.showLangSub || this.showWhatsNewSub || this.showUpcomingSub || this.showAppearanceSub || this.showLocSub || this.showTrainSub || this.showGeneralSub || this.showBriefingSub || this.showAboutSub || this.showProfileSub || this.showRankingSub || this.showFlowSub || this.showTestSub || this.showReservedSub || this.showCommonCitySub;
+						var settingsSub = this.showCitySub || this.showLangSub || this.showWhatsNewSub || this.showUpcomingSub || this.showAppearanceSub || this.showLocSub || this.showTrainSub || this.showGeneralSub || this.showBriefingSub || this.showAboutSub || this.showProfileSub || this.showRankingSub || this.showFlowSub || this.showTestSub || this.showReservedSub || this.showCommonCitySub || this.showSiriSub || this.showPrivacySub;
 						if (this.tab === 'more' && settingsSub) return true;
 						if (this.tab === 'timetable' && (this.ttLine != null || this.ttStation)) return true;
 						if (this.tab === 'transfer' && this.routeDetailOpen) return true;
@@ -12347,7 +12598,34 @@ function titlePy(py) {
 					// The open station's per-line timetable blocks:
 					// one entry per line serving it, dirs straight
 					// from timetableData (empty dirs -> 暂无数据）.
-					ttStationLines() {
+					ttNextLast() {
+					if (!this.ttStation) return null;
+					var now = new Date(this.nowTs);
+					var best = null;
+					var blocks = this.ttStationLines;
+					for (var i = 0; i < blocks.length; i++) {
+						var dirs = blocks[i].dirs || [];
+						for (var j = 0; j < dirs.length; j++) {
+							var last = dirs[j].last;
+							if (!last) continue;
+							var p = last.split(':');
+							if (p.length !== 2) continue;
+							var h = parseInt(p[0], 10), m = parseInt(p[1], 10);
+							if (isNaN(h) || isNaN(m)) continue;
+							var d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0);
+							if (h < 4) d.setDate(d.getDate() + 1);
+							var diff = Math.floor((d - now) / 1000);
+							if (diff <= 0) continue;
+							if (!best || diff < best.diff) best = { dir: dirs[j].dir, diff: diff };
+						}
+					}
+					if (!best) return null;
+					var hh = Math.floor(best.diff / 3600), mm = Math.floor((best.diff % 3600) / 60), ss = best.diff % 60;
+					var pad = function(n) { return (n < 10 ? '0' : '') + n; };
+					best.text = (hh > 0 ? hh + ':' + pad(mm) : mm) + ':' + pad(ss);
+					return best;
+				},
+				ttStationLines() {
 						if (!this.ttStation) return [];
 						var tt = this.timetableData;
 						var entry = tt[this.ttStation] || {};
@@ -12474,9 +12752,9 @@ function titlePy(py) {
 					}
 					if (this.nativeApp) {
 						var self = this;
-						window.requestAnimationFrame(function() { self.reportTabsFrame(); self.reportTransferFrame(); self.reportDepartFrame(); self.reportStructBtnFrame(); self.reportRailBtnFrame(); self.reportAirportBtnFrame(); self.reportProfileFrame(); self.reportThemeFrame(); self.reportSwitchFrame(); self.reportCellularFrame(); self.reportWifiFrame(); self.reportStructFrame(); self.reportProfileFrame(); self.reportMapsDownloadFrame(); self.reportCityDownloadFrames(); self.reportSearchFieldFrames(); self.reportMapStateFrame(); });
+						window.requestAnimationFrame(function() { self.reportTabsFrame(); self.reportTransferFrame(); self.reportDepartFrame(); self.reportStructBtnFrame(); self.reportRailBtnFrame(); self.reportAirportBtnFrame(); self.reportCityAppBtnFrame(); self.reportProfileFrame(); self.reportThemeFrame(); self.reportSwitchFrame(); self.reportCellularFrame(); self.reportWifiFrame(); self.reportStructFrame(); self.reportProfileFrame(); self.reportMapsDownloadFrame(); self.reportCityDownloadFrames(); self.reportSearchFieldFrames(); self.reportMapStateFrame(); self.reportPwBtnFrame(); });
 						clearTimeout(window._metroTabsTimer);
-						window._metroTabsTimer = setTimeout(function() { self.reportTabsFrame(); self.reportTransferFrame(); self.reportDepartFrame(); self.reportStructBtnFrame(); self.reportRailBtnFrame(); self.reportAirportBtnFrame(); self.reportProfileFrame(); self.reportThemeFrame(); self.reportSwitchFrame(); self.reportCellularFrame(); self.reportWifiFrame(); self.reportStructFrame(); self.reportProfileFrame(); self.reportMapsDownloadFrame(); self.reportCityDownloadFrames(); self.reportSearchFieldFrames(); self.reportMapStateFrame(); }, 300);
+						window._metroTabsTimer = setTimeout(function() { self.reportTabsFrame(); self.reportTransferFrame(); self.reportDepartFrame(); self.reportStructBtnFrame(); self.reportRailBtnFrame(); self.reportAirportBtnFrame(); self.reportCityAppBtnFrame(); self.reportProfileFrame(); self.reportThemeFrame(); self.reportSwitchFrame(); self.reportCellularFrame(); self.reportWifiFrame(); self.reportStructFrame(); self.reportProfileFrame(); self.reportMapsDownloadFrame(); self.reportCityDownloadFrames(); self.reportSearchFieldFrames(); self.reportMapStateFrame(); self.reportPwBtnFrame(); }, 300);
 					}
 				},
 				mounted: function() {
@@ -12671,7 +12949,7 @@ function titlePy(py) {
 						if (!t || !t.id) return;
 						if (t.id !== 'moreSheet' && t.id !== 'timetablePanel' && t.id !== 'trdScroll') return;
 						_app.notifySubScroll(t.scrollTop > 8);
-						if (t.id === 'trdScroll') { _app.reportStructBtnFrame(); _app.reportRailBtnFrame(); _app.reportAirportBtnFrame(); }
+						if (t.id === 'trdScroll') { _app.reportStructBtnFrame(); _app.reportRailBtnFrame(); _app.reportAirportBtnFrame(); _app.reportCityAppBtnFrame(); }
 					}, true);
 					// Edge-swipe back (26C101): while a sub-view is open
 					// (the same anySubViewOpen state that shows the
@@ -12828,6 +13106,7 @@ function titlePy(py) {
 							self.reportStructBtnFrame();
 							self.reportRailBtnFrame();
 							self.reportAirportBtnFrame();
+							self.reportCityAppBtnFrame();
 						} catch (e) {}
 					}
 					// 26G142: drag-frame fast path. The full set above
@@ -12847,7 +13126,7 @@ function titlePy(py) {
 							self.reportSubDragFrame();
 							if (_dp) _dp.posts++;
 							if (_edgeKind === 'panel') {
-								if (self.routeDetailOpen) { self.reportStructBtnFrame(); self.reportRailBtnFrame(); self.reportAirportBtnFrame(); if (_dp) _dp.posts++; }
+								if (self.routeDetailOpen) { self.reportStructBtnFrame(); self.reportRailBtnFrame(); self.reportAirportBtnFrame(); self.reportCityAppBtnFrame(); if (_dp) _dp.posts++; }
 								return;
 							}
 							if (self.showCitySub) { self.reportMapsDownloadFrame(); self.reportCityDownloadFrames(); if (_dp) _dp.posts += 2; }

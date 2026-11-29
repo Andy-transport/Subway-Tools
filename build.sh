@@ -196,6 +196,8 @@ cp web/offline/vue.global.prod.js web/offline/hammer.min.js web/offline/svg-pan-
 cp web/offline/MTR2.8.0.pdf "build/Payload/Subway Tools.app/web/MTR2.8.0.pdf"
 python3 app/decode_icons.py "build/Payload/Subway Tools.app"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/Splash.png','wb').write(base64.b64decode(open('app/splash.b64').read()))"
+# 26H06: Liquid Glass settings preview photo (user's train photo).
+python3 -c "import base64; open('build/Payload/Subway Tools.app/GlassPreview.jpg','wb').write(base64.b64decode(open('app/glass-preview.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SplashDark.jpg','wb').write(base64.b64decode(open('app/splash-dark.b64').read()))"
 # Universal launch splash (26D100): ONE pair for the whole app —
 # user-supplied 'Subway Tools' posters, picked by dark/light only.
