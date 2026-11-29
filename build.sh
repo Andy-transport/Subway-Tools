@@ -564,6 +564,38 @@ find "$APP_ROOT/transfer" -name "*.json" | wc -l
 
 cp app/BeijingLogo.png app/ShenyangLogo.png app/ShanghaiLogo.png "build/Payload/Subway Tools.app/"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/Rail12306Icon.png','wb').write(base64.b64decode(open('app/rail12306-icon.b64').read()))" # 26H04: official 铁路12306 app icon shown inside the native 中国铁路 glass button (UIImage(named:) resolves the .png name)
+# 26H08: per-city transit-app icons for the native transfer page's
+# 一卡通 buttons — the same App Store artwork the web inlines as
+# transitIcon (web/*-icon.b64), decoded to TransitIcon<CITY>.png.
+# Chengdu has no icon file (web shows none either).
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TransitIconBJ.png','wb').write(base64.b64decode(open('web/yikatong-icon.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TransitIconSY.png','wb').write(base64.b64decode(open('web/shengjingtong-icon.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TransitIconSH.png','wb').write(base64.b64decode(open('web/metrodaduhui-icon.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TransitIconHB.png','wb').write(base64.b64decode(open('web/harbinchengshitong-icon.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TransitIconDL.png','wb').write(base64.b64decode(open('web/dalianjiaotong-icon.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TransitIconJH.png','wb').write(base64.b64decode(open('web/renwoxing-icon.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TransitIconCZ.png','wb').write(base64.b64decode(open('web/czmetro-icon.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TransitIconCQ.png','wb').write(base64.b64decode(open('web/yuchangxing-icon.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TransitIconCC.png','wb').write(base64.b64decode(open('web/ccmetro-icon.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TransitIconSZ.png','wb').write(base64.b64decode(open('web/szmetro-icon.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TransitIconQD.png','wb').write(base64.b64decode(open('web/qdmetro-icon.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TransitIconSJZ.png','wb').write(base64.b64decode(open('web/sjzmetro-icon.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TransitIconTJ.png','wb').write(base64.b64decode(open('web/tjmetro-icon.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TransitIconWX.png','wb').write(base64.b64decode(open('web/mashangxing-icon.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TransitIconFZ.png','wb').write(base64.b64decode(open('web/mashangxing-icon.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TransitIconLY.png','wb').write(base64.b64decode(open('web/luoyixing-icon.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TransitIconGZ.png','wb').write(base64.b64decode(open('web/gzmetro-icon.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TransitIconNJ.png','wb').write(base64.b64decode(open('web/njmetro-icon.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TransitIconWH.png','wb').write(base64.b64decode(open('web/whmetro-icon.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TransitIconHZ.png','wb').write(base64.b64decode(open('web/hzmetro-icon.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TransitIconZZ.png','wb').write(base64.b64decode(open('web/zzmetro-icon.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TransitIconXA.png','wb').write(base64.b64decode(open('web/xametro-icon.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TransitIconSU.png','wb').write(base64.b64decode(open('web/sumetro-icon.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TransitIconHF.png','wb').write(base64.b64decode(open('web/hfmetro-icon.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TransitIconJN.png','wb').write(base64.b64decode(open('web/jnmetro-icon.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TransitIconCS.png','wb').write(base64.b64decode(open('web/csmetro-icon.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TransitIconKM.png','wb').write(base64.b64decode(open('web/kmmetro-icon.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TransitIconNC.png','wb').write(base64.b64decode(open('web/ncmetro-icon.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/HarbinLogo.png','wb').write(base64.b64decode(open('web/harbin/logo.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/DalianLogo.png','wb').write(base64.b64decode(open('web/dalian/logo.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/JinhuaLogo.png','wb').write(base64.b64decode(open('web/jinhua/logo.b64').read()))"

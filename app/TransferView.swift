@@ -744,6 +744,28 @@ func transferColor(fromHex hex: String) -> Color {
                  blue: Double(v & 0xff) / 255.0)
 }
 
+/// Per-city transit-app icon for the 一卡通 buttons — the same
+/// App Store artwork the web inlines as transitIcon (web/*-icon.b64,
+/// decoded by build.sh to TransitIcon<CITY>.png; Beijing =
+/// yikatong-icon.b64). Falls back to the city logo when a city has
+/// no app icon (web slot post: transitIcon || cityLogoFor; Chengdu
+/// has no icon file, same as web). Corner radius mirrors the web
+/// (.tr-action-btn img 22px/r5, detail .rail-btn img 16px/r4).
+struct TransitAppIcon: View {
+    let city: String
+    var size: CGFloat = 22
+    var body: some View {
+        if let img = UIImage(named: "TransitIcon" + city.uppercased()) {
+            Image(uiImage: img)
+                .resizable().scaledToFit()
+                .frame(width: size, height: size)
+                .clipShape(RoundedRectangle(cornerRadius: size * 0.23))
+        } else {
+            CityLogoImage(imageName: SettingsData.cities.first(where: { $0.key == city })?.logoImageName ?? "BeijingLogo", size: size)
+        }
+    }
+}
+
 /// Line badge mirroring the web .ln-badge (original line colour +
 /// name parts from badgeParts; never redrawn artwork). Two sizes:
 /// field/suggestion (16pt number) and route-chain/chip (19pt).
@@ -1145,7 +1167,7 @@ struct TransferHomeView: View {
                 store.bridge?.transferOpenTransitApp()
             } label: {
                 HStack(spacing: 6) {
-                    CityLogoImage(imageName: SettingsData.cities.first(where: { $0.key == store.city })?.logoImageName ?? "BeijingLogo", size: 20)
+                    TransitAppIcon(city: store.city, size: 22)
                     Text(settings.t("transit." + store.city))
                         .lineLimit(1)
                 }
@@ -1620,16 +1642,30 @@ struct RouteDetailView: View {
                         store.bridge?.transferOpenTransitApp()
                     } label: {
                         HStack(spacing: 5) {
-                            CityLogoImage(imageName: SettingsData.cities.first(where: { $0.key == store.city })?.logoImageName ?? "BeijingLogo", size: 18)
+                            TransitAppIcon(city: store.city, size: 16)
                             Text(settings.t("transit." + store.city))
                                 .font(.subheadline)
                         }
                     }
                     .modifier(TransferActionButtonStyle())
                     if e.destIsRailway(r) {
-                        Button(store.t("tr.railway")) {
+                        Button {
                             store.bridge?.transferOpenExternal(url: "cn.12306://",
                                                                 fallback: "https://apps.apple.com/cn/app/id564818797")
+                        } label: {
+                            HStack(spacing: 5) {
+                                // 26H04: official 铁路12306 app icon
+                                // (Rail12306Icon.png, same asset the
+                                // AppDelegate slot button uses, 18pt
+                                // with app-icon corners).
+                                if let img = UIImage(named: "Rail12306Icon") {
+                                    Image(uiImage: img)
+                                        .resizable().scaledToFit()
+                                        .frame(width: 18, height: 18)
+                                        .clipShape(RoundedRectangle(cornerRadius: 4))
+                                }
+                                Text(store.t("tr.railway"))
+                            }
                         }
                         .modifier(TransferSolidButtonStyle())
                     }
