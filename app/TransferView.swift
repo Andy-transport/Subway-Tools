@@ -970,9 +970,8 @@ struct TransferHomeView: View {
             } label: {
                 Image(systemName: "figure.walk")
                     .font(.body.weight(.semibold))
-                    .frame(width: 40, height: 40)
             }
-            .modifier(TransferSolidButtonStyle())
+            .modifier(TransferActionButtonStyle())
             .accessibilityLabel(store.t("tr.departNow"))
         }
     }
@@ -991,10 +990,12 @@ struct TransferHomeView: View {
                 store.swapStations()
             } label: {
                 Image(systemName: "arrow.up.arrow.down")
-                    .font(.body.weight(.semibold))
-                    .frame(width: 36, height: 36)
+                    .font(.subheadline.weight(.semibold))
+                    .frame(width: 27, height: 27)
             }
             .modifier(TransferActionButtonStyle())
+            .frame(width: 40, height: 40)
+            .contentShape(Rectangle())
             .padding(.trailing, 10)
             .accessibilityLabel(store.t("tr.swap"))
         }
@@ -1665,9 +1666,10 @@ struct RouteDetailView: View {
                                         .clipShape(RoundedRectangle(cornerRadius: 4))
                                 }
                                 Text(store.t("tr.railway"))
+                                    .font(.subheadline)
                             }
                         }
-                        .modifier(TransferSolidButtonStyle())
+                        .modifier(TransferActionButtonStyle())
                     }
                     if e.destIsAirport(r) {
                         Menu {
@@ -1712,9 +1714,11 @@ struct RouteDetailView: View {
                     }
                 } label: {
                     structIcon
-                        .frame(width: 40, height: 40)
+                        .frame(width: 30, height: 30)
                 }
                 .modifier(TransferActionButtonStyle())
+                .frame(width: 40, height: 40)
+                .contentShape(Rectangle())
                 .padding(8)
                 .confirmationDialog(store.t("struct.view"), isPresented: $structPickerShown, titleVisibility: .visible) {
                     ForEach(structStations, id: \.self) { name in
@@ -1734,10 +1738,10 @@ struct RouteDetailView: View {
                 Image(uiImage: img)
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 22, height: 22)
+                    .frame(width: 17, height: 17)
             } else {
                 Image(systemName: "cube")
-                    .font(.body.weight(.semibold))
+                    .font(.subheadline.weight(.semibold))
             }
         }
     }
