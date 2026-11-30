@@ -661,6 +661,106 @@ extension TransferEngine {
                         arrived: arrived)
     }
 
+    // MARK: Next-train estimate (route-detail trip card)
+
+    /// One direction's next departure at a station, estimated the
+    /// same way as the timetable page (template.html nextTrains)
+    /// and AppIntents nextTrainAnswer: the bundled timetable only
+    /// carries first/last times, so in-service departures sit on
+    /// a grid anchored at the first train with an assumed
+    /// 6-minute headway and are labelled 预估； when the next grid
+    /// slot would pass the last train the real last-train time is
+    /// used instead (isLast, no estimate label). Service-day rule
+    /// matches the web: after midnight the previous day's service
+    /// still counts until the last train.
+    struct NextTrainEstimate {
+        enum Kind { case beforeFirst, running, afterLast }
+        var kind: Kind
+        var time: String   // "HH:mm" (first / next / last train)
+        var mins: Int      // minutes until `time` (0 = arriving now)
+        var isLast: Bool   // running && `time` is the real last train
+    }
+
+    /// Pick the timetable direction entry for riding `seg` from
+    /// `station` towards `nextStation`. Loop lines resolve by
+    /// 内环/外环 (loopRing on the adjacent station pair); other
+    /// lines by the entry whose terminal sits on the travel side
+    /// of the boarding station (same rule as segOperatingAt —
+    /// the chain end is not always the timetable terminal).
+    /// Returns nil when the station/line has no usable data:
+    /// never guess.
+    func nextTrainEstimate(station: String, seg: RouteSegment,
+                           nextStation: String?, now: Date = Date()) -> NextTrainEstimate? {
+        guard !seg.virtual, let dirs = data.timetable[station]?[seg.line],
+              !dirs.isEmpty, let line = data.lines[seg.line] else { return nil }
+        var entry: TimetableDir?
+        if line.loop {
+            guard let next = nextStation,
+                  let ring = loopRing(seg.line, station, next) else { return nil }
+            entry = dirs.first(where: { $0.dir == ring })
+        } else {
+            let sts = line.stations
+            guard let fi = sts.firstIndex(of: seg.from),
+                  let ti = sts.firstIndex(of: seg.to), fi != ti else { return nil }
+            for d in dirs {
+                guard let di = sts.firstIndex(of: d.dir) else { continue }
+                if ti > fi ? di <= fi : di >= fi { continue }
+                if d.first != nil || d.last != nil { entry = d; break }
+            }
+        }
+        guard let d = entry, let f = toMin(d.first), let l = toMin(d.last) else { return nil }
+        let headway = 6.0   // assumed minutes between trains (no data)
+        let cal = Calendar.current
+        let nowM = Double(cal.component(.hour, from: now) * 60
+                          + cal.component(.minute, from: now))
+                   + Double(cal.component(.second, from: now)) / 60
+        let last = l < f ? l + 1440 : l
+        var svc = nowM
+        if svc < Double(f), svc + 1440 <= Double(last) { svc += 1440 }
+        func fmt(_ m: Double) -> String {
+            let v = ((Int(m.rounded()) % 1440) + 1440) % 1440
+            return String(format: "%02d:%02d", v / 60, v % 60)
+        }
+        if svc < Double(f) {
+            return NextTrainEstimate(kind: .beforeFirst, time: fmt(Double(f)),
+                                     mins: Int((Double(f) - svc).rounded(.up)),
+                                     isLast: false)
+        }
+        if svc > Double(last) {
+            return NextTrainEstimate(kind: .afterLast, time: fmt(Double(last)),
+                                     mins: 0, isLast: true)
+        }
+        let k = ((svc - Double(f)) / headway).rounded(.up)
+        var t = Double(f) + k * headway
+        var isLast = false
+        if t >= Double(last) { t = Double(last); isLast = true }
+        return NextTrainEstimate(kind: .running, time: fmt(t),
+                                 mins: max(0, Int((t - svc).rounded(.up))),
+                                 isLast: isLast)
+    }
+
+    /// Trip-card line for the estimate above; "" when there is no
+    /// timetable data for the station/line/direction.
+    func nextTrainText(station: String, seg: RouteSegment,
+                       nextStation: String?, now: Date = Date()) -> String {
+        guard let est = nextTrainEstimate(station: station, seg: seg,
+                                          nextStation: nextStation, now: now) else { return "" }
+        switch est.kind {
+        case .beforeFirst:
+            return t("trip.nextTrainFirst", ["t": est.time, "n": String(est.mins)])
+        case .afterLast:
+            return "\(t("tr.op.over")) · \(t("tt.last")) \(est.time)"
+        case .running:
+            if est.isLast {
+                return t("trip.nextTrainLast", ["t": est.time, "n": String(est.mins)])
+            }
+            if est.mins == 0 {
+                return t("trip.nextTrainSoon", ["t": est.time])
+            }
+            return t("trip.nextTrain", ["t": est.time, "n": String(est.mins)])
+        }
+    }
+
     func tripSegIndex(route: RouteOption, pageTripIdx: Int) -> Int {
         var acc = 0
         for i in 0..<route.segments.count {

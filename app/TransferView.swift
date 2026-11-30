@@ -1809,17 +1809,26 @@ struct RouteDetailView: View {
     @ViewBuilder
     private func tripBar(_ r: RouteOption, _ e: TransferEngine) -> some View {
         if store.pageTripIdx == nil {
-            Button {
-                store.startPageTrip()
-            } label: {
-                Text(store.t("trip.start"))
-                    .font(.headline)
-                    .foregroundColor(.white)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 48)
-                    .background(Color.accentColor, in: Capsule())
+            VStack(spacing: 6) {
+                Button {
+                    store.startPageTrip()
+                } label: {
+                    Text(store.t("trip.start"))
+                        .font(.headline)
+                        .foregroundColor(.white)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 48)
+                        .background(Color.accentColor, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                // Next train at the departure station (estimated,
+                // same grid as the timetable page).
+                if let seg = r.segments.first(where: { !$0.virtual }),
+                   let from = r.stations.first {
+                    nextTrainLine(station: from, seg: seg,
+                                  next: r.stations.dropFirst().first, e: e)
+                }
             }
-            .buttonStyle(.plain)
         } else if let info = store.currentTripInfo {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -1832,6 +1841,13 @@ struct RouteDetailView: View {
                         Text("\(store.t("trip.remain", ["n": String(info.remainStops)])) · \(store.t("trip.eta", ["n": String(info.remainMin)]))")
                             .font(.subheadline)
                             .foregroundColor(.secondary)
+                        // Next train at the station the trip has
+                        // reached (estimated, same grid as the
+                        // timetable page).
+                        if let seg = e.tripRiddenSeg(r, store.pageTripIdx ?? 0) {
+                            nextTrainLine(station: info.current, seg: seg,
+                                          next: info.next, e: e)
+                        }
                     }
                 }
                 Spacer()
@@ -1848,6 +1864,21 @@ struct RouteDetailView: View {
             }
             .padding(14)
             .modifier(TransferSolidCard())
+        }
+    }
+
+    // One secondary line with the next-train estimate, refreshed
+    // every 30 s so the minute count keeps up; renders nothing
+    // when the station/line has no timetable data.
+    private func nextTrainLine(station: String, seg: RouteSegment,
+                               next: String?, e: TransferEngine) -> some View {
+        TimelineView(.periodic(from: .now, by: 30)) { _ in
+            let txt = e.nextTrainText(station: station, seg: seg, nextStation: next)
+            if !txt.isEmpty {
+                Text(txt)
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+            }
         }
     }
 
