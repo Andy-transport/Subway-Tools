@@ -71,6 +71,18 @@ func realMapDisplayCoord(lat: Double, lng: Double) -> CLLocationCoordinate2D {
     return CLLocationCoordinate2D(latitude: lat + dLat, longitude: lng + dLng)
 }
 
+// Zoom gates for the station dots / name labels (latitude span,
+// degrees). At the full-city framing the padded span runs
+// ~0.32–1.39° across the 29 cities (洛阳 0.14° and 石家庄 0.22°
+// are the small-network exceptions), and hundreds of dots merge
+// into one blob — so the city view shows lines only. Dots appear
+// once the user zooms to district level (span < 0.3°, ≈33 km
+// tall); name labels need the tighter zoom they already had
+// (span < 0.16°). The selected station's dot always shows, so
+// the user can still find the station whose card is open.
+let realMapPinSpanThreshold: CLLocationDegrees = 0.3
+let realMapLabelSpanThreshold: CLLocationDegrees = 0.16
+
 protocol RealMapBridge: AnyObject {
     var realMapCurrentCity: String { get }
     var realMapSettingsStore: SettingsStore? { get }
@@ -287,6 +299,10 @@ struct RealMapHomeView: View {
 struct RealMap17View: View {
     @EnvironmentObject var store: RealMapStore
     @State private var position: MapCameraPosition = .automatic
+    /// Station dots only when zoomed in past the pin threshold —
+    /// the full-city view shows lines only (dots would pile up).
+    /// The selected station's dot always shows.
+    @State private var showPins = false
     /// Station-name labels only when zoomed in enough that they
     /// don't pile up (city-wide view shows dots only).
     @State private var showLabels = false
@@ -297,7 +313,7 @@ struct RealMap17View: View {
                 MapPolyline(coordinates: path.coords)
                     .stroke(transferColor(fromHex: path.colorHex), lineWidth: 3)
             }
-            ForEach(store.stationPins()) { pin in
+            ForEach(store.stationPins().filter { showPins || store.selected == $0.name }) { pin in
                 Annotation(pin.name, coordinate: pin.coord, anchor: .center) {
                     RealMapPinView(pin: pin, selected: store.selected == pin.name,
                                    showLabel: showLabels || store.selected == pin.name)
@@ -310,7 +326,10 @@ struct RealMap17View: View {
         .onAppear { fitCity() }
         .onChange(of: store.dataVersion) { _, _ in fitCity() }
         .onMapCameraChange(frequency: .continuous) { context in
-            let show = context.region.span.latitudeDelta < 0.16
+            let span = context.region.span.latitudeDelta
+            let pins = span < realMapPinSpanThreshold
+            if pins != showPins { showPins = pins }
+            let show = span < realMapLabelSpanThreshold
             if show != showLabels { showLabels = show }
         }
     }
@@ -339,6 +358,10 @@ struct RealMap16View: UIViewRepresentable {
 
     func updateUIView(_ map: MKMapView, context: Context) {
         context.coordinator.reload(map, force: false)
+        // Selection changes arrive here (reload skips when the
+        // data version is unchanged), so re-apply dot/label
+        // visibility against the current selection too.
+        context.coordinator.applyPinVisibility(map)
     }
 
     final class Coordinator: NSObject, MKMapViewDelegate {
@@ -363,6 +386,26 @@ struct RealMap16View: UIViewRepresentable {
             }
             if let r = store.cityRegion() {
                 map.setRegion(r, animated: false)
+            }
+        }
+
+        /// Station dots only when zoomed in past the pin
+        /// threshold (full-city view = lines only); the selected
+        /// station's dot always shows. Name labels keep their
+        /// tighter gate, and the selected station's label shows
+        /// too (same rule as the iOS 17 path).
+        func applyPinVisibility(_ map: MKMapView) {
+            let span = map.region.span.latitudeDelta
+            let showPins = span < realMapPinSpanThreshold
+            let showLabels = span < realMapLabelSpanThreshold
+            for ann in map.annotations {
+                guard let a = ann as? RealMapAnnotation,
+                      let v = map.view(for: a) else { continue }
+                let selected = store.selected == a.pin.name
+                v.isHidden = !(showPins || selected)
+                if let label = v.subviews.first(where: { $0.tag == 77 }) {
+                    label.isHidden = !(showLabels || selected)
+                }
             }
         }
 
@@ -402,18 +445,17 @@ struct RealMap16View: UIViewRepresentable {
             label.text = ann.pin.name
             label.sizeToFit()
             label.frame.origin = CGPoint(x: (d - label.frame.width) / 2, y: d + 1)
-            label.isHidden = mapView.region.span.latitudeDelta >= 0.16
+            // Dot/label zoom gates (selected station always
+            // shows its dot and label).
+            let span = mapView.region.span.latitudeDelta
+            let selected = store.selected == ann.pin.name
+            view.isHidden = !(span < realMapPinSpanThreshold || selected)
+            label.isHidden = !(span < realMapLabelSpanThreshold || selected)
             return view
         }
 
         func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
-            let show = mapView.region.span.latitudeDelta < 0.16
-            for ann in mapView.annotations {
-                if let v = mapView.view(for: ann),
-                   let label = v.subviews.first(where: { $0.tag == 77 }) {
-                    label.isHidden = !show
-                }
-            }
+            applyPinVisibility(mapView)
         }
 
         func mapView(_ mapView: MKMapView, didSelect view: MKAnnotationView) {
