@@ -420,8 +420,11 @@ struct FirstLastTrainView: View {
     }
 
     /// Static-widget station stepper (2026-11-30): 上一站 /
-    /// 下一站 buttons cycling through ALL stations of the
-    /// widget's city (user clarified: no line-level stepping).
+    /// 下一站 buttons cycling along the CURRENT line's
+    /// station order (routes.json sequence via the index's
+    /// lineStations; the persisted line key keeps an
+    /// interchange station stepping on the same line — there
+    /// is no line-switching UI, per the user's "不包括线路").
     /// Interactive widgets need iOS 17+ (Button(intent:));
     /// below that the row is omitted and the static widget
     /// keeps showing its stored station. Only rendered when
@@ -765,8 +768,9 @@ struct FirstLastStaticProvider: TimelineProvider {
     // The widget's city stays Beijing (the static widget has
     // no configuration UI); the STATION within it is
     // user-steppable since 2026-11-30 (StaticWidgetStationStore
-    // + StaticStationStepIntent below — station-level only,
-    // no line stepping, per user clarification). 安贞门
+    // + StaticStationStepIntent below — steps along the
+    // current line's station order; no line-switching UI,
+    // per user clarification). 安贞门
     // remains the fallback station when nothing is stored yet.
     private let cityKey = StaticWidgetStationStore.cityKey
     private let stationName = StaticWidgetStationStore.defaultStationName
@@ -867,17 +871,22 @@ struct FirstLastStaticWidget: Widget {
 // MARK: - Static-widget station stepping (2026-11-30)
 //
 // User request: the static widget should let the user pick
-// its station ("自己选择车站"), station-level only — no
-// line stepping (user clarification "不包括线路"). Two
-// buttons cycle through ALL stations of the widget's city
-// in the index's stable order. State lives in the
-// EXTENSION's own UserDefaults.standard (no suiteName, no
-// App Group — the appex has no App Group entitlement and
-// its data path is the bundled timetable/ anyway).
-// Interactive widget buttons need iOS 17+; the intent is
-// gated, and FirstLastTrainView only renders the buttons
-// inside an #available check, so 16.1 keeps the old
-// read-only static widget.
+// its station ("自己选择车站") directly on the widget.
+// Two buttons step 上一站/下一站 along the CURRENT line's
+// station order (routes.json sequence, carried into the
+// appex in timetable/index.json's lineStations field);
+// there is no line-switching UI (user clarification
+// "不包括线路") — the line is whichever line the current
+// station was reached on, persisted alongside the station
+// so an interchange station keeps stepping on the same
+// line. State lives in the EXTENSION's own
+// UserDefaults.standard (no suiteName, no App Group — the
+// appex has no App Group entitlement and its data path is
+// the bundled timetable/ anyway). Interactive widget
+// buttons need iOS 17+; the intent is gated, and
+// FirstLastTrainView only renders the buttons inside an
+// #available check, so 16.1 keeps the old read-only
+// static widget.
 
 enum StaticWidgetStationStore {
     /// The static widget's fixed city (it has no
@@ -888,45 +897,94 @@ enum StaticWidgetStationStore {
     static let defaultStationName = "安贞门"
 
     private static let cityStoreKey = "staticWidget.city"
+    /// Legacy (pre-line-order) selection: index into the
+    /// city station list. Still written on every step so a
+    /// rollback build keeps the same station; read only as
+    /// a migration fallback when no station name is stored.
     private static let indexStoreKey = "staticWidget.stationIndex"
+    private static let stationStoreKey = "staticWidget.stationName"
+    private static let lineStoreKey = "staticWidget.lineKey"
 
     /// All stations of the widget's city, in the timetable
-    /// index's order (stable across launches).
+    /// index's order (stable across launches). Fallback
+    /// sequence when no per-line order is available.
     static func stations() -> [String] {
         WidgetData.allStations().filter { $0.city == cityKey }.map { $0.station }
     }
 
-    /// Index of the currently selected station. Falls back
-    /// to the default station (else the first) when nothing
-    /// is stored, the stored city differs, or the stored
-    /// index is out of range.
-    static func currentIndex(stations: [String]) -> Int {
+    private struct Selection {
+        let station: String
+        let lineKey: String?
+        /// The sequence stepping walks: the current line's
+        /// stations in line order, or the whole city list
+        /// when no line sequence is available.
+        let sequence: [String]
+    }
+
+    /// Resolve the persisted selection. Station: stored
+    /// name (validated against the city list), else the
+    /// legacy stored index, else the default station. Line:
+    /// the stored line key when its sequence still contains
+    /// the station, else the station's first line in display
+    /// order (WidgetData.lineKeys).
+    private static func selection() -> Selection? {
+        let cityStations = stations()
+        guard !cityStations.isEmpty else { return nil }
         let defaults = UserDefaults.standard
-        if defaults.string(forKey: cityStoreKey) == cityKey,
-           let idx = defaults.object(forKey: indexStoreKey) as? Int,
-           stations.indices.contains(idx) {
-            return idx
+        let storedCityMatches = defaults.string(forKey: cityStoreKey) == cityKey
+        var station: String? = nil
+        if storedCityMatches,
+           let name = defaults.string(forKey: stationStoreKey),
+           cityStations.contains(name) {
+            station = name
         }
-        return stations.firstIndex(of: defaultStationName) ?? 0
+        if station == nil, storedCityMatches,
+           let idx = defaults.object(forKey: indexStoreKey) as? Int,
+           cityStations.indices.contains(idx) {
+            station = cityStations[idx]
+        }
+        let name = station ?? (cityStations.contains(defaultStationName) ? defaultStationName : cityStations[0])
+        var lineKey: String? = nil
+        if storedCityMatches, let storedLine = defaults.string(forKey: lineStoreKey),
+           WidgetData.lineStationSequence(city: cityKey, lineKey: storedLine).contains(name) {
+            lineKey = storedLine
+        }
+        if lineKey == nil {
+            lineKey = WidgetData.lineKeys(city: cityKey, station: name).first
+        }
+        let lineSequence = lineKey.map { WidgetData.lineStationSequence(city: cityKey, lineKey: $0) } ?? []
+        return Selection(station: name,
+                         lineKey: lineKey,
+                         sequence: lineSequence.contains(name) ? lineSequence : cityStations)
     }
 
     static func currentStation() -> String? {
-        let list = stations()
-        guard !list.isEmpty else { return nil }
-        return list[currentIndex(stations: list)]
+        selection()?.station
     }
 
-    /// Move the selection by `delta` stations, wrapping
-    /// around, and persist it.
+    /// Move the selection by `delta` stations along the
+    /// current line's order (wrapping around — for loop
+    /// lines the wrap is the real adjacency; for others it
+    /// jumps terminus to terminus), and persist station +
+    /// line so the next timeline reload shows the same
+    /// station on the same line.
     static func step(delta: Int) {
-        let list = stations()
-        guard !list.isEmpty else { return }
-        let cur = currentIndex(stations: list)
-        let next = ((cur + delta) % list.count + list.count) % list.count
+        guard let sel = selection(),
+              let cur = sel.sequence.firstIndex(of: sel.station) else { return }
+        let next = ((cur + delta) % sel.sequence.count + sel.sequence.count) % sel.sequence.count
+        let name = sel.sequence[next]
         let defaults = UserDefaults.standard
-        defaults.set(next, forKey: indexStoreKey)
         defaults.set(cityKey, forKey: cityStoreKey)
-        firstLastLog.notice("static step delta=\(delta) station=\(list[next], privacy: .public) index=\(next)")
+        defaults.set(name, forKey: stationStoreKey)
+        if let lineKey = sel.lineKey {
+            defaults.set(lineKey, forKey: lineStoreKey)
+        } else {
+            defaults.removeObject(forKey: lineStoreKey)
+        }
+        if let legacy = stations().firstIndex(of: name) {
+            defaults.set(legacy, forKey: indexStoreKey)
+        }
+        firstLastLog.notice("static step delta=\(delta) station=\(name, privacy: .public) line=\(sel.lineKey ?? "none", privacy: .public) index=\(next)")
     }
 }
 

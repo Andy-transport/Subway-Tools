@@ -42,6 +42,13 @@ enum WidgetData {
     private static var lineNames: [String: [String: String]] = [:]
     private static var lineColors: [String: [String: String]] = [:]
     private static var cityStations: [String: [String]] = [:]
+    /// Per-line station sequences in line order (city -> line
+    /// key -> stations), from the index's lineStations field
+    /// (build.sh generates it from routes.json). The static
+    /// widget's 上一站/下一站 stepping follows these; an index
+    /// without the field (older build) leaves this empty and
+    /// stepping falls back to the city station list.
+    private static var lineStationSequences: [String: [String: [String]]] = [:]
     private static var allStationsCache: [(city: String, station: String)]? = nil
     private static var timetableCache: [String: [String: [String: [DirEntry]]]] = [:]
 
@@ -98,6 +105,7 @@ enum WidgetData {
         var lines: [String: [String: String]] = [:]
         var colors: [String: [String: String]] = [:]
         var stations: [String: [String]] = [:]
+        var sequences: [String: [String: [String]]] = [:]
         if let url = Bundle.main.url(forResource: "index", withExtension: "json", subdirectory: "timetable"),
            let data = try? Data(contentsOf: url),
            let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] {
@@ -107,6 +115,13 @@ enum WidgetData {
                 lines[city] = (entry["lines"] as? [String: String]) ?? [:]
                 colors[city] = (entry["colors"] as? [String: String]) ?? [:]
                 stations[city] = (entry["stations"] as? [String]) ?? []
+                if let rawSeq = entry["lineStations"] as? [String: Any] {
+                    var byLine: [String: [String]] = [:]
+                    for (line, rawStations) in rawSeq {
+                        byLine[line] = (rawStations as? [String]) ?? []
+                    }
+                    sequences[city] = byLine
+                }
             }
         }
         lock.lock()
@@ -115,6 +130,7 @@ enum WidgetData {
             lineNames = lines
             lineColors = colors
             cityStations = stations
+            lineStationSequences = sequences
             indexLoaded = true
         }
         lock.unlock()
@@ -218,6 +234,39 @@ enum WidgetData {
         lock.lock()
         defer { lock.unlock() }
         return (cityStations[city] ?? []).contains(station)
+    }
+
+    /// One line's stations in line order (routes.json order,
+    /// carried in the index's lineStations field). Filtered to
+    /// the city's known station list so stepping never lands
+    /// on a station the index does not carry. Empty when the
+    /// index has no sequence for the line (older index) —
+    /// callers fall back to the city station list.
+    static func lineStationSequence(city: String, lineKey: String) -> [String] {
+        loadIndex()
+        lock.lock()
+        let seq = lineStationSequences[city]?[lineKey] ?? []
+        let known = Set(cityStations[city] ?? [])
+        lock.unlock()
+        if known.isEmpty { return seq }
+        return seq.filter { known.contains($0) }
+    }
+
+    /// Line keys serving one station, in display order: the
+    /// timetable's lines first (same order as lines()), then
+    /// any sequence-only lines (station in the routes sequence
+    /// but without timetable data). The static widget steps
+    /// along the first of these unless a line was persisted.
+    static func lineKeys(city: String, station: String) -> [String] {
+        var keys = lines(city: city, station: station).map { $0.key }
+        loadIndex()
+        lock.lock()
+        let byLine = lineStationSequences[city] ?? [:]
+        lock.unlock()
+        for key in sortedLineKeys(Array(byLine.keys)) where (byLine[key] ?? []).contains(station) && !keys.contains(key) {
+            keys.append(key)
+        }
+        return keys
     }
 
     /// Line keys in display order: numeric keys ascending first,

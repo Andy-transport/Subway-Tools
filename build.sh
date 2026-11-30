@@ -482,7 +482,11 @@ for key, name, folder in CITIES:
     stations = load(os.path.join(folder, "stations.json"))
     lines = {k: (v.get("name") or k) for k, v in (routes.get("lines") or {}).items()}
     colors = {k: (v.get("color") or "") for k, v in (routes.get("lines") or {}).items()}
-    index[key] = {"name": name, "lines": lines, "colors": colors, "stations": [s["n"] for s in stations]}
+    # Per-line station sequences in line order (routes.json):
+    # the static widget's 上一站/下一站 buttons step along the
+    # current line's order (WidgetData.lineStationSequence).
+    line_stations = {k: (v.get("stations") or []) for k, v in (routes.get("lines") or {}).items()}
+    index[key] = {"name": name, "lines": lines, "colors": colors, "stations": [s["n"] for s in stations], "lineStations": line_stations}
 out = "build/Payload/Subway Tools.app/timetable/index.json"
 with open(out, "w", encoding="utf-8") as f:
     json.dump(index, f, ensure_ascii=False)
