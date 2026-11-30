@@ -2008,6 +2008,9 @@ struct SiriView: View {
     @EnvironmentObject var store: SettingsStore
     @Environment(\.colorScheme) var colorScheme
     @State private var showHelp = false
+    /// City engine for the armed-alert line badge (same
+    /// NativeCityDataCache load as FlowView); nil until loaded.
+    @State private var engine: TransferEngine?
     private let shortcutIDs = ["openApp", "firstTrain", "lastTrain", "lastTrainAlert", "nextTrainArrival", "planRoute",
                                "nearestStation", "timetable", "lineMap", "diagram"]
     // iCloud shortcut links (user-provided 2026-11-29). Rows listed here open
@@ -2089,11 +2092,52 @@ struct SiriView: View {
                     }
                     .padding(.vertical, 2)
                 }
+                // Currently armed alert (set via Siri's 末班车通知）:
+                // line badge + station + last-train time, with a
+                // 关闭 button that cancels the pending notifications.
+                // Separate row so its button never conflicts with
+                // the card's own tap (openLastTrainAlertShortcut).
+                if let alert = store.lastTrainAlert {
+                    HStack(spacing: 10) {
+                        alertLineBadge(alert.line)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(alert.station).font(.subheadline).foregroundColor(.primary)
+                            Text(store.t("siri.notif.current",
+                                         vars: ["dir": alert.dir, "time": alert.time]))
+                                .font(.caption).foregroundColor(.secondary)
+                        }
+                        Spacer()
+                        Button(store.t("siri.notif.off")) { store.cancelLastTrainAlert() }
+                            .buttonStyle(.borderless)
+                            .foregroundColor(.red)
+                    }
+                    .padding(.vertical, 2)
+                }
             }
         }
         .navigationTitle(store.t("more.siri"))
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { store.refreshNotifStatus() }
+        .onAppear {
+            store.refreshNotifStatus()
+            store.refreshLastTrainAlert()
+            NativeCityDataCache.shared.load(store.city) { data in
+                if let data = data {
+                    engine = TransferEngine(data: data, lang: store.effectiveLanguage)
+                }
+            }
+        }
+    }
+
+    /// Official-colour line badge for the armed alert's line
+    /// (same flowLineChip lookup as FlowView; unknown lines get
+    /// the grey fallback chip). Empty until the city data loads.
+    @ViewBuilder private func alertLineBadge(_ name: String) -> some View {
+        if let e = engine {
+            let chip = e.flowLineChip(name)
+            LineBadgeView(parts: e.badgeParts(lineKey: chip.key,
+                                              lineName: chip.key.isEmpty ? name : nil),
+                          colorHex: chip.color, textHex: chip.text)
+        }
     }
 }
 

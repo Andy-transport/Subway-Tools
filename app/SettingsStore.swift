@@ -40,6 +40,19 @@ import UserNotifications
 //    save/logout back into the web's localStorage. On first use it
 //    migrates any profile already saved by the web.
 
+/// The currently armed last-train alert, as stored by
+/// SubwayNotify (AppIntents.swift) under UserDefaults key
+/// "metro-lastTrainAlert" when the user sets one via Siri.
+/// `line` is the line's display name; `date` is the last
+/// train's departure time.
+struct LastTrainAlertState {
+    let station: String
+    let line: String
+    let dir: String
+    let time: String
+    let date: Date
+}
+
 enum SettingsLanguage: String, CaseIterable {
     case system
     case zhHans = "zh-Hans"
@@ -121,6 +134,11 @@ final class SettingsStore: ObservableObject {
     /// Last-train notification authorization (26H08: the 通用 row shows
     /// live status; refreshed on page appear + after every request).
     @Published var notifStatus: UNAuthorizationStatus = .notDetermined
+    /// Currently armed last-train alert (set via Siri's 末班车通知
+    /// or a last-train query), read from the UserDefaults state
+    /// SubwayNotify stores in AppIntents.swift. Shown on the Siri
+    /// page's 「开启末班车通知」 card with a 关闭 button.
+    @Published var lastTrainAlert: LastTrainAlertState? = nil
     @Published var showFullVersion: Bool = false
     // 26H06 additions: timed theme + Liquid Glass sliders (percent).
     @Published var themeLightAt: String = "07:00"
@@ -496,6 +514,48 @@ final class SettingsStore: ObservableObject {
         case .denied: return t("more.loc.denied")
         default: return t("more.loc.unknown")
         }
+    }
+
+    /// Reload the armed last-train alert from the UserDefaults
+    /// state SubwayNotify (AppIntents.swift) writes when an
+    /// alert is set via Siri: key "metro-lastTrainAlert", fields
+    /// station / line / dir / time / date. An alert whose
+    /// departure has already passed counts as no alert (and the
+    /// stale state is cleared).
+    func refreshLastTrainAlert() {
+        let key = "metro-lastTrainAlert"
+        guard let d = UserDefaults.standard.dictionary(forKey: key),
+              let station = d["station"] as? String,
+              let line = d["line"] as? String,
+              let dir = d["dir"] as? String,
+              let time = d["time"] as? String,
+              let ts = d["date"] as? Double else {
+            lastTrainAlert = nil
+            return
+        }
+        let date = Date(timeIntervalSince1970: ts)
+        guard date > Date() else {
+            UserDefaults.standard.removeObject(forKey: key)
+            lastTrainAlert = nil
+            return
+        }
+        lastTrainAlert = LastTrainAlertState(station: station, line: line,
+                                             dir: dir, time: time, date: date)
+    }
+
+    /// 关闭 button on the Siri page's alert card: remove the
+    /// pending last-train notifications (identifiers match the
+    /// ones SubwayNotify schedules) and clear the stored state.
+    func cancelLastTrainAlert() {
+        if let a = lastTrainAlert {
+            UNUserNotificationCenter.current()
+                .removePendingNotificationRequests(withIdentifiers: [
+                    "lasttrain-warn-\(a.station)-\(a.time)",
+                    "lasttrain-now-\(a.station)",
+                ])
+        }
+        UserDefaults.standard.removeObject(forKey: "metro-lastTrainAlert")
+        lastTrainAlert = nil
     }
 
     /// 「开启末班车通知」permission step (26H08): always gives feedback.

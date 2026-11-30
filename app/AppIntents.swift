@@ -102,7 +102,7 @@ enum SubwayShortcutID: String, CaseIterable {
         case .openApp: return "打开城轨通"
         case .firstTrain: return "查询首班车"
         case .lastTrain: return "查询末班车"
-        case .lastTrainAlert: return "末班车提醒"
+        case .lastTrainAlert: return "末班车通知"
         case .nextTrainArrival: return "列车还有多久到站"
         case .planRoute: return "规划路线"
         case .nearestStation: return "最近的车站"
@@ -1259,6 +1259,45 @@ struct FirstTrainIntent: AppIntent {
 // server, no push. Silent when notification permission is not
 // granted (the Siri settings page offers the permission ask).
 enum SubwayNotify {
+    /// Stored state of the currently armed last-train alert
+    /// (2026-12-01): the Siri page's 「开启末班车通知」 card
+    /// reads this to show which line/station the alert is for
+    /// and to offer a 关闭 (cancel) button. UserDefaults.standard
+    /// is shared between the intents and the app (same process /
+    /// container). Keys: station, line (display name), dir, time
+    /// ("HH:mm"), date (departure, seconds since 1970). The
+    /// SettingsStore side reads the same key with the same field
+    /// names — keep both in sync. This file is also compiled
+    /// alone for the AppIntents harvest, so the state code here
+    /// stays self-contained (no app-side types).
+    static let alertStateKey = "metro-lastTrainAlert"
+
+    static func storedAlert() -> [String: Any]? {
+        UserDefaults.standard.dictionary(forKey: alertStateKey)
+    }
+
+    static func clearStoredAlert() {
+        UserDefaults.standard.removeObject(forKey: alertStateKey)
+    }
+
+    /// Notification identifiers for a stored alert (must match
+    /// the ones used when scheduling in lastTrainAlerts).
+    static func alertIdentifiers(station: String, time: String) -> [String] {
+        ["lasttrain-warn-\(station)-\(time)", "lasttrain-now-\(station)"]
+    }
+
+    /// Cancel the currently armed alert: drop its pending
+    /// notifications and clear the stored state.
+    static func cancelLastTrainAlert() {
+        if let s = storedAlert(),
+           let station = s["station"] as? String,
+           let time = s["time"] as? String {
+            UNUserNotificationCenter.current()
+                .removePendingNotificationRequests(withIdentifiers: alertIdentifiers(station: station, time: time))
+        }
+        clearStoredAlert()
+    }
+
     static func lastTrainAlerts(station: String) async {
         guard let next = SubwayTimetable.nextLastTrain(station: station) else { return }
         let center = UNUserNotificationCenter.current()
@@ -1279,7 +1318,28 @@ enum SubwayNotify {
             warn.interruptionLevel = .timeSensitive
             let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: warnDate)
             let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
+            // Replace any previously armed alert: drop its
+            // pending warning first (its identifier carries the
+            // old station/time, so it would otherwise linger).
+            if let old = storedAlert(),
+               let oldStation = old["station"] as? String,
+               let oldTime = old["time"] as? String,
+               !(oldStation == station && oldTime == next.time) {
+                center.removePendingNotificationRequests(withIdentifiers: alertIdentifiers(station: oldStation, time: oldTime))
+            }
             try? await center.add(UNNotificationRequest(identifier: "lasttrain-warn-\(station)-\(next.time)", content: warn, trigger: trigger))
+            UserDefaults.standard.set([
+                "station": station,
+                "line": next.line,
+                "dir": next.dir,
+                "time": next.time,
+                "date": next.date.timeIntervalSince1970,
+            ], forKey: alertStateKey)
+        } else {
+            // No warning could be scheduled (departure too
+            // close): nothing pending to cancel later, so no
+            // stored state either.
+            cancelLastTrainAlert()
         }
     }
 }
@@ -1319,8 +1379,8 @@ struct LastTrainIntent: AppIntent {
 // perform() clears the record so the other station intents are
 // never filtered.
 struct LastTrainAlertIntent: AppIntent {
-    static var title: LocalizedStringResource = "末班车提醒"
-    static var description = IntentDescription("为所选车站开启末班车提醒：先通知还剩几分钟，临近发车再提醒一次")
+    static var title: LocalizedStringResource = "末班车通知"
+    static var description = IntentDescription("为所选车站开启末班车通知：先通知还剩几分钟，临近发车再提醒一次")
 
     @available(iOS 26.0, *)
     static let supportedModes: IntentModes = .background
@@ -1333,7 +1393,7 @@ struct LastTrainAlertIntent: AppIntent {
     var station: StationEntity
 
     static var parameterSummary: some ParameterSummary {
-        Summary("为\(\.$station)开启末班车提醒")
+        Summary("为\(\.$station)开启末班车通知")
     }
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
@@ -1373,7 +1433,7 @@ struct LastTrainAlertIntent: AppIntent {
             return .result(dialog: IntentDialog("\(station.name)今天的末班车已经开走了，不用提醒了。"))
         }
         await SubwayNotify.lastTrainAlerts(station: station.name)
-        return .result(dialog: IntentDialog("已为\(station.name)开启末班车提醒：\(next.line)往\(next.dir)末班车\(next.time)，还剩\(next.minutes)分钟。"))
+        return .result(dialog: IntentDialog("已为\(station.name)开启末班车通知：\(next.line)往\(next.dir)末班车\(next.time)，还剩\(next.minutes)分钟。"))
     }
 }
 
@@ -1594,8 +1654,8 @@ struct SubwayToolsShortcuts: AppShortcutsProvider {
         )
         AppShortcut(
             intent: LastTrainAlertIntent(),
-            phrases: ["用城轨通末班车提醒", "城轨通末班车提醒", "\(.applicationName)末班车提醒", "用城轨通为\(\.$station)开启末班车提醒", "为\(\.$station)开启末班车提醒", "\(.applicationName)为\(\.$station)末班车提醒", "末班车提醒"],
-            shortTitle: "末班车提醒",
+            phrases: ["用城轨通末班车通知", "城轨通末班车通知", "\(.applicationName)末班车通知", "用城轨通为\(\.$station)开启末班车通知", "为\(\.$station)开启末班车通知", "\(.applicationName)为\(\.$station)末班车通知", "末班车通知"],
+            shortTitle: "末班车通知",
             systemImageName: "bell"
         )
         AppShortcut(
