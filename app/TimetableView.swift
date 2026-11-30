@@ -1,0 +1,696 @@
+import UIKit
+import SwiftUI
+import Combine
+
+// MARK: - Native Timetable page (时刻表 tab -> SwiftUI, SDK 27.2)
+//
+// Mirrors the web timetable panel (web/template.html #timetablePanel)
+// state for state: line list (+ station matches under a query),
+// station detail (per-line first/last, operating badge, next-train
+// estimates, last-train countdown, reserved structures, notes) and
+// line detail (stations in order with first/last). Data is the same
+// bundled JSON the web inlines (transfer/<city>/*.json +
+// timetable/<city>.json) via TransferEngine; estimates stay labelled
+// 预估 exactly like the web. Service alerts come from the web's own
+// visibleServiceAlerts() over the bridge so the feed logic (fetch +
+// cache + expiry) stays single-sourced in the web page.
+
+protocol TimetableBridge: AnyObject {
+    var timetableCurrentCity: String { get }
+    var timetableSettingsStore: SettingsStore? { get }
+    func timetableEvaluateJS(_ js: String, completion: ((Any?) -> Void)?)
+    func timetableClose()
+}
+
+final class TimetableStore: ObservableObject {
+    weak var bridge: TimetableBridge?
+
+    private(set) var engine: TransferEngine?
+    @Published var dataReady = false
+    @Published var dataVersion = 0
+    private var loadGeneration = 0
+
+    @Published var city: String = "bj"
+    @Published var query: String = "" {
+        didSet {
+            // Web watcher: editing the query while a station
+            // timetable is open returns to the results list
+            // (pickTtStation keeps the query untouched).
+            if query != oldValue, station != nil { station = nil }
+        }
+    }
+    @Published var lineKey: String?
+    @Published var station: String?
+    @Published var alerts: [ServiceAlertItem] = []
+
+    // Deep-link requests that arrive before the data is ready.
+    private var pendingStationName: String?
+    private var pendingQuery: String?
+
+    func t(_ key: String, _ vars: [String: String] = [:]) -> String {
+        if let e = engine { return e.t(key, vars) }
+        let lang = bridge?.timetableSettingsStore?.effectiveLanguage ?? .zhHans
+        return SettingsStrings.t(key, lang: lang, vars: vars)
+    }
+
+    // MARK: Shell sync
+
+    func syncFromShell() {
+        guard let bridge = bridge else { return }
+        let c = bridge.timetableCurrentCity
+        if c != city || engine == nil {
+            cityDidChange(c)
+        } else {
+            syncEngineLang()
+        }
+        fetchAlerts()
+    }
+
+    func syncEngineLang() {
+        guard let e = engine, let ss = bridge?.timetableSettingsStore else { return }
+        let lang = ss.effectiveLanguage
+        if e.lang != lang {
+            e.lang = lang
+            dataVersion += 1
+        }
+    }
+
+    private func cityDidChange(_ c: String) {
+        city = c
+        query = ""
+        lineKey = nil
+        station = nil
+        alerts = []
+        loadCity(c)
+    }
+
+    private func loadCity(_ c: String) {
+        dataReady = false
+        loadGeneration += 1
+        let gen = loadGeneration
+        NativeCityDataCache.shared.load(c) { [weak self] data in
+            guard let self = self, gen == self.loadGeneration else { return }
+            if let data = data {
+                let lang = self.bridge?.timetableSettingsStore?.effectiveLanguage ?? .zhHans
+                self.engine = TransferEngine(data: data, lang: lang)
+                self.dataReady = true
+                self.dataVersion += 1
+                self.applyPending()
+            } else {
+                self.dataReady = false
+            }
+        }
+    }
+
+    // MARK: Service alerts (web visibleServiceAlerts)
+
+    func fetchAlerts() {
+        bridge?.timetableEvaluateJS(
+            "JSON.stringify(window.metroApp ? window.metroApp.visibleServiceAlerts() : [])"
+        ) { [weak self] result in
+            guard let s = result as? String else { return }
+            let items = ServiceAlertItem.parse(s)
+            DispatchQueue.main.async { self?.alerts = items }
+        }
+    }
+
+    // MARK: Deep links
+
+    /// subwaymotion://first-train|last-train?station=X — resolve
+    /// like the web: found opens the station timetable; not found
+    /// prefills the search so the user picks from the list.
+    func openStationDeepLink(_ name: String) {
+        if dataReady, let e = engine {
+            if let st = e.resolveStation(name) {
+                station = st.n
+                lineKey = nil
+            } else {
+                station = nil
+                lineKey = nil
+                query = name
+            }
+        } else {
+            pendingStationName = name
+        }
+    }
+
+    /// subwaymotion://timetable?line=X — filter the line list.
+    func applyDeepLinkQuery(_ q: String) {
+        if dataReady {
+            station = nil
+            lineKey = nil
+            query = q
+        } else {
+            pendingQuery = q
+        }
+    }
+
+    private func applyPending() {
+        if let q = pendingQuery {
+            pendingQuery = nil
+            applyDeepLinkQuery(q)
+        }
+        if let name = pendingStationName {
+            pendingStationName = nil
+            openStationDeepLink(name)
+        }
+    }
+
+    // MARK: Picks (web pickTtLine / pickTtStation)
+
+    func pickLine(_ key: String) {
+        lineKey = key
+        station = nil
+        query = ""
+    }
+
+    func pickStation(_ st: TransferStation) {
+        station = st.n
+    }
+
+    func backToList(clearQuery: Bool) {
+        station = nil
+        lineKey = nil
+        if clearQuery { query = "" }
+    }
+}
+
+// MARK: - Views
+
+struct TimetableHomeView: View {
+    @EnvironmentObject var store: TimetableStore
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var pageBackground: Color {
+        colorScheme == .dark ? .black : .white
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            header
+            if store.dataReady, let e = store.engine {
+                content(engine: e)
+            } else {
+                Spacer()
+                ProgressView()
+                Spacer()
+            }
+        }
+        .background(pageBackground)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .navigationBar)
+    }
+
+    // Web .sp-head: search pill + 取消.
+    private var header: some View {
+        HStack(spacing: 10) {
+            HStack(spacing: 6) {
+                Image(systemName: "clock")
+                    .foregroundColor(.secondary)
+                TextField(store.lineKey != nil ? store.t("tt.phStation") : store.t("tt.phLine"),
+                          text: $store.query)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+                    .submitLabel(.search)
+                if !store.query.isEmpty {
+                    Button {
+                        store.query = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundColor(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
+            .background(Color(uiColor: .secondarySystemBackground),
+                        in: RoundedRectangle(cornerRadius: 10))
+            Button(store.t("search.cancel")) {
+                store.bridge?.timetableClose()
+            }
+            .buttonStyle(.plain)
+            .foregroundColor(.accentColor)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+        .padding(.bottom, 8)
+    }
+
+    @ViewBuilder
+    private func content(engine e: TransferEngine) -> some View {
+        if let station = store.station {
+            TimetableStationView(engine: e, station: station)
+        } else if let key = store.lineKey {
+            TimetableLineView(engine: e, lineKey: key)
+        } else {
+            listView(engine: e)
+        }
+    }
+
+    // MARK: List state (web .tt-list-wrap)
+
+    private func listView(engine e: TransferEngine) -> some View {
+        let lines = e.ttLineFiltered(query: store.query)
+        let stations = e.ttStationFiltered(query: store.query)
+        return ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                alertsSection
+                Text(store.query.isEmpty
+                     ? store.t("tt.totalLines", ["n": String(e.ttLineList().count)])
+                     : store.t("tt.foundLines", ["n": String(lines.count)]))
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                ForEach(lines, id: \.key) { ln in
+                    Button {
+                        store.pickLine(ln.key)
+                    } label: {
+                        HStack(spacing: 10) {
+                            LineBadgeView(parts: e.badgeParts(lineKey: ln.key, lineName: ln.name),
+                                          colorHex: ln.color, textHex: ln.text)
+                            Text(ln.loop ? store.t("tt.loop")
+                                 : (e.stNameStr(ln.stations.first ?? "") + " — " + e.stNameStr(ln.stations.last ?? "")))
+                                .font(.subheadline)
+                                .foregroundColor(.secondary)
+                                .lineLimit(1)
+                            Spacer()
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 10)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    Divider().padding(.leading, 16)
+                }
+                if lines.isEmpty && stations.isEmpty {
+                    Text(store.t("tt.noLines"))
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 24)
+                }
+                if !stations.isEmpty {
+                    Text(store.t("tt.stationSection"))
+                        .font(.footnote)
+                        .foregroundColor(.secondary)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 8)
+                    ForEach(stations, id: \.n) { st in
+                        Button {
+                            store.pickStation(st)
+                        } label: {
+                            HStack(spacing: 10) {
+                                Text(e.stName(st))
+                                    .font(.body)
+                                    .foregroundColor(.primary)
+                                    .lineLimit(1)
+                                Spacer()
+                                HStack(spacing: 4) {
+                                    ForEach(e.stationLines(st.n), id: \.key) { ln in
+                                        LineBadgeView(parts: e.badgeParts(ln),
+                                                      colorHex: ln.color, textHex: ln.text)
+                                    }
+                                }
+                            }
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 10)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        Divider().padding(.leading, 16)
+                    }
+                }
+            }
+            .padding(.bottom, 24)
+        }
+    }
+
+    // Web .sa-wrap service-alert cards.
+    @ViewBuilder
+    private var alertsSection: some View {
+        if !store.alerts.isEmpty {
+            VStack(spacing: 10) {
+                ForEach(store.alerts) { a in
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(spacing: 6) {
+                            Text(store.t("alerts.type." + a.type))
+                                .font(.caption2.weight(.bold))
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(alertTypeColor(a.type), in: RoundedRectangle(cornerRadius: 6))
+                            if a.upcoming {
+                                Text(store.t("alerts.soon"))
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundColor(.orange)
+                            }
+                            Text(a.title)
+                                .font(.subheadline.weight(.semibold))
+                                .lineLimit(2)
+                        }
+                        Text(a.body)
+                            .font(.footnote)
+                            .foregroundColor(.secondary)
+                        Text("\(a.from) – \(a.to)")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(12)
+                    .background(Color(uiColor: UIColor { trait in
+                        trait.userInterfaceStyle == .dark
+                            ? UIColor(red: 58.0 / 255.0, green: 47.0 / 255.0, blue: 22.0 / 255.0, alpha: 1)
+                            : UIColor(red: 1.0, green: 247.0 / 255.0, blue: 232.0 / 255.0, alpha: 1)
+                    }), in: RoundedRectangle(cornerRadius: 14))
+                    .overlay(RoundedRectangle(cornerRadius: 14)
+                        .stroke(Color(uiColor: UIColor { trait in
+                            trait.userInterfaceStyle == .dark
+                                ? UIColor(red: 138.0 / 255.0, green: 109.0 / 255.0, blue: 47.0 / 255.0, alpha: 1)
+                                : UIColor(red: 240.0 / 255.0, green: 195.0 / 255.0, blue: 109.0 / 255.0, alpha: 1)
+                        }), lineWidth: 1))
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 4)
+        }
+    }
+
+    private func alertTypeColor(_ type: String) -> Color {
+        switch type {
+        case "adjustment": return Color(uiColor: UIColor(red: 1.0, green: 59.0 / 255.0, blue: 48.0 / 255.0, alpha: 1))
+        case "notice": return Color(uiColor: UIColor(red: 0.0, green: 122.0 / 255.0, blue: 1.0, alpha: 1))
+        default: return Color(uiColor: UIColor(red: 1.0, green: 149.0 / 255.0, blue: 0.0, alpha: 1))
+        }
+    }
+}
+
+// MARK: Station detail (web .tt-view station branch)
+
+struct TimetableStationView: View {
+    @EnvironmentObject var store: TimetableStore
+    let engine: TransferEngine
+    let station: String
+
+    var body: some View {
+        // 1-second tick: last-train countdown + next-train minutes
+        // (web nowTs).
+        TimelineView(.periodic(from: Date(), by: 1)) { context in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    titleRow
+                    if let cd = engine.nextLast(station: station, now: context.date) {
+                        Text("\(store.t("tt.countdown")) · \(store.t("tt.countdownTo", ["d": engine.stNameStr(cd.dir), "t": cd.text]))")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundColor(.orange)
+                            .padding(.horizontal, 16)
+                            .padding(.bottom, 10)
+                    }
+                    ForEach(engine.stationLines(station), id: \.key) { ln in
+                        stationLineBlock(line: ln, now: context.date)
+                    }
+                    reservedSection
+                    noteText(includeNextNote: true)
+                }
+                .padding(.bottom, 24)
+            }
+        }
+    }
+
+    private var titleRow: some View {
+        HStack(spacing: 8) {
+            Button {
+                store.backToList(clearQuery: false)
+            } label: {
+                Image(systemName: "chevron.backward")
+                    .font(.body.weight(.semibold))
+            }
+            .buttonStyle(.plain)
+            Text(engine.stNameStr(station))
+                .font(.title3.weight(.bold))
+            Spacer()
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+    }
+
+    private func stationLineBlock(line ln: LineBadgeInfo, now: Date) -> some View {
+        let dirs = engine.data.timetable[station]?[ln.key] ?? []
+        return VStack(alignment: .leading, spacing: 6) {
+            LineBadgeView(parts: engine.badgeParts(ln), colorHex: ln.color, textHex: ln.text)
+            if dirs.isEmpty {
+                Text(store.t("tt.nodata"))
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+            } else {
+                ForEach(dirs, id: \.dir) { d in
+                    TimetableDirRow(engine: engine, dir: d, now: now, showNext: true)
+                }
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+    }
+
+    // Web .rsv-sec (Beijing reserved structures at this station).
+    @ViewBuilder
+    private var reservedSection: some View {
+        if store.city == "bj" {
+            let entries = ReservedStore.seedEntries.filter { $0.station == station }
+            if !entries.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(store.t("rsv.section"))
+                        .font(.headline)
+                    ForEach(entries, id: \.self) { e in
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(spacing: 4) {
+                                ForEach(engine.reservedChips(for: e), id: \.name) { chip in
+                                    LineBadgeView(parts: engine.badgeParts(chip),
+                                                  colorHex: chip.color, textHex: chip.text)
+                                }
+                                if let r = e.reserved, !r.isEmpty {
+                                    Text(r)
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundColor(.secondary)
+                                        .padding(.horizontal, 6)
+                                        .padding(.vertical, 3)
+                                        .background(Color(uiColor: .systemGray5),
+                                                    in: RoundedRectangle(cornerRadius: 6))
+                                }
+                            }
+                            if let loc = e.location, !loc.isEmpty {
+                                Text("\(store.t("rsv.location"))：\(loc)")
+                                    .font(.footnote)
+                                    .foregroundColor(.secondary)
+                            }
+                            if let st = e.status, !st.isEmpty {
+                                Text("\(store.t("rsv.status"))：\(st)")
+                                    .font(.footnote)
+                                    .foregroundColor(.secondary)
+                            }
+                        }
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+            }
+        }
+    }
+
+    private func noteText(includeNextNote: Bool) -> some View {
+        var s = store.t("tt.note")
+        let cityNotes = ["sy", "hb", "dl", "cq", "cc", "cd", "qd", "sjz", "wx"]
+        if cityNotes.contains(store.city) {
+            s += store.t("tt.note." + store.city)
+        }
+        if includeNextNote {
+            s += store.t("tt.nextNote") + store.t("tt.nextNote.event")
+        }
+        return Text(s)
+            .font(.footnote)
+            .foregroundColor(.secondary)
+            .padding(.horizontal, 16)
+            .padding(.top, 12)
+    }
+}
+
+// MARK: Line detail (web .tt-view line branch)
+
+struct TimetableLineView: View {
+    @EnvironmentObject var store: TimetableStore
+    let engine: TransferEngine
+    let lineKey: String
+
+    var body: some View {
+        let info = engine.ttLineList().first(where: { $0.key == lineKey })
+        let stations = filteredStations(info: info)
+        return VStack(spacing: 0) {
+            HStack(spacing: 8) {
+                Button {
+                    store.backToList(clearQuery: true)
+                } label: {
+                    Image(systemName: "chevron.backward")
+                        .font(.body.weight(.semibold))
+                }
+                .buttonStyle(.plain)
+                if let info = info {
+                    LineBadgeView(parts: engine.badgeParts(lineKey: info.key, lineName: info.name),
+                                  colorHex: info.color, textHex: info.text)
+                }
+                Text(store.t("tt.stations", ["n": String(stations.count)]))
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+                Spacer()
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            TimelineView(.periodic(from: Date(), by: 30)) { context in
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 0) {
+                        ForEach(stations, id: \.n) { st in
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text(engine.stNameStr(st.n))
+                                    .font(.body.weight(.semibold))
+                                let dirs = engine.data.timetable[st.n]?[lineKey] ?? []
+                                if dirs.isEmpty {
+                                    Text(store.t("tt.nodata"))
+                                        .font(.subheadline)
+                                        .foregroundColor(.secondary)
+                                } else {
+                                    ForEach(dirs, id: \.dir) { d in
+                                        TimetableDirRow(engine: engine, dir: d,
+                                                        now: context.date, showNext: false)
+                                    }
+                                }
+                            }
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 10)
+                            Divider().padding(.leading, 16)
+                        }
+                        noteText
+                    }
+                    .padding(.bottom, 24)
+                }
+            }
+        }
+    }
+
+    // Web ttLineStationFiltered: display name / raw name / Hant.
+    private func filteredStations(info: TransferEngine.TtLineInfo?) -> [TransferStation] {
+        guard let info = info else { return [] }
+        let all = info.stations.compactMap { engine.data.stationByName[$0] }
+        let q = store.query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if q.isEmpty { return all }
+        return all.filter {
+            engine.stNameStr($0.n).lowercased().contains(q)
+                || $0.n.contains(q)
+                || transferToHant($0.n).contains(q)
+        }
+    }
+
+    private var noteText: some View {
+        var s = store.t("tt.note")
+        let cityNotes = ["sy", "hb", "dl", "cq", "cc", "cd", "qd", "sjz", "wx"]
+        if cityNotes.contains(store.city) {
+            s += store.t("tt.note." + store.city)
+        }
+        return Text(s)
+            .font(.footnote)
+            .foregroundColor(.secondary)
+            .padding(.horizontal, 16)
+            .padding(.top, 12)
+    }
+}
+
+// MARK: Direction row (web .tt-dir)
+
+struct TimetableDirRow: View {
+    @EnvironmentObject var store: TimetableStore
+    @Environment(\.colorScheme) private var colorScheme
+    let engine: TransferEngine
+    let dir: TimetableDir
+    let now: Date
+    let showNext: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 8) {
+                Text(store.t("tt.to", ["d": engine.stNameStr(dir.dir)]))
+                    .font(.subheadline.weight(.semibold))
+                if dir.first != nil || dir.last != nil {
+                    Text("\(store.t("tt.first")) \(dir.first ?? "—")  \(store.t("tt.last")) \(dir.last ?? "—")")
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                    opBadge
+                } else {
+                    Text(store.t("tt.terminus"))
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                }
+                Spacer()
+            }
+            if showNext, let nt = engine.nextTrains(dir, now: now) {
+                Text(nextText(nt))
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var opBadge: some View {
+        let s = engine.opStatus(dir, now: now)
+        if !s.label.isEmpty {
+            Text(s.label)
+                .font(.caption2.weight(.semibold))
+                .foregroundColor(opColors(s).fg)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 2)
+                .background(opColors(s).bg, in: RoundedRectangle(cornerRadius: 6))
+        }
+    }
+
+    // Web .tt-op colours (light/dark pairs).
+    private func opColors(_ s: TransferEngine.OpStatus) -> (bg: Color, fg: Color) {
+        let dark = colorScheme == .dark
+        if s.last {
+            return dark
+                ? (Color(red: 1.0, green: 159.0 / 255.0, blue: 10.0 / 255.0).opacity(0.28),
+                   Color(red: 1.0, green: 179.0 / 255.0, blue: 64.0 / 255.0))
+                : (Color(red: 1.0, green: 241.0 / 255.0, blue: 222.0 / 255.0),
+                   Color(red: 178.0 / 255.0, green: 94.0 / 255.0, blue: 0.0))
+        }
+        if s.running == true {
+            return dark
+                ? (Color(red: 46.0 / 255.0, green: 160.0 / 255.0, blue: 67.0 / 255.0).opacity(0.25),
+                   Color(red: 126.0 / 255.0, green: 226.0 / 255.0, blue: 160.0 / 255.0))
+                : (Color(red: 230.0 / 255.0, green: 244.0 / 255.0, blue: 234.0 / 255.0),
+                   Color(red: 26.0 / 255.0, green: 127.0 / 255.0, blue: 55.0 / 255.0))
+        }
+        return dark
+            ? (Color(red: 220.0 / 255.0, green: 60.0 / 255.0, blue: 60.0 / 255.0).opacity(0.25),
+               Color(red: 1.0, green: 138.0 / 255.0, blue: 149.0 / 255.0))
+            : (Color(red: 253.0 / 255.0, green: 236.0 / 255.0, blue: 234.0 / 255.0),
+               Color(red: 204.0 / 255.0, green: 0.0, blue: 0.0))
+    }
+
+    // Web .tt-next line (station detail only).
+    private func nextText(_ nt: TransferEngine.NextTrainsResult) -> String {
+        switch nt.kind {
+        case .before:
+            return "\(store.t("tt.first")) \(nt.first) · \(store.t("tt.nextInFirst", ["n": String(nt.mins)]))"
+        case .over:
+            return "\(store.t("tr.op.over")) · \(store.t("tt.last")) \(nt.last)"
+        case .run:
+            let parts = nt.items.map { it -> String in
+                var s = it.time
+                if it.est { s += "（\(store.t("tt.est"))）" }
+                if it.last { s += "（\(store.t("tr.op.last"))）" }
+                s += " · " + (it.mins == 0 ? store.t("tt.soon") : store.t("tt.nextIn", ["n": String(it.mins)]))
+                return s
+            }
+            return store.t("tt.next") + " " + parts.joined(separator: "，")
+        }
+    }
+}

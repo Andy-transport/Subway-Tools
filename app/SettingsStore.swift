@@ -885,6 +885,14 @@ final class ReservedStore: ObservableObject {
     @Published var entries: [ReservedEntry] = []
     @Published var chips: [String: [ReservedChip]] = [:] // station -> chips
 
+    /// Seed entries without an instance (native Timetable page's
+    /// station reserved section reads the same list).
+    static let seedEntries: [ReservedEntry] = {
+        guard let data = SettingsSeedData.reservedJSON.data(using: .utf8),
+              let list = try? JSONDecoder().decode([ReservedEntry].self, from: data) else { return [] }
+        return list
+    }()
+
     init() {
         if let data = SettingsSeedData.reservedJSON.data(using: .utf8),
            let list = try? JSONDecoder().decode([ReservedEntry].self, from: data) {
