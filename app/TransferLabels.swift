@@ -525,6 +525,80 @@ extension TransferEngine {
         !list.isEmpty && list.allSatisfy { !routeOperable($0) }
     }
 
+    // MARK: Operating hours (strict, pre-search gate only)
+    //
+    // segOperatingAt above treats loop lines as always running:
+    // their timetable dirs are 内环/外环， not station names, so no
+    // entry ever matches the travel-side test and anyData stays
+    // false. That shortcut is fine for the route-detail warning
+    // (routeOpWarning keeps its own logic), but the pre-search
+    // gate must not let a loop-line trip through after the last
+    // train. The strict variants below judge the boarding
+    // station's own first/last entry for the ridden direction —
+    // 内环/外环 for loop lines. Missing data still counts as
+    // operating, so the gate never blocks on absent data.
+
+    /// 内环/外环 for riding `seg` on a loop line. The segment's
+    /// stop count pins the direction exactly; without it the
+    /// shorter arc wins (the engine routes loops that way).
+    /// Returns nil only for an exact half-loop ride, where both
+    /// directions cover the same stop count.
+    func segRingDirection(_ seg: RouteSegment, _ line: TransferLine) -> String? {
+        let sts = line.stations, n = sts.count
+        guard n > 1, let fi = sts.firstIndex(of: seg.from),
+              let ti = sts.firstIndex(of: seg.to), fi != ti else { return nil }
+        if seg.stops > 0 {
+            let fwdHit = (fi + seg.stops) % n == ti
+            let bwdHit = (fi - seg.stops % n + n) % n == ti
+            if fwdHit && bwdHit { return nil }
+            if fwdHit { return "内环" }
+            if bwdHit { return "外环" }
+        }
+        let fwd = (ti - fi + n) % n, bwd = (fi - ti + n) % n
+        if fwd == bwd { return nil }
+        return fwd < bwd ? "内环" : "外环"
+    }
+
+    func segOperatingStrict(_ seg: RouteSegment, _ tMin: Int) -> Bool {
+        guard let line = data.lines[seg.line] else { return true }
+        guard let dirs = data.timetable[seg.from]?[seg.line] else { return true }
+        if line.loop {
+            // Half-loop ambiguity (ring nil): judge both rings and
+            // allow when either is running — never false-block.
+            let rings = segRingDirection(seg, line).map { [$0] } ?? ["内环", "外环"]
+            var anyData = false
+            for ring in rings {
+                guard let d = dirs.first(where: { $0.dir == ring }),
+                      let f = toMin(d.first), let l = toMin(d.last) else { continue }
+                anyData = true
+                if (l < f) ? (tMin >= f || tMin <= l) : (tMin >= f && tMin <= l) { return true }
+            }
+            return !anyData
+        }
+        return segOperatingAt(seg, tMin)
+    }
+
+    func routeOperableStrict(_ r: RouteOption) -> Bool {
+        if r.segments.isEmpty || r.depart.isEmpty { return true }
+        guard let dep = toMin(r.depart) else { return true }
+        var elapsed = 0
+        for (k, seg) in r.segments.enumerated() {
+            if seg.virtual {
+                let w = walkMinutesAt(r, k)
+                elapsed += w == 0 ? 5 : w
+                continue
+            }
+            if k > 0, !r.segments[k - 1].virtual { elapsed += 5 }
+            if !segOperatingStrict(seg, (dep + elapsed) % 1440) { return false }
+            elapsed += seg.stops * 2
+        }
+        return true
+    }
+
+    func noOperableRouteStrict(_ list: [RouteOption]) -> Bool {
+        !list.isEmpty && list.allSatisfy { !routeOperableStrict($0) }
+    }
+
     func firstLastAt(from: String, line: String, to: String, mode: String) -> String {
         guard let rows = data.timetable[from]?[line] else { return "" }
         var dirName = ""

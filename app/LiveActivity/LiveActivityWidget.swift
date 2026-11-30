@@ -5,8 +5,7 @@ import ActivityKit
 // Live Activity widget (build 65): renders the active trip on the Lock
 // Screen and in the Dynamic Island. All labels and station names arrive
 // pre-localized from the app (in TripAttributes / ContentState), so this
-// view does no localization itself. The countdown uses Text(timer),
-// which the system keeps ticking even when the app is suspended.
+// view does no localization itself.
 
 // One @main bundle for the whole extension: the Live Activity
 // (16.1+) plus the first/last-train home-screen widgets
@@ -55,7 +54,7 @@ struct LiveActivityWidget: Widget {
                 // Mockup layout (26H08, user sketch): origin badge
                 // + name + 「起始站」 on the left, destination
                 // badge + name + 「终到站」 on the right, next
-                // stop / remaining countdown along the bottom.
+                // stop along the bottom.
                 // No centre region — leading/trailing hug the two
                 // sides of the camera cutout, which is where the
                 // sketch puts them.
@@ -157,10 +156,9 @@ struct TripLockScreenView: View {
         // Same information structure as the expanded island
         // (26H08 mockup): origin badge + name + 「起始站」 on
         // the left, destination badge + name + 「终到站」 on
-        // the right; next stop bottom-left, remaining countdown
+        // the right; next stop bottom-left, remaining stops
         // bottom-right. Badges: origin/destination from the
-        // static attributes (first/last segment), countdown
-        // tinted with the current segment's colour.
+        // static attributes (first/last segment).
         let theme = colorFromHex(context.state.themeHex)
         let state = context.state
         let attrs = context.attributes
@@ -222,18 +220,6 @@ struct TripLockScreenView: View {
                         .font(.subheadline)
                         .foregroundColor(.secondary)
                         .lineLimit(1)
-                    VStack(alignment: .trailing, spacing: 1) {
-                        Text(attrs.remainLabel)
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
-                            .lineLimit(1)
-                        Text(state.arrivalDate, style: .timer)
-                            .font(.subheadline).fontWeight(.bold)
-                            .foregroundColor(theme)
-                            .monospacedDigit()
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                    }
                 }
             }
         }
@@ -271,9 +257,11 @@ struct TripIslandOrigin: View {
                 .lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        // Keep clear of the island's rounded left edge.
-        .padding(.leading, 4)
-        .padding(.top, 2)
+        // Keep clear of the island's rounded left edge. 8/6:
+        // on device the badge's top-left corner was still
+        // nicked by the island's corner radius at 4/2.
+        .padding(.leading, 8)
+        .padding(.top, 6)
     }
 }
 
@@ -303,9 +291,10 @@ struct TripIslandDestination: View {
                 .lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
-        // Keep clear of the island's rounded right edge.
-        .padding(.trailing, 4)
-        .padding(.top, 2)
+        // Keep clear of the island's rounded right edge
+        // (mirrors the leading region's 8/6 inset).
+        .padding(.trailing, 8)
+        .padding(.top, 6)
     }
 }
 
@@ -322,14 +311,12 @@ struct TripIslandBottom: View {
             ? min(1, max(0, Double(total - state.remainingStops) / Double(total)))
             : nil
         // Mockup bottom region (26H08): next stop bottom-left,
-        // remaining countdown bottom-right, then the progress
-        // bar and stops row UNCHANGED below (user: keep the
-        // existing bar, not the sketch's). The payload has no
-        // waiting/riding split, so the riding form is used
-        // throughout. Timer pinned to a fixed width (26H08
-        // lesson: Text(.timer)'s ideal width squeezed the
-        // title into truncation) so the next-station name
-        // keeps the rest of the row and scales instead.
+        // then the progress bar and stops row UNCHANGED below
+        // (user: keep the existing bar, not the sketch's). The
+        // payload has no waiting/riding split, so the riding
+        // form is used throughout. The remaining-time countdown
+        // was removed at the user's request (2026-11-30), so
+        // the next-station name keeps the whole row and scales.
         VStack(alignment: .leading, spacing: 7) {
             HStack(alignment: .bottom) {
                 VStack(alignment: .leading, spacing: 1) {
@@ -355,19 +342,6 @@ struct TripIslandBottom: View {
                     }
                 }
                 Spacer()
-                VStack(alignment: .trailing, spacing: 1) {
-                    Text(context.attributes.remainLabel)
-                        .font(.caption2)
-                        .foregroundColor(.secondary)
-                        .lineLimit(1)
-                    Text(state.arrivalDate, style: .timer)
-                        .font(.title3).fontWeight(.bold)
-                        .foregroundColor(theme)
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .frame(width: 68, alignment: .trailing)
-                }
             }
             if let fraction = fraction {
                 GeometryReader { geo in

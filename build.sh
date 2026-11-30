@@ -653,6 +653,7 @@ python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconRmp.png',
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconSiri.png','wb').write(base64.b64decode(open('web/seticon-siri.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconSiriDark.png','wb').write(base64.b64decode(open('web/seticon-siri-dark.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconSiriHeader.png','wb').write(base64.b64decode(open('app/seticon-siriheader.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconSiriHeaderDark.png','wb').write(base64.b64decode(open('app/seticon-siriheader-dark.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconTest.png','wb').write(base64.b64decode(open('web/seticon-test.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconTrains.png','wb').write(base64.b64decode(open('web/seticon-trains.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconUpcoming.png','wb').write(base64.b64decode(open('web/seticon-upcoming.b64').read()))"

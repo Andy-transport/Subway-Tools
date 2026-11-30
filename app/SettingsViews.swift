@@ -1976,6 +1976,7 @@ struct ReservedView: View {
 
 struct SiriView: View {
     @EnvironmentObject var store: SettingsStore
+    @Environment(\.colorScheme) var colorScheme
     private let shortcutIDs = ["openApp", "firstTrain", "lastTrain", "lastTrainAlert", "nextTrainArrival", "planRoute",
                                "nearestStation", "timetable", "lineMap", "diagram"]
     // iCloud shortcut links (user-provided 2026-11-29). Rows listed here open
@@ -2002,25 +2003,38 @@ struct SiriView: View {
         UIApplication.shared.open(url)
     }
 
+    private var headerIcon: UIImage? {
+        if colorScheme == .dark, let dark = UIImage(named: "SetIconSiriHeaderDark") { return dark }
+        return UIImage(named: "SetIconSiriHeader")
+    }
+
     var body: some View {
         List {
             Section {
-                HStack(spacing: 12) {
-                    Spacer()
-                    if let img = UIImage(named: "SetIconSiriHeader") {
+                VStack(alignment: .leading, spacing: 6) {
+                    if let img = headerIcon {
                         Image(uiImage: img).resizable().scaledToFit()
-                            .frame(width: 44, height: 44)
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
-                    } else {
-                        Color.clear.frame(width: 44, height: 44)
+                            .frame(width: 60, height: 60)
+                            .clipShape(RoundedRectangle(cornerRadius: 13))
                     }
-                    Text(store.t("siri.header")).font(.title3.weight(.semibold))
-                    Spacer()
+                    Text(store.t("siri.header")).font(.title.weight(.bold))
+                        .padding(.top, 8)
+                    Text(store.t("siri.cardIntro")).font(.body).foregroundColor(.secondary)
+                    Button(store.t("siri.learnMore")) {
+                        if let url = URL(string: "https://support.apple.com/zh-cn/guide/shortcuts/welcome/ios") {
+                            UIApplication.shared.open(url)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .font(.body).foregroundColor(.blue)
+                    .padding(.top, 2)
                 }
-                .padding(.vertical, 8)
-            }
-            Section {
-                Text(store.t("siri.intro")).font(.footnote).foregroundColor(.secondary)
+                .padding(20)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color(uiColor: .secondarySystemGroupedBackground))
+                .clipShape(RoundedRectangle(cornerRadius: 24))
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
             }
             Section {
                 ForEach(shortcutIDs, id: \.self) { id in

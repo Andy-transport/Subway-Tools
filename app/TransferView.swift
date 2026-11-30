@@ -245,6 +245,7 @@ final class TransferStore: ObservableObject {
             }
         }
         if changed {
+            suggestFor = nil
             routeResult = nil; routeResultIdx = -1; routeList = []; routeError = ""
         }
     }
@@ -343,6 +344,21 @@ final class TransferStore: ObservableObject {
         return e.suggestList(query: which == .from ? fromQuery : toQuery)
     }
 
+    /// Whether the suggestion panel should show for a field. Hidden
+    /// once the field already holds a picked station matching the
+    /// query — every pick path (suggestion tap, search-tab pick,
+    /// map card) ends with query == station name, so a stale panel
+    /// can't hang around after a pick that didn't go through
+    /// pickSuggest (user 2026-11-30 screenshot: 东直门 card still
+    /// showing after both ends were set).
+    func suggestVisible(for which: TransferField) -> Bool {
+        guard suggestFor == which else { return false }
+        let st = which == .from ? fromStation : toStation
+        let q = which == .from ? fromQuery : toQuery
+        if let st = st, let e = engine, q == e.stName(st) { return false }
+        return true
+    }
+
     func pickSuggest(_ sug: TransferEngine.Suggestion, lineKey: String?) {
         guard let e = engine else { return }
         let which = suggestFor == .from ? TransferField.from : .to
@@ -367,6 +383,7 @@ final class TransferStore: ObservableObject {
         fromStation = item.st
         fromQuery = item.st.n
         fromLineKey = nil
+        suggestFor = nil
         routeResult = nil; routeResultIdx = -1; routeList = []; routeError = ""
         nearbyList = []
         pushEndpointsToWeb()
@@ -377,8 +394,10 @@ final class TransferStore: ObservableObject {
     /// Re-evaluate the pre-search operating-hours gate. Runs the
     /// candidate search internally (cached by endpoints + departure
     /// time + pinned lines) and blocks when every candidate route
-    /// is outside operating hours at that time (routeOperable /
-    /// segOperatingAt against the first/last timetable). Missing
+    /// is outside operating hours at that time (routeOperableStrict
+    /// / segOperatingStrict against the first/last timetable —
+    /// loop lines judged by their 内环/外环 entries, not the
+    /// always-running shortcut segOperatingAt uses). Missing
     /// timetable data counts as operating, so the gate never blocks
     /// on absent data.
     func refreshServiceGate() {
@@ -394,7 +413,7 @@ final class TransferStore: ObservableObject {
         if key == serviceGateKey { return }
         serviceGateKey = key
         let list = e.findRoutes(fromName: fs.n, toName: ts.n)
-        noServiceBlocked = e.noOperableRoute(list)
+        noServiceBlocked = e.noOperableRouteStrict(list)
     }
 
     func doSearch() {
@@ -498,7 +517,7 @@ final class TransferStore: ObservableObject {
     }
 
     var noOperable: Bool {
-        engine?.noOperableRoute(routeList) ?? false
+        engine?.noOperableRouteStrict(routeList) ?? false
     }
 
     // MARK: Route picking / detail (web pickRoute/closeRouteDetail/showTransferAt)
@@ -956,16 +975,20 @@ struct TransferHomeView: View {
     @EnvironmentObject var settings: SettingsStore
     @FocusState private var focused: TransferField?
     @State private var hideSuggestToken = 0
+    // Measured heights for the suggestion overlay: the panel is
+    // overlaid below the fields card (not in-flow) so showing /
+    // hiding it never shifts the content below (user 2026-11-30
+    // "页面会弹一下").
+    @State private var fieldsCardHeight: CGFloat = 0
+    @State private var suggestContentHeight: CGFloat = 0
 
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     header
-                    fieldsCard
-                    if let which = store.suggestFor {
-                        suggestionPanel(which)
-                    }
+                    fieldsCardWithSuggest
+                        .zIndex(1)
                     if !store.routeList.isEmpty, !store.noOperable {
                         routeTabs
                     }
@@ -1047,16 +1070,23 @@ struct TransferHomeView: View {
                     .font(.subheadline)
                     .foregroundColor(.secondary)
             }
+            // Walk button sized to match the back button (user
+            // 2026-11-30 "改成和返回按钮一样大"): the sub-view
+            // back button is a 40pt glass circle with a 17pt
+            // (.body) symbol. The .glass style hugs the label
+            // with ~7pt insets per side, so a 26pt icon frame
+            // yields a 40pt disc; the outer 44pt frame keeps
+            // the tap target at the 44pt minimum.
             Button {
                 store.bridge?.transferPresentSearchConditions(current: store.departTime)
             } label: {
                 Image(systemName: "figure.walk")
                     .font(.body.weight(.semibold))
-                    .frame(width: 20, height: 20)
+                    .frame(width: 26, height: 26)
             }
             .modifier(TransferActionButtonStyle())
             .modifier(CircleButtonShape())
-            .frame(width: 40, height: 40)
+            .frame(width: 44, height: 44)
             .contentShape(Rectangle())
             .accessibilityLabel(store.t("tr.departNow"))
         }
@@ -1086,6 +1116,25 @@ struct TransferHomeView: View {
             .padding(.trailing, 10)
             .accessibilityLabel(store.t("tr.swap"))
         }
+    }
+
+    // Fields card with the suggestion panel as an overlay anchored
+    // just below the card. Overlay (not in-flow) so the panel
+    // appearing / disappearing never moves the search button or
+    // the actions row (user 2026-11-30 "页面会弹一下").
+    private var fieldsCardWithSuggest: some View {
+        fieldsCard
+            .background(GeometryReader { g in
+                Color.clear
+                    .onAppear { fieldsCardHeight = g.size.height }
+                    .onChange(of: g.size.height) { fieldsCardHeight = $0 }
+            })
+            .overlay(alignment: .top) {
+                if let which = store.suggestFor, store.suggestVisible(for: which) {
+                    suggestionPanel(which)
+                        .offset(y: fieldsCardHeight + 8)
+                }
+            }
     }
 
     private func fieldRow(_ which: TransferField) -> some View {
@@ -1136,19 +1185,27 @@ struct TransferHomeView: View {
                         .buttonStyle(.plain)
                     }
                 }
-                if let st = station, let e = store.engine {
-                    MapBadgeFlowLayout(spacing: 6) {
-                        ForEach(e.stationLines(st.n), id: \.key) { ln in
-                            Button {
-                                store.fieldBadgeTapped(which, key: ln.key)
-                            } label: {
-                                LineBadgeView(parts: e.badgeParts(ln), colorHex: ln.color,
-                                              textHex: ln.text, locked: pinned == ln.key)
+                // Badge row space is always reserved (one badge row
+                // ≈ 32pt) so picking a station doesn't grow the card
+                // and shove the buttons below (user 2026-11-30
+                // "页面会弹一下"). Badges wrapping to a second row
+                // still grow the card by that one row.
+                Group {
+                    if let st = station, let e = store.engine {
+                        MapBadgeFlowLayout(spacing: 6) {
+                            ForEach(e.stationLines(st.n), id: \.key) { ln in
+                                Button {
+                                    store.fieldBadgeTapped(which, key: ln.key)
+                                } label: {
+                                    LineBadgeView(parts: e.badgeParts(ln), colorHex: ln.color,
+                                                  textHex: ln.text, locked: pinned == ln.key)
+                                }
+                                .buttonStyle(.plain)
                             }
-                            .buttonStyle(.plain)
                         }
                     }
                 }
+                .frame(minHeight: 32, alignment: .topLeading)
             }
             Spacer(minLength: 44)
         }
@@ -1156,11 +1213,15 @@ struct TransferHomeView: View {
         .padding(.vertical, 10)
     }
 
-    // Suggestion list (web .tr-suggest).
+    // Suggestion list (web .tr-suggest). Shown as an overlay below
+    // the fields card (see fieldsCardWithSuggest); capped at 300pt
+    // with internal scrolling so it stays reachable above the
+    // keyboard.
     private func suggestionPanel(_ which: TransferField) -> some View {
         let list = store.suggestions(for: which)
         let query = which == .from ? store.fromQuery : store.toQuery
-        return VStack(alignment: .leading, spacing: 0) {
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
             ForEach(list, id: \.st.n) { sug in
                 // Tap gesture (not a Button) so the badge buttons
                 // inside keep their own taps (web @click.stop).
@@ -1206,8 +1267,17 @@ struct TransferHomeView: View {
                     .padding(.horizontal, 14)
                     .padding(.vertical, 12)
             }
+            }
+            .background(GeometryReader { g in
+                Color.clear
+                    .onAppear { suggestContentHeight = g.size.height }
+                    .onChange(of: g.size.height) { suggestContentHeight = $0 }
+            })
         }
+        .frame(height: min(suggestContentHeight, 300))
         .modifier(TransferSolidCard())
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .shadow(color: Color.black.opacity(0.18), radius: 12, y: 4)
     }
 
     // Route-sort tabs (web .tr-tabs; native segmented control).
