@@ -5685,6 +5685,25 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // tab bar's visibility (since 26H08 only jump mode hides
     // the iPhone bottom bar; the detail page itself keeps it).
     var routeDetailOpenNative = false
+    // 26H08: native Settings sub-page open (user 2026-11-30
+    // "进入设置二级菜单之后不再显示底栏"): the Settings home
+    // keeps the floating tab bar, any pushed sub-page hides
+    // it, popping back to the home restores it. Fed by
+    // SettingsHostingController from the NavigationStack path
+    // depth (path non-empty = sub-page); updateSideBarLayout
+    // folds it into the bar's visibility (iPhone only, same
+    // scoping as detailHidesBar — the iPad top capsule is
+    // untouched).
+    var settingsSubPageOpen = false
+    func setSettingsSubPageOpen(_ open: Bool) {
+        if open == settingsSubPageOpen { return }
+        settingsSubPageOpen = open
+        updateSideBarLayout()
+        // The Settings host derives its capsule clearance from
+        // tabBar.isHidden in its own layout pass — nudge it so
+        // the clearance follows the bar immediately.
+        settingsHosting?.view.setNeedsLayout()
+    }
     func setRouteDetailOpenNative(_ open: Bool) {
         // 26H08 (native transfer): jump mode only exists because
         // the detail page jumped to the map, so the detail is
@@ -7352,7 +7371,11 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // (user: "截图之后出现底栏"). The Duo sidebar and the
         // iPad top capsule are untouched.
         let detailHidesBar = routeDetailOpenNative && mapJumpMode && UIDevice.current.userInterfaceIdiom == .phone
-        tabBar.isHidden = show || splashShowing || whatsNewShowing || detailHidesBar
+        // 26H08 (user 2026-11-30): a pushed Settings sub-page
+        // hides the iPhone floating bar; the Settings home
+        // keeps it (see setSettingsSubPageOpen).
+        let settingsHidesBar = settingsSubPageOpen && UIDevice.current.userInterfaceIdiom == .phone
+        tabBar.isHidden = show || splashShowing || whatsNewShowing || detailHidesBar || settingsHidesBar
         sideBar.isHidden = !show || splashShowing || whatsNewShowing
         updateSideBarSelection()
         reportBarFrame()

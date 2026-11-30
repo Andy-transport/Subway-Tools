@@ -41,8 +41,30 @@ import Combine
 //    (nearbySmart UISwitch, dormant theme buttons, struct chrome,
 //    sub-view back button) are hidden while it is up.
 
+/// Settings root (26H08): owns the NavigationStack path so the
+/// hosting controller can report "a sub-page is pushed" (path
+/// non-empty) to MapViewController, which hides the floating
+/// tab bar on sub-pages and restores it on the Settings home
+/// (user 2026-11-30 "进入设置二级菜单之后不再显示底栏").
+/// All rows are destination-based NavigationLinks; the path
+/// still tracks their pushes, so path.count is the depth.
+struct SettingsRootView: View {
+    var onSubPageChanged: (Bool) -> Void
+    @State private var path = NavigationPath()
+
+    var body: some View {
+        NavigationStack(path: $path) { SettingsHomeView() }
+            .onChange(of: path.count) { count in
+                onSubPageChanged(count > 0)
+            }
+    }
+}
+
 final class SettingsHostingController: UIViewController {
     let store: SettingsStore
+    /// Fired when the Settings stack pushes/pops (true = a
+    /// sub-page is open). Set by MapViewController on present.
+    var onSubPageChanged: ((Bool) -> Void)?
     private var hosting: UIHostingController<AnyView>?
     private var activeConstraints: [NSLayoutConstraint] = []
     private var cancellables = Set<AnyCancellable>()
@@ -68,7 +90,9 @@ final class SettingsHostingController: UIViewController {
         // environment from the stack, so an injection scoped to the home
         // view leaves every sub-page without the object (26H08 tap-crash:
         // EnvironmentObject.error() in ProfileView.avatarView).
-        let root = AnyView(NavigationStack { SettingsHomeView() }.environmentObject(store))
+        let root = AnyView(SettingsRootView { [weak self] open in
+            self?.onSubPageChanged?(open)
+        }.environmentObject(store))
         let hc = UIHostingController(rootView: root)
         hc.view.translatesAutoresizingMaskIntoConstraints = false
         hc.view.backgroundColor = .systemGroupedBackground
@@ -244,6 +268,11 @@ extension MapViewController: SettingsBridge {
         store.reloadFromDefaults()
         store.refreshFromWeb()
         let host = SettingsHostingController(store: store)
+        // 26H08: sub-page pushes hide the floating tab bar
+        // (Settings home keeps it) — see setSettingsSubPageOpen.
+        host.onSubPageChanged = { [weak self] open in
+            self?.setSettingsSubPageOpen(open)
+        }
         host.view.translatesAutoresizingMaskIntoConstraints = false
         addChild(host)
         view.addSubview(host.view)
@@ -266,6 +295,9 @@ extension MapViewController: SettingsBridge {
         guard let host = settingsHosting else { return }
         settingsHosting = nil
         settingsActive = false
+        // 26H08: a city switch can dismiss Settings from a
+        // pushed sub-page — never leave the bar hidden.
+        setSettingsSubPageOpen(false)
         host.willMove(toParent: nil)
         host.view.removeFromSuperview()
         host.removeFromParent()
