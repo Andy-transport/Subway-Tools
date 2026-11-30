@@ -408,6 +408,7 @@ struct StationsSearchHomeView: View {
         }
     }
 
+    @ViewBuilder
     private func stationRow(engine e: TransferEngine, st: TransferStation, lineKey: String?) -> some View {
         Button {
             store.pickStation(st)
