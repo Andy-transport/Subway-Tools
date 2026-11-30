@@ -45,5 +45,13 @@ struct TripAttributes: ActivityAttributes {
         // attributes, so an update can switch it at a transfer.
         var lineName: String
         var themeHex: String   // 6-digit hex, current line colour
+        // Estimated arrival of the next train at the ORIGIN
+        // station, computed at trip start (first-train + 6-min
+        // grid estimate). The island/lock screen show a
+        // countdown to it while the user is still waiting to
+        // board, and drop the countdown once it passes.
+        // Optional + default nil: states encoded before this
+        // field existed decode as nil (no countdown).
+        var trainArrivalDate: Date? = nil
     }
 }

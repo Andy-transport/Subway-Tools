@@ -216,10 +216,30 @@ struct TripLockScreenView: View {
                             .truncationMode(.tail)
                     }
                     Spacer()
-                    Text(stopsText(attrs.stopsFormat, state.remainingStops))
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
-                        .lineLimit(1)
+                    VStack(alignment: .trailing, spacing: 1) {
+                        // Waiting countdown (trip start only): while
+                        // the next train hasn't reached the origin
+                        // station yet, count down to its estimated
+                        // arrival; once it passes (boarded) the
+                        // countdown disappears.
+                        if let trainArrival = state.trainArrivalDate, Date() < trainArrival {
+                            HStack(spacing: 4) {
+                                Text(attrs.remainLabel)
+                                    .font(.caption2)
+                                    .foregroundColor(.secondary)
+                                    .lineLimit(1)
+                                Text(trainArrival, style: .timer)
+                                    .font(.subheadline).fontWeight(.semibold)
+                                    .monospacedDigit()
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.7)
+                            }
+                        }
+                        Text(stopsText(attrs.stopsFormat, state.remainingStops))
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                            .lineLimit(1)
+                    }
                 }
             }
         }
@@ -313,10 +333,12 @@ struct TripIslandBottom: View {
         // Mockup bottom region (26H08): next stop bottom-left,
         // then the progress bar and stops row UNCHANGED below
         // (user: keep the existing bar, not the sketch's). The
-        // payload has no waiting/riding split, so the riding
-        // form is used throughout. The remaining-time countdown
-        // was removed at the user's request (2026-11-30), so
-        // the next-station name keeps the whole row and scales.
+        // remaining-time countdown was removed at the user's
+        // request (2026-11-30); what came back is only the
+        // waiting countdown — at trip start, while the next
+        // train hasn't reached the origin station, the bottom
+        // right counts down to its estimated arrival, and it
+        // disappears once that time passes (boarded).
         VStack(alignment: .leading, spacing: 7) {
             HStack(alignment: .bottom) {
                 VStack(alignment: .leading, spacing: 1) {
@@ -342,6 +364,24 @@ struct TripIslandBottom: View {
                     }
                 }
                 Spacer()
+                if state.status != "arrived",
+                   let trainArrival = state.trainArrivalDate, Date() < trainArrival {
+                    VStack(alignment: .trailing, spacing: 1) {
+                        Text(context.attributes.remainLabel)
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                            .lineLimit(1)
+                        // Fixed 68pt trailing width (the old timer
+                        // fix): the timer's ideal width otherwise
+                        // squeezes the next-station name.
+                        Text(trainArrival, style: .timer)
+                            .font(.title3).fontWeight(.bold)
+                            .monospacedDigit()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                            .frame(width: 68, alignment: .trailing)
+                    }
+                }
             }
             if let fraction = fraction {
                 GeometryReader { geo in

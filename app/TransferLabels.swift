@@ -813,6 +813,20 @@ extension TransferEngine {
                                  isLast: isLast)
     }
 
+    /// Absolute estimated arrival of the next train at `station`
+    /// for riding `seg`, for the Live Activity waiting countdown.
+    /// Derived from nextTrainEstimate's minute count (rounded up,
+    /// so within a minute of the grid time). Nil when there is no
+    /// timetable data or the last train has already gone — the
+    /// island then shows no countdown rather than a fabricated one.
+    func nextTrainDate(station: String, seg: RouteSegment,
+                       nextStation: String?, now: Date = Date()) -> Date? {
+        guard let est = nextTrainEstimate(station: station, seg: seg,
+                                          nextStation: nextStation, now: now),
+              est.kind != .afterLast else { return nil }
+        return now.addingTimeInterval(Double(est.mins) * 60)
+    }
+
     /// Trip-card line for the estimate above; "" when there is no
     /// timetable data for the station/line/direction.
     func nextTrainText(station: String, seg: RouteSegment,

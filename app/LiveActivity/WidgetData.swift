@@ -275,6 +275,13 @@ enum WidgetData {
         "widget.noData": ["暂无时刻表数据", "暫無時刻表資料", "No timetable data yet"],
         "widget.pickHint": ["长按小组件选择车站", "長按小工具選擇車站", "Long-press to pick a station"],
         "widget.moreLines": ["还有 {n} 条线路", "還有 {n} 條線路", "{n} more lines"],
+        "widget.next": ["下一班", "下一班", "Next"],
+        "widget.est": ["预估", "預估", "est."],
+        "widget.aboutMins": ["约 {n} 分钟", "約 {n} 分鐘", "in ~{n} min"],
+        "widget.inMins": ["还有 {n} 分钟", "還有 {n} 分鐘", "in {n} min"],
+        "widget.soon": ["即将到站", "即將到站", "due"],
+        "widget.passed": ["末班车已过", "末班車已過", "Last train gone"],
+        "widget.lastTrain": ["末班车", "末班車", "last train"],
     ]
 
     static func t(_ key: String, lang: WidgetLanguage, vars: [String: String] = [:]) -> String {

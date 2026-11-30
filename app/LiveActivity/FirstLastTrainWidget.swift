@@ -278,6 +278,68 @@ func nextKind(first: String?, last: String?, at date: Date) -> String? {
     return nil
 }
 
+// MARK: - Next-train estimate (2026-12-01, user request
+// "小组件里加下一班列车还有多久到站")
+//
+// The bundled timetable only carries first/last per direction,
+// so mid-service departures are estimated on the same
+// first-train + 6-minute grid the web timetable page uses
+// (template.html nextTrains, HEADWAY = 6) and labelled 预估.
+// The first train itself and the last train are real times.
+
+enum NextTrainKind {
+    case beforeFirst // next departure is the real first train
+    case estimated   // grid estimate between first and last
+    case lastTrain   // next departure is the real last train
+    case passed      // last train already gone
+}
+
+struct NextTrainEstimate {
+    let kind: NextTrainKind
+    /// "HH:MM" of the relevant departure (first / next / last).
+    let timeText: String
+    /// Minutes until that departure (0 when passed).
+    let waitMinutes: Int
+    /// Service-day minute of the departure, for picking the
+    /// soonest across directions.
+    let serviceMinute: Double
+}
+
+/// Mirror of the web nextTrains() single-next logic: last
+/// before first means cross-midnight (+1440); after midnight
+/// still counts as yesterday's service day while within it.
+func nextTrainEstimate(first: String?, last: String?, at date: Date) -> NextTrainEstimate? {
+    guard let f0 = minutes(of: first), let l0 = minutes(of: last) else { return nil }
+    let f = Double(f0)
+    let L = Double(l0 < f0 ? l0 + 1440 : l0)
+    let cal = Calendar.current
+    let nowM = Double(cal.component(.hour, from: date) * 60 + cal.component(.minute, from: date))
+        + Double(cal.component(.second, from: date)) / 60
+    var svc = nowM
+    if svc < f && svc + 1440 <= L { svc += 1440 }
+    func fmt(_ m: Double) -> String {
+        let t = ((Int(m.rounded()) % 1440) + 1440) % 1440
+        return String(format: "%02d:%02d", t / 60, t % 60)
+    }
+    if svc < f {
+        return NextTrainEstimate(kind: .beforeFirst, timeText: fmt(f),
+                                 waitMinutes: Int(ceil(f - svc)), serviceMinute: f)
+    }
+    if svc > L {
+        return NextTrainEstimate(kind: .passed, timeText: fmt(L),
+                                 waitMinutes: 0, serviceMinute: L)
+    }
+    let headway = 6.0
+    let t = f + ceil((svc - f) / headway) * headway
+    if t <= L {
+        return NextTrainEstimate(kind: t == L ? .lastTrain : .estimated, timeText: fmt(t),
+                                 waitMinutes: max(0, Int(ceil(t - svc))), serviceMinute: t)
+    }
+    // Grid ran past the last train: the real last train is next.
+    return NextTrainEstimate(kind: .lastTrain, timeText: fmt(L),
+                             waitMinutes: max(0, Int(ceil(L - svc))), serviceMinute: L)
+}
+
 // MARK: - Views
 
 struct FirstLastTrainView: View {
@@ -439,9 +501,69 @@ struct FirstLastTrainView: View {
                     .font(.caption2)
                     .foregroundColor(.secondary)
             }
+            nextTrainRow
             stationSwitcherRow
         }
         .padding(12)
+    }
+
+    /// Next-train estimate line (2026-12-01): the soonest
+    /// upcoming departure across ALL of the station's lines /
+    /// directions, computed from entry.date (the static
+    /// provider now emits 30-minute entries so the countdown
+    /// stays fresh). Medium only — small has no room. Grid
+    /// estimates are labelled 预估; the first/last trains are
+    /// real times. Rendered by the shared view, so both the
+    /// static widget and the AppIntent widget's real view get
+    /// it; the probe view is untouched.
+    @ViewBuilder
+    private var nextTrainRow: some View {
+        if let pick = soonestNextTrain() {
+            let est = pick.estimate
+            let toward = WidgetData.t("widget.toward", lang: lang) + pick.dir
+            let wait = est.waitMinutes == 0
+                ? WidgetData.t("widget.soon", lang: lang)
+                : WidgetData.t("widget.aboutMins", lang: lang, vars: ["n": "\(est.waitMinutes)"])
+            let text: String = {
+                switch est.kind {
+                case .beforeFirst:
+                    return "\(WidgetData.t("widget.first", lang: lang)) \(pick.lineName) \(toward) \(est.timeText) · \(WidgetData.t("widget.inMins", lang: lang, vars: ["n": "\(est.waitMinutes)"]))"
+                case .estimated:
+                    return "\(WidgetData.t("widget.next", lang: lang)) \(pick.lineName) \(toward) \(est.timeText) · \(wait)（\(WidgetData.t("widget.est", lang: lang))）"
+                case .lastTrain:
+                    return "\(WidgetData.t("widget.next", lang: lang)) \(pick.lineName) \(toward) \(est.timeText) · \(wait)（\(WidgetData.t("widget.lastTrain", lang: lang))）"
+                case .passed:
+                    return "\(WidgetData.t("widget.passed", lang: lang)) · \(WidgetData.t("widget.last", lang: lang)) \(est.timeText)"
+                }
+            }()
+            Text(text)
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+    }
+
+    /// Soonest next departure across every line/direction of
+    /// the entry; when every direction's last train has gone,
+    /// the latest last train (for the 末班车已过 line).
+    private func soonestNextTrain() -> (lineName: String, dir: String, estimate: NextTrainEstimate)? {
+        var upcoming: (lineName: String, dir: String, estimate: NextTrainEstimate)? = nil
+        var latestPassed: (lineName: String, dir: String, estimate: NextTrainEstimate)? = nil
+        for line in entry.lines {
+            for d in line.dirs {
+                guard let est = nextTrainEstimate(first: d.first, last: d.last, at: entry.date) else { continue }
+                if est.kind == .passed {
+                    if latestPassed == nil || est.serviceMinute > latestPassed!.estimate.serviceMinute {
+                        latestPassed = (line.name, d.dir, est)
+                    }
+                } else if upcoming == nil || est.serviceMinute < upcoming!.estimate.serviceMinute {
+                    upcoming = (line.name, d.dir, est)
+                }
+            }
+        }
+        return upcoming ?? latestPassed
     }
 
     private func lineBlock(_ line: WidgetData.LineTimes, compact: Bool) -> some View {
@@ -502,10 +624,13 @@ struct WidgetBackground: ViewModifier {
 @available(iOS 17.0, *)
 struct FirstLastTrainWidget: Widget {
     var body: some WidgetConfiguration {
-        AppIntentConfiguration(kind: "FirstLastTrainWidget", intent: SelectStationIntent.self, provider: FirstLastProvider()) { entry in
+        // 2026-12-01: kind renamed FirstLastTrainWidget -> V2 so
+        // the system treats this as a brand-new widget, ruling
+        // out a corrupted saved configuration under the old kind.
+        AppIntentConfiguration(kind: "FirstLastTrainWidgetV2", intent: SelectStationIntent.self, provider: FirstLastProvider()) { entry in
             FirstLastTrainView(entry: entry)
         }
-        .configurationDisplayName("首末班车")
+        .configurationDisplayName("首末班车·动态")
         .description("查看所选车站各线路、各方向的首班车和末班车时间")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
@@ -680,6 +805,16 @@ struct FirstLastStaticProvider: TimelineProvider {
         }
         if let midnight = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: now)) {
             dates.append(midnight)
+        }
+        // 2026-12-01: the next-train estimate line counts down
+        // from entry.date, so first/last-only entries would go
+        // stale for hours mid-service. Add a 30-minute cadence
+        // for the next 12 hours (24 entries; .atEnd reloads
+        // after the last one).
+        var step = now
+        while step < now.addingTimeInterval(12 * 3600) {
+            step = step.addingTimeInterval(30 * 60)
+            dates.append(step)
         }
         let entries = Array(Set(dates)).sorted().map { date in
             FirstLastEntry(date: date,

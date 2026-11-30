@@ -7540,10 +7540,18 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         )
         // lineName/themeHex live in the state (26H08) so an update
         // can switch the badge to the new line at a transfer.
+        // trainArrivalMs (optional): estimated next-train arrival
+        // at the origin station — the island counts down to it
+        // while waiting to board. Payloads without it (web path,
+        // no timetable data, last train gone) get nil = no
+        // countdown.
+        let trainArrival = (dict["trainArrivalMs"] as? Double)
+            .map { Date(timeIntervalSince1970: $0 / 1000) }
         let state = TripAttributes.ContentState(
             nextStation: next, remainingStops: remaining,
             arrivalDate: arrival, status: "active",
-            lineName: line, themeHex: theme
+            lineName: line, themeHex: theme,
+            trainArrivalDate: trainArrival
         )
         if !ActivityAuthorizationInfo().areActivitiesEnabled {
             // Live Activities off for this app (system Settings):
@@ -7596,10 +7604,18 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // state's values if a payload ever omits them.
         let line = dict["line"] as? String ?? activity.content.state.lineName
         let theme = dict["themeHex"] as? String ?? activity.content.state.themeHex
+        // Waiting countdown: updates don't carry trainArrivalMs,
+        // so keep the start state's estimate until it passes,
+        // then clear it (boarded — no more countdown).
+        var trainArrival = (dict["trainArrivalMs"] as? Double)
+            .map { Date(timeIntervalSince1970: $0 / 1000) }
+            ?? activity.content.state.trainArrivalDate
+        if let t = trainArrival, t <= Date() { trainArrival = nil }
         let state = TripAttributes.ContentState(
             nextStation: next, remainingStops: remaining,
             arrivalDate: arrival, status: "active",
-            lineName: line, themeHex: theme
+            lineName: line, themeHex: theme,
+            trainArrivalDate: trainArrival
         )
         Task { await activity.update(.init(state: state, staleDate: arrival)) }
     }

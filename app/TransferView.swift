@@ -662,7 +662,7 @@ final class TransferStore: ObservableObject {
         let seg = e.tripRiddenSeg(r, p.cur + 1)
         var destSeg: RouteSegment?
         for s in r.segments.reversed() where !s.virtual { destSeg = s; break }
-        return [
+        var payload: [String: Any] = [
             "action": action,
             "from": e.stName(fromStation),
             "to": e.stName(toStation),
@@ -676,6 +676,21 @@ final class TransferStore: ObservableObject {
             "remainingStops": p.remaining,
             "arrivalMs": tripEtaMs,
         ]
+        // At trip start, estimate when the next train reaches the
+        // origin station (same first-train + 6-min grid as the
+        // trip-card line, at real now — the island is real-time,
+        // not the search-condition moment). The island counts
+        // down to it while waiting to board and drops the
+        // countdown once it passes; nil (no data / last train
+        // gone) sends nothing, so no countdown is shown.
+        if action == "start",
+           let firstSeg = r.segments.first(where: { !$0.virtual }),
+           let from = r.stations.first,
+           let trainDate = e.nextTrainDate(station: from, seg: firstSeg,
+                                           nextStation: r.stations.dropFirst().first) {
+            payload["trainArrivalMs"] = trainDate.timeIntervalSince1970 * 1000
+        }
+        return payload
     }
 
     func tripFmtTime(_ ms: Double) -> String {
