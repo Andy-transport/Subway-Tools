@@ -1568,10 +1568,11 @@ struct StationDiagramIntent: AppIntent {
 // without registration at the canonical path, none of this exists
 // on device).
 struct SubwayToolsShortcuts: AppShortcutsProvider {
-    // 26H08 (2026-11-29): CFBundleDisplayName is "Subway Tools",
-    // so \(.applicationName) resolves to that — but the user says
-    // 「城轨通」. Every shortcut therefore also carries literal
-    // 城轨通 phrases first; the applicationName forms stay.
+    // 26H08 (2026-11-29): CFBundleDisplayName used to be "Subway
+    // Tools", so every shortcut also carries literal 城轨通 phrases
+    // first. Since 1.1.1 (26A01) the display name itself is
+    // 「城轨通」, so \(.applicationName) resolves to the same name;
+    // both phrase forms stay.
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
             intent: OpenSubwayToolsIntent(),

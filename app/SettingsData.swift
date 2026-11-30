@@ -138,7 +138,7 @@ enum SettingsData {
         ]),
         ReleaseNote(version: "1.1.0 (26H06)", date: "2026-11-29", lines: [
             ["外观页重做：自动深浅色可以自己选时间（浅色开始/深色开始），Liquid Glass 改为点进去的独立页面，带预览图实时看效果，滑杆也修好了", "外觀頁重做：自動深淺色可以自己選時間（淺色開始/深色開始），Liquid Glass 改為點進去的獨立頁面，帶預覽圖即時看效果，滑杆也修好了", "Appearance redesigned: auto light/dark can follow your own times, and Liquid Glass is now its own page with a live preview; the sliders are fixed"],
-            ["设置「通用」新增 Siri快捷指令：8 条指令都在，点一条打开「快捷指令」App 添加；说法可以带站名，如「城轨通查询东四十条末班车」", "設定「通用」新增 Siri快捷指令：8 條指令都在，點一條打開「快捷指令」App 添加；說法可以帶站名，如「城軌通查詢東四十條末班車」", "General gains Siri Shortcuts: all 8 actions listed, tap one to add it in the Shortcuts app; phrases can include the station, e.g. “Subway Tools, last train at Dongsi Shitiao”"],
+            ["设置「通用」新增 Siri快捷指令：8 条指令都在，点一条打开「快捷指令」App 添加；说法可以带站名，如「城轨通查询东四十条末班车」", "設定「通用」新增 Siri快捷指令：8 條指令都在，點一條打開「快捷指令」App 添加；說法可以帶站名，如「城軌通查詢東四十條末班車」", "General gains Siri Shortcuts: all 8 actions listed, tap one to add it in the Shortcuts app; phrases can include the station, e.g. “城轨通, last train at Dongsi Shitiao”"],
             ["末班车通知：查末班车后通知还剩几分钟，发车前 10 分钟再提醒一次；在通用里开启。车站时刻表页顶部有末班车倒计时", "末班車通知：查末班車後通知還剩幾分鐘，發車前 10 分鐘再提醒一次；在通用裏開啟。車站時刻表頁頂部有末班車倒計時", "Last-train notifications: after a query you get the minutes remaining plus a reminder 10 minutes before departure (enable in General). Station timetable pages show a live countdown"],
             ["语言改为直接跟随系统语言，不再单独选择", "語言改為直接跟隨系統語言，不再單獨選擇", "Language now simply follows the system language"],
             ["新增隐私政策，在功能介绍前面", "新增隱私政策，在功能介紹前面", "A Privacy Policy page joins Settings, before What’s New"],

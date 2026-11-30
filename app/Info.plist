@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>zh_CN</string>
 	<key>CFBundleDisplayName</key>
-	<string>Subway Tools</string>
+	<string>城轨通</string>
 	<key>CFBundleExecutable</key>
 	<string>Subway Tools</string>
 	<key>CFBundleIcons</key>
@@ -33,7 +33,7 @@
 		<string>zh-Hant</string>
 	</array>
 	<key>CFBundleName</key>
-	<string>Subway Tools</string>
+	<string>城轨通</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
