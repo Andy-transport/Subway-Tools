@@ -477,7 +477,9 @@ struct StationsStationDetailView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     titleRow
                     actionButton
-                    if let cd = engine.nextLast(station: station, now: context.date) {
+                    // Countdown only in the last 20 minutes before
+                    // the soonest last train (user 2026-12-01).
+                    if let cd = engine.nextLast(station: station, now: context.date), cd.seconds <= 1200 {
                         Text("\(store.t("tt.countdown")) · \(store.t("tt.countdownTo", ["d": engine.stNameStr(cd.dir), "t": cd.text]))")
                             .font(.subheadline.weight(.semibold))
                             .foregroundColor(.orange)

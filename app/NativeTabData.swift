@@ -217,6 +217,7 @@ extension TransferEngine {
     struct NextLastInfo {
         var dir: String
         var text: String   // "H:MM:SS" or "MM:SS"
+        var seconds: Int   // seconds until that last train
     }
 
     /// The soonest upcoming last train across the station's lines
@@ -242,7 +243,7 @@ extension TransferEngine {
         let hh = b.diff / 3600, mm = (b.diff % 3600) / 60, ss = b.diff % 60
         func pad(_ n: Int) -> String { n < 10 ? "0\(n)" : "\(n)" }
         let text = (hh > 0 ? "\(hh):\(pad(mm))" : "\(mm)") + ":" + pad(ss)
-        return NextLastInfo(dir: b.dir, text: text)
+        return NextLastInfo(dir: b.dir, text: text, seconds: b.diff)
     }
 
     // MARK: Reserved-structure chips (web reservedOpenedChips)

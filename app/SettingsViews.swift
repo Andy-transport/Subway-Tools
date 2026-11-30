@@ -2007,6 +2007,7 @@ struct ReservedView: View {
 struct SiriView: View {
     @EnvironmentObject var store: SettingsStore
     @Environment(\.colorScheme) var colorScheme
+    @State private var showHelp = false
     private let shortcutIDs = ["openApp", "firstTrain", "lastTrain", "lastTrainAlert", "nextTrainArrival", "planRoute",
                                "nearestStation", "timetable", "lineMap", "diagram"]
     // iCloud shortcut links (user-provided 2026-11-29). Rows listed here open
@@ -2050,14 +2051,12 @@ struct SiriView: View {
                     Text(store.t("siri.header")).font(.title.weight(.bold))
                         .padding(.top, 8)
                     Text(store.t("siri.cardIntro")).font(.body).foregroundColor(.secondary)
-                    Button(store.t("siri.learnMore")) {
-                        if let url = URL(string: "https://support.apple.com/zh-cn/guide/shortcuts/welcome/ios") {
-                            UIApplication.shared.open(url)
-                        }
-                    }
+                    Button(store.t("siri.learnMore")) { showHelp = true }
                     .buttonStyle(.plain)
                     .font(.body).foregroundColor(.blue)
                     .padding(.top, 2)
+                    NavigationLink(isActive: $showHelp) { SiriHelpView() } label: { EmptyView() }
+                        .hidden()
                 }
                 .padding(20)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -2095,6 +2094,37 @@ struct SiriView: View {
         .navigationTitle(store.t("more.siri"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { store.refreshNotifStatus() }
+    }
+}
+
+struct SiriHelpView: View {
+    @EnvironmentObject var store: SettingsStore
+    // Same order as the shortcut list on SiriView.
+    private let shortcutIDs = ["openApp", "firstTrain", "lastTrain", "lastTrainAlert", "nextTrainArrival", "planRoute",
+                               "nearestStation", "timetable", "lineMap", "diagram"]
+
+    var body: some View {
+        List {
+            Section {
+                Text(store.t("siri.help.intro")).font(.body)
+            }
+            ForEach(shortcutIDs, id: \.self) { id in
+                Section {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(store.t("siri.\(id)")).font(.headline)
+                        Text(store.t("siri.say", vars: ["p": store.t("siri.\(id).p")]))
+                            .font(.subheadline).foregroundColor(.secondary)
+                        Text(store.t("siri.help.\(id)")).font(.body)
+                    }
+                    .padding(.vertical, 2)
+                }
+            }
+            Section {
+                Text(store.t("siri.help.outro")).font(.body)
+            }
+        }
+        .navigationTitle(store.t("siri.help.title"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

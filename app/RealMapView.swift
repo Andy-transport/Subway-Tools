@@ -24,6 +24,53 @@ import Combine
 // iOS 17+ uses the SwiftUI Map content API; iOS 16 falls back to
 // an MKMapView representable (deployment target stays 16.0).
 
+// MARK: - Coordinate conversion for display (WGS-84 -> GCJ-02)
+//
+// The bundled station lat/lng are WGS-84 (Wikidata/OSM sourced;
+// e.g. 东四十条 39.932287,116.428007 matches Wikidata P625),
+// while Apple Maps tiles in mainland China are GCJ-02 shifted.
+// Plotting WGS-84 directly puts every station ~500 m southwest
+// of its real spot on the basemap, so display coordinates are
+// converted here — display only: data files and every other
+// page's coordinates stay untouched. The user blue dot comes
+// from the system (already aligned with the basemap) and is
+// NOT converted. Standard WGS-84 -> GCJ-02 algorithm; coords
+// outside China pass through unchanged.
+
+func realMapDisplayCoord(lat: Double, lng: Double) -> CLLocationCoordinate2D {
+    func outOfChina(_ lat: Double, _ lng: Double) -> Bool {
+        !(lng >= 72.004 && lng <= 137.8347 && lat >= 0.8293 && lat <= 55.8271)
+    }
+    func transformLat(_ x: Double, _ y: Double) -> Double {
+        var ret = -100.0 + 2.0 * x + 3.0 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * sqrt(abs(x))
+        ret += (20.0 * sin(6.0 * x * .pi) + 20.0 * sin(2.0 * x * .pi)) * 2.0 / 3.0
+        ret += (20.0 * sin(y * .pi) + 40.0 * sin(y / 3.0 * .pi)) * 2.0 / 3.0
+        ret += (160.0 * sin(y / 12.0 * .pi) + 320.0 * sin(y * .pi / 30.0)) * 2.0 / 3.0
+        return ret
+    }
+    func transformLng(_ x: Double, _ y: Double) -> Double {
+        var ret = 300.0 + x + 2.0 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * sqrt(abs(x))
+        ret += (20.0 * sin(6.0 * x * .pi) + 20.0 * sin(2.0 * x * .pi)) * 2.0 / 3.0
+        ret += (20.0 * sin(x * .pi) + 40.0 * sin(x / 3.0 * .pi)) * 2.0 / 3.0
+        ret += (150.0 * sin(x / 12.0 * .pi) + 300.0 * sin(x / 30.0 * .pi)) * 2.0 / 3.0
+        return ret
+    }
+    if outOfChina(lat, lng) {
+        return CLLocationCoordinate2D(latitude: lat, longitude: lng)
+    }
+    let a = 6378245.0
+    let ee = 0.00669342162296594323
+    var dLat = transformLat(lng - 105.0, lat - 35.0)
+    var dLng = transformLng(lng - 105.0, lat - 35.0)
+    let radLat = lat / 180.0 * .pi
+    var magic = sin(radLat)
+    magic = 1 - ee * magic * magic
+    let sqrtMagic = sqrt(magic)
+    dLat = (dLat * 180.0) / ((a * (1 - ee)) / (magic * sqrtMagic) * .pi)
+    dLng = (dLng * 180.0) / (a / sqrtMagic * cos(radLat) * .pi)
+    return CLLocationCoordinate2D(latitude: lat + dLat, longitude: lng + dLng)
+}
+
 protocol RealMapBridge: AnyObject {
     var realMapCurrentCity: String { get }
     var realMapSettingsStore: SettingsStore? { get }
@@ -117,7 +164,7 @@ final class RealMapStore: ObservableObject {
             var coords: [CLLocationCoordinate2D] = []
             for name in l.stations {
                 if let st = e.data.stationByName[name], let la = st.lat, let lo = st.lng {
-                    coords.append(CLLocationCoordinate2D(latitude: la, longitude: lo))
+                    coords.append(realMapDisplayCoord(lat: la, lng: lo))
                 }
             }
             if l.loop, let first = coords.first, coords.count > 2 {
@@ -136,7 +183,7 @@ final class RealMapStore: ObservableObject {
             guard let la = st.lat, let lo = st.lng else { return nil }
             let lines = e.stationLines(st.n)
             return StationPin(name: st.n,
-                              coord: CLLocationCoordinate2D(latitude: la, longitude: lo),
+                              coord: realMapDisplayCoord(lat: la, lng: lo),
                               interchange: lines.count > 1,
                               colorHex: lines.first?.color ?? "8e8e93")
         }
@@ -184,9 +231,11 @@ final class RealMapStore: ObservableObject {
         var found = false
         for st in e.data.stations {
             guard let la = st.lat, let lo = st.lng else { continue }
+            // Bounds in display (GCJ-02) coords, matching the pins.
+            let c = realMapDisplayCoord(lat: la, lng: lo)
             found = true
-            minLat = min(minLat, la); maxLat = max(maxLat, la)
-            minLng = min(minLng, lo); maxLng = max(maxLng, lo)
+            minLat = min(minLat, c.latitude); maxLat = max(maxLat, c.latitude)
+            minLng = min(minLng, c.longitude); maxLng = max(maxLng, c.longitude)
         }
         guard found else { return nil }
         let center = CLLocationCoordinate2D(latitude: (minLat + maxLat) / 2,
