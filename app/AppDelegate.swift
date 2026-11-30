@@ -295,6 +295,11 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     var stationsSearchStore: StationsSearchStore?
     var stationsSearchHosting: StationsSearchHostingController?
     var stationsSearchActive = false
+    // Native real map page (车站地图 tab -> SwiftUI MapKit,
+    // RealMapHosting.swift). Nil while never presented.
+    var realMapStore: RealMapStore?
+    var realMapHosting: RealMapHostingController?
+    var realMapActive = false
     // Structure panel raised over the native Transfer page: the web
     // view is unhidden above the hosting until the panel closes.
     var structOverNative = false
@@ -514,13 +519,14 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         return v.hasPrefix("26") || v.hasPrefix("A261")
     }
     var tabKeys: [String] {
-        // 2026-11-30 (user): the timetable merged into Search —
-        // four tabs now （换乘 / 线路图 / 搜索 / 设置）.
-        ["transfer", "map", "stations", "more"]
+        // 2026-11-30 (user): the timetable merged into Search;
+        // the freed slot (原时刻表位置） is now the native real
+        // map — five tabs （换乘 / 线路图 / 搜索 / 车站地图 / 设置）.
+        ["transfer", "map", "stations", "realmap", "more"]
     }
     // Titles / images aligned with tabKeys.
     func tabTitles() -> [String] {
-        [L("tab.transfer"), L("tab.map"), L("tab.stations"), L("tab.more")]
+        [L("tab.transfer"), L("tab.map"), L("tab.stations"), L("tab.realmap"), L("tab.more")]
     }
     func tabImages() -> [UIImage?] {
         // Solid-filled glyphs (26E110, user: the 26E109 bar still
@@ -541,6 +547,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             UIImage(systemName: "arrow.triangle.2.circlepath"),
             UIImage(systemName: "map.fill"),
             UIImage(systemName: "magnifyingglass"),
+            // 车站地图 (user 2026-11-30): navigation-arrow glyph,
+            // matches the user's reference image (location.fill).
+            UIImage(systemName: "location.fill"),
             UIImage(systemName: "gearshape.fill"),
         ]
     }
@@ -934,6 +943,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         "tab.transfer": ["换乘", "換乘", "Transfer"],
         "tab.map": ["线路图", "線路圖", "Line Map"],
         "tab.stations": ["搜索", "搜索", "Search"],
+        "tab.realmap": ["车站地图", "車站地圖", "Station Map"],
         "tab.timetable": ["时刻表", "時刻表", "Timetable"],
         "tab.structure": ["结构", "結構", "Structure"],
         "struct.spatial": ["空间结构", "空間結構", "Spatial Layout"],
@@ -6616,6 +6626,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // (a cold-start deep link may have selected their tab).
         presentNativeTransferIfNeeded()
         presentNativeStationsSearchIfNeeded()
+        presentNativeRealMapIfNeeded()
         // 26E127 fix 8: first launch asks for location permission once, after the splash (and the What's New page, if any — that path returns above) and before the main interface is used.
         requestFirstLaunchLocation()
     }
@@ -6705,6 +6716,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         updatePillVisibility()
         presentNativeTransferIfNeeded()
         presentNativeStationsSearchIfNeeded()
+        presentNativeRealMapIfNeeded()
         // 26E127 fix 8: the What's New page was in front of the splash — the first-launch location ask goes here, after it is dismissed.
         requestFirstLaunchLocation()
     }
@@ -7036,6 +7048,8 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         if key != "transfer" && transferActive { dismissNativeTransfer() }
         // Leaving the Search tab: same for its native page.
         if key != "stations" && stationsSearchActive { dismissNativeStationsSearch() }
+        // Leaving the 车站地图 tab: same for its native page.
+        if key != "realmap" && realMapActive { dismissNativeRealMap() }
         currentTab = key
         // 26H08: jump mode is a map-tab state — clear it on any
         // other tab entry (backstop for paths where the web's
@@ -7084,6 +7098,10 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             // SwiftUI now — the web's station panel is never
             // shown, so the web's setTab('stations') is skipped.
             presentNativeStationsSearch()
+        } else if key == "realmap" {
+            // Native 车站地图 tab (2026-11-30): real MapKit map,
+            // no web counterpart — the web's setTab is skipped.
+            presentNativeRealMap()
         } else {
             webView.evaluateJavaScript("window.metroApp && window.metroApp.setTab('\(key)')", completionHandler: nil)
         }
@@ -7664,6 +7682,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             // is never undone by a later dismiss.
             if tab != "transfer" && transferActive { dismissNativeTransfer() }
             if tab != "stations" && stationsSearchActive { dismissNativeStationsSearch() }
+            if tab != "realmap" && realMapActive { dismissNativeRealMap() }
             if tab == "transfer" {
                 presentNativeTransfer(webInitiated: true)
             } else if tab == "stations" {
@@ -7770,6 +7789,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
                 // a switch landing while a page is up).
                 if timetableActive { timetableStore?.syncFromShell() }
                 if stationsSearchActive { stationsSearchStore?.syncFromShell() }
+                if realMapActive { realMapStore?.syncFromShell() }
             }
             // Correct the launch poster in place if the launch pick
             // used a stale city (2026-11-20 fix).
