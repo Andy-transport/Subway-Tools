@@ -243,6 +243,43 @@ private extension String {
 
 // MARK: - City switcher (downloaded cities + download mechanism, 26E128 J)
 
+// Language list (2026-11-30): 跟随系统 + the three explicit
+// languages, checkmark on the current one. Picking goes through
+// store.setLanguage -> web setLang -> langChanged -> native
+// persists metro-lang / metro-lang-explicit, so the choice
+// survives relaunch (web savedLang + native currentLang both
+// restore it). System colours only — follows light/dark.
+struct LanguageView: View {
+    @EnvironmentObject var store: SettingsStore
+
+    var body: some View {
+        List {
+            Section {
+                langRow(key: "system", title: store.t("more.lang.system"), detail: store.systemLangDisplayName())
+                langRow(key: "zh-Hans", title: store.t("more.lang.hans"), detail: nil)
+                langRow(key: "zh-Hant", title: store.t("more.lang.hant"), detail: nil)
+                langRow(key: "en", title: store.t("more.lang.en"), detail: nil)
+            }
+        }
+        .navigationTitle(store.t("more.lang"))
+    }
+
+    private func langRow(key: String, title: String, detail: String?) -> some View {
+        Button(action: { store.setLanguage(key) }) {
+            HStack(spacing: 12) {
+                Text(title).foregroundColor(.primary)
+                Spacer()
+                if let detail = detail {
+                    Text(detail).foregroundColor(.secondary)
+                }
+                if store.langPref == key {
+                    Image(systemName: "checkmark").foregroundColor(.accentColor)
+                }
+            }
+        }
+    }
+}
+
 struct CityView: View {
     @EnvironmentObject var store: SettingsStore
     @State private var bjExpanded = false
@@ -410,12 +447,17 @@ struct GeneralView: View {
                         Image(systemName: "chevron.right").font(.footnote).foregroundColor(.secondary)
                     }
                 }
-                // Language follows the system (26H06): display only.
-                HStack(spacing: 12) {
-                    SetIcon(name: "SetIconLanguage")
-                    Text(store.t("more.lang")).foregroundColor(.primary)
-                    Spacer()
-                    Text(store.systemLangDisplayName()).foregroundColor(.secondary)
+                // Language picker (2026-11-30, user: App 内无法修改
+                // 语言）: pushes the language list; the choice goes
+                // through store.setLanguage -> web setLang ->
+                // langChanged -> native persists metro-lang.
+                NavigationLink(destination: LanguageView()) {
+                    HStack(spacing: 12) {
+                        SetIcon(name: "SetIconLanguage")
+                        Text(store.t("more.lang")).foregroundColor(.primary)
+                        Spacer()
+                        Text(store.langDisplayName()).foregroundColor(.secondary)
+                    }
                 }
                 NavigationLink(destination: SiriView()) {
                     HStack(spacing: 12) {

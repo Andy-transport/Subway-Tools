@@ -200,6 +200,19 @@ enum WidgetData {
         return result
     }
 
+    /// Cache-only peek for suggestedEntities(): returns the
+    /// flattened station list ONLY if a previous call in this
+    /// process already built it — never triggers loadIndex().
+    /// chronod may call suggestedEntities() while reconstructing
+    /// the configuration intent under a tight budget, and the
+    /// first-call full-index parse is a suspect in the eternal
+    /// grey-placeholder stall (2026-11-30).
+    static func cachedStations() -> [(city: String, station: String)]? {
+        lock.lock()
+        defer { lock.unlock() }
+        return allStationsCache
+    }
+
     static func stationExists(city: String, station: String) -> Bool {
         loadIndex()
         lock.lock()

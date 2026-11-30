@@ -107,6 +107,13 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             let p = s.split(separator: ":")
             return (Int(p.first ?? "0") ?? 0) * 60 + (Int(p.last ?? "0") ?? 0)
         }
+        // 日落到日出： recompute today's solar times before the
+        // schedule resolves, so the first frame is already right.
+        if themeMode == "schedule", UserDefaults.standard.bool(forKey: "metro-theme-sunset") {
+            let t = MapViewController.solarTimes(on: Date(), coordinate: CLLocationManager().location?.coordinate)
+            UserDefaults.standard.set(t.sunrise, forKey: "metro-theme-light-at")
+            UserDefaults.standard.set(t.sunset, forKey: "metro-theme-dark-at")
+        }
         let schedNow = Calendar.current.dateComponents([.hour, .minute], from: Date())
         let schedN = (schedNow.hour ?? 0) * 60 + (schedNow.minute ?? 0)
         let schedL = schedMins(UserDefaults.standard.string(forKey: "metro-theme-light-at") ?? "07:00")
@@ -967,6 +974,10 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         "more.glass.general": ["通用", "通用", "General"],
         "more.glass.query": ["线路查询", "路線查詢", "Route Query"],
         "more.theme.options": ["选项", "選項", "Options"],
+        "more.theme.timed": ["定时切换外观", "定時切換外觀", "Appearance Schedule"],
+        "more.theme.sunset": ["日落到日出", "日落到日出", "Sunset to Sunrise"],
+        "more.theme.custom": ["自定义时段", "自定義時段", "Custom Schedule"],
+        "more.theme.sunsetDesc": ["按日出日落时间，自动在浅色和深色之间切换。", "按日出日落時間，自動在淺色和深色之間切換。", "Switch between light and dark at sunrise and sunset."],
         "more.theme.schedule": ["自定义时间", "自定義時間", "Custom Schedule"],
         "more.theme.lightAt": ["浅色开始", "淺色開始", "Light Starts"],
         "more.theme.darkAt": ["深色开始", "深色開始", "Dark Starts"],
@@ -1066,9 +1077,17 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // false until the user taps a language in the in-app picker, so a
     // fresh install follows the system language.
     var currentLang: String = {
-        // 26H06 (user: 不用三种语言，跟随系统语言): the in-app
-        // language picker is gone — the app language always
-        // follows the system language.
+        // An explicit in-app choice (metro-lang-explicit +
+        // metro-lang, written by setLang) wins; otherwise the
+        // app follows the system language. (26H06 removed the
+        // picker and forced system-only; the picker returned
+        // 2026-11-30 in native Settings, so the explicit choice
+        // is honoured again.)
+        if UserDefaults.standard.bool(forKey: "metro-lang-explicit"),
+           let l = UserDefaults.standard.string(forKey: "metro-lang"),
+           l == "zh-Hans" || l == "zh-Hant" || l == "en" {
+            return l
+        }
         return MapViewController.systemLang()
     }()
     func L(_ key: String) -> String {
@@ -1220,8 +1239,11 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         let _isPadStr = UIDevice.current.userInterfaceIdiom == .pad ? "true" : "false"
         let _initCity = currentCity
         let _initTheme = UserDefaults.standard.string(forKey: "metro-theme") ?? "system"
+        let _initLightAt = UserDefaults.standard.string(forKey: "metro-theme-light-at") ?? "07:00"
+        let _initDarkAt = UserDefaults.standard.string(forKey: "metro-theme-dark-at") ?? "19:00"
+        let _initLangPref = UserDefaults.standard.bool(forKey: "metro-lang-explicit") ? (UserDefaults.standard.string(forKey: "metro-lang") ?? "system") : "system"
         let _initDark = splashDarkResolved()
-        let _langScript = WKUserScript(source: "window._metroSystemLang = '\(Self.systemLang())'; window._metroIsPad = \(_isPadStr); window._metroInitCity = '\(_initCity)'; window._metroInitTheme = '\(_initTheme)'; window._metroInitDark = \(_initDark); window._metroIsCellular = false;", injectionTime: .atDocumentStart, forMainFrameOnly: true)
+        let _langScript = WKUserScript(source: "window._metroSystemLang = '\(Self.systemLang())'; window._metroIsPad = \(_isPadStr); window._metroInitCity = '\(_initCity)'; window._metroInitTheme = '\(_initTheme)'; window._metroInitLightAt = '\(_initLightAt)'; window._metroInitDarkAt = '\(_initDarkAt)'; window._metroInitLangPref = '\(_initLangPref)'; window._metroInitDark = \(_initDark); window._metroIsCellular = false;", injectionTime: .atDocumentStart, forMainFrameOnly: true)
         config.userContentController.addUserScript(_langScript)
         webView = WKWebView(frame: view.bounds, configuration: config)
         webView.navigationDelegate = self
@@ -1674,8 +1696,8 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // tint + registered glass surfaces) once everything exists.
         applyGlassSettings()
         // Splash fallback: if the web never posts splashDone, reveal the
-        // controls after 4s anyway.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 4.0) { [weak self] in
+        // controls after 3s anyway (user 2026-11-30: splash 3s).
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) { [weak self] in
             self?.splashFinished()
         }
         setupSortTabs()
@@ -1726,6 +1748,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // didBecomeActive consume covers a cold start.
         NotificationCenter.default.addObserver(self, selector: #selector(handleIntentDeepLink(_:)), name: SubwayDeepLink.notification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(consumePendingIntentDeepLink), name: UIApplication.didBecomeActiveNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(refreshSunsetScheduleIfNeeded), name: UIApplication.didBecomeActiveNotification, object: nil)
         loadMap()
         // iPhone Duo sidebar (build 63): pick sidebar vs bottom tab
         // bar for the launch width; viewDidLayoutSubviews re-picks it
@@ -2422,13 +2445,16 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
                     glassTabTitle: self.L("more.glass.tab"),
                     glassGeneralTitle: self.L("more.glass.general"),
                     glassQueryTitle: self.L("more.glass.query"),
-                    optionsTitle: self.L("more.theme.options"),
+                    optionsTitle: self.L("more.theme.timed"),
                     systemTitle: self.L("more.theme.system"),
                     scheduleTitle: self.L("more.theme.schedule"),
+                    sunsetTitle: self.L("more.theme.sunset"),
+                    customTitle: self.L("more.theme.custom"),
                     lightAtTitle: self.L("more.theme.lightAt"),
                     darkAtTitle: self.L("more.theme.darkAt"),
                     autoDesc: self.L("more.theme.autoDesc"),
                     systemDesc: self.L("more.theme.systemDesc"),
+                    sunsetDesc: self.L("more.theme.sunsetDesc"),
                     glassDesc: self.L("more.glass.desc"),
                     glassHint: self.L("more.glass.hint2"),
                     searchTitle: self.L("tr.search")
@@ -2451,11 +2477,16 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
                 picker.lightPreview.refreshPoster(city: self.currentCity)
                 picker.darkPreview.refreshPoster(city: self.currentCity)
                 picker.onScheduleChange = { [weak self] lightAt, darkAt in
+                    // Custom times take over from 日落到日出.
+                    UserDefaults.standard.set(false, forKey: "metro-theme-sunset")
                     self?.applyAppearanceSchedule(lightAt: lightAt, darkAt: darkAt)
+                }
+                picker.onSunsetChange = { [weak self] in
+                    self?.applyAppearanceSunset()
                 }
                 picker.onPageChange = { [weak self] page in
                     guard let self = self else { return }
-                    let title = page == "options" ? self.L("more.theme.options") : (page == "glass" ? self.L("more.glass") : self.L("more.appearance"))
+                    let title = page == "options" ? self.L("more.theme.timed") : (page == "glass" ? self.L("more.glass") : self.L("more.appearance"))
                     // 26H08: keep subDockTitle in sync —
                     // applySubScrollState re-asserts it into the
                     // label on every call (glass slider moves
@@ -2465,7 +2496,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
                     self.subDockTitle = title
                     self.subHeaderTitle.text = title
                 }
-                picker.configure(theme: theme, effectiveDark: effectiveDark, lightAt: lightAt, darkAt: darkAt)
+                picker.configure(theme: theme, effectiveDark: effectiveDark, lightAt: lightAt, darkAt: darkAt, sunset: UserDefaults.standard.bool(forKey: "metro-theme-sunset"))
                 picker.translatesAutoresizingMaskIntoConstraints = false
                 // Entry animation (user 2026-11-19, 进入动画优化）:
                 // slide in from the right + fade, like an iOS push.
@@ -2688,6 +2719,63 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         UserDefaults.standard.set(dark, forKey: "metro-dark")
         themeResolvedThisSession = true
         webView.evaluateJavaScript("window.metroApp && window.metroApp.setThemeSchedule('\(lightAt)', '\(darkAt)')", completionHandler: nil)
+    }
+
+    // 日落到日出 (2026-11-30): sunrise/sunset via the NOAA solar
+    // calculation (zenith 90.833°), from the last known location
+    // when available. Without a location fix it falls back to
+    // Beijing coordinates as an approximation — solar times vary
+    // by only a few minutes across nearby cities, and the stored
+    // times are recomputed daily (launch + becoming active), so
+    // the approximation never drifts beyond one day.
+    static func solarTimes(on date: Date, coordinate: CLLocationCoordinate2D?) -> (sunrise: String, sunset: String) {
+        let lat = coordinate?.latitude ?? 39.9042
+        let lng = coordinate?.longitude ?? 116.4074
+        let tzHours = Double(TimeZone.current.secondsFromGMT(for: date)) / 3600.0
+        let cal = Calendar.current
+        let dayOfYear = Double(cal.ordinality(of: .day, in: .year, for: date) ?? 1)
+        let gamma = 2 * Double.pi / 365.0 * (dayOfYear - 1)
+        let eqTime = 229.18 * (0.000075 + 0.001868 * cos(gamma) - 0.032077 * sin(gamma) - 0.014615 * cos(2 * gamma) - 0.040849 * sin(2 * gamma)) // minutes
+        let decl = 0.006918 - 0.399912 * cos(gamma) + 0.070257 * sin(gamma) - 0.006758 * cos(2 * gamma) + 0.000907 * sin(2 * gamma) - 0.002697 * cos(3 * gamma) + 0.00148 * sin(3 * gamma) // radians
+        let latRad = lat * Double.pi / 180
+        let zenith = 90.833 * Double.pi / 180
+        var cosHA = cos(zenith) / (cos(latRad) * cos(decl)) - tan(latRad) * tan(decl)
+        cosHA = min(max(cosHA, -1), 1)
+        let haDeg = acos(cosHA) * 180 / Double.pi
+        let sunriseUTC = 720 - 4 * (lng + haDeg) - eqTime
+        let sunsetUTC = 720 - 4 * (lng - haDeg) - eqTime
+        func fmt(_ utcMinutes: Double) -> String {
+            var m = Int((utcMinutes + tzHours * 60).rounded()) % 1440
+            if m < 0 { m += 1440 }
+            return String(format: "%02d:%02d", m / 60, m % 60)
+        }
+        return (fmt(sunriseUTC), fmt(sunsetUTC))
+    }
+
+    // Apply the 日落到日出 flavour: today's solar times become
+    // the schedule times (the web's minute tick then flips the
+    // appearance at sunrise/sunset), flagged so launch and
+    // becoming-active recompute them daily.
+    func applyAppearanceSunset() -> (String, String) {
+        let coord = locationManager?.location?.coordinate ?? CLLocationManager().location?.coordinate
+        let t = Self.solarTimes(on: Date(), coordinate: coord)
+        applyAppearanceSchedule(lightAt: t.sunrise, darkAt: t.sunset)
+        UserDefaults.standard.set(true, forKey: "metro-theme-sunset")
+        return t
+    }
+
+    // Daily refresh of the 日落到日出 times (launch handles the
+    // first frame in SceneDelegate; this covers an app left
+    // running across midnight).
+    @objc func refreshSunsetScheduleIfNeeded() {
+        let d = UserDefaults.standard
+        guard d.bool(forKey: "metro-theme-sunset"), d.string(forKey: "metro-theme") == "schedule" else { return }
+        let coord = locationManager?.location?.coordinate ?? CLLocationManager().location?.coordinate
+        let t = Self.solarTimes(on: Date(), coordinate: coord)
+        if d.string(forKey: "metro-theme-light-at") != t.sunrise || d.string(forKey: "metro-theme-dark-at") != t.sunset {
+            applyAppearanceSchedule(lightAt: t.sunrise, darkAt: t.sunset)
+            d.set(true, forKey: "metro-theme-sunset")
+        }
     }
 
     // MARK: - Native Liquid Glass top pills

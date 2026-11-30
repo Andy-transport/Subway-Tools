@@ -110,9 +110,34 @@ struct WidgetStationQuery: EntityStringQuery {
         return Array(all.filter { $0.station.contains(q) }.prefix(20)).map { entity($0) }
     }
 
+    /// Hardcoded fallback suggestions (Beijing hubs) for when
+    /// the station index has not been loaded in this process
+    /// yet. Pure string construction — no WidgetData load.
+    private static let defaultStations: [(city: String, station: String)] = [
+        ("bj", "安贞门"), ("bj", "北京西站"), ("bj", "西直门"),
+        ("bj", "东直门"), ("bj", "国贸"), ("bj", "西单"),
+    ]
+
+    func defaultResult() async -> WidgetStationEntity? {
+        firstLastLog.notice("defaultResult")
+        return entity(("bj", "安贞门"))
+    }
+
     func suggestedEntities() async throws -> [WidgetStationEntity] {
         firstLastLog.notice("suggestedEntities")
-        return Array(WidgetData.allStations().prefix(100)).map { entity($0) }
+        // Light path (2026-11-30 grey-placeholder hunt): never
+        // trigger the full-index load from here — chronod may
+        // call this while reconstructing the configuration
+        // intent. Use the flattened list only if an earlier
+        // call in this process already built it; otherwise
+        // return the hardcoded defaults. Full coverage stays
+        // available through entities(matching:) search.
+        if let cached = WidgetData.cachedStations() {
+            firstLastLog.notice("suggestedEntities cached count=\(cached.count)")
+            return Array(cached.prefix(100)).map { entity($0) }
+        }
+        firstLastLog.notice("suggestedEntities defaults (index not loaded)")
+        return Self.defaultStations.map { entity($0) }
     }
 
     private func entity(_ item: (city: String, station: String)) -> WidgetStationEntity {

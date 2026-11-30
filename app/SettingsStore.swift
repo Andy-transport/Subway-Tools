@@ -151,6 +151,18 @@ final class SettingsStore: ObservableObject {
         }
     }
 
+    /// Current language's display name for the 通用 row value:
+    /// the explicit choice's name, or the system language's
+    /// name while following the system.
+    func langDisplayName() -> String {
+        switch langPref {
+        case "zh-Hans": return t("more.lang.hans")
+        case "zh-Hant": return t("more.lang.hant")
+        case "en": return t("more.lang.en")
+        default: return systemLangDisplayName()
+        }
+    }
+
     var shortVersion: String {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? SettingsData.fallbackShortVersion
     }

@@ -5,8 +5,9 @@ import UIKit
 // main page = section header + card (Light/Dark preview cards with
 // radios — images unchanged — 自动 switch row, 选项 row) + caption +
 // Liquid Glass entry card + caption. 选项 opens an inner page where
-// the automatic flavour is chosen （跟随系统 / 自定义时间 with
-// 浅色开始/深色开始 time pickers). Liquid Glass opens an inner page
+// the automatic flavour is chosen （日落到日出 / 自定义时段 with
+// 浅色/深色 wheel time pickers; redesigned 2026-11-30 after iOS
+// Settings 定时切换外观）. Liquid Glass opens an inner page
 // with a live preview (train photo + glass search pill/circle) over
 // the four opacity sliders （总/底栏/通用/线路查询）.
 // The view's own background follows the current appearance
@@ -21,12 +22,17 @@ final class AppearanceView: UIView {
     var onGlassChange: ((String, Double) -> Void)?
     // 26H06: custom schedule (user 2026-11-29) — "HH:mm" strings.
     var onScheduleChange: ((String, String) -> Void)?
+    // 26H08: 日落到日出 flavour — the host computes today's
+    // sunrise/sunset (solar calc + last known location),
+    // persists them as the schedule times, and returns them
+    // so the times card shows the real solar times.
+    var onSunsetChange: (() -> (String, String)?)?
     // 26H06: inner-page changes ("main" | "options" | "glass") so
     // the host can retitle the native strip.
     var onPageChange: ((String) -> Void)?
 
     private var autoMode: Bool = true
-    private var autoFlavor: String = "system" // "system" | "schedule"
+    private var autoFlavor: String = "system" // "system" | "sunset" | "schedule"
     private var selectedKey: String = "dark"
     private var lightAt: String = "07:00"
     private var darkAt: String = "19:00"
@@ -61,21 +67,33 @@ final class AppearanceView: UIView {
     private let glassCaptionLabel = UILabel()
     private var autoDescText: String = ""
     private var systemDescText: String = ""
-    // 26H06: inner pages
+    // 26H06: inner pages. Options page redesigned 2026-11-30
+    // to match iOS Settings 定时切换外观: flavour card
+    // （日落到日出 / 自定义时段） + times card （浅色 / 深色 with
+    // inline wheel pickers).
     private let optionsPage = UIView()
     private let optionsCard = UIView()
-    private let systemRow = UIView()
-    private let systemRowLabel = UILabel()
-    private let systemCheck = UIImageView()
-    private let scheduleRow = UIView()
-    private let scheduleRowLabel = UILabel()
-    private let scheduleCheck = UIImageView()
-    private let lightAtRow = UIView()
-    private let lightAtLabel = UILabel()
-    private let lightAtPicker = UIDatePicker()
-    private let darkAtRow = UIView()
-    private let darkAtLabel = UILabel()
-    private let darkAtPicker = UIDatePicker()
+    private let sunsetRow = UIView()
+    private let sunsetRowLabel = UILabel()
+    private let sunsetCheck = UIImageView()
+    private let customRow = UIView()
+    private let customRowLabel = UILabel()
+    private let customCheck = UIImageView()
+    private let timesCard = UIView()
+    private let lightTimeRow = UIView()
+    private let lightTimeLabel = UILabel()
+    private let lightTimeValue = UILabel()
+    private let lightWheel = UIDatePicker()
+    private let darkTimeRow = UIView()
+    private let darkTimeLabel = UILabel()
+    private let darkTimeValue = UILabel()
+    private let darkWheel = UIDatePicker()
+    private var lightWheelHeight: NSLayoutConstraint?
+    private var darkWheelHeight: NSLayoutConstraint?
+    private var expandedWheel: String? // "light" | "dark" | nil
+    private var systemTitleText: String = ""
+    private var sunsetTitleText: String = ""
+    private var sunsetDescText: String = ""
     private let glassPage = UIView()
     private let previewCard = UIView()
     private let previewImage = UIImageView()
@@ -103,11 +121,14 @@ final class AppearanceView: UIView {
     private var previewCardTopConstraint: NSLayoutConstraint?
     private var baseTopInset: CGFloat = 64
 
-    init(lightTitle: String, darkTitle: String, autoTitle: String, appearanceTitle: String, glassTitle: String, glassMasterTitle: String, glassTabTitle: String, glassGeneralTitle: String, glassQueryTitle: String, optionsTitle: String, systemTitle: String, scheduleTitle: String, lightAtTitle: String, darkAtTitle: String, autoDesc: String, systemDesc: String, glassDesc: String, glassHint: String, searchTitle: String) {
+    init(lightTitle: String, darkTitle: String, autoTitle: String, appearanceTitle: String, glassTitle: String, glassMasterTitle: String, glassTabTitle: String, glassGeneralTitle: String, glassQueryTitle: String, optionsTitle: String, systemTitle: String, scheduleTitle: String, sunsetTitle: String, customTitle: String, lightAtTitle: String, darkAtTitle: String, autoDesc: String, systemDesc: String, sunsetDesc: String, glassDesc: String, glassHint: String, searchTitle: String) {
         super.init(frame: .zero)
         backgroundColor = .systemBackground
         autoDescText = autoDesc
         systemDescText = systemDesc
+        systemTitleText = systemTitle
+        sunsetTitleText = sunsetTitle
+        sunsetDescText = sunsetDesc
 
         // 26H06: the old 22pt in-view title becomes the small
         // section header above the card (the strip carries the
@@ -382,105 +403,153 @@ final class AppearanceView: UIView {
             prevRow.bottomAnchor.constraint(equalTo: glassCardView.bottomAnchor, constant: -16),
         ])
 
-        // 26H06: options inner page — flavour rows + time pickers.
+        // 26H06: options inner page — 定时切换外观 (redesigned
+        // 2026-11-30 after the user's iOS Settings mockup):
+        // flavour card （日落到日出 / 自定义时段， blue check on
+        // the right) over a times card （浅色 / 深色， time on the
+        // right; tapping a time expands a native wheel picker
+        // inline). All colours are system colours, so the page
+        // follows light/dark automatically.
         optionsPage.backgroundColor = .systemBackground
         optionsPage.isHidden = true
-        optionsCard.backgroundColor = .secondarySystemBackground
-        optionsCard.applyAppleCorner(radius: 28)
-        optionsCard.clipsToBounds = true
-        systemRowLabel.text = systemTitle
-        scheduleRowLabel.text = scheduleTitle
-        lightAtLabel.text = lightAtTitle
-        darkAtLabel.text = darkAtTitle
-        for lab in [systemRowLabel, scheduleRowLabel, lightAtLabel, darkAtLabel] {
+        for card in [optionsCard, timesCard] {
+            card.backgroundColor = .secondarySystemBackground
+            card.applyAppleCorner(radius: 28)
+            card.clipsToBounds = true
+        }
+        sunsetRowLabel.text = sunsetTitle
+        customRowLabel.text = customTitle
+        lightTimeLabel.text = lightTitle
+        darkTimeLabel.text = darkTitle
+        for lab in [sunsetRowLabel, customRowLabel, lightTimeLabel, darkTimeLabel] {
             lab.font = UIFont.systemFont(ofSize: 17, weight: .regular)
             lab.textColor = .label
+            lab.setContentCompressionResistancePriority(.required, for: .horizontal)
         }
-        for check in [systemCheck, scheduleCheck] {
+        for val in [lightTimeValue, darkTimeValue] {
+            val.font = UIFont.systemFont(ofSize: 17, weight: .regular)
+            val.textColor = .secondaryLabel
+            val.textAlignment = .right
+        }
+        for check in [sunsetCheck, customCheck] {
             check.image = UIImage(systemName: "checkmark")?.withConfiguration(UIImage.SymbolConfiguration(pointSize: 15, weight: .semibold))
             check.tintColor = .systemBlue
             check.contentMode = .scaleAspectFit
         }
-        for picker in [lightAtPicker, darkAtPicker] {
-            picker.datePickerMode = .time
-            picker.preferredDatePickerStyle = .compact
-            picker.minuteInterval = 5
-            picker.addTarget(self, action: #selector(schedulePickerChanged), for: .valueChanged)
+        for wheel in [lightWheel, darkWheel] {
+            wheel.datePickerMode = .time
+            wheel.preferredDatePickerStyle = .wheels
+            wheel.minuteInterval = 5
+            wheel.addTarget(self, action: #selector(schedulePickerChanged), for: .valueChanged)
+            wheel.isHidden = true
         }
-        systemRow.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(systemRowTapped)))
-        scheduleRow.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(scheduleRowTapped)))
+        sunsetRow.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(sunsetRowTapped)))
+        customRow.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(customRowTapped)))
+        lightTimeRow.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(lightTimeRowTapped)))
+        darkTimeRow.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(darkTimeRowTapped)))
         let optDivider1 = UIView(); optDivider1.backgroundColor = .separator
         let optDivider2 = UIView(); optDivider2.backgroundColor = .separator
-        let optDivider3 = UIView(); optDivider3.backgroundColor = .separator
-        for v in [optionsPage, optionsCard, systemRow, scheduleRow, lightAtRow, darkAtRow, optDivider1, optDivider2, optDivider3] { v.translatesAutoresizingMaskIntoConstraints = false }
-        for v in [systemRowLabel, systemCheck] { v.translatesAutoresizingMaskIntoConstraints = false; systemRow.addSubview(v) }
-        for v in [scheduleRowLabel, scheduleCheck] { v.translatesAutoresizingMaskIntoConstraints = false; scheduleRow.addSubview(v) }
-        for v in [lightAtLabel, lightAtPicker] { v.translatesAutoresizingMaskIntoConstraints = false; lightAtRow.addSubview(v) }
-        for v in [darkAtLabel, darkAtPicker] { v.translatesAutoresizingMaskIntoConstraints = false; darkAtRow.addSubview(v) }
-        for v in [systemRow, optDivider1, scheduleRow, optDivider2, lightAtRow, optDivider3, darkAtRow] { optionsCard.addSubview(v) }
+        for v in [optionsPage, optionsCard, timesCard, sunsetRow, customRow, lightTimeRow, darkTimeRow, lightWheel, darkWheel, optDivider1, optDivider2] { v.translatesAutoresizingMaskIntoConstraints = false }
+        for v in [sunsetRowLabel, sunsetCheck] { v.translatesAutoresizingMaskIntoConstraints = false; sunsetRow.addSubview(v) }
+        for v in [customRowLabel, customCheck] { v.translatesAutoresizingMaskIntoConstraints = false; customRow.addSubview(v) }
+        for v in [lightTimeLabel, lightTimeValue] { v.translatesAutoresizingMaskIntoConstraints = false; lightTimeRow.addSubview(v) }
+        for v in [darkTimeLabel, darkTimeValue] { v.translatesAutoresizingMaskIntoConstraints = false; darkTimeRow.addSubview(v) }
+        for v in [sunsetRow, optDivider1, customRow] { optionsCard.addSubview(v) }
+        for v in [lightTimeRow, lightWheel, optDivider2, darkTimeRow, darkWheel] { timesCard.addSubview(v) }
         optionsPage.addSubview(optionsCard)
+        optionsPage.addSubview(timesCard)
         addSubview(optionsPage)
         let optionsCardTop = optionsCard.topAnchor.constraint(equalTo: optionsPage.topAnchor, constant: topInset)
         optionsCardTopConstraint = optionsCardTop
+        // Card width (2026-11-30 fix): centerX + >= / <= margins
+        // + a <=600 cap alone leave the width ambiguous and the
+        // solver collapsed the card to the narrowest content
+        // chain (the narrow-capsule bug). Pin width to the page
+        // width minus margins at priority 750: iPhone fills the
+        // width, iPad keeps the required 600 cap, centered.
+        let optionsCardWidth = optionsCard.widthAnchor.constraint(equalTo: optionsPage.widthAnchor, constant: -32)
+        optionsCardWidth.priority = UILayoutPriority(750)
+        let timesCardWidth = timesCard.widthAnchor.constraint(equalTo: optionsPage.widthAnchor, constant: -32)
+        timesCardWidth.priority = UILayoutPriority(750)
+        let lightWheelH = lightWheel.heightAnchor.constraint(equalToConstant: 0)
+        lightWheelHeight = lightWheelH
+        let darkWheelH = darkWheel.heightAnchor.constraint(equalToConstant: 0)
+        darkWheelHeight = darkWheelH
         NSLayoutConstraint.activate([
             optionsPage.topAnchor.constraint(equalTo: topAnchor),
             optionsPage.leadingAnchor.constraint(equalTo: leadingAnchor),
             optionsPage.trailingAnchor.constraint(equalTo: trailingAnchor),
             optionsPage.bottomAnchor.constraint(equalTo: bottomAnchor),
             optionsCardTop,
+            optionsCardWidth,
             optionsCard.centerXAnchor.constraint(equalTo: optionsPage.centerXAnchor),
             optionsCard.leadingAnchor.constraint(greaterThanOrEqualTo: optionsPage.leadingAnchor, constant: 16),
             optionsCard.trailingAnchor.constraint(lessThanOrEqualTo: optionsPage.trailingAnchor, constant: -16),
             optionsCard.widthAnchor.constraint(lessThanOrEqualToConstant: 600),
-            systemRow.topAnchor.constraint(equalTo: optionsCard.topAnchor, constant: 8),
-            systemRow.leadingAnchor.constraint(equalTo: optionsCard.leadingAnchor, constant: 24),
-            systemRow.trailingAnchor.constraint(equalTo: optionsCard.trailingAnchor, constant: -24),
-            systemRow.heightAnchor.constraint(equalToConstant: 56),
-            systemRowLabel.leadingAnchor.constraint(equalTo: systemRow.leadingAnchor),
-            systemRowLabel.centerYAnchor.constraint(equalTo: systemRow.centerYAnchor),
-            systemCheck.trailingAnchor.constraint(equalTo: systemRow.trailingAnchor),
-            systemCheck.centerYAnchor.constraint(equalTo: systemRow.centerYAnchor),
-            systemCheck.widthAnchor.constraint(equalToConstant: 20),
-            systemCheck.heightAnchor.constraint(equalToConstant: 20),
-            optDivider1.topAnchor.constraint(equalTo: systemRow.bottomAnchor),
+            sunsetRow.topAnchor.constraint(equalTo: optionsCard.topAnchor, constant: 8),
+            sunsetRow.leadingAnchor.constraint(equalTo: optionsCard.leadingAnchor, constant: 24),
+            sunsetRow.trailingAnchor.constraint(equalTo: optionsCard.trailingAnchor, constant: -24),
+            sunsetRow.heightAnchor.constraint(equalToConstant: 56),
+            sunsetRowLabel.leadingAnchor.constraint(equalTo: sunsetRow.leadingAnchor),
+            sunsetRowLabel.centerYAnchor.constraint(equalTo: sunsetRow.centerYAnchor),
+            sunsetRowLabel.trailingAnchor.constraint(lessThanOrEqualTo: sunsetCheck.leadingAnchor, constant: -8),
+            sunsetCheck.trailingAnchor.constraint(equalTo: sunsetRow.trailingAnchor),
+            sunsetCheck.centerYAnchor.constraint(equalTo: sunsetRow.centerYAnchor),
+            sunsetCheck.widthAnchor.constraint(equalToConstant: 20),
+            sunsetCheck.heightAnchor.constraint(equalToConstant: 20),
+            optDivider1.topAnchor.constraint(equalTo: sunsetRow.bottomAnchor),
             optDivider1.leadingAnchor.constraint(equalTo: optionsCard.leadingAnchor, constant: 24),
             optDivider1.trailingAnchor.constraint(equalTo: optionsCard.trailingAnchor, constant: -24),
             optDivider1.heightAnchor.constraint(equalToConstant: 0.5),
-            scheduleRow.topAnchor.constraint(equalTo: optDivider1.bottomAnchor),
-            scheduleRow.leadingAnchor.constraint(equalTo: optionsCard.leadingAnchor, constant: 24),
-            scheduleRow.trailingAnchor.constraint(equalTo: optionsCard.trailingAnchor, constant: -24),
-            scheduleRow.heightAnchor.constraint(equalToConstant: 56),
-            scheduleRowLabel.leadingAnchor.constraint(equalTo: scheduleRow.leadingAnchor),
-            scheduleRowLabel.centerYAnchor.constraint(equalTo: scheduleRow.centerYAnchor),
-            scheduleCheck.trailingAnchor.constraint(equalTo: scheduleRow.trailingAnchor),
-            scheduleCheck.centerYAnchor.constraint(equalTo: scheduleRow.centerYAnchor),
-            scheduleCheck.widthAnchor.constraint(equalToConstant: 20),
-            scheduleCheck.heightAnchor.constraint(equalToConstant: 20),
-            optDivider2.topAnchor.constraint(equalTo: scheduleRow.bottomAnchor),
-            optDivider2.leadingAnchor.constraint(equalTo: optionsCard.leadingAnchor, constant: 24),
-            optDivider2.trailingAnchor.constraint(equalTo: optionsCard.trailingAnchor, constant: -24),
+            customRow.topAnchor.constraint(equalTo: optDivider1.bottomAnchor),
+            customRow.leadingAnchor.constraint(equalTo: optionsCard.leadingAnchor, constant: 24),
+            customRow.trailingAnchor.constraint(equalTo: optionsCard.trailingAnchor, constant: -24),
+            customRow.heightAnchor.constraint(equalToConstant: 56),
+            customRow.bottomAnchor.constraint(equalTo: optionsCard.bottomAnchor, constant: -8),
+            customRowLabel.leadingAnchor.constraint(equalTo: customRow.leadingAnchor),
+            customRowLabel.centerYAnchor.constraint(equalTo: customRow.centerYAnchor),
+            customRowLabel.trailingAnchor.constraint(lessThanOrEqualTo: customCheck.leadingAnchor, constant: -8),
+            customCheck.trailingAnchor.constraint(equalTo: customRow.trailingAnchor),
+            customCheck.centerYAnchor.constraint(equalTo: customRow.centerYAnchor),
+            customCheck.widthAnchor.constraint(equalToConstant: 20),
+            customCheck.heightAnchor.constraint(equalToConstant: 20),
+            timesCard.topAnchor.constraint(equalTo: optionsCard.bottomAnchor, constant: 20),
+            timesCardWidth,
+            timesCard.centerXAnchor.constraint(equalTo: optionsPage.centerXAnchor),
+            timesCard.leadingAnchor.constraint(greaterThanOrEqualTo: optionsPage.leadingAnchor, constant: 16),
+            timesCard.trailingAnchor.constraint(lessThanOrEqualTo: optionsPage.trailingAnchor, constant: -16),
+            timesCard.widthAnchor.constraint(lessThanOrEqualToConstant: 600),
+            lightTimeRow.topAnchor.constraint(equalTo: timesCard.topAnchor, constant: 8),
+            lightTimeRow.leadingAnchor.constraint(equalTo: timesCard.leadingAnchor, constant: 24),
+            lightTimeRow.trailingAnchor.constraint(equalTo: timesCard.trailingAnchor, constant: -24),
+            lightTimeRow.heightAnchor.constraint(equalToConstant: 56),
+            lightTimeLabel.leadingAnchor.constraint(equalTo: lightTimeRow.leadingAnchor),
+            lightTimeLabel.centerYAnchor.constraint(equalTo: lightTimeRow.centerYAnchor),
+            lightTimeLabel.trailingAnchor.constraint(lessThanOrEqualTo: lightTimeValue.leadingAnchor, constant: -8),
+            lightTimeValue.trailingAnchor.constraint(equalTo: lightTimeRow.trailingAnchor),
+            lightTimeValue.centerYAnchor.constraint(equalTo: lightTimeRow.centerYAnchor),
+            lightWheel.topAnchor.constraint(equalTo: lightTimeRow.bottomAnchor),
+            lightWheel.leadingAnchor.constraint(equalTo: timesCard.leadingAnchor, constant: 24),
+            lightWheel.trailingAnchor.constraint(equalTo: timesCard.trailingAnchor, constant: -24),
+            lightWheelH,
+            optDivider2.topAnchor.constraint(equalTo: lightWheel.bottomAnchor),
+            optDivider2.leadingAnchor.constraint(equalTo: timesCard.leadingAnchor, constant: 24),
+            optDivider2.trailingAnchor.constraint(equalTo: timesCard.trailingAnchor, constant: -24),
             optDivider2.heightAnchor.constraint(equalToConstant: 0.5),
-            lightAtRow.topAnchor.constraint(equalTo: optDivider2.bottomAnchor),
-            lightAtRow.leadingAnchor.constraint(equalTo: optionsCard.leadingAnchor, constant: 24),
-            lightAtRow.trailingAnchor.constraint(equalTo: optionsCard.trailingAnchor, constant: -24),
-            lightAtRow.heightAnchor.constraint(equalToConstant: 56),
-            lightAtLabel.leadingAnchor.constraint(equalTo: lightAtRow.leadingAnchor),
-            lightAtLabel.centerYAnchor.constraint(equalTo: lightAtRow.centerYAnchor),
-            lightAtPicker.trailingAnchor.constraint(equalTo: lightAtRow.trailingAnchor),
-            lightAtPicker.centerYAnchor.constraint(equalTo: lightAtRow.centerYAnchor),
-            optDivider3.topAnchor.constraint(equalTo: lightAtRow.bottomAnchor),
-            optDivider3.leadingAnchor.constraint(equalTo: optionsCard.leadingAnchor, constant: 24),
-            optDivider3.trailingAnchor.constraint(equalTo: optionsCard.trailingAnchor, constant: -24),
-            optDivider3.heightAnchor.constraint(equalToConstant: 0.5),
-            darkAtRow.topAnchor.constraint(equalTo: optDivider3.bottomAnchor),
-            darkAtRow.leadingAnchor.constraint(equalTo: optionsCard.leadingAnchor, constant: 24),
-            darkAtRow.trailingAnchor.constraint(equalTo: optionsCard.trailingAnchor, constant: -24),
-            darkAtRow.heightAnchor.constraint(equalToConstant: 56),
-            darkAtRow.bottomAnchor.constraint(equalTo: optionsCard.bottomAnchor, constant: -8),
-            darkAtLabel.leadingAnchor.constraint(equalTo: darkAtRow.leadingAnchor),
-            darkAtLabel.centerYAnchor.constraint(equalTo: darkAtRow.centerYAnchor),
-            darkAtPicker.trailingAnchor.constraint(equalTo: darkAtRow.trailingAnchor),
-            darkAtPicker.centerYAnchor.constraint(equalTo: darkAtRow.centerYAnchor),
+            darkTimeRow.topAnchor.constraint(equalTo: optDivider2.bottomAnchor),
+            darkTimeRow.leadingAnchor.constraint(equalTo: timesCard.leadingAnchor, constant: 24),
+            darkTimeRow.trailingAnchor.constraint(equalTo: timesCard.trailingAnchor, constant: -24),
+            darkTimeRow.heightAnchor.constraint(equalToConstant: 56),
+            darkTimeLabel.leadingAnchor.constraint(equalTo: darkTimeRow.leadingAnchor),
+            darkTimeLabel.centerYAnchor.constraint(equalTo: darkTimeRow.centerYAnchor),
+            darkTimeLabel.trailingAnchor.constraint(lessThanOrEqualTo: darkTimeValue.leadingAnchor, constant: -8),
+            darkTimeValue.trailingAnchor.constraint(equalTo: darkTimeRow.trailingAnchor),
+            darkTimeValue.centerYAnchor.constraint(equalTo: darkTimeRow.centerYAnchor),
+            darkWheel.topAnchor.constraint(equalTo: darkTimeRow.bottomAnchor),
+            darkWheel.leadingAnchor.constraint(equalTo: timesCard.leadingAnchor, constant: 24),
+            darkWheel.trailingAnchor.constraint(equalTo: timesCard.trailingAnchor, constant: -24),
+            darkWheelH,
+            darkWheel.bottomAnchor.constraint(equalTo: timesCard.bottomAnchor, constant: -8),
         ])
 
         // 26H06: glass inner page — live preview + slider card.
@@ -642,16 +711,24 @@ final class AppearanceView: UIView {
     @objc private func optionsRowTapped() { showPage("options") }
     @objc private func glassEntryTapped() { showPage("glass") }
 
-    @objc private func systemRowTapped() {
-        autoFlavor = "system"
+    @objc private func sunsetRowTapped() {
+        autoFlavor = "sunset"
         autoMode = true
-        selectedKey = effectiveKey()
-        onThemeChange?("system")
+        // The host computes today's sunrise/sunset and persists
+        // them as the schedule times; adopt them locally so the
+        // times card shows the real solar times.
+        if let t = onSunsetChange?() {
+            lightAt = t.0
+            darkAt = t.1
+            lightWheel.date = Self.date(fromTimeString: lightAt)
+            darkWheel.date = Self.date(fromTimeString: darkAt)
+        }
+        selectedKey = scheduleIsDark() ? "dark" : "light"
         updateRadios()
         updateOptionsUI()
     }
 
-    @objc private func scheduleRowTapped() {
+    @objc private func customRowTapped() {
         autoFlavor = "schedule"
         autoMode = true
         selectedKey = scheduleIsDark() ? "dark" : "light"
@@ -660,9 +737,26 @@ final class AppearanceView: UIView {
         updateOptionsUI()
     }
 
+    @objc private func lightTimeRowTapped() { toggleWheel("light") }
+    @objc private func darkTimeRowTapped() { toggleWheel("dark") }
+
+    // Inline wheel expansion, like iOS Settings: tapping a time
+    // row opens its wheel under the row (and closes the other).
+    private func toggleWheel(_ which: String) {
+        guard autoFlavor == "schedule" else { return }
+        expandedWheel = expandedWheel == which ? nil : which
+        let lh: CGFloat = expandedWheel == "light" ? 216 : 0
+        let dh: CGFloat = expandedWheel == "dark" ? 216 : 0
+        lightWheel.isHidden = lh == 0
+        darkWheel.isHidden = dh == 0
+        lightWheelHeight?.constant = lh
+        darkWheelHeight?.constant = dh
+        UIView.animate(withDuration: 0.3) { self.layoutIfNeeded() }
+    }
+
     @objc private func schedulePickerChanged() {
-        lightAt = Self.timeString(lightAtPicker.date)
-        darkAt = Self.timeString(darkAtPicker.date)
+        lightAt = Self.timeString(lightWheel.date)
+        darkAt = Self.timeString(darkWheel.date)
         if autoFlavor == "schedule" {
             selectedKey = scheduleIsDark() ? "dark" : "light"
             onScheduleChange?(lightAt, darkAt)
@@ -698,15 +792,24 @@ final class AppearanceView: UIView {
     }
 
     private func updateOptionsUI() {
+        let sunset = autoFlavor == "sunset"
         let sched = autoFlavor == "schedule"
-        systemCheck.isHidden = sched
-        scheduleCheck.isHidden = !sched
-        lightAtPicker.isEnabled = sched
-        darkAtPicker.isEnabled = sched
-        lightAtRow.alpha = sched ? 1 : 0.4
-        darkAtRow.alpha = sched ? 1 : 0.4
-        optionsValueLabel.text = sched ? "\(lightAt)–\(darkAt)" : systemRowLabel.text
-        autoCaptionLabel.text = sched ? autoDescText : systemDescText
+        sunsetCheck.isHidden = !sunset
+        customCheck.isHidden = !sched
+        // Times are editable only in 自定义时段； in 日落到日出
+        // they show today's computed sunrise/sunset, greyed.
+        timesCard.alpha = sched ? 1 : 0.4
+        lightTimeValue.text = lightAt
+        darkTimeValue.text = darkAt
+        if !sched && expandedWheel != nil {
+            expandedWheel = nil
+            lightWheel.isHidden = true
+            darkWheel.isHidden = true
+            lightWheelHeight?.constant = 0
+            darkWheelHeight?.constant = 0
+        }
+        optionsValueLabel.text = sunset ? sunsetTitleText : (sched ? "\(lightAt)–\(darkAt)" : systemTitleText)
+        autoCaptionLabel.text = sunset ? sunsetDescText : (sched ? autoDescText : systemDescText)
     }
 
     // MARK: - Preview glass (26H06)
@@ -746,17 +849,17 @@ final class AppearanceView: UIView {
     // "dark" | "schedule"). When the theme is "system", the
     // checked card is the effective (system) appearance, passed
     // in as effectiveDark.
-    func configure(theme: String, effectiveDark: Bool, lightAt: String, darkAt: String) {
+    func configure(theme: String, effectiveDark: Bool, lightAt: String, darkAt: String, sunset: Bool) {
         self.lightAt = lightAt.isEmpty ? "07:00" : lightAt
         self.darkAt = darkAt.isEmpty ? "19:00" : darkAt
-        lightAtPicker.date = Self.date(fromTimeString: self.lightAt)
-        darkAtPicker.date = Self.date(fromTimeString: self.darkAt)
+        lightWheel.date = Self.date(fromTimeString: self.lightAt)
+        darkWheel.date = Self.date(fromTimeString: self.darkAt)
         if theme == "light" || theme == "dark" {
             autoMode = false
             selectedKey = theme
         } else if theme == "schedule" {
             autoMode = true
-            autoFlavor = "schedule"
+            autoFlavor = sunset ? "sunset" : "schedule"
             selectedKey = scheduleIsDark() ? "dark" : "light"
         } else {
             autoMode = true
@@ -801,6 +904,14 @@ final class AppearanceView: UIView {
             if autoFlavor == "schedule" {
                 selectedKey = scheduleIsDark() ? "dark" : "light"
                 onScheduleChange?(lightAt, darkAt)
+            } else if autoFlavor == "sunset" {
+                if let t = onSunsetChange?() {
+                    lightAt = t.0
+                    darkAt = t.1
+                    lightWheel.date = Self.date(fromTimeString: lightAt)
+                    darkWheel.date = Self.date(fromTimeString: darkAt)
+                }
+                selectedKey = scheduleIsDark() ? "dark" : "light"
             } else {
                 onThemeChange?("system")
                 selectedKey = effectiveKey()
@@ -808,7 +919,7 @@ final class AppearanceView: UIView {
         } else {
             // Turning 自动 off keeps the current look as the explicit
             // choice, so the appearance does not jump.
-            let key = autoFlavor == "schedule" ? (scheduleIsDark() ? "dark" : "light") : effectiveKey()
+            let key = autoFlavor == "system" ? effectiveKey() : (scheduleIsDark() ? "dark" : "light")
             selectedKey = key
             onThemeChange?(key)
         }

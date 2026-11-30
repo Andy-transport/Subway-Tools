@@ -9,24 +9,26 @@ import ActivityKit
 // which the system keeps ticking even when the app is suspended.
 
 // One @main bundle for the whole extension: the Live Activity
-// (16.1+) plus the first/last-train home-screen widget
-// (StaticConfiguration; the AppIntentConfiguration variant was
-// deregistered 2026-11-30 — see below).
+// (16.1+) plus the first/last-train home-screen widgets
+// (StaticConfiguration + the AppIntentConfiguration variant,
+// re-registered 2026-11-30 for one more test — see below).
 @main
 struct SubwayWidgets: WidgetBundle {
     var body: some Widget {
         LiveActivityWidget()
-        // FirstLastTrainWidget (AppIntentConfiguration) is
-        // DEREGISTERED as of 2026-11-30: on device its timeline
-        // was never delivered (eternal grey placeholder) despite
-        // the probe/hardcoded-entry experiments, while the
-        // StaticConfiguration widgets in the same appex render
-        // fine. User decision: keep only the static widget.
-        // The FirstLastTrainWidget / SelectStationIntent code
-        // stays in FirstLastTrainWidget.swift (unregistered) so
-        // it can be restored later; re-adding the
-        // `if #available(iOS 17.0, *) { FirstLastTrainWidget() }`
-        // block here is all that takes.
+        // FirstLastTrainWidget (AppIntentConfiguration) was
+        // DEREGISTERED on 2026-11-30 after its timeline was
+        // never delivered on device (eternal grey placeholder)
+        // despite the probe/hardcoded-entry experiments, while
+        // the StaticConfiguration widgets in the same appex
+        // render fine. RE-REGISTERED later the same day for one
+        // more test: WidgetStationQuery now has defaultResult()
+        // and a light suggestedEntities() that never triggers
+        // the full-index load during intent reconstruction.
+        // The probe timeline stays in FirstLastProvider — if
+        // 「时间线已送达」 shows, delivery works and the real
+        // timeline can be restored.
+        if #available(iOS 17.0, *) { FirstLastTrainWidget() }
         // TEMPORARY diagnostic (2026-11-29 grey-placeholder
         // investigation): StaticConfiguration widget to isolate
         // whether the fault is in the AppIntents/async layer.
