@@ -1006,8 +1006,12 @@ struct TransferHomeView: View {
             } label: {
                 Image(systemName: "figure.walk")
                     .font(.body.weight(.semibold))
+                    .frame(width: 20, height: 20)
             }
             .modifier(TransferActionButtonStyle())
+            .buttonBorderShape(.circle)
+            .frame(width: 40, height: 40)
+            .contentShape(Rectangle())
             .accessibilityLabel(store.t("tr.departNow"))
         }
     }
@@ -1017,7 +1021,7 @@ struct TransferHomeView: View {
         ZStack(alignment: .trailing) {
             VStack(spacing: 0) {
                 fieldRow(.from)
-                Divider().padding(.leading, 52)
+                Divider().padding(.leading, 58)
                 fieldRow(.to)
             }
             .padding(.vertical, 6)
@@ -1026,10 +1030,11 @@ struct TransferHomeView: View {
                 store.swapStations()
             } label: {
                 Image(systemName: "arrow.up.arrow.down")
-                    .font(.subheadline.weight(.semibold))
-                    .frame(width: 27, height: 27)
+                    .font(.footnote.weight(.semibold))
+                    .frame(width: 22, height: 22)
             }
             .modifier(TransferActionButtonStyle())
+            .buttonBorderShape(.circle)
             .frame(width: 40, height: 40)
             .contentShape(Rectangle())
             .padding(.trailing, 10)
@@ -1045,15 +1050,15 @@ struct TransferHomeView: View {
             Circle()
                 .fill(isFrom ? Color(red: 0x22 / 255, green: 0xA0 / 255, blue: 0x6B / 255)
                              : Color(red: 0xE5 / 255, green: 0x48 / 255, blue: 0x4D / 255))
-                .frame(width: 10, height: 10)
-                .padding(.top, 8)
+                .frame(width: 12, height: 12)
+                .padding(.top, 9)
             Button {
                 store.bridge?.transferOpenPick(isFrom ? "from" : "to")
             } label: {
                 Text(store.t(isFrom ? "tr.depart" : "tr.arrive"))
-                    .font(.subheadline.weight(.semibold))
+                    .font(.body.weight(.semibold))
                     .foregroundColor(.primary)
-                    .frame(width: 34, alignment: .leading)
+                    .frame(width: 38, alignment: .leading)
                     .padding(.top, 4)
             }
             .buttonStyle(.plain)
@@ -1071,6 +1076,7 @@ struct TransferHomeView: View {
                                     store.onQueryInput(which)
                                 }))
                         .focused($focused, equals: which)
+                        .font(.system(size: 18))
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
                         .onSubmit { store.doSearch() }
@@ -1101,7 +1107,7 @@ struct TransferHomeView: View {
             Spacer(minLength: 44)
         }
         .padding(.horizontal, 14)
-        .padding(.vertical, 6)
+        .padding(.vertical, 10)
     }
 
     // Suggestion list (web .tr-suggest).
