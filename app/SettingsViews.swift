@@ -772,6 +772,10 @@ struct RankingView: View {
 struct FlowView: View {
     @EnvironmentObject var store: SettingsStore
     @StateObject private var flow = FlowStore()
+    // Line badges in the 昨日各线客流 list need the city's line
+    // colours/names — same TransferEngine the timetable/search
+    // tabs build from NativeCityDataCache.
+    @State private var engine: TransferEngine?
 
     var body: some View {
         List {
@@ -779,8 +783,6 @@ struct FlowView: View {
                 let f = entry.city
                 Section {
                     HStack(spacing: 12) {
-                        Text("\(entry.rank)").font(.headline).frame(width: 28, alignment: .trailing)
-                            .foregroundColor(entry.rank <= 3 ? .accentColor : .primary)
                         CityLogoImage(imageName: SettingsData.cities.first(where: { $0.key == f.key })?.logoImageName ?? "BeijingLogo")
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(spacing: 6) {
@@ -812,7 +814,8 @@ struct FlowView: View {
                     if let d = flow.daily[f.key], let dlines = d.lines, !dlines.isEmpty {
                         Text(store.t("flow.yesterdayLines")).font(.subheadline).foregroundColor(.secondary)
                         ForEach(dlines, id: \.line) { ln in
-                            HStack {
+                            HStack(spacing: 8) {
+                                lineBadge(ln.line)
                                 Text(ln.line)
                                 Spacer()
                                 Text(store.t("flow.wan", vars: ["n": flowNum(ln.dailyWan)])).foregroundColor(.secondary)
@@ -863,17 +866,44 @@ struct FlowView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
+                // Icon-only (2026-12-01 fix): the text label rendered
+                // as an oversized glass capsule sitting above the
+                // back button and clipped by the status bar. An
+                // icon item gets the same glass circle as the back
+                // button, at the same nav-bar height (same pattern
+                // as the route-detail walk button).
                 Button(action: { flow.refreshDaily() }) {
                     if flow.refreshing {
                         ProgressView()
                     } else {
-                        Text(store.t("flow.refresh"))
+                        Image(systemName: "arrow.clockwise")
+                            .font(.body.weight(.semibold))
                     }
                 }
                 .disabled(flow.refreshing)
+                .accessibilityLabel(store.t("flow.refresh"))
             }
         }
-        .onAppear { flow.refreshDaily() }
+        .onAppear {
+            flow.refreshDaily()
+            NativeCityDataCache.shared.load(store.city) { data in
+                if let data = data {
+                    engine = TransferEngine(data: data, lang: store.effectiveLanguage)
+                }
+            }
+        }
+    }
+
+    /// Official-colour line badge for a flow line name (web
+    /// flowLineChip lookup via the engine; unknown lines get the
+    /// grey fallback chip). Empty until the city data loads.
+    @ViewBuilder private func lineBadge(_ name: String) -> some View {
+        if let e = engine {
+            let chip = e.flowLineChip(name)
+            LineBadgeView(parts: e.badgeParts(lineKey: chip.key,
+                                              lineName: chip.key.isEmpty ? name : nil),
+                          colorHex: chip.color, textHex: chip.text)
+        }
     }
 
     private func flowKV(_ k: String, _ v: String, sub: String, derived: Bool = false) -> some View {

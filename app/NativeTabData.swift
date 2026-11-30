@@ -267,7 +267,7 @@ extension TransferEngine {
         }
     }
 
-    private func flowLineChip(_ name: String) -> LineBadgeInfo {
+    func flowLineChip(_ name: String) -> LineBadgeInfo {
         var hit: TransferLine?
         var hitKey = ""
         for k in data.lineOrder {
