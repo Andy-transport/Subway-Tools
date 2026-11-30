@@ -969,11 +969,11 @@ struct TransferHomeView: View {
     }
 
     private var transferPageBackground: Color {
-        // Web transfer page: white light / #101420 dark (matches
+        // Web transfer page: white light / #000000 dark (matches
         // AppDelegate.rootBackgroundColor for the transfer tab).
         Color(uiColor: UIColor { trait in
             trait.userInterfaceStyle == .dark
-                ? UIColor(red: 16.0 / 255.0, green: 20.0 / 255.0, blue: 32.0 / 255.0, alpha: 1)
+                ? .black
                 : .white
         })
     }

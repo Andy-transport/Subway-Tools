@@ -1056,7 +1056,7 @@
 			padding-left: env(safe-area-inset-left);
 			padding-right: env(safe-area-inset-right);
 		}
-		html.dark #structurePanel { background: #101420; }
+		html.dark #structurePanel { background: #000000; }
 		/* 26E114: in the native app the structure panel is a Settings
 		   sub-view, so the native sub-view header strip (safe area +
 		   44pt, AppDelegate applySubScrollState) overlays its top —
@@ -1989,7 +1989,7 @@
 		/* 26E124: the route detail is its own page over the list. */
 		/* 26F128 H (user 2026-11-25: "再打开的时候不要显示安全区，滑动的时候显示安全区"): the page background runs flush to the screen top (top: 0 — no gap band above the page); the native strip's glass backdrop is scroll-aware (hidden at scroll top, shown once scrolled — native setSubScrolled), and the scroller's top padding below keeps the first card clear of the strip at rest. */
 		.trd-page { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: var(--bg, #f2f2f7); z-index: 40; display: flex; flex-direction: column; animation: trdPageIn 0.28s ease; }
-		html.dark .trd-page { background: #101420; }
+		html.dark .trd-page { background: #000000; }
 		@keyframes trdPageIn { from { transform: translateX(48px); opacity: 0.4; } to { transform: translateX(0); opacity: 1; } }
 		.trd-page-head { display: flex; align-items: center; gap: 12px; padding: 10px 16px 6px; flex: none; }
 		.trd-back { width: 34px; height: 34px; border: none; border-radius: 50%; background: rgba(120,120,128,0.24); color: #000; display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none; padding: 0; }
@@ -2007,7 +2007,7 @@
 		/* 26E127 fix 13: the detail page is one colour — the timeline scroll area carries the same page background as .trd-page (it was transparent, so the timeline showed the white document background under the grey header/summary). Cards keep their own white. */
 		/* 26H08: the route-detail page keeps the native floating capsule bar (user "加入原生滑动底栏"), so the scroll tail follows --bar-clear (reported real bar frame; 0 on iPad/sidebar/jump-mode) with the old 104px as floor — content scrolls under the capsule, no solid strip. */
 			.trd-page-scroll { flex: 1; overflow-y: auto; padding: 4px 16px calc(max(104px, var(--bar-clear)) + env(safe-area-inset-bottom)); -webkit-overflow-scrolling: touch; background: var(--bg, #f2f2f7); }
-		html.dark .trd-page-scroll { background: #101420; }
+		html.dark .trd-page-scroll { background: #000000; }
 		.trd-summary { position: relative; background: var(--card, #ffffff); border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; }
 		/* 26F129 J: slot for the native 查看结构图 button at the
 		   summary card's top-right (rendered only when a route
@@ -2071,7 +2071,7 @@
 		   full 19px footprint (13 + 2x3) to stay the same size. */
 		.trd-dot.dot-split { width: 19px; height: 19px; border: none; }
 		.trd-dot-hole { position: absolute; inset: 3px; border-radius: 50%; background: #f7f7f7; }
-		html.dark .trd-dot-hole { background: #1c202b; }
+		html.dark .trd-dot-hole { background: #000000; }
 		.dot-walk { border-color: #b26a00; }
 		html.dark .dot-walk { border-color: #e8a33d; }
 		.trd-stname { font-size: 16px; font-weight: 700; color: #111; }
@@ -2410,14 +2410,14 @@
 		.sp-pick { padding: 4px 20px 0; font-size: 13px; color: #000; font-weight: 600; }
 
 		/* --- dark mode (html.dark, set by JS from system setting or the 更多 toggle) --- */
-		html.dark, html.dark body { background: #0c0f16; }
+		html.dark, html.dark body { background: #000000; }
 		/* Dark-mode map (26F129): the map SVG is colour-corrected at
 		   render time (see html.dark #svg8 above) and its
 		   transparent areas show this page background, which
 		   matches the app background like every other page. Kept
 		   as its own rule after the general one (same
 		   specificity). */
-		html.dark body { background: #0c0f16; }
+		html.dark body { background: #000000; }
 		html.dark .glass { background: linear-gradient(180deg, rgba(38, 44, 62, 0.6), rgba(22, 27, 42, 0.42)); border-color: rgba(255, 255, 255, 0.22); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.05); }
 		html.dark #tabBar { background: rgba(28, 28, 30, 0.78); border-top-color: rgba(255, 255, 255, 0.12); }
 		html.dark .tab { color: rgba(255, 255, 255, 0.55); }
@@ -2429,7 +2429,7 @@
 		}
 
 
-		html.dark #stationPanel, html.dark #transferPanel { background: #101420; }
+		html.dark #stationPanel, html.dark #transferPanel { background: #000000; }
 		html.dark .sp-search { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.2); }
 		html.dark .sp-search input { color: #f0f2f8; }
 		html.dark .sp-search svg { color: #aaa; }

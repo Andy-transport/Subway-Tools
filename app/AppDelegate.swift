@@ -330,8 +330,8 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // while it is up; the web reports the panel state with every
     // "structFrame" post as "panel"). Drives the chrome gate in
     // placeStructChrome and the Duo sidebar strip colour in
-    // rootBackgroundColor (the panel's dark background is #101420,
-    // not the Settings black).
+    // rootBackgroundColor (the panel's dark background is #000000,
+    // same as every other page).
     var structPanelOpen = false
     // Native Apple UI Liquid Glass dark-mode picker (build 44, 3 glass
     // buttons since build 52): 3 separate glass buttons
@@ -6591,7 +6591,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         let dark = splashDarkResolved()
         let page = UIView()
         page.translatesAutoresizingMaskIntoConstraints = false
-        page.backgroundColor = dark ? UIColor(red: 16.0 / 255.0, green: 20.0 / 255.0, blue: 32.0 / 255.0, alpha: 1) : UIColor(red: 242.0 / 255.0, green: 242.0 / 255.0, blue: 247.0 / 255.0, alpha: 1)
+        page.backgroundColor = dark ? .black : UIColor(red: 242.0 / 255.0, green: 242.0 / 255.0, blue: 247.0 / 255.0, alpha: 1)
         let fg: UIColor = dark ? .white : .black
         let titleLabel = UILabel()
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
@@ -7157,18 +7157,13 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // strip was bright white beside Settings' lavender page). Web
     // values (web/template.html): light — #moreSheet #f2f2f7, the map
     // body and the transfer/stations/timetable panels #ffffff; dark —
-    // #transferPanel/#stationPanel #101420, the map body, #moreSheet
-    // and #timetablePanel #000000 (the html.dark base #0c0f16 is
-    // overridden by body and every panel, so it is never the visible
-    // page background). Refreshed wherever the theme refresh already
+    // every page background #000000 (2026-11-30). Refreshed wherever
+    // the theme refresh already
     // happens, plus on every tab change (setWebTab / tabChanged).
     func rootBackgroundColor() -> UIColor {
         let dark = splashDarkResolved()
         if dark {
-            if currentTab == "transfer" || currentTab == "stations" || structPanelOpen {
-                return UIColor(red: 16.0 / 255.0, green: 20.0 / 255.0, blue: 32.0 / 255.0, alpha: 1) // #101420
-            }
-            return .black // #000000
+            return .black // #000000 (2026-11-30: all dark page backgrounds pure black)
         }
         if currentTab == "more" {
             return UIColor(red: 242.0 / 255.0, green: 242.0 / 255.0, blue: 247.0 / 255.0, alpha: 1) // #f2f2f7

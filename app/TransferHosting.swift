@@ -15,7 +15,7 @@ import Combine
 // additionalSafeAreaInsets.bottom), below the top capsule on iPad,
 // clear of the Duo sidebar when unfolded. The page background
 // follows rootBackgroundColor() for the transfer tab (white light /
-// #101420 dark) so the strips under the status bar and capsule
+// #000000 dark) so the strips under the status bar and capsule
 // never show as a mismatched band. Theme follows the Settings
 // store's theme choice via overrideUserInterfaceStyle.
 //
@@ -94,7 +94,7 @@ final class TransferHostingController: UIViewController {
     private var pageBackground: UIColor {
         UIColor { trait in
             trait.userInterfaceStyle == .dark
-                ? UIColor(red: 16.0 / 255.0, green: 20.0 / 255.0, blue: 32.0 / 255.0, alpha: 1)
+                ? .black
                 : .white
         }
     }
