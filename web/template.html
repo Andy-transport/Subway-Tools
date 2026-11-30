@@ -2911,7 +2911,7 @@
 					</div>
 					<div class="more-loc-hint" v-if="locPermHint">{{ t('more.loc.hint') }}</div>
 					<div class="more-row" @click="openSubPage('showPrivacySub')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_PRIVACY__*/" alt=""><span>{{ t('more.privacy') }}</span><span class="more-chev">›</span></div>
-					<div class="more-row" @click="relSel = -1; openSubPage('showWhatsNewSub')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_FEATURES__*/" alt=""><span>{{ t('more.whatsnew.title') }}</span><span class="more-row-value">1.1.0</span><span class="more-chev">›</span></div>
+					<div class="more-row" @click="relSel = -1; openSubPage('showWhatsNewSub')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_FEATURES__*/" alt=""><span>{{ t('more.whatsnew.title') }}</span><span class="more-row-value">1.1.1</span><span class="more-chev">›</span></div>
 					<div class="more-row" @click="openSubPage('showUpcomingSub')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_UPCOMING__*/" alt=""><span>{{ t('more.upcoming') }}</span><span class="more-row-value">{{ t('more.upcoming.count', {n: currentCityUpcoming().length}) }}</span><span class="more-chev">›</span></div>
 					<div class="more-row" @click="openSubPage('showRankingSub')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_MILEAGE__*/" alt=""><span>{{ t('more.ranking') }}</span><span class="more-chev">›</span></div>
 					<div class="more-row" @click="openSubPage('showFlowSub'); flowSel = city"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_FLOW__*/" alt=""><span>{{ t('more.flow') }}</span><span class="more-chev">›</span></div>
@@ -3140,7 +3140,7 @@
 						 tap-to-reveal-build behaviour. -->
 					<div class="more-card">
 						<div class="more-row"><span>{{ t('app.name') }}</span></div>
-						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.1.0 (26H08)' : '1.1.0'}) }}</span></div>
+						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.1.1 (26A01)' : '1.1.1'}) }}</span></div>
 					</div>
 					<div class="more-card">
 						<div class="more-row" @click="openAppearance"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_APPEARANCE__*/" alt=""><span>{{ t('more.appearance') }}</span><span class="more-chev">›</span></div>
@@ -3280,7 +3280,7 @@
 						<img class="more-about-icon" :src="appIconNow" alt="">
 						<div class="more-about-name">{{ t('app.name') }}</div>
 						<div class="more-about-tag">{{ t('more.about.desc') }}</div>
-						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.1.0 (26H08)' : '1.1.0'}) }}</div>
+						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.1.1 (26A01)' : '1.1.1'}) }}</div>
 					</div>
 					<div class="more-disclaimer">{{ t('more.about.disclaimer') }}</div>
 					<div class="more-card">

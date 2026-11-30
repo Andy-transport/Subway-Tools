@@ -2309,6 +2309,7 @@ struct AboutView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 8)
+                .listRowSeparator(.hidden)
                 Text(store.t("more.about.disclaimer")).font(.footnote).foregroundColor(.secondary)
             }
             Section {

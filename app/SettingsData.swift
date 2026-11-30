@@ -448,6 +448,6 @@ enum SettingsData {
         ]),
     ]
     /// Fallbacks for the version display (the bundle values win at runtime).
-    static let fallbackShortVersion = "1.1.0"
+    static let fallbackShortVersion = "1.1.1"
     static let fallbackBuild = "26H08"
 }

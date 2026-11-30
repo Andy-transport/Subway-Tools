@@ -674,9 +674,11 @@ echo "== 3a. app icon asset catalog (Assets.car, dark home-screen icon) =="
 # does not honour loose-file ~dark app icons in this hand-assembled
 # bundle (26D109: on device the home-screen icon stayed on the light
 # artwork even with the icon appearance set to Dark). The first-class
-# mechanism is a compiled asset catalog: generate an
-# AppIcon.appiconset (light + dark luminosity appearances) from the
-# same app/icons.json source, compile it into Assets.car with actool,
+# mechanism is a compiled asset catalog: generate a SINGLE-SIZE
+# AppIcon.appiconset (light + dark luminosity appearances — actool
+# drops icon appearances in All Sizes mode; proven on #225, whose
+# Assets.car held only light renditions) from the same app/icons.json
+# source, compile it into Assets.car with actool,
 # and merge actool's icon keys into the bundle's Info.plist (its
 # CFBundleIcons replaces the hand-written one — same files, now
 # catalog-backed; the loose files stay as fallback). FAIL LOUDLY on
@@ -704,6 +706,42 @@ if [ ! -f "$APP_DIR/Assets.car" ]; then
   exit 1
 fi
 ls -l "$APP_DIR/Assets.car"
+# Verify the dark icon actually made it into the catalog (actool has
+# silently dropped icon appearances before — #225 shipped light-only
+# renditions). assetutil prints one {...} block per rendition; a dark
+# app-icon rendition is a block naming an AppIcon* file with
+# Appearance = UIAppearanceDark. (LaunchSplash also has a dark
+# rendition in the same .car, so a bare UIAppearanceDark grep would
+# pass even with the icon variant missing.) If assetutil itself is
+# unavailable, warn loudly but do not fail the build on the check.
+python3 - "$APP_DIR/Assets.car" <<'PYEOF'
+import subprocess, sys
+try:
+    out = subprocess.run(["xcrun", "assetutil", "--info", sys.argv[1]],
+                         capture_output=True, text=True)
+except FileNotFoundError:
+    print("WARNING: xcrun/assetutil not found; dark-icon check skipped", file=sys.stderr)
+    sys.exit(0)
+if out.returncode != 0:
+    print("WARNING: assetutil failed (%s); dark-icon check skipped"
+          % (out.stderr.strip() or out.returncode), file=sys.stderr)
+    sys.exit(0)
+blocks, depth, start = [], 0, None
+for i, ch in enumerate(out.stdout):
+    if ch == "{":
+        if depth == 0:
+            start = i
+        depth += 1
+    elif ch == "}":
+        depth -= 1
+        if depth == 0 and start is not None:
+            blocks.append(out.stdout[start:i + 1])
+            start = None
+if not any("AppIcon" in b and "UIAppearanceDark" in b for b in blocks):
+    sys.exit("ERROR: Assets.car has no dark AppIcon rendition "
+             "(actool dropped the dark appearance again)")
+print("verified: Assets.car contains a dark AppIcon rendition")
+PYEOF
 python3 - "$APP_DIR/Info.plist" "$ICON_PARTIAL" <<'PYEOF'
 import plistlib, sys
 app_plist_path, partial_path = sys.argv[1], sys.argv[2]

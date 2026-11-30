@@ -1,7 +1,12 @@
 # Generate an Assets.xcassets app-icon set from app/icons.json — the same
 # base64 PNG source decode_icons.py decodes into loose bundle files.
-# Every slot gets a default entry plus a dark entry (luminosity
-# appearance), reusing the ~dark PNG filenames as iconset filenames.
+# SINGLE SIZE mode (one 1024 master per idiom, light + dark luminosity
+# appearance): actool only honours dark/tinted app-icon appearances for
+# single-size icon sets — in All Sizes mode it silently drops the
+# appearance variants (proven on build #225: Assets.car held only the
+# light renditions, no ~dark icon at all; Xcode's Attributes inspector
+# likewise only offers the Appearance wells in Single Size mode).
+# actool generates every concrete size from the 1024 masters.
 # build.sh compiles the result with actool into Assets.car: iOS does not
 # honour loose-file ~dark app icons in this hand-assembled bundle
 # (26D109), but it does honour a catalog-compiled AppIcon set.
@@ -20,14 +25,12 @@ def png_size(raw, filename):
     return struct.unpack(">II", raw[16:24])
 
 # (idiom, size, scale or None, light filename, dark filename)
+# Single Size: one 1024x1024 @1x master per idiom (the same files Xcode
+# writes for a single-size set), light + dark appearance each.
 SLOTS = [
-    ("iphone", "29x29", "3x", "AppIcon29x29@3x.png", "AppIcon29x29@3x~dark.png"),
-    ("iphone", "40x40", "2x", "AppIcon40x40@2x.png", "AppIcon40x40@2x~dark.png"),
-    ("iphone", "60x60", "2x", "AppIcon60x60@2x.png", "AppIcon60x60@2x~dark.png"),
-    ("iphone", "60x60", "3x", "AppIcon60x60@3x.png", "AppIcon60x60@3x~dark.png"),
-    ("ipad", "76x76", "2x", "AppIcon76x76@2x.png", "AppIcon76x76@2x~dark.png"),
-    ("ipad", "83.5x83.5", "2x", "AppIcon83.5x83.5@2x.png", "AppIcon83.5x83.5@2x~dark.png"),
-    ("ios-marketing", "1024x1024", None, "AppIcon1024.png", "AppIcon1024~dark.png"),
+    ("iphone", "1024x1024", "1x", "AppIcon1024.png", "AppIcon1024~dark.png"),
+    ("ipad", "1024x1024", "1x", "AppIcon1024.png", "AppIcon1024~dark.png"),
+    ("ios-marketing", "1024x1024", "1x", "AppIcon1024.png", "AppIcon1024~dark.png"),
 ]
 
 OUT = pathlib.Path(sys.argv[1])
