@@ -885,6 +885,19 @@ struct TransferSolidCard: ViewModifier {
 /// Native system button (glass on iOS 26+, bordered below) — the
 /// 26F131 action-row / depart-button treatment. Kept ONLY on
 /// the user-listed glass elements.
+// Round button border: .buttonBorderShape(.circle) is iOS 17+; on iOS 16 the
+// label already has an equal width/height frame, so clipping to a circle keeps
+// the same round look.
+private struct CircleButtonShape: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 17.0, *) {
+            content.buttonBorderShape(.circle)
+        } else {
+            content.clipShape(Circle())
+        }
+    }
+}
+
 struct TransferActionButtonStyle: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
@@ -1009,7 +1022,7 @@ struct TransferHomeView: View {
                     .frame(width: 20, height: 20)
             }
             .modifier(TransferActionButtonStyle())
-            .buttonBorderShape(.circle)
+            .modifier(CircleButtonShape())
             .frame(width: 40, height: 40)
             .contentShape(Rectangle())
             .accessibilityLabel(store.t("tr.departNow"))
@@ -1034,7 +1047,7 @@ struct TransferHomeView: View {
                     .frame(width: 22, height: 22)
             }
             .modifier(TransferActionButtonStyle())
-            .buttonBorderShape(.circle)
+            .modifier(CircleButtonShape())
             .frame(width: 40, height: 40)
             .contentShape(Rectangle())
             .padding(.trailing, 10)
