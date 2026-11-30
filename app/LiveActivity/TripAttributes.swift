@@ -11,6 +11,13 @@ struct TripAttributes: ActivityAttributes {
     // Fixed for the trip (set at start).
     var fromName: String
     var toName: String
+    // Origin segment's line badge (26H08 island redesign): the
+    // first ridden segment's line + colour, static for the trip —
+    // the expanded island badges the origin station with it (the
+    // current-segment badge lives in the state and moves at
+    // transfers; the origin one must not).
+    var originLineName: String
+    var originThemeHex: String   // 6-digit hex, origin line colour
     // Destination segment's line badge (26H08): the destination
     // never changes mid-trip, so these are static attributes —
     // the lock-screen card badges the destination station with
@@ -23,6 +30,11 @@ struct TripAttributes: ActivityAttributes {
     var stopsFormat: String    // e.g. "还剩 {n} 站" / "{n} stops left"
     var tripLabel: String      // e.g. "行程" / "Trip"
     var arrivedLabel: String   // e.g. "已到达" / "Arrived"
+    // Island redesign labels (26H08): small captions under the
+    // origin/destination names and above the countdown.
+    var fromLabel: String      // e.g. "起始站" / "Origin"
+    var toLabel: String        // e.g. "终到站" / "Destination"
+    var remainLabel: String    // e.g. "剩余" / "Remaining"
 
     struct ContentState: Codable, Hashable {
         var nextStation: String

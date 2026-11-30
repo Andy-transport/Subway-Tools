@@ -52,54 +52,58 @@ struct LiveActivityWidget: Widget {
             TripLockScreenView(context: context)
         } dynamicIsland: { context in
             DynamicIsland {
-                // Now-Playing-style big card (user request): big
-                // line-colour artwork square on the left, two text
-                // lines in the centre, countdown on the right,
-                // progress bar + status row along the bottom.
+                // Mockup layout (26H08, user sketch): origin badge
+                // + name + 「起始站」 on the left, destination
+                // badge + name + 「终到站」 on the right, next
+                // stop / remaining countdown along the bottom.
+                // No centre region — leading/trailing hug the two
+                // sides of the camera cutout, which is where the
+                // sketch puts them.
                 DynamicIslandExpandedRegion(.leading) {
-                    TripIslandArtwork(context: context)
-                }
-                DynamicIslandExpandedRegion(.center) {
-                    TripIslandCenter(context: context)
+                    TripIslandOrigin(context: context)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    TripIslandTrailing(context: context)
+                    TripIslandDestination(context: context)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     TripIslandBottom(context: context)
                 }
             } compactLeading: {
-                // 26H08: device showed the compact island stretched
-                // almost full-width with a big empty gap. The default
-                // Label (body-sized icon + title) is wider than this
-                // content needs; use a caption-sized icon+number and
-                // fixedSize() so the pill hugs the content instead
-                // of taking a wide proposed width. (The trailing
-                // timer needed a different fix — see below.)
-                HStack(spacing: 3) {
+                // Mockup compact: current segment's line badge.
+                // Snug fixedSize so the pill hugs the badge instead
+                // of taking a wide proposed width (26H08 lesson).
+                if context.state.lineName.isEmpty {
                     Image(systemName: "tram.fill")
                         .font(.caption2)
-                    Text("\(context.state.remainingStops)")
-                        .font(.caption2).fontWeight(.semibold)
-                        .monospacedDigit()
-                        .lineLimit(1)
+                        .fixedSize()
+                } else {
+                    TripLineBadge(name: context.state.lineName,
+                                  hex: context.state.themeHex,
+                                  font: .caption2)
+                        .fixedSize()
                 }
-                .fixedSize()
             } compactTrailing: {
-                // 26H08: Text(.timer) reserves a huge ideal width
-                // (the open-ended timer format), and fixedSize()
-                // let that width win — on device the compact pill
-                // stretched almost full-width and the digits were
-                // pushed out of the visible trailing region. Pin
-                // the timer to a snug fixed width sized for MM:SS
-                // at caption2; minimumScaleFactor shrinks H:MM:SS
-                // to fit instead of widening the pill.
-                Text(context.state.arrivalDate, style: .timer)
-                    .font(.caption2)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .frame(width: 44, alignment: .trailing)
+                // Mockup compact (riding): next station name. The
+                // payload has no waiting/riding split and no
+                // train-arrival countdown, so the riding form is
+                // used throughout — never fabricate a countdown.
+                // Single line, scales down instead of widening the
+                // pill (same root cause as the old timer fix).
+                if context.state.status == "arrived" {
+                    Text(context.attributes.arrivedLabel)
+                        .font(.caption2).fontWeight(.semibold)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .allowsTightening(true)
+                        .truncationMode(.tail)
+                } else {
+                    Text(context.state.nextStation)
+                        .font(.caption2).fontWeight(.semibold)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .allowsTightening(true)
+                        .truncationMode(.tail)
+                }
             } minimal: {
                 Image(systemName: "tram.fill")
             }
@@ -123,70 +127,113 @@ func stopsText(_ format: String, _ n: Int) -> String {
     return format.replacingOccurrences(of: "{n}", with: "\(n)")
 }
 
+// Line badge in the mockup style: line name in white on the
+// line's own colour, rounded-rectangle plate. The name arrives
+// pre-localized ("2号线", "昌平线", "Capital Airport Express"…),
+// so the whole string goes on the plate — no number splitting.
+// Single line + fixedSize: the badge never wraps or squeezes
+// its neighbours; long names are the caller's problem to scale.
+struct TripLineBadge: View {
+    let name: String
+    let hex: String
+    var font: Font = .caption
+    var body: some View {
+        Text(name)
+            .font(font).fontWeight(.bold)
+            .foregroundColor(.white)
+            .lineLimit(1)
+            .padding(.horizontal, 6).padding(.vertical, 2)
+            .background(colorFromHex(hex))
+            .clipShape(RoundedRectangle(cornerRadius: 5))
+            .fixedSize()
+    }
+}
+
 // MARK: - Lock Screen (banner)
 
 struct TripLockScreenView: View {
     let context: ActivityViewContext<TripAttributes>
     var body: some View {
-        // Badge colour/name come from the state (26H08) so they can
-        // switch to the new line at a transfer.
+        // Same information structure as the expanded island
+        // (26H08 mockup): origin badge + name + 「起始站」 on
+        // the left, destination badge + name + 「终到站」 on
+        // the right; next stop bottom-left, remaining countdown
+        // bottom-right. Badges: origin/destination from the
+        // static attributes (first/last segment), countdown
+        // tinted with the current segment's colour.
         let theme = colorFromHex(context.state.themeHex)
         let state = context.state
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
-                if !context.state.lineName.isEmpty {
-                    Text(context.state.lineName)
-                        .font(.caption2).fontWeight(.bold)
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 6).padding(.vertical, 2)
-                        .background(theme)
-                        .clipShape(Capsule())
+        let attrs = context.attributes
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top, spacing: 6) {
+                if !attrs.originLineName.isEmpty {
+                    TripLineBadge(name: attrs.originLineName, hex: attrs.originThemeHex, font: .caption2)
                 }
-                Text(context.attributes.fromName + " →")
-                    .font(.headline)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .allowsTightening(true)
-                // Destination badge (26H08): the line that arrives
-                // at the destination, static attributes — same
-                // capsule style as the current-segment badge above.
-                // On a single-segment trip both badges show the
-                // same line, which is intended.
-                if !context.attributes.destLineName.isEmpty {
-                    Text(context.attributes.destLineName)
-                        .font(.caption2).fontWeight(.bold)
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 6).padding(.vertical, 2)
-                        .background(colorFromHex(context.attributes.destThemeHex))
-                        .clipShape(Capsule())
-                        .fixedSize()
-                }
-                Text(context.attributes.toName)
-                    .font(.headline)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .allowsTightening(true)
-            }
-            if state.status == "arrived" {
-                Text(context.attributes.arrivedLabel)
-                    .font(.subheadline).fontWeight(.semibold)
-                    .foregroundColor(theme)
-            } else {
-                HStack {
-                    Text(context.attributes.nextLabel + " " + state.nextStation)
-                        .font(.subheadline).fontWeight(.semibold)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .allowsTightening(true)
-                    Spacer()
-                    Text(stopsText(context.attributes.stopsFormat, state.remainingStops))
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
-                    Text(state.arrivalDate, style: .timer)
-                        .font(.subheadline).fontWeight(.bold)
-                        .monospacedDigit()
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(attrs.fromName)
+                        .font(.headline)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
+                        .allowsTightening(true)
+                        .truncationMode(.tail)
+                    Text(attrs.fromLabel)
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                        .lineLimit(1)
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 1) {
+                    Text(attrs.toName)
+                        .font(.headline)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .allowsTightening(true)
+                        .truncationMode(.tail)
+                    Text(attrs.toLabel)
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                        .lineLimit(1)
+                }
+                if !attrs.destLineName.isEmpty {
+                    TripLineBadge(name: attrs.destLineName, hex: attrs.destThemeHex, font: .caption2)
+                }
+            }
+            if state.status == "arrived" {
+                Text(attrs.arrivedLabel)
+                    .font(.subheadline).fontWeight(.semibold)
+                    .foregroundColor(theme)
+                    .lineLimit(1)
+            } else {
+                HStack(alignment: .bottom) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(attrs.nextLabel)
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                            .lineLimit(1)
+                        Text(state.nextStation)
+                            .font(.subheadline).fontWeight(.semibold)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .allowsTightening(true)
+                            .truncationMode(.tail)
+                    }
+                    Spacer()
+                    Text(stopsText(attrs.stopsFormat, state.remainingStops))
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                        .lineLimit(1)
+                    VStack(alignment: .trailing, spacing: 1) {
+                        Text(attrs.remainLabel)
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                            .lineLimit(1)
+                        Text(state.arrivalDate, style: .timer)
+                            .font(.subheadline).fontWeight(.bold)
+                            .foregroundColor(theme)
+                            .monospacedDigit()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                    }
                 }
             }
         }
@@ -196,99 +243,69 @@ struct TripLockScreenView: View {
 
 // MARK: - Dynamic Island
 
-// Big rounded square on the left of the expanded island, sized
-// like Now Playing's album artwork: current line's colour with a
-// white tram glyph. Follows the current segment via state.themeHex.
-struct TripIslandArtwork: View {
+// Expanded island, leading region (26H08 mockup): origin line
+// badge + origin station name, 「起始站」 caption underneath.
+// The badge is the FIRST segment's line (static attributes), so
+// it stays put after a transfer. The name scales down on one
+// line instead of overflowing the region (the old title's
+// first-glyph clipping lesson: anchor leading, truncate tail).
+struct TripIslandOrigin: View {
     let context: ActivityViewContext<TripAttributes>
     var body: some View {
-        let theme = colorFromHex(context.state.themeHex)
-        ZStack {
-            RoundedRectangle(cornerRadius: 14)
-                .fill(theme)
-            Image(systemName: "tram.fill")
-                .font(.system(size: 28, weight: .semibold))
-                .foregroundColor(.white)
+        let attrs = context.attributes
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 6) {
+                if !attrs.originLineName.isEmpty {
+                    TripLineBadge(name: attrs.originLineName, hex: attrs.originThemeHex)
+                }
+                Text(attrs.fromName)
+                    .font(.headline).fontWeight(.bold)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.55)
+                    .allowsTightening(true)
+                    .truncationMode(.tail)
+            }
+            Text(attrs.fromLabel)
+                .font(.caption2)
+                .foregroundColor(.secondary)
+                .lineLimit(1)
         }
-        .frame(width: 62, height: 62)
-        // Keep the square clear of the island's rounded left edge.
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // Keep clear of the island's rounded left edge.
         .padding(.leading, 4)
         .padding(.top, 2)
     }
 }
 
-// Two text lines beside the artwork, Now Playing style: bold
-// "from → to" title on top, next station + line badge below.
-struct TripIslandCenter: View {
+// Expanded island, trailing region (26H08 mockup): destination
+// station name + destination line badge, 「终到站」 caption
+// underneath, right-aligned. The badge is the LAST segment's
+// line (static attributes).
+struct TripIslandDestination: View {
     let context: ActivityViewContext<TripAttributes>
     var body: some View {
-        let state = context.state
-        let theme = colorFromHex(state.themeHex)
-        VStack(alignment: .leading, spacing: 4) {
-            Text(context.attributes.fromName + " → " + context.attributes.toName)
-                // Large-card expanded island: bigger, bolder title.
-                .font(.title3).fontWeight(.bold)
-                .lineLimit(1)
-                .minimumScaleFactor(0.45)
-                .allowsTightening(true)
-                // 26H08: device showed the first glyph half-clipped —
-                // the scaled text still laid out at its unscaled
-                // width, centered, overflowing the leading region's
-                // left edge. Anchor it leading and let any residual
-                // overflow truncate at the TAIL (ellipsis), never
-                // clip the first character.
-                .truncationMode(.tail)
-                .frame(maxWidth: .infinity, alignment: .leading)
+        let attrs = context.attributes
+        VStack(alignment: .trailing, spacing: 2) {
             HStack(spacing: 6) {
-                if state.status == "arrived" {
-                    Text(context.attributes.arrivedLabel)
-                        .font(.headline)
-                        .foregroundColor(theme)
-                        .lineLimit(1)
-                } else {
-                    Text(context.attributes.nextLabel + " " + state.nextStation)
-                        .font(.headline)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .allowsTightening(true)
-                }
-                // Current-segment line badge: line's own colour
-                // and name from the state, same capsule style as
-                // the lock-screen card.
-                if !state.lineName.isEmpty {
-                    Text(state.lineName)
-                        .font(.caption).fontWeight(.bold)
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 8).padding(.vertical, 3)
-                        .background(theme)
-                        .clipShape(Capsule())
-                        .fixedSize()
+                Text(attrs.toName)
+                    .font(.headline).fontWeight(.bold)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.55)
+                    .allowsTightening(true)
+                    .truncationMode(.tail)
+                if !attrs.destLineName.isEmpty {
+                    TripLineBadge(name: attrs.destLineName, hex: attrs.destThemeHex)
                 }
             }
+            Text(attrs.toLabel)
+                .font(.caption2)
+                .foregroundColor(.secondary)
+                .lineLimit(1)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-struct TripIslandTrailing: View {
-    let context: ActivityViewContext<TripAttributes>
-    var body: some View {
-        // 26H08: tall-island layout — the trailing region keeps
-        // just the countdown beside the title; the remaining-stops
-        // text moved to the bottom region's last row.
-        Text(context.state.arrivalDate, style: .timer)
-            // Large-card expanded island: timer matches the title size.
-            .font(.title3).fontWeight(.bold)
-            .monospacedDigit()
-            .lineLimit(1)
-            .minimumScaleFactor(0.6)
-            // 26H08: Text(.timer) reserves a huge ideal width (same
-            // root cause as the compact fix) — in the expanded island
-            // it squeezed the leading title into tail truncation
-            // ("工人体育场 → 朝…"). Pin the timer to a snug fixed
-            // width sized for MM:SS at title3 so the title keeps the
-            // rest of the row and can scale instead of truncating.
-            .frame(width: 68, alignment: .trailing)
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        // Keep clear of the island's rounded right edge.
+        .padding(.trailing, 4)
+        .padding(.top, 2)
     }
 }
 
@@ -304,14 +321,54 @@ struct TripIslandBottom: View {
         let fraction: Double? = total > 0
             ? min(1, max(0, Double(total - state.remainingStops) / Double(total)))
             : nil
-        // Now-Playing-style big card: the bottom region carries
-        // just the progress bar and the status row (next station
-        // + badge moved up beside the artwork, TripIslandCenter).
-        // Height stays in the same ballpark as the previous
-        // three-row layout, which fit the system's expanded-area
-        // cap on device — whitespace beats clipping (the earlier
-        // bottom-row occlusion was an overflow).
+        // Mockup bottom region (26H08): next stop bottom-left,
+        // remaining countdown bottom-right, then the progress
+        // bar and stops row UNCHANGED below (user: keep the
+        // existing bar, not the sketch's). The payload has no
+        // waiting/riding split, so the riding form is used
+        // throughout. Timer pinned to a fixed width (26H08
+        // lesson: Text(.timer)'s ideal width squeezed the
+        // title into truncation) so the next-station name
+        // keeps the rest of the row and scales instead.
         VStack(alignment: .leading, spacing: 7) {
+            HStack(alignment: .bottom) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(context.attributes.nextLabel)
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                        .lineLimit(1)
+                    if state.status == "arrived" {
+                        Text(context.attributes.arrivedLabel)
+                            .font(.title3).fontWeight(.bold)
+                            .foregroundColor(theme)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                            .allowsTightening(true)
+                            .truncationMode(.tail)
+                    } else {
+                        Text(state.nextStation)
+                            .font(.title3).fontWeight(.bold)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.55)
+                            .allowsTightening(true)
+                            .truncationMode(.tail)
+                    }
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 1) {
+                    Text(context.attributes.remainLabel)
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                        .lineLimit(1)
+                    Text(state.arrivalDate, style: .timer)
+                        .font(.title3).fontWeight(.bold)
+                        .foregroundColor(theme)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .frame(width: 68, alignment: .trailing)
+                }
+            }
             if let fraction = fraction {
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {

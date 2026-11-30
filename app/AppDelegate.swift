@@ -1056,6 +1056,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         "live.stopsLeft": ["还剩 {n} 站", "還剩 {n} 站", "{n} stops left"],
         "live.trip": ["行程", "行程", "Trip"],
         "live.arrived": ["已到达", "已到達", "Arrived"],
+        "live.from": ["起始站", "起始站", "Origin"],
+        "live.to": ["终到站", "終到站", "Destination"],
+        "live.remain": ["剩余", "剩餘", "Remaining"],
         "live.notifyBody": ["{from} → {to}，下一站 {next}", "{from} → {to}，下一站 {next}", "{from} → {to} — next stop {next}"],
     ]
     // System per-app language (iOS Settings > Subway Tools > Language).
@@ -7449,12 +7452,19 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         }
         let attrs = TripAttributes(
             fromName: from, toName: to,
+            // Origin badge (26H08 island redesign): at trip start
+            // the payload's line/themeHex are the FIRST segment's,
+            // so they double as the static origin badge.
+            originLineName: line, originThemeHex: theme,
             destLineName: destLine, destThemeHex: destTheme,
             totalStops: totalStops,
             nextLabel: L("live.next"),
             stopsFormat: L("live.stopsLeft"),
             tripLabel: L("live.trip"),
-            arrivedLabel: L("live.arrived")
+            arrivedLabel: L("live.arrived"),
+            fromLabel: L("live.from"),
+            toLabel: L("live.to"),
+            remainLabel: L("live.remain")
         )
         // lineName/themeHex live in the state (26H08) so an update
         // can switch the badge to the new line at a transfer.
