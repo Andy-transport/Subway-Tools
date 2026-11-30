@@ -45,14 +45,14 @@ final class TransferStore: ObservableObject {
     // Fields (web fromStation/toStation/fromQuery/toQuery/fromLine/toLine)
     @Published var fromQuery: String = ""
     @Published var toQuery: String = ""
-    @Published var fromStation: TransferStation?
-    @Published var toStation: TransferStation?
-    @Published var fromLineKey: String? { didSet { engine?.fromLineKey = fromLineKey } }
-    @Published var toLineKey: String? { didSet { engine?.toLineKey = toLineKey } }
+    @Published var fromStation: TransferStation? { didSet { refreshServiceGate() } }
+    @Published var toStation: TransferStation? { didSet { refreshServiceGate() } }
+    @Published var fromLineKey: String? { didSet { engine?.fromLineKey = fromLineKey; refreshServiceGate() } }
+    @Published var toLineKey: String? { didSet { engine?.toLineKey = toLineKey; refreshServiceGate() } }
     @Published var suggestFor: TransferField?
 
     // Search conditions (web departTime/searchDate/arriveTarget/pendingCond/payMethod)
-    @Published var departTime: String? { didSet { engine?.departTime = departTime } }
+    @Published var departTime: String? { didSet { engine?.departTime = departTime; refreshServiceGate() } }
     @Published var searchDate: String? { didSet { engine?.searchDate = searchDate } }
     var arriveTarget: (date: String?, time: String)?
     var pendingCond: (mode: String, date: String?)?
@@ -64,6 +64,11 @@ final class TransferStore: ObservableObject {
     @Published var routeResultIdx: Int = -1
     @Published var routeError: String = ""
     @Published var routeTab: String = "rec"
+    // Pre-search operating-hours gate: true when both endpoints are
+    // picked but no candidate route has service at the chosen
+    // departure time — the search button is disabled then.
+    @Published var noServiceBlocked: Bool = false
+    private var serviceGateKey: String = ""
 
     // Detail (web routeDetailOpen/transferFocus/editAltFor/editMsg/showAirMenu)
     @Published var detailOpen: Bool = false {
@@ -192,6 +197,7 @@ final class TransferStore: ObservableObject {
         engine = e
         dataReady = true
         dataVersion += 1
+        refreshServiceGate()
         if let item = pendingHistoryRun {
             pendingHistoryRun = nil
             runHistory(item)
@@ -368,6 +374,29 @@ final class TransferStore: ObservableObject {
 
     // MARK: Search (web doSearch + conditions)
 
+    /// Re-evaluate the pre-search operating-hours gate. Runs the
+    /// candidate search internally (cached by endpoints + departure
+    /// time + pinned lines) and blocks when every candidate route
+    /// is outside operating hours at that time (routeOperable /
+    /// segOperatingAt against the first/last timetable). Missing
+    /// timetable data counts as operating, so the gate never blocks
+    /// on absent data.
+    func refreshServiceGate() {
+        guard let e = engine, dataReady,
+              let fs = fromStation, let ts = toStation, fs.n != ts.n else {
+            if noServiceBlocked { noServiceBlocked = false }
+            serviceGateKey = ""
+            return
+        }
+        let when = departTime ?? e.fmtTime(Date())
+        let key = [city, fs.n, ts.n, when, fromLineKey ?? "", toLineKey ?? "", String(dataVersion)]
+            .joined(separator: "|")
+        if key == serviceGateKey { return }
+        serviceGateKey = key
+        let list = e.findRoutes(fromName: fs.n, toName: ts.n)
+        noServiceBlocked = e.noOperableRoute(list)
+    }
+
     func doSearch() {
         guard let e = engine else { return }
         endTrip()
@@ -388,6 +417,10 @@ final class TransferStore: ObservableObject {
         }
         if fs.n == ts.n {
             routeError = t("tr.err.same")
+            return
+        }
+        if noServiceBlocked {
+            routeError = t("tr.op.noService")
             return
         }
         saveSearchHistory()
@@ -1188,20 +1221,33 @@ struct TransferHomeView: View {
         .pickerStyle(.segmented)
     }
 
-    // Search button (web .tr-search, city accent capsule).
+    // Search button (web .tr-search, city accent capsule). When the
+    // picked route has no service at the chosen departure time the
+    // button is disabled (grey) and a 不在运营时间 note shows below.
     private var searchButton: some View {
-        Button {
-            focused = nil
-            store.doSearch()
-        } label: {
-            Text(store.t("tr.search"))
-                .font(.headline)
-                .foregroundColor(searchButtonTextColor)
-                .frame(maxWidth: .infinity)
-                .frame(height: 48)
-                .background(Color(uiColor: store.accentColor), in: Capsule())
+        VStack(spacing: 6) {
+            Button {
+                focused = nil
+                store.doSearch()
+            } label: {
+                Text(store.t("tr.search"))
+                    .font(.headline)
+                    .foregroundColor(store.noServiceBlocked ? Color.secondary : searchButtonTextColor)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 48)
+                    .background(store.noServiceBlocked ? Color.secondary.opacity(0.25)
+                                                        : Color(uiColor: store.accentColor),
+                                in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .disabled(store.noServiceBlocked)
+            if store.noServiceBlocked {
+                Text(store.t("tr.op.noService"))
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .center)
+            }
         }
-        .buttonStyle(.plain)
     }
 
     private var searchButtonTextColor: Color {
