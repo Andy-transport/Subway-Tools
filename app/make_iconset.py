@@ -24,13 +24,21 @@ def png_size(raw, filename):
         sys.exit("ERROR: %s is not a valid PNG (bad signature or missing IHDR)" % filename)
     return struct.unpack(">II", raw[16:24])
 
-# (idiom, size, scale or None, light filename, dark filename)
-# Single Size: one 1024x1024 @1x master per idiom (the same files Xcode
-# writes for a single-size set), light + dark appearance each.
-SLOTS = [
-    ("iphone", "1024x1024", "1x", "AppIcon1024.png", "AppIcon1024~dark.png"),
-    ("ipad", "1024x1024", "1x", "AppIcon1024.png", "AppIcon1024~dark.png"),
-    ("ios-marketing", "1024x1024", "1x", "AppIcon1024.png", "AppIcon1024~dark.png"),
+# Single Size, the format current Xcode writes: ONE entry per
+# appearance with idiom "universal" + platform "ios", 1024x1024, no
+# scale. (The older per-idiom iphone/ipad/ios-marketing entries with a
+# "~dark" filename suffix made actool miss the variant files entirely
+# — build #228: "Did not find image named 'IconDark.png' for
+# appearance 'dark'", and the dark rendition never reached Assets.car.
+# "~" is a device-modifier separator in asset-catalog filenames, so
+# variant files use Xcode's hyphen naming: AppIcon-Dark.png.)
+# No tinted entry: with none declared the system generates the
+# tinted variant itself (Apple-documented behaviour).
+# (icons.json source key, output filename, appearances or None)
+VARIANTS = [
+    ("AppIcon1024.png", "AppIcon.png", None),
+    ("AppIcon1024~dark.png", "AppIcon-Dark.png",
+     [{"appearance": "luminosity", "value": "dark"}]),
 ]
 
 OUT = pathlib.Path(sys.argv[1])
@@ -40,26 +48,21 @@ iconset = OUT / "AppIcon.appiconset"
 iconset.mkdir(parents=True, exist_ok=True)
 
 images = []
-for idiom, size, scale, light, dark in SLOTS:
-    for filename, appearances in ((light, None), (dark, [{"appearance": "luminosity", "value": "dark"}])):
-        if filename not in DATA:
-            sys.exit("ERROR: %s missing from icons.json" % filename)
-        raw = base64.b64decode(DATA[filename])
-        # Self-check: the decoded PNG must be exactly size x scale pixels.
-        w, h = png_size(raw, filename)
-        factor = int(scale[:-1]) if scale else 1
-        expect = round(float(size.split("x")[0]) * factor)
-        if (w, h) != (expect, expect):
-            sys.exit("ERROR: %s is %dx%d, expected %dx%d for %s %s@%s"
-                     % (filename, w, h, expect, expect, idiom, size, scale or "1x"))
-        (iconset / filename).write_bytes(raw)
-        entry = {"filename": filename, "idiom": idiom, "size": size}
-        if scale:
-            entry["scale"] = scale
-        if appearances:
-            entry["appearances"] = appearances
-        images.append(entry)
-        print("wrote", iconset / filename, len(raw))
+for src, filename, appearances in VARIANTS:
+    if src not in DATA:
+        sys.exit("ERROR: %s missing from icons.json" % src)
+    raw = base64.b64decode(DATA[src])
+    # Self-check: the decoded PNG must be exactly 1024x1024 pixels.
+    w, h = png_size(raw, src)
+    if (w, h) != (1024, 1024):
+        sys.exit("ERROR: %s is %dx%d, expected 1024x1024" % (src, w, h))
+    (iconset / filename).write_bytes(raw)
+    entry = {"filename": filename, "idiom": "universal",
+             "platform": "ios", "size": "1024x1024"}
+    if appearances:
+        entry["appearances"] = appearances
+    images.append(entry)
+    print("wrote", iconset / filename, len(raw))
 
 # 26F130 (fold-in 4): the launch screen shows the SAME universal
 # 城轨通 poster the native splash uses (splash-st / splash-st-dark),

@@ -588,7 +588,7 @@ final class SettingsStore: ObservableObject {
 // Seeds are the verbatim JSON embedded in SettingsSeedData.swift (the
 // JSON files themselves are not bundle resources — build.sh copies only
 // web/offline/index.html). Online refresh uses the same URLs as the web
-// (raw.githubusercontent.com/Andy-transport/Subway-Tools/main/web/...)
+// (briefing via cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@main/web/briefing.json)
 // and caches under the same key names the web uses in localStorage,
 // but in UserDefaults (the native store).
 
@@ -614,7 +614,7 @@ struct BriefingSeed: Decodable { let items: [BriefingItem]; let updated: String?
 final class BriefingStore: ObservableObject {
     @Published var items: [BriefingItem] = []
     @Published var updated: String = ""
-    private let refreshURL = URL(string: "https://raw.githubusercontent.com/Andy-transport/Subway-Tools/main/web/briefing.json")!
+    private let refreshURL = URL(string: "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@main/web/briefing.json")!
 
     init() {
         loadSeed()
