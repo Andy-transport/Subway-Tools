@@ -249,7 +249,11 @@ private extension String {
 // persists metro-lang / metro-lang-explicit, so the choice
 // survives relaunch (web savedLang + native currentLang both
 // restore it). System colours only — follows light/dark.
-struct LanguageView: View {
+// LanguagePickerView (renamed 2026-11-30: plain LanguageView
+// collides with the UIKit LanguageView: UIView in
+// LanguageView.swift, which AppDelegate still uses for the
+// web "openLanguage" post).
+struct LanguagePickerView: View {
     @EnvironmentObject var store: SettingsStore
 
     var body: some View {
@@ -451,7 +455,7 @@ struct GeneralView: View {
                 // 语言）: pushes the language list; the choice goes
                 // through store.setLanguage -> web setLang ->
                 // langChanged -> native persists metro-lang.
-                NavigationLink(destination: LanguageView()) {
+                NavigationLink(destination: LanguagePickerView()) {
                     HStack(spacing: 12) {
                         SetIcon(name: "SetIconLanguage")
                         Text(store.t("more.lang")).foregroundColor(.primary)
