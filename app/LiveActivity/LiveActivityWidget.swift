@@ -8,12 +8,17 @@ import ActivityKit
 // view does no localization itself.
 
 // One @main bundle for the whole extension: the Live Activity
-// (16.1+) plus the first/last-train home-screen widget
-// (StaticConfiguration). The AppIntent-configured variant and
-// the temporary diagnostic widget were removed 2026-12-01 —
-// on device the system never delivered the dynamic widget's
-// timeline (eternal grey placeholder, confirmed with a fresh
-// widget kind), while this static widget renders fine.
+// (16.1+) plus the first/last-train home-screen widgets. The
+// entity-based AppIntent-configured variant and the temporary
+// diagnostic widget were removed 2026-12-01 — on device the
+// system never delivered the dynamic widget's timeline
+// (eternal grey placeholder, confirmed with a fresh widget
+// kind), while the static widget renders fine. The editable
+// variant added later that day (FirstLastEditableWidget)
+// avoids entities entirely — its configuration intent is a
+// single String parameter — and is registered only on
+// iOS 17+ (AppIntentConfiguration); the static widget stays
+// as the fallback on every version.
 @main
 struct SubwayWidgets: WidgetBundle {
     var body: some Widget {
@@ -26,6 +31,14 @@ struct SubwayWidgets: WidgetBundle {
         // instances keep working; only the display name dropped
         // the ·静态 suffix.
         FirstLastStaticWidget()
+        // Editable variant (2026-12-01, user request: pick
+        // the station in the long-press「编辑小组件」panel).
+        // AppIntentConfiguration needs iOS 17+; below that
+        // the widget is simply not registered and the static
+        // widget above remains the only first/last widget.
+        if #available(iOS 17.0, *) {
+            FirstLastEditableWidget()
+        }
     }
 }
 

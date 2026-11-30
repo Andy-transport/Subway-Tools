@@ -23,8 +23,17 @@ let firstLastLog = Logger(subsystem: "com.andytransport.metro.LiveActivityWidget
 // FirstLastTrainWidgetV2) and the temporary diagnostic widget
 // were removed 2026-12-01: on device the system never delivered
 // the dynamic widget's timeline (eternal grey placeholder,
-// confirmed with a fresh widget kind), so only this static
-// widget remains.
+// confirmed with a fresh widget kind).
+//
+// Later the same day the user asked for a widget editable via
+// the system's long-press「编辑小组件」panel ("可以在小组件编辑
+// 车站" → 第一种）. The new FirstLastEditableWidget below is a
+// deliberately different attempt: its configuration intent
+// carries ONE plain String parameter (station name) — no
+// AppEntity / EntityQuery anywhere — so intent reconstruction
+// never goes through entity resolution, the path the old
+// dynamic widget stalled in. The static widget above stays
+// untouched as the fallback.
 
 // MARK: - Timeline
 
@@ -39,6 +48,11 @@ struct FirstLastEntry: TimelineEntry {
     /// FirstLastStaticProvider — the view then shows the
     /// 上一站/下一站 buttons (iOS 17+ Button(intent:)).
     var stationSwitcher: Bool = false
+    /// Editable-widget lookup failure (2026-12-01): the typed
+    /// station name matched no station in the bundled data —
+    /// the view shows「未找到该车站」instead of the no-data
+    /// placeholder. Never set by the static provider.
+    var notFound: Bool = false
 }
 
 /// "05:35" -> 335. Nil for missing/malformed times.
@@ -139,6 +153,8 @@ struct FirstLastTrainView: View {
         Group {
             if !entry.configured {
                 unconfiguredView
+            } else if entry.notFound {
+                notFoundView
             } else if entry.lines.isEmpty {
                 noDataView
             } else if family == .systemSmall {
@@ -152,7 +168,7 @@ struct FirstLastTrainView: View {
     }
 
     private var deepLink: URL? {
-        guard entry.configured, !entry.stationName.isEmpty else { return nil }
+        guard entry.configured, !entry.notFound, !entry.stationName.isEmpty else { return nil }
         var comps = URLComponents()
         comps.scheme = "subwaymotion"
         comps.host = "first-train"
@@ -173,6 +189,19 @@ struct FirstLastTrainView: View {
                 .multilineTextAlignment(.center)
         }
         .padding(10)
+    }
+
+    /// Editable widget only: the name typed in「编辑小组件」
+    /// matched no bundled station. Shows the typed name back
+    /// so the user can see what to fix; no times invented.
+    private var notFoundView: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            stationHeader
+            Text(WidgetData.t("widget.notFound", lang: lang))
+                .font(.subheadline)
+                .foregroundColor(.secondary)
+        }
+        .padding(12)
     }
 
     private var noDataView: some View {
@@ -620,5 +649,149 @@ struct StaticStationStepIntent: AppIntent {
         StaticWidgetStationStore.step(delta: delta)
         WidgetCenter.shared.reloadTimelines(ofKind: "FirstLastStaticWidget")
         return .result()
+    }
+}
+
+// MARK: - Editable widget (2026-12-01)
+//
+// User request: pick the station from the system's
+// long-press「编辑小组件」panel ("小组件改一下，可以在小组件
+// 编辑车站" → 第一种）. This is the second attempt at an
+// AppIntent-configured widget after the entity-based one
+// (FirstLastTrainWidget/V2, removed the same day) never got
+// its timeline delivered on device — the probe proved the
+// stall was in configuration-intent reconstruction, which
+// for that widget meant resolving a WidgetStationEntity
+// through an EntityQuery. This attempt removes that whole
+// path: the configuration intent carries a single plain
+// String (the station name as typed), so reconstruction is
+// pure string decoding. The provider then looks the name up
+// in the bundled timetable data (all cities, cityOrder
+// order — 北京 wins same-name ties); an unknown name shows
+// the「未找到该车站」view instead of crashing or inventing
+// times. AppIntentConfiguration needs iOS 17+, so the
+// widget is gated and simply not registered on iOS 16.
+// The static widget above is untouched and remains the
+// fallback. Intent + provider live in this file, so build.sh
+// step 2c harvests them with the rest of the appex sources.
+
+@available(iOS 17.0, *)
+struct SelectStationNameIntent: WidgetConfigurationIntent {
+    static var title: LocalizedStringResource = "首末班车·可编辑"
+    static var description = IntentDescription("选择小组件显示的车站")
+
+    @Parameter(title: "车站", default: "安贞门")
+    var stationName: String
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("车站 \(\.$stationName)")
+    }
+}
+
+@available(iOS 17.0, *)
+struct FirstLastEditableProvider: AppIntentTimelineProvider {
+    typealias Entry = FirstLastEntry
+    typealias Intent = SelectStationNameIntent
+
+    func placeholder(in context: Context) -> FirstLastEntry {
+        firstLastLog.notice("editable placeholder")
+        return FirstLastEntry(date: Date(), configured: true,
+                              stationName: "安贞门",
+                              cityName: WidgetData.cityName("bj"),
+                              lines: [])
+    }
+
+    func snapshot(for configuration: SelectStationNameIntent, in context: Context) async -> FirstLastEntry {
+        firstLastLog.notice("editable snapshot preview=\(context.isPreview)")
+        return entry(at: Date(), stationName: configuration.stationName)
+    }
+
+    func timeline(for configuration: SelectStationNameIntent, in context: Context) async -> Timeline<FirstLastEntry> {
+        firstLastLog.notice("editable timeline station=\(configuration.stationName, privacy: .public)")
+        let now = Date()
+        let base = entry(at: now, stationName: configuration.stationName)
+        // Same refresh cadence as the static provider: every
+        // upcoming first/last moment today, midnight, plus a
+        // 30-minute cadence for 12 hours so the next-train
+        // estimate line stays fresh; .atEnd reloads after.
+        var dates: [Date] = [now]
+        let cal = Calendar.current
+        for line in base.lines {
+            for d in line.dirs {
+                for t in [d.first, d.last] {
+                    if let date = dateToday(for: t, after: now, calendar: cal) {
+                        dates.append(date)
+                    }
+                }
+            }
+        }
+        if let midnight = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: now)) {
+            dates.append(midnight)
+        }
+        var step = now
+        while step < now.addingTimeInterval(12 * 3600) {
+            step = step.addingTimeInterval(30 * 60)
+            dates.append(step)
+        }
+        let entries = Array(Set(dates)).sorted().map { date in
+            FirstLastEntry(date: date,
+                           configured: base.configured,
+                           stationName: base.stationName,
+                           cityName: base.cityName,
+                           lines: base.lines,
+                           stationSwitcher: false,
+                           notFound: base.notFound)
+        }
+        return Timeline(entries: entries, policy: .atEnd)
+    }
+
+    /// Resolve the typed station name against the bundled
+    /// data. Exact match after trimming whitespace; the
+    /// first hit in WidgetData.cityOrder wins (so a name
+    /// shared by several cities resolves to 北京 first).
+    /// No hit → notFound entry (the view shows the typed
+    /// name +「未找到该车站」); never a crash, never
+    /// invented times.
+    private func entry(at date: Date, stationName raw: String) -> FirstLastEntry {
+        let name = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let hit = WidgetData.allStations().first(where: { $0.station == name }) {
+            return FirstLastEntry(date: date,
+                                  configured: true,
+                                  stationName: hit.station,
+                                  cityName: WidgetData.cityName(hit.city),
+                                  lines: WidgetData.lines(city: hit.city, station: hit.station))
+        }
+        firstLastLog.notice("editable station not found name=\(name, privacy: .public)")
+        return FirstLastEntry(date: date,
+                              configured: true,
+                              stationName: name,
+                              cityName: "",
+                              lines: [],
+                              notFound: true)
+    }
+
+    /// "05:35" -> today's Date at 05:35, or nil when already
+    /// past. Times before 04:00 count as after-midnight
+    /// (tomorrow). Mirrors the static provider's helper.
+    private func dateToday(for time: String?, after now: Date, calendar: Calendar) -> Date? {
+        guard let mins = minutes(of: time) else { return nil }
+        let dayStart = calendar.startOfDay(for: now)
+        var date = dayStart.addingTimeInterval(TimeInterval(mins * 60))
+        if mins < 4 * 60 { date = date.addingTimeInterval(24 * 3600) }
+        return date > now ? date : nil
+    }
+}
+
+@available(iOS 17.0, *)
+struct FirstLastEditableWidget: Widget {
+    var body: some WidgetConfiguration {
+        AppIntentConfiguration(kind: "FirstLastEditableWidget",
+                               intent: SelectStationNameIntent.self,
+                               provider: FirstLastEditableProvider()) { entry in
+            FirstLastTrainView(entry: entry)
+        }
+        .configurationDisplayName("首末班车·可编辑")
+        .description("长按小组件，在「编辑小组件」里输入车站名，显示该站各线路、各方向的首班车和末班车时间")
+        .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
