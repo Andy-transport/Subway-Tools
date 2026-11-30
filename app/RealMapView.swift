@@ -468,6 +468,24 @@ struct RealMapPinView: View {
 
 // MARK: Station card
 
+/// Liquid Glass card background for the station card: native
+/// glassEffect on iOS 26+ (map shows through, blurred), older
+/// systems fall back to ultraThinMaterial so the card still
+/// reads as a floating surface in both colour schemes.
+struct NativeGlassCardBackground: ViewModifier {
+    var cornerRadius: CGFloat = 20
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.glassEffect(.regular,
+                                in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+        } else {
+            content.background(.ultraThinMaterial,
+                               in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+        }
+    }
+}
+
 struct RealMapStationCard: View {
     @EnvironmentObject var store: RealMapStore
     @Environment(\.colorScheme) private var colorScheme
@@ -484,10 +502,12 @@ struct RealMapStationCard: View {
                     .lineLimit(1)
                 Spacer()
                 Button(action: onClose) {
-                    Image(systemName: "xmark.circle.fill")
+                    Image(systemName: "xmark")
+                        .font(.system(size: 11, weight: .semibold))
                         .foregroundColor(.secondary)
                 }
-                .buttonStyle(.plain)
+                .modifier(NativeGlassCircleButtonStyle())
+                .controlSize(.small)
             }
             let lines = engine.stationLines(name)
             if !lines.isEmpty {
@@ -533,8 +553,7 @@ struct RealMapStationCard: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
-        .background(Color(uiColor: colorScheme == .dark ? .black : .white),
-                    in: RoundedRectangle(cornerRadius: 20))
+        .modifier(NativeGlassCardBackground(cornerRadius: 20))
         .shadow(color: .black.opacity(0.18), radius: 12, y: 4)
     }
 
@@ -557,21 +576,14 @@ struct RealMapStationCard: View {
         }
     }
 
-    // Same native system buttons as the line-map station card.
-    @ViewBuilder
+    // Same native glass capsule buttons as the search page
+    // chrome (NativeGlassCapsuleButtonStyle: .glass on iOS 26+,
+    // bordered capsule below); tint keeps blue/red text.
     private func cardButton(title: String, tint: Color, action: @escaping () -> Void) -> some View {
-        if #available(iOS 26.0, *) {
-            Button(title, action: action)
-                .buttonStyle(.glass)
-                .tint(tint)
-                .controlSize(.large)
-                .frame(maxWidth: .infinity)
-        } else {
-            Button(title, action: action)
-                .buttonStyle(.bordered)
-                .tint(tint)
-                .controlSize(.large)
-                .frame(maxWidth: .infinity)
-        }
+        Button(title, action: action)
+            .modifier(NativeGlassCapsuleButtonStyle())
+            .tint(tint)
+            .controlSize(.large)
+            .frame(maxWidth: .infinity)
     }
 }
