@@ -698,8 +698,8 @@ struct FirstLastStaticWidget: Widget {
         StaticConfiguration(kind: "FirstLastStaticWidget", provider: FirstLastStaticProvider()) { entry in
             FirstLastTrainView(entry: entry)
         }
-        .configurationDisplayName("首末班车·静态")
-        .description("临时对照小组件：静态配置 + 真实首末班数据，可点按钮切换车站")
+        .configurationDisplayName("首末班车")
+        .description("查看车站各线路、各方向的首班车和末班车时间，可点按钮切换车站")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

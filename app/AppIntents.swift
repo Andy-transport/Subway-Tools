@@ -71,6 +71,7 @@ enum SubwayShortcutID: String, CaseIterable {
     case firstTrain
     case lastTrain
     case lastTrainAlert
+    case nextTrainArrival
     case planRoute
     case nearestStation
     case timetable
@@ -85,6 +86,7 @@ enum SubwayShortcutID: String, CaseIterable {
         case .firstTrain: return FirstTrainIntent()
         case .lastTrain: return LastTrainIntent()
         case .lastTrainAlert: return LastTrainAlertIntent()
+        case .nextTrainArrival: return NextTrainArrivalIntent()
         case .planRoute: return PlanRouteIntent()
         case .nearestStation: return NearestStationIntent()
         case .timetable: return TimetableIntent()
@@ -101,6 +103,7 @@ enum SubwayShortcutID: String, CaseIterable {
         case .firstTrain: return "查询首班车"
         case .lastTrain: return "查询末班车"
         case .lastTrainAlert: return "末班车提醒"
+        case .nextTrainArrival: return "列车还有多久到站"
         case .planRoute: return "规划路线"
         case .nearestStation: return "最近的车站"
         case .timetable: return "查看时刻表"
@@ -567,6 +570,97 @@ enum SubwayTimetable {
         return out.sorted { $0.date < $1.date }
     }
 
+    /// Next-train answer for ONE line at a station, per direction
+    /// (列车还有多久到站）. The bundled timetable only carries
+    /// first/last times — there is no headway data. Before the
+    /// first train the answer gives the first-train time and the
+    /// wait, after the last train it says 末班车已过. In between
+    /// it estimates the next departure on the same grid as the
+    /// in-app timetable page (template.html nextTrains): anchored
+    /// at the first train with an assumed 6-minute headway,
+    /// labelled 预估； when the next grid slot would pass the
+    /// last train, the real last-train time is used instead.
+    /// Same 04:00 → next 04:00 service-day rule as
+    /// lastTrainsToday.
+    static func nextTrainAnswer(city: String, station rawName: String, lineKey: String) -> String {
+        load()
+        let name = rawName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let line = lineName(city: city, key: lineKey)
+        guard !name.isEmpty, let stations = timetables[city] else {
+            return "「\(name)」在\(line)上查不到时刻表数据。"
+        }
+        var dirs: [DirEntry] = []
+        for cand in candidates(name) {
+            if let rows = stations[cand]?[lineKey] { dirs = rows; break }
+        }
+        guard !dirs.isEmpty else {
+            return "「\(name)」在\(line)上查不到时刻表数据。"
+        }
+        let now = Date()
+        let cal = Calendar.current
+        let serviceStart = cal.date(byAdding: .day,
+                                     value: cal.component(.hour, from: now) < 4 ? -1 : 0,
+                                     to: cal.startOfDay(for: now)) ?? now
+        func serviceDate(_ time: String?) -> Date? {
+            guard let time else { return nil }
+            let parts = time.split(separator: ":").compactMap { Int($0) }
+            guard parts.count == 2 else { return nil }
+            var comps = cal.dateComponents([.year, .month, .day], from: serviceStart)
+            comps.hour = parts[0]; comps.minute = parts[1]; comps.second = 0
+            guard var date = cal.date(from: comps) else { return nil }
+            if parts[0] < 4 { date = cal.date(byAdding: .day, value: 1, to: date) ?? date }
+            return date
+        }
+        var parts: [String] = []
+        for d in dirs {
+            let firstDate = serviceDate(d.first)
+            let lastDate = serviceDate(d.last)
+            if let lastDate, now > lastDate, let last = d.last {
+                parts.append("往\(d.dir)方向末班车已过（\(last)）")
+            } else if let firstDate, now < firstDate, let first = d.first {
+                let mins = max(1, Int(firstDate.timeIntervalSince(now) / 60))
+                parts.append("往\(d.dir)方向首班车还没发，首班\(first)，还有约\(mins)分钟")
+            } else if let firstDate, let lastDate {
+                // In service: estimate the next departure on the
+                // same grid the in-app timetable page uses
+                // (template.html nextTrains): anchored at the
+                // first train, assumed 6-minute headway, labelled
+                // 预估. When the next grid slot would pass the
+                // last train, the real last-train time is used
+                // instead (no estimate label).
+                let headway: TimeInterval = 6 * 60
+                let elapsed = now.timeIntervalSince(firstDate)
+                let k = max(0, (elapsed / headway).rounded(.up))
+                var next = firstDate.addingTimeInterval(k * headway)
+                var isRealLast = false
+                if next >= lastDate {
+                    next = lastDate
+                    isRealLast = true
+                }
+                let mins = max(1, Int((next.timeIntervalSince(now) / 60).rounded(.up)))
+                let hh = cal.component(.hour, from: next)
+                let mm = cal.component(.minute, from: next)
+                let timeText = String(format: "%02d:%02d", hh, mm)
+                if isRealLast {
+                    parts.append("往\(d.dir)方向下一班还有约\(mins)分钟（\(timeText)，末班车）")
+                } else {
+                    parts.append("往\(d.dir)方向下一班还有约\(mins)分钟（\(timeText)，预估）")
+                }
+            } else if d.first != nil || d.last != nil {
+                var seg = "往\(d.dir)方向正在运营"
+                if let first = d.first { seg += "，首班\(first)" }
+                if let last = d.last { seg += "，末班\(last)" }
+                parts.append(seg)
+            }
+            // Both null = that direction does not run from this
+            // station — skipped, as everywhere else.
+        }
+        if parts.isEmpty {
+            return "\(line)\(name)站：这个站的时刻表数据暂时还没有。"
+        }
+        return "\(line)\(name)站：" + parts.joined(separator: "；") + "。"
+    }
+
     // MARK: Line entity support (26H08 末班车提醒)
     // The 末班车提醒 intent asks 线路 first, then 车站. Same bundled
     // data as above; no new sources. Kept self-contained
@@ -694,7 +788,14 @@ enum SubwayTimetable {
 
     // MARK: Station query — first/last per line and direction
 
-    static func stationAnswer(_ rawName: String) -> String {
+    /// Which times a station answer lists. 查询首班车 asks for
+    /// first trains only, 查询末班车 for last trains only
+    /// (user direction 2026-11-30); 查看时刻表 keeps both.
+    enum StationAnswerMode {
+        case firstOnly, lastOnly, both
+    }
+
+    static func stationAnswer(_ rawName: String, mode: StationAnswerMode = .both) -> String {
         load()
         let name = rawName.trimmingCharacters(in: .whitespacesAndNewlines)
         if name.isEmpty { return "请告诉我要查询的车站名称。" }
@@ -722,22 +823,33 @@ enum SubwayTimetable {
             return "没有找到「\(name)」这个车站，请确认站名后再试一次。"
         }
         let sections = matches.map {
-            sectionText(city: $0.city, station: $0.station, noteCity: matches.count > 1 || $0.city != cur)
+            sectionText(city: $0.city, station: $0.station, noteCity: matches.count > 1 || $0.city != cur, mode: mode)
         }
         return sections.joined(separator: " ")
     }
 
-    private static func sectionText(city: String, station: String, noteCity: Bool) -> String {
+    private static func sectionText(city: String, station: String, noteCity: Bool, mode: StationAnswerMode = .both) -> String {
         let lines = timetables[city]?[station] ?? [:]
         var parts: [String] = []
         for key in sortedLineKeys(Array(lines.keys)) {
             for d in lines[key] ?? [] {
-                if let f = d.first, let l = d.last {
-                    parts.append("\(lineName(city: city, key: key))往\(d.dir)方向，首班车\(f)，末班车\(l)")
-                } else if let l = d.last {
-                    parts.append("\(lineName(city: city, key: key))往\(d.dir)方向，末班车\(l)（首班时间暂无记录）")
-                } else if let f = d.first {
-                    parts.append("\(lineName(city: city, key: key))往\(d.dir)方向，首班车\(f)")
+                switch mode {
+                case .firstOnly:
+                    if let f = d.first {
+                        parts.append("\(lineName(city: city, key: key))往\(d.dir)方向，首班车\(f)")
+                    }
+                case .lastOnly:
+                    if let l = d.last {
+                        parts.append("\(lineName(city: city, key: key))往\(d.dir)方向，末班车\(l)")
+                    }
+                case .both:
+                    if let f = d.first, let l = d.last {
+                        parts.append("\(lineName(city: city, key: key))往\(d.dir)方向，首班车\(f)，末班车\(l)")
+                    } else if let l = d.last {
+                        parts.append("\(lineName(city: city, key: key))往\(d.dir)方向，末班车\(l)（首班时间暂无记录）")
+                    } else if let f = d.first {
+                        parts.append("\(lineName(city: city, key: key))往\(d.dir)方向，首班车\(f)")
+                    }
                 }
                 // Both null = that direction does not run from this
                 // station (the outward direction at a terminus) —
@@ -1120,7 +1232,7 @@ struct LineQuery: EntityStringQuery {
 
 struct FirstTrainIntent: AppIntent {
     static var title: LocalizedStringResource = "查询首班车"
-    static var description = IntentDescription("用城轨通内置时刻表数据，直接报出所查车站各条线路、各方向的首班车和末班车时间")
+    static var description = IntentDescription("用城轨通内置时刻表数据，直接报出所查车站各条线路、各方向的首班车时间")
 
     // 直接在 Siri 里回答，不打开 App。
     @available(iOS 26.0, *)
@@ -1135,7 +1247,7 @@ struct FirstTrainIntent: AppIntent {
     }
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
-        let text = SubwayTimetable.stationAnswer(station.name)
+        let text = SubwayTimetable.stationAnswer(station.name, mode: .firstOnly)
         return .result(value: text, dialog: IntentDialog("\(text)"))
     }
 }
@@ -1174,7 +1286,7 @@ enum SubwayNotify {
 
 struct LastTrainIntent: AppIntent {
     static var title: LocalizedStringResource = "查询末班车"
-    static var description = IntentDescription("用城轨通内置时刻表数据，直接报出所查车站各条线路、各方向的首班车和末班车时间")
+    static var description = IntentDescription("用城轨通内置时刻表数据，直接报出所查车站各条线路、各方向的末班车时间")
 
     @available(iOS 26.0, *)
     static let supportedModes: IntentModes = .background
@@ -1188,7 +1300,7 @@ struct LastTrainIntent: AppIntent {
     }
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
-        let text = SubwayTimetable.stationAnswer(station.name)
+        let text = SubwayTimetable.stationAnswer(station.name, mode: .lastOnly)
         await SubwayNotify.lastTrainAlerts(station: station.name)
         return .result(value: text, dialog: IntentDialog("\(text)"))
     }
@@ -1262,6 +1374,43 @@ struct LastTrainAlertIntent: AppIntent {
         }
         await SubwayNotify.lastTrainAlerts(station: station.name)
         return .result(dialog: IntentDialog("已为\(station.name)开启末班车提醒：\(next.line)往\(next.dir)末班车\(next.time)，还剩\(next.minutes)分钟。"))
+    }
+}
+
+// 列车还有多久到站 (user 2026-11-30): ask 线路 first, then 车站
+// (same ask order as 末班车提醒， so the station list filters to
+// the picked line the same way), then report each direction's
+// next-train situation from the bundled first/last times. No
+// headway data exists, so in-service directions state the
+// service window instead of an invented countdown.
+struct NextTrainArrivalIntent: AppIntent {
+    static var title: LocalizedStringResource = "列车还有多久到站"
+    static var description = IntentDescription("用城轨通内置时刻表数据，报出所选线路在所选车站各方向的下一班到站情况")
+
+    @available(iOS 26.0, *)
+    static let supportedModes: IntentModes = .background
+    static var openAppWhenRun: Bool = false
+
+    @Parameter(title: "线路", requestValueDialog: "哪条线路？")
+    var line: LineEntity
+
+    @Parameter(title: "车站", requestValueDialog: "哪个站？")
+    var station: StationEntity
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("\(\.$station)列车还有多久到站")
+    }
+
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        // Same picked-line record lifecycle as LastTrainAlertIntent:
+        // it filtered the station list; drop it so no later intent
+        // inherits the filter.
+        defer { SubwayTimetable.clearLineSelection() }
+        let lineParts = line.id.split(separator: "|", maxSplits: 1).map(String.init)
+        let lineCity = lineParts.count == 2 ? lineParts[0] : station.cityKey
+        let lineKey = lineParts.count == 2 ? lineParts[1] : ""
+        let text = SubwayTimetable.nextTrainAnswer(city: lineCity, station: station.name, lineKey: lineKey)
+        return .result(dialog: IntentDialog("\(text)"))
     }
 }
 
@@ -1447,6 +1596,12 @@ struct SubwayToolsShortcuts: AppShortcutsProvider {
             phrases: ["用城轨通末班车提醒", "城轨通末班车提醒", "\(.applicationName)末班车提醒", "用城轨通为\(\.$station)开启末班车提醒", "为\(\.$station)开启末班车提醒", "\(.applicationName)为\(\.$station)末班车提醒", "末班车提醒"],
             shortTitle: "末班车提醒",
             systemImageName: "bell"
+        )
+        AppShortcut(
+            intent: NextTrainArrivalIntent(),
+            phrases: ["城轨通列车还有多久到站", "用城轨通查列车还有多久到站", "\(.applicationName)列车还有多久到站", "列车还有多久到站"],
+            shortTitle: "列车还有多久到站",
+            systemImageName: "timer"
         )
         AppShortcut(
             intent: PlanRouteIntent(),

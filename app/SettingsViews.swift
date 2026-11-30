@@ -1930,7 +1930,7 @@ struct ReservedView: View {
 
 struct SiriView: View {
     @EnvironmentObject var store: SettingsStore
-    private let shortcutIDs = ["openApp", "firstTrain", "lastTrain", "lastTrainAlert", "planRoute",
+    private let shortcutIDs = ["openApp", "firstTrain", "lastTrain", "lastTrainAlert", "nextTrainArrival", "planRoute",
                                "nearestStation", "timetable", "lineMap", "diagram"]
     // iCloud shortcut links (user-provided 2026-11-29). Rows listed here open
     // the link in the Shortcuts app; the rest keep the donate/editor flow.

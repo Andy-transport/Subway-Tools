@@ -2307,10 +2307,12 @@
 		   the .ln-txt row adds no gap of its own before the English
 		   label. */
 		.ln-badge.named .ln-zh:empty, .more-up-badge.named .ln-zh:empty { display: none; }
-		.tt-dir { display: flex; align-items: baseline; gap: 10px; padding: 7px 0; border-bottom: 1px solid rgba(0,0,0,0.06); font-size: 15px; }
+		.tt-dir { display: flex; align-items: baseline; gap: 10px; padding: 7px 0; border-bottom: 1px solid rgba(0,0,0,0.06); font-size: 15px; flex-wrap: wrap; }
 		.tt-dir-name { flex: 1; color: #222; }
 		.tt-time { color: #555; white-space: nowrap; }
 		.tt-time b { color: #111; font-weight: 700; }
+		.tt-next { font-size: 13px; color: #888; flex-basis: 100%; padding-top: 2px; }
+		.tt-next b { color: #111; font-weight: 700; }
 		.tt-note { margin-top: 14px; font-size: 12px; line-height: 1.6; color: #888; }
 		/* Operating-hours prompt (build 63): status badge in the timetable and a warning on route results. */
 		.tt-op { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
@@ -2331,6 +2333,8 @@
 		html.dark #timetablePanel { background: #000000; }
 		html.dark .tt-station, html.dark .tt-dir-name, html.dark .tt-time b { color: #eee; }
 		html.dark .tt-time { color: #aaa; }
+		html.dark .tt-next { color: #999; }
+		html.dark .tt-next b { color: #eee; }
 		html.dark .tt-note { color: #777; }
 		html.dark .tt-back { background: rgba(255,255,255,0.16); color: #fff; }
 		/* Native app: the native LARGE glass back button (AppDelegate
@@ -2618,6 +2622,11 @@
 									<span class="tt-time" v-if="d.first || d.last">{{ t('tt.first') }} <b>{{ d.first || '—' }}</b>&nbsp;&nbsp;{{ t('tt.last') }} <b>{{ d.last || '—' }}</b></span>
 									<span class="tt-op" :class="opClass(d)" v-if="opLabel(d)">{{ opLabel(d) }}</span>
 									<span class="tt-time" v-else>{{ t('tt.terminus') }}</span>
+									<div class="tt-next" v-if="nextTrains(d)">
+										<template v-if="nextTrains(d).kind==='before'">{{ t('tt.first') }} <b>{{ nextTrains(d).first }}</b> · {{ t('tt.nextInFirst', {n: nextTrains(d).mins}) }}</template>
+										<template v-else-if="nextTrains(d).kind==='over'">{{ t('tr.op.over') }} · {{ t('tt.last') }} <b>{{ nextTrains(d).last }}</b></template>
+										<template v-else>{{ t('tt.next') }}<span v-for="(it, idx) in nextTrains(d).items" :key="idx"> <b>{{ it.time }}</b><span v-if="it.est">（{{ t('tt.est') }}）</span><span v-if="it.last">（{{ t('tr.op.last') }}）</span> · {{ it.mins === 0 ? t('tt.soon') : t('tt.nextIn', {n: it.mins}) }}<span v-if="idx < nextTrains(d).items.length - 1">，</span></span></template>
+									</div>
 								</div>
 							</div>
 							<div class="tt-time" v-else>{{ t('tt.nodata') }}</div>
@@ -2631,7 +2640,7 @@
 							<div class="rsv-kv" v-if="e.status"><span class="rsv-k">{{ t('rsv.status') }}</span><span class="rsv-v">{{ e.status }}</span></div>
 						</div>
 					</div>
-					<div class="tt-note">{{ t('tt.note') }}<span v-if="city==='sy'">{{ t('tt.note.sy') }}</span><span v-if="city==='hb'">{{ t('tt.note.hb') }}</span><span v-if="city==='dl'">{{ t('tt.note.dl') }}</span><span v-if="city==='cq'">{{ t('tt.note.cq') }}</span><span v-if="city==='cc'">{{ t('tt.note.cc') }}</span><span v-if="city==='cd'">{{ t('tt.note.cd') }}</span><span v-if="city==='qd'">{{ t('tt.note.qd') }}</span><span v-if="city==='sjz'">{{ t('tt.note.sjz') }}</span><span v-if="city==='wx'">{{ t('tt.note.wx') }}</span></div>
+					<div class="tt-note">{{ t('tt.note') }}<span v-if="city==='sy'">{{ t('tt.note.sy') }}</span><span v-if="city==='hb'">{{ t('tt.note.hb') }}</span><span v-if="city==='dl'">{{ t('tt.note.dl') }}</span><span v-if="city==='cq'">{{ t('tt.note.cq') }}</span><span v-if="city==='cc'">{{ t('tt.note.cc') }}</span><span v-if="city==='cd'">{{ t('tt.note.cd') }}</span><span v-if="city==='qd'">{{ t('tt.note.qd') }}</span><span v-if="city==='sjz'">{{ t('tt.note.sjz') }}</span><span v-if="city==='wx'">{{ t('tt.note.wx') }}</span><span>{{ t('tt.nextNote') }}</span></div>
 				</div>
 				<div v-else class="tt-view">
 					<div class="tt-title">
@@ -3492,6 +3501,12 @@ var I18N = {
   'tt.to': ['往{d}', '往{d}', 'To {d}'],
   'tt.first': ['首班', '首班', 'First'],
   'tt.last': ['末班', '末班', 'Last'],
+  'tt.next': ['下一班', '下一班', 'Next'],
+  'tt.est': ['预估', '預估', 'Est.'],
+  'tt.nextIn': ['约 {n} 分钟', '約 {n} 分鐘', 'in ~{n} min'],
+  'tt.nextInFirst': ['还有 {n} 分钟', '還有 {n} 分鐘', 'in {n} min'],
+  'tt.soon': ['即将到站', '即將到站', 'Arriving'],
+  'tt.nextNote': ['下一班时间为按首班车及假定间隔推算的预估值，请以车站显示为准。', '下一班時間為按首班車及假定間隔推算的預估值，請以車站顯示為準。', 'Next-train times are estimates from the first train and an assumed interval; please follow station displays.'],
   'tt.terminus': ['终点站', '終點站', 'Terminus'],
   'tt.nodata': ['暂无数据', '暫無數據', 'No data'],
   'tt.note': ['周日–周四标准时刻表；周五、周六末班车可能延后。', '週日–週四標準時刻表；週五、週六末班車可能延後。', 'Sun–Thu standard timetable; Fri/Sat last trains may run later.'],
@@ -10697,6 +10712,41 @@ function titlePy(py) {
 					},
 					opLabel(d) { return this.opStatus(d).label; },
 					opClass(d) { var s = this.opStatus(d); return s.last ? 'op-last' : (s.running === true ? 'op-run' : (s.running === false ? 'op-off' : '')); },
+					// Next-train display (2026-11-30): the timetable data
+					// has ONLY first/last per direction — no full departure
+					// lists and no headway data anywhere in the repo
+					// (audited web/timetable/*.json, all 29 cities: entries
+					// are {dir, first, last} only). Next departures during
+					// service are therefore ESTIMATED on a grid anchored
+					// at the first train with an assumed headway, and the
+					// UI labels them 预估. Before the first train and for
+					// the last train itself the real published times are
+					// shown. Uses nowTs (ticking every second) so the
+					// minutes count down live.
+					nextTrains(d) {
+						var f = this.toMin(d.first), l = this.toMin(d.last);
+						if (f == null || l == null) return null;
+						var HEADWAY = 6; // assumed minutes between trains (no data)
+						var now = new Date(this.nowTs);
+						var nowM = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+						var L = (l < f) ? l + 1440 : l;
+						var svc = nowM;
+						if (svc < f && svc + 1440 <= L) svc += 1440; // after midnight, still yesterday's service day
+						var fmt = function(m) { m = ((Math.round(m) % 1440) + 1440) % 1440; var h = Math.floor(m / 60), mm = m % 60; return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm; };
+						if (svc < f) return { kind: 'before', first: fmt(f), mins: Math.ceil(f - svc) };
+						if (svc > L) return { kind: 'over', last: fmt(L) };
+						var items = [];
+						var k = Math.ceil((svc - f) / HEADWAY);
+						for (var i = 0; i < 3; i++) {
+							var t = f + (k + i) * HEADWAY;
+							if (t > L) break;
+							items.push({ time: fmt(t), mins: Math.max(0, Math.ceil(t - svc)), est: t !== L, last: t === L });
+						}
+						if ((!items.length || !items[items.length - 1].last) && items.length < 3) {
+							items.push({ time: fmt(L), mins: Math.max(0, Math.ceil(L - svc)), est: false, last: true });
+						}
+						return { kind: 'run', items: items };
+					},
 					// Flag on a route result (build 63): checks the departure line at the
 					// departure time. If that time is before the first train or after the
 					// last train for the line+direction at the departure station, return

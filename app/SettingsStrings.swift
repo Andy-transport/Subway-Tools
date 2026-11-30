@@ -313,6 +313,8 @@ enum SettingsStrings {
         "siri.nearestStation": ["最近的车站", "最近的車站", "Nearest Station"],
         "siri.nearestStation.none15": ["当前1.5公里之内没有车站", "當前1.5公里之內沒有車站", "No station within 1.5 km"],
         "siri.nearestStation.p": ["最近的地铁站", "最近的地鐵站", "Nearest metro station"],
+        "siri.nextTrainArrival": ["列车还有多久到站", "列車還有多久到站", "Next Train Arrival"],
+        "siri.nextTrainArrival.p": ["城轨通列车还有多久到站", "城軌通列車還有多久到站", "Subway Tools, how long until the next train"],
         "siri.notif": ["开启末班车通知", "開啟末班車通知", "Enable last-train notifications"],
         "siri.notif.desc": ["查末班车后通知还剩几分钟，临近发车再提醒一次", "查末班車後通知還剩幾分鐘，臨近發車再提醒一次", "After a last-train query, get the minutes remaining and a reminder before departure"],
         "siri.openApp": ["打开城轨通", "打開城軌通", "Open Subway Tools"],

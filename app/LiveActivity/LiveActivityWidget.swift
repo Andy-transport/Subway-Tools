@@ -9,38 +9,37 @@ import ActivityKit
 // which the system keeps ticking even when the app is suspended.
 
 // One @main bundle for the whole extension: the Live Activity
-// (16.1+) plus the first/last-train home-screen widget (17+,
-// AppIntentConfiguration). The widget is added conditionally so
-// the Live Activity keeps working on iOS 16.1–16.x.
+// (16.1+) plus the first/last-train home-screen widget
+// (StaticConfiguration; the AppIntentConfiguration variant was
+// deregistered 2026-11-30 — see below).
 @main
 struct SubwayWidgets: WidgetBundle {
     var body: some Widget {
         LiveActivityWidget()
-        // Restored 2026-11-29 after the isolation experiment
-        // (#208: removing this widget let the diagnostic widget
-        // render, proving the fault was in this widget's
-        // AppIntents path). Fixes: intent/entity construction
-        // does zero file IO (parse-only entities(for:),
-        // cityNameFast in displayRepresentation), WidgetData
-        // parses outside its lock with cached station lists,
-        // and timeline computes station data once.
-        if #available(iOS 17.0, *) {
-            FirstLastTrainWidget()
-        }
+        // FirstLastTrainWidget (AppIntentConfiguration) is
+        // DEREGISTERED as of 2026-11-30: on device its timeline
+        // was never delivered (eternal grey placeholder) despite
+        // the probe/hardcoded-entry experiments, while the
+        // StaticConfiguration widgets in the same appex render
+        // fine. User decision: keep only the static widget.
+        // The FirstLastTrainWidget / SelectStationIntent code
+        // stays in FirstLastTrainWidget.swift (unregistered) so
+        // it can be restored later; re-adding the
+        // `if #available(iOS 17.0, *) { FirstLastTrainWidget() }`
+        // block here is all that takes.
         // TEMPORARY diagnostic (2026-11-29 grey-placeholder
         // investigation): StaticConfiguration widget to isolate
         // whether the fault is in the AppIntents/async layer.
         // Remove this line together with FirstLastDiagnosticWidget
         // in FirstLastTrainWidget.swift once diagnosed.
         FirstLastDiagnosticWidget()
-        // TEMPORARY static comparison (2026-11-29): on #209 the
-        // diagnostic widget went grey too with FirstLastTrainWidget
-        // restored. This one is StaticConfiguration + real
-        // WidgetData for a hardcoded station （安贞门）, so one
-        // home-screen screenshot compares all three layers:
-        // diagnostic (no data), static (data, no AppIntents),
-        // AppIntents (stage markers). Remove this line together
-        // with FirstLastStaticWidget once diagnosed.
+        // The first/last-train home-screen widget (promoted from
+        // the 2026-11-29 static comparison to the formal widget
+        // on 2026-11-30): StaticConfiguration + real WidgetData,
+        // station switchable via prev/next buttons. Kind stays
+        // "FirstLastStaticWidget" so existing home-screen
+        // instances keep working; only the display name dropped
+        // the ·静态 suffix.
         FirstLastStaticWidget()
     }
 }
