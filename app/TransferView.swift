@@ -1902,10 +1902,16 @@ struct RouteDetailView: View {
                             .foregroundColor(.secondary)
                         // Next train at the station the trip has
                         // reached (estimated, same grid as the
-                        // timetable page).
+                        // timetable page). With a search-condition
+                        // time set, the planned moment at this
+                        // station is condition time + elapsed ride
+                        // minutes (total − remaining).
                         if let seg = e.tripRiddenSeg(r, store.pageTripIdx ?? 0) {
                             nextTrainLine(station: info.current, seg: seg,
-                                          next: info.next, e: e)
+                                          next: info.next, e: e,
+                                          at: e.conditionMoment().map {
+                                              $0.addingTimeInterval(Double(max(0, r.minutes - info.remainMin)) * 60)
+                                          })
                         }
                     }
                 }
@@ -1928,11 +1934,19 @@ struct RouteDetailView: View {
 
     // One secondary line with the next-train estimate, refreshed
     // every 30 s so the minute count keeps up; renders nothing
-    // when the station/line has no timetable data.
+    // when the station/line has no timetable data. The estimate
+    // is answered at the search-condition departure time when
+    // one is set (the whole detail page is planned around it —
+    // user 2026-11-30: picked tomorrow 07:04 but the line said
+    // 末班车已过 from the current 23:05), otherwise at now.
+    // `at` overrides the reference (the in-trip line passes the
+    // condition time plus the elapsed ride minutes).
     private func nextTrainLine(station: String, seg: RouteSegment,
-                               next: String?, e: TransferEngine) -> some View {
+                               next: String?, e: TransferEngine,
+                               at: Date? = nil) -> some View {
         TimelineView(.periodic(from: .now, by: 30)) { _ in
-            let txt = e.nextTrainText(station: station, seg: seg, nextStation: next)
+            let ref = at ?? e.conditionMoment() ?? Date()
+            let txt = e.nextTrainText(station: station, seg: seg, nextStation: next, now: ref)
             if !txt.isEmpty {
                 Text(txt)
                     .font(.subheadline)

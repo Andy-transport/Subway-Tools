@@ -318,6 +318,15 @@ final class TransferEngine {
         return Calendar.current.date(from: c)
     }
 
+    /// The search-condition departure moment (searchDate +
+    /// departTime), or nil when departing now (no condition set).
+    /// Route-detail estimates that answer "at my planned time"
+    /// use this; live answers fall back to Date().
+    func conditionMoment() -> Date? {
+        guard let dt = departTime, !dt.isEmpty else { return nil }
+        return departBase()
+    }
+
     func departBase() -> Date {
         guard let dt = departTime, !dt.isEmpty else { return Date() }
         let p = dt.split(separator: ":", omittingEmptySubsequences: false)

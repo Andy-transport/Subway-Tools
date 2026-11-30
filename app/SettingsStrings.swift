@@ -520,7 +520,7 @@ enum SettingsStrings {
         "tt.nextInFirst": ["还有 {n} 分钟", "還有 {n} 分鐘", "in {n} min"],
         "tt.soon": ["即将到站", "即將到站", "Arriving"],
         "tt.nextNote": ["下一班时间为按首班车及假定间隔推算的预估值，请以车站显示为准。", "下一班時間為按首班車及假定間隔推算的預估值，請以車站顯示為準。", "Next-train times are estimates from the first train and an assumed interval; please follow station displays."],
-        "tt.nextNote.event": ["大型活动及天气临时调整，请查询官方信息。", "大型活動及天氣臨時調整，請查詢官方資訊。", "For temporary adjustments during major events or severe weather, please check official announcements."],
+        "tt.nextNote.event": ["如遇大型活动及天气临时调整，请查询官方信息。", "如遇大型活動及天氣臨時調整，請查詢官方資訊。", "In case of temporary adjustments during major events or severe weather, please check official announcements."],
         "tt.noLines": ["没有找到相关线路", "沒有找到相關線路", "No matching lines"],
         "tt.nodata": ["暂无数据", "暫無數據", "No data"],
         "tt.note": ["周日–周四标准时刻表；周五、周六末班车可能延后。", "週日–週四標準時刻表；週五、週六末班車可能延後。", "Sun–Thu standard timetable; Fri/Sat last trains may run later."],

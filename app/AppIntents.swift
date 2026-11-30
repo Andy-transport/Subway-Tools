@@ -658,7 +658,7 @@ enum SubwayTimetable {
         if parts.isEmpty {
             return "\(line)\(name)站：这个站的时刻表数据暂时还没有。"
         }
-        return "\(line)\(name)站：" + parts.joined(separator: "；") + "。大型活动及天气临时调整，请查询官方信息。"
+        return "\(line)\(name)站：" + parts.joined(separator: "；") + "。如遇大型活动及天气临时调整，请查询官方信息。"
     }
 
     // MARK: Line entity support (26H08 末班车提醒)

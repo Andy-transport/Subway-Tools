@@ -242,8 +242,22 @@ final class SearchConditionsViewController: UIViewController {
         refreshSelection()
     }
 
+    // Dismiss the presented navigation controller (this VC is its
+    // root) and run the apply callback only after the dismissal
+    // completes. onDone triggers a re-search plus web JS
+    // synchronously; doing that work in the same runloop as the
+    // dismiss call could abort the dismissal and leave the page
+    // on screen (user report 2026-11-30: 完成 applied the chosen
+    // time but the page stayed up).
+    private func closeAndApply(_ dict: [String: Any]?) {
+        let done = onDone
+        (navigationController ?? self).dismiss(animated: true) {
+            if let dict = dict { done?(dict) }
+        }
+    }
+
     @objc private func backTapped() {
-        dismiss(animated: true)
+        closeAndApply(nil)
     }
 
     @objc private func edgePanBack(_ recognizer: UIScreenEdgePanGestureRecognizer) {
@@ -265,13 +279,11 @@ final class SearchConditionsViewController: UIViewController {
         // 现在出发: depart now, keeping the current payment choice.
         let now = Date()
         mode = "depart"
-        dismiss(animated: true)
-        onDone?(condDict(date: now, time: now, now: true))
+        closeAndApply(condDict(date: now, time: now, now: true))
     }
 
     @objc private func doneTapped() {
         let d = picker.date
-        dismiss(animated: true)
-        onDone?(condDict(date: d, time: d))
+        closeAndApply(condDict(date: d, time: d))
     }
 }
