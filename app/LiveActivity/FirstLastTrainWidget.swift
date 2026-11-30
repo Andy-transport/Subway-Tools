@@ -3,173 +3,28 @@ import SwiftUI
 import WidgetKit
 import os
 
-// Diagnostic logger (2026-11-29 grey-placeholder investigation):
-// the widget renders the redacted placeholder forever with no
-// crash, so we need to know which provider/intent entry points
-// the system actually reaches. Read via Console.app (filter
-// subsystem com.andytransport.metro.LiveActivityWidget) or
-// `log stream` on a Mac. Remove together with the diagnostic
-// widget below once the fault is found.
+// Logger for the first/last-train widget's provider/intent
+// entry points. Read via Console.app (filter subsystem
+// com.andytransport.metro.LiveActivityWidget) or `log stream`
+// on a Mac.
 let firstLastLog = Logger(subsystem: "com.andytransport.metro.LiveActivityWidget", category: "FirstLastWidget")
 
 // Home-screen first/last-train widget (user 2026-11-29
 // "加首末班车小组件"). Lives in the SAME LiveActivityWidget appex as
 // the Live Activity (WidgetBundle in LiveActivityWidget.swift) — no
-// second extension. Configured with AppIntentConfiguration: the
-// user long-presses the widget and picks a station (entity id
-// "city|station", same scheme as the app's StationEntity). All data
-// comes from WidgetData (the timetable JSON copies build.sh puts in
-// the appex bundle); a station without data shows a placeholder —
-// times are never invented.
+// second extension. StaticConfiguration: the station is picked
+// with the 上一站/下一站 buttons on the widget itself
+// (StaticStationStepIntent, iOS 17+); on iOS 16 the widget is
+// read-only. All data comes from WidgetData (the timetable JSON
+// copies build.sh puts in the appex bundle); a station without
+// data shows a placeholder — times are never invented.
 //
-// AppIntentConfiguration / AppIntentTimelineProvider are iOS 17+,
-// so the widget is gated @available(iOS 17.0, *) and added to the
-// bundle conditionally; the Live Activity keeps working on 16.1+.
-
-// MARK: - Station entity (widget-local; mirrors StationEntity)
-
-struct WidgetStationEntity: AppEntity {
-    static var typeDisplayRepresentation: TypeDisplayRepresentation = "车站"
-    static var defaultQuery = WidgetStationQuery()
-
-    var id: String
-    var name: String
-    var cityKey: String
-    /// Precomputed at construction (static table lookup, no
-    /// lock, no IO) so displayRepresentation is pure field
-    /// reads. The AppIntents runtime asks for display
-    /// representations while reconstructing the configuration
-    /// intent in a fresh appex process — the #217 probe
-    /// (hardcoded timeline entry, still grey) proved the stall
-    /// is in that reconstruction, before timeline(for:) is
-    /// ever called (2026-11-30). Keep this path zero-IO,
-    /// zero-lock.
-    var cityName: String
-    var displayRepresentation: DisplayRepresentation {
-        DisplayRepresentation(title: "\(name)", subtitle: "\(cityName)")
-    }
-}
-
-struct WidgetStationQuery: EntityStringQuery {
-    func entities(for ids: [String]) async throws -> [WidgetStationEntity] {
-        firstLastLog.notice("entities(for:) ids=\(ids.joined(separator: ","), privacy: .public)")
-        // Parse-only resolution: chronod/AppIntents call this to
-        // rehydrate the configured station while building the
-        // intent — it must never touch WidgetData (no index
-        // load, no lock). A stale/unknown id still resolves to
-        // an entity; the timeline then shows the no-data view
-        // instead of dropping the configuration.
-        //
-        // NEVER drop an id (2026-11-29 grey-placeholder fix):
-        // this used to compactMap away ids that don't parse as
-        // "city|station", returning [] — and when the runtime
-        // gets no entity back for a stored configuration value
-        // it abandons intent reconstruction entirely, so
-        // chronod never calls the timeline provider and the
-        // widget sits on the redacted placeholder forever
-        // (device evidence #210: placeholder rendered, no
-        // timeline entry ever delivered, while the static and
-        // diagnostic widgets in the same appex render fine).
-        // Whatever form the stored id takes, hand back an
-        // entity carrying that exact id; an unparseable one
-        // gets an empty city key and the timeline shows the
-        // no-data view instead of nothing.
-        // Pure string construction (2026-11-30): split the id,
-        // look the city name up in the STATIC table
-        // (WidgetData.cityNameStatic — no lock, no file IO, no
-        // index load). The #217 probe proved the stall is in
-        // intent reconstruction, so this path must do nothing
-        // but string work; entry/exit logs below bracket it so
-        // one Console capture shows whether reconstruction
-        // reaches here and gets back out.
-        let result = ids.map { id -> WidgetStationEntity in
-            let parts = id.split(separator: "|", maxSplits: 1).map(String.init)
-            if parts.count == 2 {
-                return WidgetStationEntity(id: id, name: parts[1], cityKey: parts[0],
-                                           cityName: WidgetData.cityNameStatic(parts[0]))
-            }
-            firstLastLog.notice("entities(for:) unparseable id=\(id, privacy: .public) - fallback entity")
-            return WidgetStationEntity(id: id, name: id, cityKey: "",
-                                       cityName: WidgetData.cityNameStatic(""))
-        }
-        firstLastLog.notice("entities(for:) exit count=\(result.count) ids=\(result.map(\.id).joined(separator: ","), privacy: .public)")
-        return result
-    }
-
-    func entities(matching s: String) async throws -> [WidgetStationEntity] {
-        firstLastLog.notice("entities(matching:) q=\(s, privacy: .public)")
-        let q = s.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !q.isEmpty else { return [] }
-        let all = WidgetData.allStations()
-        // Exact name first (alone, like the Siri query), then
-        // prefix, then substring — capped, never the whole table.
-        let exact = all.filter { $0.station == q }
-        if !exact.isEmpty { return exact.map { entity($0) } }
-        let prefix = all.filter { $0.station.hasPrefix(q) }
-        if !prefix.isEmpty { return Array(prefix.prefix(20)).map { entity($0) } }
-        return Array(all.filter { $0.station.contains(q) }.prefix(20)).map { entity($0) }
-    }
-
-    /// Hardcoded fallback suggestions (Beijing hubs) for when
-    /// the station index has not been loaded in this process
-    /// yet. Pure string construction — no WidgetData load.
-    private static let defaultStations: [(city: String, station: String)] = [
-        ("bj", "安贞门"), ("bj", "北京西站"), ("bj", "西直门"),
-        ("bj", "东直门"), ("bj", "国贸"), ("bj", "西单"),
-    ]
-
-    func defaultResult() async -> WidgetStationEntity? {
-        firstLastLog.notice("defaultResult")
-        return entity(("bj", "安贞门"))
-    }
-
-    func suggestedEntities() async throws -> [WidgetStationEntity] {
-        firstLastLog.notice("suggestedEntities")
-        // Light path (2026-11-30 grey-placeholder hunt): never
-        // trigger the full-index load from here — chronod may
-        // call this while reconstructing the configuration
-        // intent. Use the flattened list only if an earlier
-        // call in this process already built it; otherwise
-        // return the hardcoded defaults. Full coverage stays
-        // available through entities(matching:) search.
-        if let cached = WidgetData.cachedStations() {
-            firstLastLog.notice("suggestedEntities cached count=\(cached.count)")
-            return Array(cached.prefix(100)).map { entity($0) }
-        }
-        firstLastLog.notice("suggestedEntities defaults (index not loaded)")
-        return Self.defaultStations.map { entity($0) }
-    }
-
-    private func entity(_ item: (city: String, station: String)) -> WidgetStationEntity {
-        WidgetStationEntity(id: "\(item.city)|\(item.station)", name: item.station, cityKey: item.city,
-                            cityName: WidgetData.cityNameStatic(item.city))
-    }
-}
-
-// MARK: - Configuration intent
-
-@available(iOS 17.0, *)
-struct SelectStationIntent: WidgetConfigurationIntent {
-    static var title: LocalizedStringResource = "首末班车"
-    static var description = IntentDescription("查看所选车站各线路、各方向的首班车和末班车时间")
-
-    // Optional again (2026-11-30): entity parameters cannot
-    // carry a default value — @Parameter(default:) only
-    // accepts literals (#215 compile failure) and a property
-    // initializer fails too ("extra argument 'wrappedValue'",
-    // #216). nil = unconfigured; the timeline probe below
-    // decides whether intent reconstruction or data loading
-    // is at fault.
-    @Parameter(title: "车站")
-    var station: WidgetStationEntity?
-
-    var parameterSummary: some ParameterSummary {
-        Summary { \.$station }
-    }
-
-    init() { firstLastLog.notice("SelectStationIntent init()") }
-    init(station: WidgetStationEntity) { self.station = station }
-}
+// The AppIntent-configured variant (FirstLastTrainWidget /
+// FirstLastTrainWidgetV2) and the temporary diagnostic widget
+// were removed 2026-12-01: on device the system never delivered
+// the dynamic widget's timeline (eternal grey placeholder,
+// confirmed with a fresh widget kind), so only this static
+// widget remains.
 
 // MARK: - Timeline
 
@@ -179,79 +34,11 @@ struct FirstLastEntry: TimelineEntry {
     let stationName: String
     let cityName: String
     let lines: [WidgetData.LineTimes]
-    /// TEMPORARY timeline-delivery probe (2026-11-30): when
-    /// non-nil the view shows 「时间线已送达」+ this value
-    /// (the configured station id, or 「未选站」) instead of
-    /// real data. Only FirstLastProvider.timeline sets it;
-    /// snapshot/static entries leave it nil. Remove once the
-    /// grey-placeholder fault layer is identified.
-    var probeStationID: String? = nil
     /// Static-widget station switcher (2026-11-30, user request
-    /// "静态小组件添加自己切换车站"): true only for entries
-    /// from FirstLastStaticProvider — the view then shows the
-    /// 上一站/下一站 buttons (iOS 17+ Button(intent:)). The
-    /// AppIntent-configured widget never sets it.
+    /// "静态小组件添加自己切换车站"): true for entries from
+    /// FirstLastStaticProvider — the view then shows the
+    /// 上一站/下一站 buttons (iOS 17+ Button(intent:)).
     var stationSwitcher: Bool = false
-}
-
-@available(iOS 17.0, *)
-struct FirstLastProvider: AppIntentTimelineProvider {
-    typealias Intent = SelectStationIntent
-    typealias Entry = FirstLastEntry
-
-    func placeholder(in context: Context) -> FirstLastEntry {
-        firstLastLog.notice("placeholder preview=\(context.isPreview)")
-        return FirstLastEntry(date: Date(), configured: false, stationName: "", cityName: "", lines: [])
-    }
-
-    func snapshot(for configuration: SelectStationIntent, in context: Context) async -> FirstLastEntry {
-        firstLastLog.notice("snapshot preview=\(context.isPreview) station=\(configuration.station?.name ?? "nil", privacy: .public) id=\(configuration.station?.id ?? "nil", privacy: .public)")
-        return entry(for: configuration, at: Date())
-    }
-
-    func timeline(for configuration: SelectStationIntent, in context: Context) async -> Timeline<FirstLastEntry> {
-        firstLastLog.notice("timeline station=\(configuration.station?.name ?? "nil", privacy: .public) id=\(configuration.station?.id ?? "nil", privacy: .public)")
-        // TEMPORARY decisive experiment (2026-11-30): return one
-        // hardcoded entry immediately, touching NO data files
-        // (no WidgetData, no JSON). If the widget shows
-        // 「时间线已送达」+ station id on device, timeline
-        // delivery works and the fault is in data loading; if
-        // it stays on the grey placeholder, the fault is in
-        // intent reconstruction (entities/suggestedEntities).
-        // Restore the real timeline (refresh at every first/last
-        // moment + midnight, .atEnd) once diagnosed.
-        let probe = FirstLastEntry(date: Date(),
-                                   configured: true,
-                                   stationName: "",
-                                   cityName: "",
-                                   lines: [],
-                                   probeStationID: configuration.station?.id ?? "未选站")
-        return Timeline(entries: [probe], policy: .never)
-    }
-
-    private func entry(for configuration: SelectStationIntent, at date: Date) -> FirstLastEntry {
-        // nil station = never picked: keep the unconfigured
-        // hint instead of inventing data.
-        guard let st = configuration.station else {
-            return FirstLastEntry(date: date, configured: false, stationName: "", cityName: "", lines: [])
-        }
-        return FirstLastEntry(date: date,
-                              configured: true,
-                              stationName: st.name,
-                              cityName: WidgetData.cityName(st.cityKey),
-                              lines: WidgetData.lines(city: st.cityKey, station: st.name))
-    }
-
-    /// "05:35" -> today's Date at 05:35, or nil when already past.
-    /// Times before 04:00 count as after-midnight (tomorrow), the
-    /// same convention as SubwayTimetable.nextLastTrain.
-    private func dateToday(for time: String?, after now: Date, calendar: Calendar) -> Date? {
-        guard let mins = minutes(of: time) else { return nil }
-        let dayStart = calendar.startOfDay(for: now)
-        var date = dayStart.addingTimeInterval(TimeInterval(mins * 60))
-        if mins < 4 * 60 { date = date.addingTimeInterval(24 * 3600) }
-        return date > now ? date : nil
-    }
 }
 
 /// "05:35" -> 335. Nil for missing/malformed times.
@@ -350,9 +137,7 @@ struct FirstLastTrainView: View {
 
     var body: some View {
         Group {
-            if let probeID = entry.probeStationID {
-                probeView(probeID)
-            } else if !entry.configured {
+            if !entry.configured {
                 unconfiguredView
             } else if entry.lines.isEmpty {
                 noDataView
@@ -375,22 +160,6 @@ struct FirstLastTrainView: View {
         return comps.url
     }
 
-    /// TEMPORARY probe view (2026-11-30): rendered only for
-    /// entries from FirstLastProvider.timeline's hardcoded
-    /// probe. Seeing this text on device proves the timeline
-    /// was delivered. Remove with the probe.
-    private func probeView(_ stationID: String) -> some View {
-        VStack(spacing: 6) {
-            Text("时间线已送达")
-                .font(.headline)
-            Text(stationID)
-                .font(.caption)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-        }
-        .padding(10)
-    }
-
     private var unconfiguredView: some View {
         VStack(spacing: 6) {
             Image(systemName: "tram.fill")
@@ -402,7 +171,6 @@ struct FirstLastTrainView: View {
                 .font(.caption)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
-            stageTag("未配置")
         }
         .padding(10)
     }
@@ -413,7 +181,6 @@ struct FirstLastTrainView: View {
             Text(WidgetData.t("widget.noData", lang: lang))
                 .font(.subheadline)
                 .foregroundColor(.secondary)
-            stageTag("无数据")
             stationSwitcherRow
         }
         .padding(12)
@@ -428,8 +195,7 @@ struct FirstLastTrainView: View {
     /// Interactive widgets need iOS 17+ (Button(intent:));
     /// below that the row is omitted and the static widget
     /// keeps showing its stored station. Only rendered when
-    /// entry.stationSwitcher (static provider entries); the
-    /// AppIntent widget never sets it.
+    /// entry.stationSwitcher is set.
     @ViewBuilder
     private var stationSwitcherRow: some View {
         if entry.stationSwitcher {
@@ -450,19 +216,6 @@ struct FirstLastTrainView: View {
         }
     }
 
-    /// TEMPORARY stage marker (2026-11-29 grey-placeholder hunt):
-    /// one screenshot tells us how far rendering got — no marker
-    /// at all = the view was never rendered (fault before the
-    /// view: intent/timeline delivery); 「未配置」= unconfigured
-    /// entry rendered; 「无数据」= configured but lines() empty;
-    /// 「数据已载 · N条线路」= data path fine, fault (if any) is
-    /// in the line rows. Remove with the diagnostic widget.
-    private func stageTag(_ text: String) -> some View {
-        Text(text)
-            .font(.caption2)
-            .foregroundColor(.secondary)
-    }
-
     private var stationHeader: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(entry.stationName)
@@ -478,7 +231,6 @@ struct FirstLastTrainView: View {
     private var smallView: some View {
         VStack(alignment: .leading, spacing: 6) {
             stationHeader
-            stageTag("数据已载 · \(entry.lines.count)条线路")
             if let line = entry.lines.first {
                 lineBlock(line, compact: true)
             }
@@ -495,7 +247,6 @@ struct FirstLastTrainView: View {
     private var mediumView: some View {
         VStack(alignment: .leading, spacing: 8) {
             stationHeader
-            stageTag("数据已载 · \(entry.lines.count)条线路")
             ForEach(Array(entry.lines.prefix(2).enumerated()), id: \.offset) { _, line in
                 lineBlock(line, compact: false)
             }
@@ -516,9 +267,7 @@ struct FirstLastTrainView: View {
     /// provider now emits 30-minute entries so the countdown
     /// stays fresh). Medium only — small has no room. Grid
     /// estimates are labelled 预估; the first/last trains are
-    /// real times. Rendered by the shared view, so both the
-    /// static widget and the AppIntent widget's real view get
-    /// it; the probe view is untouched.
+    /// real times.
     @ViewBuilder
     private var nextTrainRow: some View {
         if let pick = soonestNextTrain() {
@@ -622,147 +371,12 @@ struct WidgetBackground: ViewModifier {
     }
 }
 
-// MARK: - Widget
-
-@available(iOS 17.0, *)
-struct FirstLastTrainWidget: Widget {
-    var body: some WidgetConfiguration {
-        // 2026-12-01: kind renamed FirstLastTrainWidget -> V2 so
-        // the system treats this as a brand-new widget, ruling
-        // out a corrupted saved configuration under the old kind.
-        AppIntentConfiguration(kind: "FirstLastTrainWidgetV2", intent: SelectStationIntent.self, provider: FirstLastProvider()) { entry in
-            FirstLastTrainView(entry: entry)
-        }
-        .configurationDisplayName("首末班车·动态")
-        .description("查看所选车站各线路、各方向的首班车和末班车时间")
-        .supportedFamilies([.systemSmall, .systemMedium])
-    }
-}
-
-// MARK: - Diagnostic widget (TEMPORARY — remove after diagnosis)
+// MARK: - Static widget
 //
-// 2026-11-29: FirstLastTrainWidget stays on the redacted
-// placeholder (grey blocks) forever on device, with no crash
-// log. Static audit found nothing wrong (appex metadata,
-// runtime types/conformances, Info.plist, locks, placeholder
-// path all check out), so this widget isolates the fault
-// layer: StaticConfiguration + the classic completion-handler
-// TimelineProvider — NO AppIntents intent construction, NO
-// async/await. If this renders real text while
-// FirstLastTrainWidget stays grey, the fault is in the
-// AppIntents/async layer (intent construction or async
-// timeline delivery in the appex). If this is grey too, the
-// fault is in the basic bundle -> provider -> view pipeline.
-// Delete this widget (and its bundle line) once diagnosed.
-
-struct FirstLastDiagnosticEntry: TimelineEntry {
-    let date: Date
-    // App Group diagnostics (2026-11-30): does the App Group
-    // container resolve at all, and is there anything shared in
-    // it? The widget's real data path reads the bundled
-    // timetable/ and does NOT depend on an App Group — these
-    // two lines are pure diagnostics. "AppGroup: nil" on
-    // device would mean the group id below is not entitled.
-    let appGroupContainer: Bool
-    let sharedData: Bool
-}
-
-/// App Group id probed by the diagnostic widget. No group id
-/// exists anywhere in the project (no entitlements file, no
-/// containerURL/suiteName use), so this is the conventional
-/// guess for the bundle id — if the diagnostic shows nil, the
-/// guess (or the missing entitlement) is the finding.
-private let diagnosticAppGroupID = "group.com.andytransport.metro"
-
-private func appGroupDiagnostics() -> (container: Bool, sharedData: Bool) {
-    guard let container = FileManager.default.containerURL(
-        forSecurityApplicationGroupIdentifier: diagnosticAppGroupID) else {
-        return (false, false)
-    }
-    var hasData = false
-    if let contents = try? FileManager.default.contentsOfDirectory(atPath: container.path),
-       !contents.isEmpty {
-        hasData = true
-    }
-    if let shared = UserDefaults(suiteName: diagnosticAppGroupID),
-       !shared.dictionaryRepresentation().isEmpty {
-        hasData = true
-    }
-    return (true, hasData)
-}
-
-struct FirstLastDiagnosticProvider: TimelineProvider {
-    func placeholder(in context: Context) -> FirstLastDiagnosticEntry {
-        firstLastLog.notice("diag placeholder")
-        return entry()
-    }
-
-    func getSnapshot(in context: Context, completion: @escaping (FirstLastDiagnosticEntry) -> Void) {
-        firstLastLog.notice("diag snapshot preview=\(context.isPreview)")
-        completion(entry())
-    }
-
-    func getTimeline(in context: Context, completion: @escaping (Timeline<FirstLastDiagnosticEntry>) -> Void) {
-        firstLastLog.notice("diag timeline")
-        completion(Timeline(entries: [entry()], policy: .never))
-    }
-
-    private func entry() -> FirstLastDiagnosticEntry {
-        let diag = appGroupDiagnostics()
-        firstLastLog.notice("diag appGroup container=\(diag.container) sharedData=\(diag.sharedData)")
-        return FirstLastDiagnosticEntry(date: Date(),
-                                        appGroupContainer: diag.container,
-                                        sharedData: diag.sharedData)
-    }
-}
-
-struct FirstLastDiagnosticView: View {
-    let entry: FirstLastDiagnosticEntry
-
-    var body: some View {
-        VStack(spacing: 4) {
-            Text("诊断小组件")
-                .font(.headline)
-            Text(entry.date, style: .time)
-                .font(.caption)
-                .foregroundColor(.secondary)
-            Text("AppGroup: \(entry.appGroupContainer ? "有" : "nil")")
-                .font(.caption)
-                .foregroundColor(.secondary)
-            Text("共享数据: \(entry.sharedData ? "有" : "无")")
-                .font(.caption)
-                .foregroundColor(.secondary)
-        }
-        .modifier(WidgetBackground())
-    }
-}
-
-struct FirstLastDiagnosticWidget: Widget {
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "FirstLastDiagnosticWidget", provider: FirstLastDiagnosticProvider()) { entry in
-            FirstLastDiagnosticView(entry: entry)
-        }
-        .configurationDisplayName("首末班车·诊断")
-        .description("临时诊断小组件：验证静态配置路径是否正常渲染")
-        .supportedFamilies([.systemSmall, .systemMedium])
-    }
-}
-
-// MARK: - Static comparison widget (TEMPORARY — remove after diagnosis)
-//
-// 2026-11-29: on #209 the diagnostic widget went grey too once
-// FirstLastTrainWidget was restored, so the AppIntents widget
-// still poisons the extension when chronod spins it up — the
-// zero-IO intent-construction fix was not enough. This widget
-// is the middle rung of a three-way comparison on one home
-// screen: diagnostic (StaticConfiguration, no data), static
-// (StaticConfiguration + real WidgetData, hardcoded 安贞门),
-// and the AppIntents widget (stage markers). If static shows
-// real times while AppIntents stays grey, the fault is in the
-// AppIntents intent construction/delivery layer alone; if
-// static is grey too, the fault is in WidgetData/timeline
-// work shared by both. Delete this widget (and its bundle
-// line) once diagnosed.
+// StaticConfiguration + real WidgetData. Promoted from the
+// 2026-11-29 comparison widget to the formal first/last-train
+// widget on 2026-11-30; the AppIntent-configured variant and
+// the diagnostic widget were removed 2026-12-01 (see header).
 
 struct FirstLastStaticProvider: TimelineProvider {
     // The widget's city stays Beijing (the static widget has
@@ -792,10 +406,8 @@ struct FirstLastStaticProvider: TimelineProvider {
         firstLastLog.notice("static timeline")
         let now = Date()
         let base = entry(at: now)
-        // Same refresh schedule as FirstLastProvider: every
-        // upcoming first/last moment today plus midnight, .atEnd
-        // — only the configuration source differs (hardcoded
-        // here, AppIntents there).
+        // Refresh at every upcoming first/last moment today
+        // plus midnight, .atEnd.
         var dates: [Date] = [now]
         let cal = Calendar.current
         for line in base.lines {
@@ -833,8 +445,8 @@ struct FirstLastStaticProvider: TimelineProvider {
 
     private func entry(at date: Date) -> FirstLastEntry {
         // Station comes from the stepper store (extension's own
-        // UserDefaults); fall back to the hardcoded comparison
-        // station when the store has nothing usable.
+        // UserDefaults); fall back to the default station when
+        // the store has nothing usable.
         let name = StaticWidgetStationStore.currentStation() ?? stationName
         return FirstLastEntry(date: date,
                               configured: true,
@@ -844,10 +456,9 @@ struct FirstLastStaticProvider: TimelineProvider {
                               stationSwitcher: true)
     }
 
-    /// Copy of FirstLastProvider.dateToday (that one is private
-    /// to the iOS 17 AppIntent provider): "05:35" -> today's
-    /// Date at 05:35, or nil when already past. Times before
-    /// 04:00 count as after-midnight (tomorrow).
+    /// "05:35" -> today's Date at 05:35, or nil when already
+    /// past. Times before 04:00 count as after-midnight
+    /// (tomorrow).
     private func dateToday(for time: String?, after now: Date, calendar: Calendar) -> Date? {
         guard let mins = minutes(of: time) else { return nil }
         let dayStart = calendar.startOfDay(for: now)
@@ -892,8 +503,7 @@ enum StaticWidgetStationStore {
     /// The static widget's fixed city (it has no
     /// configuration UI).
     static let cityKey = "bj"
-    /// Shown when nothing is stored yet — the original
-    /// hardcoded comparison station.
+    /// Shown when nothing is stored yet.
     static let defaultStationName = "安贞门"
 
     private static let cityStoreKey = "staticWidget.city"

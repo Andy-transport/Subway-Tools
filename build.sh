@@ -276,20 +276,17 @@ plutil -lint "$APPEX_DIR/Info.plist"
 plutil -extract CFBundleIdentifier raw "$APPEX_DIR/Info.plist"
 plutil -extract NSExtension.NSExtensionPointIdentifier raw "$APPEX_DIR/Info.plist"
 
-echo "== 2c. Widget configuration intent metadata (appex) =="
-# The first/last-train widget (FirstLastTrainWidget.swift) is
-# configured through AppIntentConfiguration, whose intent
-# (SelectStationIntent) is defined in the EXTENSION. iOS drives
-# AppIntentConfiguration widgets from the appex's own
+echo "== 2c. Widget button intent metadata (appex) =="
+# The first/last-train widget (FirstLastTrainWidget.swift) is a
+# StaticConfiguration widget whose 上一站/下一站 buttons run an
+# AppIntent (StaticStationStepIntent) defined in the EXTENSION.
+# iOS drives widget button intents from the appex's own
 # Metadata.appintents, which a raw swiftc build does not produce —
 # same gap section 2a fills for the app. Without it the widget
 # still appears in the gallery (WidgetBundle registration lives in
-# the binary), but the system cannot construct the configuration
-# intent, never calls the timeline provider, and the widget stays
-# on the redacted placeholder (grey blocks) forever — the exact
-# symptom on the user's device 2026-11-29: CI #198 shipped an
-# appex with NO Metadata.appintents at all, and this section was
-# warn-only, so the failure was silent.
+# the binary), but the buttons cannot run their intent. (The
+# AppIntent-configured widget variant was removed 2026-12-01:
+# the system never delivered its timeline on device.)
 #
 # Why #198 produced nothing: the old harvest was a multi-file LINK
 # invocation (no -c), unlike 2a's proven solo `-c` harvest whose
@@ -337,7 +334,7 @@ xcrun appintentsmetadataprocessor \
   --source-file-list "$ROOT/build/obj/widget-sources.txt" \
   --swift-const-vals-list "$ROOT/build/obj/widget-constvals.txt" \
   --force \
-  || echo "WARNING: widget appintentsmetadataprocessor failed - widget station picking will not register"
+  || echo "WARNING: widget appintentsmetadataprocessor failed - widget station-step buttons will not register"
 WIDGET_META_DIR="$APPEX_DIR/Metadata.appintents"
 if [ -d "$WIDGET_META_DIR/Metadata.appintents" ]; then
   cp -R "$WIDGET_META_DIR/Metadata.appintents/." "$WIDGET_META_DIR/"
@@ -353,8 +350,8 @@ if [ ! -f "$WIDGET_META_DIR/extract.actionsdata" ] || [ ! -f "$WIDGET_META_DIR/v
   echo "ERROR: widget App Intents metadata missing at canonical path $WIDGET_META_DIR (extract.actionsdata / version.json)" >&2
   exit 1
 fi
-grep -q "SelectStationIntent" "$WIDGET_META_DIR/extract.actionsdata" || { echo "ERROR: SelectStationIntent missing from appex extract.actionsdata" >&2; exit 1; }
-echo "widget App Intents metadata verified at canonical path (SelectStationIntent)"
+grep -q "StaticStationStepIntent" "$WIDGET_META_DIR/extract.actionsdata" || { echo "ERROR: StaticStationStepIntent missing from appex extract.actionsdata" >&2; exit 1; }
+echo "widget App Intents metadata verified at canonical path (StaticStationStepIntent)"
 rm -f "$APPEX_DIR"/*.swiftconstvalues
 
 echo "== 3. bundle resources =="

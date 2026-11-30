@@ -8,32 +8,16 @@ import ActivityKit
 // view does no localization itself.
 
 // One @main bundle for the whole extension: the Live Activity
-// (16.1+) plus the first/last-train home-screen widgets
-// (StaticConfiguration + the AppIntentConfiguration variant,
-// re-registered 2026-11-30 for one more test — see below).
+// (16.1+) plus the first/last-train home-screen widget
+// (StaticConfiguration). The AppIntent-configured variant and
+// the temporary diagnostic widget were removed 2026-12-01 —
+// on device the system never delivered the dynamic widget's
+// timeline (eternal grey placeholder, confirmed with a fresh
+// widget kind), while this static widget renders fine.
 @main
 struct SubwayWidgets: WidgetBundle {
     var body: some Widget {
         LiveActivityWidget()
-        // FirstLastTrainWidget (AppIntentConfiguration) was
-        // DEREGISTERED on 2026-11-30 after its timeline was
-        // never delivered on device (eternal grey placeholder)
-        // despite the probe/hardcoded-entry experiments, while
-        // the StaticConfiguration widgets in the same appex
-        // render fine. RE-REGISTERED later the same day for one
-        // more test: WidgetStationQuery now has defaultResult()
-        // and a light suggestedEntities() that never triggers
-        // the full-index load during intent reconstruction.
-        // The probe timeline stays in FirstLastProvider — if
-        // 「时间线已送达」 shows, delivery works and the real
-        // timeline can be restored.
-        if #available(iOS 17.0, *) { FirstLastTrainWidget() }
-        // TEMPORARY diagnostic (2026-11-29 grey-placeholder
-        // investigation): StaticConfiguration widget to isolate
-        // whether the fault is in the AppIntents/async layer.
-        // Remove this line together with FirstLastDiagnosticWidget
-        // in FirstLastTrainWidget.swift once diagnosed.
-        FirstLastDiagnosticWidget()
         // The first/last-train home-screen widget (promoted from
         // the 2026-11-29 static comparison to the formal widget
         // on 2026-11-30): StaticConfiguration + real WidgetData,
