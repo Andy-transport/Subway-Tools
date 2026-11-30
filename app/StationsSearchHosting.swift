@@ -226,4 +226,28 @@ extension MapViewController: StationsSearchBridge {
         }
         stationsSearchStore?.applyDeepLinkQuery(q)
     }
+
+    /// subwaymotion://first-train|last-train?station=X — the
+    /// timetable merged into Search (2026-11-30): resolve the
+    /// station natively and open its detail on this page
+    /// (unresolved names prefill the search instead).
+    func stationsDeepLinkStation(_ name: String) {
+        if stationsSearchStore == nil {
+            let s = StationsSearchStore()
+            s.bridge = self
+            stationsSearchStore = s
+        }
+        stationsSearchStore?.openStationDeepLink(name)
+    }
+
+    /// subwaymotion://timetable?line=X — open that line's
+    /// station list on this page.
+    func stationsDeepLinkLine(_ name: String) {
+        if stationsSearchStore == nil {
+            let s = StationsSearchStore()
+            s.bridge = self
+            stationsSearchStore = s
+        }
+        stationsSearchStore?.openLineDeepLink(name)
+    }
 }

@@ -296,6 +296,7 @@ enum SettingsStrings {
         "search.pickFrom": ["选择出发站", "選擇出發站", "Select departure station"],
         "search.pickTo": ["选择到达站", "選擇到達站", "Select arrival station"],
         "search.total": ["共 {n} 个车站", "共 {n} 個車站", "{n} stations"],
+        "search.viewOnMap": ["在地图上查看", "在地圖上查看", "View on Map"],
         "siri.diagram": ["打开车站结构图", "打開車站結構圖", "Station Diagram"],
         "siri.cardIntro": ["点任意一条添加，或添加后直接对 Siri 说出下面的话。", "點任意一條添加，或添加後直接對 Siri 說出下面的話。", "Tap any item to add it, or after adding, just say the phrase below to Siri."],
         "siri.diagram.caption": ["{name}站 · {kind}", "{name}站 · {kind}", "{name} · {kind}"],

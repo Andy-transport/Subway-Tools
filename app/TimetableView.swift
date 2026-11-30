@@ -175,6 +175,60 @@ final class TimetableStore: ObservableObject {
     }
 }
 
+// MARK: - Native glass chrome (shared with StationsSearchView)
+//
+// SDK 27.2 Liquid Glass on iOS 26+; older systems keep the
+// pre-existing solid/bordered treatments so the iOS 16 target
+// still builds and renders.
+
+struct NativeGlassSearchFieldBackground: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.glassEffect(.regular,
+                                in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        } else {
+            content.background(Color(uiColor: .secondarySystemBackground),
+                               in: RoundedRectangle(cornerRadius: 10))
+        }
+    }
+}
+
+struct NativeGlassCapsuleButtonStyle: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content
+                .buttonStyle(.glass)
+                .buttonBorderShape(.capsule)
+        } else if #available(iOS 17.0, *) {
+            content
+                .buttonStyle(.bordered)
+                .buttonBorderShape(.capsule)
+        } else {
+            content
+                .buttonStyle(.bordered)
+                .clipShape(Capsule())
+        }
+    }
+}
+
+struct NativeGlassCircleButtonStyle: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+        } else if #available(iOS 17.0, *) {
+            content
+                .buttonStyle(.bordered)
+                .buttonBorderShape(.circle)
+        } else {
+            content
+                .buttonStyle(.bordered)
+                .clipShape(Circle())
+        }
+    }
+}
+
 // MARK: - Views
 
 struct TimetableHomeView: View {
@@ -224,12 +278,11 @@ struct TimetableHomeView: View {
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 8)
-            .background(Color(uiColor: .secondarySystemBackground),
-                        in: RoundedRectangle(cornerRadius: 10))
+            .modifier(NativeGlassSearchFieldBackground())
             Button(store.t("search.cancel")) {
                 store.bridge?.timetableClose()
             }
-            .buttonStyle(.plain)
+            .modifier(NativeGlassCapsuleButtonStyle())
             .foregroundColor(.accentColor)
         }
         .padding(.horizontal, 16)
@@ -425,8 +478,11 @@ struct TimetableStationView: View {
             } label: {
                 Image(systemName: "chevron.backward")
                     .font(.body.weight(.semibold))
+                    .frame(width: 26, height: 26)
             }
-            .buttonStyle(.plain)
+            .modifier(NativeGlassCircleButtonStyle())
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
             Text(engine.stNameStr(station))
                 .font(.title3.weight(.bold))
             Spacer()
@@ -532,8 +588,11 @@ struct TimetableLineView: View {
                 } label: {
                     Image(systemName: "chevron.backward")
                         .font(.body.weight(.semibold))
+                        .frame(width: 26, height: 26)
                 }
-                .buttonStyle(.plain)
+                .modifier(NativeGlassCircleButtonStyle())
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
                 if let info = info {
                     LineBadgeView(parts: engine.badgeParts(lineKey: info.key, lineName: info.name),
                                   colorHex: info.color, textHex: info.text)

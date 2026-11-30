@@ -514,11 +514,13 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         return v.hasPrefix("26") || v.hasPrefix("A261")
     }
     var tabKeys: [String] {
-        ["transfer", "map", "stations", "timetable", "more"]
+        // 2026-11-30 (user): the timetable merged into Search —
+        // four tabs now （换乘 / 线路图 / 搜索 / 设置）.
+        ["transfer", "map", "stations", "more"]
     }
     // Titles / images aligned with tabKeys.
     func tabTitles() -> [String] {
-        [L("tab.transfer"), L("tab.map"), L("tab.stations"), L("tab.timetable"), L("tab.more")]
+        [L("tab.transfer"), L("tab.map"), L("tab.stations"), L("tab.more")]
     }
     func tabImages() -> [UIImage?] {
         // Solid-filled glyphs (26E110, user: the 26E109 bar still
@@ -539,7 +541,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             UIImage(systemName: "arrow.triangle.2.circlepath"),
             UIImage(systemName: "map.fill"),
             UIImage(systemName: "magnifyingglass"),
-            UIImage(named: "TimetableIcon"),
             UIImage(systemName: "gearshape.fill"),
         ]
     }
@@ -6614,7 +6615,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // The native Timetable / Search pages get the same reveal
         // (a cold-start deep link may have selected their tab).
         presentNativeTransferIfNeeded()
-        presentNativeTimetableIfNeeded()
         presentNativeStationsSearchIfNeeded()
         // 26E127 fix 8: first launch asks for location permission once, after the splash (and the What's New page, if any — that path returns above) and before the main interface is used.
         requestFirstLaunchLocation()
@@ -6704,7 +6704,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         updateSideBarLayout()
         updatePillVisibility()
         presentNativeTransferIfNeeded()
-        presentNativeTimetableIfNeeded()
         presentNativeStationsSearchIfNeeded()
         // 26E127 fix 8: the What's New page was in front of the splash — the first-launch location ask goes here, after it is dismissed.
         requestFirstLaunchLocation()
@@ -7035,9 +7034,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         if key != "more" && settingsActive { dismissNativeSettings() }
         // Leaving the Transfer tab: same for the native Transfer page.
         if key != "transfer" && transferActive { dismissNativeTransfer() }
-        // Leaving the Timetable / Search tabs: same for their
-        // native pages.
-        if key != "timetable" && timetableActive { dismissNativeTimetable() }
+        // Leaving the Search tab: same for its native page.
         if key != "stations" && stationsSearchActive { dismissNativeStationsSearch() }
         currentTab = key
         // 26H08: jump mode is a map-tab state — clear it on any
@@ -7053,7 +7050,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // (the stray "<" beside the city pill on the map tab) — force
         // it down on every other tab; the web re-asserts it when a
         // sub-view is genuinely open on return.
-        if key != "more" && key != "timetable" { setSubChromeVisible(false) }
+        if key != "more" { setSubChromeVisible(false) }
         view.backgroundColor = rootBackgroundColor() // Sidebar strip follows the tab's page background.
         refreshWebBackground() // 26H08: per-tab page colour for load/overscroll too.
         updatePillVisibility()
@@ -7082,11 +7079,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             // panel is never shown, so the web's setTab('transfer')
             // is skipped (same pattern as Settings above).
             presentNativeTransfer(webInitiated: false)
-        } else if key == "timetable" {
-            // Native Timetable tab: the timetable page is SwiftUI
-            // now — the web's timetable panel is never shown, so
-            // the web's setTab('timetable') is skipped.
-            presentNativeTimetable()
         } else if key == "stations" {
             // Native Search tab: the station search page is
             // SwiftUI now — the web's station panel is never
@@ -7671,12 +7663,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             // non-matching pages first so a present's webView hide
             // is never undone by a later dismiss.
             if tab != "transfer" && transferActive { dismissNativeTransfer() }
-            if tab != "timetable" && timetableActive { dismissNativeTimetable() }
             if tab != "stations" && stationsSearchActive { dismissNativeStationsSearch() }
             if tab == "transfer" {
                 presentNativeTransfer(webInitiated: true)
-            } else if tab == "timetable" {
-                presentNativeTimetable()
             } else if tab == "stations" {
                 presentNativeStationsSearch()
             }
@@ -8233,27 +8222,18 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         case "open":
             setWebTab(index: 0)
         case "first-train", "last-train":
-            setWebTab(index: 3)
-            // The web's applySearchConditions receiver (added by the
-            // template agent for the Search Conditions screen) shows
-            // first/last trains; guarded so this is a no-op until it
-            // lands — the timetable tab is still shown. Date is left
-            // out: the receiver defaults it to today.
-            let mode = host == "first-train" ? "first" : "last"
-            var js = "if(window.metroApp && window.metroApp.applySearchConditions){window.metroApp.applySearchConditions({mode:'\(mode)'"
-            if let station = q("station"), !station.isEmpty { js += ",station:\(jsString(station))" }
-            js += "})}"
-            webView.evaluateJavaScript(js, completionHandler: nil)
-            // Native Timetable page: resolve the station natively
-            // (same rule as the web: found opens its timetable
-            // page; not found prefills the timetable search so the
-            // user picks from the filtered list — voice-recognised
-            // names are often slightly off; never a silent no-op,
-            // never a bare error). timetableDeepLinkStation
-            // creates the store if needed and stashes the request
-            // until its data is ready.
+            // The timetable merged into Search (2026-11-30):
+            // land on the Search tab and resolve the station
+            // natively (found opens its station detail there;
+            // not found prefills the search so the user picks
+            // from the filtered list — voice-recognised names
+            // are often slightly off; never a silent no-op,
+            // never a bare error). stationsDeepLinkStation
+            // creates the store if needed and stashes the
+            // request until its data is ready.
+            setWebTab(index: 2)
             if let station = q("station"), !station.isEmpty {
-                timetableDeepLinkStation(station)
+                stationsDeepLinkStation(station)
             }
         case "route":
             setWebTab(index: 0)
@@ -8315,11 +8295,11 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
                 }
             }
         case "timetable":
-            setWebTab(index: 3)
+            // Former timetable tab: open the named line's
+            // station list on the Search page instead.
+            setWebTab(index: 2)
             if let line = q("line"), !line.isEmpty {
-                // Filter the native timetable line list to the
-                // named line.
-                timetableDeepLinkQuery(line)
+                stationsDeepLinkLine(line)
             }
         default:
             break

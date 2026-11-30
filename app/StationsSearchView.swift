@@ -40,12 +40,27 @@ final class StationsSearchStore: ObservableObject {
     private var loadGeneration = 0
 
     @Published var city: String = "bj"
-    @Published var query: String = ""
+    @Published var query: String = "" {
+        didSet {
+            // Same watcher as the timetable page: editing the
+            // query while a station detail is open returns to
+            // the results list (pickStation keeps it untouched).
+            if query != oldValue, station != nil { station = nil }
+        }
+    }
     /// Web pickFor ('from' / 'to') when opened as an endpoint
     /// picker (web openPick); nil for a plain tab entry.
     @Published var pickFor: String?
+    /// Line-first navigation (2026-11-30, user: 汇总为1～燕房线，
+    /// 再打开是车站）: nil = line list (or cross-line results
+    /// while querying); set = that line's station list.
+    @Published var lineKey: String?
+    /// Open station detail (timetable merged into Search).
+    @Published var station: String?
 
     private var pendingQuery: String?
+    private var pendingStationName: String?
+    private var pendingLineName: String?
 
     func t(_ key: String, _ vars: [String: String] = [:]) -> String {
         if let e = engine { return e.t(key, vars) }
@@ -82,6 +97,8 @@ final class StationsSearchStore: ObservableObject {
     private func cityDidChange(_ c: String) {
         city = c
         query = ""
+        lineKey = nil
+        station = nil
         loadCity(c)
     }
 
@@ -100,6 +117,14 @@ final class StationsSearchStore: ObservableObject {
                     self.pendingQuery = nil
                     self.query = q
                 }
+                if let name = self.pendingStationName {
+                    self.pendingStationName = nil
+                    self.openStationDeepLink(name)
+                }
+                if let line = self.pendingLineName {
+                    self.pendingLineName = nil
+                    self.openLineDeepLink(line)
+                }
             } else {
                 self.dataReady = false
             }
@@ -110,10 +135,79 @@ final class StationsSearchStore: ObservableObject {
     /// the unresolved name so the user can pick.
     func applyDeepLinkQuery(_ q: String) {
         if dataReady {
+            station = nil
+            lineKey = nil
             query = q
         } else {
             pendingQuery = q
         }
+    }
+
+    /// subwaymotion://first-train|last-train?station=X (formerly
+    /// the timetable tab) — resolve like the web: found opens
+    /// the station detail here; not found prefills the search
+    /// so the user picks from the filtered list.
+    func openStationDeepLink(_ name: String) {
+        if dataReady, let e = engine {
+            if let st = e.resolveStation(name) {
+                station = st.n
+                lineKey = nil
+            } else {
+                station = nil
+                lineKey = nil
+                query = name
+            }
+        } else {
+            pendingStationName = name
+        }
+    }
+
+    /// subwaymotion://timetable?line=X (formerly the timetable
+    /// tab) — open that line's station list; unresolved names
+    /// prefill the search instead.
+    func openLineDeepLink(_ name: String) {
+        if dataReady, let e = engine {
+            let q = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            let hit = e.ttLineList().first {
+                $0.name.lowercased() == q || $0.key.lowercased() == q
+                    || e.lineName($0.name, $0.key).lowercased() == q
+            } ?? e.ttLineFiltered(query: name).first
+            if let hit = hit {
+                lineKey = hit.key
+                station = nil
+                query = ""
+            } else {
+                station = nil
+                lineKey = nil
+                query = name
+            }
+        } else {
+            pendingLineName = name
+        }
+    }
+
+    // MARK: Line-first picks
+
+    func pickLine(_ key: String) {
+        lineKey = key
+        station = nil
+        query = ""
+    }
+
+    func pickStation(_ st: TransferStation) {
+        station = st.n
+    }
+
+    /// Detail back: return to the line's station list when the
+    /// detail was opened from one, else to the list/results.
+    func backFromStation() {
+        station = nil
+    }
+
+    func backToLines() {
+        station = nil
+        lineKey = nil
+        query = ""
     }
 }
 
@@ -165,12 +259,11 @@ struct StationsSearchHomeView: View {
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 8)
-            .background(Color(uiColor: .secondarySystemBackground),
-                        in: RoundedRectangle(cornerRadius: 10))
+            .modifier(NativeGlassSearchFieldBackground())
             Button(store.t("search.cancel")) {
                 store.bridge?.stationsClose()
             }
-            .buttonStyle(.plain)
+            .modifier(NativeGlassCapsuleButtonStyle())
             .foregroundColor(.accentColor)
         }
         .padding(.horizontal, 16)
@@ -178,9 +271,9 @@ struct StationsSearchHomeView: View {
         .padding(.bottom, 8)
     }
 
+    @ViewBuilder
     private func content(engine e: TransferEngine) -> some View {
-        let list = e.filteredStations(query: store.query)
-        return VStack(spacing: 0) {
+        VStack(spacing: 0) {
             if let pick = store.pickFor {
                 Text(pick == "from" ? store.t("search.pickFrom") : store.t("search.pickTo"))
                     .font(.subheadline.weight(.semibold))
@@ -189,9 +282,109 @@ struct StationsSearchHomeView: View {
                     .padding(.horizontal, 16)
                     .padding(.vertical, 6)
             }
-            Text(store.query.isEmpty
-                 ? store.t("search.total", ["n": String(e.data.stations.count)])
-                 : store.t("search.found", ["n": String(list.count)]))
+            if let station = store.station {
+                StationsStationDetailView(engine: e, station: station)
+            } else if !store.query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                searchResults(engine: e)
+            } else if let key = store.lineKey {
+                lineStations(engine: e, lineKey: key)
+            } else {
+                lineList(engine: e)
+            }
+        }
+    }
+
+    // MARK: Line list (default state, 1号线～燕房线 order)
+
+    private func lineList(engine e: TransferEngine) -> some View {
+        let lines = e.ttLineList()
+        return ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                Text(store.t("tt.totalLines", ["n": String(lines.count)]))
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                ForEach(lines, id: \.key) { ln in
+                    Button {
+                        store.pickLine(ln.key)
+                    } label: {
+                        HStack(spacing: 10) {
+                            LineBadgeView(parts: e.badgeParts(lineKey: ln.key, lineName: ln.name),
+                                          colorHex: ln.color, textHex: ln.text)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(e.lineName(ln.name, ln.key))
+                                    .font(.body)
+                                    .foregroundColor(.primary)
+                                    .lineLimit(1)
+                                Text(store.t("tt.stations", ["n": String(ln.stations.count)]))
+                                    .font(.footnote)
+                                    .foregroundColor(.secondary)
+                                    .lineLimit(1)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundColor(.secondary)
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 10)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    Divider().padding(.leading, 16)
+                }
+            }
+            .padding(.bottom, 24)
+        }
+    }
+
+    // MARK: One line's stations (station order + first/last summary)
+
+    private func lineStations(engine e: TransferEngine, lineKey: String) -> some View {
+        let info = e.ttLineList().first(where: { $0.key == lineKey })
+        let stations = (info?.stations ?? []).compactMap { e.data.stationByName[$0] }
+        return VStack(spacing: 0) {
+            HStack(spacing: 8) {
+                Button {
+                    store.backToLines()
+                } label: {
+                    Image(systemName: "chevron.backward")
+                        .font(.body.weight(.semibold))
+                        .frame(width: 26, height: 26)
+                }
+                .modifier(NativeGlassCircleButtonStyle())
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+                if let info = info {
+                    LineBadgeView(parts: e.badgeParts(lineKey: info.key, lineName: info.name),
+                                  colorHex: info.color, textHex: info.text)
+                }
+                Text(store.t("tt.stations", ["n": String(stations.count)]))
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+                Spacer()
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    ForEach(stations, id: \.n) { st in
+                        stationRow(engine: e, st: st, lineKey: lineKey)
+                    }
+                }
+                .padding(.bottom, 24)
+            }
+        }
+    }
+
+    // MARK: Cross-line station search (query non-empty)
+
+    private func searchResults(engine e: TransferEngine) -> some View {
+        let list = e.filteredStations(query: store.query)
+        return VStack(spacing: 0) {
+            Text(store.t("search.found", ["n": String(list.count)]))
                 .font(.footnote)
                 .foregroundColor(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -200,29 +393,7 @@ struct StationsSearchHomeView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(list, id: \.n) { st in
-                        Button {
-                            store.bridge?.stationsGoStation(st.n)
-                        } label: {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(e.stName(st))
-                                    .font(.body)
-                                    .foregroundColor(.primary)
-                                    .lineLimit(1)
-                                let sub = e.stSub(st)
-                                if !sub.isEmpty {
-                                    Text(sub)
-                                        .font(.footnote)
-                                        .foregroundColor(.secondary)
-                                        .lineLimit(1)
-                                }
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 10)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        Divider().padding(.leading, 16)
+                        stationRow(engine: e, st: st, lineKey: nil)
                     }
                     if list.isEmpty {
                         Text(store.t("search.empty"))
@@ -234,6 +405,298 @@ struct StationsSearchHomeView: View {
                 }
                 .padding(.bottom, 24)
             }
+        }
+    }
+
+    private func stationRow(engine e: TransferEngine, st: TransferStation, lineKey: String?) -> some View {
+        Button {
+            store.pickStation(st)
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(e.stName(st))
+                    .font(.body)
+                    .foregroundColor(.primary)
+                    .lineLimit(1)
+                let sub = e.stSub(st)
+                if !sub.isEmpty {
+                    Text(sub)
+                        .font(.footnote)
+                        .foregroundColor(.secondary)
+                        .lineLimit(1)
+                }
+                if let lineKey = lineKey {
+                    let summary = firstLastSummary(engine: e, station: st.n, lineKey: lineKey)
+                    if !summary.isEmpty {
+                        Text(summary)
+                            .font(.footnote)
+                            .foregroundColor(.secondary)
+                            .lineLimit(1)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        Divider().padding(.leading, 16)
+    }
+
+    /// Compact "往X 首05:35 末23:25 · 往Y 首.. 末.." for one line
+    /// at one station (bundled timetable, same data as detail).
+    private func firstLastSummary(engine e: TransferEngine, station: String, lineKey: String) -> String {
+        let dirs = e.data.timetable[station]?[lineKey] ?? []
+        let parts = dirs.compactMap { d -> String? in
+            guard d.first != nil || d.last != nil else { return nil }
+            return "\(store.t("tt.to", ["d": e.stNameStr(d.dir)])) \(store.t("tt.first")) \(d.first ?? "—") \(store.t("tt.last")) \(d.last ?? "—")"
+        }
+        return parts.joined(separator: " · ")
+    }
+}
+
+// MARK: - Station detail (timetable merged into Search)
+//
+// Same content as the former timetable tab's station detail
+// (per-line first/last, operating badge, next-train estimates,
+// last-train countdown, reserved structures, notes), driven by
+// the NativeTabData engine helpers; the original goStation
+// behaviour stays as the action button at the top (pick mode:
+// set the endpoint; plain mode: locate on the map).
+
+struct StationsStationDetailView: View {
+    @EnvironmentObject var store: StationsSearchStore
+    let engine: TransferEngine
+    let station: String
+
+    var body: some View {
+        // 1-second tick: last-train countdown + next-train minutes.
+        TimelineView(.periodic(from: Date(), by: 1)) { context in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    titleRow
+                    actionButton
+                    if let cd = engine.nextLast(station: station, now: context.date) {
+                        Text("\(store.t("tt.countdown")) · \(store.t("tt.countdownTo", ["d": engine.stNameStr(cd.dir), "t": cd.text]))")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundColor(.orange)
+                            .padding(.horizontal, 16)
+                            .padding(.bottom, 10)
+                    }
+                    ForEach(engine.stationLines(station), id: \.key) { ln in
+                        stationLineBlock(line: ln, now: context.date)
+                    }
+                    reservedSection
+                    noteText
+                }
+                .padding(.bottom, 24)
+            }
+        }
+    }
+
+    private var titleRow: some View {
+        HStack(spacing: 8) {
+            Button {
+                store.backFromStation()
+            } label: {
+                Image(systemName: "chevron.backward")
+                    .font(.body.weight(.semibold))
+                    .frame(width: 26, height: 26)
+            }
+            .modifier(NativeGlassCircleButtonStyle())
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
+            Text(engine.stNameStr(station))
+                .font(.title3.weight(.bold))
+            Spacer()
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+    }
+
+    /// The original row-tap behaviour, kept as an explicit
+    /// action: pick mode sets the transfer endpoint, plain
+    /// mode locates the station on the map (web goStation).
+    private var actionButton: some View {
+        Button {
+            store.bridge?.stationsGoStation(station)
+        } label: {
+            Text(store.pickFor == "from" ? store.t("map.setFrom")
+                 : store.pickFor == "to" ? store.t("map.setTo")
+                 : store.t("search.viewOnMap"))
+                .font(.body.weight(.semibold))
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.borderedProminent)
+        .padding(.horizontal, 16)
+        .padding(.bottom, 12)
+    }
+
+    private func stationLineBlock(line ln: LineBadgeInfo, now: Date) -> some View {
+        let dirs = engine.data.timetable[station]?[ln.key] ?? []
+        return VStack(alignment: .leading, spacing: 6) {
+            LineBadgeView(parts: engine.badgeParts(ln), colorHex: ln.color, textHex: ln.text)
+            if dirs.isEmpty {
+                Text(store.t("tt.nodata"))
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+            } else {
+                ForEach(dirs, id: \.dir) { d in
+                    StationsDirRow(engine: engine, dir: d, now: now)
+                }
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+    }
+
+    // Beijing reserved structures at this station (same as the
+    // former timetable detail).
+    @ViewBuilder
+    private var reservedSection: some View {
+        if store.city == "bj" {
+            let entries = ReservedStore.seedEntries.filter { $0.station == station }
+            if !entries.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(store.t("rsv.section"))
+                        .font(.headline)
+                    ForEach(entries, id: \.self) { e in
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(spacing: 4) {
+                                ForEach(engine.reservedChips(for: e), id: \.name) { chip in
+                                    LineBadgeView(parts: engine.badgeParts(chip),
+                                                  colorHex: chip.color, textHex: chip.text)
+                                }
+                                if let r = e.reserved, !r.isEmpty {
+                                    Text(r)
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundColor(.secondary)
+                                        .padding(.horizontal, 6)
+                                        .padding(.vertical, 3)
+                                        .background(Color(uiColor: .systemGray5),
+                                                    in: RoundedRectangle(cornerRadius: 6))
+                                }
+                            }
+                            if let loc = e.location, !loc.isEmpty {
+                                Text("\(store.t("rsv.location"))：\(loc)")
+                                    .font(.footnote)
+                                    .foregroundColor(.secondary)
+                            }
+                            if let st = e.status, !st.isEmpty {
+                                Text("\(store.t("rsv.status"))：\(st)")
+                                    .font(.footnote)
+                                    .foregroundColor(.secondary)
+                            }
+                        }
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+            }
+        }
+    }
+
+    private var noteText: some View {
+        var s = store.t("tt.note")
+        let cityNotes = ["sy", "hb", "dl", "cq", "cc", "cd", "qd", "sjz", "wx"]
+        if cityNotes.contains(store.city) {
+            s += store.t("tt.note." + store.city)
+        }
+        s += store.t("tt.nextNote") + store.t("tt.nextNote.event")
+        return Text(s)
+            .font(.footnote)
+            .foregroundColor(.secondary)
+            .padding(.horizontal, 16)
+            .padding(.top, 12)
+    }
+}
+
+// MARK: Direction row (first/last + operating badge + next trains)
+
+struct StationsDirRow: View {
+    @EnvironmentObject var store: StationsSearchStore
+    @Environment(\.colorScheme) private var colorScheme
+    let engine: TransferEngine
+    let dir: TimetableDir
+    let now: Date
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 8) {
+                Text(store.t("tt.to", ["d": engine.stNameStr(dir.dir)]))
+                    .font(.subheadline.weight(.semibold))
+                if dir.first != nil || dir.last != nil {
+                    Text("\(store.t("tt.first")) \(dir.first ?? "—")  \(store.t("tt.last")) \(dir.last ?? "—")")
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                    opBadge
+                } else {
+                    Text(store.t("tt.terminus"))
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                }
+                Spacer()
+            }
+            if let nt = engine.nextTrains(dir, now: now) {
+                Text(nextText(nt))
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var opBadge: some View {
+        let s = engine.opStatus(dir, now: now)
+        if !s.label.isEmpty {
+            Text(s.label)
+                .font(.caption2.weight(.semibold))
+                .foregroundColor(opColors(s).fg)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 2)
+                .background(opColors(s).bg, in: RoundedRectangle(cornerRadius: 6))
+        }
+    }
+
+    // Same operating-badge colours as the former timetable page.
+    private func opColors(_ s: TransferEngine.OpStatus) -> (bg: Color, fg: Color) {
+        let dark = colorScheme == .dark
+        if s.last {
+            return dark
+                ? (Color(red: 1.0, green: 159.0 / 255.0, blue: 10.0 / 255.0).opacity(0.28),
+                   Color(red: 1.0, green: 179.0 / 255.0, blue: 64.0 / 255.0))
+                : (Color(red: 1.0, green: 241.0 / 255.0, blue: 222.0 / 255.0),
+                   Color(red: 178.0 / 255.0, green: 94.0 / 255.0, blue: 0.0))
+        }
+        if s.running == true {
+            return dark
+                ? (Color(red: 46.0 / 255.0, green: 160.0 / 255.0, blue: 67.0 / 255.0).opacity(0.25),
+                   Color(red: 126.0 / 255.0, green: 226.0 / 255.0, blue: 160.0 / 255.0))
+                : (Color(red: 230.0 / 255.0, green: 244.0 / 255.0, blue: 234.0 / 255.0),
+                   Color(red: 26.0 / 255.0, green: 127.0 / 255.0, blue: 55.0 / 255.0))
+        }
+        return dark
+            ? (Color(red: 220.0 / 255.0, green: 60.0 / 255.0, blue: 60.0 / 255.0).opacity(0.25),
+               Color(red: 1.0, green: 138.0 / 255.0, blue: 149.0 / 255.0))
+            : (Color(red: 253.0 / 255.0, green: 236.0 / 255.0, blue: 234.0 / 255.0),
+               Color(red: 204.0 / 255.0, green: 0.0, blue: 0.0))
+    }
+
+    private func nextText(_ nt: TransferEngine.NextTrainsResult) -> String {
+        switch nt.kind {
+        case .before:
+            return "\(store.t("tt.first")) \(nt.first) · \(store.t("tt.nextInFirst", ["n": String(nt.mins)]))"
+        case .over:
+            return "\(store.t("tr.op.over")) · \(store.t("tt.last")) \(nt.last)"
+        case .run:
+            let parts = nt.items.map { it -> String in
+                var s = it.time
+                if it.est { s += "（\(store.t("tt.est"))）" }
+                if it.last { s += "（\(store.t("tr.op.last"))）" }
+                s += " · " + (it.mins == 0 ? store.t("tt.soon") : store.t("tt.nextIn", ["n": String(it.mins)]))
+                return s
+            }
+            return store.t("tt.next") + " " + parts.joined(separator: "，")
         }
     }
 }
