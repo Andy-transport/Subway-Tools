@@ -71,7 +71,7 @@ xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.0 -O -parse-as-library -emi
 ls -la build/obj/*.swiftconstvalues || echo "WARNING: no .swiftconstvalues produced"
 xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.0 -O -parse-as-library -emit-const-values \
   -module-name Metro \
-  -framework UIKit -framework WebKit -framework AppIntents -framework UserNotifications -framework SwiftUI -framework PhotosUI -Xlinker -weak_framework -Xlinker ActivityKit \
+  -framework UIKit -framework WebKit -framework AppIntents -framework UserNotifications -framework SwiftUI -framework PhotosUI -framework WidgetKit -Xlinker -weak_framework -Xlinker ActivityKit \
   $SWIFT_SOURCES -o "build/Payload/Subway Tools.app/Subway Tools"
 # The metadata processor locates the module's const values beside the
 # binary (Xcode leaves them in the products dir during its run); copy
@@ -185,8 +185,11 @@ echo "== 2b. Live Activity widget extension (LiveActivityWidget.appex) =="
 # -Xlinker -application_extension, and embed it under PlugIns/ so
 # AppDelegate's Activity.request() has a real Dynamic Island / Lock
 # Screen UI. TripAttributes.swift is compiled into BOTH binaries.
-# Compatibility rules kept: no App Group, no push entitlement, and
-# AppDelegate still requests activities with pushType: nil.
+# Compatibility rules kept: no push entitlement, and AppDelegate
+# still requests activities with pushType: nil. (App Group
+# group.com.andytransport.metro added 2026-12-02 for the in-app
+# widget station pick — see step 3d; the widget falls back to its
+# own defaults when a re-signing tool strips the group.)
 APPEX_DIR="build/Payload/Subway Tools.app/PlugIns/LiveActivityWidget.appex"
 mkdir -p "$APPEX_DIR"
 # CRITICAL: the appex MUST compile TripAttributes.swift under the SAME
@@ -217,12 +220,41 @@ mkdir -p "$APPEX_DIR"
 # via _NSExtensionMain lets ExtensionFoundation set up the extension
 # host/main-queue context first and then invoke the @main type.
 # Do not drop the -e.
+# Legacy INIntent widget configuration (2026-12-02): generate the
+# SelectWidgetStation intent code from the checked-in
+# .intentdefinition. The generated Swift is compiled into BOTH
+# the widget appex below (IntentConfiguration) and the separate
+# WidgetIntents.appex (INExtension options handler, step 2d).
+# FAIL THE BUILD if generation produces nothing — a widget whose
+# intent class is missing must never ship. The full-flag
+# invocation mirrors Xcode's CompileIntents log line; if a flag
+# is rejected by this toolchain, retry with the minimal set and
+# then fail loudly with the tool's own usage in the log.
+mkdir -p build/intents-gen
+if ! xcrun intentscompiler --generate-code \
+    --input app/LiveActivity/WidgetConfig.intentdefinition \
+    --output build/intents-gen \
+    --language Swift \
+    --class-prefix "" \
+    --sdk-root "$SDK_ROOT" \
+    --deployment-target 16.1 \
+    --module-name Metro; then
+  echo "intentscompiler full-flag invocation failed; retrying with minimal flags" >&2
+  xcrun intentscompiler --generate-code \
+    --input app/LiveActivity/WidgetConfig.intentdefinition \
+    --output build/intents-gen \
+    --language Swift \
+    || { echo "ERROR: intentscompiler failed" >&2; xcrun intentscompiler --help >&2 || true; exit 1; }
+fi
+ls build/intents-gen/*.swift >/dev/null 2>&1 || { echo "ERROR: intentscompiler produced no Swift in build/intents-gen" >&2; ls -la build/intents-gen >&2; exit 1; }
+echo "intentscompiler generated:"
+ls build/intents-gen
 xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.1 -O -parse-as-library -application-extension \
   -Xlinker -application_extension \
   -Xlinker -e -Xlinker _NSExtensionMain \
   -module-name Metro \
-  -framework SwiftUI -framework WidgetKit -framework ActivityKit -framework AppIntents \
-  app/LiveActivity/TripAttributes.swift app/LiveActivity/LiveActivityWidget.swift app/LiveActivity/WidgetData.swift app/LiveActivity/FirstLastTrainWidget.swift \
+  -framework SwiftUI -framework WidgetKit -framework ActivityKit -framework AppIntents -framework Intents \
+  app/LiveActivity/TripAttributes.swift app/LiveActivity/LiveActivityWidget.swift app/LiveActivity/WidgetData.swift app/LiveActivity/FirstLastTrainWidget.swift app/LiveActivity/FirstLastConfigurableWidget.swift build/intents-gen/*.swift \
   -o "$APPEX_DIR/LiveActivityWidget"
 cp app/LiveActivity/LiveActivity-Info.plist "$APPEX_DIR/Info.plist"
 chmod +x "$APPEX_DIR/LiveActivityWidget"
@@ -309,18 +341,24 @@ echo "== 2c. Widget button intent metadata (appex) =="
 # (cross-file references resolve) inside a dedicated directory,
 # and list ONLY that directory's .swiftconstvalues.
 mkdir -p build/obj-widget
-WIDGET_SOURCES="app/LiveActivity/TripAttributes.swift app/LiveActivity/LiveActivityWidget.swift app/LiveActivity/WidgetData.swift app/LiveActivity/FirstLastTrainWidget.swift"
+# FirstLastConfigurableWidget.swift (2026-12-02, INIntent route)
+# joins the harvest because LiveActivityWidget.swift's bundle
+# now references it; the intentscompiler output joins too or
+# the harvest compile cannot type-check either file.
+WIDGET_SOURCES="app/LiveActivity/TripAttributes.swift app/LiveActivity/LiveActivityWidget.swift app/LiveActivity/WidgetData.swift app/LiveActivity/FirstLastTrainWidget.swift app/LiveActivity/FirstLastConfigurableWidget.swift"
 WIDGET_SOURCES_ABS=""
 for src in $WIDGET_SOURCES; do WIDGET_SOURCES_ABS="$WIDGET_SOURCES_ABS $ROOT/$src"; done
+for src in "$ROOT"/build/intents-gen/*.swift; do WIDGET_SOURCES_ABS="$WIDGET_SOURCES_ABS $src"; done
 (cd build/obj-widget && xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.1 -O -parse-as-library -application-extension -emit-const-values \
   -const-gather-protocols-list "$ROOT/Metro_const_extract_protocols.json" \
   -module-name Metro -c \
-  -framework SwiftUI -framework WidgetKit -framework ActivityKit -framework AppIntents \
+  -framework SwiftUI -framework WidgetKit -framework ActivityKit -framework AppIntents -framework Intents \
   $WIDGET_SOURCES_ABS) \
   || echo "WARNING: widget const-values harvest failed; widget metadata will not register"
 ls -la build/obj-widget/*.swiftconstvalues || { echo "ERROR: widget const-values harvest produced no .swiftconstvalues in build/obj-widget" >&2; exit 1; }
 : > build/obj/widget-sources.txt
 for src in $WIDGET_SOURCES; do echo "$ROOT/$src" >> build/obj/widget-sources.txt; done
+for src in build/intents-gen/*.swift; do echo "$ROOT/$src" >> build/obj/widget-sources.txt; done
 : > build/obj/widget-constvals.txt
 for f in build/obj-widget/*.swiftconstvalues; do if [ -f "$f" ]; then echo "$ROOT/$f" >> build/obj/widget-constvals.txt; fi; done
 echo "-- widget source-file-list (build/obj/widget-sources.txt) --"
@@ -362,6 +400,72 @@ fi
 grep -q "StaticStationStepIntent" "$WIDGET_META_DIR/extract.actionsdata" || { echo "ERROR: StaticStationStepIntent missing from appex extract.actionsdata" >&2; exit 1; }
 echo "widget App Intents metadata verified at canonical path (StaticStationStepIntent)"
 rm -f "$APPEX_DIR"/*.swiftconstvalues
+
+echo "== 2d. Widget intents extension (legacy INIntent options handler) =="
+# The SelectWidgetStation intent's edit-panel options are served
+# by an INExtension handler (IntentHandler.swift), which needs
+# its OWN appex: the widget appex's principal class is the
+# @main WidgetBundle, and IntentsSupported only routes through
+# the com.apple.intents-service extension point. Same compile
+# recipe as 2b (module Metro so the principal class resolves
+# as Metro.IntentHandler; -application-extension frontend flag
+# + post-link MH_APP_EXTENSION_SAFE patch; _NSExtensionMain
+# entry). Sources are deliberately minimal: the handler, the
+# index-only data reader (WidgetIntentData.swift — WidgetData
+# would drag SwiftUI/WidgetKit in via NextTrainEstimate), and
+# the intentscompiler output from 2b. timetable/index.json is
+# copied in step 3b next to the widget appex copy.
+INTENTS_APPEX_DIR="build/Payload/Subway Tools.app/PlugIns/WidgetIntents.appex"
+mkdir -p "$INTENTS_APPEX_DIR"
+xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.1 -O -parse-as-library -application-extension \
+  -Xlinker -application_extension \
+  -Xlinker -e -Xlinker _NSExtensionMain \
+  -module-name Metro \
+  -framework Intents -framework Foundation \
+  app/LiveActivity/IntentHandler.swift app/LiveActivity/WidgetIntentData.swift build/intents-gen/*.swift \
+  -o "$INTENTS_APPEX_DIR/WidgetIntents"
+cp app/LiveActivity/WidgetIntents-Info.plist "$INTENTS_APPEX_DIR/Info.plist"
+chmod +x "$INTENTS_APPEX_DIR/WidgetIntents"
+test -f "$INTENTS_APPEX_DIR/WidgetIntents" || { echo "ERROR: WidgetIntents.appex binary missing" >&2; exit 1; }
+test -f "$INTENTS_APPEX_DIR/Info.plist" || { echo "ERROR: WidgetIntents.appex Info.plist missing" >&2; exit 1; }
+python3 - "$INTENTS_APPEX_DIR/WidgetIntents" <<'PYEOF'
+import struct, sys
+path = sys.argv[1]
+with open(path, "r+b") as f:
+    header = f.read(32)
+    magic, = struct.unpack("<I", header[:4])
+    if magic != 0xFEEDFACF:
+        sys.exit("ERROR: intents appex binary is not a 64-bit Mach-O (magic %#x)" % magic)
+    flags, = struct.unpack("<I", header[24:28])
+    if not flags & 0x02000000:
+        f.seek(24)
+        f.write(struct.pack("<I", flags | 0x02000000))
+        print("set MH_APP_EXTENSION_SAFE on intents appex binary (flags %#010x -> %#010x)" % (flags, flags | 0x02000000))
+PYEOF
+python3 - "$INTENTS_APPEX_DIR/WidgetIntents" <<'PYEOF'
+import struct, sys
+with open(sys.argv[1], "rb") as f:
+    header = f.read(32)
+magic, = struct.unpack("<I", header[:4])
+if magic != 0xFEEDFACF:
+    sys.exit("ERROR: intents appex binary is not a 64-bit Mach-O (magic %#x)" % magic)
+flags, = struct.unpack("<I", header[24:28])
+if not flags & 0x02000000:
+    sys.exit("ERROR: intents appex binary lacks MH_APP_EXTENSION_SAFE (flags %#010x); the system will refuse to launch the extension" % flags)
+print("intents appex binary is app-extension-safe (flags %#010x)" % flags)
+PYEOF
+python3 - "$INTENTS_APPEX_DIR/WidgetIntents" <<'PYEOF'
+import sys
+with open(sys.argv[1], "rb") as f:
+    data = f.read()
+if b"_NSExtensionMain" not in data:
+    sys.exit("ERROR: intents appex binary lacks _NSExtensionMain entry point; ExtensionFoundation will crash at launch")
+print("intents appex binary references _NSExtensionMain entry point")
+PYEOF
+plutil -lint "$INTENTS_APPEX_DIR/Info.plist"
+plutil -extract CFBundleIdentifier raw "$INTENTS_APPEX_DIR/Info.plist"
+plutil -extract NSExtension.NSExtensionPointIdentifier raw "$INTENTS_APPEX_DIR/Info.plist"
+plutil -extract NSExtension.NSExtensionPrincipalClass raw "$INTENTS_APPEX_DIR/Info.plist"
 
 echo "== 3. bundle resources =="
 cp app/Info.plist "build/Payload/Subway Tools.app/Info.plist"
@@ -536,6 +640,14 @@ test -f "$APPEX_DIR/timetable/bj.json" || { echo "ERROR: appex timetable/bj.json
 test -f "$APPEX_DIR/timetable/bj-full.json" || { echo "ERROR: appex timetable/bj-full.json missing - widget next-train would fall back to estimates" >&2; exit 1; }
 echo "widget timetable data copied into appex:"
 ls "$APPEX_DIR/timetable" | head -20
+# The INExtension options handler (WidgetIntents.appex, step 2d)
+# reads only the index (city names + station names) for the
+# widget edit panel's option lists — copy just that one file.
+mkdir -p "$INTENTS_APPEX_DIR/timetable"
+cp "$APP_ROOT/timetable/index.json" "$INTENTS_APPEX_DIR/timetable/"
+test -f "$INTENTS_APPEX_DIR/timetable/index.json" || { echo "ERROR: WidgetIntents.appex timetable/index.json missing - edit panel would have no options" >&2; exit 1; }
+echo "intents appex index copied:"
+ls "$INTENTS_APPEX_DIR/timetable"
 
 echo "== 3c. Native Transfer page data (26H08 full Swift port) =="
 # The native transfer page's engine (TransferData.swift) loads the
@@ -804,6 +916,35 @@ with open(app_plist_path, "wb") as f:
     plistlib.dump(app_plist, f)
 print("merged icon keys into the bundle Info.plist:", ", ".join(sorted(merged)))
 PYEOF
+
+echo "== 3d. App Group entitlements (ad-hoc sign both binaries) =="
+# In-app widget station pick (user 2026-12-02): the station detail
+# page writes the picked station into the App Group suite
+# group.com.andytransport.metro and the first/last-train widget
+# reads it first (StaticWidgetStationStore; falls back to its own
+# defaults when the group is absent). This build ships UNSIGNED
+# (the user re-signs with their own tool), so the entitlements
+# have to ride inside the binaries' code signatures for the
+# re-signing tool to see and keep them: ad-hoc-sign (identity "-")
+# the appex binary first, then the app binary, each with its
+# .entitlements file. The appex is signed AFTER the
+# MH_APP_EXTENSION_SAFE patch in 2b (codesign does not clear that
+# header flag). FAIL THE BUILD if either binary ends up without
+# the application-groups entitlement in its signature.
+codesign -f -s - --entitlements app/LiveActivity/LiveActivity.entitlements "$APPEX_DIR/LiveActivityWidget"
+# The intents appex gets the same entitlements so its handler
+# can read the App Group suite for the edit panel's default
+# city/station when the group survives re-signing; when it
+# does not, the handler falls back to its built-in defaults.
+# (Not in the verification loop below: the group is
+# best-effort for this appex, load-bearing only for the
+# app/widget pair.)
+codesign -f -s - --entitlements app/LiveActivity/LiveActivity.entitlements "$INTENTS_APPEX_DIR/WidgetIntents"
+codesign -f -s - --entitlements app/SubwayTools.entitlements "$APP_DIR/Subway Tools"
+for bin in "$APPEX_DIR/LiveActivityWidget" "$APP_DIR/Subway Tools"; do
+  codesign -d --entitlements - "$bin" 2>/dev/null | grep -q "group.com.andytransport.metro" || { echo "ERROR: $bin lacks the App Group entitlement after ad-hoc signing" >&2; exit 1; }
+  echo "verified App Group entitlement embedded in: $bin"
+done
 
 echo "== 4. package IPA =="
 cd build

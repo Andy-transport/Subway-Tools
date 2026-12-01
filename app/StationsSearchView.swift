@@ -1,6 +1,7 @@
 import UIKit
 import SwiftUI
 import Combine
+import WidgetKit
 
 // MARK: - Native Search page (搜索 tab -> SwiftUI, SDK 27.2)
 //
@@ -584,6 +585,10 @@ struct StationsStationDetailView: View {
     @Environment(\.colorScheme) private var colorScheme
     let engine: TransferEngine
     let station: String
+    /// Set once the user taps 「设为小组件车站」 on this page
+    /// (label flips to the done state; the pick itself is
+    /// handed to the widget via the App Group suite).
+    @State private var widgetStationSet = false
 
     var body: some View {
         // 1-second tick: last-train countdown + next-train minutes.
@@ -591,6 +596,7 @@ struct StationsStationDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     actionButton
+                    widgetStationButton
                     // Countdown only in the last 20 minutes before
                     // the soonest last train (user 2026-12-01).
                     if let cd = engine.nextLast(station: station, now: context.date), cd.seconds <= 1200 {
@@ -634,6 +640,43 @@ struct StationsStationDetailView: View {
         .buttonStyle(.borderedProminent)
         .padding(.horizontal, 16)
         .padding(.top, 12)
+        .padding(.bottom, 12)
+    }
+
+    /// 「设为小组件车站」 (user 2026-12-02: the static
+    /// first/last-train widget should be customisable —
+    /// long-press has no 编辑小组件 on this setup, the
+    /// AppIntentConfiguration form tested grey twice).
+    /// Writes city + station + first line into the App
+    /// Group suite the widget reads first
+    /// (StaticWidgetStationStore, same keys), then reloads
+    /// widget timelines. If the user's signing tool strips
+    /// the group, the suite write lands nowhere the widget
+    /// can see and the widget keeps its own stored station
+    /// (上一站/下一站 buttons) — no crash, no change.
+    private var widgetStationButton: some View {
+        Button {
+            if let suite = UserDefaults(suiteName: "group.com.andytransport.metro") {
+                suite.set(store.city, forKey: "staticWidget.city")
+                suite.set(station, forKey: "staticWidget.stationName")
+                if let lineKey = engine.stationLines(station).first?.key {
+                    suite.set(lineKey, forKey: "staticWidget.lineKey")
+                } else {
+                    suite.removeObject(forKey: "staticWidget.lineKey")
+                }
+                suite.synchronize()
+            }
+            WidgetCenter.shared.reloadAllTimelines()
+            widgetStationSet = true
+        } label: {
+            Label(widgetStationSet ? store.t("search.widgetStationSet")
+                                   : store.t("search.setWidgetStation"),
+                  systemImage: widgetStationSet ? "checkmark.circle.fill" : "square.grid.2x2")
+                .font(.body.weight(.semibold))
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
+        .padding(.horizontal, 16)
         .padding(.bottom, 12)
     }
 

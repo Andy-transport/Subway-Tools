@@ -180,17 +180,37 @@ struct MapBadgeFlowLayout: Layout {
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        var x = bounds.minX, y = bounds.minY, rowH: CGFloat = 0
+        // Two passes: pack rows first, then place each item vertically
+        // centered in its row (the transfer station names in the route
+        // chain used to stick to the row top, user 2026-12-02).
+        var rows: [[(sub: LayoutSubview, size: CGSize, x: CGFloat)]] = []
+        var rowHeights: [CGFloat] = []
+        var row: [(sub: LayoutSubview, size: CGSize, x: CGFloat)] = []
+        var x = bounds.minX, rowH: CGFloat = 0
         for sub in subviews {
             let size = sub.sizeThatFits(.unspecified)
             if x > bounds.minX && x + size.width > bounds.maxX {
+                rows.append(row)
+                rowHeights.append(rowH)
+                row = []
                 x = bounds.minX
-                y += rowH + spacing
                 rowH = 0
             }
-            sub.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
+            row.append((sub, size, x))
             x += size.width + spacing
             rowH = max(rowH, size.height)
+        }
+        if !row.isEmpty {
+            rows.append(row)
+            rowHeights.append(rowH)
+        }
+        var y = bounds.minY
+        for (i, r) in rows.enumerated() {
+            for item in r {
+                item.sub.place(at: CGPoint(x: item.x, y: y + (rowHeights[i] - item.size.height) / 2),
+                               proposal: ProposedViewSize(item.size))
+            }
+            y += rowHeights[i] + spacing
         }
     }
 }

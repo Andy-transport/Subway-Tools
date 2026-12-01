@@ -133,6 +133,16 @@ enum SettingsData {
     struct ReleaseNote { let version: String; let date: String; let lines: [[String]] }
     /// Test-line release notes, verbatim from web/template.html (26H train).
     static let releaseNotes: [ReleaseNote] = [
+        ReleaseNote(version: "1.1.0 (26A03)", date: "2026-12-02", lines: [
+            ["底栏回到原生位置：底部悬浮栏改回系统原生位置", "底欄回到原生位置：底部懸浮欄改回系統原生位置", "Bottom bar back to native position: the floating bottom bar returns to the system’s native placement"],
+            ["京港地铁首末班以官网为准：京港地铁 4、14、16、17 号线首末班时间改用官网公布的时间", "京港地鐵首末班以官網為準：京港地鐵 4、14、16、17 號線首末班時間改用官網公佈的時間", "MTR Beijing first/last times follow the official site: first and last trains on MTR Beijing Lines 4, 14, 16 and 17 now use the official published times"],
+            ["末班车通知改为 App 内选站：通用里打开开关后直接在 App 里选线路、车站和方向，不再跳到「快捷指令」", "末班車通知改為 App 內選站：通用裏打開開關後直接在 App 裏選線路、車站和方向，不再跳到「快捷指令」", "Last-train notifications set in-app: turn the switch on in General and pick the line, station and direction right in the app instead of jumping to Shortcuts"],
+            ["换乘页选中框恢复：换乘页锁定线路的徽章重新显示选中框", "換乘頁選中框恢復：換乘頁鎖定線路的徽章重新顯示選中框", "Selection ring restored: the pinned-line badge on the transfer page shows its selection ring again"],
+            ["车站通长改版：打开先是线路列表，点线路进入通长图；环线画成圆角矩形环，换乘站图标和普通站圆点一样大", "車站通長改版：打開先是線路列表，點線路進入通長圖；環線畫成圓角矩形環，換乘站圖標和普通站圓點一樣大", "Line Diagram redesigned: it now opens with a line list — tap a line for its diagram; loop lines are drawn as rounded-rectangle rings, and transfer icons match the ordinary station dots in size"],
+            ["北京西站区间车颜色修复：北京西站 7 号线全天时刻表里区间车的颜色标注修好了", "北京西站區間車顏色修復：北京西站 7 號線全天時刻表裏區間車的顏色標註修好了", "Beijing West Station short-working colours fixed: the coloured circles in the Line 7 full-day timetable at Beijing West Station are correct again"],
+            ["出发/到达标签加大：换乘页「出发」「到达」标签字号加大，与输入框文字一样大", "出發/到達標籤加大：換乘頁「出發」「到達」標籤字號加大，與輸入框文字一樣大", "Larger From/To labels: the From and To labels on the transfer page are enlarged to match the input text"],
+            ["小组件选站：在车站详情页点「设为小组件车站」即可把该站设为首末班车小组件的车站；另外新增「首末班车·可编辑」小组件，长按可直接编辑车站", "小組件選站：在車站詳情頁點「設為小組件車站」即可把該站設為首末班車小組件的車站；另外新增「首末班車·可編輯」小組件，長按可直接編輯車站", "Widget station selection: tap “Set as Widget Station” on a station page to make it the first/last-train widget’s station; a new “First/Last Trains · Editable” widget also lets you long-press to edit the station"],
+        ]),
         ReleaseNote(version: "1.1.0 (26A02)", date: "2026-12-02", lines: [
             ["京港地铁全天时刻表：京港地铁 4、14、16、17 号线接入官网（mtr.bj.cn）逐班时刻表，下一班按真实班次显示，区间车标注终点站", "京港地鐵全天時刻表：京港地鐵 4、14、16、17 號線接入官網（mtr.bj.cn）逐班時刻表，下一班按真實班次顯示，區間車標註終點站", "MTR Beijing full timetable: Lines 4, 14, 16 and 17 now use the official per-train timetable from MTR Beijing (mtr.bj.cn) — next trains show real departures, with short workings marked by their terminus"],
             ["北京票价里程改用官方站间距：北京的票价按北京市轨道交通运营管理有限公司（bjmoa.cn）公布的官方站间距计算，不再用地图坐标推算", "北京票價里程改用官方站間距：北京的票價按北京市軌道交通運營管理有限公司（bjmoa.cn）公佈的官方站間距計算，不再用地圖座標推算", "Beijing fares now use official station spacing: fares are computed from the official inter-station distances published by Beijing Metro Operations (bjmoa.cn) instead of map-derived estimates"],

@@ -1543,7 +1543,18 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             // follows automatically through the safe area;
             // height still unpinned; reportBarFrame still reads
             // the real frame, so --bar-clear follows.
-            barConstraints.append(tabBar.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: 13))
+            // Back to the native position (user 2026-12-02 on
+            // #241: 底栏太高了，还是改为原生样式）: the +13
+            // raise above (frame bottom below the safe area
+            // line) proved too high on device. The frame's
+            // bottom edge now anchors exactly to the safe
+            // area's bottom edge (constant 0) and the system
+            // UITabBar's own internal layout places the
+            // floating capsule — the native look, no manual
+            // offset. Height still unpinned; reportBarFrame
+            // still reads the real frame, so --bar-clear
+            // follows the native geometry on its own.
+            barConstraints.append(tabBar.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: 0))
             // 26E115: on iPhone THIS UITabBar is the visible bottom
             // bar again — the system bar with its own Liquid Glass
             // and sliding selection capsule (see the appearance

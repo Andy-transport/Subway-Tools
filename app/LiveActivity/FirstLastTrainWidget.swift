@@ -543,12 +543,22 @@ struct FirstLastStaticWidget: Widget {
 // bundled cities; the panel is gone since the 2026-12-02
 // revert, but a city picked through it stays stored and
 // valid — the buttons step within the stored city/line).
-// State lives in the EXTENSION's own UserDefaults.standard
-// (no suiteName, no App Group — the appex has no App Group
-// entitlement and its data path is the bundled timetable/
-// anyway). The keys predate the merge (the widget was
-// Beijing-only then); stored values stay valid — "bj" is
-// just one of the cities the store can hold.
+// State lives in the EXTENSION's own UserDefaults.standard;
+// since 2026-12-02 the app can also pick the station
+// in-app (station detail 「设为小组件车站」) and hands the
+// choice over through the App Group suite
+// group.com.andytransport.metro (declared in both
+// entitlements files; build.sh ad-hoc-signs both binaries
+// with them so the user's re-signing tool can keep the
+// group). resolve() reads the group suite FIRST and uses
+// it when it holds a valid station; when the suite is
+// missing/empty (signing tool stripped the group) it falls
+// back to the extension's own defaults — behaviour then
+// identical to the pre-group widget. persist() writes
+// BOTH stores so stepping stays in sync either way. The
+// keys predate the merge (the widget was Beijing-only
+// then); stored values stay valid — "bj" is just one of
+// the cities the store can hold.
 // Interactive widget buttons need iOS 17+; the step intent
 // is gated, and FirstLastTrainView only renders the buttons
 // inside an #available check, so 16.1 keeps the old
@@ -559,6 +569,14 @@ enum StaticWidgetStationStore {
     static let defaultCityKey = "bj"
     /// Shown when nothing is stored yet.
     static let defaultStationName = "安贞门"
+
+    /// App Group shared with the app (in-app station pick,
+    /// 2026-12-02). The app writes the same three keys
+    /// below into this suite; the widget prefers them.
+    private static let appGroupID = "group.com.andytransport.metro"
+    private static var groupDefaults: UserDefaults? {
+        UserDefaults(suiteName: appGroupID)
+    }
 
     private static let cityStoreKey = "staticWidget.city"
     /// Legacy (pre-line-order) selection: index into the
@@ -597,15 +615,38 @@ enum StaticWidgetStationStore {
         let sequence: [String]
     }
 
-    /// Resolve the persisted selection. City: the stored
-    /// city (validated against the bundled data), else the
-    /// default city. Station: stored name (validated
-    /// against the city's list), else the legacy stored
-    /// index, else the default station. Line: the stored
-    /// line key when its sequence still contains the
-    /// station, else the station's first line in display
-    /// order (WidgetData.lineKeys).
+    /// Resolve the persisted selection. The App Group
+    /// suite (written by the app's in-app station pick)
+    /// wins when it holds a station that still exists in
+    /// the bundled data; otherwise the extension's own
+    /// defaults decide exactly as before the group existed
+    /// (city: stored city validated against the bundled
+    /// data, else the default city; station: stored name,
+    /// else the legacy stored index, else the default
+    /// station; line: the stored line key when its sequence
+    /// still contains the station, else the station's first
+    /// line in display order (WidgetData.lineKeys)).
     private static func selection() -> Selection? {
+        if let g = groupDefaults,
+           let gStation = g.string(forKey: stationStoreKey) {
+            let gCity = g.string(forKey: cityStoreKey) ?? defaultCityKey
+            let gStations = stations(city: gCity)
+            if gStations.contains(gStation) {
+                var gLineKey: String? = nil
+                if let storedLine = g.string(forKey: lineStoreKey),
+                   WidgetData.lineStationSequence(city: gCity, lineKey: storedLine).contains(gStation) {
+                    gLineKey = storedLine
+                }
+                if gLineKey == nil {
+                    gLineKey = WidgetData.lineKeys(city: gCity, station: gStation).first
+                }
+                let gSequence = gLineKey.map { WidgetData.lineStationSequence(city: gCity, lineKey: $0) } ?? []
+                return Selection(city: gCity,
+                                 station: gStation,
+                                 lineKey: gLineKey,
+                                 sequence: gSequence.contains(gStation) ? gSequence : gStations)
+            }
+        }
         let city = storedCity()
         let cityStations = stations(city: city)
         guard !cityStations.isEmpty else { return nil }
@@ -646,7 +687,10 @@ enum StaticWidgetStationStore {
 
     /// Persist a selection (city + station + first line +
     /// legacy index) so the next timeline reload shows the
-    /// same station on the same line.
+    /// same station on the same line. Writes BOTH the
+    /// extension's own defaults and the App Group suite
+    /// (when available), so a widget-side step stays the
+    /// selection the app last picked — and vice versa.
     private static func persist(city: String, station: String, lineKey: String?) {
         let defaults = UserDefaults.standard
         defaults.set(city, forKey: cityStoreKey)
@@ -658,6 +702,15 @@ enum StaticWidgetStationStore {
         }
         if let legacy = stations(city: city).firstIndex(of: station) {
             defaults.set(legacy, forKey: indexStoreKey)
+        }
+        if let g = groupDefaults {
+            g.set(city, forKey: cityStoreKey)
+            g.set(station, forKey: stationStoreKey)
+            if let lineKey = lineKey {
+                g.set(lineKey, forKey: lineStoreKey)
+            } else {
+                g.removeObject(forKey: lineStoreKey)
+            }
         }
     }
 

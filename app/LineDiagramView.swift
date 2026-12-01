@@ -9,10 +9,13 @@ import Combine
 // 开往X → / To X, a vertical line in the official line colour,
 // station names (Chinese + English), plain white dots for normal
 // stations and a transfer marker + coloured arrow + 换乘X号线 for
-// interchanges. Rendered natively from the same TransferEngine
-// data as the Search tab (routes order, station English names,
-// official colours) — no images. Tapping a station opens its
-// detail on the Search tab (bridge -> setWebTab + deep link).
+// interchanges. Loop lines are drawn as a ring instead (user
+// 2026-12-02): stations equally spaced on an official-colour
+// circle, names radial outside, direction arrowheads on the
+// ring. Rendered natively from the same TransferEngine data as
+// the Search tab (routes order, station English names, official
+// colours) — no images. Tapping a station opens its detail on
+// the Search tab (bridge -> setWebTab + deep link).
 
 protocol LineDiagramBridge: AnyObject {
     var lineDiagramCurrentCity: String { get }
@@ -29,7 +32,8 @@ final class LineDiagramStore: ObservableObject {
     private var loadGeneration = 0
 
     @Published var city: String = "bj"
-    /// Selected line (ttLineList key); nil until data loads.
+    /// Selected line (ttLineList key); nil = line list (root),
+    /// non-nil = that line's diagram page is pushed.
     @Published var lineKey: String?
     /// false = travel towards the last station in data order
     /// (loop lines: 内环， +1 order per TransferLabels.loopRing);
@@ -81,9 +85,6 @@ final class LineDiagramStore: ObservableObject {
                 self.engine = TransferEngine(data: data, lang: lang)
                 self.dataReady = true
                 self.dataVersion += 1
-                if self.lineKey == nil {
-                    self.lineKey = self.engine?.ttLineList().first?.key
-                }
             } else {
                 self.dataReady = false
             }
@@ -147,70 +148,157 @@ final class LineDiagramStore: ObservableObject {
 
 // MARK: - View
 
+/// Push route for the diagram stack: the path is derived from
+/// the store's lineKey (nil = line list root, non-nil = that
+/// line's diagram page), the same contract as the Search
+/// stack (StationsSearchRootView / SearchRoute). The page
+/// used to open straight into the first line's diagram with
+/// a horizontal badge strip on top; the user asked for the
+/// Search tab's line list as the opening page instead
+/// (2026-12-02), so line picking happens in the list and
+/// the diagram is a pushed page.
+enum LineDiagramRoute: Hashable {
+    case line(String)
+}
+
 struct LineDiagramView: View {
     @EnvironmentObject var store: LineDiagramStore
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        VStack(spacing: 0) {
-            linePicker
-            directionPicker
-            if let line = store.currentLine, store.dataReady {
-                banner(line)
-                diagram(line)
+        NavigationStack(path: pathBinding) {
+            lineList
+                .navigationDestination(for: LineDiagramRoute.self) { route in
+                    switch route {
+                    case .line(let key):
+                        diagramPage(key)
+                    }
+                }
+        }
+    }
+
+    private var pathBinding: Binding<[LineDiagramRoute]> {
+        Binding(
+            get: {
+                if let k = store.lineKey { return [.line(k)] }
+                return []
+            },
+            set: { newPath in
+                // System pop (swipe back / back button) shrinks
+                // the path — mirror it into the store.
+                var newKey: String? = nil
+                for r in newPath {
+                    switch r {
+                    case .line(let k): newKey = k
+                    }
+                }
+                if store.lineKey != newKey { store.lineKey = newKey }
+            })
+    }
+
+    // MARK: Line list (root; same style as the Search tab)
+
+    private var lineList: some View {
+        Group {
+            if store.dataReady {
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 0) {
+                        Text(store.t("tt.totalLines", ["n": String(store.lines.count)]))
+                            .font(.footnote)
+                            .foregroundColor(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 8)
+                        ForEach(store.lines, id: \.key) { ln in
+                            Button {
+                                store.lineKey = ln.key
+                                store.reversed = false
+                            } label: {
+                                HStack(spacing: 10) {
+                                    LineBadgeView(
+                                        parts: store.engine?.badgeParts(lineKey: ln.key, lineName: ln.name)
+                                            ?? BadgeParts(left: "", top: ln.name, bottom: "", named: true),
+                                        colorHex: ln.color,
+                                        textHex: ln.text
+                                    )
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(store.engine?.lineName(ln.name, ln.key) ?? ln.name)
+                                            .font(.body)
+                                            .foregroundColor(.primary)
+                                            .lineLimit(1)
+                                        Text(store.t("tt.stations", ["n": String(ln.stations.count)]))
+                                            .font(.footnote)
+                                            .foregroundColor(.secondary)
+                                            .lineLimit(1)
+                                    }
+                                    Spacer()
+                                    Image(systemName: "chevron.right")
+                                        .font(.footnote.weight(.semibold))
+                                        .foregroundColor(.secondary)
+                                }
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 10)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            Divider().padding(.leading, 16)
+                        }
+                    }
+                    .padding(.bottom, 24)
+                }
             } else {
-                Spacer()
-                ProgressView()
-                Spacer()
+                VStack {
+                    Spacer()
+                    ProgressView()
+                    Spacer()
+                }
             }
         }
         .background(colorScheme == .dark ? Color.black : Color.white)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .navigationBar)
     }
 
-    // MARK: Line picker (horizontal badge chips)
+    // MARK: Diagram page (pushed; direction picker + banner + diagram)
 
-    private var linePicker: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(store.lines, id: \.key) { ln in
-                    Button {
-                        store.lineKey = ln.key
-                        store.reversed = false
-                    } label: {
-                        LineBadgeView(
-                            parts: store.engine?.badgeParts(lineKey: ln.key, lineName: ln.name)
-                                ?? BadgeParts(left: "", top: ln.name, bottom: "", named: true),
-                            colorHex: ln.color,
-                            textHex: ln.text,
-                            locked: store.currentLine?.key == ln.key
-                        )
-                    }
-                    .buttonStyle(.plain)
+    private func diagramPage(_ key: String) -> some View {
+        let line = store.lines.first(where: { $0.key == key })
+        return Group {
+            if let line = line, store.dataReady {
+                VStack(spacing: 0) {
+                    directionPicker(line)
+                    banner(line)
+                    diagram(line)
+                }
+            } else {
+                VStack {
+                    Spacer()
+                    ProgressView()
+                    Spacer()
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
         }
+        .background(colorScheme == .dark ? Color.black : Color.white)
+        .navigationTitle(line.map { store.engine?.lineName($0.name, $0.key) ?? $0.name } ?? "")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     // MARK: Direction picker
 
-    @ViewBuilder
-    private var directionPicker: some View {
-        if let line = store.currentLine {
-            Picker("", selection: $store.reversed) {
-                if line.loop {
-                    Text(store.t("ld.inner")).tag(false)
-                    Text(store.t("ld.outer")).tag(true)
-                } else {
-                    Text(store.t("ld.to", ["name": store.terminusLabel(line.stations.last ?? "")])).tag(false)
-                    Text(store.t("ld.to", ["name": store.terminusLabel(line.stations.first ?? "")])).tag(true)
-                }
+    private func directionPicker(_ line: TransferEngine.TtLineInfo) -> some View {
+        Picker("", selection: $store.reversed) {
+            if line.loop {
+                Text(store.t("ld.inner")).tag(false)
+                Text(store.t("ld.outer")).tag(true)
+            } else {
+                Text(store.t("ld.to", ["name": store.terminusLabel(line.stations.last ?? "")])).tag(false)
+                Text(store.t("ld.to", ["name": store.terminusLabel(line.stations.first ?? "")])).tag(true)
             }
-            .pickerStyle(.segmented)
-            .padding(.horizontal, 16)
-            .padding(.bottom, 10)
         }
+        .pickerStyle(.segmented)
+        .padding(.horizontal, 16)
+        .padding(.top, 10)
+        .padding(.bottom, 10)
     }
 
     // MARK: Banner （开往X → / To X on navy)
@@ -260,9 +348,20 @@ struct LineDiagramView: View {
         .background(Color(red: 0.106, green: 0.165, blue: 0.357)) // signage navy #1B2A5B
     }
 
-    // MARK: Diagram (destination at top, origin at bottom)
+    // MARK: Diagram dispatch
 
+    @ViewBuilder
     private func diagram(_ line: TransferEngine.TtLineInfo) -> some View {
+        if line.loop {
+            ringDiagram(line)
+        } else {
+            verticalDiagram(line)
+        }
+    }
+
+    // MARK: Vertical diagram (destination at top, origin at bottom)
+
+    private func verticalDiagram(_ line: TransferEngine.TtLineInfo) -> some View {
         // Display order is the reverse of travel: the destination
         // sits at the top under the arrowhead, the origin at the
         // bottom (the supplied signage photo). Start scrolled to
@@ -298,6 +397,284 @@ struct LineDiagramView: View {
         }
     }
 
+    // MARK: Ring diagram (loop lines, user 2026-12-02)
+
+    /// Orientation of the station polygon in data order, from
+    /// the schematic x/y in stations.json (y grows downward):
+    /// +1 = data order runs clockwise on screen, -1 =
+    /// counterclockwise. Beijing Line 2's data order is
+    /// counterclockwise, Line 10's clockwise — placing stations
+    /// in data order with this sign keeps the ring un-mirrored
+    /// against the map for every loop line.
+    private func ringOrientation(_ stations: [String]) -> Double {
+        let pts = stations.compactMap { store.station($0) }
+        guard pts.count == stations.count, pts.count > 2 else { return 1 }
+        var area = 0.0
+        for i in pts.indices {
+            let a = pts[i], b = pts[(i + 1) % pts.count]
+            area += a.x * b.y - b.x * a.y
+        }
+        return area >= 0 ? 1 : -1
+    }
+
+    /// Rounded-rectangle ring geometry (user 2026-12-02:
+    /// loop lines drawn as a tall rounded rectangle, not a
+    /// circle). `sample` returns point, outward normal and
+    /// clockwise tangent at an arc length measured clockwise
+    /// from the top-centre (screen coordinates, y down), so
+    /// stations placed by equal arc length stay evenly
+    /// spaced around the corners.
+    private struct RingRect {
+        let center: CGPoint
+        let width: CGFloat
+        let height: CGFloat
+        let corner: CGFloat
+
+        var perimeter: CGFloat {
+            2 * (width - 2 * corner) + 2 * (height - 2 * corner) + 2 * .pi * corner
+        }
+
+        func sample(_ sRaw: CGFloat) -> (point: CGPoint, normal: CGPoint, tangent: CGPoint) {
+            let P = perimeter
+            var s = sRaw.truncatingRemainder(dividingBy: P)
+            if s < 0 { s += P }
+            let hw = width / 2, hh = height / 2, r = corner
+            let cx = center.x, cy = center.y
+            let sx = width - 2 * r   // top/bottom straight length
+            let sy = height - 2 * r  // left/right straight length
+            let arc = CGFloat.pi * r / 2
+            func cornerSample(_ ctr: CGPoint, _ a0: CGFloat, _ t: CGFloat)
+                -> (point: CGPoint, normal: CGPoint, tangent: CGPoint) {
+                let a = a0 + t / r
+                let n = CGPoint(x: cos(a), y: sin(a))
+                return (CGPoint(x: ctr.x + r * n.x, y: ctr.y + r * n.y), n,
+                        CGPoint(x: -n.y, y: n.x))
+            }
+            // Clockwise from top-centre: top straight (right
+            // half), TR corner, right straight, BR corner,
+            // bottom straight, BL corner, left straight,
+            // TL corner, top straight (left half).
+            if s < sx / 2 {
+                return (CGPoint(x: cx + s, y: cy - hh), CGPoint(x: 0, y: -1), CGPoint(x: 1, y: 0))
+            }
+            s -= sx / 2
+            if s < arc {
+                return cornerSample(CGPoint(x: cx + hw - r, y: cy - hh + r), -.pi / 2, s)
+            }
+            s -= arc
+            if s < sy {
+                return (CGPoint(x: cx + hw, y: cy - hh + r + s), CGPoint(x: 1, y: 0), CGPoint(x: 0, y: 1))
+            }
+            s -= sy
+            if s < arc {
+                return cornerSample(CGPoint(x: cx + hw - r, y: cy + hh - r), 0, s)
+            }
+            s -= arc
+            if s < sx {
+                return (CGPoint(x: cx + hw - r - s, y: cy + hh), CGPoint(x: 0, y: 1), CGPoint(x: -1, y: 0))
+            }
+            s -= sx
+            if s < arc {
+                return cornerSample(CGPoint(x: cx - hw + r, y: cy + hh - r), .pi / 2, s)
+            }
+            s -= arc
+            if s < sy {
+                return (CGPoint(x: cx - hw, y: cy + hh - r - s), CGPoint(x: -1, y: 0), CGPoint(x: 0, y: -1))
+            }
+            s -= sy
+            if s < arc {
+                return cornerSample(CGPoint(x: cx - hw + r, y: cy - hh + r), .pi, s)
+            }
+            s -= arc
+            return (CGPoint(x: cx - hw + r + s, y: cy - hh), CGPoint(x: 0, y: -1), CGPoint(x: 1, y: 0))
+        }
+    }
+
+    /// Which side of the ring a station label sits on,
+    /// decided by the dominant component of the outward
+    /// normal at the station.
+    private enum RingSide { case left, right, top, bottom }
+
+    /// Transfer bar length; shorter on the top/bottom edges
+    /// where vertical room is reserved for two label rows.
+    private func ringBarLength(_ count: Int, side: RingSide) -> CGFloat {
+        let base = 16 + 8 * CGFloat(count)
+        return (side == .top || side == .bottom) ? min(base, 24) : min(base, 40)
+    }
+
+    /// Ring layout: stations equally spaced by arc length on
+    /// an official-colour rounded rectangle (tall, corner
+    /// radius ~0.3 × width), first station fixed at the
+    /// top-centre, names horizontal outside the ring — left
+    /// column right-aligned, right column left-aligned,
+    /// top/bottom centred above/below the dot (staggered in
+    /// two rows so 45-station names never collide; primary
+    /// name only). Interchanges keep the official pictogram
+    /// with the banded arrow bar pointing outward under it;
+    /// the name starts beyond the bar. Arrowheads on the
+    /// ring show the travel direction: 内环 follows data
+    /// order (loopRing +1), 外环 reverses it, so they flip
+    /// with the picker.
+    private func ringDiagram(_ line: TransferEngine.TtLineInfo) -> some View {
+        let stations = line.stations
+        let n = stations.count
+        let lineColor = transferColor(fromHex: line.color)
+        let dir = ringOrientation(stations)
+        let english = store.engine?.lang == .english
+        let fontSize: CGFloat = (n <= 24 ? 13 : n <= 36 ? 12 : 11) - (english ? 1.5 : 0)
+        let dotSize: CGFloat = n <= 24 ? 15 : n <= 36 ? 13 : 11
+        // Interchange pictogram at the dot size, same rule as
+        // the vertical diagram (user 2026-12-02).
+        let iconSize: CGFloat = dotSize
+        // Tangent sign for travel: 内环 = data order, 外环 = reverse.
+        let travel: Double = (store.reversed ? -1 : 1) * dir
+        return GeometryReader { geo in
+            let c = CGPoint(x: geo.size.width / 2, y: geo.size.height / 2)
+            let rectW = geo.size.width * 0.54
+            // Reserve ~62pt above/below for top/bottom labels
+            // (transfer bar + staggered second row).
+            let rectH = max(geo.size.height - 124, 200)
+            let ring = RingRect(center: c, width: rectW, height: rectH, corner: rectW * 0.30)
+            let P = ring.perimeter
+            let samples = (0..<n).map {
+                ring.sample(CGFloat(dir) * CGFloat($0) * P / CGFloat(n))
+            }
+            let sides: [RingSide] = samples.map { sm in
+                if abs(sm.normal.x) >= abs(sm.normal.y) {
+                    return sm.normal.x >= 0 ? .right : .left
+                }
+                return sm.normal.y < 0 ? .top : .bottom
+            }
+            // Stagger row for top/bottom labels (alternate by
+            // order along the ring) and label widths from the
+            // horizontal gap to same-side, same-row neighbours.
+            var staggers = [Int](repeating: 0, count: n)
+            var sideCount: [RingSide: Int] = [:]
+            for i in 0..<n where sides[i] == .top || sides[i] == .bottom {
+                staggers[i] = (sideCount[sides[i]] ?? 0) % 2
+                sideCount[sides[i]] = (sideCount[sides[i]] ?? 0) + 1
+            }
+            let topWidths: [CGFloat] = (0..<n).map { i in
+                guard sides[i] == .top || sides[i] == .bottom else { return 0 }
+                var gap = CGFloat.greatestFiniteMagnitude
+                for j in 0..<n where j != i && sides[j] == sides[i] && staggers[j] == staggers[i] {
+                    gap = min(gap, abs(samples[j].point.x - samples[i].point.x))
+                }
+                return gap.isFinite ? min(max(gap * 1.84, 36), 170) : 170
+            }
+            ZStack {
+                RoundedRectangle(cornerRadius: ring.corner)
+                    .stroke(lineColor, lineWidth: 7)
+                    .frame(width: rectW, height: rectH)
+                    .position(c)
+                // Direction arrowheads on the ring.
+                Path { p in
+                    for k in ringArrowIndices(n) {
+                        let sm = ring.sample(CGFloat(dir) * (CGFloat(k) + 0.5) * P / CGFloat(n))
+                        let t = CGPoint(x: sm.tangent.x * CGFloat(travel),
+                                        y: sm.tangent.y * CGFloat(travel))
+                        let u = sm.normal
+                        let ctr = sm.point
+                        p.move(to: CGPoint(x: ctr.x + t.x * 8, y: ctr.y + t.y * 8))
+                        p.addLine(to: CGPoint(x: ctr.x - t.x * 5 + u.x * 6, y: ctr.y - t.y * 5 + u.y * 6))
+                        p.addLine(to: CGPoint(x: ctr.x - t.x * 5 - u.x * 6, y: ctr.y - t.y * 5 - u.y * 6))
+                        p.closeSubpath()
+                    }
+                }
+                .fill(lineColor)
+                .frame(width: geo.size.width, height: geo.size.height)
+                // Transfer bars (under the interchange icons),
+                // pointing outward from the dot centre.
+                ForEach(Array(stations.enumerated()), id: \.offset) { i, name in
+                    let others = store.transferLines(name, excluding: line.key)
+                    if !others.isEmpty {
+                        let sm = samples[i]
+                        let barLen = ringBarLength(others.count, side: sides[i])
+                        SegmentedArrowBar(colors: others.map { transferColor(fromHex: $0.color) })
+                            .frame(width: barLen, height: 14)
+                            .rotationEffect(.radians(atan2(Double(sm.normal.y), Double(sm.normal.x))))
+                            .position(CGPoint(x: sm.point.x + sm.normal.x * barLen / 2,
+                                              y: sm.point.y + sm.normal.y * barLen / 2))
+                    }
+                }
+                // Dots + horizontal name labels.
+                ForEach(Array(stations.enumerated()), id: \.offset) { i, name in
+                    ringStation(line: line, name: name, sample: samples[i],
+                                side: sides[i], stagger: staggers[i],
+                                topWidth: topWidths[i], canvas: geo.size,
+                                fontSize: fontSize, dotSize: dotSize, iconSize: iconSize)
+                }
+            }
+        }
+    }
+
+    private func ringStation(line: TransferEngine.TtLineInfo, name: String,
+                             sample sm: (point: CGPoint, normal: CGPoint, tangent: CGPoint),
+                             side: RingSide, stagger: Int, topWidth: CGFloat,
+                             canvas: CGSize,
+                             fontSize: CGFloat, dotSize: CGFloat, iconSize: CGFloat) -> some View {
+        let others = store.transferLines(name, excluding: line.key)
+        let isInterchange = !others.isEmpty
+        let barLen: CGFloat = isInterchange ? ringBarLength(others.count, side: side) : 0
+        let primary = store.stationLabels(name).primary
+        let labelH = fontSize * 1.35
+        // Label box: outside the dot (or beyond the transfer
+        // bar), horizontal on every side.
+        let label: (center: CGPoint, width: CGFloat, alignment: Alignment)
+        switch side {
+        case .right:
+            let x0 = sm.point.x + (isInterchange ? barLen * sm.normal.x + 4 : 10)
+            let w = max(canvas.width - x0 - 4, 24)
+            label = (CGPoint(x: x0 + w / 2, y: sm.point.y), w, .leading)
+        case .left:
+            let x1 = sm.point.x - (isInterchange ? barLen * abs(sm.normal.x) + 4 : 10)
+            let w = max(x1 - 4, 24)
+            label = (CGPoint(x: x1 - w / 2, y: sm.point.y), w, .trailing)
+        case .top:
+            let y1 = sm.point.y - (isInterchange ? barLen * abs(sm.normal.y) + 4 : 10)
+                - CGFloat(stagger) * 14
+            label = (CGPoint(x: sm.point.x, y: y1 - labelH / 2), topWidth, .center)
+        case .bottom:
+            let y0 = sm.point.y + (isInterchange ? barLen * abs(sm.normal.y) + 4 : 10)
+                + CGFloat(stagger) * 14
+            label = (CGPoint(x: sm.point.x, y: y0 + labelH / 2), topWidth, .center)
+        }
+        return ZStack {
+            Button {
+                store.bridge?.lineDiagramOpenStation(name)
+            } label: {
+                Text(primary)
+                    .font(.system(size: fontSize, weight: .semibold))
+                    .foregroundColor(.primary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.55)
+                    .frame(width: label.width, height: labelH, alignment: label.alignment)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .position(label.center)
+            Button {
+                store.bridge?.lineDiagramOpenStation(name)
+            } label: {
+                Group {
+                    if isInterchange {
+                        InterchangeIcon()
+                            .frame(width: iconSize, height: iconSize)
+                    } else {
+                        Circle()
+                            .fill(colorScheme == .dark ? Color.black : Color.white)
+                            .overlay(Circle().stroke(colorScheme == .dark ? Color.white : Color.black, lineWidth: 2))
+                            .frame(width: dotSize, height: dotSize)
+                    }
+                }
+                .frame(width: 30, height: 30)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .position(sm.point)
+        }
+    }
+
     private func stationRow(line: TransferEngine.TtLineInfo, name: String,
                             isDestination: Bool, isOrigin: Bool) -> some View {
         let labels = store.stationLabels(name)
@@ -307,7 +684,9 @@ struct LineDiagramView: View {
             store.bridge?.lineDiagramOpenStation(name)
         } label: {
             HStack(alignment: .center, spacing: 10) {
-                // Station names (left, right-aligned like signage)
+                // Station names (left, right-aligned like signage).
+                // Semibold name, grey English below (font revert,
+                // user 2026-12-02: do not change the fonts).
                 VStack(alignment: .trailing, spacing: 1) {
                     Text(labels.primary)
                         .font(.body.weight(.semibold))
@@ -327,18 +706,39 @@ struct LineDiagramView: View {
                 // Vertical line + dot. The dot column renders
                 // ABOVE the transfer bars (user 2026-12-01: the
                 // coloured arrow goes under the interchange icon,
-                // the icon circle covers it).
+                // the icon circle covers it). Segments are drawn
+                // explicitly: the line runs only between the two
+                // terminus dots — the destination row adds a
+                // short segment above its dot ending in the
+                // arrowhead (official signage), the origin row
+                // stops at its dot. The previous VStack +
+                // ∞-height Rectangle column drew a full-height
+                // line in every row (stubs past both termini)
+                // and put the arrowhead at the origin end on
+                // device (user 2026-12-02).
                 ZStack {
-                    VStack(spacing: 0) {
-                        if isDestination {
-                            Triangle()
-                                .fill(lineColor)
-                                .frame(width: 16, height: 12)
+                    GeometryReader { geo in
+                        let cx = geo.size.width / 2
+                        let cy = geo.size.height / 2
+                        let dotR: CGFloat = !others.isEmpty ? 9
+                            : (isDestination || isOrigin ? 11 : 9)
+                        let tipY = max(1, cy - dotR - 20)
+                        let baseY = tipY + 12
+                        ZStack {
+                            Path { p in
+                                let top = isDestination ? baseY : 0
+                                let bottom = isOrigin ? cy : geo.size.height
+                                p.move(to: CGPoint(x: cx, y: top))
+                                p.addLine(to: CGPoint(x: cx, y: bottom))
+                            }
+                            .stroke(lineColor, lineWidth: 10)
+                            if isDestination {
+                                Triangle()
+                                    .fill(lineColor)
+                                    .frame(width: 16, height: 12)
+                                    .position(x: cx, y: tipY + 6)
+                            }
                         }
-                        Rectangle()
-                            .fill(lineColor)
-                            .frame(width: 10)
-                            .frame(maxHeight: .infinity)
                     }
                     stationDot(isTerminus: isDestination || isOrigin,
                                isInterchange: !others.isEmpty)
@@ -356,15 +756,21 @@ struct LineDiagramView: View {
                 // behind the interchange circle.
                 if !others.isEmpty {
                     HStack(spacing: 6) {
+                        // Bar height = icon diameter (18) so it
+                        // never peeks above/below the pictogram;
+                        // proportions match the official sample
+                        // (bar ≈ dot diameter tall, ~2.7× long).
                         SegmentedArrowBar(colors: others.map { transferColor(fromHex: $0.color) })
-                            .frame(width: CGFloat(36 * others.count + 12), height: 20)
+                            .frame(width: CGFloat(36 * others.count + 12), height: 18)
+                        // Semibold Chinese, grey English below
+                        // (font revert, user 2026-12-02).
                         VStack(alignment: .leading, spacing: 0) {
                             Text(store.t("ld.transferTo", ["name": mergedLineNames(others)]))
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundColor(.primary)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
-                            Text("Transfer to \(mergedLineNames(others))")
+                            Text("Transfer to \(mergedLineNamesEn(others))")
                                 .font(.caption2)
                                 .foregroundColor(.secondary)
                                 .lineLimit(1)
@@ -404,14 +810,28 @@ struct LineDiagramView: View {
         return names.joined(separator: sep)
     }
 
+    /// English merged names for the secondary "Transfer to …"
+    /// line, which stays English in every UI language (official
+    /// signage). BadgeParts.bottom is the badge's English
+    /// subtitle ("Line 10", "Fangshan Line", "Capital Airport
+    /// Express") — the localized mergedLineNames above leaked
+    /// Chinese names into this line (user 2026-12-02).
+    private func mergedLineNamesEn(_ others: [LineBadgeInfo]) -> String {
+        others.map { store.engine?.badgeParts($0).bottom ?? $0.name }
+            .joined(separator: " / ")
+    }
+
     @ViewBuilder
     private func stationDot(isTerminus: Bool, isInterchange: Bool) -> some View {
         if isInterchange {
             // Official interchange pictogram (user-supplied
             // artwork, 2026-12-01): thick black ring, white disc,
-            // two curved arrows — drawn natively to match.
+            // two curved arrows — drawn natively to match. Same
+            // diameter as a normal station dot (user 2026-12-02:
+            // 换乘站图标和文字和其他站保持一致）, terminus
+            // interchanges included.
             InterchangeIcon()
-                .frame(width: 30, height: 30)
+                .frame(width: 18, height: 18)
         } else {
             let size: CGFloat = isTerminus ? 22 : 18
             Circle()

@@ -626,6 +626,49 @@ final class SettingsStore: ObservableObject {
         }
     }
 
+    /// Permission ask for the in-app last-train picker
+    /// (2026-12-02, user: 不要跳转快捷指令）: prompt when
+    /// undecided, report the outcome, never jump to system
+    /// Settings — on denial the switch snaps back off and the
+    /// row shows siri.notif.denied. Unlike requestNotif above
+    /// (which opens system Settings when already denied).
+    func requestNotifPermission(completion: @escaping (Bool) -> Void) {
+        let center = UNUserNotificationCenter.current()
+        center.getNotificationSettings { [weak self] settings in
+            DispatchQueue.main.async { self?.notifStatus = settings.authorizationStatus }
+            switch settings.authorizationStatus {
+            case .notDetermined:
+                center.requestAuthorization(options: [.alert, .sound, .badge]) { [weak self] granted, _ in
+                    self?.refreshNotifStatus()
+                    DispatchQueue.main.async { completion(granted) }
+                }
+            case .authorized, .provisional, .ephemeral:
+                DispatchQueue.main.async { completion(true) }
+            default:
+                DispatchQueue.main.async { completion(false) }
+            }
+        }
+    }
+
+    /// Arm a last-train alert picked in-app (Settings 通用
+    /// switch, 2026-12-02): the exact line/direction the user
+    /// chose, scheduled through the same SubwayNotify logic
+    /// as the Siri path (immediate notice + 10-minute warning,
+    /// replaces any previously armed alert), then reload the
+    /// stored state so the row/switch follow. Completion
+    /// reports whether an alert is actually armed now (a
+    /// departure too close for the warning stores nothing).
+    func armLastTrainAlert(station: String, line: String, dir: String, time: String, date: Date,
+                           completion: @escaping (Bool) -> Void) {
+        Task { [weak self] in
+            await SubwayNotify.armLastTrainAlert(station: station, line: line, dir: dir, time: time, date: date)
+            await MainActor.run {
+                self?.refreshLastTrainAlert()
+                completion(self?.lastTrainAlert != nil)
+            }
+        }
+    }
+
     func clearCache() {
         bridge?.settingsClearCache()
         // Native briefing/trains caches live in UserDefaults too; clear them.

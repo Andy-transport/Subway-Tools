@@ -890,14 +890,20 @@ struct FareNoteIcon: View {
 /// 0.25). Mirrors the web .ln-badge; name parts come from
 /// badgeParts (never redrawn artwork). Two sizes:
 /// field/suggestion (22pt number) and route-chain/chip (25pt).
-/// `locked` stays in the signature for its callers but no
-/// longer draws a ring.
+/// A locked (pinned) line's badge carries a 2pt inset ring in
+/// the badge's own text colour — white in dark mode so it stays
+/// visible (26H03 style; ring removed 2026-12-02 with the badge
+/// frames, restored the same day for the transfer page at the
+/// user's request 「这里的选中框保留」). Callers that must not
+/// show the ring (the 车站通长 line picker) pass
+/// `lockedRing: false`. Mirrors the web .ln-badge.locked.
 struct LineBadgeView: View {
     let parts: BadgeParts
     let colorHex: String
     let textHex: String
     var large: Bool = false
     var locked: Bool = false
+    var lockedRing: Bool = true
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
@@ -967,6 +973,12 @@ struct LineBadgeView: View {
         .padding(.vertical, 2)
         .background(bg)
         .cornerRadius(radius)
+        .overlay {
+            if locked && lockedRing {
+                RoundedRectangle(cornerRadius: radius)
+                    .strokeBorder(colorScheme == .dark ? Color.white : fg, lineWidth: 2)
+            }
+        }
     }
 }
 
@@ -1201,18 +1213,22 @@ struct TransferHomeView: View {
             Circle()
                 .fill(isFrom ? Color(red: 0x22 / 255, green: 0xA0 / 255, blue: 0x6B / 255)
                              : Color(red: 0xE5 / 255, green: 0x48 / 255, blue: 0x4D / 255))
-                .frame(width: 12, height: 12)
-                .padding(.top, 9)
+                .frame(width: 14, height: 14)
+                .padding(.top, 7)
             Button {
                 store.bridge?.transferOpenPick(isFrom ? "from" : "to")
             } label: {
+                // Label at the SAME 18pt size as the input text
+                // beside it (user 2026-12-02 "让他俩字体一样大");
+                // semibold keeps the label role distinct. Column
+                // sized to fit (From/To in English).
                 Text(store.t(isFrom ? "tr.depart" : "tr.arrive"))
-                    .font(.body.weight(.semibold))
+                    .font(.system(size: 18, weight: .semibold))
                     .foregroundColor(.primary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                    .frame(width: settings.effectiveLanguage == .english ? 56 : 38, alignment: .leading)
-                    .padding(.top, 4)
+                    .frame(width: settings.effectiveLanguage == .english ? 60 : 42, alignment: .leading)
+                    .padding(.top, 3)
             }
             .buttonStyle(.plain)
             VStack(alignment: .leading, spacing: 4) {
@@ -1925,7 +1941,9 @@ struct RouteDetailView: View {
     // Summary card (web .trd-summary).
     private func summary(_ r: RouteOption, _ e: TransferEngine) -> some View {
         let structStations = e.routeStructStations(r)
-        return ZStack(alignment: .topTrailing) {
+        // The struct (cube) button overlays the card's right edge
+        // vertically centred (user 2026-12-02: 作成圆形放到右侧中央）.
+        return ZStack(alignment: .trailing) {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text("\(r.depart) → \(r.arrive)")
@@ -1943,7 +1961,11 @@ struct RouteDetailView: View {
                         .font(.caption.weight(.semibold))
                         .foregroundColor(.orange)
                 }
+                // Keep the badge chain clear of the centred struct
+                // button column (40pt button + 8pt inset) so a long
+                // chain wraps before sliding under the glass button.
                 RouteChainView(route: r)
+                    .padding(.trailing, structStations.isEmpty ? 0 : 48)
                 HStack(spacing: 8) {
                     if r.isEarly { badgePill(store.t("tr.badge.early"), bg: Color(red: 0xFD / 255, green: 0xE8 / 255, blue: 0xE8 / 255), fg: Color(red: 0xDD / 255, green: 0x33 / 255, blue: 0x33 / 255)) }
                     if r.isShortest { badgePill(store.t("tr.badge.few"), bg: Color(red: 0xE3 / 255, green: 0xF2 / 255, blue: 0xFD / 255), fg: Color(red: 0x19 / 255, green: 0x76 / 255, blue: 0xD2 / 255)) }
@@ -2025,7 +2047,9 @@ struct RouteDetailView: View {
                     structIcon
                         .frame(width: 30, height: 30)
                 }
-                .modifier(TransferActionButtonStyle())
+                // Circular glass button, 40pt like the back/walk
+                // buttons (user 2026-12-02: 作成圆形）.
+                .modifier(NativeGlassCircleButtonStyle())
                 .frame(width: 40, height: 40)
                 .contentShape(Rectangle())
                 .padding(8)

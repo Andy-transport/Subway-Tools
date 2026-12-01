@@ -1525,20 +1525,36 @@ enum SubwayNotify {
 
     static func lastTrainAlerts(station: String) async {
         guard let next = SubwayTimetable.nextLastTrain(station: station) else { return }
+        await armLastTrainAlert(station: station, line: next.line, dir: next.dir,
+                                time: next.time, date: next.date)
+    }
+
+    /// Arm the alerts for ONE specific last-train departure:
+    /// immediate minutes-remaining notice + time-sensitive
+    /// warning 10 minutes before, replacing any previously
+    /// armed alert and storing the state for the settings
+    /// pages. Shared by the Siri station-wide path above
+    /// (soonest last train across the station's lines) and the
+    /// in-app picker (Settings 通用 switch, 2026-12-02), which
+    /// arms the exact line/direction the user picked. When the
+    /// departure is too close for the warning (<= ~10 min),
+    /// nothing is stored — same as the Siri path.
+    static func armLastTrainAlert(station: String, line: String, dir: String, time: String, date: Date) async {
         let center = UNUserNotificationCenter.current()
         let settings = await center.notificationSettings()
         guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return }
+        let minutes = max(0, Int(date.timeIntervalSinceNow / 60))
         let nowContent = UNMutableNotificationContent()
         nowContent.title = "\(station)末班车"
-        nowContent.body = "还剩 \(next.minutes) 分钟（\(next.line) 往\(next.dir) \(next.time) 发车）"
+        nowContent.body = "还剩 \(minutes) 分钟（\(line) 往\(dir) \(time) 发车）"
         nowContent.sound = .default
         nowContent.interruptionLevel = .timeSensitive
         try? await center.add(UNNotificationRequest(identifier: "lasttrain-now-\(station)", content: nowContent, trigger: nil))
-        let warnDate = next.date.addingTimeInterval(-600)
+        let warnDate = date.addingTimeInterval(-600)
         if warnDate.timeIntervalSinceNow > 30 {
             let warn = UNMutableNotificationContent()
             warn.title = "\(station)末班车"
-            warn.body = "10 分钟后发车（\(next.line) 往\(next.dir) \(next.time)）"
+            warn.body = "10 分钟后发车（\(line) 往\(dir) \(time)）"
             warn.sound = .default
             warn.interruptionLevel = .timeSensitive
             let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: warnDate)
@@ -1549,16 +1565,16 @@ enum SubwayNotify {
             if let old = storedAlert(),
                let oldStation = old["station"] as? String,
                let oldTime = old["time"] as? String,
-               !(oldStation == station && oldTime == next.time) {
+               !(oldStation == station && oldTime == time) {
                 center.removePendingNotificationRequests(withIdentifiers: alertIdentifiers(station: oldStation, time: oldTime))
             }
-            try? await center.add(UNNotificationRequest(identifier: "lasttrain-warn-\(station)-\(next.time)", content: warn, trigger: trigger))
+            try? await center.add(UNNotificationRequest(identifier: "lasttrain-warn-\(station)-\(time)", content: warn, trigger: trigger))
             UserDefaults.standard.set([
                 "station": station,
-                "line": next.line,
-                "dir": next.dir,
-                "time": next.time,
-                "date": next.date.timeIntervalSince1970,
+                "line": line,
+                "dir": dir,
+                "time": time,
+                "date": date.timeIntervalSince1970,
             ], forKey: alertStateKey)
         } else {
             // No warning could be scheduled (departure too

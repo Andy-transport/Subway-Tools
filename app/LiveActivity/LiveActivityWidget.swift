@@ -22,11 +22,22 @@ import ActivityKit
 // configuration-intent reconstruction stall, timeline never
 // delivered. So the widget is back to PURE
 // StaticConfiguration on every OS version (2026-12-02):
-// exactly ONE first/last-train widget, kind
-// "FirstLastStaticWidget" (unchanged, existing instances keep
-// working), display name 首末班车. Station picking is the
-// in-widget 上一站/下一站 buttons only (iOS 17+); iOS 16
-// stays read-only.
+// kind "FirstLastStaticWidget" unchanged, display name
+// 首末班车. Station picking is the in-widget 上一站/下一站
+// buttons only (iOS 17+); iOS 16 stays read-only.
+//
+// 2026-12-02 (user "你试试"): a SECOND first/last-train
+// widget tries the legacy INIntent route instead —
+// IntentConfiguration + SelectWidgetStation INIntent
+// (FirstLastConfigurableWidget.swift, kind
+// "FirstLastConfigurableWidget", display name
+// 首末班车·可编辑）, whose long-press「编辑小组件」options are
+// served by the separate WidgetIntents.appex INExtension
+// handler. The INIntent mechanism predates AppIntents and
+// does not share the reconstruction stall that greyed the
+// AppIntentConfiguration form. IntentConfiguration is
+// iOS 14+, so no availability branch is needed here (and
+// none is allowed in the builder — see below).
 //
 // No `if #available` inside the bundle's builder closure:
 // WidgetBundleBuilder implements neither buildEither nor
@@ -38,6 +49,7 @@ struct SubwayWidgets: WidgetBundle {
     var body: some Widget {
         LiveActivityWidget()
         FirstLastStaticWidget()
+        FirstLastConfigurableWidget()
     }
 }
 

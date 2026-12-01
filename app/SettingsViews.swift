@@ -450,6 +450,11 @@ struct GeneralView: View {
     // the entry flow never ran (device report #234: 关闭之后
     // 再打开不跳转）. A real @State + onChange fires reliably.
     @State private var alertSwitch = false
+    // In-app last-train picker sheet (2026-12-02, user: 不要
+    // 跳转快捷指令）: shown when the switch flips on with
+    // nothing armed (permission first); cancelling snaps the
+    // switch back off (sheet onDismiss below).
+    @State private var showAlertPicker = false
 
     var body: some View {
         List {
@@ -495,12 +500,15 @@ struct GeneralView: View {
                     }
                 }
                 // Last-train notification switch: on = an alert is
-                // armed (set via Siri/Shortcuts); flipping off
-                // cancels it. Flipping on with nothing armed runs
-                // the existing entry (permission first, then the
-                // shortcut that asks 线路/车站) — there is no
-                // in-app station picker. The switch is the only
-                // control on the row; the row itself no longer taps.
+                // armed; flipping off cancels it. Flipping on
+                // with nothing armed asks permission, then opens
+                // the in-app picker （线路 -> 车站 -> 方向，
+                // LastTrainAlertPickerView below) and arms the
+                // picked departure directly — no jump to
+                // Shortcuts (2026-12-02, user: 不要跳转快捷指令；
+                // the Siri/Shortcuts path still arms the same
+                // shared state). The switch is the only control
+                // on the row; the row itself no longer taps.
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(store.t("siri.notif")).foregroundColor(.primary)
@@ -528,12 +536,21 @@ struct GeneralView: View {
                         // and the snap-back echo are no-ops.
                         if on {
                             if store.lastTrainAlert == nil {
-                                store.openLastTrainAlertShortcut()
-                                // No fake-on: snap back until an
-                                // alert is actually armed; the
-                                // lastTrainAlert sync below turns
-                                // the switch on for real.
-                                alertSwitch = false
+                                // Permission first, then the
+                                // in-app picker (2026-12-02: no
+                                // jump to Shortcuts). Denied ->
+                                // switch back off; the row shows
+                                // siri.notif.denied. The switch
+                                // stays on while picking; the
+                                // sheet's onDismiss snaps it back
+                                // if nothing got armed.
+                                store.requestNotifPermission { granted in
+                                    if granted {
+                                        showAlertPicker = true
+                                    } else {
+                                        alertSwitch = false
+                                    }
+                                }
                             }
                         } else if store.lastTrainAlert != nil {
                             store.cancelLastTrainAlert()
@@ -596,6 +613,14 @@ struct GeneralView: View {
                 }
             }
         }
+        .sheet(isPresented: $showAlertPicker, onDismiss: {
+            // Cancelled, or armed too close to departure to
+            // store anything: nothing armed -> switch back off.
+            if store.lastTrainAlert == nil { alertSwitch = false }
+        }) {
+            LastTrainAlertPickerView(engine: engine)
+                .environmentObject(store)
+        }
     }
 
     /// Official-colour line badge for the armed alert's line
@@ -608,6 +633,135 @@ struct GeneralView: View {
             LineBadgeView(parts: e.badgeParts(lineKey: chip.key,
                                               lineName: chip.key.isEmpty ? name : nil),
                           colorHex: chip.color, textHex: chip.text)
+        }
+    }
+}
+
+// MARK: - Last-train alert picker (in-app, 2026-12-02)
+
+/// In-app last-train alert picker (2026-12-02, user: 不要跳转
+/// 快捷指令）: 线路 -> 车站 -> 方向 from the current city's
+/// bundled data (engine line order + ordered stations;
+/// directions from the first/last timetable via
+/// SubwayTimetable.lastTrainsToday). Picking a direction arms
+/// that exact departure through the same SubwayNotify
+/// scheduling as the Siri path (SettingsStore.armLastTrainAlert)
+/// and dismisses; cancelling leaves nothing armed and the
+/// switch snaps back off (GeneralView sheet onDismiss).
+struct LastTrainAlertPickerView: View {
+    @EnvironmentObject var store: SettingsStore
+    @Environment(\.dismiss) private var dismiss
+    let engine: TransferEngine?
+    @State private var loadedEngine: TransferEngine?
+    @State private var arming = false
+
+    private var eng: TransferEngine? { engine ?? loadedEngine }
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if let e = eng {
+                    lineList(e)
+                } else {
+                    ProgressView()
+                }
+            }
+            .navigationTitle(store.t("siri.notif"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(store.t("search.cancel")) { dismiss() }
+                }
+            }
+        }
+        .onAppear {
+            if eng == nil {
+                NativeCityDataCache.shared.load(store.city) { data in
+                    if let data = data {
+                        loadedEngine = TransferEngine(data: data, lang: store.effectiveLanguage)
+                    }
+                }
+            }
+        }
+    }
+
+    /// Lines of the current city that actually have last-train
+    /// data (SubwayTimetable.lineKeys), in engine display order.
+    @ViewBuilder private func lineList(_ e: TransferEngine) -> some View {
+        let ttKeys = Set(SubwayTimetable.lineKeys(city: store.city))
+        let keys = e.data.lineOrder.filter {
+            ttKeys.contains($0) && !(e.data.lines[$0]?.stations.isEmpty ?? true)
+        }
+        List {
+            ForEach(keys, id: \.self) { key in
+                if let line = e.data.lines[key] {
+                    NavigationLink(destination: stationList(e, lineKey: key, line: line)) {
+                        HStack(spacing: 10) {
+                            LineBadgeView(parts: e.badgeParts(lineKey: key, lineName: nil),
+                                          colorHex: line.color,
+                                          textHex: e.lineTextColor(line.color, key))
+                            Text(line.name.isEmpty ? key : line.name).foregroundColor(.primary)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private func stationList(_ e: TransferEngine, lineKey: String, line: TransferLine) -> some View {
+        List {
+            ForEach(line.stations, id: \.self) { station in
+                NavigationLink(destination: directionList(e, lineKey: lineKey, line: line, station: station)) {
+                    Text(station).foregroundColor(.primary)
+                }
+            }
+        }
+        .navigationTitle(line.name.isEmpty ? lineKey : line.name)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// Directions of the picked line at the picked station,
+    /// from the first/last timetable (current service day).
+    /// Directions whose last train already left are shown
+    /// greyed with 末班车已过 and cannot be picked.
+    @ViewBuilder private func directionList(_ e: TransferEngine, lineKey: String, line: TransferLine, station: String) -> some View {
+        let dirs = SubwayTimetable.lastTrainsToday(city: store.city, station: station, lineKey: lineKey)
+        List {
+            if dirs.isEmpty {
+                Text(store.t("siri.notif.noData")).foregroundColor(.secondary)
+            } else {
+                ForEach(Array(dirs.enumerated()), id: \.offset) { _, d in
+                    let passed = d.date <= Date()
+                    Button(action: { arm(station: station, lineKey: lineKey, dir: d.dir, time: d.time, date: d.date) }) {
+                        HStack(spacing: 6) {
+                            LineBadgeView(parts: e.badgeParts(lineKey: lineKey, lineName: nil),
+                                          colorHex: line.color,
+                                          textHex: e.lineTextColor(line.color, lineKey))
+                            Text(store.t("siri.notif.current", vars: ["dir": d.dir, "time": d.time]))
+                                .foregroundColor(passed ? .secondary : .primary)
+                            Spacer()
+                            if passed {
+                                Text(store.t("tr.op.over")).font(.subheadline).foregroundColor(.secondary)
+                            }
+                        }
+                    }
+                    .disabled(passed || arming)
+                }
+            }
+        }
+        .navigationTitle(store.t("siri.notif.pickDir"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func arm(station: String, lineKey: String, dir: String, time: String, date: Date) {
+        guard !arming else { return }
+        arming = true
+        // Stored line is the display name, same as the Siri
+        // path stores (SubwayTimetable.lineName).
+        let lineName = SubwayTimetable.lineName(city: store.city, key: lineKey)
+        store.armLastTrainAlert(station: station, line: lineName, dir: dir, time: time, date: date) { _ in
+            arming = false
+            dismiss()
         }
     }
 }
