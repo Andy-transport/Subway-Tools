@@ -117,6 +117,9 @@ final class SearchConditionsViewController: UIViewController {
         // Mode: standard segmented control (出发 / 到达 / 首班车 / 末班车).
         let modeTitles = [L("tr.depart"), L("tr.arrive"), L("search.first"), L("search.last")]
         modeControl = UISegmentedControl(items: modeTitles)
+        // English titles ("First train") are wider than the equal
+        // split — size segments to their content so nothing truncates.
+        modeControl.apportionsSegmentWidthsByContent = true
         modeControl.selectedSegmentIndex = modeKeys.firstIndex(of: mode) ?? 0
         modeControl.addTarget(self, action: #selector(modeChanged(_:)), for: .valueChanged)
         modeControl.translatesAutoresizingMaskIntoConstraints = false
@@ -155,6 +158,7 @@ final class SearchConditionsViewController: UIViewController {
         // Payment: standard segmented control (交通卡 / 现金 only).
         let payTitles = [L("search.card"), L("search.cash")]
         payControl = UISegmentedControl(items: payTitles)
+        payControl.apportionsSegmentWidthsByContent = true
         payControl.selectedSegmentIndex = payKeys.firstIndex(of: payment) ?? 1
         payControl.addTarget(self, action: #selector(payChanged(_:)), for: .valueChanged)
         payControl.translatesAutoresizingMaskIntoConstraints = false

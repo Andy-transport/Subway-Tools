@@ -1168,7 +1168,9 @@ struct TransferHomeView: View {
                 Text(store.t(isFrom ? "tr.depart" : "tr.arrive"))
                     .font(.body.weight(.semibold))
                     .foregroundColor(.primary)
-                    .frame(width: 38, alignment: .leading)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(width: settings.effectiveLanguage == .english ? 56 : 38, alignment: .leading)
                     .padding(.top, 4)
             }
             .buttonStyle(.plain)
@@ -1357,6 +1359,7 @@ struct TransferHomeView: View {
                     TransitAppIcon(city: store.city, size: 18)
                     Text(settings.t("transit." + store.city))
                         .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
                 .frame(maxWidth: .infinity)
                 .frame(height: 36)
@@ -1369,6 +1372,8 @@ struct TransferHomeView: View {
                     Image(systemName: "mappin.and.ellipse")
                         .font(.system(size: 13))
                     Text(store.t("tr.nearby"))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                     if store.nearbyLoading {
                         Text(store.t("tr.nearby.locating"))
                             .font(.caption)
@@ -1382,6 +1387,8 @@ struct TransferHomeView: View {
                 store.bridge?.transferOpenExternal(url: "wallet://", fallback: nil)
             } label: {
                 Text(store.t("tr.applepay"))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                     .frame(maxWidth: .infinity)
                     .frame(height: 36)
             }
@@ -1609,11 +1616,17 @@ struct RouteCardView: View {
     }
 
     private func badgeCircle(_ text: String, bg: Color, fg: Color) -> some View {
+        // Single-char Chinese badges stay a 24pt circle; longer
+        // English words (Fast/Short/Cheap) grow into a capsule
+        // instead of truncating to "F…".
         Text(text)
             .font(.system(size: 12, weight: .bold))
             .foregroundColor(fg)
-            .frame(width: 24, height: 24)
-            .background(bg, in: Circle())
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 5)
+            .frame(minWidth: 24, minHeight: 24)
+            .background(bg, in: Capsule())
     }
 }
 

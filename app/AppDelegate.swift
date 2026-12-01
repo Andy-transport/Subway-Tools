@@ -295,11 +295,15 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     var stationsSearchStore: StationsSearchStore?
     var stationsSearchHosting: StationsSearchHostingController?
     var stationsSearchActive = false
-    // Native real map page (车站地图 tab -> SwiftUI MapKit,
-    // RealMapHosting.swift). Nil while never presented.
+    // Native real map page (SwiftUI MapKit, RealMapHosting.swift).
+    // Since 2026-12-01 it is the 地图 view mode of the 线路图 tab
+    // (picked from the map tab's top-left menu), not its own tab.
+    // Nil while never presented.
     var realMapStore: RealMapStore?
     var realMapHosting: RealMapHostingController?
     var realMapActive = false
+    // 地图 mode of the map tab, persisted across launches.
+    var mapGeoMode = UserDefaults.standard.bool(forKey: "metro-map-geo")
     // Structure panel raised over the native Transfer page: the web
     // view is unhidden above the hosting until the panel closes.
     var structOverNative = false
@@ -519,14 +523,16 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         return v.hasPrefix("26") || v.hasPrefix("A261")
     }
     var tabKeys: [String] {
-        // 2026-11-30 (user): the timetable merged into Search;
-        // the freed slot (原时刻表位置） is now the native real
-        // map — five tabs （换乘 / 线路图 / 搜索 / 车站地图 / 设置）.
-        ["transfer", "map", "stations", "realmap", "more"]
+        // 2026-12-01 (user): back to four tabs （换乘 / 线路图 /
+        // 搜索 / 设置）. The real MapKit map （车站地图， added
+        // 2026-11-30 as its own tab) is no longer a tab — it is
+        // the 地图 view mode of the 线路图 tab, picked from the
+        // map tab's top-left menu （线路图 / 配线图 / 地图）.
+        ["transfer", "map", "stations", "more"]
     }
     // Titles / images aligned with tabKeys.
     func tabTitles() -> [String] {
-        [L("tab.transfer"), L("tab.map"), L("tab.stations"), L("tab.realmap"), L("tab.more")]
+        [L("tab.transfer"), L("tab.map"), L("tab.stations"), L("tab.more")]
     }
     func tabImages() -> [UIImage?] {
         // Solid-filled glyphs (26E110, user: the 26E109 bar still
@@ -547,9 +553,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             UIImage(systemName: "arrow.triangle.2.circlepath"),
             UIImage(systemName: "map.fill"),
             UIImage(systemName: "magnifyingglass"),
-            // 车站地图 (user 2026-11-30): navigation-arrow glyph,
-            // matches the user's reference image (location.fill).
-            UIImage(systemName: "location.fill"),
             UIImage(systemName: "gearshape.fill"),
         ]
     }
@@ -944,6 +947,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         "tab.map": ["线路图", "線路圖", "Line Map"],
         "tab.stations": ["搜索", "搜索", "Search"],
         "tab.realmap": ["车站地图", "車站地圖", "Station Map"],
+        "map.type.line": ["线路图", "線路圖", "Line Map"],
+        "map.type.track": ["配线图", "配線圖", "Track Layout"],
+        "map.type.geo": ["地图", "地圖", "Map"],
         "tab.timetable": ["时刻表", "時刻表", "Timetable"],
         "tab.structure": ["结构", "結構", "Structure"],
         "struct.spatial": ["空间结构", "空間結構", "Spatial Layout"],
@@ -980,7 +986,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         "city.km": ["昆明", "昆明", "Kunming"],
         "city.nc": ["南昌", "南昌", "Nanchang"],
         "native.cancel": ["取消", "取消", "Cancel"],
-        "tr.tab.rec": ["推荐", "推薦", "Recommended"],
+        "tr.tab.rec": ["推荐", "推薦", "Best"],
         "tr.tab.early": ["耗时最短", "耗時最短", "Fastest"],
         "tr.tab.fewest": ["路径最短", "路徑最短", "Shortest"],
         "tr.tab.cheap": ["节省票价", "節省票價", "Cheapest"],
@@ -3139,16 +3145,83 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // Line maps actually downloaded (bj counts only when its LINE
     // map is ready) — same number the web status line shows.
     var downloadedLineMapCount: Int = 0
-    // 26E127 fix 6: the popover lists ONLY downloaded cities (bj always counts as downloaded) — undownloaded cities no longer appear here; download them in Settings → Switch City. (26E126 J showed all with a ↓ mark; the user changed this.)
-    func cityMenu() -> UIMenu {
-        let keys = ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx", "ly", "gz", "nj", "wh", "hz", "zz", "xa", "su", "hf", "jn", "cs", "fz", "km", "nc"].filter { $0 == "bj" || downloadedMapCities.contains($0) }
-        var actions: [UIAction] = []
-        for key in keys {
-            let a = UIAction(title: L("city." + key), image: cityLogoImage(for: key)?.withRenderingMode(.alwaysOriginal)) { [weak self] _ in
-                self?.pickCity(key)
-            }
-            actions.append(a)
+    // 2026-12-01 (user): the map tab's top-left pill menu no
+    // longer switches city — it switches the map TYPE: 线路图
+    // (schematic line map) / 配线图 (track layout, Beijing
+    // only — hidden for every other city) / 地图 (the real
+    // MapKit map, a view mode of this same tab since the
+    // 车站地图 tab was folded in). City switching stays in
+    // Settings → Switch City (and the transfer page's city
+    // popover).
+    // Beijing's type is the web's bjMapType ('track' default);
+    // every other city only has the line map, so its effective
+    // type is always 'line' — switching away from Beijing
+    // while the track layout shows lands on that city's line
+    // map by construction (web switchCity installs it).
+    func currentMapType() -> String {
+        if mapGeoMode { return "geo" }
+        if currentCity != "bj" { return "line" }
+        if let t = settingsStore?.bjMapType { return t == "line" ? "line" : "track" }
+        let t = UserDefaults.standard.string(forKey: "metro-bj-maptype")
+        return t == "line" ? "line" : "track"
+    }
+
+    func pickMapType(_ type: String) {
+        if type == "geo" {
+            // 地图 = the native MapKit map as a view mode of
+            // this tab (station card + set from/to unchanged).
+            mapGeoMode = true
+            UserDefaults.standard.set(true, forKey: "metro-map-geo")
+            presentNativeRealMap()
+            cityPill.menu = cityMenu()
+            return
         }
+        // 线路图 / 配线图: back to the web map.
+        if mapGeoMode {
+            mapGeoMode = false
+            UserDefaults.standard.set(false, forKey: "metro-map-geo")
+            dismissNativeRealMap()
+        }
+        // 线路图 / 配线图 only differ on Beijing; elsewhere the
+        // line map is already showing.
+        if currentCity == "bj" {
+            let t = (type == "line") ? "line" : "track"
+            if let store = settingsStore {
+                store.setBjMapType(t)
+            } else {
+                UserDefaults.standard.set(t, forKey: "metro-bj-maptype")
+                webView.evaluateJavaScript(
+                    "try{window.localStorage.setItem('metro-bj-maptype','\(t)')}catch(e){};" +
+                    "window.metroApp && window.metroApp.pickBjMapType && window.metroApp.pickBjMapType('\(t)')",
+                    completionHandler: nil)
+            }
+        }
+        cityPill.menu = cityMenu()
+    }
+
+    func cityMenu() -> UIMenu {
+        let type = currentMapType()
+        var actions: [UIAction] = []
+        let line = UIAction(title: L("map.type.line"),
+                            image: UIImage(systemName: "map.fill"),
+                            state: type == "line" ? .on : .off) { [weak self] _ in
+            self?.pickMapType("line")
+        }
+        actions.append(line)
+        if currentCity == "bj" {
+            let track = UIAction(title: L("map.type.track"),
+                                 image: UIImage(systemName: "tram.fill"),
+                                 state: type == "track" ? .on : .off) { [weak self] _ in
+                self?.pickMapType("track")
+            }
+            actions.append(track)
+        }
+        let geo = UIAction(title: L("map.type.geo"),
+                           image: UIImage(systemName: "location.fill"),
+                           state: type == "geo" ? .on : .off) { [weak self] _ in
+            self?.pickMapType("geo")
+        }
+        actions.append(geo)
         return UIMenu(title: "", children: actions)
     }
 
@@ -6395,7 +6468,10 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     func updatePillVisibility() {
         let show = currentTab == "map" && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing
         cityPill.isHidden = !show
-        mapToolsPill.isHidden = !show
+        // The tools pill (locate / reset zoom / search) drives
+        // the WEB map — hidden while the 地图 (MapKit) view
+        // mode is up; the city pill (map-type menu) stays.
+        mapToolsPill.isHidden = !show || mapGeoMode
         refreshMapTopChrome()
     }
 
@@ -6406,6 +6482,10 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // tapping it asks the web to return to the detail page.
     func setMapJumpMode(_ on: Bool) {
         mapJumpMode = on
+        // 2026-12-01: a route-detail jump targets the WEB map
+        // (route highlight) — the 地图 (MapKit) view mode
+        // steps aside for it; the mode stays remembered.
+        if on && realMapActive { dismissNativeRealMap() }
         // 26H08: entering jump mode implies the detail is open
         // underneath — re-assert the mirror in case a frame post
         // or a SwiftUI teardown write-back flipped it false in
@@ -7048,8 +7128,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         if key != "transfer" && transferActive { dismissNativeTransfer() }
         // Leaving the Search tab: same for its native page.
         if key != "stations" && stationsSearchActive { dismissNativeStationsSearch() }
-        // Leaving the 车站地图 tab: same for its native page.
-        if key != "realmap" && realMapActive { dismissNativeRealMap() }
+        // Leaving the map tab: the 地图 (MapKit) view mode goes
+        // down with it (the mode itself stays remembered).
+        if key != "map" && realMapActive { dismissNativeRealMap() }
         currentTab = key
         // 26H08: jump mode is a map-tab state — clear it on any
         // other tab entry (backstop for paths where the web's
@@ -7098,12 +7179,14 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             // SwiftUI now — the web's station panel is never
             // shown, so the web's setTab('stations') is skipped.
             presentNativeStationsSearch()
-        } else if key == "realmap" {
-            // Native 车站地图 tab (2026-11-30): real MapKit map,
-            // no web counterpart — the web's setTab is skipped.
-            presentNativeRealMap()
         } else {
             webView.evaluateJavaScript("window.metroApp && window.metroApp.setTab('\(key)')", completionHandler: nil)
+            // 地图 mode (2026-12-01): the real MapKit map is a
+            // view mode of the 线路图 tab — entering the tab
+            // with the mode remembered brings it back up over
+            // the web map (route-detail jump mode keeps the
+            // web map instead, see setMapJumpMode).
+            if key == "map" && mapGeoMode && !mapJumpMode { presentNativeRealMap() }
         }
     }
 
@@ -7698,11 +7781,15 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             // is never undone by a later dismiss.
             if tab != "transfer" && transferActive { dismissNativeTransfer() }
             if tab != "stations" && stationsSearchActive { dismissNativeStationsSearch() }
-            if tab != "realmap" && realMapActive { dismissNativeRealMap() }
+            if tab != "map" && realMapActive { dismissNativeRealMap() }
             if tab == "transfer" {
                 presentNativeTransfer(webInitiated: true)
             } else if tab == "stations" {
                 presentNativeStationsSearch()
+            } else if tab == "map" && mapGeoMode && !mapJumpMode {
+                // Web-initiated entry to the map tab (e.g.
+                // closeStations) with 地图 mode remembered.
+                presentNativeRealMap()
             }
             view.backgroundColor = rootBackgroundColor() // Sidebar strip follows the tab's page background.
             updatePillVisibility()
@@ -8309,7 +8396,15 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             setWebTab(index: 0)
             requestNearbyLocation()
         case "line-map":
-            // 26H05: 打开线路图 (user's named link).
+            // 26H05: 打开线路图 (user's named link). 2026-12-01:
+            // the link names the LINE map, so a remembered
+            // 地图 (MapKit) view mode steps aside for it.
+            if mapGeoMode {
+                mapGeoMode = false
+                UserDefaults.standard.set(false, forKey: "metro-map-geo")
+                if realMapActive { dismissNativeRealMap() }
+                cityPill.menu = cityMenu()
+            }
             setWebTab(index: 1)
         case "diagram":
             // 26H05: 打开某结构图 (user's named link,

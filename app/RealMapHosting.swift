@@ -2,12 +2,14 @@ import UIKit
 import SwiftUI
 import Combine
 
-// MARK: - Native real map hosting (车站地图 tab -> SwiftUI, SDK 27.2)
+// MARK: - Native real map hosting (地图 view mode -> SwiftUI, SDK 27.2)
 //
-// Same pattern as StationsSearchHosting: tapping 车站地图 presents
-// this page natively; the web has no such tab, so the web's
-// setTab is never called for it. The store outlives the hosting
-// controller so the camera/selection survive tab switches.
+// Same pattern as StationsSearchHosting: picking 地图 from the
+// 线路图 tab's top-left menu presents this page natively over
+// the web map (it was its own 车站地图 tab until 2026-12-01);
+// the web has no such view, so the web's setTab is never called
+// for it. The store outlives the hosting controller so the
+// camera/selection survive mode and tab switches.
 
 final class RealMapHostingController: UIViewController {
     let store: RealMapStore
@@ -181,6 +183,12 @@ extension MapViewController: RealMapBridge {
         realMapActive = true
         webView.isHidden = true
         view.bringSubviewToFront(tabBar)
+        // 2026-12-01: the map tab's city pill carries the
+        // map-type menu （线路图 / 配线图 / 地图） — it must stay
+        // reachable above the MapKit view so the user can
+        // switch back; the web-map tools pill hides instead.
+        if cityPill != nil { view.bringSubviewToFront(cityPill) }
+        updatePillVisibility()
     }
 
     func dismissNativeRealMap() {
@@ -191,11 +199,12 @@ extension MapViewController: RealMapBridge {
         host.view.removeFromSuperview()
         host.removeFromParent()
         webView.isHidden = false
+        updatePillVisibility()
     }
 
     /// Launch reveal counterpart of presentNativeStationsSearchIfNeeded.
     func presentNativeRealMapIfNeeded() {
-        if currentTab == "realmap" {
+        if currentTab == "map" && mapGeoMode {
             presentNativeRealMap()
         }
     }

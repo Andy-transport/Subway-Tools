@@ -556,11 +556,12 @@ struct RealMapStationCard: View {
                 Spacer()
                 Button(action: onClose) {
                     Image(systemName: "xmark")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.system(size: 14, weight: .semibold))
                         .foregroundColor(.secondary)
+                        .frame(width: 36, height: 36)
                 }
                 .modifier(NativeGlassCircleButtonStyle())
-                .controlSize(.small)
+                .controlSize(.regular)
             }
             let lines = engine.stationLines(name)
             if !lines.isEmpty {
@@ -634,6 +635,8 @@ struct RealMapStationCard: View {
     // bordered capsule below); tint keeps blue/red text.
     private func cardButton(title: String, tint: Color, action: @escaping () -> Void) -> some View {
         Button(title, action: action)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
             .modifier(NativeGlassCapsuleButtonStyle())
             .tint(tint)
             .controlSize(.large)
