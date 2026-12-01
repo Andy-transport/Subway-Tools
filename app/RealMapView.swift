@@ -349,7 +349,12 @@ struct RealMap17View: View {
                 let labelShown = showLabels || store.selected == pin.name
                 let d: CGFloat = pin.interchange ? 13 : 8
                 let anchorY: CGFloat = labelShown ? (d / 2) / (d + 1 + 17) : 0.5
-                Annotation(coordinate: pin.coord,
+                // Empty title on purpose: this SDK has no
+                // coordinate-only Annotation init, and a real
+                // title would make MapKit draw its own station
+                // label next to ours (doubled names). An empty
+                // string draws no visible text.
+                Annotation("", coordinate: pin.coord,
                            anchor: UnitPoint(x: 0.5, y: anchorY)) {
                     RealMapPinView(pin: pin, selected: store.selected == pin.name,
                                    showLabel: labelShown)
@@ -397,7 +402,7 @@ struct RealMap16View: UIViewRepresentable {
         map.showsUserLocation = true
         // Same as the iOS 17 path: hide Apple's transit POIs so
         // they don't duplicate our station dots/labels.
-        map.pointOfInterestFilter = .excluding([.publicTransport])
+        map.pointOfInterestFilter = MKPointOfInterestFilter(excluding: [.publicTransport])
         context.coordinator.reload(map, force: true)
         return map
     }
