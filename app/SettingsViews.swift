@@ -428,6 +428,13 @@ struct GeneralView: View {
     // City engine for the armed alert's line badge (same
     // flowLineChip lookup as the Siri page card).
     @State private var engine: TransferEngine?
+    // Local mirror of the armed state for the last-train
+    // notification switch. A derived Binding (get =
+    // lastTrainAlert != nil) made SwiftUI swallow the flip-on
+    // set call when the underlying value did not change, so
+    // the entry flow never ran (device report #234: 关闭之后
+    // 再打开不跳转）. A real @State + onChange fires reliably.
+    @State private var alertSwitch = false
 
     var body: some View {
         List {
@@ -497,15 +504,29 @@ struct GeneralView: View {
                         }
                     }
                     Spacer()
-                    Toggle("", isOn: Binding(
-                        get: { store.lastTrainAlert != nil },
-                        set: { on in
-                            if on { store.openLastTrainAlertShortcut() }
-                            else { store.cancelLastTrainAlert() }
-                        }
-                    ))
+                    Toggle("", isOn: $alertSwitch)
                     .labelsHidden()
                     .accessibilityLabel(store.t("siri.notif"))
+                    .onChange(of: alertSwitch) { on in
+                        // Act only on a real mismatch with the
+                        // store, so programmatic syncs (below)
+                        // and the snap-back echo are no-ops.
+                        if on {
+                            if store.lastTrainAlert == nil {
+                                store.openLastTrainAlertShortcut()
+                                // No fake-on: snap back until an
+                                // alert is actually armed; the
+                                // lastTrainAlert sync below turns
+                                // the switch on for real.
+                                alertSwitch = false
+                            }
+                        } else if store.lastTrainAlert != nil {
+                            store.cancelLastTrainAlert()
+                        }
+                    }
+                    .onChange(of: store.lastTrainAlert != nil) { armed in
+                        alertSwitch = armed
+                    }
                 }
             }
             Section {
@@ -553,6 +574,7 @@ struct GeneralView: View {
             store.refreshFromWeb()
             store.refreshNotifStatus()
             store.refreshLastTrainAlert()
+            alertSwitch = store.lastTrainAlert != nil
             NativeCityDataCache.shared.load(store.city) { data in
                 if let data = data {
                     engine = TransferEngine(data: data, lang: store.effectiveLanguage)
