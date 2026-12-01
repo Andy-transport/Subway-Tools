@@ -336,6 +336,7 @@ enum SettingsStrings {
         "siri.nextTrainArrival.p": ["城轨通列车还有多久到站", "城軌通列車還有多久到站", "城轨通, how long until the next train"],
         "siri.notif": ["开启末班车通知", "開啟末班車通知", "Enable last-train notifications"],
         "siri.notif.current": ["往{dir} · 末班 {time}", "往{dir} · 末班 {time}", "To {dir} · last train {time}"],
+        "siri.notif.denied": ["通知已拒绝，请在系统设置中开启", "通知已拒絕，請在系統設定中開啟", "Notifications denied — enable them in Settings"],
         "siri.notif.desc": ["查末班车后通知还剩几分钟，临近发车再提醒一次", "查末班車後通知還剩幾分鐘，臨近發車再提醒一次", "After a last-train query, get the minutes remaining and a reminder before departure"],
         "siri.notif.off": ["关闭", "關閉", "Turn Off"],
         "siri.openApp": ["打开城轨通", "打開城軌通", "Open 城轨通"],

@@ -425,6 +425,9 @@ struct CityView: View {
 
 struct GeneralView: View {
     @EnvironmentObject var store: SettingsStore
+    // City engine for the armed alert's line badge (same
+    // flowLineChip lookup as the Siri page card).
+    @State private var engine: TransferEngine?
 
     var body: some View {
         List {
@@ -469,16 +472,40 @@ struct GeneralView: View {
                         Text(store.t("more.siri")).foregroundColor(.primary)
                     }
                 }
-                Button(action: { store.openLastTrainAlertShortcut() }) {
-                    HStack(spacing: 12) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(store.t("siri.notif")).foregroundColor(.primary)
+                // Last-train notification switch: on = an alert is
+                // armed (set via Siri/Shortcuts); flipping off
+                // cancels it. Flipping on with nothing armed runs
+                // the existing entry (permission first, then the
+                // shortcut that asks 线路/车站) — there is no
+                // in-app station picker. The switch is the only
+                // control on the row; the row itself no longer taps.
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(store.t("siri.notif")).foregroundColor(.primary)
+                        if let alert = store.lastTrainAlert {
+                            HStack(spacing: 6) {
+                                alertLineBadge(alert.line)
+                                Text(alert.station).font(.subheadline).foregroundColor(.secondary)
+                                Text(store.t("siri.notif.current",
+                                             vars: ["dir": alert.dir, "time": alert.time]))
+                                    .font(.subheadline).foregroundColor(.secondary)
+                            }
+                        } else if store.notifStatus == .denied {
+                            Text(store.t("siri.notif.denied")).font(.subheadline).foregroundColor(.secondary)
+                        } else {
                             Text(store.t("siri.notif.desc")).font(.subheadline).foregroundColor(.secondary)
                         }
-                        Spacer()
-                        Text(store.notifStatusText()).foregroundColor(.secondary)
-                        Image(systemName: "chevron.right").font(.footnote).foregroundColor(.secondary)
                     }
+                    Spacer()
+                    Toggle("", isOn: Binding(
+                        get: { store.lastTrainAlert != nil },
+                        set: { on in
+                            if on { store.openLastTrainAlertShortcut() }
+                            else { store.cancelLastTrainAlert() }
+                        }
+                    ))
+                    .labelsHidden()
+                    .accessibilityLabel(store.t("siri.notif"))
                 }
             }
             Section {
@@ -522,7 +549,29 @@ struct GeneralView: View {
         }
         .navigationTitle(store.t("more.general"))
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { store.refreshFromWeb() }
+        .onAppear {
+            store.refreshFromWeb()
+            store.refreshNotifStatus()
+            store.refreshLastTrainAlert()
+            NativeCityDataCache.shared.load(store.city) { data in
+                if let data = data {
+                    engine = TransferEngine(data: data, lang: store.effectiveLanguage)
+                }
+            }
+        }
+    }
+
+    /// Official-colour line badge for the armed alert's line
+    /// (same flowLineChip lookup as the Siri page card; unknown
+    /// lines get the grey fallback chip). Empty until the city
+    /// data loads.
+    @ViewBuilder private func alertLineBadge(_ name: String) -> some View {
+        if let e = engine {
+            let chip = e.flowLineChip(name)
+            LineBadgeView(parts: e.badgeParts(lineKey: chip.key,
+                                              lineName: chip.key.isEmpty ? name : nil),
+                          colorHex: chip.color, textHex: chip.text)
+        }
     }
 }
 
