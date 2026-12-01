@@ -33,7 +33,7 @@ final class StationsSearchHostingController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = pageBackground
         let root = AnyView(
-            NavigationStack { StationsSearchHomeView() }
+            StationsSearchRootView()
                 .environmentObject(store)
                 .environmentObject(settingsStore)
         )

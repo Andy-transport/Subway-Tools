@@ -213,6 +213,53 @@ final class StationsSearchStore: ObservableObject {
 
 // MARK: - View
 
+/// Push routes for the search stack. The stack path is derived
+/// from the store (lineKey -> station), so every existing state
+/// change (row taps, deep links, city switch) drives real
+/// NavigationStack pushes/pops — and the system interactive
+/// pop gesture (left-edge swipe back) works on the pushed
+/// pages. Before this, the line/station levels were in-place
+/// state switches at stack depth 1, so there was nothing to
+/// pop and swipe-back did nothing.
+enum SearchRoute: Hashable {
+    case line(String)
+    case station(String)
+}
+
+/// Owns the NavigationStack so the path binding re-evaluates
+/// whenever the store's lineKey/station change.
+struct StationsSearchRootView: View {
+    @EnvironmentObject var store: StationsSearchStore
+
+    var body: some View {
+        NavigationStack(path: pathBinding) { StationsSearchHomeView() }
+    }
+
+    private var pathBinding: Binding<[SearchRoute]> {
+        Binding(
+            get: {
+                var p: [SearchRoute] = []
+                if let k = store.lineKey { p.append(.line(k)) }
+                if let s = store.station { p.append(.station(s)) }
+                return p
+            },
+            set: { newPath in
+                // System pop (swipe back / back button) shrinks
+                // the path — mirror it into the store.
+                var newLine: String? = nil
+                var newStation: String? = nil
+                for r in newPath {
+                    switch r {
+                    case .line(let k): newLine = k
+                    case .station(let s): newStation = s
+                    }
+                }
+                if store.lineKey != newLine { store.lineKey = newLine }
+                if store.station != newStation { store.station = newStation }
+            })
+    }
+}
+
 struct StationsSearchHomeView: View {
     @EnvironmentObject var store: StationsSearchStore
     @Environment(\.colorScheme) private var colorScheme
@@ -235,6 +282,18 @@ struct StationsSearchHomeView: View {
         .background(pageBackground)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .navigationBar)
+        .navigationDestination(for: SearchRoute.self) { route in
+            if let e = store.engine {
+                switch route {
+                case .line(let key):
+                    lineStations(engine: e, lineKey: key)
+                case .station(let name):
+                    StationsStationDetailView(engine: e, station: name)
+                }
+            } else {
+                ProgressView()
+            }
+        }
     }
 
     // Web .sp-head: search pill + 取消.
@@ -282,12 +341,11 @@ struct StationsSearchHomeView: View {
                     .padding(.horizontal, 16)
                     .padding(.vertical, 6)
             }
-            if let station = store.station {
-                StationsStationDetailView(engine: e, station: station)
-            } else if !store.query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            // Root level only: the line-stations and station
+            // detail levels are NavigationStack pushes now
+            // (SearchRoute), so swipe-back works there.
+            if !store.query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 searchResults(engine: e)
-            } else if let key = store.lineKey {
-                lineStations(engine: e, lineKey: key)
             } else {
                 lineList(engine: e)
             }
@@ -347,16 +405,9 @@ struct StationsSearchHomeView: View {
         let stations = (info?.stations ?? []).compactMap { e.data.stationByName[$0] }
         return VStack(spacing: 0) {
             HStack(spacing: 8) {
-                Button {
-                    store.backToLines()
-                } label: {
-                    Image(systemName: "chevron.backward")
-                        .font(.body.weight(.semibold))
-                        .frame(width: 26, height: 26)
-                }
-                .modifier(NativeGlassCircleButtonStyle())
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
+                // System back button + swipe-back (pushed page);
+                // no custom chevron — hiding the system back
+                // button would kill the interactive pop gesture.
                 if let info = info {
                     LineBadgeView(parts: e.badgeParts(lineKey: info.key, lineName: info.name),
                                   colorHex: info.color, textHex: info.text)
@@ -377,6 +428,9 @@ struct StationsSearchHomeView: View {
                 .padding(.bottom, 24)
             }
         }
+        .background(pageBackground)
+        .navigationTitle(info.map { e.lineName($0.name, $0.key) } ?? "")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     // MARK: Cross-line station search (query non-empty)
@@ -467,6 +521,7 @@ struct StationsSearchHomeView: View {
 
 struct StationsStationDetailView: View {
     @EnvironmentObject var store: StationsSearchStore
+    @Environment(\.colorScheme) private var colorScheme
     let engine: TransferEngine
     let station: String
 
@@ -475,7 +530,6 @@ struct StationsStationDetailView: View {
         TimelineView(.periodic(from: Date(), by: 1)) { context in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    titleRow
                     actionButton
                     // Countdown only in the last 20 minutes before
                     // the soonest last train (user 2026-12-01).
@@ -495,26 +549,12 @@ struct StationsStationDetailView: View {
                 .padding(.bottom, 24)
             }
         }
-    }
-
-    private var titleRow: some View {
-        HStack(spacing: 8) {
-            Button {
-                store.backFromStation()
-            } label: {
-                Image(systemName: "chevron.backward")
-                    .font(.body.weight(.semibold))
-                    .frame(width: 26, height: 26)
-            }
-            .modifier(NativeGlassCircleButtonStyle())
-            .frame(width: 44, height: 44)
-            .contentShape(Rectangle())
-            Text(engine.stNameStr(station))
-                .font(.title3.weight(.bold))
-            Spacer()
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
+        // System back button + swipe-back (pushed page); the
+        // station name moves into the nav bar title — hiding
+        // the system back button would kill the pop gesture.
+        .background(colorScheme == .dark ? Color.black : Color.white)
+        .navigationTitle(engine.stNameStr(station))
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     /// The original row-tap behaviour, kept as an explicit
@@ -532,6 +572,7 @@ struct StationsStationDetailView: View {
         }
         .buttonStyle(.borderedProminent)
         .padding(.horizontal, 16)
+        .padding(.top, 12)
         .padding(.bottom, 12)
     }
 
