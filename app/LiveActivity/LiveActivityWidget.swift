@@ -8,36 +8,35 @@ import ActivityKit
 // view does no localization itself.
 
 // One @main bundle for the whole extension: the Live Activity
-// (16.1+) plus the first/last-train home-screen widgets. The
+// (16.1+) plus the first/last-train home-screen widget. The
 // entity-based AppIntent-configured variant and the temporary
 // diagnostic widget were removed 2026-12-01 — on device the
 // system never delivered the dynamic widget's timeline
 // (eternal grey placeholder, confirmed with a fresh widget
-// kind), while the static widget renders fine. The editable
-// variant added later that day (FirstLastEditableWidget)
-// avoids entities entirely — its configuration intent is a
-// single String parameter — and is registered only on
-// iOS 17+ (AppIntentConfiguration); the static widget stays
-// as the fallback on every version.
+// kind), while the static widget renders fine. Later that
+// day the user asked for the station to be editable in the
+// long-press「编辑小组件」panel, merged into the static
+// widget ("在静态小组件加可编辑") — so there is exactly ONE
+// first/last-train widget again, kind "FirstLastStaticWidget"
+// (unchanged, existing instances migrate in place), in two
+// OS-gated forms: AppIntentConfiguration on iOS 17+ (single
+// String parameter — no entities, avoiding the path the old
+// dynamic widget stalled in) and StaticConfiguration on
+// iOS 16. Only one form is registered per OS version.
 @main
 struct SubwayWidgets: WidgetBundle {
     var body: some Widget {
         LiveActivityWidget()
         // The first/last-train home-screen widget (promoted from
         // the 2026-11-29 static comparison to the formal widget
-        // on 2026-11-30): StaticConfiguration + real WidgetData,
-        // station switchable via prev/next buttons. Kind stays
-        // "FirstLastStaticWidget" so existing home-screen
-        // instances keep working; only the display name dropped
-        // the ·静态 suffix.
-        FirstLastStaticWidget()
-        // Editable variant (2026-12-01, user request: pick
-        // the station in the long-press「编辑小组件」panel).
-        // AppIntentConfiguration needs iOS 17+; below that
-        // the widget is simply not registered and the static
-        // widget above remains the only first/last widget.
+        // on 2026-11-30; editing merged in 2026-12-01). Kind
+        // stays "FirstLastStaticWidget" so existing home-screen
+        // instances keep working across the configuration-type
+        // change; display name is 首末班车 on both forms.
         if #available(iOS 17.0, *) {
-            FirstLastEditableWidget()
+            FirstLastConfigurableWidget()
+        } else {
+            FirstLastStaticWidget()
         }
     }
 }

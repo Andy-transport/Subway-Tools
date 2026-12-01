@@ -12,28 +12,42 @@ let firstLastLog = Logger(subsystem: "com.andytransport.metro.LiveActivityWidget
 // Home-screen first/last-train widget (user 2026-11-29
 // "加首末班车小组件"). Lives in the SAME LiveActivityWidget appex as
 // the Live Activity (WidgetBundle in LiveActivityWidget.swift) — no
-// second extension. StaticConfiguration: the station is picked
-// with the 上一站/下一站 buttons on the widget itself
-// (StaticStationStepIntent, iOS 17+); on iOS 16 the widget is
-// read-only. All data comes from WidgetData (the timetable JSON
-// copies build.sh puts in the appex bundle); a station without
+// second extension. All data comes from WidgetData (the timetable
+// JSON copies build.sh puts in the appex bundle); a station without
 // data shows a placeholder — times are never invented.
 //
-// The AppIntent-configured variant (FirstLastTrainWidget /
-// FirstLastTrainWidgetV2) and the temporary diagnostic widget
-// were removed 2026-12-01: on device the system never delivered
-// the dynamic widget's timeline (eternal grey placeholder,
-// confirmed with a fresh widget kind).
+// History: the entity-based AppIntent-configured variant
+// (FirstLastTrainWidget / FirstLastTrainWidgetV2) and the temporary
+// diagnostic widget were removed 2026-12-01: on device the system
+// never delivered the dynamic widget's timeline (eternal grey
+// placeholder, confirmed with a fresh widget kind) — the probe
+// proved the stall was in configuration-intent reconstruction,
+// i.e. resolving a WidgetStationEntity through an EntityQuery.
 //
 // Later the same day the user asked for a widget editable via
 // the system's long-press「编辑小组件」panel ("可以在小组件编辑
-// 车站" → 第一种）. The new FirstLastEditableWidget below is a
-// deliberately different attempt: its configuration intent
-// carries ONE plain String parameter (station name) — no
-// AppEntity / EntityQuery anywhere — so intent reconstruction
-// never goes through entity resolution, the path the old
-// dynamic widget stalled in. The static widget above stays
-// untouched as the fallback.
+// 车站" → 第一种）, then asked to merge that editing INTO the
+// static widget ("在静态小组件加可编辑") — ONE widget only.
+// So the single first/last-train widget (kind
+// "FirstLastStaticWidget", unchanged) is now:
+//   • iOS 17+: AppIntentConfiguration whose configuration intent
+//     (SelectStationNameIntent) carries ONE plain String parameter
+//     (station name as typed) — no AppEntity / EntityQuery
+//     anywhere, so intent reconstruction never goes through the
+//     entity-resolution path the old dynamic widget stalled in.
+//   • iOS 16: StaticConfiguration (AppIntentConfiguration does
+//     not exist there), same kind, read-only.
+// Both configurations keep the 上一站/下一站 buttons
+// (StaticStationStepIntent, rendered iOS 17+ only). The edit
+// panel and the buttons share one selection through
+// StaticWidgetStationStore with a fixed priority (see resolve()
+// there): a CHANGED panel name wins and is written into the
+// store; an unchanged panel name leaves the button-stepped
+// station in charge. Existing home-screen instances keep the
+// same kind, so the system migrates them to the new
+// configuration type with a default intent; the store's
+// baseline seeding keeps that default from overriding a
+// station the user had already picked with the buttons.
 
 // MARK: - Timeline
 
@@ -43,15 +57,18 @@ struct FirstLastEntry: TimelineEntry {
     let stationName: String
     let cityName: String
     let lines: [WidgetData.LineTimes]
-    /// Static-widget station switcher (2026-11-30, user request
-    /// "静态小组件添加自己切换车站"): true for entries from
-    /// FirstLastStaticProvider — the view then shows the
-    /// 上一站/下一站 buttons (iOS 17+ Button(intent:)).
+    /// Station switcher (2026-11-30, user request
+    /// "静态小组件添加自己切换车站"): true for entries from both
+    /// providers — the view then shows the 上一站/下一站 buttons
+    /// (iOS 17+ Button(intent:); the row itself is
+    /// availability-gated, so iOS 16 stays read-only).
     var stationSwitcher: Bool = false
-    /// Editable-widget lookup failure (2026-12-01): the typed
-    /// station name matched no station in the bundled data —
-    /// the view shows「未找到该车站」instead of the no-data
-    /// placeholder. Never set by the static provider.
+    /// Edit-panel lookup failure (2026-12-01): the station name
+    /// typed in「编辑小组件」matched no station in the bundled
+    /// data — the view shows「未找到该车站」instead of the
+    /// no-data placeholder. Only set by the configurable
+    /// provider; the button row stays available on that view
+    /// as an escape hatch back to the stored station.
     var notFound: Bool = false
 }
 
@@ -191,15 +208,18 @@ struct FirstLastTrainView: View {
         .padding(10)
     }
 
-    /// Editable widget only: the name typed in「编辑小组件」
-    /// matched no bundled station. Shows the typed name back
-    /// so the user can see what to fix; no times invented.
+    /// The name typed in「编辑小组件」matched no bundled
+    /// station. Shows the typed name back so the user can see
+    /// what to fix; no times invented. The button row stays:
+    /// stepping returns to the last stored (valid) station,
+    /// so a typo never traps the widget on this view.
     private var notFoundView: some View {
         VStack(alignment: .leading, spacing: 6) {
             stationHeader
             Text(WidgetData.t("widget.notFound", lang: lang))
                 .font(.subheadline)
                 .foregroundColor(.secondary)
+            stationSwitcherRow
         }
         .padding(12)
     }
@@ -215,15 +235,15 @@ struct FirstLastTrainView: View {
         .padding(12)
     }
 
-    /// Static-widget station stepper (2026-11-30): 上一站 /
-    /// 下一站 buttons cycling along the CURRENT line's
-    /// station order (routes.json sequence via the index's
-    /// lineStations; the persisted line key keeps an
-    /// interchange station stepping on the same line — there
-    /// is no line-switching UI, per the user's "不包括线路").
+    /// Station stepper (2026-11-30): 上一站 / 下一站 buttons
+    /// cycling along the CURRENT line's station order
+    /// (routes.json sequence via the index's lineStations;
+    /// the persisted line key keeps an interchange station
+    /// stepping on the same line — there is no
+    /// line-switching UI, per the user's "不包括线路").
     /// Interactive widgets need iOS 17+ (Button(intent:));
-    /// below that the row is omitted and the static widget
-    /// keeps showing its stored station. Only rendered when
+    /// below that the row is omitted and the widget keeps
+    /// showing its stored station. Only rendered when
     /// entry.stationSwitcher is set.
     @ViewBuilder
     private var stationSwitcherRow: some View {
@@ -292,11 +312,10 @@ struct FirstLastTrainView: View {
 
     /// Next-train estimate line (2026-12-01): the soonest
     /// upcoming departure across ALL of the station's lines /
-    /// directions, computed from entry.date (the static
-    /// provider now emits 30-minute entries so the countdown
-    /// stays fresh). Medium only — small has no room. Grid
-    /// estimates are labelled 预估; the first/last trains are
-    /// real times.
+    /// directions, computed from entry.date (both providers
+    /// emit 30-minute entries so the countdown stays fresh).
+    /// Medium only — small has no room. Grid estimates are
+    /// labelled 预估; the first/last trains are real times.
     @ViewBuilder
     private var nextTrainRow: some View {
         if let pick = soonestNextTrain() {
@@ -400,29 +419,76 @@ struct WidgetBackground: ViewModifier {
     }
 }
 
-// MARK: - Static widget
+// MARK: - Shared timeline cadence
+//
+// Both providers refresh at every upcoming first/last moment
+// today plus midnight, .atEnd — and (2026-12-01, for the
+// next-train estimate line, which counts down from
+// entry.date) on a 30-minute cadence for the next 12 hours
+// (24 entries; .atEnd reloads after the last one), so the
+// countdown never goes stale for hours mid-service.
+
+/// "05:35" -> today's Date at 05:35, or nil when already
+/// past. Times before 04:00 count as after-midnight
+/// (tomorrow).
+func firstLastDateToday(for time: String?, after now: Date, calendar: Calendar) -> Date? {
+    guard let mins = minutes(of: time) else { return nil }
+    let dayStart = calendar.startOfDay(for: now)
+    var date = dayStart.addingTimeInterval(TimeInterval(mins * 60))
+    if mins < 4 * 60 { date = date.addingTimeInterval(24 * 3600) }
+    return date > now ? date : nil
+}
+
+func firstLastTimelineEntries(base: FirstLastEntry, now: Date) -> [FirstLastEntry] {
+    var dates: [Date] = [now]
+    let cal = Calendar.current
+    for line in base.lines {
+        for d in line.dirs {
+            for t in [d.first, d.last] {
+                if let date = firstLastDateToday(for: t, after: now, calendar: cal) {
+                    dates.append(date)
+                }
+            }
+        }
+    }
+    if let midnight = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: now)) {
+        dates.append(midnight)
+    }
+    var step = now
+    while step < now.addingTimeInterval(12 * 3600) {
+        step = step.addingTimeInterval(30 * 60)
+        dates.append(step)
+    }
+    return Array(Set(dates)).sorted().map { date in
+        FirstLastEntry(date: date,
+                       configured: base.configured,
+                       stationName: base.stationName,
+                       cityName: base.cityName,
+                       lines: base.lines,
+                       stationSwitcher: base.stationSwitcher,
+                       notFound: base.notFound)
+    }
+}
+
+// MARK: - Static widget (iOS 16 fallback)
 //
 // StaticConfiguration + real WidgetData. Promoted from the
 // 2026-11-29 comparison widget to the formal first/last-train
-// widget on 2026-11-30; the AppIntent-configured variant and
-// the diagnostic widget were removed 2026-12-01 (see header).
+// widget on 2026-11-30. Since the 2026-12-01 merge this is
+// the iOS 16 form of the single first/last-train widget
+// (AppIntentConfiguration needs iOS 17+): same kind, same
+// store, read-only — the button row is availability-gated
+// away in the view, and there is no edit panel on iOS 16.
+// The station (and its city) come from
+// StaticWidgetStationStore; 安贞门/北京 remain the fallback
+// when nothing is stored yet.
 
 struct FirstLastStaticProvider: TimelineProvider {
-    // The widget's city stays Beijing (the static widget has
-    // no configuration UI); the STATION within it is
-    // user-steppable since 2026-11-30 (StaticWidgetStationStore
-    // + StaticStationStepIntent below — steps along the
-    // current line's station order; no line-switching UI,
-    // per user clarification). 安贞门
-    // remains the fallback station when nothing is stored yet.
-    private let cityKey = StaticWidgetStationStore.cityKey
-    private let stationName = StaticWidgetStationStore.defaultStationName
-
     func placeholder(in context: Context) -> FirstLastEntry {
         firstLastLog.notice("static placeholder")
         return FirstLastEntry(date: Date(), configured: true,
-                              stationName: stationName,
-                              cityName: WidgetData.cityName(cityKey),
+                              stationName: StaticWidgetStationStore.defaultStationName,
+                              cityName: WidgetData.cityName(StaticWidgetStationStore.defaultCityKey),
                               lines: [])
     }
 
@@ -434,66 +500,23 @@ struct FirstLastStaticProvider: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping (Timeline<FirstLastEntry>) -> Void) {
         firstLastLog.notice("static timeline")
         let now = Date()
-        let base = entry(at: now)
-        // Refresh at every upcoming first/last moment today
-        // plus midnight, .atEnd.
-        var dates: [Date] = [now]
-        let cal = Calendar.current
-        for line in base.lines {
-            for d in line.dirs {
-                for t in [d.first, d.last] {
-                    if let date = dateToday(for: t, after: now, calendar: cal) {
-                        dates.append(date)
-                    }
-                }
-            }
-        }
-        if let midnight = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: now)) {
-            dates.append(midnight)
-        }
-        // 2026-12-01: the next-train estimate line counts down
-        // from entry.date, so first/last-only entries would go
-        // stale for hours mid-service. Add a 30-minute cadence
-        // for the next 12 hours (24 entries; .atEnd reloads
-        // after the last one).
-        var step = now
-        while step < now.addingTimeInterval(12 * 3600) {
-            step = step.addingTimeInterval(30 * 60)
-            dates.append(step)
-        }
-        let entries = Array(Set(dates)).sorted().map { date in
-            FirstLastEntry(date: date,
-                           configured: base.configured,
-                           stationName: base.stationName,
-                           cityName: base.cityName,
-                           lines: base.lines,
-                           stationSwitcher: base.stationSwitcher)
-        }
-        completion(Timeline(entries: entries, policy: .atEnd))
+        completion(Timeline(entries: firstLastTimelineEntries(base: entry(at: now), now: now),
+                            policy: .atEnd))
     }
 
     private func entry(at date: Date) -> FirstLastEntry {
-        // Station comes from the stepper store (extension's own
-        // UserDefaults); fall back to the default station when
-        // the store has nothing usable.
-        let name = StaticWidgetStationStore.currentStation() ?? stationName
+        // City + station come from the stepper store
+        // (extension's own UserDefaults); fall back to the
+        // defaults when the store has nothing usable.
+        let sel = StaticWidgetStationStore.currentSelection()
+        let city = sel?.city ?? StaticWidgetStationStore.defaultCityKey
+        let name = sel?.station ?? StaticWidgetStationStore.defaultStationName
         return FirstLastEntry(date: date,
                               configured: true,
                               stationName: name,
-                              cityName: WidgetData.cityName(cityKey),
-                              lines: WidgetData.lines(city: cityKey, station: name),
+                              cityName: WidgetData.cityName(city),
+                              lines: WidgetData.lines(city: city, station: name),
                               stationSwitcher: true)
-    }
-
-    /// "05:35" -> today's Date at 05:35, or nil when already
-    /// past. Times before 04:00 count as after-midnight
-    /// (tomorrow).
-    private func dateToday(for time: String?, after now: Date, calendar: Calendar) -> Date? {
-        guard let mins = minutes(of: time) else { return nil }
-        let dayStart = calendar.startOfDay(for: now)
-        var date = dayStart.addingTimeInterval(TimeInterval(mins * 60))
-        if mins < 4 * 60 { date = date.addingTimeInterval(24 * 3600) }
-        return date > now ? date : nil
     }
 }
 
@@ -508,50 +531,85 @@ struct FirstLastStaticWidget: Widget {
     }
 }
 
-// MARK: - Static-widget station stepping (2026-11-30)
+// MARK: - Widget station store (2026-11-30, merged 2026-12-01)
 //
-// User request: the static widget should let the user pick
-// its station ("自己选择车站") directly on the widget.
-// Two buttons step 上一站/下一站 along the CURRENT line's
-// station order (routes.json sequence, carried into the
-// appex in timetable/index.json's lineStations field);
-// there is no line-switching UI (user clarification
-// "不包括线路") — the line is whichever line the current
-// station was reached on, persisted alongside the station
-// so an interchange station keeps stepping on the same
-// line. State lives in the EXTENSION's own
-// UserDefaults.standard (no suiteName, no App Group — the
-// appex has no App Group entitlement and its data path is
-// the bundled timetable/ anyway). Interactive widget
-// buttons need iOS 17+; the intent is gated, and
-// FirstLastTrainView only renders the buttons inside an
-// #available check, so 16.1 keeps the old read-only
-// static widget.
+// One selection shared by every way of picking the station:
+//   • the 上一站/下一站 buttons on the widget itself (user
+//     request "自己选择车站", 2026-11-30) — step along the
+//     CURRENT line's station order (routes.json sequence,
+//     carried into the appex in timetable/index.json's
+//     lineStations field); no line-switching UI (user
+//     clarification "不包括线路") — the line is whichever
+//     line the current station was reached on, persisted
+//     alongside the station so an interchange station keeps
+//     stepping on the same line;
+//   • the「编辑小组件」panel's 车站 name (iOS 17+, merged
+//     into this widget 2026-12-01) — resolved across ALL
+//     bundled cities in cityOrder order （北京 wins
+//     same-name ties), so the store is city-aware now; the
+//     buttons then step within the adopted city/line.
+// State lives in the EXTENSION's own UserDefaults.standard
+// (no suiteName, no App Group — the appex has no App Group
+// entitlement and its data path is the bundled timetable/
+// anyway). The keys predate the merge (the widget was
+// Beijing-only then); stored values stay valid — "bj" is
+// just one of the cities the store can now hold.
+//
+// Panel-vs-button priority (resolve below): the last panel
+// value seen is persisted. A panel value DIFFERENT from it
+// means the user just edited the panel → the panel wins and
+// its station is written into the store. An UNCHANGED panel
+// value leaves the store (i.e. the buttons) in charge. The
+// very first sighting only seeds the baseline when a
+// station is already stored, so the default intent the
+// system synthesizes for a migrated static instance can
+// never override a station picked with the buttons.
+// Interactive widget buttons need iOS 17+; the step intent
+// is gated, and FirstLastTrainView only renders the buttons
+// inside an #available check, so 16.1 keeps the old
+// read-only widget.
 
 enum StaticWidgetStationStore {
-    /// The static widget's fixed city (it has no
-    /// configuration UI).
-    static let cityKey = "bj"
+    /// Fallback city when nothing (valid) is stored yet.
+    static let defaultCityKey = "bj"
     /// Shown when nothing is stored yet.
     static let defaultStationName = "安贞门"
 
     private static let cityStoreKey = "staticWidget.city"
     /// Legacy (pre-line-order) selection: index into the
-    /// city station list. Still written on every step so a
-    /// rollback build keeps the same station; read only as
-    /// a migration fallback when no station name is stored.
+    /// stored city's station list. Still written on every
+    /// step/adopt so a rollback build keeps the same
+    /// station; read only as a migration fallback when no
+    /// station name is stored.
     private static let indexStoreKey = "staticWidget.stationIndex"
     private static let stationStoreKey = "staticWidget.stationName"
     private static let lineStoreKey = "staticWidget.lineKey"
+    /// Last「编辑小组件」panel value the configurable
+    /// provider has seen (2026-12-01 merge). Compared
+    /// against the incoming configuration on every timeline
+    /// to tell "user just edited the panel" apart from
+    /// "panel unchanged, buttons are in charge".
+    private static let panelStoreKey = "staticWidget.panelStationName"
 
-    /// All stations of the widget's city, in the timetable
-    /// index's order (stable across launches). Fallback
-    /// sequence when no per-line order is available.
-    static func stations() -> [String] {
-        WidgetData.allStations().filter { $0.city == cityKey }.map { $0.station }
+    /// All stations of one city, in the timetable index's
+    /// order (stable across launches). Fallback sequence
+    /// when no per-line order is available.
+    static func stations(city: String) -> [String] {
+        WidgetData.allStations().filter { $0.city == city }.map { $0.station }
+    }
+
+    /// The stored city when it still has stations in the
+    /// bundled data, else the default city.
+    private static func storedCity() -> String {
+        if let city = UserDefaults.standard.string(forKey: cityStoreKey),
+           !stations(city: city).isEmpty {
+            return city
+        }
+        return defaultCityKey
     }
 
     private struct Selection {
+        let city: String
         let station: String
         let lineKey: String?
         /// The sequence stepping walks: the current line's
@@ -560,45 +618,68 @@ enum StaticWidgetStationStore {
         let sequence: [String]
     }
 
-    /// Resolve the persisted selection. Station: stored
-    /// name (validated against the city list), else the
-    /// legacy stored index, else the default station. Line:
-    /// the stored line key when its sequence still contains
-    /// the station, else the station's first line in display
+    /// Resolve the persisted selection. City: the stored
+    /// city (validated against the bundled data), else the
+    /// default city. Station: stored name (validated
+    /// against the city's list), else the legacy stored
+    /// index, else the default station. Line: the stored
+    /// line key when its sequence still contains the
+    /// station, else the station's first line in display
     /// order (WidgetData.lineKeys).
     private static func selection() -> Selection? {
-        let cityStations = stations()
+        let city = storedCity()
+        let cityStations = stations(city: city)
         guard !cityStations.isEmpty else { return nil }
         let defaults = UserDefaults.standard
-        let storedCityMatches = defaults.string(forKey: cityStoreKey) == cityKey
         var station: String? = nil
-        if storedCityMatches,
-           let name = defaults.string(forKey: stationStoreKey),
+        if let name = defaults.string(forKey: stationStoreKey),
            cityStations.contains(name) {
             station = name
         }
-        if station == nil, storedCityMatches,
+        if station == nil,
            let idx = defaults.object(forKey: indexStoreKey) as? Int,
            cityStations.indices.contains(idx) {
             station = cityStations[idx]
         }
         let name = station ?? (cityStations.contains(defaultStationName) ? defaultStationName : cityStations[0])
         var lineKey: String? = nil
-        if storedCityMatches, let storedLine = defaults.string(forKey: lineStoreKey),
-           WidgetData.lineStationSequence(city: cityKey, lineKey: storedLine).contains(name) {
+        if let storedLine = defaults.string(forKey: lineStoreKey),
+           WidgetData.lineStationSequence(city: city, lineKey: storedLine).contains(name) {
             lineKey = storedLine
         }
         if lineKey == nil {
-            lineKey = WidgetData.lineKeys(city: cityKey, station: name).first
+            lineKey = WidgetData.lineKeys(city: city, station: name).first
         }
-        let lineSequence = lineKey.map { WidgetData.lineStationSequence(city: cityKey, lineKey: $0) } ?? []
-        return Selection(station: name,
+        let lineSequence = lineKey.map { WidgetData.lineStationSequence(city: city, lineKey: $0) } ?? []
+        return Selection(city: city,
+                         station: name,
                          lineKey: lineKey,
                          sequence: lineSequence.contains(name) ? lineSequence : cityStations)
     }
 
-    static func currentStation() -> String? {
-        selection()?.station
+    /// The station the widget should show right now (city +
+    /// name), or nil when the bundled data has no stations
+    /// at all.
+    static func currentSelection() -> (city: String, station: String)? {
+        guard let sel = selection() else { return nil }
+        return (sel.city, sel.station)
+    }
+
+    /// Persist a selection (city + station + first line +
+    /// legacy index) so the next timeline reload shows the
+    /// same station on the same line.
+    private static func persist(city: String, station: String, lineKey: String?) {
+        let defaults = UserDefaults.standard
+        defaults.set(city, forKey: cityStoreKey)
+        defaults.set(station, forKey: stationStoreKey)
+        if let lineKey = lineKey {
+            defaults.set(lineKey, forKey: lineStoreKey)
+        } else {
+            defaults.removeObject(forKey: lineStoreKey)
+        }
+        if let legacy = stations(city: city).firstIndex(of: station) {
+            defaults.set(legacy, forKey: indexStoreKey)
+        }
     }
 
     /// Move the selection by `delta` stations along the
@@ -612,31 +693,78 @@ enum StaticWidgetStationStore {
               let cur = sel.sequence.firstIndex(of: sel.station) else { return }
         let next = ((cur + delta) % sel.sequence.count + sel.sequence.count) % sel.sequence.count
         let name = sel.sequence[next]
-        let defaults = UserDefaults.standard
-        defaults.set(cityKey, forKey: cityStoreKey)
-        defaults.set(name, forKey: stationStoreKey)
-        if let lineKey = sel.lineKey {
-            defaults.set(lineKey, forKey: lineStoreKey)
-        } else {
-            defaults.removeObject(forKey: lineStoreKey)
-        }
-        if let legacy = stations().firstIndex(of: name) {
-            defaults.set(legacy, forKey: indexStoreKey)
-        }
+        persist(city: sel.city, station: name, lineKey: sel.lineKey)
         firstLastLog.notice("static step delta=\(delta) station=\(name, privacy: .public) line=\(sel.lineKey ?? "none", privacy: .public) index=\(next)")
+    }
+
+    /// Apply the panel-vs-button priority for one
+    /// configuration value and return what to display:
+    ///   • panel value never seen before AND a station is
+    ///     already stored → seed the baseline only, display
+    ///     the stored station (migration protection: the
+    ///     default intent synthesized for a migrated static
+    ///     instance must not override a button-picked
+    ///     station);
+    ///   • panel value changed (or first sighting with an
+    ///     empty store) → the panel wins: resolve the typed
+    ///     name across all bundled cities (cityOrder order,
+    ///     北京 wins same-name ties); a hit is persisted as
+    ///     the new selection, a miss displays notFound and
+    ///     leaves the stored station untouched;
+    ///   • panel value unchanged → the store (buttons) wins.
+    /// `mutate` is false for snapshots (gallery / edit-panel
+    /// previews must not persist anything); the returned
+    /// display value is computed the same way either way.
+    static func resolve(panelName raw: String, mutate: Bool) -> (city: String, station: String, notFound: Bool) {
+        let panel = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        let defaults = UserDefaults.standard
+        let lastPanel = defaults.string(forKey: panelStoreKey)
+        let stored = currentSelection()
+
+        func adoptPanel() -> (city: String, station: String, notFound: Bool) {
+            if mutate { defaults.set(panel, forKey: panelStoreKey) }
+            if let hit = WidgetData.allStations().first(where: { $0.station == panel }) {
+                if mutate {
+                    persist(city: hit.city, station: hit.station,
+                            lineKey: WidgetData.lineKeys(city: hit.city, station: hit.station).first)
+                }
+                firstLastLog.notice("configurable adopt panel station=\(hit.station, privacy: .public) city=\(hit.city, privacy: .public)")
+                return (hit.city, hit.station, false)
+            }
+            firstLastLog.notice("configurable panel station not found name=\(panel, privacy: .public)")
+            return ("", panel, true)
+        }
+
+        guard let lastPanel = lastPanel else {
+            // First sighting of any panel value.
+            if let stored = stored {
+                if mutate { defaults.set(panel, forKey: panelStoreKey) }
+                firstLastLog.notice("configurable seed panel baseline=\(panel, privacy: .public) keep stored=\(stored.station, privacy: .public)")
+                return (stored.city, stored.station, false)
+            }
+            return adoptPanel()
+        }
+        if panel != lastPanel {
+            return adoptPanel()
+        }
+        if let stored = stored {
+            return (stored.city, stored.station, false)
+        }
+        return adoptPanel()
     }
 }
 
-/// Plain (non-configuration) AppIntent behind the static
-/// widget's 上一站/下一站 buttons. Lives in the appex, so
-/// build.sh step 2c harvests it into the appex's
-/// Metadata.appintents with the rest of this file.
-/// isDiscoverable=false keeps it out of Shortcuts/Siri —
-/// it only exists for the widget buttons.
+/// Plain (non-configuration) AppIntent behind the widget's
+/// 上一站/下一站 buttons. Lives in the appex, so build.sh
+/// step 2c harvests it into the appex's Metadata.appintents
+/// with the rest of this file. isDiscoverable=false keeps
+/// it out of Shortcuts/Siri — it only exists for the widget
+/// buttons. The reload targets the single first/last-train
+/// kind, shared by both configurations.
 @available(iOS 17.0, *)
 struct StaticStationStepIntent: AppIntent {
     static var title: LocalizedStringResource = "切换车站"
-    static var description = IntentDescription("切换静态小组件显示的车站")
+    static var description = IntentDescription("切换首末班车小组件显示的车站")
     static var isDiscoverable: Bool = false
 
     @Parameter(title: "步进")
@@ -652,32 +780,44 @@ struct StaticStationStepIntent: AppIntent {
     }
 }
 
-// MARK: - Editable widget (2026-12-01)
+// MARK: - Configurable widget (iOS 17+, merged 2026-12-01)
 //
+// The iOS 17+ form of the single first/last-train widget:
+// AppIntentConfiguration under the SAME kind as the static
+// widget ("FirstLastStaticWidget"), so existing home-screen
+// instances migrate in place instead of being orphaned.
 // User request: pick the station from the system's
 // long-press「编辑小组件」panel ("小组件改一下，可以在小组件
-// 编辑车站" → 第一种）. This is the second attempt at an
-// AppIntent-configured widget after the entity-based one
-// (FirstLastTrainWidget/V2, removed the same day) never got
-// its timeline delivered on device — the probe proved the
-// stall was in configuration-intent reconstruction, which
-// for that widget meant resolving a WidgetStationEntity
-// through an EntityQuery. This attempt removes that whole
-// path: the configuration intent carries a single plain
-// String (the station name as typed), so reconstruction is
-// pure string decoding. The provider then looks the name up
-// in the bundled timetable data (all cities, cityOrder
-// order — 北京 wins same-name ties); an unknown name shows
-// the「未找到该车站」view instead of crashing or inventing
-// times. AppIntentConfiguration needs iOS 17+, so the
-// widget is gated and simply not registered on iOS 16.
-// The static widget above is untouched and remains the
-// fallback. Intent + provider live in this file, so build.sh
-// step 2c harvests them with the rest of the appex sources.
+// 编辑车站" → 第一种）, merged into the static widget
+// ("在静态小组件加可编辑") rather than a second widget.
+//
+// This is the second attempt at an AppIntent-configured
+// widget after the entity-based one (FirstLastTrainWidget/
+// V2, removed the same day) never got its timeline
+// delivered on device — the probe proved the stall was in
+// configuration-intent reconstruction, which for that
+// widget meant resolving a WidgetStationEntity through an
+// EntityQuery. This attempt removes that whole path: the
+// configuration intent carries a single plain String (the
+// station name as typed), so reconstruction is pure string
+// decoding. The provider hands the name to
+// StaticWidgetStationStore.resolve, which applies the
+// panel-vs-button priority (panel changed → panel wins and
+// is persisted; panel unchanged → the button-stepped
+// station stands) and looks the name up across all bundled
+// cities (cityOrder order — 北京 wins same-name ties); an
+// unknown name shows the「未找到该车站」view instead of
+// crashing or inventing times. Entries keep
+// stationSwitcher=true, so the 上一站/下一站 buttons stay
+// on this configuration too. AppIntentConfiguration needs
+// iOS 17+; on iOS 16 the bundle registers the static form
+// above under the same kind. Intent + provider live in
+// this file, so build.sh step 2c harvests them with the
+// rest of the appex sources.
 
 @available(iOS 17.0, *)
 struct SelectStationNameIntent: WidgetConfigurationIntent {
-    static var title: LocalizedStringResource = "首末班车·可编辑"
+    static var title: LocalizedStringResource = "首末班车"
     static var description = IntentDescription("选择小组件显示的车站")
 
     @Parameter(title: "车站", default: "安贞门")
@@ -689,109 +829,69 @@ struct SelectStationNameIntent: WidgetConfigurationIntent {
 }
 
 @available(iOS 17.0, *)
-struct FirstLastEditableProvider: AppIntentTimelineProvider {
+struct FirstLastConfigurableProvider: AppIntentTimelineProvider {
     typealias Entry = FirstLastEntry
     typealias Intent = SelectStationNameIntent
 
     func placeholder(in context: Context) -> FirstLastEntry {
-        firstLastLog.notice("editable placeholder")
+        firstLastLog.notice("configurable placeholder")
         return FirstLastEntry(date: Date(), configured: true,
-                              stationName: "安贞门",
-                              cityName: WidgetData.cityName("bj"),
+                              stationName: StaticWidgetStationStore.defaultStationName,
+                              cityName: WidgetData.cityName(StaticWidgetStationStore.defaultCityKey),
                               lines: [])
     }
 
     func snapshot(for configuration: SelectStationNameIntent, in context: Context) async -> FirstLastEntry {
-        firstLastLog.notice("editable snapshot preview=\(context.isPreview)")
-        return entry(at: Date(), stationName: configuration.stationName)
+        firstLastLog.notice("configurable snapshot preview=\(context.isPreview)")
+        // Snapshots (gallery / edit-panel previews) must not
+        // persist anything — resolve with mutate=false.
+        return entry(at: Date(), panelName: configuration.stationName, mutate: false)
     }
 
     func timeline(for configuration: SelectStationNameIntent, in context: Context) async -> Timeline<FirstLastEntry> {
-        firstLastLog.notice("editable timeline station=\(configuration.stationName, privacy: .public)")
+        firstLastLog.notice("configurable timeline station=\(configuration.stationName, privacy: .public)")
         let now = Date()
-        let base = entry(at: now, stationName: configuration.stationName)
-        // Same refresh cadence as the static provider: every
-        // upcoming first/last moment today, midnight, plus a
-        // 30-minute cadence for 12 hours so the next-train
-        // estimate line stays fresh; .atEnd reloads after.
-        var dates: [Date] = [now]
-        let cal = Calendar.current
-        for line in base.lines {
-            for d in line.dirs {
-                for t in [d.first, d.last] {
-                    if let date = dateToday(for: t, after: now, calendar: cal) {
-                        dates.append(date)
-                    }
-                }
-            }
-        }
-        if let midnight = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: now)) {
-            dates.append(midnight)
-        }
-        var step = now
-        while step < now.addingTimeInterval(12 * 3600) {
-            step = step.addingTimeInterval(30 * 60)
-            dates.append(step)
-        }
-        let entries = Array(Set(dates)).sorted().map { date in
-            FirstLastEntry(date: date,
-                           configured: base.configured,
-                           stationName: base.stationName,
-                           cityName: base.cityName,
-                           lines: base.lines,
-                           stationSwitcher: false,
-                           notFound: base.notFound)
-        }
-        return Timeline(entries: entries, policy: .atEnd)
+        let base = entry(at: now, panelName: configuration.stationName, mutate: true)
+        return Timeline(entries: firstLastTimelineEntries(base: base, now: now),
+                        policy: .atEnd)
     }
 
-    /// Resolve the typed station name against the bundled
-    /// data. Exact match after trimming whitespace; the
-    /// first hit in WidgetData.cityOrder wins (so a name
-    /// shared by several cities resolves to 北京 first).
-    /// No hit → notFound entry (the view shows the typed
-    /// name +「未找到该车站」); never a crash, never
+    /// One entry for a panel value, through the store's
+    /// priority rule. A resolved station carries its
+    /// first/last times; an unresolved typed name becomes
+    /// the notFound entry (typed name +「未找到该车站」,
+    /// buttons still shown) — never a crash, never
     /// invented times.
-    private func entry(at date: Date, stationName raw: String) -> FirstLastEntry {
-        let name = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        if let hit = WidgetData.allStations().first(where: { $0.station == name }) {
+    private func entry(at date: Date, panelName: String, mutate: Bool) -> FirstLastEntry {
+        let resolved = StaticWidgetStationStore.resolve(panelName: panelName, mutate: mutate)
+        if resolved.notFound {
             return FirstLastEntry(date: date,
                                   configured: true,
-                                  stationName: hit.station,
-                                  cityName: WidgetData.cityName(hit.city),
-                                  lines: WidgetData.lines(city: hit.city, station: hit.station))
+                                  stationName: resolved.station,
+                                  cityName: "",
+                                  lines: [],
+                                  stationSwitcher: true,
+                                  notFound: true)
         }
-        firstLastLog.notice("editable station not found name=\(name, privacy: .public)")
         return FirstLastEntry(date: date,
                               configured: true,
-                              stationName: name,
-                              cityName: "",
-                              lines: [],
-                              notFound: true)
-    }
-
-    /// "05:35" -> today's Date at 05:35, or nil when already
-    /// past. Times before 04:00 count as after-midnight
-    /// (tomorrow). Mirrors the static provider's helper.
-    private func dateToday(for time: String?, after now: Date, calendar: Calendar) -> Date? {
-        guard let mins = minutes(of: time) else { return nil }
-        let dayStart = calendar.startOfDay(for: now)
-        var date = dayStart.addingTimeInterval(TimeInterval(mins * 60))
-        if mins < 4 * 60 { date = date.addingTimeInterval(24 * 3600) }
-        return date > now ? date : nil
+                              stationName: resolved.station,
+                              cityName: WidgetData.cityName(resolved.city),
+                              lines: WidgetData.lines(city: resolved.city, station: resolved.station),
+                              stationSwitcher: true)
     }
 }
 
 @available(iOS 17.0, *)
-struct FirstLastEditableWidget: Widget {
+struct FirstLastConfigurableWidget: Widget {
     var body: some WidgetConfiguration {
-        AppIntentConfiguration(kind: "FirstLastEditableWidget",
+        AppIntentConfiguration(kind: "FirstLastStaticWidget",
                                intent: SelectStationNameIntent.self,
-                               provider: FirstLastEditableProvider()) { entry in
+                               provider: FirstLastConfigurableProvider()) { entry in
             FirstLastTrainView(entry: entry)
         }
-        .configurationDisplayName("首末班车·可编辑")
-        .description("长按小组件，在「编辑小组件」里输入车站名，显示该站各线路、各方向的首班车和末班车时间")
+        .configurationDisplayName("首末班车")
+        .description("长按小组件，在「编辑小组件」里输入车站名，或点小组件上的按钮切换车站，显示该站各线路、各方向的首班车和末班车时间")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

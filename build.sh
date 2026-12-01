@@ -277,19 +277,20 @@ plutil -extract CFBundleIdentifier raw "$APPEX_DIR/Info.plist"
 plutil -extract NSExtension.NSExtensionPointIdentifier raw "$APPEX_DIR/Info.plist"
 
 echo "== 2c. Widget button intent metadata (appex) =="
-# The first/last-train widgets (FirstLastTrainWidget.swift)
-# carry two AppIntents defined in the EXTENSION: the static
-# widget's 上一站/下一站 button intent (StaticStationStepIntent)
-# and the editable widget's configuration intent
-# (SelectStationNameIntent — a single String parameter, added
-# 2026-12-01 after the entity-based configurable widget was
-# removed the same day for never receiving its timeline).
-# iOS drives both from the appex's own Metadata.appintents,
-# which a raw swiftc build does not produce — same gap section
-# 2a fills for the app. Without it the widgets still appear in
-# the gallery (WidgetBundle registration lives in the binary),
-# but the buttons cannot run their intent and the editable
-# widget's「编辑小组件」panel has no parameter to edit.
+# The first/last-train widget (FirstLastTrainWidget.swift)
+# carries two AppIntents defined in the EXTENSION: the
+# 上一站/下一站 button intent (StaticStationStepIntent) and
+# the configuration intent (SelectStationNameIntent — a
+# single String parameter, added 2026-12-01 after the
+# entity-based configurable widget was removed the same day
+# for never receiving its timeline; merged into the single
+# first/last-train widget later that day). iOS drives both
+# from the appex's own Metadata.appintents, which a raw
+# swiftc build does not produce — same gap section 2a fills
+# for the app. Without it the widget still appears in the
+# gallery (WidgetBundle registration lives in the binary),
+# but the buttons cannot run their intent and the
+# 「编辑小组件」panel has no parameter to edit.
 #
 # Why #198 produced nothing: the old harvest was a multi-file LINK
 # invocation (no -c), unlike 2a's proven solo `-c` harvest whose
@@ -337,7 +338,7 @@ xcrun appintentsmetadataprocessor \
   --source-file-list "$ROOT/build/obj/widget-sources.txt" \
   --swift-const-vals-list "$ROOT/build/obj/widget-constvals.txt" \
   --force \
-  || echo "WARNING: widget appintentsmetadataprocessor failed - widget App Intents (station-step buttons, editable-widget configuration) will not register"
+  || echo "WARNING: widget appintentsmetadataprocessor failed - widget App Intents (station-step buttons, widget configuration) will not register"
 WIDGET_META_DIR="$APPEX_DIR/Metadata.appintents"
 if [ -d "$WIDGET_META_DIR/Metadata.appintents" ]; then
   cp -R "$WIDGET_META_DIR/Metadata.appintents/." "$WIDGET_META_DIR/"
