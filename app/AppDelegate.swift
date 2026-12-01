@@ -1529,7 +1529,21 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             // Still NO height constraint (the 26E112 lesson stands);
             // reportBarFrame reads the real frame, so --bar-clear
             // follows the new geometry on its own.
-            barConstraints.append(tabBar.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: 3))
+            // Raised to the system position (user 2026-12-02
+            // "比其他App低"): at +3 the capsule sat ~18pt above
+            // the screen bottom, lower than iOS 26 system apps,
+            // whose floating capsule bottom sits ~8pt above the
+            // safe area's bottom edge. The frame bottom now
+            // anchors to the SAFE AREA bottom +13: with the
+            // measured ~21pt frame-to-capsule offset (26E119
+            // above), the visible capsule lands ~8pt above the
+            // safe area line, level with the system floating bar.
+            // (Anchoring the frame itself above the safe area
+            // line would overshoot by that same 21pt.) Landscape
+            // follows automatically through the safe area;
+            // height still unpinned; reportBarFrame still reads
+            // the real frame, so --bar-clear follows.
+            barConstraints.append(tabBar.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: 13))
             // 26E115: on iPhone THIS UITabBar is the visible bottom
             // bar again — the system bar with its own Liquid Glass
             // and sliding selection capsule (see the appearance

@@ -16,40 +16,28 @@ import ActivityKit
 // kind), while the static widget renders fine. Later that
 // day the user asked for the station to be editable in the
 // long-press「编辑小组件」panel, merged into the static
-// widget ("在静态小组件加可编辑") — so there is exactly ONE
-// first/last-train widget again, kind "FirstLastStaticWidget"
-// (unchanged, existing instances migrate in place), in two
-// OS-gated forms: AppIntentConfiguration on iOS 17+ (single
-// String parameter — no entities, avoiding the path the old
-// dynamic widget stalled in) and StaticConfiguration on
-// iOS 16. Only one form is registered per OS version.
+// widget ("在静态小组件加可编辑") as an AppIntentConfiguration
+// form (single String parameter) on iOS 17+. On device
+// (2026-12-02, build #240) that form was ALSO grey — the same
+// configuration-intent reconstruction stall, timeline never
+// delivered. So the widget is back to PURE
+// StaticConfiguration on every OS version (2026-12-02):
+// exactly ONE first/last-train widget, kind
+// "FirstLastStaticWidget" (unchanged, existing instances keep
+// working), display name 首末班车. Station picking is the
+// in-widget 上一站/下一站 buttons only (iOS 17+); iOS 16
+// stays read-only.
 //
-// The OS choice cannot live in the bundle's builder closure:
+// No `if #available` inside the bundle's builder closure:
 // WidgetBundleBuilder implements neither buildEither nor
-// buildLimitedAvailability, so `if #available` inside `body`
-// fails to compile (CI #233: "closure containing control flow
-// statement cannot be used with result builder
-// 'WidgetBundleBuilder'"). The choice therefore lives in
-// widgets() below — a plain method outside the builder —
-// which calls WidgetBundleBuilder.buildBlock directly.
+// buildLimitedAvailability, so control flow inside `body`
+// fails to compile (CI #233). With a single static form
+// there is no OS choice left to make here anyway.
 @main
 struct SubwayWidgets: WidgetBundle {
     var body: some Widget {
-        widgets()
-    }
-
-    // The first/last-train home-screen widget (promoted from
-    // the 2026-11-29 static comparison to the formal widget
-    // on 2026-11-30; editing merged in 2026-12-01). Kind
-    // stays "FirstLastStaticWidget" so existing home-screen
-    // instances keep working across the configuration-type
-    // change; display name is 首末班车 on both forms.
-    private func widgets() -> some Widget {
-        if #available(iOS 17.0, *) {
-            return WidgetBundleBuilder.buildBlock(LiveActivityWidget(), FirstLastConfigurableWidget())
-        } else {
-            return WidgetBundleBuilder.buildBlock(LiveActivityWidget(), FirstLastStaticWidget())
-        }
+        LiveActivityWidget()
+        FirstLastStaticWidget()
     }
 }
 
@@ -135,8 +123,8 @@ func stopsText(_ format: String, _ n: Int) -> String {
 }
 
 // Line badge in the official rectangular plate style (user
-// 2026-12-01): the line's own colour, white border, small
-// corner radius. The name arrives pre-localized ("2号线",
+// 2026-12-01): the line's own colour, small corner radius
+// (white border removed user 2026-12-02 「都不要」). The name arrives pre-localized ("2号线",
 // "昌平线", "Capital Airport Express"…), so the whole string
 // goes on the plate — no number splitting (island space).
 // Text colour follows the plate luminance like the official
@@ -155,11 +143,7 @@ struct TripLineBadge: View {
             .lineLimit(1)
             .padding(.horizontal, 6).padding(.vertical, 2)
             .background(plate)
-            .clipShape(RoundedRectangle(cornerRadius: 4))
-            .overlay(
-                RoundedRectangle(cornerRadius: 4)
-                    .stroke(Color.white, lineWidth: 1)
-            )
+            .clipShape(RoundedRectangle(cornerRadius: 2.5))
             .fixedSize()
     }
 }
@@ -175,7 +159,9 @@ func badgeTextColor(forPlateHex hex: String) -> Color {
     let g = Double((v >> 8) & 0xff) / 255.0
     let b = Double(v & 0xff) / 255.0
     let lum = 0.2126 * r + 0.7152 * g + 0.0722 * b
-    return lum > 0.6 ? .black : .white
+    // Dark text = the official plates' dark navy (#0C2C54,
+    // sampled from the user's reference image 2026-11-29).
+    return lum > 0.6 ? Color(red: 12.0 / 255.0, green: 44.0 / 255.0, blue: 84.0 / 255.0) : .white
 }
 
 // MARK: - Lock Screen (banner)

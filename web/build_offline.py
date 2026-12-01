@@ -240,6 +240,13 @@ html = sub_once(r'/\*__BJ_TRANSFER_CARRIAGE__\*/\{\}', lambda _: bj_car, html, "
 bj_door = (BASE / "transfer-doors-bj.json").read_text(encoding="utf-8")
 assert "</script" not in bj_door, "bj transfer doors json must not contain </script"
 html = sub_once(r'/\*__BJ_TRANSFER_DOORS__\*/\{\}', lambda _: bj_door, html, "bj transfer doors json")
+# L1e. inline the Beijing official inter-station distances
+# (bjmoa.cn 路网车站站间距信息， harvested 2026-12-02; see
+# distances/bj.json + ~/workspace/bjmoa-distances/COVERAGE.md).
+# segKm/edgeKm sum these for Beijing fares when complete.
+bj_distances = (BASE / "distances" / "bj.json").read_text(encoding="utf-8")
+assert "</script" not in bj_distances, "bj distances json must not contain </script"
+html = sub_once(r'/\*__BJ_DISTANCES__\*/\{\}', lambda _: bj_distances, html, "bj distances json")
 html = sub_once(r'/\*__WALK_ICON__\*/', lambda _: walk_b64, html, "walk icon")
 walk_ink_b64 = (BASE / "walk-icon-ink.b64").read_text(encoding="utf-8").strip()
 html = sub_once(r'/\*__WALK_ICON_INK__\*/', lambda _: walk_ink_b64, html, "walk icon ink")

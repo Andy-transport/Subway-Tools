@@ -15,8 +15,9 @@ import SwiftUI
 // Layout mirrors the UIKit card it replaces: 20pt corner radius,
 // 16pt side / 14pt vertical insets, 8pt row spacing, badges at the
 // 26F129 footprint (38pt number, 14pt zh, 9pt en, official line
-// colour, pinned = 2pt ring in the badge text colour, white in
-// dark mode — 26H03/26H08).
+// colour, pinned = white 3.5pt ring, no border otherwise
+// (user 2026-12-02 「都不要」; the pinned ring stays as the
+// only state mark).
 //
 // 26H08 (user 2026-11-29 "把这个改原生"): the two action buttons
 // are real system buttons now — Liquid Glass style (.glass) on
@@ -98,20 +99,24 @@ struct MapStationBadgeView: View {
     var body: some View {
         let bg = mapCardColor(fromHex: line.colorHex) ?? .gray
         let fg = mapCardColor(fromHex: line.textHex) ?? .white
-        // Official rectangular plate (user 2026-12-01): white
-        // border always (thicker when pinned), named lines stack
-        // Chinese over English like the numbered 号线 / Line N.
+        // Official rectangular plate (user 2026-12-01;
+        // proportions re-measured against the official badge
+        // grid 2026-12-02): NO border (user 2026-12-02 final:
+        // 「不要边」); pinned keeps a white 3.5pt ring as the
+        // only state mark — with borderless badges the ring
+        // stays clearly visible. Named lines Chinese over
+        // English, centred like the official plates.
         Group {
             if line.top.isEmpty {
-                VStack(alignment: .leading, spacing: 1) {
+                VStack(alignment: .center, spacing: 1) {
                     Text(line.left)
-                        .font(.system(size: 20, weight: .bold))
+                        .font(.system(size: 24, weight: .bold))
                         .foregroundColor(fg)
                         .lineLimit(1)
                         .fixedSize()
                     if !line.bottom.isEmpty {
                         Text(line.bottom)
-                            .font(.system(size: 9, weight: .semibold))
+                            .font(.system(size: 11, weight: .semibold))
                             .foregroundColor(fg.opacity(0.92))
                             .lineLimit(1)
                             .fixedSize()
@@ -120,18 +125,18 @@ struct MapStationBadgeView: View {
             } else {
                 HStack(spacing: 6) {
                     Text(line.left)
-                        .font(.system(size: 38, weight: .heavy))
+                        .font(.system(size: 46, weight: .bold))
                         .foregroundColor(fg)
                         .lineLimit(1)
                         .fixedSize()
                     VStack(alignment: .leading, spacing: 1) {
                         Text(line.top)
-                            .font(.system(size: 14, weight: .bold))
+                            .font(.system(size: 19, weight: .bold))
                             .foregroundColor(fg)
                             .lineLimit(1)
                             .fixedSize()
                         Text(line.bottom)
-                            .font(.system(size: 9, weight: .semibold))
+                            .font(.system(size: 11.5, weight: .semibold))
                             .foregroundColor(fg.opacity(0.92))
                             .lineLimit(1)
                             .fixedSize()
@@ -139,16 +144,17 @@ struct MapStationBadgeView: View {
                 }
             }
         }
-        .padding(.leading, 10)
-        .padding(.trailing, 11)
-        .padding(.vertical, 3)
+        .padding(.leading, 8)
+        .padding(.trailing, 8)
+        .padding(.vertical, 2)
         .background(bg)
-        .cornerRadius(6)
-        .overlay(
-            RoundedRectangle(cornerRadius: 6)
-                .stroke(line.pinned ? (colorScheme == .dark ? Color.white : fg) : Color.white,
-                        lineWidth: line.pinned ? 3.5 : 2)
-        )
+        .cornerRadius(2.5)
+        .overlay {
+            if line.pinned {
+                RoundedRectangle(cornerRadius: 2.5)
+                    .stroke(Color.white, lineWidth: 3.5)
+            }
+        }
     }
 }
 

@@ -98,6 +98,12 @@ final class TransferEngine {
         if city == "bj", let key = key, ["7", "9", "13", "14", "19", "CP", "AP"].contains(key) {
             return "#0C2C54"
         }
+        // Official badge grid (2026-12-02 check): Beijing 11号线
+        // (ED796B, luma 0.604) carries WHITE text on the official
+        // plate, just past the generic 0.6 threshold.
+        if city == "bj", key == "11" {
+            return "#ffffff"
+        }
         func comp(_ s: Int) -> Double {
             let start = hex.index(hex.startIndex, offsetBy: min(s, hex.count))
             let end = hex.index(start, offsetBy: min(2, hex.distance(from: start, to: hex.endIndex)))
@@ -485,6 +491,44 @@ final class TransferEngine {
         return nil
     }
 
+    /// Strict dominance on (minutes, transfers, km): no worse in
+    /// any of the three and strictly better in at least one. km
+    /// must be known on both sides (routeKm nil = unmeasurable,
+    /// never dominates and is never dominated).
+    static func strictlyDominates(_ a: RouteOption, _ b: RouteOption) -> Bool {
+        guard let ka = a.km, let kb = b.km else { return false }
+        let le = a.minutes <= b.minutes && a.transfers <= b.transfers && ka <= kb
+        let lt = a.minutes < b.minutes || a.transfers < b.transfers || ka < kb
+        return le && lt
+    }
+
+    /// 2026-12-02 (user report: a route worse on time, transfers
+    /// AND distance ranked first in Recommended): stable
+    /// dominance correction applied after the recommended sort.
+    /// Repeatedly emits the first route not strictly dominated by
+    /// any remaining route, so the incoming order is preserved
+    /// except where dominance forces a change — a dominated
+    /// route never ranks ahead of its dominator. (The comparator
+    /// alone cannot express this: pinMatch outranks everything,
+    /// and km is not a sort key.)
+    static func dominanceCorrected(_ list: [RouteOption]) -> [RouteOption] {
+        var remaining = list
+        var out: [RouteOption] = []
+        out.reserveCapacity(list.count)
+        while !remaining.isEmpty {
+            var pick = 0
+            outer: for i in remaining.indices {
+                for j in remaining.indices where j != i {
+                    if strictlyDominates(remaining[j], remaining[i]) { continue outer }
+                }
+                pick = i
+                break
+            }
+            out.append(remaining.remove(at: pick))
+        }
+        return out
+    }
+
     // MARK: findRoutes (candidates + filters + recommended order)
 
     func findRoutes(fromName: String, toName: String) -> [RouteOption] {
@@ -637,6 +681,10 @@ final class TransferEngine {
             if a.minutes != b.minutes { return a.minutes < b.minutes }
             return a.stops < b.stops
         }
+        // 2026-12-02: strict-dominance correction (see
+        // dominanceCorrected) — before the cap, so a dominator
+        // is never sliced off while a dominated route survives.
+        list = TransferEngine.dominanceCorrected(list)
         return Array(list.prefix(6))
     }
 
@@ -781,6 +829,37 @@ final class TransferEngine {
         let lo = min(a, b), hi = max(a, b)
         var pairs: [(String, String)] = []
         for i in lo..<hi { pairs.append((line.stations[i], line.stations[i + 1])) }
+        // Beijing official inter-station distances (bjmoa.cn
+        // 路网车站站间距信息， harvested 2026-12-02; web twin in
+        // template.html segKm): when every pair of the segment
+        // has an official value, sum those (loops take the
+        // shorter official way round); any missing pair falls
+        // through to the pixel estimate below.
+        if city == "bj", let dists = data.bjDistances?[seg.line] {
+            func offSum(_ ps: [(String, String)]) -> Double? {
+                var t = 0.0
+                for (n1, n2) in ps {
+                    guard let m = dists[n1 + "|" + n2] ?? dists[n2 + "|" + n1] else { return nil }
+                    t += Double(m) / 1000
+                }
+                return t
+            }
+            if isLoopLine(seg.line) {
+                let n = line.stations.count
+                var rev: [(String, String)] = []
+                var j = hi
+                while j != lo {
+                    rev.append((line.stations[j], line.stations[(j + 1) % n]))
+                    j = (j + 1) % n
+                }
+                let f = offSum(pairs), r = offSum(rev)
+                if let f = f, let r = r { return min(f, r) }
+                if let f = f { return f }
+                if let r = r { return r }
+            } else if let v = offSum(pairs) {
+                return v
+            }
+        }
         if isLoopLine(seg.line) {
             let n = line.stations.count
             var rev: [(String, String)] = []
@@ -804,6 +883,12 @@ final class TransferEngine {
     }
 
     func edgeKm(_ a: String, _ b: String, _ lineKey: String) -> Double? {
+        // Beijing: official inter-station distance when published
+        // (bjmoa.cn, 2026-12-02); pixel estimate otherwise.
+        if city == "bj",
+           let m = data.bjDistances?[lineKey]?[a + "|" + b] ?? data.bjDistances?[lineKey]?[b + "|" + a] {
+            return Double(m) / 1000
+        }
         guard let p1 = data.stationByName[a], let p2 = data.stationByName[b] else { return nil }
         if (p1.x == 0 && p1.y == 0) || (p2.x == 0 && p2.y == 0) { return nil }
         let px = hypot(p2.x - p1.x, p2.y - p1.y)

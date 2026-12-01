@@ -948,10 +948,15 @@ extension TransferEngine {
         (city == "bj" || city == "sh") ? 3 : 2
     }
 
+    // 2026-12-02 (user): fares display as the single computed
+    // price — the old ±¥1 range (¥10 -> ¥9–11) is gone.
+    // DISPLAY ONLY: the stored point value is untouched, so
+    // odFare uniformity and the cheap sort keep using it.
+    // Function names kept (fareRangeNum/fareRangeText) so all
+    // call sites stay unchanged.
     func fareRangeNum(_ f: Int?) -> String {
         guard let f = f else { return "" }
-        let lo = max(cityMinFare(), f - 1)
-        return String(lo) + "–" + String(f + 1)
+        return String(f)
     }
 
     func fareRangeText(_ f: Int?) -> String {
@@ -1060,6 +1065,10 @@ extension TransferEngine {
                 if a.minutes != b.minutes { return a.minutes < b.minutes }
                 return a.stops < b.stops
             }
+            // 2026-12-02: strict-dominance correction (see
+            // TransferEngine.dominanceCorrected) — Recommended
+            // only; the other tabs keep their own keys.
+            list = TransferEngine.dominanceCorrected(list)
         }
         return list
     }

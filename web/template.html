@@ -183,6 +183,7 @@
 			window.BJ_VT_EXITS = /*__BJ_VT_EXITS__*/[];
 			window.BJ_TRANSFER_CARRIAGE = /*__BJ_TRANSFER_CARRIAGE__*/{};
 			window.BJ_TRANSFER_DOORS = /*__BJ_TRANSFER_DOORS__*/{};
+			window.BJ_DISTANCES = /*__BJ_DISTANCES__*/{};
 			window.SY_TRANSFERS = /*__SY_TRANSFERS__*/{};
 			window.SH_TRANSFERS = /*__SH_TRANSFERS__*/{};
 			window.HB_TRANSFERS = /*__HB_TRANSFERS__*/{};
@@ -704,18 +705,11 @@
 		.tr-sug-lines .ln-badge { height: auto; }
 		.tr-sug-line { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 6px; color: #fff; font-size: 12px; font-weight: 700; }
 		.tr-line-pick { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 6px; color: #fff; font-size: 12px; font-weight: 700; flex: none; cursor: pointer; }
-		/* 26E121 G: a pinned line's badge is marked (the suggestion
-		   row's badge for the locked line, and the field badge
-		   itself, which only renders while a line is pinned).
-		   26H03 (user 2026-11-29): the mark is ONLY an outline
-		   ring in the badge's own text colour — the green ✓ disc
-		   is gone. The native pills mirror it with a border ring
-		   (AppDelegate applyBadges / makeMapBadge). */
-		.ln-badge.locked { box-shadow: inset 0 0 0 2px currentColor; }
-		/* 26H08: in dark mode the ring goes white — a dark-blue text
-		   colour (Beijing 7/9/13/14/19...) vanished into the dark
-		   background (user 2026-11-29). Native mirrors this. */
-		html.dark .ln-badge.locked { box-shadow: inset 0 0 0 2px #fff; }
+		/* 26E121 G/26H03/26H08: a pinned line's badge used to carry
+		   an inset outline ring (.ln-badge.locked). Removed
+		   2026-12-02 (user 「都不要」 — no badge frames anywhere;
+		   the native LineBadgeView locked ring went too). The
+		   .locked class may still be emitted but draws nothing. */
 		/* 26E123 ⑧: the line-map station card (tap a station on the
 		   map). Its line pills are the suggestion-row badges verbatim
 		   (same .ln-badge markup, same .locked outline ring). */
@@ -1751,11 +1745,11 @@
 		html.dark .more-new-row { color: #ddd; border-color: rgba(255,255,255,0.08); }
 		.more-up-row { display: flex; align-items: center; gap: 10px; padding: 10px 2px; font-size: 15px; border-bottom: 1px solid rgba(0,0,0,0.06); }
 		.more-up-row:last-child { border-bottom: none; }
-		.more-up-badge { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border: 1.5px solid #fff; border-radius: 5px; line-height: 1.1; }
-		.more-up-badge .ln-num { font-size: 16px; font-weight: 800; line-height: 1; }
+		.more-up-badge { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 7px; border-radius: 2px; line-height: 1.1; }
+		.more-up-badge .ln-num { font-size: 19px; font-weight: 700; line-height: 1; }
 		.more-up-badge .ln-txt { display: flex; flex-direction: column; line-height: 1.15; }
-		.more-up-badge .ln-zh { font-size: 9px; font-weight: 700; }
-		.more-up-badge .ln-en { font-size: 6.5px; font-weight: 600; opacity: 0.92; }
+		.more-up-badge .ln-zh { font-size: 8.5px; font-weight: 700; }
+		.more-up-badge .ln-en { font-size: 6px; font-weight: 600; opacity: 0.92; }
 		.more-up-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 		.more-up-name { font-weight: 600; color: #222; }
 		.more-up-meta { font-size: 12px; color: #888; margin-top: 2px; }
@@ -1965,10 +1959,10 @@
 		.tr-field-col { flex: 1; min-width: 0; display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 10px; row-gap: 6px; }
 		.tr-field-line1 { display: flex; align-items: center; gap: 10px; flex: 0 1 auto; min-width: 0; }
 		.tr-field-lines { display: flex; gap: 4px; flex-wrap: wrap; flex: 0 0 auto; }
-		.tr-field-lines .ln-badge { padding: 5px 10px 5px 9px; gap: 6px; border-width: 1.5px; border-radius: 5px; height: auto; flex: none; }
-		.tr-field-lines .ln-num { font-size: 16px; }
-		.tr-field-lines .ln-zh { font-size: 10.5px; }
-		.tr-field-lines .ln-en { font-size: 7.5px; }
+		.tr-field-lines .ln-badge { padding: 4px 8px 4px 7px; gap: 4px; border-radius: 2px; height: auto; flex: none; }
+		.tr-field-lines .ln-num { font-size: 21px; }
+		.tr-field-lines .ln-zh { font-size: 9px; }
+		.tr-field-lines .ln-en { font-size: 6px; }
 		.tr-field-lines .ln-badge.named { padding: 6px 10px; }
 		.tr-field-lines .ln-badge.named .ln-zh { font-size: 16px; }
 		/* 26H03 (user 2026-11-29, 草桥 3 lines): stations with 3+
@@ -2338,28 +2332,30 @@
 		   号线 / Line X stacked on the right. Background + text colour
 		   come from the line data (inline :style); text is white except
 		   on very light line colours, where the data gives dark text. */
-		.ln-badge { display: inline-flex; align-items: center; gap: 10px; height: auto; min-width: 0; padding: 10px 18px 10px 16px; border: 2px solid #fff; border-radius: 6px; line-height: 1.1; }
-		.ln-num { font-size: 54px; font-weight: 800; line-height: 1; }
+		.ln-badge { display: inline-flex; align-items: center; gap: 10px; height: auto; min-width: 0; padding: 8px 14px 8px 12px; border-radius: 4px; line-height: 1.1; }
+		.ln-num { font-size: 58px; font-weight: 700; line-height: 1; }
 		.ln-txt { display: flex; flex-direction: column; line-height: 1.15; }
-		.ln-zh { font-size: 20px; font-weight: 700; }
-		.ln-en { font-size: 11px; font-weight: 600; opacity: 0.92; }
+		.ln-zh { font-size: 26px; font-weight: 700; }
+		.ln-en { font-size: 14px; font-weight: 600; opacity: 0.92; }
 		/* 26E112 (user, all cities): the timetable line-picker badge
 		   takes the SAME compact spec as the station-search
-		   suggestion badge (.tr-sug-lines above, the 26E110 size):
-		   numeral 16px, 号线 10.5px, Line X 7.5px, padding 5/10,
-		   radius 8, gap 6 — rendered height ≈31px, matching the
-		   suggestion rows exactly. The timetable detail header
+		   suggestion badge (.tr-sug-lines above, the 26E110 size).
+		   Spec re-measured against the official badge grid
+		   2026-12-02 (no border, near-square corners, dominant
+		   numeral): numeral 21px, 号线 9px, Line X 6px, padding
+		   4/8, radius 2, gap 4 — rendered height ≈29px, matching
+		   the suggestion rows exactly. The timetable detail header
 		   shares .tt-badge and follows the same spec. nowrap keeps
 		   long named lines on one line so a badge can never stretch
 		   its row. */
-		.tt-badge.ln-badge { padding: 5px 10px 5px 9px; border-width: 1.5px; border-radius: 5px; gap: 6px; white-space: nowrap; }
-		.tt-badge.ln-badge .ln-num { font-size: 16px; }
-		.tt-badge.ln-badge .ln-zh { font-size: 10.5px; }
-		.tt-badge.ln-badge .ln-en { font-size: 7.5px; }
-		.ropt-line.ln-badge, .tr-chip.ln-badge { padding: 4px 9px; gap: 6px; border-width: 1.5px; border-radius: 5px; height: auto; }
-		.ropt-line.ln-badge .ln-num, .tr-chip.ln-badge .ln-num { font-size: 19px; }
+		.tt-badge.ln-badge { padding: 4px 8px 4px 7px; border-radius: 2px; gap: 4px; white-space: nowrap; }
+		.tt-badge.ln-badge .ln-num { font-size: 21px; }
+		.tt-badge.ln-badge .ln-zh { font-size: 9px; }
+		.tt-badge.ln-badge .ln-en { font-size: 6px; }
+		.ropt-line.ln-badge, .tr-chip.ln-badge { padding: 4px 8px; gap: 5px; border-radius: 2px; height: auto; }
+		.ropt-line.ln-badge .ln-num, .tr-chip.ln-badge .ln-num { font-size: 24px; }
 		.ropt-line.ln-badge .ln-zh, .tr-chip.ln-badge .ln-zh { font-size: 10.5px; }
-		.ropt-line.ln-badge .ln-en, .tr-chip.ln-badge .ln-en { font-size: 7.5px; }
+		.ropt-line.ln-badge .ln-en, .tr-chip.ln-badge .ln-en { font-size: 7px; }
 		/* Candidate-row badge size (26E110, user: the badges in the
 		   station picker were as tall as the row itself). Scoped to
 		   .tr-sug-lines ONLY: the base .ln-badge (54px numeral) is
@@ -2371,10 +2367,10 @@
 		   gap 10->6. Placed AFTER the base rule so it wins on both
 		   specificity (0,2,0 > 0,1,0) and source order.
 		   Rendered height = max(16, (10.5+7.5)*1.15) + 2*5 ≈ 30.7px. */
-		.tr-sug-lines .ln-badge { padding: 5px 10px 5px 9px; gap: 6px; border-width: 1.5px; border-radius: 5px; }
-		.tr-sug-lines .ln-badge .ln-num { font-size: 16px; }
-		.tr-sug-lines .ln-badge .ln-zh { font-size: 10.5px; }
-		.tr-sug-lines .ln-badge .ln-en { font-size: 7.5px; }
+		.tr-sug-lines .ln-badge { padding: 4px 8px 4px 7px; gap: 4px; border-radius: 2px; }
+		.tr-sug-lines .ln-badge .ln-num { font-size: 21px; }
+		.tr-sug-lines .ln-badge .ln-zh { font-size: 9px; }
+		.tr-sug-lines .ln-badge .ln-en { font-size: 6px; }
 		.tr-sug-lines .ln-badge.named { padding: 6px 10px; }
 		.tr-sug-lines .ln-badge.named .ln-zh { font-size: 16px; }
 		/* Named lines (no number: 西郊线, S1线, 大兴机场线...): official
@@ -2382,16 +2378,16 @@
 		   below, like the numbered 号线 / Line N column. The name sits
 		   in .ln-num (26E114), so named .ln-num gets its own sizes per
 		   badge tier instead of the big numeral size. */
-		.ln-badge.named { flex-direction: column; align-items: flex-start; gap: 0; }
-		.ln-badge.named .ln-txt { flex-direction: column; align-items: flex-start; gap: 0; }
+		.ln-badge.named { flex-direction: column; align-items: center; gap: 0; }
+		.ln-badge.named .ln-txt { flex-direction: column; align-items: center; gap: 0; }
 		.ln-badge.named .ln-num { font-size: 30px; }
 		.tt-badge.ln-badge.named .ln-num { font-size: 13px; }
 		.ropt-line.ln-badge.named .ln-num, .tr-chip.ln-badge.named .ln-num { font-size: 15px; }
 		.tr-sug-lines .ln-badge.named .ln-num { font-size: 13px; }
 		.tr-field-lines .ln-badge.named .ln-num { font-size: 13px; }
 		.tr-field-lines.many .ln-badge.named .ln-num, .tr-sug-row.many .ln-badge.named .ln-num { font-size: 12px; }
-		.more-up-badge.named { flex-direction: column; align-items: flex-start; gap: 0; height: auto; padding: 3px 9px; }
-		.more-up-badge.named .ln-txt { flex-direction: column; align-items: flex-start; gap: 0; }
+		.more-up-badge.named { flex-direction: column; align-items: center; gap: 0; height: auto; padding: 3px 9px; }
+		.more-up-badge.named .ln-txt { flex-direction: column; align-items: center; gap: 0; }
 		.more-up-badge.named .ln-num { font-size: 12px; }
 		.ln-badge.named .ln-zh { font-size: 54px; font-weight: 800; line-height: 1; }
 		.tt-badge.ln-badge.named { padding: 6px 10px; }
@@ -3007,7 +3003,7 @@
 					</div>
 					<div class="more-loc-hint" v-if="locPermHint">{{ t('more.loc.hint') }}</div>
 					<div class="more-row" @click="openSubPage('showPrivacySub')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_PRIVACY__*/" alt=""><span>{{ t('more.privacy') }}</span><span class="more-chev">›</span></div>
-					<div class="more-row" @click="relSel = -1; openSubPage('showWhatsNewSub')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_FEATURES__*/" alt=""><span>{{ t('more.whatsnew.title') }}</span><span class="more-row-value">1.1.1</span><span class="more-chev">›</span></div>
+					<div class="more-row" @click="relSel = -1; openSubPage('showWhatsNewSub')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_FEATURES__*/" alt=""><span>{{ t('more.whatsnew.title') }}</span><span class="more-row-value">1.1.0</span><span class="more-chev">›</span></div>
 					<div class="more-row" @click="openSubPage('showUpcomingSub')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_UPCOMING__*/" alt=""><span>{{ t('more.upcoming') }}</span><span class="more-row-value">{{ t('more.upcoming.count', {n: currentCityUpcoming().length}) }}</span><span class="more-chev">›</span></div>
 					<div class="more-row" @click="openSubPage('showRankingSub')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_MILEAGE__*/" alt=""><span>{{ t('more.ranking') }}</span><span class="more-chev">›</span></div>
 					<div class="more-row" @click="openSubPage('showFlowSub'); flowSel = city"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_FLOW__*/" alt=""><span>{{ t('more.flow') }}</span><span class="more-chev">›</span></div>
@@ -3237,7 +3233,7 @@
 						 tap-to-reveal-build behaviour. -->
 					<div class="more-card">
 						<div class="more-row"><span>{{ t('app.name') }}</span></div>
-						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.1.1 (26A01)' : '1.1.1'}) }}</span></div>
+						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.1.0 (26A02)' : '1.1.0'}) }}</span></div>
 					</div>
 					<div class="more-card">
 						<div class="more-row" @click="openAppearance"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_APPEARANCE__*/" alt=""><span>{{ t('more.appearance') }}</span><span class="more-chev">›</span></div>
@@ -3377,7 +3373,7 @@
 						<img class="more-about-icon" :src="appIconNow" alt="">
 						<div class="more-about-name">{{ t('app.name') }}</div>
 						<div class="more-about-tag">{{ t('more.about.desc') }}</div>
-						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.1.1 (26A01)' : '1.1.1'}) }}</div>
+						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.1.0 (26A02)' : '1.1.0'}) }}</div>
 					</div>
 					<div class="more-disclaimer">{{ t('more.about.disclaimer') }}</div>
 					<div class="more-card">
@@ -3657,7 +3653,7 @@ var I18N = {
   'tr.badge.early': ['早', '早', 'Fast'],
   'tr.badge.few': ['短', '短', 'Short'],
   'tr.badge.cheap': ['省', '省', 'Cheap'],
-  'tr.fare.est': ['预计 ¥{n}', '預計 ¥{n}', 'Est. ¥{n}'],
+  'tr.fare.est': ['¥{n}', '¥{n}', '¥{n}'],
   'tr.fare.cont': ['票价连续计费', '票價連續計費', 'Continuous fare'],
   'tr.fare.nocont': ['票价不连续计费', '票價不連續計費', 'Non-continuous fare'],
   'tr.fare.virtual': ['虚拟换乘需出站', '虛擬換乘需出站', 'Virtual transfer: exit station'],
@@ -3954,7 +3950,7 @@ var I18N = {
   'more.bugfix': ['问题修复', '問題修復', 'Bug Fixes'],
   'more.new.features': ['新功能', '新功能', 'New Features'],
   'more.new.improvements': ['改进', '改進', 'Improvements'],
-  'more.whatsnew.date': ['2026年12月1日', '2026年12月1日', '1 Dec 2026'],
+  'more.whatsnew.date': ['2026年12月2日', '2026年12月2日', '2 Dec 2026'],
   'more.fix.1': ['搜索按钮颜色不再溢出胶囊', '搜尋按鈕顏色不再溢出膠囊', 'Search button colour no longer bleeds past the capsule'],
   'more.fix.2': ['重进 App 后不再默认回到北京', '重進 App 後不再預設回到北京', 'Reopening no longer resets the city to Beijing'],
   'more.fix.3': ['修复切换城市时闪现旧界面的问题', '修復切換城市時閃現舊介面的問題', 'Fixed the old interface flashing during a city switch'],
@@ -4798,6 +4794,7 @@ function titlePy(py) {
 						bjVtExits: (window.BJ_VT_EXITS || []),
 						bjTransferCarriage: (window.BJ_TRANSFER_CARRIAGE || {}),
 						bjTransferDoors: (window.BJ_TRANSFER_DOORS || {}),
+						bjDistances: (window.BJ_DISTANCES || {}),
 						walkIcon: (window.WALK_ICON || ''),
 						walkIconInk: (window.WALK_ICON_INK || ''),
 						travelerIcon: (window.TRAVELER_ICON || ''),
@@ -5307,6 +5304,13 @@ function titlePy(py) {
 						relSel: -1,
 						verFull: false,
 						releaseNotes: [
+							{ v: '1.1.0 (26A02)', date: '2026-12-02', lines: [
+							['京港地铁全天时刻表：京港地铁 4、14、16、17 号线接入官网（mtr.bj.cn）逐班时刻表，下一班按真实班次显示，区间车标注终点站', '京港地鐵全天時刻表：京港地鐵 4、14、16、17 號線接入官網（mtr.bj.cn）逐班時刻表，下一班按真實班次顯示，區間車標註終點站', 'MTR Beijing full timetable: Lines 4, 14, 16 and 17 now use the official per-train timetable from MTR Beijing (mtr.bj.cn) — next trains show real departures, with short workings marked by their terminus'],
+							['北京票价里程改用官方站间距：北京的票价按北京市轨道交通运营管理有限公司（bjmoa.cn）公布的官方站间距计算，不再用地图坐标推算', '北京票價里程改用官方站間距：北京的票價按北京市軌道交通運營管理有限公司（bjmoa.cn）公佈的官方站間距計算，不再用地圖座標推算', 'Beijing fares now use official station spacing: fares are computed from the official inter-station distances published by Beijing Metro Operations (bjmoa.cn) instead of map-derived estimates'],
+							['票价显示准确价格：路线结果不再显示价格区间，直接显示算出的准确票价', '票價顯示準確價格：路線結果不再顯示價格區間，直接顯示算出的準確票價', 'Exact fares: route results now show the exact computed fare instead of a price range'],
+							['车站通长修复：竖线在换乘站和普通站之间错位断开的问题修好了，换乘站图标按官方图标重画', '車站通長修復：豎線在換乘站和普通站之間錯位斷開的問題修好了，換乘站圖標按官方圖標重畫', 'Line Diagram fixes: the vertical line no longer breaks between interchange and ordinary stations, and the transfer icon is redrawn to match the official symbol'],
+							['线路徽章去掉白边：所有线路徽章不再带白色描边', '線路徽章去掉白邊：所有線路徽章不再帶白色描邊', 'Line badges: the white outline is removed from all line badges'],
+						] },
 							{ v: '1.1.1 (26A01)', date: '2026-12-01', lines: [
 							['北京全量时刻表：北京 19 条线接入官网逐班时刻表，下一班按真实班次显示（区间车有标注），车站页可展开全天时刻表（工作日/双休日）；车站出入口和服务设施也补上了', '北京全量時刻表：北京 19 條線接入官網逐班時刻表，下一班按真實班次顯示（區間車有標註），車站頁可展開全天時刻表（工作日/雙休日）；車站出入口和服務設施也補上了', 'Beijing full timetable: 19 Beijing lines now use the official per-train timetable — next trains show real departures (short workings marked), station pages expand to the full-day timetable (weekday/weekend), and station exits and facilities are included'],
 							['车站地图：线路图页左上角可切换线路图、配线图和地图，地图用 Apple 地图显示线路与车站，点站看首末班、出入口和服务设施，可直接设为出发站或到达站', '車站地圖：線路圖頁左上角可切換線路圖、配線圖和地圖，地圖用 Apple 地圖顯示線路與車站，點站看首末班、出入口和服務設施，可直接設為出發站或到達站', 'Station Map: switch between Line Map, Track Layout and Map from the top-left of the map page — the map uses Apple Maps, tap a station for first/last trains, exits and facilities, or set it as origin/destination'],
@@ -5935,7 +5939,12 @@ function titlePy(py) {
 						// sheet scroll reset).
 						this.showCitySub = false;
 						if (this.city === 'bj') {
-							if (changed) this.switchCity('bj', true);
+							// 2026-12-02: keepTab — a same-city type
+							// re-apply is not a city switch, so the
+							// 26E109 transfer landing must not fire
+							// (it threw the map-tab type menu onto
+							// the 换乘 tab whenever the type changed).
+							if (changed) this.switchCity('bj', true, true);
 						} else {
 							this.switchCityKeepSettings('bj');
 						}
@@ -6484,12 +6493,18 @@ function titlePy(py) {
 						x += (this._edgeDragDx || 0);
 						h.postMessage({ x: x, y: y, width: w, height: hh, title: this.transitLabel, icon: this.transitIcon || this.cityLogoFor(this.city) || '' });
 					},
-					switchCity(c, force) {
+					switchCity(c, force, keepTab) {
 						// force (build 63): relaunch restore passes true so
 						// the saved city's map/stations/routes are applied
 						// even when c === this.city (data() already restored
 						// the city name). Normal user switches pass nothing
 						// and keep the early return.
+						// keepTab (2026-12-02): same-city re-applies that
+						// are NOT city switches (pickBjMapType re-applying
+						// the Beijing map after a 线路图/配线图 type pick)
+						// pass true so the 26E109 transfer landing below
+						// is skipped — switching map TYPE must stay on
+						// the current tab.
 						if (c === this.city && !force) return;
 						// 26H04: a city switch is a fresh visit for the
 						// not-downloaded prompt.
@@ -6781,7 +6796,11 @@ function titlePy(py) {
 						// the native city menu, search history, launch
 						// restore), so this one line covers them all.
 						// Was setTab('map') until 26E108.
-						this.setTab('transfer');
+						// 2026-12-02: keepTab re-applies (same-city map
+						// type picks) skip the landing — the user is
+						// switching the map TYPE, not the city, and
+						// must stay on the current tab.
+						if (!keepTab) this.setTab('transfer');
 						// Persist the city (build 37): relaunch opens on this
 						// city and shows that city's splash. No splash flash
 						// here — switching cities must not show the launch page.
@@ -7172,6 +7191,10 @@ function titlePy(py) {
 						// dark-blue text (#0C2C54, sampled from the
 						// user's reference image) instead of black.
 						if (this.city === 'bj' && key && ['7', '9', '13', '14', '19', 'CP', 'AP'].indexOf(String(key)) >= 0) return '#0C2C54';
+						// Official badge grid (2026-12-02 check): Beijing 11号线
+						// (ED796B, luma 0.604) carries WHITE text on the official
+						// plate, just past the generic 0.6 threshold.
+						if (this.city === 'bj' && String(key) === '11') return '#ffffff';
 						var r = parseInt(hex.substr(0, 2), 16), g = parseInt(hex.substr(2, 2), 16), b = parseInt(hex.substr(4, 2), 16);
 						var lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 						return lum > 0.6 ? '#1a1a1a' : '#ffffff';
@@ -7560,7 +7583,7 @@ function titlePy(py) {
 								if (this.showStructure) { /* no strip title */ }
 								else if (this.tab === 'more') {
 									if (this.showCitySub) expT = this.t('more.switchCity');
-								else if (this.showWhatsNewSub) expT = (this.relSel >= 0) ? this.t('more.whatsnew.title') : this.t('more.whatsnew', {v: '1.1.1'});
+								else if (this.showWhatsNewSub) expT = (this.relSel >= 0) ? this.t('more.whatsnew.title') : this.t('more.whatsnew', {v: '1.1.0'});
 									else if (this.showLocSub) expT = this.t('more.loc');
 									else if (this.showAboutSub) expT = this.t('more.about');
 									else if (this.showProfileSub) expT = this.t('profile.title');
@@ -8473,23 +8496,20 @@ function titlePy(py) {
 						if (amt == null) return cont;
 						return this.t('tr.fare.est', { n: this.fareRangeNum(amt) }) + ' \u00b7 ' + cont;
 					},
-					// 26E120 E: fares are estimates — every
-					// user-visible fare renders as a ±¥1 range
-					// (¥10 -> ¥9–11). DISPLAY ONLY: the stored
-					// point value is untouched, so odFare
-					// uniformity, the cheap sort and the
-					// isCheap badge keep using it. The range
-					// floor never drops below the city's own
-					// minimum fare — ¥3 in Beijing / Shanghai
-					// (their ladders' first band), ¥2 in every
-					// other city (also the fallback).
+					// 2026-12-02 (user): fares display as the single
+					// computed price — the old ±¥1 range (26E120 E:
+					// ¥10 -> ¥9–11) is gone. DISPLAY ONLY: the stored
+					// point value is untouched, so odFare uniformity,
+					// the cheap sort and the isCheap badge keep using
+					// it. Function names kept (fareRangeNum/
+					// fareRangeText) so all call sites stay unchanged.
+					// cityMinFare kept for parity (no longer used).
 					cityMinFare() {
 						return (this.city === 'bj' || this.city === 'sh') ? 3 : 2;
 					},
 					fareRangeNum(f) {
 						if (f == null) return '';
-						var lo = Math.max(this.cityMinFare(), f - 1);
-						return lo + '–' + (f + 1);
+						return String(f);
 					},
 					fareRangeText(f) {
 						return f == null ? '' : '¥' + this.fareRangeNum(f);
@@ -8553,6 +8573,36 @@ function titlePy(py) {
 						}
 						var lo = Math.min(a, b), hi = Math.max(a, b), pairs = [];
 						for (var i = lo; i < hi; i++) pairs.push([line.stations[i], line.stations[i + 1]]);
+						// Beijing official inter-station distances (bjmoa.cn
+						// 路网车站站间距信息， harvested 2026-12-02; Swift twin
+						// in TransferEngine.segKm): when every pair of the
+						// segment has an official value, sum those (loops
+						// take the shorter official way round); any missing
+						// pair falls through to the pixel estimate below.
+						if (self.city === 'bj' && self.bjDistances && self.bjDistances[seg.line]) {
+							var dists = self.bjDistances[seg.line];
+							var offSum = function(ps) {
+								var t = 0;
+								for (var k2 = 0; k2 < ps.length; k2++) {
+									var m = dists[ps[k2][0] + '|' + ps[k2][1]];
+									if (m == null) m = dists[ps[k2][1] + '|' + ps[k2][0]];
+									if (m == null) return null;
+									t += m / 1000;
+								}
+								return t;
+							};
+							if (self.isLoopLine(seg.line)) {
+								var n2 = line.stations.length, rev2 = [], j2 = hi;
+								while (j2 !== lo) { rev2.push([line.stations[j2], line.stations[(j2 + 1) % n2]]); j2 = (j2 + 1) % n2; }
+								var f2 = offSum(pairs), r2 = offSum(rev2);
+								if (f2 != null && r2 != null) return Math.min(f2, r2);
+								if (f2 != null) return f2;
+								if (r2 != null) return r2;
+							} else {
+								var v2 = offSum(pairs);
+								if (v2 != null) return v2;
+							}
+						}
 						if (this.isLoopLine(seg.line)) {
 							var n = line.stations.length, rev = [], j = hi;
 							while (j !== lo) { rev.push([line.stations[j], line.stations[(j + 1) % n]]); j = (j + 1) % n; }
@@ -8939,6 +8989,14 @@ function titlePy(py) {
 					// interval midpoint). null when either station has
 					// no coordinates (Shenyang: x/y are 0 there).
 					edgeKm(a, b, lineKey) {
+						// Beijing: official inter-station distance when
+						// published (bjmoa.cn, 2026-12-02); pixel
+						// estimate otherwise.
+						if (this.city === 'bj' && this.bjDistances && this.bjDistances[lineKey]) {
+							var dm = this.bjDistances[lineKey][a + '|' + b];
+							if (dm == null) dm = this.bjDistances[lineKey][b + '|' + a];
+							if (dm != null) return dm / 1000;
+						}
 						var p1 = null, p2 = null;
 						for (var i = 0; i < this.stations.length; i++) {
 							if (this.stations[i].n === a) p1 = this.stations[i];
@@ -12566,6 +12624,11 @@ function titlePy(py) {
 							var ga = a.minutes <= recMin * 2 ? 0 : 1, gb = b.minutes <= recMin * 2 ? 0 : 1;
 							return (b.pinMatch ? 1 : 0) - (a.pinMatch ? 1 : 0) || ga - gb || a.transfers - b.transfers || a.minutes - b.minutes || a.stops - b.stops;
 						});
+						// 2026-12-02: strict-dominance correction
+						// (see dominanceCorrected) — before the
+						// cap, so a dominator is never sliced off
+						// while a dominated route survives.
+						list = self.dominanceCorrected(list);
 						return list.slice(0, 6);
 					},
 					routeKm(r) {
@@ -13508,6 +13571,40 @@ function titlePy(py) {
 						return this.routeList.length > 0 && this.routeList.every(function(r) { return !self.routeOperable(r); });
 					},
 					glassMaster() { return Math.round((this.glass.tab + this.glass.general + this.glass.query) / 3); },
+					// 2026-12-02 (user report: a route worse on
+					// time, transfers AND distance ranked first
+					// in Recommended): stable strict-dominance
+					// correction for the Recommended order. A
+					// route no worse on minutes, transfers and
+					// km (better in at least one) must never
+					// rank behind the route it dominates.
+					// Repeatedly emit the first route not
+					// strictly dominated by any remaining one,
+					// preserving the incoming order except
+					// where dominance forces a change. km must
+					// be known on both sides. (The comparator
+					// alone cannot express this: pinMatch
+					// outranks everything, km is not a key.)
+					dominanceCorrected(list) {
+						var dom = function(a, b) {
+							if (a.km == null || b.km == null) return false;
+							var le = a.minutes <= b.minutes && a.transfers <= b.transfers && a.km <= b.km;
+							var lt = a.minutes < b.minutes || a.transfers < b.transfers || a.km < b.km;
+							return le && lt;
+						};
+						var rest = list.slice(), out = [];
+						while (rest.length) {
+							var pick = 0;
+							outer: for (var i = 0; i < rest.length; i++) {
+								for (var j = 0; j < rest.length; j++) {
+									if (j !== i && dom(rest[j], rest[i])) continue outer;
+								}
+								pick = i; break;
+							}
+							out.push(rest.splice(pick, 1)[0]);
+						}
+						return out;
+					},
 					sortedRoutes() {
 						var list = this.routeList.slice();
 						var tab = this.routeTab;
@@ -13530,6 +13627,11 @@ function titlePy(py) {
 								var ga = a.minutes <= minMin * 2 ? 0 : 1, gb = b.minutes <= minMin * 2 ? 0 : 1;
 								return pinFirst(a, b) || ga - gb || a.transfers - b.transfers || a.minutes - b.minutes || a.stops - b.stops;
 							});
+							// 2026-12-02: strict-dominance
+							// correction (see dominanceCorrected)
+							// — Recommended only; the other tabs
+							// keep their own keys.
+							list = this.dominanceCorrected(list);
 						}
 						return list;
 					}

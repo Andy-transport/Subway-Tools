@@ -371,12 +371,25 @@ struct LineDiagramView: View {
                                 .minimumScaleFactor(0.7)
                         }
                     }
-                    .offset(x: -17)
+                    // Layout x of this section is dotColumn(34) +
+                    // spacing(10) right of the dot column's left
+                    // edge; shifting back 27 (= 34/2 + 10) puts the
+                    // bar's left edge exactly on the dot centre,
+                    // under the interchange icon (user rule).
+                    .offset(x: -27)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .zIndex(0)
                 }
             }
-            .frame(minHeight: 64)
+            // Every row must span the full width: without this,
+            // normal-station rows (name + dot only, 172pt) get
+            // centred by the LazyVStack while interchange rows
+            // (transfer bar, maxWidth .infinity) stretch full
+            // width, so the vertical line sat at two different
+            // x positions and looked broken (user 2026-12-02).
+            // Full-width rows keep the fixed 128pt name column
+            // and 34pt dot column at the same x on every row.
+            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -409,44 +422,76 @@ struct LineDiagramView: View {
     }
 }
 
-/// Official interchange pictogram: black ring + white disc + two
-/// curved arrows (geometry matched to the signage artwork in
-/// ~/workspace/bj-line-diagrams: ring r46 stroke 7, arcs r23.9
-/// with arrowheads, in a 100-unit box).
+/// Official interchange pictogram, transcribed 1:1 from the
+/// vector extracted from the user's official-icon photo
+/// (~/workspace/bj-line-diagrams/transfer-icon.svg, viewBox
+/// 0 0 100 100): white disc r50, black annulus r50/r42.32
+/// (even-odd fill, as in the SVG), and two FILLED curved
+/// arrows. The previous version stroked thin arcs and did not
+/// look like the official icon (user 2026-12-02); every part
+/// here is a filled shape with the SVG's own geometry.
 struct InterchangeIcon: View {
     var body: some View {
         ZStack {
             Circle().fill(Color.white)
-            InterchangeGlyph()
-                .stroke(Color.black, style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
-            Circle().stroke(Color.black, lineWidth: 2.2)
+            InterchangeRing()
+                .fill(Color.black, style: FillStyle(eoFill: true))
+            InterchangeArrows()
+                .fill(Color.black)
         }
     }
 }
 
-private struct InterchangeGlyph: Shape {
+/// Black annulus (SVG path 1): outer circle r50 minus inner
+/// circle r42.32, centre (50,50), filled even-odd.
+private struct InterchangeRing: Shape {
     func path(in rect: CGRect) -> Path {
         let s = rect.width / 100
-        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+        var p = Path()
+        p.addEllipse(in: rect)
+        let inset = (50 - 42.32) * s
+        p.addEllipse(in: rect.insetBy(dx: inset, dy: inset))
+        return p
+    }
+}
+
+/// The two curved arrows (SVG paths 2 and 3, filled black).
+/// `arrow1` holds SVG path 2's polygon vertices verbatim in
+/// the 100-unit box; path 3 is path 2 rotated 180° about the
+/// centre (verified exact against the SVG), so it is generated
+/// by rotating the same vertices.
+private struct InterchangeArrows: Shape {
+    private static let arrow1: [(CGFloat, CGFloat)] = [
+        (46.78, 22.90), (50.74, 22.88), (52.95, 23.41), (53.57, 23.80),
+        (53.91, 24.28), (54.06, 24.99), (53.96, 25.72), (53.57, 26.34),
+        (52.95, 26.77), (49.11, 28.07), (46.98, 29.25), (44.49, 31.24),
+        (42.33, 33.59), (40.38, 36.67), (38.39, 41.61), (37.61, 45.92),
+        (37.52, 49.26), (37.68, 50.87), (37.92, 51.17), (38.33, 51.28),
+        (42.97, 50.01), (44.91, 49.93), (45.54, 50.31), (46.08, 51.01),
+        (46.19, 51.74), (46.03, 52.46), (45.73, 52.97), (41.75, 57.14),
+        (36.55, 62.23), (32.77, 66.19), (31.64, 66.91), (30.30, 66.89),
+        (28.51, 65.53), (16.55, 53.37), (16.13, 52.76), (15.90, 52.05),
+        (16.00, 50.88), (16.69, 50.15), (18.16, 49.90), (19.05, 50.02),
+        (23.12, 51.22), (23.86, 51.26), (24.24, 51.08), (24.50, 50.58),
+        (24.66, 45.42), (24.90, 43.16), (25.67, 39.91), (27.78, 35.19),
+        (29.61, 32.41), (33.04, 28.74), (37.00, 25.93), (40.26, 24.31),
+        (42.88, 23.56),
+    ]
+
+    func path(in rect: CGRect) -> Path {
+        let s = rect.width / 100
+        func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
             CGPoint(x: rect.minX + x * s, y: rect.minY + y * s)
         }
-        let c = p(50, 50)
-        var path = Path()
-        // Top arc (left point over the top to the right point),
-        // arrowhead at the right end pointing up.
-        path.addArc(center: c, radius: 23.9 * s,
-                    startAngle: .degrees(199.7), endAngle: .degrees(340.3),
-                    clockwise: true)
-        path.move(to: p(72.5, 41.9)); path.addLine(to: p(60.0, 31.8))
-        path.move(to: p(72.5, 41.9)); path.addLine(to: p(75.5, 26.1))
-        // Bottom arc (right point under the bottom to the left
-        // point), arrowhead at the left end pointing down.
-        path.addArc(center: c, radius: 23.9 * s,
-                    startAngle: .degrees(19.7), endAngle: .degrees(160.3),
-                    clockwise: true)
-        path.move(to: p(27.5, 58.1)); path.addLine(to: p(40.0, 68.2))
-        path.move(to: p(27.5, 58.1)); path.addLine(to: p(24.5, 73.9))
-        return path
+        var p = Path()
+        for rotated in [false, true] {
+            let pts = Self.arrow1.map { rotated ? (100 - $0.0, 100 - $0.1) : $0 }
+            guard let first = pts.first else { continue }
+            p.move(to: pt(first.0, first.1))
+            for q in pts.dropFirst() { p.addLine(to: pt(q.0, q.1)) }
+            p.closeSubpath()
+        }
+        return p
     }
 }
 

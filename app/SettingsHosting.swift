@@ -46,22 +46,47 @@ import Combine
 /// non-empty) to MapViewController, which hides the floating
 /// tab bar on sub-pages and restores it on the Settings home
 /// (user 2026-11-30 "进入设置二级菜单之后不再显示底栏").
-/// All rows are destination-based NavigationLinks; the path
-/// still tracks their pushes, so path.count is the depth.
-///
 /// Depth is reported through TWO signals (2026-12-01, user
 /// re-reported the bar still showing on sub-pages): the
 /// custom path binding below fires on every NavigationStack
-/// write (push, pop, swipe-back — destination-based links
-/// included), and onChange(of: path.count) stays as a backup.
-/// Either one alone drives setSettingsSubPageOpen, which
-/// early-returns on no-change, so duplicate reports are free.
+/// write (push, pop, swipe-back), and onChange(of: path.count)
+/// stays as a backup. Either one alone drives
+/// setSettingsSubPageOpen, which early-returns on no-change,
+/// so duplicate reports are free.
+///
+/// ROOT CAUSE of the bar still showing on 通用 (device report
+/// 2026-12-02, build #240): destination-based NavigationLinks
+/// (NavigationLink(destination:)) do NOT write to the stack's
+/// path — only value-based links and programmatic appends do.
+/// Every Settings row was destination-based, so path.count
+/// stayed 0 through every push and neither signal ever fired.
+/// All rows are now value-based (NavigationLink(value:)) with
+/// one navigationDestination mapping below, so every push/pop
+/// — home rows and nested rows alike — moves the path.
 /// Programmatic Settings destinations (value-based pushes).
-/// Only the city page is routable today — the map tab's
-/// not-downloaded prompt lands the user on 切换城市， where the
-/// line-map download buttons live.
+/// The map tab's not-downloaded prompt seeds .city; every
+/// other case is pushed by its row's NavigationLink(value:).
 enum SettingsRoute: Hashable {
+    case profile
     case city
+    case general
+    case location
+    case privacy
+    case whatsNew
+    case whatsNewDetail(version: String)
+    case upcoming
+    case ranking
+    case flow
+    case briefing
+    case trains
+    case about
+    case language
+    case siri
+    case siriHelp
+    case toolbox
+    case toolPassword(tool: ToolboxTool)
+    case reserved
+    case commonCity
 }
 
 struct SettingsRootView: View {
@@ -90,7 +115,27 @@ struct SettingsRootView: View {
             SettingsHomeView()
                 .navigationDestination(for: SettingsRoute.self) { route in
                     switch route {
+                    case .profile: ProfileView()
                     case .city: CityView()
+                    case .general: GeneralView()
+                    case .location: LocView()
+                    case .privacy: PrivacyView()
+                    case .whatsNew: WhatsNewView()
+                    case .whatsNewDetail(let version):
+                        WhatsNewDetailView(release: SettingsData.releaseNotes.first(where: { $0.version == version }) ?? SettingsData.releaseNotes[0])
+                    case .upcoming: UpcomingView()
+                    case .ranking: RankingView()
+                    case .flow: FlowView()
+                    case .briefing: BriefingView()
+                    case .trains: TrainsView()
+                    case .about: AboutView()
+                    case .language: LanguagePickerView()
+                    case .siri: SiriView()
+                    case .siriHelp: SiriHelpView()
+                    case .toolbox: ToolboxView()
+                    case .toolPassword(let tool): ToolPasswordView(tool: tool)
+                    case .reserved: ReservedView()
+                    case .commonCity: CommonCityView()
                     }
                 }
         }

@@ -21,8 +21,11 @@ Outputs (this repo):
       the app's service-day logic rolls them past 1440),
       sw/se = the subset flagged shortRoute （区间车）,
       tw/te = short-route terminus per minute (from the source
-      images' colour legend, harvested 2026-12-01; only where
-      the legend + disc colour were read confidently),
+      images' colour legend, harvested 2026-12-01; where the
+      legend + disc colour were read confidently, plus — since
+      2026-12-02 — every short minute of a day whose legend
+      names exactly one terminus, which the legend itself
+      proves),
       lg = the direction's colour legend for display.
       Directions are the APP's timetable direction names
       (web/timetable/bj.json), paired geometrically:
@@ -74,7 +77,24 @@ def minutes_of(day):
     for h, mm in (day.get("shortTerminus") or {}).items():
         for m, t in mm.items():
             terminus[int(h) * 60 + int(m)] = t
-    return out, short & out, {m: t for m, t in terminus.items() if m in out}
+    terminus = {m: t for m, t in terminus.items() if m in out}
+    short &= out
+    # Single-terminus legend fill (2026-12-02): the poster legend
+    # enumerates every short-route terminus used in that day's
+    # table. When this day's legend names exactly one terminus
+    # and no already-tagged minute disagrees, every short minute
+    # in the table necessarily terminates there — tag the ones
+    # the colour harvest left untagged (they rendered as grey
+    # circles under a coloured legend). Multi-terminus legends
+    # and unread legends stay untagged (grey fallback).
+    legend_terms = {lg.get("terminus") for lg in (day.get("legend") or [])}
+    legend_terms.discard("")
+    legend_terms.discard(None)
+    if len(legend_terms) == 1 and set(terminus.values()) <= legend_terms:
+        only = next(iter(legend_terms))
+        for m in short:
+            terminus.setdefault(m, only)
+    return out, short, terminus
 
 
 def svc_min(m):

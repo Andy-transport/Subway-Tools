@@ -880,15 +880,18 @@ struct FareNoteIcon: View {
 }
 
 /// Line badge in the official Beijing rectangular plate style
-/// (user 2026-12-01): line colour plate, white border, small
-/// corner radius; numbered lines = big number left + 号线 /
+/// (user 2026-12-01; proportions re-measured against the
+/// official badge grid 2026-12-02): line colour plate, NO
+/// border (user 2026-12-02 final: 「不要边」), near-square
+/// corners; numbered lines = dominant number left + 号线 /
 /// Line N stacked right; named lines = Chinese name over
-/// English. Mirrors the web .ln-badge; name parts come from
+/// English, both centred. Font-size ratios follow the
+/// official plates (number : 号线 : Line N ≈ 1 : 0.45 :
+/// 0.25). Mirrors the web .ln-badge; name parts come from
 /// badgeParts (never redrawn artwork). Two sizes:
-/// field/suggestion (16pt number) and route-chain/chip (19pt).
-/// The plate keeps the official colour + white border in dark
-/// mode too; `locked` thickens the border (white in dark, the
-/// line's text colour in light) so a locked pick stays visible.
+/// field/suggestion (22pt number) and route-chain/chip (25pt).
+/// `locked` stays in the signature for its callers but no
+/// longer draws a ring.
 struct LineBadgeView: View {
     let parts: BadgeParts
     let colorHex: String
@@ -900,33 +903,31 @@ struct LineBadgeView: View {
     var body: some View {
         let bg = transferColor(fromHex: colorHex)
         let fg = transferColor(fromHex: textHex)
-        let numSize: CGFloat = large ? 19 : 16
-        let radius: CGFloat = large ? 5 : 4
-        let border = locked
-            ? (colorScheme == .dark ? Color.white : fg)
-            : Color.white
+        let numSize: CGFloat = large ? 25 : 22
+        let radius: CGFloat = large ? 2 : 1.5
         Group {
             if parts.named && parts.top.isEmpty {
-                // Named line （八通线 / 首都机场线 …): Chinese over English.
-                VStack(alignment: .leading, spacing: 0) {
+                // Named line （八通线 / 首都机场线 …): Chinese over
+                // English, centred like the official plates.
+                VStack(alignment: .center, spacing: 0) {
                     Text(parts.left)
-                        .font(.system(size: large ? 14 : 13, weight: .bold))
+                        .font(.system(size: large ? 18 : 16, weight: .bold))
                         .foregroundColor(fg)
                         .lineLimit(1)
                         .fixedSize()
                     if !parts.bottom.isEmpty {
                         Text(parts.bottom)
-                            .font(.system(size: 7.5, weight: .semibold))
+                            .font(.system(size: large ? 9.5 : 8.5, weight: .semibold))
                             .foregroundColor(fg.opacity(0.92))
                             .lineLimit(1)
                             .fixedSize()
                     }
                 }
             } else {
-                HStack(spacing: 5) {
+                HStack(spacing: large ? 5 : 4) {
                     if !parts.left.isEmpty {
                         Text(parts.left)
-                            .font(.system(size: numSize, weight: .heavy))
+                            .font(.system(size: numSize, weight: .bold))
                             .foregroundColor(fg)
                             .lineLimit(1)
                             .fixedSize()
@@ -934,7 +935,7 @@ struct LineBadgeView: View {
                     if parts.top.isEmpty {
                         if !parts.bottom.isEmpty {
                             Text(parts.bottom)
-                                .font(.system(size: 7.5, weight: .semibold))
+                                .font(.system(size: large ? 7 : 6, weight: .semibold))
                                 .foregroundColor(fg.opacity(0.92))
                                 .lineLimit(1)
                                 .fixedSize()
@@ -948,12 +949,12 @@ struct LineBadgeView: View {
                     } else {
                         VStack(alignment: .leading, spacing: 0) {
                             Text(parts.top)
-                                .font(.system(size: 10.5, weight: .bold))
+                                .font(.system(size: large ? 11 : 9, weight: .bold))
                                 .foregroundColor(fg)
                                 .lineLimit(1)
                                 .fixedSize()
                             Text(parts.bottom)
-                                .font(.system(size: 7.5, weight: .semibold))
+                                .font(.system(size: large ? 7 : 6, weight: .semibold))
                                 .foregroundColor(fg.opacity(0.92))
                                 .lineLimit(1)
                                 .fixedSize()
@@ -962,14 +963,10 @@ struct LineBadgeView: View {
                 }
             }
         }
-        .padding(.horizontal, large ? 8 : 8)
-        .padding(.vertical, 4)
+        .padding(.horizontal, large ? 8 : 7)
+        .padding(.vertical, 2)
         .background(bg)
         .cornerRadius(radius)
-        .overlay(
-            RoundedRectangle(cornerRadius: radius)
-                .stroke(border, lineWidth: locked ? 3 : 1.5)
-        )
     }
 }
 

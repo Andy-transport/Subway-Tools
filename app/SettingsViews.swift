@@ -110,7 +110,7 @@ struct SettingsHomeView: View {
         List {
             // 1. Account card (first on the home, web 26E117).
             Section {
-                NavigationLink(destination: ProfileView()) {
+                NavigationLink(value: SettingsRoute.profile) {
                     HStack(spacing: 12) {
                         if let p = store.profile {
                             if let data = Data(base64Encoded: p.avatar.dataURIBody()),
@@ -142,19 +142,19 @@ struct SettingsHomeView: View {
 
             // 2. Fused card — row order identical to web 26H06.
             Section {
-                NavigationLink(destination: CityView()) {
+                NavigationLink(value: SettingsRoute.city) {
                     HStack(spacing: 12) {
                         CityLogoImage(imageName: SettingsData.cities.first(where: { $0.key == store.city })?.logoImageName ?? "BeijingLogo")
                         Text(SettingsData.cityName(store.city, lang: store.effectiveLanguage))
                     }
                 }
-                NavigationLink(destination: GeneralView()) {
+                NavigationLink(value: SettingsRoute.general) {
                     HStack(spacing: 12) {
                         SetIcon(name: "SetIconGeneral", fallbackGlyph: "SettingsIconGeneral")
                         Text(store.t("more.general"))
                     }
                 }
-                NavigationLink(destination: LocView()) {
+                NavigationLink(value: SettingsRoute.location) {
                     HStack(spacing: 12) {
                         SetIcon(name: "SetIconLocation")
                         Text(store.t("more.loc")).foregroundColor(.primary)
@@ -162,13 +162,13 @@ struct SettingsHomeView: View {
                         Text(store.locationStatusText()).foregroundColor(.secondary)
                     }
                 }
-                NavigationLink(destination: PrivacyView()) {
+                NavigationLink(value: SettingsRoute.privacy) {
                     HStack(spacing: 12) {
                         SetIcon(name: "SetIconPrivacy")
                         Text(store.t("more.privacy"))
                     }
                 }
-                NavigationLink(destination: WhatsNewView()) {
+                NavigationLink(value: SettingsRoute.whatsNew) {
                     HStack(spacing: 12) {
                         SetIcon(name: "SetIconFeatures", fallbackGlyph: "SettingsIconWhatsNew")
                         Text(store.t("more.whatsnew.title")).foregroundColor(.primary)
@@ -176,7 +176,7 @@ struct SettingsHomeView: View {
                         Text(store.shortVersion).foregroundColor(.secondary)
                     }
                 }
-                NavigationLink(destination: UpcomingView()) {
+                NavigationLink(value: SettingsRoute.upcoming) {
                     HStack(spacing: 12) {
                         SetIcon(name: "SetIconUpcoming", fallbackGlyph: "SettingsIconUpcoming")
                         Text(store.t("more.upcoming")).foregroundColor(.primary)
@@ -185,19 +185,19 @@ struct SettingsHomeView: View {
                             .foregroundColor(.secondary)
                     }
                 }
-                NavigationLink(destination: RankingView()) {
+                NavigationLink(value: SettingsRoute.ranking) {
                     HStack(spacing: 12) {
                         SetIcon(name: "SetIconMileage", fallbackGlyph: "SettingsIconRanking")
                         Text(store.t("more.ranking"))
                     }
                 }
-                NavigationLink(destination: FlowView()) {
+                NavigationLink(value: SettingsRoute.flow) {
                     HStack(spacing: 12) {
                         SetIcon(name: "SetIconFlow")
                         Text(store.t("more.flow"))
                     }
                 }
-                NavigationLink(destination: BriefingView()) {
+                NavigationLink(value: SettingsRoute.briefing) {
                     HStack(spacing: 12) {
                         SetIcon(name: "SetIconBriefing", fallbackGlyph: "SettingsIconBriefing")
                         Text(store.t("more.briefing")).foregroundColor(.primary)
@@ -205,13 +205,13 @@ struct SettingsHomeView: View {
                         Text(briefing.updated).foregroundColor(.secondary)
                     }
                 }
-                NavigationLink(destination: TrainsView()) {
+                NavigationLink(value: SettingsRoute.trains) {
                     HStack(spacing: 12) {
                         SetIcon(name: "SetIconTrains", fallbackGlyph: "SettingsIconTrains")
                         Text(store.t("more.trains"))
                     }
                 }
-                NavigationLink(destination: AboutView()) {
+                NavigationLink(value: SettingsRoute.about) {
                     HStack(spacing: 12) {
                         SetIcon(name: "SetIconAbout", fallbackGlyph: "SettingsIconAbout")
                         Text(store.t("more.about"))
@@ -480,7 +480,7 @@ struct GeneralView: View {
                 // 语言）: pushes the language list; the choice goes
                 // through store.setLanguage -> web setLang ->
                 // langChanged -> native persists metro-lang.
-                NavigationLink(destination: LanguagePickerView()) {
+                NavigationLink(value: SettingsRoute.language) {
                     HStack(spacing: 12) {
                         SetIcon(name: "SetIconLanguage")
                         Text(store.t("more.lang")).foregroundColor(.primary)
@@ -488,7 +488,7 @@ struct GeneralView: View {
                         Text(store.langDisplayName()).foregroundColor(.secondary)
                     }
                 }
-                NavigationLink(destination: SiriView()) {
+                NavigationLink(value: SettingsRoute.siri) {
                     HStack(spacing: 12) {
                         SetIcon(name: "SetIconSiri", darkName: "SetIconSiriDark")
                         Text(store.t("more.siri")).foregroundColor(.primary)
@@ -556,7 +556,7 @@ struct GeneralView: View {
                         Image(systemName: "chevron.right").font(.footnote).foregroundColor(.secondary)
                     }
                 }
-                NavigationLink(destination: ToolboxView()) {
+                NavigationLink(value: SettingsRoute.toolbox) {
                     HStack(spacing: 12) {
                         SetIcon(name: "SetIconMoreTools")
                         Text(store.t("more.moreTools")).foregroundColor(.primary)
@@ -723,7 +723,7 @@ struct WhatsNewView: View {
     var body: some View {
         List {
             ForEach(SettingsData.releaseNotes, id: \.version) { rel in
-                NavigationLink(destination: WhatsNewDetailView(release: rel)) {
+                NavigationLink(value: SettingsRoute.whatsNewDetail(version: rel.version)) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(store.t("more.rel.title", vars: ["v": rel.version])).font(.headline)
                         Text(rel.date).font(.subheadline).foregroundColor(.secondary)
@@ -1230,21 +1230,21 @@ struct ToolboxView: View {
         Group {
             if gateUnlocked {
                 List {
-                    NavigationLink(destination: ToolPasswordView(tool: .vitool)) {
+                    NavigationLink(value: SettingsRoute.toolPassword(tool: .vitool)) {
                         HStack(spacing: 12) {
                             SetIcon(name: "SetIconTest")
                             Text(store.t("more.test")).foregroundColor(.primary)
                             BetaBadge()
                         }
                     }
-                    NavigationLink(destination: ToolPasswordView(tool: .rmp)) {
+                    NavigationLink(value: SettingsRoute.toolPassword(tool: .rmp)) {
                         HStack(spacing: 12) {
                             SetIcon(name: "SetIconRmp")
                             Text("RMP").foregroundColor(.primary)
                             BetaBadge()
                         }
                     }
-                    NavigationLink(destination: ReservedView()) {
+                    NavigationLink(value: SettingsRoute.reserved) {
                         HStack(spacing: 12) {
                             SetIcon(name: "SetIconReserved", darkName: "SetIconReservedDark")
                             Text(store.t("more.reserved")).foregroundColor(.primary)
@@ -1562,7 +1562,11 @@ final class ToolWebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WK
       // background; a background-image (photo) or a semi-transparent
       // background (caption bar over a photo) stops the walk with
       // false, a solid background decides by whether that ancestor
-      // is a tagged shell/card.
+      // is a tagged shell/card. Reaching body means the text sits
+      // directly on the page background, which the CSS above forces
+      // to #000 in dark mode — that counts as black too (headings
+      // and paragraphs on train detail pages live there, outside
+      // any card; user 2026-12-02: 文字应该是白色).
       function textOnBlack(el){
         var n = el;
         while (n && n !== document.body) {
@@ -1575,18 +1579,19 @@ final class ToolWebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WK
           }
           n = n.parentElement;
         }
-        return false;
+        return true;
       }
       // Darken card backgrounds and whiten dark text on them. A card
       // candidate has a solid near-white/light-gray background-color
       // (all channels ≥200, spread ≤30 — saturated line-color blocks
       // and badges never qualify), no background-image (photo areas
       // and the hero image are never touched), card-like size and
-      // text inside. Then, inside darkened areas, elements whose
-      // text color is near-black/dark-gray (max channel ≤110, spread
-      // ≤40 — colored text such as line red never qualifies) and
-      // whose text really sits on the black background (textOnBlack)
-      // get their color turned white.
+      // text inside. Then, anywhere the text really sits on a black
+      // background (textOnBlack — a darkened card/shell, or the
+      // CSS-blackened page background itself), elements whose text
+      // color is near-black/dark-gray (max channel ≤140, spread
+      // ≤40 — colored text such as line red never qualifies) get
+      // their color turned white.
       function darkenCards(){
         if (!document.body) return;
         var els = document.querySelectorAll('body *');
@@ -1615,11 +1620,10 @@ final class ToolWebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WK
           if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK' || tag === 'META') continue;
           if (el.classList.contains('__emu-wtxt')) continue;
           try {
-            if (!el.closest('.__emu-card, .__emu-shell')) continue;
             var fg = parseRGB(getComputedStyle(el).color);
             if (!fg || fg.a < 0.5) continue;
             var fmn = Math.min(fg.r, fg.g, fg.b), fmx = Math.max(fg.r, fg.g, fg.b);
-            if (fmx > 110 || fmx - fmn > 40) continue;
+            if (fmx > 140 || fmx - fmn > 40) continue;
             if (!textOnBlack(el)) continue;
             el.classList.add('__emu-wtxt');
           } catch(e){}
@@ -2093,7 +2097,6 @@ struct ReservedView: View {
 struct SiriView: View {
     @EnvironmentObject var store: SettingsStore
     @Environment(\.colorScheme) var colorScheme
-    @State private var showHelp = false
     /// City engine for the armed-alert line badge (same
     /// NativeCityDataCache load as FlowView); nil until loaded.
     @State private var engine: TransferEngine?
@@ -2140,12 +2143,11 @@ struct SiriView: View {
                     Text(store.t("siri.header")).font(.title.weight(.bold))
                         .padding(.top, 8)
                     Text(store.t("siri.cardIntro")).font(.body).foregroundColor(.secondary)
-                    Button(store.t("siri.learnMore")) { showHelp = true }
-                    .buttonStyle(.plain)
+                    NavigationLink(value: SettingsRoute.siriHelp) {
+                        Text(store.t("siri.learnMore"))
+                    }
                     .font(.body).foregroundColor(.blue)
                     .padding(.top, 2)
-                    NavigationLink(isActive: $showHelp) { SiriHelpView() } label: { EmptyView() }
-                        .hidden()
                 }
                 .padding(20)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -2304,7 +2306,7 @@ struct ProfileView: View {
                         Text(p.since).foregroundColor(.secondary)
                     }
                 }
-                NavigationLink(destination: CommonCityView()) {
+                NavigationLink(value: SettingsRoute.commonCity) {
                     HStack {
                         Text(store.t("profile.commonCity")).foregroundColor(.primary)
                         Spacer()

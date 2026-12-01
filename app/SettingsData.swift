@@ -133,6 +133,13 @@ enum SettingsData {
     struct ReleaseNote { let version: String; let date: String; let lines: [[String]] }
     /// Test-line release notes, verbatim from web/template.html (26H train).
     static let releaseNotes: [ReleaseNote] = [
+        ReleaseNote(version: "1.1.0 (26A02)", date: "2026-12-02", lines: [
+            ["京港地铁全天时刻表：京港地铁 4、14、16、17 号线接入官网（mtr.bj.cn）逐班时刻表，下一班按真实班次显示，区间车标注终点站", "京港地鐵全天時刻表：京港地鐵 4、14、16、17 號線接入官網（mtr.bj.cn）逐班時刻表，下一班按真實班次顯示，區間車標註終點站", "MTR Beijing full timetable: Lines 4, 14, 16 and 17 now use the official per-train timetable from MTR Beijing (mtr.bj.cn) — next trains show real departures, with short workings marked by their terminus"],
+            ["北京票价里程改用官方站间距：北京的票价按北京市轨道交通运营管理有限公司（bjmoa.cn）公布的官方站间距计算，不再用地图坐标推算", "北京票價里程改用官方站間距：北京的票價按北京市軌道交通運營管理有限公司（bjmoa.cn）公佈的官方站間距計算，不再用地圖座標推算", "Beijing fares now use official station spacing: fares are computed from the official inter-station distances published by Beijing Metro Operations (bjmoa.cn) instead of map-derived estimates"],
+            ["票价显示准确价格：路线结果不再显示价格区间，直接显示算出的准确票价", "票價顯示準確價格：路線結果不再顯示價格區間，直接顯示算出的準確票價", "Exact fares: route results now show the exact computed fare instead of a price range"],
+            ["车站通长修复：竖线在换乘站和普通站之间错位断开的问题修好了，换乘站图标按官方图标重画", "車站通長修復：豎線在換乘站和普通站之間錯位斷開的問題修好了，換乘站圖標按官方圖標重畫", "Line Diagram fixes: the vertical line no longer breaks between interchange and ordinary stations, and the transfer icon is redrawn to match the official symbol"],
+            ["线路徽章去掉白边：所有线路徽章不再带白色描边", "線路徽章去掉白邊：所有線路徽章不再帶白色描邊", "Line badges: the white outline is removed from all line badges"],
+        ]),
         ReleaseNote(version: "1.1.1 (26A01)", date: "2026-12-01", lines: [
             ["北京全量时刻表：北京 19 条线接入官网逐班时刻表，下一班按真实班次显示（区间车有标注），车站页可展开全天时刻表（工作日/双休日）；车站出入口和服务设施也补上了", "北京全量時刻表：北京 19 條線接入官網逐班時刻表，下一班按真實班次顯示（區間車有標註），車站頁可展開全天時刻表（工作日/雙休日）；車站出入口和服務設施也補上了", "Beijing full timetable: 19 Beijing lines now use the official per-train timetable — next trains show real departures (short workings marked), station pages expand to the full-day timetable (weekday/weekend), and station exits and facilities are included"],
             ["车站地图：线路图页左上角可切换线路图、配线图和地图，地图用 Apple 地图显示线路与车站，点站看首末班、出入口和服务设施，可直接设为出发站或到达站", "車站地圖：線路圖頁左上角可切換線路圖、配線圖和地圖，地圖用 Apple 地圖顯示線路與車站，點站看首末班、出入口和服務設施，可直接設為出發站或到達站", "Station Map: switch between Line Map, Track Layout and Map from the top-left of the map page — the map uses Apple Maps, tap a station for first/last trains, exits and facilities, or set it as origin/destination"],
@@ -457,6 +464,6 @@ enum SettingsData {
         ]),
     ]
     /// Fallbacks for the version display (the bundle values win at runtime).
-    static let fallbackShortVersion = "1.1.1"
+    static let fallbackShortVersion = "1.1.0"
     static let fallbackBuild = "26H08"
 }

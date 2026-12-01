@@ -328,6 +328,10 @@ final class TransferCityData {
     // Beijing-only registries (nil elsewhere).
     var bjTransferTimes: [String: [String: TransferEst]]?
     var bjTransferDist: [String: [String: Int]]?
+    /// Beijing official inter-station distances (bjmoa.cn
+    /// 路网车站站间距信息， harvested 2026-12-02;
+    /// distances/bj.json): line key -> "A|B" -> metres.
+    var bjDistances: [String: [String: Int]]?
     var bjCarriage: TransferJSON?
     var bjDoors: TransferJSON?
     var bjVtExits: [VtExit] = []
@@ -540,6 +544,15 @@ enum TransferDataLoader {
                     out[name] = m
                 }
                 d.bjTransferDist = out
+            }
+            if let dj = loadJSON("distances/bj.json"), let pairs = dj.obj {
+                var out: [String: [String: Int]] = [:]
+                for (lineKey, pv) in pairs {
+                    var m: [String: Int] = [:]
+                    for (pair, mv) in pv.obj ?? [] { if let n = mv.int { m[pair] = n } }
+                    out[lineKey] = m
+                }
+                d.bjDistances = out
             }
             d.bjCarriage = loadJSON("transfer/bj/transfer-carriage.json")
             d.bjDoors = loadJSON("transfer/bj/transfer-doors.json")

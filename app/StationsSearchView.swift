@@ -5,8 +5,9 @@ import Combine
 // MARK: - Native Search page (搜索 tab -> SwiftUI, SDK 27.2)
 //
 // Mirrors the web station panel (web/template.html #stationPanel):
-// search field (the web's 取消 button was dropped 2026-12-01 at
-// user request; pick mode keeps a back chevron instead), pick
+// search field + 取消 button (dropped 2026-12-01 at user
+// request, restored 2026-12-02 at user request; pick mode
+// keeps a back chevron instead of the 取消 button), pick
 // banner (选择出发站/选择到达站） when the page was opened as an
 // endpoint picker, count line, station rows (name +
 // English/pinyin subtitle) ordered by line order, empty state.
@@ -323,15 +324,20 @@ struct StationsSearchHomeView: View {
         }
     }
 
-    // Search pill. The 取消 button is gone (user 2026-12-01):
-    // plain mode exits search via the field's clear button,
-    // scroll-to-dismiss keyboard, the search key, or the tab
-    // bar. Pick mode (opened from the transfer page) still
-    // needs a way back WITHOUT picking — web setTab does not
-    // clear pickFor, so leaving via the tab bar would strand
-    // it — hence the back chevron shown only while picking,
-    // running the same closeStations as the old 取消 (clears
-    // pickFor, returns to the transfer tab).
+    // Search pill + 取消 button (restored 2026-12-02 at user
+    // request after its 2026-12-01 removal): plain mode shows
+    // 取消 at the field's right; since 2026-12-02 it only
+    // dismisses the keyboard (field loses focus, query text
+    // kept) and stays on the search page — no tab jump. The
+    // other exit paths added at removal time stay: field clear
+    // button, scroll-to-dismiss keyboard, the search key, the
+    // tab bar. Pick mode (opened from the transfer page) needs
+    // a way back WITHOUT picking — web setTab does not clear
+    // pickFor, so leaving via the tab bar would strand it —
+    // and keeps the back chevron added at removal time (web
+    // closeStations: clears pickFor, returns to the transfer
+    // tab); 取消 is not shown while picking so the two exits
+    // don't compete.
     private var header: some View {
         HStack(spacing: 10) {
             if store.pickFor != nil {
@@ -366,6 +372,13 @@ struct StationsSearchHomeView: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 8)
             .modifier(NativeGlassSearchFieldBackground())
+            if store.pickFor == nil {
+                Button(store.t("search.cancel")) {
+                    searchFocused = false
+                }
+                .modifier(NativeGlassCapsuleButtonStyle())
+                .foregroundColor(.accentColor)
+            }
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
@@ -438,8 +451,8 @@ struct StationsSearchHomeView: View {
             }
             .padding(.bottom, 24)
         }
-        // With 取消 gone, dragging the list dismisses the
-        // keyboard (one of the search exit paths).
+        // Dragging the list dismisses the keyboard (one of
+        // the search exit paths, alongside 取消).
         .scrollDismissesKeyboard(.interactively)
     }
 
