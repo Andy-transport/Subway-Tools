@@ -11,11 +11,19 @@ Inputs (~/workspace/bj-timetable-harvest/):
 Outputs (this repo):
   web/timetable/bj-full.json
       {station: {lineKey: {appDir: {"w": [min...], "e": [min...],
-                                     "sw": [min...], "se": [min...]}}}}
+                                     "sw": [min...], "se": [min...],
+                                     "tw": {"min": terminus},
+                                     "te": {"min": terminus},
+                                     "lg": [{"c": "#RRGGBB",
+                                             "t": terminus}]}}}}
       w/e = weekday/weekend departures as minutes since 00:00
       (0..1439; after-midnight trains keep their small minute and
       the app's service-day logic rolls them past 1440),
-      sw/se = the subset flagged shortRoute （区间车）.
+      sw/se = the subset flagged shortRoute （区间车）,
+      tw/te = short-route terminus per minute (from the source
+      images' colour legend, harvested 2026-12-01; only where
+      the legend + disc colour were read confidently),
+      lg = the direction's colour legend for display.
       Directions are the APP's timetable direction names
       (web/timetable/bj.json), paired geometrically:
         - loop lines (2/10): the harvest direction is the next
@@ -56,7 +64,17 @@ def minutes_of(day):
     for h, ms in (day.get("shortRoute") or {}).items():
         for m in ms:
             short.add(int(h) * 60 + int(m))
-    return out, short & out
+    # Geometrically verified disc minutes (colors harvest):
+    # union into the short set — the original parse missed some
+    # pastel-disc minutes in shortRoute.
+    for h, ms in (day.get("discMinutes") or {}).items():
+        for m in ms:
+            short.add(int(h) * 60 + int(m))
+    terminus = {}
+    for h, mm in (day.get("shortTerminus") or {}).items():
+        for m, t in mm.items():
+            terminus[int(h) * 60 + int(m)] = t
+    return out, short & out, {m: t for m, t in terminus.items() if m in out}
 
 
 def svc_min(m):
@@ -185,27 +203,45 @@ def main():
                     continue
                 paired += 1
                 buckets = merged.setdefault(
-                    ad, {"w": set(), "e": set(), "sw": set(), "se": set()})
+                    ad, {"w": set(), "e": set(), "sw": set(), "se": set(),
+                         "tw": {}, "te": {}, "lg": {}})
                 has_fri = "周五" in days
                 for dt, day in days.items():
-                    mins, short = minutes_of(day)
+                    mins, short, terminus = minutes_of(day)
+                    for lg in day.get("legend") or []:
+                        rgb = lg.get("rgb") or [0, 0, 0]
+                        buckets["lg"][lg.get("terminus", "")] = \
+                            "#%02X%02X%02X" % tuple(rgb[:3])
                     if dt in ("工作日", "工作日1", "周五"):
                         buckets["w"] |= mins; buckets["sw"] |= short
+                        buckets["tw"].update(terminus)
                     elif dt == "双休日":
                         buckets["e"] |= mins; buckets["se"] |= short
+                        buckets["te"].update(terminus)
                     elif dt == "工作日双休日中线":
                         buckets["w"] |= mins; buckets["e"] |= mins
                         buckets["sw"] |= short; buckets["se"] |= short
+                        buckets["tw"].update(terminus); buckets["te"].update(terminus)
                     elif dt == "无后缀":
                         if has_fri:
                             buckets["e"] |= mins; buckets["se"] |= short
+                            buckets["te"].update(terminus)
                         else:
                             buckets["w"] |= mins; buckets["e"] |= mins
                             buckets["sw"] |= short; buckets["se"] |= short
+                            buckets["tw"].update(terminus); buckets["te"].update(terminus)
                     else:
                         print("unknown day type", dt, station, raw_key, fd)
             for ad, buckets in merged.items():
-                entry = {k: sorted(v) for k, v in buckets.items() if v}
+                entry = {k: sorted(v) for k, v in buckets.items()
+                         if k in ("w", "e", "sw", "se") and v}
+                for k in ("tw", "te"):
+                    if buckets[k]:
+                        entry[k] = {str(m): buckets[k][m]
+                                    for m in sorted(buckets[k])}
+                if buckets["lg"]:
+                    entry["lg"] = [{"c": c, "t": t}
+                                   for t, c in buckets["lg"].items() if t]
                 if not entry:
                     continue
                 out.setdefault(station, {}).setdefault(key, {})[ad] = entry
@@ -230,6 +266,10 @@ def main():
                  for s in out.values() for d in s.values() for v in d.values())
     print("bj-full.json: %d stations, %d directions, %d departures, %d bytes"
           % (len(out), n_dirs, n_deps, os.path.getsize(dst)))
+    n_term = sum(len(v.get("tw", {})) + len(v.get("te", {}))
+                 for s in out.values() for d in s.values() for v in d.values())
+    n_lg = sum(1 for s in out.values() for d in s.values() for v in d.values() if v.get("lg"))
+    print("short-route termini tagged: %d, directions with legend: %d" % (n_term, n_lg))
     print("paired %d, unmatched %d, full-only %d" % (paired, len(unmatched), len(full_only)))
     for u in unmatched:
         print("  UNMATCHED", u)

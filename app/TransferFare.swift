@@ -170,6 +170,66 @@ extension TransferEngine {
             else if km <= 22 { f = 4 }
             else { f = 4 + Int(ceil((km - 22) / 9)) }
             return min(f, 5)
+        case "dg":
+            guard let km = sumKm(r) else { return nil }
+            var f: Int
+            if km <= 4 { f = 2 }
+            else if km <= 12 { f = 2 + Int(ceil((km - 4) / 4)) }
+            else if km <= 24 { f = 4 + Int(ceil((km - 12) / 6)) }
+            else { f = 6 + Int(ceil((km - 24) / 8)) }
+            return min(f, 11)
+        case "ty":
+            guard let km = sumKm(r) else { return nil }
+            var f: Int
+            if km <= 5 { f = 2 }
+            else if km <= 10 { f = 3 }
+            else if km <= 15 { f = 4 }
+            else if km <= 21 { f = 5 }
+            else if km <= 27 { f = 6 }
+            else if km <= 34 { f = 7 }
+            else { f = 7 + Int(ceil((km - 34) / 7)) }
+            return f
+        case "nt":
+            guard let km = sumKm(r) else { return nil }
+            var f: Int
+            if km <= 6 { f = 2 }
+            else if km <= 11 { f = 3 }
+            else if km <= 16 { f = 4 }
+            else if km <= 23 { f = 5 }
+            else if km <= 30 { f = 6 }
+            else if km <= 45 { f = 7 }
+            else { f = 7 + Int(ceil((km - 45) / 20)) }
+            return min(f, 7)
+        case "lz":
+            guard let km = sumKm(r) else { return nil }
+            var f: Int
+            if km <= 4 { f = 2 }
+            else if km <= 8 { f = 3 }
+            else if km <= 12 { f = 4 }
+            else if km <= 18 { f = 5 }
+            else if km <= 24 { f = 6 }
+            else if km <= 32 { f = 7 }
+            else if km <= 40 { f = 8 }
+            else { f = 8 + Int(ceil((km - 40) / 8)) }
+            return f
+        case "hhht":
+            guard let km = sumKm(r) else { return nil }
+            var f: Int
+            if km <= 5 { f = 2 }
+            else if km <= 10 { f = 3 }
+            else if km <= 15 { f = 4 }
+            else if km <= 21 { f = 5 }
+            else if km <= 28 { f = 6 }
+            else { f = 6 + Int(ceil((km - 28) / 10)) }
+            return f
+        case "tz":
+            guard let km = sumKm(r) else { return nil }
+            var f: Int
+            if km <= 8 { f = 2 }
+            else if km <= 28 { f = 2 + Int(ceil((km - 8) / 4)) }
+            else if km <= 64 { f = 7 + Int(ceil((km - 28) / 6)) }
+            else { f = 13 + Int(ceil((km - 64) / 8)) }
+            return f
         case "gz":
             return guangzhouFare(r)
         case "nj":

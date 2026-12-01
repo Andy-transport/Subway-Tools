@@ -278,6 +278,11 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     var settingsStore: SettingsStore?
     var settingsHosting: SettingsHostingController?
     var settingsActive = false
+    // One-shot Settings sub-page to open on the next present
+    // (map-tab not-downloaded prompt's 去设置 button seeds .city
+    // so the user lands on 切换城市， where the download buttons
+    // live). Consumed + cleared by presentNativeSettings().
+    var pendingSettingsRoute: SettingsRoute?
     // Native Transfer page (26H08 full Swift port): the 换乘 tab is
     // SwiftUI now (TransferHosting.swift). The store outlives the
     // hosting controller so the detail page + trip survive tab
@@ -295,6 +300,11 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     var stationsSearchStore: StationsSearchStore?
     var stationsSearchHosting: StationsSearchHostingController?
     var stationsSearchActive = false
+    // Native Line Diagram page （车站通长 tab -> SwiftUI,
+    // LineDiagramHosting.swift). Nil while never presented.
+    var lineDiagramStore: LineDiagramStore?
+    var lineDiagramHosting: LineDiagramHostingController?
+    var lineDiagramActive = false
     // Native real map page (SwiftUI MapKit, RealMapHosting.swift).
     // Since 2026-12-01 it is the 地图 view mode of the 线路图 tab
     // (picked from the map tab's top-left menu), not its own tab.
@@ -449,6 +459,10 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // mapCardView stays as the glass container it rides in.
     var mapCardView: UIView!
     var mapCardHost: MapStationCardHost!
+    // 1.1.1 (26A01): semi-opaque plate under the map card's clear
+    // glass (iOS 26+ only) so the map stops showing through the
+    // card text in dark mode. Nil on the pre-26 solid path.
+    var mapCardBaseView: UIView?
     var profileSaveRow: UIView!
     var profileSaveLabel: UILabel!
     var profileRedeemRow: UIView!
@@ -528,11 +542,14 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // 2026-11-30 as its own tab) is no longer a tab — it is
         // the 地图 view mode of the 线路图 tab, picked from the
         // map tab's top-left menu （线路图 / 配线图 / 地图）.
-        ["transfer", "map", "stations", "more"]
+        // 2026-12-01 (user, later the same day): five tabs again —
+        // the old 车站地图 slot (4th) is now 车站通长， the native
+        // vertical line diagram (LineDiagramView.swift).
+        ["transfer", "map", "stations", "linediagram", "more"]
     }
     // Titles / images aligned with tabKeys.
     func tabTitles() -> [String] {
-        [L("tab.transfer"), L("tab.map"), L("tab.stations"), L("tab.more")]
+        [L("tab.transfer"), L("tab.map"), L("tab.stations"), L("tab.linediagram"), L("tab.more")]
     }
     func tabImages() -> [UIImage?] {
         // Solid-filled glyphs (26E110, user: the 26E109 bar still
@@ -553,6 +570,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             UIImage(systemName: "arrow.triangle.2.circlepath"),
             UIImage(systemName: "map.fill"),
             UIImage(systemName: "magnifyingglass"),
+            // 车站通长 (2026-12-01, user icon: rounded square with
+            // text lines) — note.text is that glyph in SF Symbols.
+            UIImage(systemName: "note.text"),
             UIImage(systemName: "gearshape.fill"),
         ]
     }
@@ -828,6 +848,36 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     let wuxiRedDark = UIColor(red: 188.0 / 255.0, green: 31.0 / 255.0, blue: 43.0 / 255.0, alpha: 1)
     let luoyangPink = UIColor(red: 196.0 / 255.0, green: 96.0 / 255.0, blue: 140.0 / 255.0, alpha: 1)
     let luoyangPinkDark = UIColor(red: 154.0 / 255.0, green: 75.0 / 255.0, blue: 110.0 / 255.0, alpha: 1)
+    // Dongguan Line 1 #034EA2 (official line colour, RMP palette /
+    // Wikipedia rcr agree; also the city theme). Darker variant
+    // is derived (x0.79), not an official published value.
+    let dongguanBlue = UIColor(red: 3.0 / 255.0, green: 78.0 / 255.0, blue: 162.0 / 255.0, alpha: 1)
+    let dongguanBlueDark = UIColor(red: 2.0 / 255.0, green: 61.0 / 255.0, blue: 127.0 / 255.0, alpha: 1)
+    // Taiyuan Line 1 #1B5EAB (official line colour, RMP palette /
+    // Wikipedia rcr agree; also the city theme). Darker variant
+    // is derived (x0.79), not an official published value.
+    let taiyuanBlue = UIColor(red: 27.0 / 255.0, green: 94.0 / 255.0, blue: 171.0 / 255.0, alpha: 1)
+    let taiyuanBlueDark = UIColor(red: 21.0 / 255.0, green: 74.0 / 255.0, blue: 135.0 / 255.0, alpha: 1)
+    // Nantong Line 1 #E60012 (official line colour, RMP palette /
+    // Wikipedia rcr agree; also the city theme). Darker variant
+    // is derived (x0.79), not an official published value.
+    let nantongRed = UIColor(red: 230.0 / 255.0, green: 0.0 / 255.0, blue: 18.0 / 255.0, alpha: 1)
+    let nantongRedDark = UIColor(red: 181.0 / 255.0, green: 0.0 / 255.0, blue: 14.0 / 255.0, alpha: 1)
+    // Lanzhou Line 1 #0080BC (official line colour, RMP palette /
+    // Wikipedia rcr agree; also the city theme). Darker variant
+    // is derived (x0.79), not an official published value.
+    let lanzhouBlue = UIColor(red: 0.0 / 255.0, green: 128.0 / 255.0, blue: 188.0 / 255.0, alpha: 1)
+    let lanzhouBlueDark = UIColor(red: 0.0 / 255.0, green: 101.0 / 255.0, blue: 148.0 / 255.0, alpha: 1)
+    // Hohhot Line 1 #E82311 (official line colour, RMP palette /
+    // Wikipedia rcr agree; also the city theme). Darker variant
+    // is derived (x0.79), not an official published value.
+    let hohhotRed = UIColor(red: 232.0 / 255.0, green: 35.0 / 255.0, blue: 17.0 / 255.0, alpha: 1)
+    let hohhotRedDark = UIColor(red: 183.0 / 255.0, green: 27.0 / 255.0, blue: 13.0 / 255.0, alpha: 1)
+    // Taizhou Line 1 #6363F2 (official line colour, RMP palette /
+    // Wikipedia rcr agree; also the city theme). Darker variant
+    // is derived (x0.79), not an official published value.
+    let taizhouPurple = UIColor(red: 99.0 / 255.0, green: 99.0 / 255.0, blue: 242.0 / 255.0, alpha: 1)
+    let taizhouPurpleDark = UIColor(red: 78.0 / 255.0, green: 78.0 / 255.0, blue: 191.0 / 255.0, alpha: 1)
     let guangzhouYellow = UIColor(red: 237.0 / 255.0, green: 207.0 / 255.0, blue: 59.0 / 255.0, alpha: 1)
     let guangzhouYellowDark = UIColor(red: 187.0 / 255.0, green: 163.0 / 255.0, blue: 46.0 / 255.0, alpha: 1)
     let nanjingBlue = UIColor(red: 0.0 / 255.0, green: 154.0 / 255.0, blue: 206.0 / 255.0, alpha: 1)
@@ -947,6 +997,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         "tab.map": ["线路图", "線路圖", "Line Map"],
         "tab.stations": ["搜索", "搜索", "Search"],
         "tab.realmap": ["车站地图", "車站地圖", "Station Map"],
+        "tab.linediagram": ["车站通长", "車站通長", "Line Diagram"],
         "map.type.line": ["线路图", "線路圖", "Line Map"],
         "map.type.track": ["配线图", "配線圖", "Track Layout"],
         "map.type.geo": ["地图", "地圖", "Map"],
@@ -972,6 +1023,12 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         "city.tj": ["天津", "天津", "Tianjin"],
         "city.wx": ["无锡", "無錫", "Wuxi"],
         "city.ly": ["洛阳", "洛陽", "Luoyang"],
+        "city.dg": ["东莞", "東莞", "Dongguan"],
+        "city.ty": ["太原", "太原", "Taiyuan"],
+        "city.nt": ["南通", "南通", "Nantong"],
+        "city.lz": ["兰州", "蘭州", "Lanzhou"],
+        "city.hhht": ["呼和浩特", "呼和浩特", "Hohhot"],
+        "city.tz": ["台州", "台州", "Taizhou"],
         "city.gz": ["广州", "廣州", "Guangzhou"],
         "city.nj": ["南京", "南京", "Nanjing"],
         "city.wh": ["武汉", "武漢", "Wuhan"],
@@ -1020,7 +1077,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         "more.lang.en": ["English", "English", "English"],
         "map.downloadAll": ["下载全部线路图", "下載全部線路圖", "Download all line maps"],
         "map.downloading": ["正在下载…", "正在下載…", "Downloading…"],
-        "map.downloaded": ["已下载 {n}/29 张线路图", "已下載 {n}/29 張線路圖", "Downloaded {n}/29 line maps"],
+        "map.downloaded": ["已下载 {n}/35 张线路图", "已下載 {n}/35 張線路圖", "Downloaded {n}/35 line maps"],
         "map.downloadingCount": ["正在下载 {done}/{total}", "正在下載 {done}/{total}", "Downloading {done}/{total}"],
         "map.download": ["下载", "下載", "Download"],
         "map.delete": ["删除", "刪除", "Delete"],
@@ -1195,12 +1252,21 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // and by the web's cityChanged post; default Beijing).
         // Must run before any accentColor()/pill setup below.
         if let saved = UserDefaults.standard.string(forKey: "metro-city"),
-           ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx", "ly", "gz", "nj", "wh", "hz", "zz", "xa", "su", "hf", "jn", "cs", "fz", "km", "nc"].contains(saved) {
+           ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx", "ly", "dg", "ty", "nt", "lz", "hhht", "tz", "gz", "nj", "wh", "hz", "zz", "xa", "su", "hf", "jn", "cs", "fz", "km", "nc"].contains(saved) {
             currentCity = saved
         }
         view.backgroundColor = rootBackgroundColor() // Tab- and theme-matched page background: on the unfolded Duo the area beside the sidebar blends with the page instead of showing as an edge (users 2026-11-21, 2026-11-22).
 
         let config = WKWebViewConfiguration()
+        // What's New seen-marker (user 2026-12-02 "每次更新都弹"):
+        // hand the web the REAL build string (CFBundleVersion) at
+        // document start, so reportWhatsNew compares the stored
+        // marker against the running build instead of a hard-coded
+        // string that silently stops matching after a version bump
+        // (the '26H06' hard-code is why 1.1.1 never popped).
+        let buildVersion = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""
+        let buildEscaped = buildVersion.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "'", with: "\\'")
+        config.userContentController.addUserScript(WKUserScript(source: "window._metroBuildVersion = '\(buildEscaped)';", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         config.userContentController.add(self, name: "tabChanged")
         config.userContentController.add(self, name: "mapJumpMode")
         config.userContentController.add(self, name: "cityMenu")
@@ -2923,6 +2989,12 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         if currentCity == "tj" { return tianjinRed }
         if currentCity == "wx" { return wuxiRed }
         if currentCity == "ly" { return luoyangPink }
+        if currentCity == "dg" { return dongguanBlue }
+        if currentCity == "ty" { return taiyuanBlue }
+        if currentCity == "nt" { return nantongRed }
+        if currentCity == "lz" { return lanzhouBlue }
+        if currentCity == "hhht" { return hohhotRed }
+        if currentCity == "tz" { return taizhouPurple }
         if currentCity == "gz" { return guangzhouYellow }
         if currentCity == "nj" { return nanjingBlue }
         if currentCity == "wh" { return wuhanBlue }
@@ -2957,6 +3029,12 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         if currentCity == "tj" { return tianjinRedDark }
         if currentCity == "wx" { return wuxiRedDark }
         if currentCity == "ly" { return luoyangPinkDark }
+        if currentCity == "dg" { return dongguanBlueDark }
+        if currentCity == "ty" { return taiyuanBlueDark }
+        if currentCity == "nt" { return nantongRedDark }
+        if currentCity == "lz" { return lanzhouBlueDark }
+        if currentCity == "hhht" { return hohhotRedDark }
+        if currentCity == "tz" { return taizhouPurpleDark }
         if currentCity == "gz" { return guangzhouYellowDark }
         if currentCity == "nj" { return nanjingBlueDark }
         if currentCity == "wh" { return wuhanBlueDark }
@@ -2994,6 +3072,12 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         if currentCity == "tj" { return tianjinRed }
         if currentCity == "wx" { return wuxiRed }
         if currentCity == "ly" { return luoyangPink }
+        if currentCity == "dg" { return dongguanBlue }
+        if currentCity == "ty" { return taiyuanBlue }
+        if currentCity == "nt" { return nantongRed }
+        if currentCity == "lz" { return lanzhouBlue }
+        if currentCity == "hhht" { return hohhotRed }
+        if currentCity == "tz" { return taizhouPurple }
         if currentCity == "gz" { return guangzhouYellowDark }
         if currentCity == "nj" { return nanjingBlue }
         if currentCity == "wh" { return wuhanBlue }
@@ -3036,6 +3120,12 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         case "tj": name = "TianjinLogo"
         case "wx": name = "WuxiLogo"
         case "ly": name = "LuoyangLogo"
+        case "dg": name = "DongguanLogo"
+        case "ty": name = "TaiyuanLogo"
+        case "nt": name = "NantongLogo"
+        case "lz": name = "LanzhouLogo"
+        case "hhht": name = "HohhotLogo"
+        case "tz": name = "TaizhouLogo"
         case "gz": name = "GuangzhouLogo"
         case "nj": name = "NanjingLogo"
         case "wh": name = "WuhanLogo"
@@ -3551,13 +3641,15 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // 26H04: map-tab state overlay — the web posts one of
     // {mode:'prompt', confirm:{...}, cancel:{...}} (current
     // city's map deleted / not downloaded: native Liquid
-    // Glass 确认/取消 buttons over the web slots under the
-    // 「该城市未下载，是否立即下载？」 text), {mode:'loading',
-    // x, y, label} (map downloading/loading: native spinner +
-    // 加载中 label centred in the map area), or {mode:'none'}.
-    // Taps hand back to the web (confirmMapDownload /
-    // dismissMapPrompt); the web owns the download flow and
-    // the per-visit dismissal.
+    // Glass 去设置/取消 buttons over the web slots under the
+    // 「该城市线路图未下载，请到设置「切换城市」中下载」 text),
+    // {mode:'loading', x, y, label} (map downloading/loading:
+    // native spinner + 加载中 label centred in the map area),
+    // or {mode:'none'}. 取消 hands back to the web
+    // (dismissMapPrompt; the web owns the per-visit dismissal);
+    // 去设置 jumps to the native Settings 切换城市 page, where
+    // the download buttons live (2026-12-01 user: first open
+    // downloads nothing — downloads happen only in Settings).
     func makeMapPromptButton(id: String, action: Selector) -> UIButton {
         let btn = UIButton(configuration: extButtonConfig())
         btn.translatesAutoresizingMaskIntoConstraints = true
@@ -3568,7 +3660,14 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         return btn
     }
     @objc func mapConfirmTapped() {
-        webView.evaluateJavaScript("window.metroApp && window.metroApp.confirmMapDownload()", completionHandler: nil)
+        // 去设置 (2026-12-01): no download starts from the map
+        // tab. Hide the overlay at once (the web prompt stays
+        // armed underneath, so returning to the map tab without
+        // downloading shows it again), then switch to the
+        // Settings tab seeded with the 切换城市 page.
+        hideMapStateOverlay()
+        pendingSettingsRoute = .city
+        if let idx = tabKeys.firstIndex(of: "more") { setWebTab(index: idx) }
     }
     @objc func mapCancelTapped() {
         webView.evaluateJavaScript("window.metroApp && window.metroApp.dismissMapPrompt()", completionHandler: nil)
@@ -4120,7 +4219,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             return a
         }
         // 26E127 fix 6: same rule as cityMenu — downloaded cities only (bj always counts), so the popover never offers a city whose map is not on the device.
-        for city in ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx", "ly", "gz", "nj", "wh", "hz", "zz", "xa", "su", "hf", "jn", "cs", "fz", "km", "nc"] where city == "bj" || downloadedMapCities.contains(city) {
+        for city in ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx", "ly", "dg", "ty", "nt", "lz", "hhht", "tz", "gz", "nj", "wh", "hz", "zz", "xa", "su", "hf", "jn", "cs", "fz", "km", "nc"] where city == "bj" || downloadedMapCities.contains(city) {
             sheet.addAction(cityAction(city))
         }
         sheet.addAction(UIAlertAction(title: L("native.cancel"), style: .cancel))
@@ -5222,7 +5321,27 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // transfer card uses) so the map shows through; the
         // bold station name + filled buttons stay legible over
         // the blurred map.
+        // 1.1.1 (26A01) device report: in dark mode the clear
+        // glass + clear container left the card nearly
+        // transparent — the map's bright lines bled through the
+        // station name, badges and buttons. The glass stays,
+        // but a semi-opaque plate now sits UNDER it (added
+        // first, so the effect view blurs plate-over-map): the
+        // map still tints the card, just dimmed enough for the
+        // content to read in both appearances. The plate
+        // colour follows the app theme via refreshSolidChrome.
         if #available(iOS 26.0, *) {
+            let base = UIView()
+            base.backgroundColor = mapCardBaseColor()
+            base.translatesAutoresizingMaskIntoConstraints = false
+            mapCardView.addSubview(base)
+            NSLayoutConstraint.activate([
+                base.leadingAnchor.constraint(equalTo: mapCardView.leadingAnchor),
+                base.trailingAnchor.constraint(equalTo: mapCardView.trailingAnchor),
+                base.topAnchor.constraint(equalTo: mapCardView.topAnchor),
+                base.bottomAnchor.constraint(equalTo: mapCardView.bottomAnchor),
+            ])
+            mapCardBaseView = base
             let glass = makeClearGlassEffectView()
             glass.translatesAutoresizingMaskIntoConstraints = false
             mapCardView.addSubview(glass)
@@ -5787,6 +5906,40 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // tabBar.isHidden in its own layout pass — nudge it so
         // the clearance follows the bar immediately.
         settingsHosting?.view.setNeedsLayout()
+    }
+    // Search sub-page open (user 2026-12-01 "进入二级菜单后不
+    // 再显示底栏"): the search root (line list / results) keeps
+    // the floating tab bar, a pushed line-stations or
+    // station-detail page hides it, popping back restores it.
+    // Fed by StationsSearchHostingController from the search
+    // NavigationStack depth (lineKey/station set = sub-page);
+    // updateSideBarLayout folds it into the bar's visibility
+    // (iPhone only, same scoping as settingsHidesBar).
+    var searchSubPageOpen = false
+    func setSearchSubPageOpen(_ open: Bool) {
+        if open == searchSubPageOpen { return }
+        searchSubPageOpen = open
+        updateSideBarLayout()
+        // Same clearance nudge as Settings: the search host
+        // derives its capsule clearance from tabBar.isHidden.
+        stationsSearchHosting?.view.setNeedsLayout()
+    }
+    // Transfer city-picker page open (user 2026-12-02 "改成
+    // 点击出现二级界面切换"): the transfer root keeps the
+    // floating tab bar, the pushed city picker hides it,
+    // popping back restores it — same rule as the Settings/
+    // Search sub-pages. Fed by the TransferStore's
+    // cityPickerOpen didSet through the bridge;
+    // updateSideBarLayout folds it into the bar's visibility
+    // (iPhone only, same scoping as searchHidesBar).
+    var transferCityPickerOpen = false
+    func setTransferCityPickerOpen(_ open: Bool) {
+        if open == transferCityPickerOpen { return }
+        transferCityPickerOpen = open
+        updateSideBarLayout()
+        // Same clearance nudge as Search: the transfer host
+        // derives its capsule clearance from tabBar.isHidden.
+        transferHosting?.view.setNeedsLayout()
     }
     func setRouteDetailOpenNative(_ open: Bool) {
         // 26H08 (native transfer): jump mode only exists because
@@ -6706,6 +6859,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // (a cold-start deep link may have selected their tab).
         presentNativeTransferIfNeeded()
         presentNativeStationsSearchIfNeeded()
+        presentNativeLineDiagramIfNeeded()
         presentNativeRealMapIfNeeded()
         // 26E127 fix 8: first launch asks for location permission once, after the splash (and the What's New page, if any — that path returns above) and before the main interface is used.
         requestFirstLaunchLocation()
@@ -6720,6 +6874,19 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // native tab bar, and users could not enter the app. The page
     // covers the webView and every native control (added last, on
     // top); chrome stays hidden through the whatsNewShowing gate.
+    // Liquid Glass for the What's New card (user 2026-12-02
+    // "液态玻璃的更新内容卡片"): same parameters as the SwiftUI
+    // NativeGlassCardBackground used by the map station card —
+    // UIGlassEffect .regular on iOS 26+, ultra-thin material
+    // below. This page is UIKit, so the effect view is the
+    // counterpart of that modifier.
+    func whatsNewGlassEffect() -> UIVisualEffect {
+        if #available(iOS 26.0, *) {
+            return UIGlassEffect(style: .regular)
+        }
+        return UIBlurEffect(style: .systemUltraThinMaterial)
+    }
+
     func showWhatsNewPage() {
         guard let payload = pendingWhatsNew, !whatsNewShowing && !PrivacyGate.shared.isShowing else { return }
         whatsNewShowing = true
@@ -6729,6 +6896,15 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         page.translatesAutoresizingMaskIntoConstraints = false
         page.backgroundColor = dark ? .black : UIColor(red: 242.0 / 255.0, green: 242.0 / 255.0, blue: 247.0 / 255.0, alpha: 1)
         let fg: UIColor = dark ? .white : .black
+        // The notes live on a floating Liquid Glass card (corner
+        // 20) over the solid gate background; the confirm button
+        // stays pinned inside the card's bottom, above the safe
+        // area, so it can never slide under the tab bar (the
+        // 26E124 failure this page replaced).
+        let card = UIVisualEffectView(effect: whatsNewGlassEffect())
+        card.translatesAutoresizingMaskIntoConstraints = false
+        card.layer.cornerRadius = 20
+        card.clipsToBounds = true
         let titleLabel = UILabel()
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         titleLabel.text = (payload["title"] as? String) ?? ""
@@ -6753,9 +6929,10 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         confirmButton.backgroundColor = .systemBlue
         confirmButton.layer.cornerRadius = 14
         confirmButton.addTarget(self, action: #selector(dismissWhatsNewPage), for: .touchUpInside)
-        page.addSubview(titleLabel)
-        page.addSubview(body)
-        page.addSubview(confirmButton)
+        card.contentView.addSubview(titleLabel)
+        card.contentView.addSubview(body)
+        card.contentView.addSubview(confirmButton)
+        page.addSubview(card)
         view.addSubview(page)
         view.bringSubviewToFront(page)
         NSLayoutConstraint.activate([
@@ -6763,16 +6940,20 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             page.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             page.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             page.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            titleLabel.topAnchor.constraint(equalTo: page.safeAreaLayoutGuide.topAnchor, constant: 24),
-            titleLabel.leadingAnchor.constraint(equalTo: page.leadingAnchor, constant: 24),
-            titleLabel.trailingAnchor.constraint(equalTo: page.trailingAnchor, constant: -24),
-            body.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 16),
-            body.leadingAnchor.constraint(equalTo: page.leadingAnchor, constant: 24),
-            body.trailingAnchor.constraint(equalTo: page.trailingAnchor, constant: -24),
+            card.topAnchor.constraint(equalTo: page.safeAreaLayoutGuide.topAnchor, constant: 16),
+            card.leadingAnchor.constraint(equalTo: page.leadingAnchor, constant: 16),
+            card.trailingAnchor.constraint(equalTo: page.trailingAnchor, constant: -16),
+            card.bottomAnchor.constraint(equalTo: page.safeAreaLayoutGuide.bottomAnchor, constant: -16),
+            titleLabel.topAnchor.constraint(equalTo: card.contentView.topAnchor, constant: 20),
+            titleLabel.leadingAnchor.constraint(equalTo: card.contentView.leadingAnchor, constant: 20),
+            titleLabel.trailingAnchor.constraint(equalTo: card.contentView.trailingAnchor, constant: -20),
+            body.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 12),
+            body.leadingAnchor.constraint(equalTo: card.contentView.leadingAnchor, constant: 20),
+            body.trailingAnchor.constraint(equalTo: card.contentView.trailingAnchor, constant: -20),
             body.bottomAnchor.constraint(equalTo: confirmButton.topAnchor, constant: -16),
-            confirmButton.leadingAnchor.constraint(equalTo: page.leadingAnchor, constant: 24),
-            confirmButton.trailingAnchor.constraint(equalTo: page.trailingAnchor, constant: -24),
-            confirmButton.bottomAnchor.constraint(equalTo: page.safeAreaLayoutGuide.bottomAnchor, constant: -16),
+            confirmButton.leadingAnchor.constraint(equalTo: card.contentView.leadingAnchor, constant: 20),
+            confirmButton.trailingAnchor.constraint(equalTo: card.contentView.trailingAnchor, constant: -20),
+            confirmButton.bottomAnchor.constraint(equalTo: card.contentView.bottomAnchor, constant: -20),
             confirmButton.heightAnchor.constraint(equalToConstant: 52)
         ])
         whatsNewView = page
@@ -6783,7 +6964,13 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     @objc func dismissWhatsNewPage() {
         guard whatsNewShowing else { return }
         whatsNewShowing = false
-        webView.evaluateJavaScript("try{localStorage.setItem('metro-lastSeenVersion','26H06')}catch(e){}", completionHandler: nil)
+        // Write the RUNNING build (CFBundleVersion), matching the
+        // value injected as window._metroBuildVersion — a
+        // hard-coded literal here is what silently killed the
+        // popup after the last version bump.
+        let buildVersion = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""
+        let buildEscaped = buildVersion.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "'", with: "\\'")
+        webView.evaluateJavaScript("try{localStorage.setItem('metro-lastSeenVersion','\(buildEscaped)')}catch(e){}", completionHandler: nil)
         whatsNewView?.removeFromSuperview()
         whatsNewView = nil
         // 26H08: in the first-launch flow the permission step comes
@@ -6796,6 +6983,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         updatePillVisibility()
         presentNativeTransferIfNeeded()
         presentNativeStationsSearchIfNeeded()
+        presentNativeLineDiagramIfNeeded()
         presentNativeRealMapIfNeeded()
         // 26E127 fix 8: the What's New page was in front of the splash — the first-launch location ask goes here, after it is dismissed.
         requestFirstLaunchLocation()
@@ -6923,6 +7111,12 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         case "tj": id = "1445111714"
         case "wx": id = "1213366120"
         case "ly": id = "1533912596"
+        case "dg": id = "6753886295"
+        case "ty": id = "1502504199"
+        case "nt": id = "6738079737"
+        case "lz": id = "1464853298"
+        case "hhht": id = "1492333048"
+        case "tz": id = "1660913793"
         case "gz": id = "580097761"
         case "nj": id = "1600886078"
         case "wh": id = "1121139634"
@@ -7050,8 +7244,15 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         guard locationPending, let loc = locations.last else { return }
         locationPending = false
         manager.stopUpdatingLocation()
-        let lat = loc.coordinate.latitude
-        let lng = loc.coordinate.longitude
+        // CoreLocation returns GCJ-02 in mainland China; station
+        // lat/lng are WGS-84. Convert the fix back to WGS-84 so
+        // every downstream distance (web nearby, native smart
+        // display, home-city recommendation) compares like with
+        // like — unconverted, all distances were off by the local
+        // GCJ shift (~300–600 m).
+        let fix = deviceCoordToWGS84(lat: loc.coordinate.latitude, lng: loc.coordinate.longitude)
+        let lat = fix.lat
+        let lng = fix.lng
         webView.evaluateJavaScript("window.metroApp && window.metroApp.showNearbyStations(\(lat), \(lng))", completionHandler: nil)
         // Native Transfer page computes its own nearby lists from
         // the same fix (additive — the web path is unchanged).
@@ -7128,6 +7329,8 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         if key != "transfer" && transferActive { dismissNativeTransfer() }
         // Leaving the Search tab: same for its native page.
         if key != "stations" && stationsSearchActive { dismissNativeStationsSearch() }
+        // Leaving the Line Diagram tab: same for its native page.
+        if key != "linediagram" && lineDiagramActive { dismissNativeLineDiagram() }
         // Leaving the map tab: the 地图 (MapKit) view mode goes
         // down with it (the mode itself stays remembered).
         if key != "map" && realMapActive { dismissNativeRealMap() }
@@ -7179,6 +7382,10 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             // SwiftUI now — the web's station panel is never
             // shown, so the web's setTab('stations') is skipped.
             presentNativeStationsSearch()
+        } else if key == "linediagram" {
+            // Native Line Diagram tab （车站通长）: SwiftUI only,
+            // no web panel exists — the web's setTab is skipped.
+            presentNativeLineDiagram()
         } else {
             webView.evaluateJavaScript("window.metroApp && window.metroApp.setTab('\(key)')", completionHandler: nil)
             // 地图 mode (2026-12-01): the real MapKit map is a
@@ -7340,6 +7547,21 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             ? UIColor(red: 28.0 / 255.0, green: 28.0 / 255.0, blue: 30.0 / 255.0, alpha: 1) // #1c1c1e
             : UIColor(red: 233.0 / 255.0, green: 233.0 / 255.0, blue: 234.0 / 255.0, alpha: 1) // #e9e9ea
     }
+    // 1.1.1 (26A01): the plate under the map station card's
+    // clear glass (see setupMapCard). Dark mode needs the
+    // stronger dim — the dark map is black with bright lines,
+    // and white text over it was unreadable; light mode stays
+    // lighter so the card doesn't read as a solid white slab
+    // (the 26G134 complaint). The slider-driven glass tint
+    // still adds on top of this floor. 2026-12-01 23:59 user
+    // asked to weaken the transparency further (北太平庄 card
+    // on #238: lines showed through, text unreadable) — floor
+    // raised to 0.85 in both modes.
+    func mapCardBaseColor() -> UIColor {
+        return splashDarkResolved()
+            ? UIColor(white: 0, alpha: 0.85)
+            : UIColor(white: 1, alpha: 0.85)
+    }
     // 26F130 (fold-in 6): the PROFILE page's cards/rows are white in
     // light mode (system-style), not the #e9e9ea the transfer
     // cluster keeps — the profile page sits on the #f2f2f7 sheet,
@@ -7380,7 +7602,10 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // on iOS 26+ (material self-adapts); only the pre-26 solid
         // fallbacks need their fill refreshed here — forcing a
         // solid fill on 26+ would flatten the glass.
+        // 1.1.1 (26A01): the plate under the station card's
+        // glass is a plain colour, so it does need the refresh.
         if #available(iOS 26.0, *) {
+            mapCardBaseView?.backgroundColor = mapCardBaseColor()
         } else {
             mapToolsPill?.backgroundColor = solidCardColor()
             mapCardView?.backgroundColor = solidCardColor()
@@ -7468,7 +7693,15 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // hides the iPhone floating bar; the Settings home
         // keeps it (see setSettingsSubPageOpen).
         let settingsHidesBar = settingsSubPageOpen && UIDevice.current.userInterfaceIdiom == .phone
-        tabBar.isHidden = show || splashShowing || whatsNewShowing || detailHidesBar || settingsHidesBar
+        // Search sub-pages (line stations / station detail)
+        // hide the iPhone floating bar the same way; the
+        // search root keeps it (see setSearchSubPageOpen).
+        let searchHidesBar = searchSubPageOpen && UIDevice.current.userInterfaceIdiom == .phone
+        // The transfer city picker hides the iPhone floating
+        // bar the same way; the transfer root keeps it (see
+        // setTransferCityPickerOpen).
+        let transferPickerHidesBar = transferCityPickerOpen && UIDevice.current.userInterfaceIdiom == .phone
+        tabBar.isHidden = show || splashShowing || whatsNewShowing || detailHidesBar || settingsHidesBar || searchHidesBar || transferPickerHidesBar
         sideBar.isHidden = !show || splashShowing || whatsNewShowing
         updateSideBarSelection()
         reportBarFrame()
@@ -7781,6 +8014,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             // is never undone by a later dismiss.
             if tab != "transfer" && transferActive { dismissNativeTransfer() }
             if tab != "stations" && stationsSearchActive { dismissNativeStationsSearch() }
+            if tab != "linediagram" && lineDiagramActive { dismissNativeLineDiagram() }
             if tab != "map" && realMapActive { dismissNativeRealMap() }
             if tab == "transfer" {
                 presentNativeTransfer(webInitiated: true)
@@ -7830,7 +8064,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             // write; the poster re-picks immediately.
             if let dict = message.body as? [String: Any] {
                 if let city = dict["city"] as? String,
-                   ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx", "ly", "gz", "nj", "wh", "hz", "zz", "xa", "su", "hf", "jn", "cs", "fz", "km", "nc"].contains(city) {
+                   ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx", "ly", "dg", "ty", "nt", "lz", "hhht", "tz", "gz", "nj", "wh", "hz", "zz", "xa", "su", "hf", "jn", "cs", "fz", "km", "nc"].contains(city) {
                     UserDefaults.standard.set(city, forKey: "metro-city")
                     // 26G137 (user 2026-11-28: map tools-pill icons
                     // beige on the Beijing map): this post resolves
@@ -7879,7 +8113,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         } else if message.name == "cityChanged",
                   let dict = message.body as? [String: Any],
                   let city = dict["city"] as? String,
-                  ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx", "ly", "gz", "nj", "wh", "hz", "zz", "xa", "su", "hf", "jn", "cs", "fz", "km", "nc"].contains(city) {
+                  ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx", "ly", "dg", "ty", "nt", "lz", "hhht", "tz", "gz", "nj", "wh", "hz", "zz", "xa", "su", "hf", "jn", "cs", "fz", "km", "nc"].contains(city) {
             // The web switched cities (user switch or the startup
             // restore). Mirror it natively; the web already switched,
             // so do NOT call switchCity here (that would loop).
@@ -8329,7 +8563,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // 26H08 (user Siri spec): optional city parameter. Switch
         // city first, then let the web settle before any station
         // name is resolved against the new city's data.
-        let validCities = ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx", "ly", "gz", "nj", "wh", "hz", "zz", "xa", "su", "hf", "jn", "cs", "fz", "km", "nc"]
+        let validCities = ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx", "ly", "dg", "ty", "nt", "lz", "hhht", "tz", "gz", "nj", "wh", "hz", "zz", "xa", "su", "hf", "jn", "cs", "fz", "km", "nc"]
         if let cityParam = q("city"), validCities.contains(cityParam), cityParam != currentCity {
             pickCity(cityParam)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in

@@ -28,7 +28,10 @@ import SwiftUI
 // The card's glass backplate stays UIKit (makeClearGlassEffectView
 // on iOS 26+, solidCardColor() below) so the Liquid Glass slider
 // keeps driving it through queryGlassViews exactly as before; the
-// SwiftUI content rides transparent above it. The container is
+// SwiftUI content rides transparent above it. 1.1.1 (26A01): a
+// semi-opaque plate (mapCardBaseColor) now sits under the clear
+// glass on iOS 26+ — without it the dark-mode map showed straight
+// through the card text. The container is
 // pinned 16pt from both edges and 84pt above the safe-area bottom
 // — above the native tab bar, never under it
 // (native_fullscreen_gating_pages skill).
@@ -95,30 +98,44 @@ struct MapStationBadgeView: View {
     var body: some View {
         let bg = mapCardColor(fromHex: line.colorHex) ?? .gray
         let fg = mapCardColor(fromHex: line.textHex) ?? .white
-        HStack(spacing: 6) {
-            Text(line.left)
-                .font(.system(size: 38, weight: .heavy))
-                .foregroundColor(fg)
-                .lineLimit(1)
-                .fixedSize()
+        // Official rectangular plate (user 2026-12-01): white
+        // border always (thicker when pinned), named lines stack
+        // Chinese over English like the numbered 号线 / Line N.
+        Group {
             if line.top.isEmpty {
-                Text(line.bottom)
-                    .font(.system(size: 9, weight: .semibold))
-                    .foregroundColor(fg.opacity(0.92))
-                    .lineLimit(1)
-                    .fixedSize()
-            } else {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(line.top)
-                        .font(.system(size: 14, weight: .bold))
+                    Text(line.left)
+                        .font(.system(size: 20, weight: .bold))
                         .foregroundColor(fg)
                         .lineLimit(1)
                         .fixedSize()
-                    Text(line.bottom)
-                        .font(.system(size: 9, weight: .semibold))
-                        .foregroundColor(fg.opacity(0.92))
+                    if !line.bottom.isEmpty {
+                        Text(line.bottom)
+                            .font(.system(size: 9, weight: .semibold))
+                            .foregroundColor(fg.opacity(0.92))
+                            .lineLimit(1)
+                            .fixedSize()
+                    }
+                }
+            } else {
+                HStack(spacing: 6) {
+                    Text(line.left)
+                        .font(.system(size: 38, weight: .heavy))
+                        .foregroundColor(fg)
                         .lineLimit(1)
                         .fixedSize()
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(line.top)
+                            .font(.system(size: 14, weight: .bold))
+                            .foregroundColor(fg)
+                            .lineLimit(1)
+                            .fixedSize()
+                        Text(line.bottom)
+                            .font(.system(size: 9, weight: .semibold))
+                            .foregroundColor(fg.opacity(0.92))
+                            .lineLimit(1)
+                            .fixedSize()
+                    }
                 }
             }
         }
@@ -126,11 +143,11 @@ struct MapStationBadgeView: View {
         .padding(.trailing, 11)
         .padding(.vertical, 3)
         .background(bg)
-        .cornerRadius(7)
+        .cornerRadius(6)
         .overlay(
-            RoundedRectangle(cornerRadius: 7)
-                .stroke(line.pinned ? (colorScheme == .dark ? Color.white : fg) : Color.clear,
-                        lineWidth: 2)
+            RoundedRectangle(cornerRadius: 6)
+                .stroke(line.pinned ? (colorScheme == .dark ? Color.white : fg) : Color.white,
+                        lineWidth: line.pinned ? 3.5 : 2)
         )
     }
 }

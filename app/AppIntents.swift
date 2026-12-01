@@ -191,7 +191,7 @@ enum SubwayTimetable {
         let last: String?
     }
 
-    static let cityOrder = ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx", "gz", "nj", "wh", "hz", "zz", "xa", "su", "hf", "jn", "cs", "fz", "km", "nc", "ly"]
+    static let cityOrder = ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx", "gz", "nj", "wh", "hz", "zz", "xa", "su", "hf", "jn", "cs", "fz", "km", "nc", "ly", "dg", "ty", "nt", "lz", "hhht", "tz"]
     // AppIntents entry points (entities(for:) / entities(matching:) /
     // suggestedEntities() / perform()) can be invoked concurrently
     // by the system — e.g. tapping a Shortcuts tile resolves the
@@ -212,6 +212,25 @@ enum SubwayTimetable {
     /// since 00:00. Self-contained parsing (this file compiles
     /// alone for the appex const harvest).
     private static var bjFull: [String: [String: [String: [String: [Int]]]]] = [:]
+    /// Shanghai official period headways (timetable/
+    /// sh-headway.json): line -> segments with period tables
+    /// by day set + station -> segment index. Period times
+    /// are service-day minutes (04:00 = 240 ... 28:00 = 1680).
+    /// Self-contained parsing (this file compiles alone).
+    struct ShPeriod {
+        let from: Int
+        let to: Int
+        let hw: Double
+        let hwDir: [String: Double]
+    }
+    struct ShSegment {
+        let periods: [String: [ShPeriod]]
+    }
+    struct ShLine {
+        let segments: [ShSegment]
+        let stationSeg: [String: Int]
+    }
+    private static var shHeadway: [String: ShLine] = [:]
     private static var coords: [(city: String, station: String, lat: Double, lng: Double)] = []
 
     static func load() {
@@ -249,6 +268,42 @@ enum SubwayTimetable {
                     byLine[lineKey] = byDir
                 }
                 bjFull[station] = byLine
+            }
+        }
+        if let url = Bundle.main.url(forResource: "sh-headway", withExtension: "json", subdirectory: "timetable"),
+           let data = try? Data(contentsOf: url),
+           let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+           let linesObj = root["lines"] as? [String: Any] {
+            for (lineKey, rawLine) in linesObj {
+                guard let lv = rawLine as? [String: Any] else { continue }
+                var segments: [ShSegment] = []
+                for rawSeg in (lv["segments"] as? [[String: Any]]) ?? [] {
+                    var periods: [String: [ShPeriod]] = [:]
+                    for (dayset, rawList) in (rawSeg["periods"] as? [String: Any]) ?? [:] {
+                        var list: [ShPeriod] = []
+                        for rawP in (rawList as? [Any]) ?? [] {
+                            guard let a = rawP as? [Any], a.count >= 3,
+                                  let f = (a[0] as? NSNumber)?.intValue,
+                                  let t = (a[1] as? NSNumber)?.intValue,
+                                  let h = (a[2] as? NSNumber)?.doubleValue
+                            else { continue }
+                            var hwDir: [String: Double] = [:]
+                            if a.count >= 4, let dm = a[3] as? [String: Any] {
+                                for (dk, dv) in dm {
+                                    if let v = (dv as? NSNumber)?.doubleValue { hwDir[dk] = v }
+                                }
+                            }
+                            list.append(ShPeriod(from: f, to: t, hw: h, hwDir: hwDir))
+                        }
+                        periods[dayset] = list
+                    }
+                    segments.append(ShSegment(periods: periods))
+                }
+                var stationSeg: [String: Int] = [:]
+                for (st, sv) in (lv["stationSeg"] as? [String: Any]) ?? [:] {
+                    if let i = (sv as? NSNumber)?.intValue { stationSeg[st] = i }
+                }
+                shHeadway[lineKey] = ShLine(segments: segments, stationSeg: stationSeg)
             }
         }
         for city in cityOrder {
@@ -669,10 +724,19 @@ enum SubwayTimetable {
                 // 预估. When the next grid slot would pass the
                 // last train, the real last-train time is used
                 // instead (no estimate label).
-                let headway: TimeInterval = 6 * 60
-                let elapsed = now.timeIntervalSince(firstDate)
-                let k = max(0, (elapsed / headway).rounded(.up))
-                var next = firstDate.addingTimeInterval(k * headway)
+                // Shanghai uses its official period headways
+                // (sh-headway.json); elsewhere the assumed
+                // 6-minute grid. Walk from the first train by
+                // the headway in force at each departure.
+                let hwAt = shHeadwayAt(lineKey: lineKey, station: matchedStation,
+                                       dir: d.dir, serviceStart: serviceStart)
+                var next = firstDate
+                var steps = 0
+                while next < now && steps < 4000 {
+                    let svcMin = next.timeIntervalSince(serviceStart) / 60
+                    next = next.addingTimeInterval(max(0.5, hwAt?(svcMin) ?? 6) * 60)
+                    steps += 1
+                }
                 var isRealLast = false
                 if next >= lastDate {
                     next = lastDate
@@ -700,6 +764,45 @@ enum SubwayTimetable {
             return "\(line)\(name)站：这个站的时刻表数据暂时还没有。"
         }
         return "\(line)\(name)站：" + parts.joined(separator: "；") + "。如遇大型活动及天气临时调整，请查询官方信息。"
+    }
+
+    /// Shanghai headway lookup: service-minute (since the
+    /// service day's 00:00; after-midnight departures run past
+    /// 1440) -> minutes between trains. Day set by service
+    /// date: Fri/Sat late window uses the extended table when
+    /// present; Sat/Sun weekend; Friday its own table where
+    /// published; else weekday. Nil without data (caller
+    /// keeps the 6-minute grid).
+    private static func shHeadwayAt(lineKey: String, station: String,
+                                    dir: String, serviceStart: Date)
+        -> ((Double) -> Double)? {
+        guard let hl = shHeadway[lineKey],
+              let segIdx = hl.stationSeg[station],
+              hl.segments.indices.contains(segIdx) else { return nil }
+        let seg = hl.segments[segIdx]
+        let wd = Calendar.current.component(.weekday, from: serviceStart) // 1=Sun ... 7=Sat
+        let base: [ShPeriod]?
+        if wd == 1 || wd == 7 {
+            base = seg.periods["we"] ?? seg.periods["wd"]
+        } else if wd == 6, let fri = seg.periods["fri"] {
+            base = fri
+        } else {
+            base = seg.periods["wd"]
+        }
+        guard let base = base, !base.isEmpty else { return nil }
+        let ext = (wd == 6 || wd == 7) ? seg.periods["ext"] : nil
+        let extFrom = ext?.first.map { Double($0.from) } ?? .infinity
+        func pick(_ periods: [ShPeriod], _ t: Double) -> Double {
+            for p in periods where t >= Double(p.from) && t < Double(p.to) {
+                return p.hwDir[dir] ?? p.hw
+            }
+            let last = periods[periods.count - 1]
+            return last.hwDir[dir] ?? last.hw
+        }
+        return { t in
+            if let ext = ext, t >= extFrom { return pick(ext, t) }
+            return pick(base, t)
+        }
     }
 
     /// Next real departure from one bj-full.json direction
@@ -1009,11 +1112,62 @@ enum SubwayTimetable {
 
     // MARK: Nearest station (lat/lng, same data as the web 附近车站）
 
+    /// GCJ-02 -> WGS-84 for device fixes. CoreLocation returns
+    /// GCJ-02-shifted coordinates in mainland China, while the
+    /// bundled latlng-*.json station coords are WGS-84 — comparing
+    /// them raw puts every distance off by the local GCJ shift
+    /// (~300–600 m). Self-contained copy of the transform (this
+    /// file compiles alone for the appex harvest; the app-side
+    /// twin is deviceCoordToWGS84 in RealMapView.swift).
+    /// Out-of-China coords pass through unchanged.
+    static func wgs84FromDevice(lat: Double, lng: Double) -> (lat: Double, lng: Double) {
+        func outOfChina(_ lat: Double, _ lng: Double) -> Bool {
+            !(lng >= 72.004 && lng <= 137.8347 && lat >= 0.8293 && lat <= 55.8271)
+        }
+        func transformLat(_ x: Double, _ y: Double) -> Double {
+            var ret = -100.0 + 2.0 * x + 3.0 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * sqrt(abs(x))
+            ret += (20.0 * sin(6.0 * x * .pi) + 20.0 * sin(2.0 * x * .pi)) * 2.0 / 3.0
+            ret += (20.0 * sin(y * .pi) + 40.0 * sin(y / 3.0 * .pi)) * 2.0 / 3.0
+            ret += (160.0 * sin(y / 12.0 * .pi) + 320.0 * sin(y * .pi / 30.0)) * 2.0 / 3.0
+            return ret
+        }
+        func transformLng(_ x: Double, _ y: Double) -> Double {
+            var ret = 300.0 + x + 2.0 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * sqrt(abs(x))
+            ret += (20.0 * sin(6.0 * x * .pi) + 20.0 * sin(2.0 * x * .pi)) * 2.0 / 3.0
+            ret += (20.0 * sin(x * .pi) + 40.0 * sin(x / 3.0 * .pi)) * 2.0 / 3.0
+            ret += (150.0 * sin(x / 12.0 * .pi) + 300.0 * sin(x / 30.0 * .pi)) * 2.0 / 3.0
+            return ret
+        }
+        func wgsToGCJ(_ lat: Double, _ lng: Double) -> (lat: Double, lng: Double) {
+            if outOfChina(lat, lng) { return (lat, lng) }
+            let a = 6378245.0
+            let ee = 0.00669342162296594323
+            var dLat = transformLat(lng - 105.0, lat - 35.0)
+            var dLng = transformLng(lng - 105.0, lat - 35.0)
+            let radLat = lat / 180.0 * .pi
+            var magic = sin(radLat)
+            magic = 1 - ee * magic * magic
+            let sqrtMagic = sqrt(magic)
+            dLat = (dLat * 180.0) / ((a * (1 - ee)) / (magic * sqrtMagic) * .pi)
+            dLng = (dLng * 180.0) / (a / sqrtMagic * cos(radLat) * .pi)
+            return (lat + dLat, lng + dLng)
+        }
+        var wLat = lat, wLng = lng
+        for _ in 0..<3 {
+            let g = wgsToGCJ(wLat, wLng)
+            wLat -= g.lat - lat
+            wLng -= g.lng - lng
+        }
+        return (wLat, wLng)
+    }
+
     static func nearestAnswer(location: CLLocation) -> String {
         load()
+        let w = wgs84FromDevice(lat: location.coordinate.latitude, lng: location.coordinate.longitude)
+        let loc = CLLocation(latitude: w.lat, longitude: w.lng)
         var best: (city: String, station: String, distance: CLLocationDistance)?
         for c in coords {
-            let d = location.distance(from: CLLocation(latitude: c.lat, longitude: c.lng))
+            let d = loc.distance(from: CLLocation(latitude: c.lat, longitude: c.lng))
             if best == nil || d < best!.distance {
                 best = (city: c.city, station: c.station, distance: d)
             }

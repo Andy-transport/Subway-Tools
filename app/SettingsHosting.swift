@@ -48,20 +48,67 @@ import Combine
 /// (user 2026-11-30 "进入设置二级菜单之后不再显示底栏").
 /// All rows are destination-based NavigationLinks; the path
 /// still tracks their pushes, so path.count is the depth.
+///
+/// Depth is reported through TWO signals (2026-12-01, user
+/// re-reported the bar still showing on sub-pages): the
+/// custom path binding below fires on every NavigationStack
+/// write (push, pop, swipe-back — destination-based links
+/// included), and onChange(of: path.count) stays as a backup.
+/// Either one alone drives setSettingsSubPageOpen, which
+/// early-returns on no-change, so duplicate reports are free.
+/// Programmatic Settings destinations (value-based pushes).
+/// Only the city page is routable today — the map tab's
+/// not-downloaded prompt lands the user on 切换城市， where the
+/// line-map download buttons live.
+enum SettingsRoute: Hashable {
+    case city
+}
+
 struct SettingsRootView: View {
     var onSubPageChanged: (Bool) -> Void
-    @State private var path = NavigationPath()
+    @State private var path: NavigationPath
+
+    init(onSubPageChanged: @escaping (Bool) -> Void, initialRoute: SettingsRoute? = nil) {
+        self.onSubPageChanged = onSubPageChanged
+        var p = NavigationPath()
+        if let r = initialRoute { p.append(r) }
+        _path = State(initialValue: p)
+    }
+
+    private var pathBinding: Binding<NavigationPath> {
+        Binding(
+            get: { path },
+            set: { newPath in
+                path = newPath
+                onSubPageChanged(newPath.count > 0)
+            }
+        )
+    }
 
     var body: some View {
-        NavigationStack(path: $path) { SettingsHomeView() }
-            .onChange(of: path.count) { count in
-                onSubPageChanged(count > 0)
-            }
+        NavigationStack(path: pathBinding) {
+            SettingsHomeView()
+                .navigationDestination(for: SettingsRoute.self) { route in
+                    switch route {
+                    case .city: CityView()
+                    }
+                }
+        }
+        .onChange(of: path.count) { count in
+            onSubPageChanged(count > 0)
+        }
+        // A seeded initial route never passes through the binding
+        // setter / onChange — report the starting depth once so
+        // the floating bar starts hidden on a seeded sub-page.
+        .onAppear { onSubPageChanged(path.count > 0) }
     }
 }
 
 final class SettingsHostingController: UIViewController {
     let store: SettingsStore
+    /// Sub-page to open on first show (map-tab prompt's 去设置
+    /// seeds .city); nil = Settings home.
+    let initialRoute: SettingsRoute?
     /// Fired when the Settings stack pushes/pops (true = a
     /// sub-page is open). Set by MapViewController on present.
     var onSubPageChanged: ((Bool) -> Void)?
@@ -69,8 +116,9 @@ final class SettingsHostingController: UIViewController {
     private var activeConstraints: [NSLayoutConstraint] = []
     private var cancellables = Set<AnyCancellable>()
 
-    init(store: SettingsStore) {
+    init(store: SettingsStore, initialRoute: SettingsRoute? = nil) {
         self.store = store
+        self.initialRoute = initialRoute
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -90,9 +138,9 @@ final class SettingsHostingController: UIViewController {
         // environment from the stack, so an injection scoped to the home
         // view leaves every sub-page without the object (26H08 tap-crash:
         // EnvironmentObject.error() in ProfileView.avatarView).
-        let root = AnyView(SettingsRootView { [weak self] open in
+        let root = AnyView(SettingsRootView(onSubPageChanged: { [weak self] open in
             self?.onSubPageChanged?(open)
-        }.environmentObject(store))
+        }, initialRoute: initialRoute).environmentObject(store))
         let hc = UIHostingController(rootView: root)
         hc.view.translatesAutoresizingMaskIntoConstraints = false
         hc.view.backgroundColor = .systemGroupedBackground
@@ -267,7 +315,10 @@ extension MapViewController: SettingsBridge {
         store.bridge = self
         store.reloadFromDefaults()
         store.refreshFromWeb()
-        let host = SettingsHostingController(store: store)
+        // One-shot seeded sub-page (map-tab prompt's 去设置）.
+        let route = pendingSettingsRoute
+        pendingSettingsRoute = nil
+        let host = SettingsHostingController(store: store, initialRoute: route)
         // 26H08: sub-page pushes hide the floating tab bar
         // (Settings home keeps it) — see setSettingsSubPageOpen.
         host.onSubPageChanged = { [weak self] open in

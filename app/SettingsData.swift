@@ -24,6 +24,12 @@ enum SettingsData {
         City(key: "tj", nameHans: "天津", nameHant: "天津", nameEn: "Tianjin", logoImageName: "TianjinLogo"),
         City(key: "wx", nameHans: "无锡", nameHant: "無錫", nameEn: "Wuxi", logoImageName: "WuxiLogo"),
         City(key: "ly", nameHans: "洛阳", nameHant: "洛陽", nameEn: "Luoyang", logoImageName: "LuoyangLogo"),
+        City(key: "dg", nameHans: "东莞", nameHant: "東莞", nameEn: "Dongguan", logoImageName: "DongguanLogo"),
+        City(key: "ty", nameHans: "太原", nameHant: "太原", nameEn: "Taiyuan", logoImageName: "TaiyuanLogo"),
+        City(key: "nt", nameHans: "南通", nameHant: "南通", nameEn: "Nantong", logoImageName: "NantongLogo"),
+        City(key: "lz", nameHans: "兰州", nameHant: "蘭州", nameEn: "Lanzhou", logoImageName: "LanzhouLogo"),
+        City(key: "hhht", nameHans: "呼和浩特", nameHant: "呼和浩特", nameEn: "Hohhot", logoImageName: "HohhotLogo"),
+        City(key: "tz", nameHans: "台州", nameHant: "台州", nameEn: "Taizhou", logoImageName: "TaizhouLogo"),
         City(key: "gz", nameHans: "广州", nameHant: "廣州", nameEn: "Guangzhou", logoImageName: "GuangzhouLogo"),
         City(key: "nj", nameHans: "南京", nameHant: "南京", nameEn: "Nanjing", logoImageName: "NanjingLogo"),
         City(key: "wh", nameHans: "武汉", nameHant: "武漢", nameEn: "Wuhan", logoImageName: "WuhanLogo"),
@@ -44,25 +50,19 @@ enum SettingsData {
     }
 
     /// More-cities directory: CAMET 2026-Q3 minus the supported cities, plus the
-    /// Xiong'an placeholder (19 entries). logoStem is the web/upcoming-logos/*.b64
+    /// Xiong'an placeholder (13 entries). logoStem is the web/upcoming-logos/*.b64
     /// stem when a verified logo exists on disk, else nil (grey M fallback, same as web).
     static let soonCities: [(name: String, logoStem: String?)] = [
         ("佛山", "foshan"),
         ("宁波", "ningbo"),
-        ("兰州", "lanzhou"),
-        ("东莞", "dongguan"),
         ("南宁", "nanning"),
         ("乌鲁木齐", "wulumuqi"),
         ("贵阳", "guiyang"),
         ("厦门", "xiamen"),
         ("温州", "wenzhou"),
-        ("呼和浩特", "huhehaote"),
         ("徐州", "xuzhou"),
-        ("太原", "taiyuan"),
         ("绍兴", "shaoxing"),
         ("芜湖", nil),
-        ("南通", "nantong"),
-        ("台州", nil),
         ("滁州", nil),
         ("许昌", nil),
         ("雄安", "xiongan"),
@@ -133,6 +133,15 @@ enum SettingsData {
     struct ReleaseNote { let version: String; let date: String; let lines: [[String]] }
     /// Test-line release notes, verbatim from web/template.html (26H train).
     static let releaseNotes: [ReleaseNote] = [
+        ReleaseNote(version: "1.1.1 (26A01)", date: "2026-12-01", lines: [
+            ["北京全量时刻表：北京 19 条线接入官网逐班时刻表，下一班按真实班次显示（区间车有标注），车站页可展开全天时刻表（工作日/双休日）；车站出入口和服务设施也补上了", "北京全量時刻表：北京 19 條線接入官網逐班時刻表，下一班按真實班次顯示（區間車有標註），車站頁可展開全天時刻表（工作日/雙休日）；車站出入口和服務設施也補上了", "Beijing full timetable: 19 Beijing lines now use the official per-train timetable — next trains show real departures (short workings marked), station pages expand to the full-day timetable (weekday/weekend), and station exits and facilities are included"],
+            ["车站地图：线路图页左上角可切换线路图、配线图和地图，地图用 Apple 地图显示线路与车站，点站看首末班、出入口和服务设施，可直接设为出发站或到达站", "車站地圖：線路圖頁左上角可切換線路圖、配線圖和地圖，地圖用 Apple 地圖顯示線路與車站，點站看首末班、出入口和服務設施，可直接設為出發站或到達站", "Station Map: switch between Line Map, Track Layout and Map from the top-left of the map page — the map uses Apple Maps, tap a station for first/last trains, exits and facilities, or set it as origin/destination"],
+            ["搜索重构：搜索页先选线路再选车站，时刻表并入车站页，支持右滑返回", "搜索重構：搜索頁先選線路再選車站，時刻表併入車站頁，支援右滑返回", "Search redesigned: pick a line first, then a station; the timetable is merged into the station page, with swipe-back support"],
+            ["末班车通知：通用页新增开关，设置后显示线路、车站和末班时间，可一键关闭；Siri 页同步显示", "末班車通知：通用頁新增開關，設定後顯示線路、車站和末班時間，可一鍵關閉；Siri 頁同步顯示", "Last-train notifications: a switch in General shows the set line, station and last-train time and can turn it off in one tap; the Siri page shows the same state"],
+            ["首末班车小组件：长按可编辑车站，上一站/下一站沿线路切换，并显示下一班时间", "首末班車小組件：長按可編輯車站，上一站/下一站沿線路切換，並顯示下一班時間", "First/last-train widget: long-press to edit the station, step along the line with Previous/Next, with the next departure shown"],
+            ["深色模式：线路图和配线图在深色下保持线路原色，深色 App 图标和纯黑背景一并修复", "深色模式：線路圖和配線圖在深色下保持線路原色，深色 App 圖標和純黑背景一併修復", "Dark mode: line maps keep the official line colours in the dark; the dark app icon and pure-black backgrounds are fixed too"],
+            ["英文排版优化；Siri 快捷指令说明改为 App 内页面，不再跳到 Apple 网站", "英文排版優化；Siri 快捷指令說明改為 App 內頁面，不再跳到 Apple 網站", "English layout polished; the Siri Shortcuts guide is now an in-app page instead of a link to Apple’s site"],
+        ]),
         ReleaseNote(version: "1.1.0 (26H08)", date: "2026-11-29", lines: [
             ["设置页改为原生 Apple UI：首页与全部子页用 SwiftUI 重写（内容与 26H06 测试版一致），点进去是真二级页面；每行图标换成测试版的图块图标。深色模式下线路徽标的选中框改成白色，看得清了", "設定頁改為原生 Apple UI：首頁與全部子頁用 SwiftUI 重寫（內容與 26H06 測試版一致），點進去是真二級頁面；每行圖標換成測試版的圖塊圖標。深色模式下線路徽標的選中框改成白色，看得清了", "Settings is now native Apple UI: the home page and every subpage are rewritten in SwiftUI (same content as test 26H06) with real second-level navigation, and each row uses the test version’s tile icons. The pinned-line ring on badges is white in dark mode so it stays visible"],
         ]),

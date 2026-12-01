@@ -74,6 +74,15 @@ final class TransferStore: ObservableObject {
     @Published var detailOpen: Bool = false {
         didSet { if detailOpen != oldValue { bridge?.transferSetDetailOpenNative(detailOpen) } }
     }
+    // City picker second-level page (user 2026-12-02 "改成点击
+    // 出现二级界面切换"): pushed from the header city pill,
+    // replaces the old popover menu. The didSet mirrors
+    // detailOpen's bridge report so the shell can hide the
+    // floating tab bar while the picker is up (same rule as
+    // the Settings/Search sub-pages).
+    @Published var cityPickerOpen: Bool = false {
+        didSet { if cityPickerOpen != oldValue { bridge?.transferSetCityPickerOpen(cityPickerOpen) } }
+    }
     @Published var transferFocus: Int = -1
     @Published var editAltFor: Int = -1
     @Published var editMsg: String = ""
@@ -155,6 +164,7 @@ final class TransferStore: ObservableObject {
         fromLineKey = nil; toLineKey = nil
         routeList = []; routeResult = nil; routeResultIdx = -1; routeError = ""
         detailOpen = false
+        cityPickerOpen = false
         departTime = nil; routeTab = "rec"
         nearbyList = []; smartList = []; nearbyMsg = ""; nearbyLoading = false; nearbyNote = ""
         userLat = nil; userLng = nil
@@ -869,9 +879,16 @@ struct FareNoteIcon: View {
     }
 }
 
-/// Line badge mirroring the web .ln-badge (original line colour +
-/// name parts from badgeParts; never redrawn artwork). Two sizes:
+/// Line badge in the official Beijing rectangular plate style
+/// (user 2026-12-01): line colour plate, white border, small
+/// corner radius; numbered lines = big number left + 号线 /
+/// Line N stacked right; named lines = Chinese name over
+/// English. Mirrors the web .ln-badge; name parts come from
+/// badgeParts (never redrawn artwork). Two sizes:
 /// field/suggestion (16pt number) and route-chain/chip (19pt).
+/// The plate keeps the official colour + white border in dark
+/// mode too; `locked` thickens the border (white in dark, the
+/// line's text colour in light) so a locked pick stays visible.
 struct LineBadgeView: View {
     let parts: BadgeParts
     let colorHex: String
@@ -884,50 +901,74 @@ struct LineBadgeView: View {
         let bg = transferColor(fromHex: colorHex)
         let fg = transferColor(fromHex: textHex)
         let numSize: CGFloat = large ? 19 : 16
-        HStack(spacing: 6) {
-            if !parts.left.isEmpty {
-                Text(parts.left)
-                    .font(.system(size: numSize, weight: .heavy))
-                    .foregroundColor(fg)
-                    .lineLimit(1)
-                    .fixedSize()
-            }
-            if parts.top.isEmpty {
-                if !parts.bottom.isEmpty {
-                    Text(parts.bottom)
-                        .font(.system(size: 7.5, weight: .semibold))
-                        .foregroundColor(fg.opacity(0.92))
-                        .lineLimit(1)
-                        .fixedSize()
-                }
-            } else if parts.named {
-                Text(parts.top)
-                    .font(.system(size: numSize, weight: .bold))
-                    .foregroundColor(fg)
-                    .lineLimit(1)
-                    .fixedSize()
-            } else {
+        let radius: CGFloat = large ? 5 : 4
+        let border = locked
+            ? (colorScheme == .dark ? Color.white : fg)
+            : Color.white
+        Group {
+            if parts.named && parts.top.isEmpty {
+                // Named line （八通线 / 首都机场线 …): Chinese over English.
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(parts.top)
-                        .font(.system(size: 10.5, weight: .bold))
+                    Text(parts.left)
+                        .font(.system(size: large ? 14 : 13, weight: .bold))
                         .foregroundColor(fg)
                         .lineLimit(1)
                         .fixedSize()
-                    Text(parts.bottom)
-                        .font(.system(size: 7.5, weight: .semibold))
-                        .foregroundColor(fg.opacity(0.92))
-                        .lineLimit(1)
-                        .fixedSize()
+                    if !parts.bottom.isEmpty {
+                        Text(parts.bottom)
+                            .font(.system(size: 7.5, weight: .semibold))
+                            .foregroundColor(fg.opacity(0.92))
+                            .lineLimit(1)
+                            .fixedSize()
+                    }
+                }
+            } else {
+                HStack(spacing: 5) {
+                    if !parts.left.isEmpty {
+                        Text(parts.left)
+                            .font(.system(size: numSize, weight: .heavy))
+                            .foregroundColor(fg)
+                            .lineLimit(1)
+                            .fixedSize()
+                    }
+                    if parts.top.isEmpty {
+                        if !parts.bottom.isEmpty {
+                            Text(parts.bottom)
+                                .font(.system(size: 7.5, weight: .semibold))
+                                .foregroundColor(fg.opacity(0.92))
+                                .lineLimit(1)
+                                .fixedSize()
+                        }
+                    } else if parts.named {
+                        Text(parts.top)
+                            .font(.system(size: numSize, weight: .bold))
+                            .foregroundColor(fg)
+                            .lineLimit(1)
+                            .fixedSize()
+                    } else {
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(parts.top)
+                                .font(.system(size: 10.5, weight: .bold))
+                                .foregroundColor(fg)
+                                .lineLimit(1)
+                                .fixedSize()
+                            Text(parts.bottom)
+                                .font(.system(size: 7.5, weight: .semibold))
+                                .foregroundColor(fg.opacity(0.92))
+                                .lineLimit(1)
+                                .fixedSize()
+                        }
+                    }
                 }
             }
         }
-        .padding(.horizontal, large ? 9 : 10)
-        .padding(.vertical, large ? 4 : 5)
+        .padding(.horizontal, large ? 8 : 8)
+        .padding(.vertical, 4)
         .background(bg)
-        .cornerRadius(8)
+        .cornerRadius(radius)
         .overlay(
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(locked ? (colorScheme == .dark ? Color.white : fg) : Color.clear, lineWidth: 2)
+            RoundedRectangle(cornerRadius: radius)
+                .stroke(border, lineWidth: locked ? 3 : 1.5)
         )
     }
 }
@@ -1030,6 +1071,9 @@ struct TransferHomeView: View {
         .navigationDestination(isPresented: $store.detailOpen) {
             RouteDetailView()
         }
+        .navigationDestination(isPresented: $store.cityPickerOpen) {
+            TransferCityPickerView()
+        }
         .alert(item: $store.fastNote) { item in
             Alert(
                 title: Text("\(item.station) · \(store.t("tr.fastTag"))"),
@@ -1066,7 +1110,7 @@ struct TransferHomeView: View {
     private var header: some View {
         HStack(spacing: 10) {
             Button {
-                store.bridge?.transferPresentCityMenu()
+                store.cityPickerOpen = true
             } label: {
                 HStack(spacing: 6) {
                     CityLogoImage(imageName: SettingsData.cities.first(where: { $0.key == store.city })?.logoImageName ?? "BeijingLogo", size: 24)
@@ -1399,7 +1443,7 @@ struct TransferHomeView: View {
     // Scroll content (web .tr-scroll).
     private var scrollContent: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if settings.nearbySmart, (!store.nearbyList.isEmpty || !store.nearbyMsg.isEmpty) {
+            if settings.nearbySmart, (store.userLat != nil || !store.nearbyList.isEmpty || !store.nearbyMsg.isEmpty) {
                 smartCard
             }
             if !store.nearbyList.isEmpty {
@@ -1453,8 +1497,21 @@ struct TransferHomeView: View {
     private var smartCard: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
-                Image(systemName: "sparkles")
-                    .foregroundColor(.accentColor)
+                // User-supplied interlaced-star artwork (app/smart-icon.b64
+                // -> SmartIcon@3x.png), cut to an alpha template: tinted
+                // .primary so it follows the app appearance (dark glyph in
+                // light mode, light glyph in dark mode) like the title text.
+                // Falls back to the SF symbol if the artwork is missing.
+                if let img = UIImage(named: "SmartIcon") {
+                    Image(uiImage: img)
+                        .renderingMode(.template)
+                        .resizable().scaledToFit()
+                        .frame(width: 17, height: 17)
+                        .foregroundColor(.primary)
+                } else {
+                    Image(systemName: "sparkles")
+                        .foregroundColor(.accentColor)
+                }
                 Text(store.t("tr.smart.title"))
                     .font(.subheadline.weight(.semibold))
             }
@@ -1544,6 +1601,61 @@ struct TransferHomeView: View {
             }
         }
         .modifier(TransferSolidCard())
+    }
+}
+
+// MARK: - City picker (second-level page, user 2026-12-02
+// "改成点击出现二级界面切换" — replaces the old popover menu)
+//
+// Pushed from the header city pill inside the transfer
+// NavigationStack (system back button + swipe-back come free).
+// Rows mirror Settings → Switch City (CityView): city logo +
+// localised name, checkmark on the current city. Unlike the
+// old popover (downloaded cities only), every city is listed;
+// an undownloaded one carries a grey 「未下载」 tag and can
+// still be picked — the switch follows the existing pickCity
+// chain and the line-map page then shows its not-downloaded
+// prompt (download stays a Settings action; nothing downloads
+// on switch). Picking a city pops straight back to the
+// transfer page.
+
+struct TransferCityPickerView: View {
+    @EnvironmentObject var store: TransferStore
+    @EnvironmentObject var settings: SettingsStore
+
+    var body: some View {
+        List {
+            ForEach(SettingsData.cities, id: \.key) { city in
+                Button(action: {
+                    store.bridge?.transferPickCity(city.key)
+                    store.cityPickerOpen = false
+                }) {
+                    HStack(spacing: 12) {
+                        CityLogoImage(imageName: city.logoImageName)
+                        Text(settings.effectiveLanguage == .english ? city.nameEn :
+                             (settings.effectiveLanguage == .zhHant ? city.nameHant : city.nameHans))
+                            .foregroundColor(.primary)
+                        Spacer()
+                        if store.city == city.key {
+                            Image(systemName: "checkmark").foregroundColor(.accentColor)
+                        } else if !isDownloaded(city.key) {
+                            Text(settings.t("map.notDownloadedShort"))
+                                .font(.footnote).foregroundColor(.secondary)
+                        }
+                    }
+                }
+            }
+        }
+        .navigationTitle(settings.t("more.switchCity"))
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear { settings.fetchMapState() }
+    }
+
+    /// Same rule as the old popover: Beijing always counts as
+    /// available; other cities follow the web map state
+    /// ("ready" = downloaded).
+    private func isDownloaded(_ key: String) -> Bool {
+        key == "bj" || settings.mapState[key] == "ready"
     }
 }
 

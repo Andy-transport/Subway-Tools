@@ -1,0 +1,346 @@
+[
+ {
+  "n": "阿尔山路",
+  "py": "aershanlu",
+  "ini": "aesl",
+  "x": 755,
+  "y": 615,
+  "en": "A'ERSHANLU"
+ },
+ {
+  "n": "百合路",
+  "py": "baihelu",
+  "ini": "bhl",
+  "x": 980,
+  "y": 205,
+  "en": "BAIHELU"
+ },
+ {
+  "n": "白塔西",
+  "py": "baitaxi",
+  "ini": "btx",
+  "x": 1085,
+  "y": 280,
+  "en": "BAITA West"
+ },
+ {
+  "n": "坝堰（机场）",
+  "py": "bayan（jichang）",
+  "ini": "by（jc）",
+  "x": 1110,
+  "y": 255,
+  "en": "BAYAN（Airport）"
+ },
+ {
+  "n": "北山公园",
+  "py": "beishangongyuan",
+  "ini": "bsgy",
+  "x": 960,
+  "y": 225,
+  "en": "BEISHAN Park"
+ },
+ {
+  "n": "成吉思汗公园",
+  "py": "chengjisihangongyuan",
+  "ini": "cjshgy",
+  "x": 820,
+  "y": 210,
+  "en": "Genghis Khan Park"
+ },
+ {
+  "n": "成吉思汗广场",
+  "py": "chengjisihanguangchang",
+  "ini": "cjshgc",
+  "x": 730,
+  "y": 210,
+  "en": "Genghis Khan Square"
+ },
+ {
+  "n": "大学西街",
+  "py": "daxuexijie",
+  "ini": "dxxj",
+  "x": 635,
+  "y": 430,
+  "en": "DAXUEXIJIE"
+ },
+ {
+  "n": "东影路",
+  "py": "dongyinglu",
+  "ini": "dyl",
+  "x": 820,
+  "y": 350,
+  "en": "DONGYINGLU"
+ },
+ {
+  "n": "附属医院",
+  "py": "fushuyiyuan",
+  "ini": "fsyy",
+  "x": 590,
+  "y": 350,
+  "en": "Affiliated Hospital"
+ },
+ {
+  "n": "公主府",
+  "py": "gongzhufu",
+  "ini": "gzf",
+  "x": 635,
+  "y": 270,
+  "en": "GONGZHUFU"
+ },
+ {
+  "n": "毫沁营",
+  "py": "haoqinying",
+  "ini": "hqy",
+  "x": 775,
+  "y": 210,
+  "en": "HAOQINYING"
+ },
+ {
+  "n": "后不塔气",
+  "py": "houbutaqi",
+  "ini": "hbtq",
+  "x": 1020,
+  "y": 315,
+  "en": "HOUBUTAQI"
+ },
+ {
+  "n": "呼钢南路",
+  "py": "hugangnanlu",
+  "ini": "hgnl",
+  "x": 495,
+  "y": 425,
+  "en": "HUGANGNANLU"
+ },
+ {
+  "n": "呼和浩特东站",
+  "py": "huhehaotedongzhan",
+  "ini": "hhhtdz",
+  "x": 980,
+  "y": 315,
+  "en": "Hohhot East Railway Station"
+ },
+ {
+  "n": "呼和浩特体育场",
+  "py": "huhehaotetiyuchang",
+  "ini": "hhhttyc",
+  "x": 635,
+  "y": 240,
+  "en": "Hohhot Stadium"
+ },
+ {
+  "n": "呼和浩特站",
+  "py": "huhehaotezhan",
+  "ini": "hhhtz",
+  "x": 635,
+  "y": 300,
+  "en": "Hohhot Railway Station"
+ },
+ {
+  "n": "将军衙署",
+  "py": "jiangjunyashu",
+  "ini": "jjys",
+  "x": 740,
+  "y": 350,
+  "en": "JIANGJUNYASHU"
+ },
+ {
+  "n": "孔家营",
+  "py": "kongjiaying",
+  "ini": "kjy",
+  "x": 460,
+  "y": 460,
+  "en": "KONGJIAYING"
+ },
+ {
+  "n": "喇嘛营",
+  "py": "lamaying",
+  "ini": "lmy",
+  "x": 720,
+  "y": 615,
+  "en": "LAMAYING"
+ },
+ {
+  "n": "内大南校区",
+  "py": "neidananxiaoqu",
+  "ini": "ndnxq",
+  "x": 635,
+  "y": 585,
+  "en": "NEIDA NANXIAOQU"
+ },
+ {
+  "n": "内蒙古博物院",
+  "py": "neimenggubowuyuan",
+  "ini": "nmgbwy",
+  "x": 900,
+  "y": 350,
+  "en": "Inner Mongolia Museum"
+ },
+ {
+  "n": "内蒙古体育馆",
+  "py": "neimenggutiyuguan",
+  "ini": "nmgtyg",
+  "x": 680,
+  "y": 210,
+  "en": "Inner Mongolia Gymnasium"
+ },
+ {
+  "n": "内蒙古展览馆",
+  "py": "neimengguzhanlanguan",
+  "ini": "nmgzlg",
+  "x": 860,
+  "y": 350,
+  "en": "Inner Mongolia Exhibition Hall"
+ },
+ {
+  "n": "诺和木勒",
+  "py": "nuohemulei",
+  "ini": "nhml",
+  "x": 635,
+  "y": 460,
+  "en": "NUOHEMULE"
+ },
+ {
+  "n": "人民会堂",
+  "py": "renminhuitang",
+  "ini": "rmht",
+  "x": 685,
+  "y": 350,
+  "en": "People's Hall"
+ },
+ {
+  "n": "什兰岱",
+  "py": "shenlandai",
+  "ini": "sld",
+  "x": 1045,
+  "y": 290,
+  "en": "SHILANDAI"
+ },
+ {
+  "n": "市政府",
+  "py": "shizhengfu",
+  "ini": "szf",
+  "x": 940,
+  "y": 350,
+  "en": "City Government"
+ },
+ {
+  "n": "帅家营",
+  "py": "shuaijiaying",
+  "ini": "sjy",
+  "x": 675,
+  "y": 615,
+  "en": "SHUAIJIAYING"
+ },
+ {
+  "n": "水上公园",
+  "py": "shuishanggongyuan",
+  "ini": "ssgy",
+  "x": 635,
+  "y": 490,
+  "en": "SHUISHANG Park"
+ },
+ {
+  "n": "丝绸之路大道",
+  "py": "sichouzhiludadao",
+  "ini": "sczldd",
+  "x": 915,
+  "y": 235,
+  "en": "SICHOUZHILUDADAO"
+ },
+ {
+  "n": "塔利东路",
+  "py": "talidonglu",
+  "ini": "tldl",
+  "x": 1040,
+  "y": 170,
+  "en": "TALIDONGLU"
+ },
+ {
+  "n": "乌兰夫纪念馆",
+  "py": "wulanfujinianguan",
+  "ini": "wlfjng",
+  "x": 545,
+  "y": 375,
+  "en": "WULANFU Memorial Hall"
+ },
+ {
+  "n": "五里营",
+  "py": "wuliying",
+  "ini": "wly",
+  "x": 635,
+  "y": 525,
+  "en": "WULIYING"
+ },
+ {
+  "n": "西二环路",
+  "py": "xierhuanlu",
+  "ini": "xehl",
+  "x": 425,
+  "y": 465,
+  "en": "XI'ERHUANLU"
+ },
+ {
+  "n": "锡林公园",
+  "py": "xilingongyuan",
+  "ini": "xlgy",
+  "x": 635,
+  "y": 555,
+  "en": "XILIN Park"
+ },
+ {
+  "n": "西龙王庙",
+  "py": "xilongwangmiao",
+  "ini": "xlwm",
+  "x": 520,
+  "y": 400,
+  "en": "XILONGWANGMIAO"
+ },
+ {
+  "n": "新店",
+  "py": "xindian",
+  "ini": "xd",
+  "x": 1000,
+  "y": 185,
+  "en": "XINDIAN"
+ },
+ {
+  "n": "新华广场",
+  "py": "xinhuaguangchang",
+  "ini": "xhgc",
+  "x": 635.0,
+  "y": 350.0,
+  "en": "XINHUA Square"
+ },
+ {
+  "n": "一家村",
+  "py": "yijiacun",
+  "ini": "yjc",
+  "x": 875,
+  "y": 225,
+  "en": "YIJIACUN"
+ },
+ {
+  "n": "伊利健康谷",
+  "py": "yilijiankanggu",
+  "ini": "yljkg",
+  "x": 370,
+  "y": 495,
+  "en": "YILI Health Valley"
+ },
+ {
+  "n": "艺术学院",
+  "py": "yishuxueyuan",
+  "ini": "ysxy",
+  "x": 780,
+  "y": 350,
+  "en": "Arts College"
+ },
+ {
+  "n": "中山路",
+  "py": "zhongshanlu",
+  "ini": "zsl",
+  "x": 635,
+  "y": 400,
+  "en": "ZHONGSHANLU"
+ }
+]

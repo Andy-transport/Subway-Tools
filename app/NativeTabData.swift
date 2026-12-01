@@ -161,6 +161,7 @@ extension TransferEngine {
             var est: Bool
             var last: Bool
             var short: Bool = false   // 区间车 (full-table data only)
+            var terminus: String? = nil  // 区间车终点站 (when known)
         }
         var kind: Kind
         var first: String = ""
@@ -176,9 +177,13 @@ extension TransferEngine {
     /// train is appended when the grid would pass it. Service-day
     /// rule matches the web: after midnight the previous day's
     /// service still counts until the last train.
-    func nextTrains(_ d: TimetableDir, now: Date = Date()) -> NextTrainsResult? {
+    func nextTrains(_ d: TimetableDir, now: Date = Date(),
+                    headwayAt: ((Double) -> Double)? = nil) -> NextTrainsResult? {
         guard let f = toMin(d.first), let l = toMin(d.last) else { return nil }
-        let headway = 6.0   // assumed minutes between trains (no data)
+        // Assumed minutes between trains when no headway data
+        // exists; Shanghai passes its official period headways
+        // via headwayAt (service-minute -> minutes).
+        let headway = 6.0
         let cal = Calendar.current
         let nowM = Double(cal.component(.hour, from: now) * 60 + cal.component(.minute, from: now))
             + Double(cal.component(.second, from: now)) / 60
@@ -197,13 +202,19 @@ extension TransferEngine {
             return NextTrainsResult(kind: .over, last: fmt(Double(last)))
         }
         var items: [NextTrainsResult.Item] = []
-        let k = ((svc - Double(f)) / headway).rounded(.up)
-        for i in 0..<3 {
-            let t = Double(f) + (k + Double(i)) * headway
+        // Walk the departure grid from the first train, stepping
+        // by the headway in force at each departure (constant 6
+        // without headway data -- identical to the old grid).
+        func step(_ t: Double) -> Double { max(0.5, headwayAt?(t) ?? headway) }
+        var t = Double(f)
+        var steps = 0
+        while t < svc && steps < 4000 { t += step(t); steps += 1 }
+        for _ in 0..<3 {
             if t > Double(last) { break }
             items.append(NextTrainsResult.Item(
                 time: fmt(t), mins: max(0, Int((t - svc).rounded(.up))),
                 est: t != Double(last), last: t == Double(last)))
+            t += step(t)
         }
         if (items.isEmpty || !items[items.count - 1].last), items.count < 3 {
             items.append(NextTrainsResult.Item(
@@ -224,6 +235,7 @@ extension TransferEngine {
             var mins: Int
             var isLast: Bool
             var isShort: Bool
+            var terminus: String? = nil
         }
         var kind: Kind
         var first: String = ""
@@ -263,15 +275,19 @@ extension TransferEngine {
     /// when the requested one has no table (a few directions
     /// were published with a single table).
     private func fullDepartures(_ ft: FullDirTimes, weekend: Bool)
-        -> (deps: [Int], short: Set<Int>) {
+        -> (deps: [Int], short: Set<Int>, terminus: [Int: String]) {
         var raw = weekend ? ft.weekend : ft.weekday
         var short = weekend ? ft.shortWeekend : ft.shortWeekday
+        var term = weekend ? ft.terminusWeekend : ft.terminusWeekday
         if raw.isEmpty {
             raw = weekend ? ft.weekday : ft.weekend
             short = weekend ? ft.shortWeekday : ft.shortWeekend
+            term = weekend ? ft.terminusWeekday : ft.terminusWeekend
         }
         func svc(_ m: Int) -> Int { m < 240 ? m + 1440 : m }
-        return (raw.map(svc).sorted(), Set(short.map(svc)))
+        var termSvc: [Int: String] = [:]
+        for (m, t) in term { termSvc[svc(m)] = t }
+        return (raw.map(svc).sorted(), Set(short.map(svc)), termSvc)
     }
 
     /// Real next departures (up to 3) for one Beijing
@@ -282,7 +298,7 @@ extension TransferEngine {
                   now: Date = Date()) -> FullNext? {
         guard let ft = fullTimes(station: station, line: line, dir: dir) else { return nil }
         let (weekend, nowSvc) = fullServiceContext(now: now)
-        let (deps, short) = fullDepartures(ft, weekend: weekend)
+        let (deps, short, term) = fullDepartures(ft, weekend: weekend)
         guard let first = deps.first, let last = deps.last else { return nil }
         func fmt(_ m: Int) -> String {
             let v = ((m % 1440) + 1440) % 1440
@@ -298,7 +314,8 @@ extension TransferEngine {
         let upcoming = deps.filter { Double($0) >= nowSvc }.prefix(3).map { m in
             FullNext.Dep(time: fmt(m),
                          mins: max(0, Int((Double(m) - nowSvc).rounded(.up))),
-                         isLast: m == last, isShort: short.contains(m))
+                         isLast: m == last, isShort: short.contains(m),
+                         terminus: term[m])
         }
         return FullNext(kind: .run, deps: Array(upcoming))
     }
@@ -319,11 +336,60 @@ extension TransferEngine {
                 return NextTrainsResult(kind: .run, items: fn.deps.map {
                     NextTrainsResult.Item(time: $0.time, mins: $0.mins,
                                           est: false, last: $0.isLast,
-                                          short: $0.isShort)
+                                          short: $0.isShort,
+                                          terminus: $0.terminus)
                 })
             }
         }
+        // Shanghai: official period headways (sh-headway.json)
+        // replace the assumed 6-minute grid; still labelled
+        // as estimates.
+        if let hw = shHeadwayContext(line: line, station: station,
+                                     dir: d.dir, now: now) {
+            return nextTrains(d, now: now, headwayAt: hw)
+        }
         return nextTrains(d, now: now)
+    }
+
+    /// Headway lookup closure for one Shanghai direction:
+    /// service-minute -> minutes between trains. Day set by
+    /// service date (04:00 rule): Fri/Sat late window uses the
+    /// extended-operation table when the segment has one;
+    /// Sat/Sun weekend; Friday its own table where published;
+    /// else weekday. Nil when the line/station has no table.
+    func shHeadwayContext(line: String, station: String, dir: String,
+                          now: Date) -> ((Double) -> Double)? {
+        guard data.city == "sh", let hl = data.shHeadway[line],
+              let segIdx = hl.stationSeg[station],
+              hl.segments.indices.contains(segIdx) else { return nil }
+        let seg = hl.segments[segIdx]
+        let cal = Calendar.current
+        let hour = cal.component(.hour, from: now)
+        let svcDate = hour < 4
+            ? (cal.date(byAdding: .day, value: -1, to: now) ?? now) : now
+        let wd = cal.component(.weekday, from: svcDate)   // 1=Sun ... 7=Sat
+        let base: [ShHeadwayPeriod]?
+        if wd == 1 || wd == 7 {
+            base = seg.periods["we"] ?? seg.periods["wd"]
+        } else if wd == 6, let fri = seg.periods["fri"] {
+            base = fri
+        } else {
+            base = seg.periods["wd"]
+        }
+        guard let base = base, !base.isEmpty else { return nil }
+        let ext = (wd == 6 || wd == 7) ? seg.periods["ext"] : nil
+        let extFrom = ext?.first.map { Double($0.from) } ?? .infinity
+        func pick(_ periods: [ShHeadwayPeriod], _ t: Double) -> Double {
+            for p in periods where t >= Double(p.from) && t < Double(p.to) {
+                return p.hwDir[dir] ?? p.hw
+            }
+            let last = periods[periods.count - 1]
+            return last.hwDir[dir] ?? last.hw
+        }
+        return { t in
+            if let ext = ext, t >= extFrom { return pick(ext, t) }
+            return pick(base, t)
+        }
     }
 
     /// One direction's full-day table for display: departures
@@ -333,6 +399,10 @@ extension TransferEngine {
         var byHour: [(hour: Int, minutes: [Int])]
         var short: Set<Int>
         var weekend: Bool
+        /// Short-route terminus by clock minute (hour*60+min).
+        var terminus: [Int: String] = [:]
+        /// Colour legend (hex, terminus) for display.
+        var legend: [(color: String, terminus: String)] = []
     }
 
     func fullDayTable(station: String, line: String, dir: String,
@@ -340,9 +410,11 @@ extension TransferEngine {
         guard let ft = fullTimes(station: station, line: line, dir: dir) else { return nil }
         var raw = weekend ? ft.weekend : ft.weekday
         var short = weekend ? ft.shortWeekend : ft.shortWeekday
+        var term = weekend ? ft.terminusWeekend : ft.terminusWeekday
         if raw.isEmpty {
             raw = weekend ? ft.weekday : ft.weekend
             short = weekend ? ft.shortWeekday : ft.shortWeekend
+            term = weekend ? ft.terminusWeekday : ft.terminusWeekend
         }
         guard !raw.isEmpty else { return nil }
         var byHour: [Int: [Int]] = [:]
@@ -352,7 +424,9 @@ extension TransferEngine {
         return FullDayTable(
             byHour: hours.map { (hour: $0, minutes: byHour[$0]!.sorted()) },
             short: short,
-            weekend: weekend)
+            weekend: weekend,
+            terminus: term,
+            legend: ft.legend)
     }
 
     /// Whether "today" (service-day) uses the weekend table.

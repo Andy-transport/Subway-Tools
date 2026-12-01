@@ -132,7 +132,8 @@ struct NextTrainEstimate {
 /// Mirror of the web nextTrains() single-next logic: last
 /// before first means cross-midnight (+1440); after midnight
 /// still counts as yesterday's service day while within it.
-func nextTrainEstimate(first: String?, last: String?, at date: Date) -> NextTrainEstimate? {
+func nextTrainEstimate(first: String?, last: String?, at date: Date,
+                       headwayAt: ((Double) -> Double)? = nil) -> NextTrainEstimate? {
     guard let f0 = minutes(of: first), let l0 = minutes(of: last) else { return nil }
     let f = Double(f0)
     let L = Double(l0 < f0 ? l0 + 1440 : l0)
@@ -153,8 +154,14 @@ func nextTrainEstimate(first: String?, last: String?, at date: Date) -> NextTrai
         return NextTrainEstimate(kind: .passed, timeText: fmt(L),
                                  waitMinutes: 0, serviceMinute: L)
     }
-    let headway = 6.0
-    let t = f + ceil((svc - f) / headway) * headway
+    // Walk from the first train by the headway in force at
+    // each departure (Shanghai official periods via headwayAt;
+    // constant 6 elsewhere -- identical to the old grid).
+    var t = f
+    var steps = 0
+    while t < svc && steps < 4000 {
+        t += max(0.5, headwayAt?(t) ?? 6.0); steps += 1
+    }
     if t <= L {
         return NextTrainEstimate(kind: t == L ? .lastTrain : .estimated, timeText: fmt(t),
                                  waitMinutes: max(0, Int(ceil(t - svc))), serviceMinute: t)
@@ -368,7 +375,11 @@ struct FirstLastTrainView: View {
                                                       station: entry.stationName,
                                                       line: line.key, dir: d.dir,
                                                       at: entry.date)
-                    ?? nextTrainEstimate(first: d.first, last: d.last, at: entry.date)
+                    ?? nextTrainEstimate(first: d.first, last: d.last, at: entry.date,
+                                         headwayAt: WidgetData.shHeadwayAt(
+                                            city: entry.cityKey, line: line.key,
+                                            station: entry.stationName, dir: d.dir,
+                                            at: entry.date))
                 guard let est = est else { continue }
                 if est.kind == .passed {
                     if latestPassed == nil || est.serviceMinute > latestPassed!.estimate.serviceMinute {

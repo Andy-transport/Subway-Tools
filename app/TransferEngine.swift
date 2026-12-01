@@ -856,6 +856,24 @@ final class TransferEngine {
         case "ly":
             let t: [String: Double] = ["1": 41.244, "2": 45.907]
             return t[lineKey] ?? 43.58
+        case "dg":
+            let t: [String: Double] = ["1": 21.569, "2": 22.445]
+            return t[lineKey] ?? 22.007
+        case "ty":
+            let t: [String: Double] = ["1": 67.942, "2": 70.055]
+            return t[lineKey] ?? 68.999
+        case "nt":
+            let t: [String: Double] = ["1": 36.45, "2": 34.799]
+            return t[lineKey] ?? 35.625
+        case "lz":
+            let t: [String: Double] = ["1": 57.846, "2": 60.766]
+            return t[lineKey] ?? 59.306
+        case "hhht":
+            let t: [String: Double] = ["1": 37.975, "2": 33.423]
+            return t[lineKey] ?? 35.699
+        case "tz":
+            let t: [String: Double] = ["S1": 16.587]
+            return t[lineKey] ?? 16.587
         case "gz":
             let t: [String: Double] = ["1": 61.821, "2": 40.947, "3": 31.92, "4": 23.574, "5": 51.333,
                                        "6": 51.415, "7": 41.039, "8": 49.915, "9": 39.859, "10": 48.786,

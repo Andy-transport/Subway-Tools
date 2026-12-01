@@ -11,7 +11,7 @@ import UserNotifications
 // the agreed policy version, so a future policy bump re-asks once.
 final class PrivacyGate {
     static let shared = PrivacyGate()
-    static let policyVersion = "2026-11-29"
+    static let policyVersion = "2026-12-01"
     private static let versionKey = "metro-privacyPolicyVersion"
 
     private(set) var isShowing = false

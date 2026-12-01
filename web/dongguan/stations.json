@@ -1,0 +1,314 @@
+[
+ {
+  "n": "坝头",
+  "py": "batou",
+  "ini": "bt",
+  "x": 480,
+  "y": 210,
+  "en": "Batou"
+ },
+ {
+  "n": "昌平",
+  "py": "changping",
+  "ini": "cp",
+  "x": 320,
+  "y": 170,
+  "en": "Changping"
+ },
+ {
+  "n": "茶山",
+  "py": "chashan",
+  "ini": "cs",
+  "x": 900,
+  "y": 170,
+  "en": "Chashan"
+ },
+ {
+  "n": "陈屋",
+  "py": "chenwu",
+  "ini": "cw",
+  "x": 450,
+  "y": 480,
+  "en": "Chenwu"
+ },
+ {
+  "n": "大朗",
+  "py": "dalang",
+  "ini": "dl",
+  "x": 963.75,
+  "y": 693.75,
+  "en": "Dalang"
+ },
+ {
+  "n": "大岭山",
+  "py": "dalingshan",
+  "ini": "dls",
+  "x": 795,
+  "y": 525,
+  "en": "Dalingshan"
+ },
+ {
+  "n": "东城",
+  "py": "dongcheng",
+  "ini": "dc",
+  "x": 680,
+  "y": 250,
+  "en": "Dongcheng"
+ },
+ {
+  "n": "东城南站",
+  "py": "dongchengnanzhan",
+  "ini": "dcnz",
+  "x": 660,
+  "y": 390,
+  "en": "Dongchengnan Station (Metro)"
+ },
+ {
+  "n": "东莞火车站",
+  "py": "dongguanhuochezhan",
+  "ini": "dghcz",
+  "x": 960,
+  "y": 170,
+  "en": "Dongguan Railway Station (Metro)"
+ },
+ {
+  "n": "东莞西站",
+  "py": "dongguanxizhan",
+  "ini": "dgxz",
+  "x": 180,
+  "y": 170,
+  "en": "Dongguanxi Railway Station (Metro)"
+ },
+ {
+  "n": "凤山",
+  "py": "fengshan",
+  "ini": "fs",
+  "x": 1031.25,
+  "y": 761.25,
+  "en": "Fengshan"
+ },
+ {
+  "n": "广东医大",
+  "py": "guangdongyida",
+  "ini": "gdyd",
+  "x": 862.5,
+  "y": 592.5,
+  "en": "Guangdong Medical University"
+ },
+ {
+  "n": "蛤地",
+  "py": "hadi",
+  "ini": "hd",
+  "x": 490,
+  "y": 440,
+  "en": "Gedi"
+ },
+ {
+  "n": "厚德",
+  "py": "houde",
+  "ini": "hd",
+  "x": 260,
+  "y": 170,
+  "en": "Houde"
+ },
+ {
+  "n": "黄江",
+  "py": "huangjiang",
+  "ini": "hj",
+  "x": 1065,
+  "y": 795,
+  "en": "Huangjiang"
+ },
+ {
+  "n": "黄牛埔",
+  "py": "huangniupu",
+  "ini": "hnp",
+  "x": 1098.75,
+  "y": 828.75,
+  "en": "Huangniupu"
+ },
+ {
+  "n": "虎门火车站",
+  "py": "humenhuochezhan",
+  "ini": "hmhcz",
+  "x": 370,
+  "y": 660,
+  "en": "Humen Railway Station (Metro)"
+ },
+ {
+  "n": "金桔",
+  "py": "jinju",
+  "ini": "jj",
+  "x": 828.75,
+  "y": 558.75,
+  "en": "Jinju"
+ },
+ {
+  "n": "连平",
+  "py": "lianping",
+  "ini": "lp",
+  "x": 761.25,
+  "y": 491.25,
+  "en": "Lianping"
+ },
+ {
+  "n": "寮厦",
+  "py": "liaosha",
+  "ini": "ls",
+  "x": 410,
+  "y": 520,
+  "en": "Liaoxia"
+ },
+ {
+  "n": "榴花公园",
+  "py": "liuhuagongyuan",
+  "ini": "lhgy",
+  "x": 840,
+  "y": 170,
+  "en": "Liuhua Park"
+ },
+ {
+  "n": "荔香公园",
+  "py": "lixianggongyuan",
+  "ini": "lxgy",
+  "x": 997.5,
+  "y": 727.5,
+  "en": "Lixiang Park"
+ },
+ {
+  "n": "立新",
+  "py": "lixin",
+  "ini": "lx",
+  "x": 630,
+  "y": 360,
+  "en": "Lixin"
+ },
+ {
+  "n": "梅塘",
+  "py": "meitang",
+  "ini": "mt",
+  "x": 1132.5,
+  "y": 862.5,
+  "en": "Meitang"
+ },
+ {
+  "n": "牛山",
+  "py": "niushan",
+  "ini": "ns",
+  "x": 727.5,
+  "y": 457.5,
+  "en": "Niushan"
+ },
+ {
+  "n": "旗峰公园",
+  "py": "qifenggongyuan",
+  "ini": "qfgy",
+  "x": 640,
+  "y": 290,
+  "en": "Qifeng Park"
+ },
+ {
+  "n": "曲海",
+  "py": "quhai",
+  "ini": "qh",
+  "x": 440,
+  "y": 170,
+  "en": "Quhai"
+ },
+ {
+  "n": "人民医院",
+  "py": "renminyiyuan",
+  "ini": "rmyy",
+  "x": 380,
+  "y": 170,
+  "en": "People's Hospital"
+ },
+ {
+  "n": "珊美",
+  "py": "shanmei",
+  "ini": "sm",
+  "x": 370,
+  "y": 560,
+  "en": "Shanmei"
+ },
+ {
+  "n": "市民中心",
+  "py": "shiminzhongxin",
+  "ini": "smzx",
+  "x": 600.0,
+  "y": 330.0,
+  "en": "Civic Center"
+ },
+ {
+  "n": "松佛",
+  "py": "songfu",
+  "ini": "sf",
+  "x": 930,
+  "y": 660,
+  "en": "Songfo"
+ },
+ {
+  "n": "松山湖",
+  "py": "songshanhu",
+  "ini": "ssh",
+  "x": 896.25,
+  "y": 626.25,
+  "en": "Songshan Lake"
+ },
+ {
+  "n": "天宝",
+  "py": "tianbao",
+  "ini": "tb",
+  "x": 720,
+  "y": 210,
+  "en": "Tianbao"
+ },
+ {
+  "n": "同沙公园",
+  "py": "tongshagongyuan",
+  "ini": "tsgy",
+  "x": 693.75,
+  "y": 423.75,
+  "en": "Tongsha Park"
+ },
+ {
+  "n": "下桥",
+  "py": "xiaqiao",
+  "ini": "xq",
+  "x": 780,
+  "y": 170,
+  "en": "Xiaqiao"
+ },
+ {
+  "n": "西平",
+  "py": "xiping",
+  "ini": "xp",
+  "x": 540,
+  "y": 390,
+  "en": "Xiping (Metro)"
+ },
+ {
+  "n": "元美",
+  "py": "yuanmei",
+  "ini": "ym",
+  "x": 520,
+  "y": 250,
+  "en": "Yuanmei"
+ },
+ {
+  "n": "展览中心",
+  "py": "zhanlanzhongxin",
+  "ini": "zlzx",
+  "x": 370,
+  "y": 600,
+  "en": "Exhibition Center"
+ },
+ {
+  "n": "中心广场",
+  "py": "zhongxinguangchang",
+  "ini": "zxgc",
+  "x": 560,
+  "y": 290,
+  "en": "Central Square"
+ }
+]

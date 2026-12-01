@@ -34,7 +34,7 @@ enum WidgetData {
     }
 
     // Same order as SubwayTimetable.cityOrder (AppIntents.swift).
-    static let cityOrder = ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx", "gz", "nj", "wh", "hz", "zz", "xa", "su", "hf", "jn", "cs", "fz", "km", "nc", "ly"]
+    static let cityOrder = ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx", "gz", "nj", "wh", "hz", "zz", "xa", "su", "hf", "jn", "cs", "fz", "km", "nc", "ly", "dg", "ty", "nt", "lz", "hhht", "tz"]
 
     private static let lock = NSLock()
     private static var indexLoaded = false
@@ -56,6 +56,24 @@ enum WidgetData {
     /// timetable file): station -> line -> app direction ->
     /// bucket ("w"/"e"/"sw"/"se") -> minutes since 00:00.
     private static var bjFullCache: [String: [String: [String: [String: [Int]]]]]? = nil
+    /// Shanghai official period headways (timetable/
+    /// sh-headway.json): line -> segments (period tables by
+    /// day set) + station -> segment index. Period times are
+    /// service-day minutes (04:00 = 240 ... 28:00 = 1680).
+    struct ShPeriod {
+        let from: Int
+        let to: Int
+        let hw: Double
+        let hwDir: [String: Double]
+    }
+    struct ShSegment {
+        let periods: [String: [ShPeriod]]
+    }
+    struct ShLine {
+        let segments: [ShSegment]
+        let stationSeg: [String: Int]
+    }
+    private static var shHeadwayCache: [String: ShLine]? = nil
 
     // Static city-name fallback (same names build.sh writes into
     // index.json). Lets displayRepresentation / headers render
@@ -71,6 +89,12 @@ enum WidgetData {
         "xa": "西安", "su": "苏州", "hf": "合肥", "jn": "济南",
         "cs": "长沙", "fz": "福州", "km": "昆明", "nc": "南昌",
         "ly": "洛阳",
+        "dg": "东莞",
+        "ty": "太原",
+        "nt": "南通",
+        "lz": "兰州",
+        "hhht": "呼和浩特",
+        "tz": "台州",
     ]
 
     /// City display name WITHOUT loading the index (cached index
@@ -196,6 +220,94 @@ enum WidgetData {
         let result = bjFullCache ?? out
         lock.unlock()
         return result
+    }
+
+    private static func shHeadway() -> [String: ShLine] {
+        lock.lock()
+        let cached = shHeadwayCache
+        lock.unlock()
+        if let cached = cached { return cached }
+        var out: [String: ShLine] = [:]
+        if let url = Bundle.main.url(forResource: "sh-headway", withExtension: "json", subdirectory: "timetable"),
+           let data = try? Data(contentsOf: url),
+           let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+           let linesObj = root["lines"] as? [String: Any] {
+            for (lineKey, rawLine) in linesObj {
+                guard let lv = rawLine as? [String: Any] else { continue }
+                var segments: [ShSegment] = []
+                for rawSeg in (lv["segments"] as? [[String: Any]]) ?? [] {
+                    var periods: [String: [ShPeriod]] = [:]
+                    for (dayset, rawList) in (rawSeg["periods"] as? [String: Any]) ?? [:] {
+                        var list: [ShPeriod] = []
+                        for rawP in (rawList as? [Any]) ?? [] {
+                            guard let a = rawP as? [Any], a.count >= 3,
+                                  let f = (a[0] as? NSNumber)?.intValue,
+                                  let t = (a[1] as? NSNumber)?.intValue,
+                                  let h = (a[2] as? NSNumber)?.doubleValue
+                            else { continue }
+                            var hwDir: [String: Double] = [:]
+                            if a.count >= 4, let dm = a[3] as? [String: Any] {
+                                for (dk, dv) in dm {
+                                    if let v = (dv as? NSNumber)?.doubleValue { hwDir[dk] = v }
+                                }
+                            }
+                            list.append(ShPeriod(from: f, to: t, hw: h, hwDir: hwDir))
+                        }
+                        periods[dayset] = list
+                    }
+                    segments.append(ShSegment(periods: periods))
+                }
+                var stationSeg: [String: Int] = [:]
+                for (st, sv) in (lv["stationSeg"] as? [String: Any]) ?? [:] {
+                    if let i = (sv as? NSNumber)?.intValue { stationSeg[st] = i }
+                }
+                out[lineKey] = ShLine(segments: segments, stationSeg: stationSeg)
+            }
+        }
+        lock.lock()
+        if shHeadwayCache == nil { shHeadwayCache = out }
+        let result = shHeadwayCache ?? out
+        lock.unlock()
+        return result
+    }
+
+    /// Shanghai headway lookup: service-minute -> minutes
+    /// between trains (same day-set rules as the app). Nil
+    /// for other cities / missing data (caller keeps the
+    /// 6-minute grid).
+    static func shHeadwayAt(city: String, line: String, station: String,
+                            dir: String, at date: Date) -> ((Double) -> Double)? {
+        guard city == "sh", let hl = shHeadway()[line],
+              let segIdx = hl.stationSeg[station],
+              hl.segments.indices.contains(segIdx) else { return nil }
+        let seg = hl.segments[segIdx]
+        let cal = Calendar.current
+        let hour = cal.component(.hour, from: date)
+        let svcDate = hour < 4
+            ? (cal.date(byAdding: .day, value: -1, to: date) ?? date) : date
+        let wd = cal.component(.weekday, from: svcDate)   // 1=Sun ... 7=Sat
+        let base: [ShPeriod]?
+        if wd == 1 || wd == 7 {
+            base = seg.periods["we"] ?? seg.periods["wd"]
+        } else if wd == 6, let fri = seg.periods["fri"] {
+            base = fri
+        } else {
+            base = seg.periods["wd"]
+        }
+        guard let base = base, !base.isEmpty else { return nil }
+        let ext = (wd == 6 || wd == 7) ? seg.periods["ext"] : nil
+        let extFrom = ext?.first.map { Double($0.from) } ?? .infinity
+        func pick(_ periods: [ShPeriod], _ t: Double) -> Double {
+            for p in periods where t >= Double(p.from) && t < Double(p.to) {
+                return p.hwDir[dir] ?? p.hw
+            }
+            let last = periods[periods.count - 1]
+            return last.hwDir[dir] ?? last.hw
+        }
+        return { t in
+            if let ext = ext, t >= extFrom { return pick(ext, t) }
+            return pick(base, t)
+        }
     }
 
     /// Real next departure from the Beijing full-day table, or

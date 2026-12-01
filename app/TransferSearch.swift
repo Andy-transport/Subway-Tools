@@ -140,12 +140,13 @@ extension TransferEngine {
         list.sort { $0.dist < $1.dist }
         var res = NearbyResult()
         res.smartList = list.filter { $0.dist <= 1.5 }
-        res.stripList = list.filter { $0.dist <= 2 }
+        res.stripList = list.filter { $0.dist <= 1.5 }
         res.nearbyList = Array(list.filter { $0.dist <= 1.5 }.prefix(5))
         if list.isEmpty {
             res.msg = t("tr.nearby.nodata")
         } else if res.nearbyList.isEmpty {
-            res.msg = t("tr.nearby.none2km")
+            // No "2 公里内暂无车站" line (user removed it); the smart card's
+            // own "1.5 公里内暂无车站" hint covers this state.
         } else if have < data.stations.count {
             res.note = t("tr.nearby.partial", ["have": String(have), "total": String(data.stations.count)])
         }

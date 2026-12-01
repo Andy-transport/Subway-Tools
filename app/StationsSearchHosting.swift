@@ -17,6 +17,11 @@ import Combine
 final class StationsSearchHostingController: UIViewController {
     let store: StationsSearchStore
     let settingsStore: SettingsStore
+    /// Fired when the search stack pushes/pops (true = a
+    /// line-stations or station-detail page is open). Set by
+    /// MapViewController on present; mirrors the Settings
+    /// host's onSubPageChanged.
+    var onSubPageChanged: ((Bool) -> Void)?
     private var hosting: UIHostingController<AnyView>?
     private var activeConstraints: [NSLayoutConstraint] = []
     private var cancellables = Set<AnyCancellable>()
@@ -33,9 +38,11 @@ final class StationsSearchHostingController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = pageBackground
         let root = AnyView(
-            StationsSearchRootView()
-                .environmentObject(store)
-                .environmentObject(settingsStore)
+            StationsSearchRootView { [weak self] open in
+                self?.onSubPageChanged?(open)
+            }
+            .environmentObject(store)
+            .environmentObject(settingsStore)
         )
         let hc = UIHostingController(rootView: root)
         hc.view.translatesAutoresizingMaskIntoConstraints = false
@@ -182,6 +189,11 @@ extension MapViewController: StationsSearchBridge {
         store.bridge = self
         store.syncFromShell()
         let host = StationsSearchHostingController(store: store, settingsStore: settings)
+        // Sub-page pushes hide the floating tab bar (the search
+        // root keeps it) — see setSearchSubPageOpen.
+        host.onSubPageChanged = { [weak self] open in
+            self?.setSearchSubPageOpen(open)
+        }
         host.view.translatesAutoresizingMaskIntoConstraints = false
         addChild(host)
         view.addSubview(host.view)
@@ -202,6 +214,9 @@ extension MapViewController: StationsSearchBridge {
         guard let host = stationsSearchHosting else { return }
         stationsSearchHosting = nil
         stationsSearchActive = false
+        // A goStation jump can dismiss the search page from a
+        // pushed sub-page — never leave the bar hidden.
+        setSearchSubPageOpen(false)
         host.willMove(toParent: nil)
         host.view.removeFromSuperview()
         host.removeFromParent()

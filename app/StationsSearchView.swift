@@ -5,14 +5,17 @@ import Combine
 // MARK: - Native Search page (搜索 tab -> SwiftUI, SDK 27.2)
 //
 // Mirrors the web station panel (web/template.html #stationPanel):
-// search field + 取消， pick banner (选择出发站/选择到达站） when the
-// page was opened as an endpoint picker, count line, station rows
-// (name + English/pinyin subtitle) ordered by line order, empty
-// state. Matching reuses TransferEngine.filteredStations (name /
+// search field (the web's 取消 button was dropped 2026-12-01 at
+// user request; pick mode keeps a back chevron instead), pick
+// banner (选择出发站/选择到达站） when the page was opened as an
+// endpoint picker, count line, station rows (name +
+// English/pinyin subtitle) ordered by line order, empty state.
+// Matching reuses TransferEngine.filteredStations (name /
 // Hant / pinyin / initials — the web 搜索 tab's exact semantics).
 //
-// Row taps and 取消 keep the web behaviour single-sourced: they call
-// the web's goStation / closeStations over the bridge, so the
+// Row taps (and the pick-mode back chevron) keep the web
+// behaviour single-sourced: they call the web's goStation /
+// closeStations over the bridge, so the
 // endpoint-pick flow (set endpoint -> transfer tab), the map
 // locate flow (setTab('map') + locateStation) and the no-coordinate
 // error path all run exactly as before; the resulting tabChanged
@@ -228,11 +231,33 @@ enum SearchRoute: Hashable {
 
 /// Owns the NavigationStack so the path binding re-evaluates
 /// whenever the store's lineKey/station change.
+///
+/// Depth is reported through onSubPageChanged (2026-12-01, user
+/// "进入二级菜单后不再显示底栏"): a pushed line-stations or
+/// station-detail page hides the floating tab bar, the root
+/// line list / results keep it — the same contract as the
+/// Settings stack (SettingsRootView -> setSettingsSubPageOpen).
+/// Pushes here are store-driven (pickLine / pickStation / deep
+/// links never touch the binding setter), so onChange on the
+/// two store fields is the primary signal; the binding setter
+/// also reports, covering system pops. The sink
+/// (setSearchSubPageOpen) early-returns on no-change.
 struct StationsSearchRootView: View {
     @EnvironmentObject var store: StationsSearchStore
+    var onSubPageChanged: (Bool) -> Void = { _ in }
 
     var body: some View {
         NavigationStack(path: pathBinding) { StationsSearchHomeView() }
+            // Re-presenting the page can land straight on a
+            // sub-page the store still holds (dismiss resets
+            // the shell flag) — report the depth on appear too.
+            .onAppear { reportDepth() }
+            .onChange(of: store.lineKey) { _ in reportDepth() }
+            .onChange(of: store.station) { _ in reportDepth() }
+    }
+
+    private func reportDepth() {
+        onSubPageChanged(store.lineKey != nil || store.station != nil)
     }
 
     private var pathBinding: Binding<[SearchRoute]> {
@@ -256,6 +281,7 @@ struct StationsSearchRootView: View {
                 }
                 if store.lineKey != newLine { store.lineKey = newLine }
                 if store.station != newStation { store.station = newStation }
+                onSubPageChanged(newLine != nil || newStation != nil)
             })
     }
 }
@@ -263,6 +289,7 @@ struct StationsSearchRootView: View {
 struct StationsSearchHomeView: View {
     @EnvironmentObject var store: StationsSearchStore
     @Environment(\.colorScheme) private var colorScheme
+    @FocusState private var searchFocused: Bool
 
     private var pageBackground: Color {
         colorScheme == .dark ? .black : .white
@@ -296,9 +323,27 @@ struct StationsSearchHomeView: View {
         }
     }
 
-    // Web .sp-head: search pill + 取消.
+    // Search pill. The 取消 button is gone (user 2026-12-01):
+    // plain mode exits search via the field's clear button,
+    // scroll-to-dismiss keyboard, the search key, or the tab
+    // bar. Pick mode (opened from the transfer page) still
+    // needs a way back WITHOUT picking — web setTab does not
+    // clear pickFor, so leaving via the tab bar would strand
+    // it — hence the back chevron shown only while picking,
+    // running the same closeStations as the old 取消 (clears
+    // pickFor, returns to the transfer tab).
     private var header: some View {
         HStack(spacing: 10) {
+            if store.pickFor != nil {
+                Button {
+                    store.bridge?.stationsClose()
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.body.weight(.semibold))
+                }
+                .modifier(NativeGlassCircleButtonStyle())
+                .foregroundColor(.accentColor)
+            }
             HStack(spacing: 6) {
                 Image(systemName: "magnifyingglass")
                     .foregroundColor(.secondary)
@@ -306,6 +351,8 @@ struct StationsSearchHomeView: View {
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
                     .submitLabel(.search)
+                    .focused($searchFocused)
+                    .onSubmit { searchFocused = false }
                 if !store.query.isEmpty {
                     Button {
                         store.query = ""
@@ -319,11 +366,6 @@ struct StationsSearchHomeView: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 8)
             .modifier(NativeGlassSearchFieldBackground())
-            Button(store.t("search.cancel")) {
-                store.bridge?.stationsClose()
-            }
-            .modifier(NativeGlassCapsuleButtonStyle())
-            .foregroundColor(.accentColor)
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
@@ -396,6 +438,9 @@ struct StationsSearchHomeView: View {
             }
             .padding(.bottom, 24)
         }
+        // With 取消 gone, dragging the list dismisses the
+        // keyboard (one of the search exit paths).
+        .scrollDismissesKeyboard(.interactively)
     }
 
     // MARK: One line's stations (station order + first/last summary)
@@ -427,6 +472,7 @@ struct StationsSearchHomeView: View {
                 }
                 .padding(.bottom, 24)
             }
+            .scrollDismissesKeyboard(.interactively)
         }
         .background(pageBackground)
         .navigationTitle(info.map { e.lineName($0.name, $0.key) } ?? "")
@@ -459,6 +505,7 @@ struct StationsSearchHomeView: View {
                 }
                 .padding(.bottom, 24)
             }
+            .scrollDismissesKeyboard(.interactively)
         }
     }
 
@@ -548,6 +595,7 @@ struct StationsStationDetailView: View {
                 }
                 .padding(.bottom, 24)
             }
+            .scrollDismissesKeyboard(.interactively)
         }
         // System back button + swipe-back (pushed page); the
         // station name moves into the nav bar title — hiding
@@ -705,8 +753,11 @@ struct StationsDirRow: View {
     }
 
     /// Full-day departures (Beijing harvested table): collapsed
-    /// by default, 工作日/双休日 switchable, 区间车 minutes
-    /// marked with *. Only directions with a full table show it.
+    /// by default, 工作日/双休日 switchable. Rendered in the
+    /// official poster style: one row per hour, minutes across,
+    /// short-route minutes in coloured circles (legend colour =
+    /// terminus) with the legend listed underneath. Shorts
+    /// without a known terminus get a plain grey circle.
     @ViewBuilder
     private var fullDaySection: some View {
         let weekend = fullWeekend ?? engine.fullIsWeekend(now: now)
@@ -722,13 +773,28 @@ struct StationsDirRow: View {
                     }
                     .pickerStyle(.segmented)
                     ForEach(table.byHour, id: \.hour) { row in
-                        Text(fullHourLine(row: row, short: table.short))
-                            .font(.caption.monospacedDigit())
+                        fullHourRow(row: row, table: table)
+                    }
+                    if !table.legend.isEmpty {
+                        VStack(alignment: .leading, spacing: 3) {
+                            ForEach(table.legend, id: \.terminus) { lg in
+                                HStack(spacing: 5) {
+                                    Circle()
+                                        .fill(Self.hexColor(lg.color))
+                                        .frame(width: 11, height: 11)
+                                    Text(store.t("tt.shortTerminus",
+                                                 ["s": engine.stNameStr(lg.terminus)]))
+                                        .font(.caption2)
+                                        .foregroundColor(.secondary)
+                                }
+                            }
+                        }
+                        .padding(.top, 2)
+                    } else if !table.short.isEmpty {
+                        Text(store.t("tt.shortNote"))
+                            .font(.caption2)
                             .foregroundColor(.secondary)
                     }
-                    Text(store.t("tt.shortNote"))
-                        .font(.caption2)
-                        .foregroundColor(.secondary)
                 }
                 .padding(.top, 4)
             } label: {
@@ -739,13 +805,66 @@ struct StationsDirRow: View {
         }
     }
 
-    private func fullHourLine(row: (hour: Int, minutes: [Int]),
-                              short: Set<Int>) -> String {
-        let mins = row.minutes.map { m -> String in
-            let s = String(format: "%02d", m)
-            return short.contains(row.hour * 60 + m) ? s + "*" : s
+    private func fullHourRow(row: (hour: Int, minutes: [Int]),
+                             table: TransferEngine.FullDayTable) -> some View {
+        HStack(alignment: .top, spacing: 6) {
+            Text(String(format: "%02d", row.hour))
+                .font(.caption.weight(.semibold).monospacedDigit())
+                .foregroundColor(.primary)
+                .frame(width: 22, alignment: .leading)
+                .padding(.top, 3)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 27), spacing: 3)],
+                      alignment: .leading, spacing: 3) {
+                ForEach(row.minutes, id: \.self) { m in
+                    fullMinuteChip(hour: row.hour, minute: m, table: table)
+                }
+            }
         }
-        return String(format: "%02d", row.hour) + "  " + mins.joined(separator: " ")
+    }
+
+    @ViewBuilder
+    private func fullMinuteChip(hour: Int, minute: Int,
+                                table: TransferEngine.FullDayTable) -> some View {
+        let key = hour * 60 + minute
+        let label = Text(String(format: "%02d", minute))
+            .font(.caption2.monospacedDigit())
+            .frame(width: 24, height: 20)
+        if let term = table.terminus[key],
+           let lg = table.legend.first(where: { $0.terminus == term }) {
+            let bg = Self.hexColor(lg.color)
+            label
+                .foregroundColor(Self.onColorText(lg.color))
+                .background(bg, in: Circle())
+        } else if table.short.contains(key) {
+            label
+                .foregroundColor(.primary)
+                .background(Color.secondary.opacity(0.35), in: Circle())
+        } else {
+            label
+                .foregroundColor(.secondary)
+        }
+    }
+
+    static func hexColor(_ hex: String) -> Color {
+        var s = hex
+        if s.hasPrefix("#") { s.removeFirst() }
+        var v: UInt64 = 0
+        Scanner(string: s).scanHexInt64(&v)
+        return Color(red: Double((v >> 16) & 0xFF) / 255,
+                     green: Double((v >> 8) & 0xFF) / 255,
+                     blue: Double(v & 0xFF) / 255)
+    }
+
+    /// Black text on light legend colours, white on dark ones.
+    static func onColorText(_ hex: String) -> Color {
+        var s = hex
+        if s.hasPrefix("#") { s.removeFirst() }
+        var v: UInt64 = 0
+        Scanner(string: s).scanHexInt64(&v)
+        let lum = 0.299 * Double((v >> 16) & 0xFF)
+            + 0.587 * Double((v >> 8) & 0xFF)
+            + 0.114 * Double(v & 0xFF)
+        return lum > 150 ? .black : .white
     }
 
     @ViewBuilder
@@ -795,7 +914,13 @@ struct StationsDirRow: View {
             let parts = nt.items.map { it -> String in
                 var s = it.time
                 if it.est { s += "（\(store.t("tt.est"))）" }
-                if it.short { s += "（\(store.t("tt.shortRoute"))）" }
+                if it.short {
+                    if let term = it.terminus {
+                        s += "（\(store.t("tt.shortRouteTerminus", ["s": engine.stNameStr(term)]))）"
+                    } else {
+                        s += "（\(store.t("tt.shortRoute"))）"
+                    }
+                }
                 if it.last { s += "（\(store.t("tr.op.last"))）" }
                 s += " · " + (it.mins == 0 ? store.t("tt.soon") : store.t("tt.nextIn", ["n": String(it.mins)]))
                 return s

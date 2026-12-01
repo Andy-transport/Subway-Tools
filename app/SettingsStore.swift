@@ -152,6 +152,15 @@ final class SettingsStore: ObservableObject {
     // Per-city map download state (web mapState: '' / loading / ready / error).
     @Published var mapState: [String: String] = [:]
     @Published var mapDownloadingAll: Bool = false
+    // Per-city line-map sizes in bytes (bundled map-sizes.json,
+    // generated at build time by web/gen_map_sizes.py from the
+    // actual map files). Shown next to the Download buttons.
+    let mapSizes: [String: Int] = {
+        guard let url = Bundle.main.url(forResource: "map-sizes", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let dict = try? JSONDecoder().decode([String: Int].self, from: data) else { return [:] }
+        return dict
+    }()
 
     /// Effective language for strings (Follow System resolves to the iOS language).
     var effectiveLanguage: SettingsLanguage {
@@ -370,6 +379,25 @@ final class SettingsStore: ObservableObject {
     }
 
     func downloadedMapCount() -> Int { mapState.values.filter { $0 == "ready" }.count }
+
+    /// "1.4 MB" / "36.7 KB" (one decimal, units identical in all
+    /// three languages). Empty when the size is unknown.
+    static func fmtMapSize(_ bytes: Int) -> String {
+        if bytes <= 0 { return "" }
+        if bytes >= 1_048_576 { return String(format: "%.1f MB", Double(bytes) / 1_048_576) }
+        return String(format: "%.1f KB", Double(bytes) / 1024)
+    }
+
+    func mapSizeText(for key: String) -> String {
+        Self.fmtMapSize(mapSizes[key] ?? 0)
+    }
+
+    /// Sum of the not-yet-downloaded maps — what 下载全部 would
+    /// actually fetch (downloadAllMaps skips ready cities).
+    func remainingMapSizeText() -> String {
+        let total = mapSizes.reduce(0) { $0 + (mapState[$1.key] == "ready" ? 0 : $1.value) }
+        return Self.fmtMapSize(total)
+    }
 
     func downloadCityMap(_ key: String) {
         mapState[key] = "loading"

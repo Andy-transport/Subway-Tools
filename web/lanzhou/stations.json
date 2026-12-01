@@ -1,0 +1,218 @@
+[
+ {
+  "n": "奥体中心",
+  "py": "aotizhongxin",
+  "ini": "atzx",
+  "x": 525,
+  "y": 755,
+  "en": "Olympic Sports Center"
+ },
+ {
+  "n": "陈官营",
+  "py": "chenguanying",
+  "ini": "cgy",
+  "x": 470,
+  "y": 770,
+  "en": "Chenguanying"
+ },
+ {
+  "n": "东方红广场",
+  "py": "dongfanghongguangchang",
+  "ini": "dfhgc",
+  "x": 1370.0,
+  "y": 890.0,
+  "en": "Dongfanghong Square"
+ },
+ {
+  "n": "东岗",
+  "py": "donggang",
+  "ini": "dg",
+  "x": 1890,
+  "y": 835,
+  "en": "Donggang"
+ },
+ {
+  "n": "拱星墩",
+  "py": "gongxingdun",
+  "ini": "gxd",
+  "x": 1795,
+  "y": 890,
+  "en": "Gongxingdun"
+ },
+ {
+  "n": "红星巷",
+  "py": "hongxingxiang",
+  "ini": "hxx",
+  "x": 1580,
+  "y": 970,
+  "en": "Hongxingxiang"
+ },
+ {
+  "n": "焦家湾",
+  "py": "jiaojiawan",
+  "ini": "jjw",
+  "x": 1860,
+  "y": 865,
+  "en": "Jiaojiawan"
+ },
+ {
+  "n": "均家滩",
+  "py": "junjiatan",
+  "ini": "jjt",
+  "x": 1685,
+  "y": 740,
+  "en": "Junjiatan"
+ },
+ {
+  "n": "兰州城市学院（省科技馆）",
+  "py": "lanzhouchengshixueyuan（shengkejiguan）",
+  "ini": "lzcsxy（skjg）",
+  "x": 615,
+  "y": 710,
+  "en": "Lanzhou City University\\（Gansu Science & Technology Museum）"
+ },
+ {
+  "n": "兰州大学",
+  "py": "lanzhoudaxue",
+  "ini": "lzdx",
+  "x": 1525,
+  "y": 890,
+  "en": "Lanzhou University"
+ },
+ {
+  "n": "兰州海关",
+  "py": "lanzhouhaiguan",
+  "ini": "lzhg",
+  "x": 670,
+  "y": 735,
+  "en": "Lanzhou Customs"
+ },
+ {
+  "n": "兰州火车站",
+  "py": "lanzhouhuochezhan",
+  "ini": "lzhcz",
+  "x": 1495,
+  "y": 970,
+  "en": "Lanzhou Railway Station"
+ },
+ {
+  "n": "兰州西站北广场",
+  "py": "lanzhouxizhanbeiguangchang",
+  "ini": "lzxzbgc",
+  "x": 880,
+  "y": 835,
+  "en": "North Square of Lanzhou\\West Railway Station"
+ },
+ {
+  "n": "马滩",
+  "py": "matan",
+  "ini": "mt",
+  "x": 735,
+  "y": 800,
+  "en": "Matan"
+ },
+ {
+  "n": "七里河",
+  "py": "qilihe",
+  "ini": "qlh",
+  "x": 1005,
+  "y": 835,
+  "en": "Qilihe"
+ },
+ {
+  "n": "省气象局",
+  "py": "shengqixiangju",
+  "ini": "sqxj",
+  "x": 1740,
+  "y": 890,
+  "en": "Gansu Meteorological Bureau"
+ },
+ {
+  "n": "省政府",
+  "py": "shengzhengfu",
+  "ini": "szf",
+  "x": 1275,
+  "y": 855,
+  "en": "Gansu Provincial Government"
+ },
+ {
+  "n": "团结新村",
+  "py": "tuanjiexincun",
+  "ini": "tjxc",
+  "x": 1630,
+  "y": 945,
+  "en": "Tuanjie Xincun"
+ },
+ {
+  "n": "土门墩",
+  "py": "tumendun",
+  "ini": "tmd",
+  "x": 815,
+  "y": 835,
+  "en": "Tumendun"
+ },
+ {
+  "n": "文化宫",
+  "py": "wenhuagong",
+  "ini": "whg",
+  "x": 1135,
+  "y": 835,
+  "en": "Cultural Palace"
+ },
+ {
+  "n": "五里铺",
+  "py": "wulipu",
+  "ini": "wlp",
+  "x": 1660.0,
+  "y": 890.0,
+  "en": "Wulipu"
+ },
+ {
+  "n": "小西湖",
+  "py": "xiaoxihu",
+  "ini": "xxh",
+  "x": 1070,
+  "y": 835,
+  "en": "Xiaoxihu Park"
+ },
+ {
+  "n": "西关",
+  "py": "xiguan",
+  "ini": "xg",
+  "x": 1200,
+  "y": 835,
+  "en": "Xiguan"
+ },
+ {
+  "n": "西站什字",
+  "py": "xizhanshenzi",
+  "ini": "xzsz",
+  "x": 945,
+  "y": 835,
+  "en": "Xizhanshizi"
+ },
+ {
+  "n": "雁白大桥",
+  "py": "yanbaidaqiao",
+  "ini": "ybdq",
+  "x": 1685,
+  "y": 695,
+  "en": "Yanbai Bridge"
+ },
+ {
+  "n": "邮电大楼",
+  "py": "youdiandalou",
+  "ini": "yddl",
+  "x": 1445,
+  "y": 945,
+  "en": "Youdian Dalou"
+ },
+ {
+  "n": "张苏滩",
+  "py": "zhangsutan",
+  "ini": "zst",
+  "x": 1685,
+  "y": 790,
+  "en": "Zhangsutan"
+ }
+]

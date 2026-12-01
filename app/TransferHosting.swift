@@ -30,6 +30,7 @@ protocol TransferBridge: AnyObject {
     var transferSettingsStore: SettingsStore? { get }
     func transferAccentColor() -> UIColor
     func transferPresentCityMenu()
+    func transferSetCityPickerOpen(_ open: Bool)
     func transferPickCity(_ key: String)
     func transferPresentSearchConditions(current: String?)
     func transferRequestNearbyLocation()
@@ -170,6 +171,8 @@ extension MapViewController: TransferBridge {
     func transferAccentColor() -> UIColor { accentColor() }
 
     func transferPresentCityMenu() { presentCityMenuPopover() }
+
+    func transferSetCityPickerOpen(_ open: Bool) { setTransferCityPickerOpen(open) }
 
     func transferPickCity(_ key: String) { pickCity(key) }
 
@@ -337,6 +340,10 @@ extension MapViewController: TransferBridge {
 
     func dismissNativeTransfer() {
         guard let host = transferHosting else { return }
+        // The city picker may be up when the hosting goes away
+        // (deep link / web-initiated tab change) — restore the
+        // floating bar the same way the search host does.
+        setTransferCityPickerOpen(false)
         transferHosting = nil
         transferActive = false
         structOverNative = false

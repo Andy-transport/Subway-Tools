@@ -1,0 +1,346 @@
+[
+ {
+  "n": "北城大桥",
+  "py": "beichengdaqiao",
+  "ini": "bcdq",
+  "x": 800,
+  "y": 455,
+  "en": "Beicheng Bridge"
+ },
+ {
+  "n": "北大街",
+  "py": "beidajie",
+  "ini": "bdj",
+  "x": 800,
+  "y": 420,
+  "en": "Bei Dajie"
+ },
+ {
+  "n": "茶庵殿",
+  "py": "chaandian",
+  "ini": "cad",
+  "x": 710,
+  "y": 550,
+  "en": "Cha'an Dian"
+ },
+ {
+  "n": "城港路",
+  "py": "chengganglu",
+  "ini": "cgl",
+  "x": 625,
+  "y": 475,
+  "en": "Chenggang Lu"
+ },
+ {
+  "n": "崇州大道",
+  "py": "chongzhoudadao",
+  "ini": "czdd",
+  "x": 1100,
+  "y": 750,
+  "en": "Chongzhou Dadao"
+ },
+ {
+  "n": "慈善博物馆",
+  "py": "cishanbowuguan",
+  "ini": "csbwg",
+  "x": 900,
+  "y": 650,
+  "en": "Charity Museum"
+ },
+ {
+  "n": "大剧院",
+  "py": "dajuyuan",
+  "ini": "djy",
+  "x": 1135,
+  "y": 825,
+  "en": "Grand Theatre"
+ },
+ {
+  "n": "观音山",
+  "py": "guanyinshan",
+  "ini": "gys",
+  "x": 1150,
+  "y": 600,
+  "en": "Guanyinshan"
+ },
+ {
+  "n": "孩儿巷",
+  "py": "haierxiang",
+  "ini": "hex",
+  "x": 750,
+  "y": 550,
+  "en": "Hai'er Xiang"
+ },
+ {
+  "n": "航运学院",
+  "py": "hangyunxueyuan",
+  "ini": "hyxy",
+  "x": 1135,
+  "y": 975,
+  "en": "Shipping College"
+ },
+ {
+  "n": "河口",
+  "py": "hekou",
+  "ini": "hk",
+  "x": 575,
+  "y": 325,
+  "en": "Hekou"
+ },
+ {
+  "n": "和平桥",
+  "py": "hepingqiao",
+  "ini": "hpq",
+  "x": 800.0,
+  "y": 550.0,
+  "en": "Hepingqiao"
+ },
+ {
+  "n": "集成村",
+  "py": "jichengcun",
+  "ini": "jcc",
+  "x": 525,
+  "y": 275,
+  "en": "Jichengcun"
+ },
+ {
+  "n": "静海大道",
+  "py": "jinghaidadao",
+  "ini": "jhdd",
+  "x": 1135,
+  "y": 775,
+  "en": "Jinghai Dadao"
+ },
+ {
+  "n": "南通大学",
+  "py": "nantongdaxue",
+  "ini": "ntdx",
+  "x": 1000,
+  "y": 750,
+  "en": "Nantong University"
+ },
+ {
+  "n": "南通东站",
+  "py": "nantongdongzhan",
+  "ini": "ntdz",
+  "x": 1200,
+  "y": 600,
+  "en": "Nantongdong Railway Station"
+ },
+ {
+  "n": "南通火车站",
+  "py": "nantonghuochezhan",
+  "ini": "nthcz",
+  "x": 800,
+  "y": 350,
+  "en": "Nantong Railway Station"
+ },
+ {
+  "n": "南通西站",
+  "py": "nantongxizhan",
+  "ini": "ntxz",
+  "x": 475,
+  "y": 225,
+  "en": "Nantongxi Railway Station"
+ },
+ {
+  "n": "能达商务区",
+  "py": "nengdashangwuqu",
+  "ini": "ndswq",
+  "x": 1135,
+  "y": 925,
+  "en": "NETDA Business District"
+ },
+ {
+  "n": "盘香路",
+  "py": "panxianglu",
+  "ini": "pxl",
+  "x": 1050,
+  "y": 750,
+  "en": "Panxiang Lu"
+ },
+ {
+  "n": "平潮",
+  "py": "pingchao",
+  "ini": "pc",
+  "x": 425,
+  "y": 175,
+  "en": "Pingchao"
+ },
+ {
+  "n": "普贤路",
+  "py": "puxianlu",
+  "ini": "pxl",
+  "x": 675,
+  "y": 425,
+  "en": "Puxian Lu"
+ },
+ {
+  "n": "汽车东站",
+  "py": "qichedongzhan",
+  "ini": "qcdz",
+  "x": 1050,
+  "y": 600,
+  "en": "East Coach Station"
+ },
+ {
+  "n": "世纪大道",
+  "py": "shijidadao",
+  "ini": "sjdd",
+  "x": 900,
+  "y": 750,
+  "en": "Shiji Dadao"
+ },
+ {
+  "n": "十里坊",
+  "py": "shilifang",
+  "ini": "slf",
+  "x": 650,
+  "y": 450,
+  "en": "Shilifang"
+ },
+ {
+  "n": "曙光",
+  "py": "shuguang",
+  "ini": "sg",
+  "x": 650,
+  "y": 525,
+  "en": "Shuguang"
+ },
+ {
+  "n": "唐闸公园",
+  "py": "tangzhagongyuan",
+  "ini": "tzgy",
+  "x": 625,
+  "y": 375,
+  "en": "Tangzha Park"
+ },
+ {
+  "n": "体育公园",
+  "py": "tiyugongyuan",
+  "ini": "tygy",
+  "x": 805,
+  "y": 595,
+  "en": "Sports Park"
+ },
+ {
+  "n": "通富北路",
+  "py": "tongfubeilu",
+  "ini": "tfbl",
+  "x": 1100,
+  "y": 600,
+  "en": "Tongfu Beilu"
+ },
+ {
+  "n": "图书馆",
+  "py": "tushuguan",
+  "ini": "tsg",
+  "x": 950,
+  "y": 750,
+  "en": "Nantong Library"
+ },
+ {
+  "n": "文峰",
+  "py": "wenfeng",
+  "ini": "wf",
+  "x": 900.0,
+  "y": 600.0,
+  "en": "Wenfeng"
+ },
+ {
+  "n": "五一路",
+  "py": "wuyilu",
+  "ini": "wyl",
+  "x": 950,
+  "y": 600,
+  "en": "Wuyi Lu"
+ },
+ {
+  "n": "先锋",
+  "py": "xianfeng",
+  "ini": "xf",
+  "x": 1250,
+  "y": 600,
+  "en": "Xianfeng"
+ },
+ {
+  "n": "幸福",
+  "py": "xingfu",
+  "ini": "xf",
+  "x": 800,
+  "y": 315,
+  "en": "Xingfu"
+ },
+ {
+  "n": "学田",
+  "py": "xuetian",
+  "ini": "xt",
+  "x": 900,
+  "y": 550,
+  "en": "Xuetian"
+ },
+ {
+  "n": "易家桥",
+  "py": "yijiaqiao",
+  "ini": "yjq",
+  "x": 850,
+  "y": 600,
+  "en": "Yijiaqiao"
+ },
+ {
+  "n": "友谊桥",
+  "py": "youyiqiao",
+  "ini": "yyq",
+  "x": 850,
+  "y": 550,
+  "en": "Youyiqiao"
+ },
+ {
+  "n": "园林路",
+  "py": "yuanlinlu",
+  "ini": "yll",
+  "x": 1000,
+  "y": 600,
+  "en": "Yuanlin Lu"
+ },
+ {
+  "n": "长岸",
+  "py": "zhangan",
+  "ini": "za",
+  "x": 800,
+  "y": 385,
+  "en": "Chang'an"
+ },
+ {
+  "n": "政务中心",
+  "py": "zhengwuzhongxin",
+  "ini": "zwzx",
+  "x": 900,
+  "y": 700,
+  "en": "Government Affairs Center"
+ },
+ {
+  "n": "振兴路",
+  "py": "zhenxinglu",
+  "ini": "zxl",
+  "x": 1135,
+  "y": 1025,
+  "en": "Zhenxing Lu"
+ },
+ {
+  "n": "钟秀西路",
+  "py": "zhongxiuxilu",
+  "ini": "zxxl",
+  "x": 800,
+  "y": 500,
+  "en": "Zhongxiu Xilu"
+ },
+ {
+  "n": "紫琅湖",
+  "py": "zilanghu",
+  "ini": "zlh",
+  "x": 1135,
+  "y": 875,
+  "en": "Zilang Lake"
+ }
+]

@@ -807,6 +807,10 @@ extension TransferEngine {
             }
         }
         guard let f = toMin(d.first), let l = toMin(d.last) else { return nil }
+        // Shanghai directions use the official period headways
+        // (sh-headway.json); elsewhere the assumed 6-minute grid.
+        let hwAt = shHeadwayContext(line: seg.line, station: station,
+                                    dir: d.dir, now: now)
         let headway = 6.0   // assumed minutes between trains (no data)
         let cal = Calendar.current
         let nowM = Double(cal.component(.hour, from: now) * 60
@@ -828,8 +832,14 @@ extension TransferEngine {
             return NextTrainEstimate(kind: .afterLast, time: fmt(Double(last)),
                                      mins: 0, isLast: true)
         }
-        let k = ((svc - Double(f)) / headway).rounded(.up)
-        var t = Double(f) + k * headway
+        // Walk from the first train by the headway in force at
+        // each departure (constant 6 without headway data --
+        // identical to the old grid).
+        var t = Double(f)
+        var steps = 0
+        while t < svc && steps < 4000 {
+            t += max(0.5, hwAt?(t) ?? headway); steps += 1
+        }
         var isLast = false
         if t >= Double(last) { t = Double(last); isLast = true }
         return NextTrainEstimate(kind: .running, time: fmt(t),
@@ -1140,6 +1150,12 @@ extension TransferEngine {
         case "tj": return "1445111714"
         case "wx": return "1213366120"
         case "ly": return "1533912596"
+        case "dg": return "6753886295"
+        case "ty": return "1502504199"
+        case "nt": return "6738079737"
+        case "lz": return "1464853298"
+        case "hhht": return "1492333048"
+        case "tz": return "1660913793"
         case "gz": return "580097761"
         case "nj": return "1600886078"
         case "wh": return "1121139634"

@@ -134,26 +134,48 @@ func stopsText(_ format: String, _ n: Int) -> String {
     return format.replacingOccurrences(of: "{n}", with: "\(n)")
 }
 
-// Line badge in the mockup style: line name in white on the
-// line's own colour, rounded-rectangle plate. The name arrives
-// pre-localized ("2号线", "昌平线", "Capital Airport Express"…),
-// so the whole string goes on the plate — no number splitting.
-// Single line + fixedSize: the badge never wraps or squeezes
-// its neighbours; long names are the caller's problem to scale.
+// Line badge in the official rectangular plate style (user
+// 2026-12-01): the line's own colour, white border, small
+// corner radius. The name arrives pre-localized ("2号线",
+// "昌平线", "Capital Airport Express"…), so the whole string
+// goes on the plate — no number splitting (island space).
+// Text colour follows the plate luminance like the official
+// plates (dark text on light line colours). Single line +
+// fixedSize: the badge never wraps or squeezes its
+// neighbours; long names are the caller's problem to scale.
 struct TripLineBadge: View {
     let name: String
     let hex: String
     var font: Font = .caption
     var body: some View {
+        let plate = colorFromHex(hex)
         Text(name)
             .font(font).fontWeight(.bold)
-            .foregroundColor(.white)
+            .foregroundColor(badgeTextColor(forPlateHex: hex))
             .lineLimit(1)
             .padding(.horizontal, 6).padding(.vertical, 2)
-            .background(colorFromHex(hex))
-            .clipShape(RoundedRectangle(cornerRadius: 5))
+            .background(plate)
+            .clipShape(RoundedRectangle(cornerRadius: 4))
+            .overlay(
+                RoundedRectangle(cornerRadius: 4)
+                    .stroke(Color.white, lineWidth: 1)
+            )
             .fixedSize()
     }
+}
+
+/// Black text on light plates, white on dark (official plates
+/// do the same, e.g. black on Line 13 yellow). Threshold on
+/// relative luminance; unparseable hex falls back to white.
+func badgeTextColor(forPlateHex hex: String) -> Color {
+    var h = hex.trimmingCharacters(in: .whitespaces)
+    if h.hasPrefix("#") { h = String(h.dropFirst()) }
+    guard h.count == 6, let v = UInt32(h, radix: 16) else { return .white }
+    let r = Double((v >> 16) & 0xff) / 255.0
+    let g = Double((v >> 8) & 0xff) / 255.0
+    let b = Double(v & 0xff) / 255.0
+    let lum = 0.2126 * r + 0.7152 * g + 0.0722 * b
+    return lum > 0.6 ? .black : .white
 }
 
 // MARK: - Lock Screen (banner)

@@ -295,7 +295,16 @@ struct CityView: View {
             Section {
                 Text(store.t("map.downloadTitle")).font(.headline)
                 Button(action: { store.downloadAllMaps() }) {
-                    Text(store.mapDownloadingAll ? store.t("map.downloadingShort") : store.t("map.downloadAll"))
+                    HStack {
+                        Text(store.mapDownloadingAll ? store.t("map.downloadingShort") : store.t("map.downloadAll"))
+                        Spacer()
+                        // Size of the not-yet-downloaded maps (what
+                        // tapping would fetch); hidden once all are in.
+                        let remaining = store.remainingMapSizeText()
+                        if !remaining.isEmpty {
+                            Text(remaining).font(.footnote).foregroundColor(.secondary)
+                        }
+                    }
                 }
                 .disabled(store.mapDownloadingAll)
                 Text(store.t("map.downloadedCount", vars: ["n": "\(store.downloadedMapCount())"]))
@@ -327,6 +336,12 @@ struct CityView: View {
                                         .foregroundColor(.secondary).font(.footnote)
                                 }
                             }
+                        }
+                        // Map file size (download cost / stored size
+                        // once ready), from the bundled manifest.
+                        let size = store.mapSizeText(for: city.key)
+                        if !size.isEmpty {
+                            Text(size).font(.footnote).foregroundColor(.secondary)
                         }
                         downloadButton(for: city.key)
                     }
@@ -1062,7 +1077,7 @@ struct TrainsView: View {
         "bj": "Beijing", "sy": "Shenyang", "sh": "Shanghai", "hb": "Harbin",
         "dl": "Dalian", "jh": "Jinhua", "cz": "Changzhou", "cq": "Chongqing",
         "cc": "Changchun", "sz": "Shenzhen", "cd": "Chengdu", "qd": "Qingdao",
-        "sjz": "Shijiazhuang", "tj": "Tianjin", "wx": "Wuxi", "ly": "Luoyang",
+        "sjz": "Shijiazhuang", "tj": "Tianjin", "wx": "Wuxi", "ly": "Luoyang", "dg": "Dongguan", "ty": "Taiyuan", "nt": "Nantong", "lz": "Lanzhou", "hhht": "Hohhot", "tz": "Taizhou",
         "gz": "Guangzhou", "nj": "Nanjing", "wh": "Wuhan", "hz": "Hangzhou",
         "zz": "Zhengzhou", "xa": "Xian", "su": "Suzhou", "hf": "Hefei",
         "jn": "Jinan", "cs": "Changsha", "fz": "Fuzhou", "km": "Kunming",
@@ -1084,7 +1099,7 @@ struct TrainsView: View {
         "nj": "3201", "wx": "3202", "cz": "3204", "su": "3205",
         "hz": "3301", "jh": "3307", "hf": "3401", "fz": "3501",
         "nc": "3601", "jn": "3701", "qd": "3702", "zz": "4101",
-        "ly": "4103", "wh": "4201", "cs": "4301", "gz": "4401",
+        "ly": "4103", "dg": "4419", "ty": "1401", "nt": "3206", "lz": "6201", "hhht": "1501", "tz": "3310", "wh": "4201", "cs": "4301", "gz": "4401",
         "sz": "4403", "cd": "5101", "km": "5301", "xa": "6101",
         "sjz": "1301",
     ]

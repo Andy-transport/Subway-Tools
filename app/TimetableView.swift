@@ -752,7 +752,13 @@ struct TimetableDirRow: View {
             let parts = nt.items.map { it -> String in
                 var s = it.time
                 if it.est { s += "（\(store.t("tt.est"))）" }
-                if it.short { s += "（\(store.t("tt.shortRoute"))）" }
+                if it.short {
+                    if let term = it.terminus {
+                        s += "（\(store.t("tt.shortRouteTerminus", ["s": engine.stNameStr(term)]))）"
+                    } else {
+                        s += "（\(store.t("tt.shortRoute"))）"
+                    }
+                }
                 if it.last { s += "（\(store.t("tr.op.last"))）" }
                 s += " · " + (it.mins == 0 ? store.t("tt.soon") : store.t("tt.nextIn", ["n": String(it.mins)]))
                 return s

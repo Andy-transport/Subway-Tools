@@ -71,6 +71,24 @@ func realMapDisplayCoord(lat: Double, lng: Double) -> CLLocationCoordinate2D {
     return CLLocationCoordinate2D(latitude: lat + dLat, longitude: lng + dLng)
 }
 
+/// Inverse of realMapDisplayCoord, for device fixes: CoreLocation
+/// returns GCJ-02-shifted coordinates in mainland China, while the
+/// bundled station lat/lng are WGS-84 — distance math (nearby
+/// stations, Siri nearest station) must convert the fix back to
+/// WGS-84 first or every distance is off by the local GCJ shift
+/// (~300–600 m). Fixed-point iteration on the forward transform;
+/// three rounds land within a metre. Out-of-China coords pass
+/// through (the forward transform is the identity there).
+func deviceCoordToWGS84(lat: Double, lng: Double) -> (lat: Double, lng: Double) {
+    var wLat = lat, wLng = lng
+    for _ in 0..<3 {
+        let g = realMapDisplayCoord(lat: wLat, lng: wLng)
+        wLat -= g.latitude - lat
+        wLng -= g.longitude - lng
+    }
+    return (wLat, wLng)
+}
+
 // Zoom gates for the station dots / name labels (latitude span,
 // degrees). At the full-city framing the padded span runs
 // ~0.32–1.39° across the 29 cities (洛阳 0.14° and 石家庄 0.22°
@@ -163,6 +181,10 @@ final class RealMapStore: ObservableObject {
         var coord: CLLocationCoordinate2D
         var interchange: Bool
         var colorHex: String
+        /// Every line serving the station (official colours, in
+        /// stationLines order) — the dot's ring is split into
+        /// one arc per line at interchanges.
+        var colorHexes: [String] = []
     }
 
     /// One polyline per line, stations in line order (loop lines
@@ -197,7 +219,8 @@ final class RealMapStore: ObservableObject {
             return StationPin(name: st.n,
                               coord: realMapDisplayCoord(lat: la, lng: lo),
                               interchange: lines.count > 1,
-                              colorHex: lines.first?.color ?? "8e8e93")
+                              colorHex: lines.first?.color ?? "8e8e93",
+                              colorHexes: lines.map { $0.color })
         }
     }
 
@@ -310,15 +333,39 @@ struct RealMap17View: View {
                     .stroke(transferColor(fromHex: path.colorHex), lineWidth: 3)
             }
             ForEach(store.stationPins().filter { showPins || store.selected == $0.name }) { pin in
-                Annotation(pin.name, coordinate: pin.coord, anchor: .center) {
+                // Title-less Annotation: the titled form draws
+                // the title as its own label next to the content,
+                // and RealMapPinView draws the station name
+                // itself — that doubled every station name.
+                //
+                // The anchor is the dot's centre inside the pin
+                // view, NOT the content centre: with the name
+                // label shown, the VStack (dot + spacing + label
+                // chip) is taller than the dot, and centring the
+                // whole content on the coordinate pushed the dot
+                // off the line crossing. Heights here must match
+                // RealMapPinView: dot 13/8, spacing 1, label
+                // chip 17 (13 text + 2×2 padding).
+                let labelShown = showLabels || store.selected == pin.name
+                let d: CGFloat = pin.interchange ? 13 : 8
+                let anchorY: CGFloat = labelShown ? (d / 2) / (d + 1 + 17) : 0.5
+                Annotation(coordinate: pin.coord,
+                           anchor: UnitPoint(x: 0.5, y: anchorY)) {
                     RealMapPinView(pin: pin, selected: store.selected == pin.name,
-                                   showLabel: showLabels || store.selected == pin.name)
+                                   showLabel: labelShown)
                         .onTapGesture { store.selected = pin.name }
                 }
             }
             UserAnnotation()
         }
-        .mapStyle(.standard)
+        // Exclude Apple's own transit POIs (blue train icons +
+        // station labels): they duplicate our station dots and
+        // name chips, and Apple's POI point for a station often
+        // sits a platform-length away from our data point, which
+        // reads as an offset between the two labels. Other POI
+        // categories (shops etc.) stay; road names are basemap
+        // rendering and unaffected by the POI filter.
+        .mapStyle(.standard(pointsOfInterest: .excluding([.publicTransport])))
         .onAppear { fitCity() }
         .onChange(of: store.dataVersion) { _, _ in fitCity() }
         .onMapCameraChange(frequency: .continuous) { context in
@@ -348,6 +395,9 @@ struct RealMap16View: UIViewRepresentable {
         let map = MKMapView()
         map.delegate = context.coordinator
         map.showsUserLocation = true
+        // Same as the iOS 17 path: hide Apple's transit POIs so
+        // they don't duplicate our station dots/labels.
+        map.pointOfInterestFilter = .excluding([.publicTransport])
         context.coordinator.reload(map, force: true)
         return map
     }
@@ -424,37 +474,60 @@ struct RealMap16View: UIViewRepresentable {
             view.canShowCallout = false
             let d: CGFloat = ann.pin.interchange ? 13 : 8
             view.frame = CGRect(x: 0, y: 0, width: d, height: d)
-            view.layer.cornerRadius = d / 2
-            view.layer.borderWidth = ann.pin.interchange ? 2 : 1.5
-            view.layer.borderColor = UIColor(transferColor(fromHex: ann.pin.colorHex)).cgColor
-            // Dot fill follows the appearance (app theme via the
-            // hosting controller's overrideUserInterfaceStyle):
-            // white in light mode, black at night; the border
-            // stays the line colour. Dynamic colour re-resolves
-            // on trait changes, so reused views track theme
-            // switches without a reload.
-            view.backgroundColor = UIColor { trait in
-                trait.userInterfaceStyle == .dark ? .black : .white
-            }
-            // Station-name label under the dot, shown only when
+            // The view is exactly the dot, and MapKit centres
+            // the view on the coordinate — keep the offset at
+            // zero so the dot's centre sits on the line
+            // crossing, and let the name chip below overflow
+            // the bounds unclipped.
+            view.centerOffset = .zero
+            view.clipsToBounds = false
+            view.backgroundColor = .clear
+            // The dot itself (fill + ring split into one arc per
+            // serving line) is drawn by RealMapRingView — a
+            // plain layer border can only carry one colour.
+            let ring = (view.subviews.first { $0.tag == 78 } as? RealMapRingView) ?? {
+                let r = RealMapRingView()
+                r.tag = 78
+                r.isOpaque = false
+                view.addSubview(r)
+                return r
+            }()
+            ring.frame = CGRect(x: 0, y: 0, width: d, height: d)
+            let hexes = ann.pin.colorHexes.isEmpty ? [ann.pin.colorHex] : ann.pin.colorHexes
+            ring.colors = hexes.map { UIColor(transferColor(fromHex: $0)) }
+            ring.lineWidth = ann.pin.interchange ? 2 : 1.5
+            ring.setNeedsDisplay()
+            // Station-name label under the dot, on a small
+            // ultra-thin-material chip (the iOS 16 stand-in for
+            // the iOS 17 path's liquid glass), shown only when
             // zoomed in (regionDidChange toggles it).
-            let label = (view.subviews.first { $0.tag == 77 } as? UILabel) ?? {
+            let chip = (view.subviews.first { $0.tag == 77 } as? UIVisualEffectView) ?? {
+                let c = UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterial))
+                c.tag = 77
+                c.layer.cornerRadius = 5
+                c.clipsToBounds = true
                 let l = UILabel()
-                l.tag = 77
+                l.tag = 79
                 l.font = .systemFont(ofSize: 10, weight: .medium)
                 l.textAlignment = .center
-                view.addSubview(l)
-                return l
+                c.contentView.addSubview(l)
+                view.addSubview(c)
+                return c
             }()
-            label.text = ann.pin.name
-            label.sizeToFit()
-            label.frame.origin = CGPoint(x: (d - label.frame.width) / 2, y: d + 1)
+            let label = chip.contentView.subviews.first { $0.tag == 79 } as? UILabel
+            label?.text = ann.pin.name
+            label?.sizeToFit()
+            let lw = (label?.frame.width ?? 0) + 10
+            let lh = (label?.frame.height ?? 0) + 4
+            chip.frame = CGRect(x: (d - lw) / 2, y: d + 1, width: lw, height: lh)
+            label?.frame = CGRect(x: 5, y: 2,
+                                  width: lw - 10, height: lh - 4)
             // Dot/label zoom gates (selected station always
             // shows its dot and label).
             let span = mapView.region.span.latitudeDelta
             let selected = store.selected == ann.pin.name
             view.isHidden = !(span < realMapPinSpanThreshold || selected)
-            label.isHidden = !(span < realMapLabelSpanThreshold || selected)
+            chip.isHidden = !(span < realMapLabelSpanThreshold || selected)
             return view
         }
 
@@ -478,7 +551,48 @@ final class RealMapAnnotation: NSObject, MKAnnotation {
     let pin: RealMapStore.StationPin
     init(pin: RealMapStore.StationPin) { self.pin = pin }
     var coordinate: CLLocationCoordinate2D { pin.coord }
-    var title: String? { pin.name }
+    // No title: the name is drawn by the annotation view's own
+    // label, and a title would invite the system to render a
+    // second copy of the name.
+    var title: String? { nil }
+}
+
+/// Station dot for the iOS 16 map path: filled circle whose
+/// ring is split into one arc per serving line (two lines =
+/// two half rings, three = three thirds), each arc in that
+/// line's official colour. Fill follows the appearance (app
+/// theme via the hosting controller's
+/// overrideUserInterfaceStyle): white in light mode, black at
+/// night — redrawn on trait changes so reused views track
+/// theme switches without a reload.
+final class RealMapRingView: UIView {
+    var colors: [UIColor] = []
+    var lineWidth: CGFloat = 1.5
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        setNeedsDisplay()
+    }
+
+    override func draw(_ rect: CGRect) {
+        let d = min(rect.width, rect.height)
+        let center = CGPoint(x: rect.midX, y: rect.midY)
+        let fill: UIColor = traitCollection.userInterfaceStyle == .dark ? .black : .white
+        fill.setFill()
+        UIBezierPath(ovalIn: CGRect(x: center.x - d / 2, y: center.y - d / 2,
+                                    width: d, height: d)).fill()
+        let n = max(colors.count, 1)
+        let radius = d / 2 - lineWidth / 2
+        for i in 0..<n {
+            let start = -CGFloat.pi / 2 + CGFloat(i) * 2 * .pi / CGFloat(n)
+            let end = start + 2 * .pi / CGFloat(n)
+            let arc = UIBezierPath(arcCenter: center, radius: radius,
+                                   startAngle: start, endAngle: end, clockwise: true)
+            arc.lineWidth = lineWidth
+            (colors.isEmpty ? UIColor.systemGray : colors[i]).setStroke()
+            arc.stroke()
+        }
+    }
 }
 
 // MARK: Station pin (iOS 17)
@@ -489,6 +603,24 @@ struct RealMapPinView: View {
     let selected: Bool
     var showLabel: Bool = false
 
+    /// The dot's ring, split into one arc per serving line at
+    /// interchanges (two lines = two half rings, three = three
+    /// thirds, ...), each arc in that line's official colour.
+    /// Ordinary stations keep a single full ring.
+    private var ring: some View {
+        let colors = pin.colorHexes.isEmpty ? [pin.colorHex] : pin.colorHexes
+        let lw: CGFloat = pin.interchange ? 2.5 : 1.5
+        return ZStack {
+            ForEach(colors.indices, id: \.self) { i in
+                Circle()
+                    .trim(from: CGFloat(i) / CGFloat(colors.count),
+                          to: CGFloat(i + 1) / CGFloat(colors.count))
+                    .stroke(transferColor(fromHex: colors[i]), lineWidth: lw)
+                    .rotationEffect(.degrees(-90))
+            }
+        }
+    }
+
     var body: some View {
         let d: CGFloat = pin.interchange ? 13 : 8
         VStack(spacing: 1) {
@@ -496,23 +628,33 @@ struct RealMapPinView: View {
                 // Fill follows the appearance (app theme, via
                 // the hosting controller's
                 // overrideUserInterfaceStyle): white in light
-                // mode, black at night; border stays the line
-                // colour. The selected ring already uses
-                // Color.primary, so it adapts on its own.
+                // mode, black at night; the ring carries the
+                // line colour(s). The selected ring already
+                // uses Color.primary, so it adapts on its own.
                 .fill(colorScheme == .dark ? Color.black : Color.white)
                 .frame(width: d, height: d)
-                .overlay(Circle().stroke(transferColor(fromHex: pin.colorHex),
-                                         lineWidth: pin.interchange ? 2.5 : 1.5))
+                .overlay(ring)
                 .overlay(Circle().stroke(Color.primary.opacity(selected ? 0.55 : 0),
                                          lineWidth: 2)
                             .frame(width: d + 7, height: d + 7))
             if showLabel {
+                // Station name floats on a small liquid-glass
+                // chip (NativeGlassCardBackground: glassEffect
+                // on iOS 26+, ultraThinMaterial below) so it
+                // stays readable over the basemap. The chip's
+                // height is fixed (13 text + 2×2 padding = 17)
+                // because RealMap17View's annotation anchor is
+                // computed from it to keep the dot's centre on
+                // the station coordinate.
                 Text(pin.name)
                     .font(.system(size: 10, weight: .medium))
                     .foregroundColor(.primary)
                     .lineLimit(1)
-                    .fixedSize()
-                    .shadow(color: Color(uiColor: .systemBackground), radius: 2)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .frame(height: 13)
+                    .padding(.horizontal, 5)
+                    .padding(.vertical, 2)
+                    .modifier(NativeGlassCardBackground(cornerRadius: 6))
             }
         }
         .contentShape(Rectangle().inset(by: -10))
@@ -594,10 +736,17 @@ struct RealMapStationCard: View {
                     }
                 }
             }
-            // 出入口 / 服务设施：版式已留，数据待补（见 RealMapStore
-            // station-info 说明）；无数据时只显示暂无数据。
-            infoSection(title: store.t("map.exits"), items: store.stationExits(name))
-            infoSection(title: store.t("map.facilities"), items: store.stationFacilities(name))
+            // 出入口 / 服务设施（station-info 数据，见 RealMapStore
+            // 说明）：内容长，默认折叠，点标题展开；无数据时
+            // 直接显示暂无数据。.id 带站名，换站后回到收起。
+            RealMapInfoSection(title: store.t("map.exits"),
+                               items: store.stationExits(name),
+                               noDataText: store.t("tt.nodata"))
+                .id(name + "|exits")
+            RealMapInfoSection(title: store.t("map.facilities"),
+                               items: store.stationFacilities(name),
+                               noDataText: store.t("tt.nodata"))
+                .id(name + "|facilities")
             HStack(spacing: 10) {
                 cardButton(title: store.t("map.setFrom"),
                            tint: Color(uiColor: .systemBlue)) { onEndpoint(true) }
@@ -611,24 +760,8 @@ struct RealMapStationCard: View {
         .shadow(color: .black.opacity(0.18), radius: 12, y: 4)
     }
 
-    @ViewBuilder
-    private func infoSection(title: String, items: [String]) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title)
-                .font(.subheadline.weight(.semibold))
-            if items.isEmpty {
-                Text(store.t("tt.nodata"))
-                    .font(.footnote)
-                    .foregroundColor(.secondary)
-            } else {
-                ForEach(items, id: \.self) { item in
-                    Text(item)
-                        .font(.footnote)
-                        .foregroundColor(.secondary)
-                }
-            }
-        }
-    }
+    // 出入口 / 服务设施折叠节：独立子 View 以便自带展开状态，
+    // 两节各自折叠，互不影响。
 
     // Same native glass capsule buttons as the search page
     // chrome (NativeGlassCapsuleButtonStyle: .glass on iOS 26+,
@@ -641,5 +774,54 @@ struct RealMapStationCard: View {
             .tint(tint)
             .controlSize(.large)
             .frame(maxWidth: .infinity)
+    }
+}
+
+/// Collapsible 出入口 / 服务设施 section of the station card:
+/// title row with a chevron, collapsed by default, tap the
+/// title to expand/collapse with animation. No data → the
+/// section shows 暂无数据 directly without a chevron.
+struct RealMapInfoSection: View {
+    let title: String
+    let items: [String]
+    let noDataText: String
+    @State private var expanded = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if items.isEmpty {
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                Text(noDataText)
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+            } else {
+                Button {
+                    withAnimation(.easeInOut(duration: 0.22)) {
+                        expanded.toggle()
+                    }
+                } label: {
+                    HStack(spacing: 4) {
+                        Text(title)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundColor(.primary)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundColor(.secondary)
+                            .rotationEffect(.degrees(expanded ? 90 : 0))
+                        Spacer()
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                if expanded {
+                    ForEach(items, id: \.self) { item in
+                        Text(item)
+                            .font(.footnote)
+                            .foregroundColor(.secondary)
+                    }
+                }
+            }
+        }
     }
 }
