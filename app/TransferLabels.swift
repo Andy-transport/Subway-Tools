@@ -753,6 +753,8 @@ extension TransferEngine {
         var time: String   // "HH:mm" (first / next / last train)
         var mins: Int      // minutes until `time` (0 = arriving now)
         var isLast: Bool   // running && `time` is the real last train
+        var isEstimate: Bool = true   // false = real full-table time (Beijing)
+        var isShort: Bool = false     // 区间车 (full-table data only)
     }
 
     /// Pick the timetable direction entry for riding `seg` from
@@ -782,7 +784,29 @@ extension TransferEngine {
                 if d.first != nil || d.last != nil { entry = d; break }
             }
         }
-        guard let d = entry, let f = toMin(d.first), let l = toMin(d.last) else { return nil }
+        guard let d = entry else { return nil }
+        // Beijing directions with a harvested full-day table
+        // answer from real departures (no 预估 label, 区间车
+        // flagged); the grid estimate below remains the
+        // fallback for everything else.
+        if let fn = fullNext(station: station, line: seg.line, dir: d.dir, now: now) {
+            switch fn.kind {
+            case .before:
+                return NextTrainEstimate(kind: .beforeFirst, time: fn.first,
+                                         mins: fn.mins, isLast: false,
+                                         isEstimate: false)
+            case .over:
+                return NextTrainEstimate(kind: .afterLast, time: fn.last,
+                                         mins: 0, isLast: true,
+                                         isEstimate: false)
+            case .run:
+                guard let dep = fn.deps.first else { return nil }
+                return NextTrainEstimate(kind: .running, time: dep.time,
+                                         mins: dep.mins, isLast: dep.isLast,
+                                         isEstimate: false, isShort: dep.isShort)
+            }
+        }
+        guard let f = toMin(d.first), let l = toMin(d.last) else { return nil }
         let headway = 6.0   // assumed minutes between trains (no data)
         let cal = Calendar.current
         let nowM = Double(cal.component(.hour, from: now) * 60
@@ -839,13 +863,18 @@ extension TransferEngine {
         case .afterLast:
             return "\(t("tr.op.over")) · \(t("tt.last")) \(est.time)"
         case .running:
+            var s: String
             if est.isLast {
-                return t("trip.nextTrainLast", ["t": est.time, "n": String(est.mins)])
+                s = t("trip.nextTrainLast", ["t": est.time, "n": String(est.mins)])
+            } else if est.mins == 0 {
+                s = t(est.isEstimate ? "trip.nextTrainSoon" : "trip.nextTrainSoonReal",
+                      ["t": est.time])
+            } else {
+                s = t(est.isEstimate ? "trip.nextTrain" : "trip.nextTrainReal",
+                      ["t": est.time, "n": String(est.mins)])
             }
-            if est.mins == 0 {
-                return t("trip.nextTrainSoon", ["t": est.time])
-            }
-            return t("trip.nextTrain", ["t": est.time, "n": String(est.mins)])
+            if est.isShort { s += "（\(t("tt.shortRoute"))）" }
+            return s
         }
     }
 

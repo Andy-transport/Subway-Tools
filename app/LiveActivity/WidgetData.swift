@@ -51,6 +51,11 @@ enum WidgetData {
     private static var lineStationSequences: [String: [String: [String]]] = [:]
     private static var allStationsCache: [(city: String, station: String)]? = nil
     private static var timetableCache: [String: [String: [String: [DirEntry]]]] = [:]
+    /// Beijing full-day departures (timetable/bj-full.json,
+    /// copied into the appex by build.sh like every other
+    /// timetable file): station -> line -> app direction ->
+    /// bucket ("w"/"e"/"sw"/"se") -> minutes since 00:00.
+    private static var bjFullCache: [String: [String: [String: [String: [Int]]]]]? = nil
 
     // Static city-name fallback (same names build.sh writes into
     // index.json). Lets displayRepresentation / headers render
@@ -156,6 +161,92 @@ enum WidgetData {
         let result = timetableCache[city] ?? stations
         lock.unlock()
         return result
+    }
+
+    private static func bjFull() -> [String: [String: [String: [String: [Int]]]]] {
+        lock.lock()
+        let cached = bjFullCache
+        lock.unlock()
+        if let cached = cached { return cached }
+        var out: [String: [String: [String: [String: [Int]]]]] = [:]
+        if let url = Bundle.main.url(forResource: "bj-full", withExtension: "json", subdirectory: "timetable"),
+           let data = try? Data(contentsOf: url),
+           let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] {
+            for (station, rawLines) in root {
+                guard let lines = rawLines as? [String: Any] else { continue }
+                var byLine: [String: [String: [String: [Int]]]] = [:]
+                for (lineKey, rawDirs) in lines {
+                    guard let dirs = rawDirs as? [String: Any] else { continue }
+                    var byDir: [String: [String: [Int]]] = [:]
+                    for (dir, rawBuckets) in dirs {
+                        guard let buckets = rawBuckets as? [String: Any] else { continue }
+                        var b: [String: [Int]] = [:]
+                        for (k, v) in buckets {
+                            b[k] = (v as? [NSNumber])?.map { $0.intValue } ?? []
+                        }
+                        byDir[dir] = b
+                    }
+                    byLine[lineKey] = byDir
+                }
+                out[station] = byLine
+            }
+        }
+        lock.lock()
+        if bjFullCache == nil { bjFullCache = out }
+        let result = bjFullCache ?? out
+        lock.unlock()
+        return result
+    }
+
+    /// Real next departure from the Beijing full-day table, or
+    /// nil when the direction has no full table (caller keeps
+    /// the 6-minute-grid estimate). Same 04:00 service-day
+    /// rule as the app: before 04:00 counts as yesterday's
+    /// service, after-midnight minutes roll past 1440.
+    static func fullNextEstimate(city: String, station: String,
+                                 line: String, dir: String,
+                                 at date: Date) -> NextTrainEstimate? {
+        guard city == "bj",
+              let buckets = bjFull()[station]?[line]?[dir] else { return nil }
+        let cal = Calendar.current
+        let hour = cal.component(.hour, from: date)
+        let nowM = Double(hour * 60 + cal.component(.minute, from: date))
+            + Double(cal.component(.second, from: date)) / 60
+        let svcDate = hour < 4
+            ? (cal.date(byAdding: .day, value: -1, to: date) ?? date) : date
+        let wd = cal.component(.weekday, from: svcDate)   // 1=Sun … 7=Sat
+        let weekend = wd == 1 || wd == 7
+        var raw = buckets[weekend ? "e" : "w"] ?? []
+        var short = Set(buckets[weekend ? "se" : "sw"] ?? [])
+        if raw.isEmpty {
+            raw = buckets[weekend ? "w" : "e"] ?? []
+            short = Set(buckets[weekend ? "sw" : "se"] ?? [])
+        }
+        guard !raw.isEmpty else { return nil }
+        func svc(_ m: Int) -> Int { m < 240 ? m + 1440 : m }
+        let deps = raw.map(svc).sorted()
+        let shortSvc = Set(short.map(svc))
+        let nowSvc = hour < 4 ? nowM + 1440 : nowM
+        func fmt(_ m: Int) -> String {
+            let v = ((m % 1440) + 1440) % 1440
+            return String(format: "%02d:%02d", v / 60, v % 60)
+        }
+        guard let first = deps.first, let last = deps.last else { return nil }
+        if nowSvc < Double(first) {
+            return NextTrainEstimate(kind: .beforeFirst, timeText: fmt(first),
+                                     waitMinutes: Int(ceil(Double(first) - nowSvc)),
+                                     serviceMinute: Double(first))
+        }
+        if nowSvc > Double(last) {
+            return NextTrainEstimate(kind: .passed, timeText: fmt(last),
+                                     waitMinutes: 0, serviceMinute: Double(last))
+        }
+        guard let dep = deps.first(where: { Double($0) >= nowSvc }) else { return nil }
+        return NextTrainEstimate(kind: dep == last ? .lastTrain : .scheduled,
+                                 timeText: fmt(dep),
+                                 waitMinutes: max(0, Int(ceil(Double(dep) - nowSvc))),
+                                 serviceMinute: Double(dep),
+                                 isShort: shortSvc.contains(dep))
     }
 
     static func cityName(_ city: String) -> String {
@@ -301,6 +392,7 @@ enum WidgetData {
         "widget.moreLines": ["还有 {n} 条线路", "還有 {n} 條線路", "{n} more lines"],
         "widget.next": ["下一班", "下一班", "Next"],
         "widget.est": ["预估", "預估", "est."],
+        "widget.short": ["区间车", "區間車", "short-route"],
         "widget.aboutMins": ["约 {n} 分钟", "約 {n} 分鐘", "in ~{n} min"],
         "widget.inMins": ["还有 {n} 分钟", "還有 {n} 分鐘", "in {n} min"],
         "widget.soon": ["即将到站", "即將到站", "due"],

@@ -503,7 +503,8 @@ struct TimetableStationView: View {
                     .foregroundColor(.secondary)
             } else {
                 ForEach(dirs, id: \.dir) { d in
-                    TimetableDirRow(engine: engine, dir: d, now: now, showNext: true)
+                    TimetableDirRow(engine: engine, station: station, lineKey: ln.key,
+                                    dir: d, now: now, showNext: true)
                 }
             }
         }
@@ -620,7 +621,8 @@ struct TimetableLineView: View {
                                         .foregroundColor(.secondary)
                                 } else {
                                     ForEach(dirs, id: \.dir) { d in
-                                        TimetableDirRow(engine: engine, dir: d,
+                                        TimetableDirRow(engine: engine, station: st.n,
+                                                        lineKey: lineKey, dir: d,
                                                         now: context.date, showNext: false)
                                     }
                                 }
@@ -670,6 +672,8 @@ struct TimetableDirRow: View {
     @EnvironmentObject var store: TimetableStore
     @Environment(\.colorScheme) private var colorScheme
     let engine: TransferEngine
+    let station: String
+    let lineKey: String
     let dir: TimetableDir
     let now: Date
     let showNext: Bool
@@ -691,7 +695,8 @@ struct TimetableDirRow: View {
                 }
                 Spacer()
             }
-            if showNext, let nt = engine.nextTrains(dir, now: now) {
+            if showNext, let nt = engine.nextTrains(station: station, line: lineKey,
+                                                    dir: dir, now: now) {
                 Text(nextText(nt))
                     .font(.footnote)
                     .foregroundColor(.secondary)
@@ -747,6 +752,7 @@ struct TimetableDirRow: View {
             let parts = nt.items.map { it -> String in
                 var s = it.time
                 if it.est { s += "（\(store.t("tt.est"))）" }
+                if it.short { s += "（\(store.t("tt.shortRoute"))）" }
                 if it.last { s += "（\(store.t("tr.op.last"))）" }
                 s += " · " + (it.mins == 0 ? store.t("tt.soon") : store.t("tt.nextIn", ["n": String(it.mins)]))
                 return s

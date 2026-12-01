@@ -206,6 +206,12 @@ enum SubwayTimetable {
     private static var lineNames: [String: [String: String]] = [:]
     private static var cityStations: [String: [String]] = [:]
     private static var timetables: [String: [String: [String: [DirEntry]]]] = [:]
+    /// Beijing full-day departures (timetable/bj-full.json):
+    /// station -> line -> app direction -> bucket ("w"/"e"
+    /// departures, "sw"/"se" short-route subsets) -> minutes
+    /// since 00:00. Self-contained parsing (this file compiles
+    /// alone for the appex const harvest).
+    private static var bjFull: [String: [String: [String: [String: [Int]]]]] = [:]
     private static var coords: [(city: String, station: String, lat: Double, lng: Double)] = []
 
     static func load() {
@@ -221,6 +227,28 @@ enum SubwayTimetable {
                 cityNames[city] = entry["name"] as? String ?? city
                 lineNames[city] = (entry["lines"] as? [String: String]) ?? [:]
                 cityStations[city] = (entry["stations"] as? [String]) ?? []
+            }
+        }
+        if let url = Bundle.main.url(forResource: "bj-full", withExtension: "json", subdirectory: "timetable"),
+           let data = try? Data(contentsOf: url),
+           let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] {
+            for (station, rawLines) in root {
+                guard let lines = rawLines as? [String: Any] else { continue }
+                var byLine: [String: [String: [String: [Int]]]] = [:]
+                for (lineKey, rawDirs) in lines {
+                    guard let dirs = rawDirs as? [String: Any] else { continue }
+                    var byDir: [String: [String: [Int]]] = [:]
+                    for (dir, rawBuckets) in dirs {
+                        guard let buckets = rawBuckets as? [String: Any] else { continue }
+                        var b: [String: [Int]] = [:]
+                        for (k, v) in buckets {
+                            b[k] = (v as? [NSNumber])?.map { $0.intValue } ?? []
+                        }
+                        byDir[dir] = b
+                    }
+                    byLine[lineKey] = byDir
+                }
+                bjFull[station] = byLine
             }
         }
         for city in cityOrder {
@@ -590,8 +618,9 @@ enum SubwayTimetable {
             return "「\(name)」在\(line)上查不到时刻表数据。"
         }
         var dirs: [DirEntry] = []
+        var matchedStation = name
         for cand in candidates(name) {
-            if let rows = stations[cand]?[lineKey] { dirs = rows; break }
+            if let rows = stations[cand]?[lineKey] { dirs = rows; matchedStation = cand; break }
         }
         guard !dirs.isEmpty else {
             return "「\(name)」在\(line)上查不到时刻表数据。"
@@ -620,6 +649,18 @@ enum SubwayTimetable {
             } else if let firstDate, now < firstDate, let first = d.first {
                 let mins = max(1, Int(firstDate.timeIntervalSince(now) / 60))
                 parts.append("往\(d.dir)方向首班车还没发，首班\(first)，还有约\(mins)分钟")
+            } else if city == "bj",
+                      let buckets = bjFull[matchedStation]?[lineKey]?[d.dir],
+                      let full = fullNextDeparture(buckets: buckets,
+                                                   serviceStart: serviceStart,
+                                                   now: now) {
+                // Beijing full-day table (bj-full.json): real
+                // departure, no 预估 label; 区间车 flagged.
+                var seg = "往\(d.dir)方向下一班还有约\(full.mins)分钟（\(full.timeText)"
+                if full.isLast { seg += "，末班车" }
+                if full.isShort { seg += "，区间车" }
+                seg += "）"
+                parts.append(seg)
             } else if let firstDate, let lastDate {
                 // In service: estimate the next departure on the
                 // same grid the in-app timetable page uses
@@ -659,6 +700,36 @@ enum SubwayTimetable {
             return "\(line)\(name)站：这个站的时刻表数据暂时还没有。"
         }
         return "\(line)\(name)站：" + parts.joined(separator: "；") + "。如遇大型活动及天气临时调整，请查询官方信息。"
+    }
+
+    /// Next real departure from one bj-full.json direction
+    /// bucket set, in service-day terms (serviceStart is the
+    /// 04:00-rule day start; after-midnight minutes <240 roll
+    /// past 1440). Weekday/weekend follows the service date.
+    /// Nil when the bucket has no upcoming departure — the
+    /// caller then keeps the grid estimate.
+    private static func fullNextDeparture(buckets: [String: [Int]],
+                                          serviceStart: Date, now: Date)
+        -> (timeText: String, mins: Int, isLast: Bool, isShort: Bool)? {
+        let cal = Calendar.current
+        let wd = cal.component(.weekday, from: serviceStart)   // 1=Sun … 7=Sat
+        let weekend = wd == 1 || wd == 7
+        var raw = buckets[weekend ? "e" : "w"] ?? []
+        var short = Set(buckets[weekend ? "se" : "sw"] ?? [])
+        if raw.isEmpty {
+            raw = buckets[weekend ? "w" : "e"] ?? []
+            short = Set(buckets[weekend ? "sw" : "se"] ?? [])
+        }
+        guard !raw.isEmpty else { return nil }
+        func svc(_ m: Int) -> Int { m < 240 ? m + 1440 : m }
+        let deps = raw.map(svc).sorted()
+        let shortSvc = Set(short.map(svc))
+        let nowSvc = now.timeIntervalSince(serviceStart) / 60
+        guard let dep = deps.first(where: { Double($0) >= nowSvc }) else { return nil }
+        let v = ((dep % 1440) + 1440) % 1440
+        return (String(format: "%02d:%02d", v / 60, v % 60),
+                max(1, Int((Double(dep) - nowSvc).rounded(.up))),
+                dep == deps.last, shortSvc.contains(dep))
     }
 
     // MARK: Line entity support (26H08 末班车提醒)

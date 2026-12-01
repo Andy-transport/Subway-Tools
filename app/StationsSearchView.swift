@@ -586,7 +586,8 @@ struct StationsStationDetailView: View {
                     .foregroundColor(.secondary)
             } else {
                 ForEach(dirs, id: \.dir) { d in
-                    StationsDirRow(engine: engine, dir: d, now: now)
+                    StationsDirRow(engine: engine, station: station,
+                                   lineKey: ln.key, dir: d, now: now)
                 }
             }
         }
@@ -646,7 +647,14 @@ struct StationsStationDetailView: View {
         if cityNotes.contains(store.city) {
             s += store.t("tt.note." + store.city)
         }
-        s += store.t("tt.nextNote") + store.t("tt.nextNote.event")
+        // Beijing stations with the harvested full-day table
+        // show real next-train times, not the grid estimate.
+        if store.city == "bj", engine.hasFullTimetable(station: station) {
+            s += store.t("tt.nextNote.bjFull")
+        } else {
+            s += store.t("tt.nextNote")
+        }
+        s += store.t("tt.nextNote.event")
         return Text(s)
             .font(.footnote)
             .foregroundColor(.secondary)
@@ -661,8 +669,13 @@ struct StationsDirRow: View {
     @EnvironmentObject var store: StationsSearchStore
     @Environment(\.colorScheme) private var colorScheme
     let engine: TransferEngine
+    let station: String
+    let lineKey: String
     let dir: TimetableDir
     let now: Date
+    /// Full-day table day-type picker (Beijing full table only);
+    /// nil = follow today's service-day type.
+    @State private var fullWeekend: Bool?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -681,12 +694,58 @@ struct StationsDirRow: View {
                 }
                 Spacer()
             }
-            if let nt = engine.nextTrains(dir, now: now) {
+            if let nt = engine.nextTrains(station: station, line: lineKey,
+                                          dir: dir, now: now) {
                 Text(nextText(nt))
                     .font(.footnote)
                     .foregroundColor(.secondary)
             }
+            fullDaySection
         }
+    }
+
+    /// Full-day departures (Beijing harvested table): collapsed
+    /// by default, 工作日/双休日 switchable, 区间车 minutes
+    /// marked with *. Only directions with a full table show it.
+    @ViewBuilder
+    private var fullDaySection: some View {
+        let weekend = fullWeekend ?? engine.fullIsWeekend(now: now)
+        if let table = engine.fullDayTable(station: station, line: lineKey,
+                                           dir: dir.dir, weekend: weekend) {
+            DisclosureGroup {
+                VStack(alignment: .leading, spacing: 6) {
+                    Picker("", selection: Binding(
+                        get: { weekend },
+                        set: { fullWeekend = $0 })) {
+                        Text(store.t("tt.weekday")).tag(false)
+                        Text(store.t("tt.weekend")).tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    ForEach(table.byHour, id: \.hour) { row in
+                        Text(fullHourLine(row: row, short: table.short))
+                            .font(.caption.monospacedDigit())
+                            .foregroundColor(.secondary)
+                    }
+                    Text(store.t("tt.shortNote"))
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                }
+                .padding(.top, 4)
+            } label: {
+                Text(store.t("tt.fullTable"))
+                    .font(.footnote.weight(.semibold))
+                    .foregroundColor(.accentColor)
+            }
+        }
+    }
+
+    private func fullHourLine(row: (hour: Int, minutes: [Int]),
+                              short: Set<Int>) -> String {
+        let mins = row.minutes.map { m -> String in
+            let s = String(format: "%02d", m)
+            return short.contains(row.hour * 60 + m) ? s + "*" : s
+        }
+        return String(format: "%02d", row.hour) + "  " + mins.joined(separator: " ")
     }
 
     @ViewBuilder
@@ -736,6 +795,7 @@ struct StationsDirRow: View {
             let parts = nt.items.map { it -> String in
                 var s = it.time
                 if it.est { s += "（\(store.t("tt.est"))）" }
+                if it.short { s += "（\(store.t("tt.shortRoute"))）" }
                 if it.last { s += "（\(store.t("tr.op.last"))）" }
                 s += " · " + (it.mins == 0 ? store.t("tt.soon") : store.t("tt.nextIn", ["n": String(it.mins)]))
                 return s

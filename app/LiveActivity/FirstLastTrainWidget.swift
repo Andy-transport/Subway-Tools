@@ -56,6 +56,9 @@ struct FirstLastEntry: TimelineEntry {
     let configured: Bool
     let stationName: String
     let cityName: String
+    /// City key for data lookups (full-day table); display
+    /// uses cityName.
+    var cityKey: String = "bj"
     let lines: [WidgetData.LineTimes]
     /// Station switcher (2026-11-30, user request
     /// "静态小组件添加自己切换车站"): true for entries from both
@@ -108,6 +111,7 @@ func nextKind(first: String?, last: String?, at date: Date) -> String? {
 enum NextTrainKind {
     case beforeFirst // next departure is the real first train
     case estimated   // grid estimate between first and last
+    case scheduled   // real departure from the full-day table (Beijing)
     case lastTrain   // next departure is the real last train
     case passed      // last train already gone
 }
@@ -121,6 +125,8 @@ struct NextTrainEstimate {
     /// Service-day minute of the departure, for picking the
     /// soonest across directions.
     let serviceMinute: Double
+    /// 区间车 (full-table data only).
+    var isShort: Bool = false
 }
 
 /// Mirror of the web nextTrains() single-next logic: last
@@ -330,6 +336,9 @@ struct FirstLastTrainView: View {
                     return "\(WidgetData.t("widget.first", lang: lang)) \(pick.lineName) \(toward) \(est.timeText) · \(WidgetData.t("widget.inMins", lang: lang, vars: ["n": "\(est.waitMinutes)"]))"
                 case .estimated:
                     return "\(WidgetData.t("widget.next", lang: lang)) \(pick.lineName) \(toward) \(est.timeText) · \(wait)（\(WidgetData.t("widget.est", lang: lang))）"
+                case .scheduled:
+                    let short = est.isShort ? "（\(WidgetData.t("widget.short", lang: lang))）" : ""
+                    return "\(WidgetData.t("widget.next", lang: lang)) \(pick.lineName) \(toward) \(est.timeText) · \(wait)\(short)"
                 case .lastTrain:
                     return "\(WidgetData.t("widget.next", lang: lang)) \(pick.lineName) \(toward) \(est.timeText) · \(wait)（\(WidgetData.t("widget.lastTrain", lang: lang))）"
                 case .passed:
@@ -353,7 +362,14 @@ struct FirstLastTrainView: View {
         var latestPassed: (lineName: String, dir: String, estimate: NextTrainEstimate)? = nil
         for line in entry.lines {
             for d in line.dirs {
-                guard let est = nextTrainEstimate(first: d.first, last: d.last, at: entry.date) else { continue }
+                // Beijing directions with a full-day table use
+                // real departures; the rest keep the grid.
+                let est = WidgetData.fullNextEstimate(city: entry.cityKey,
+                                                      station: entry.stationName,
+                                                      line: line.key, dir: d.dir,
+                                                      at: entry.date)
+                    ?? nextTrainEstimate(first: d.first, last: d.last, at: entry.date)
+                guard let est = est else { continue }
                 if est.kind == .passed {
                     if latestPassed == nil || est.serviceMinute > latestPassed!.estimate.serviceMinute {
                         latestPassed = (line.name, d.dir, est)
@@ -464,6 +480,7 @@ func firstLastTimelineEntries(base: FirstLastEntry, now: Date) -> [FirstLastEntr
                        configured: base.configured,
                        stationName: base.stationName,
                        cityName: base.cityName,
+                       cityKey: base.cityKey,
                        lines: base.lines,
                        stationSwitcher: base.stationSwitcher,
                        notFound: base.notFound)
@@ -515,6 +532,7 @@ struct FirstLastStaticProvider: TimelineProvider {
                               configured: true,
                               stationName: name,
                               cityName: WidgetData.cityName(city),
+                              cityKey: city,
                               lines: WidgetData.lines(city: city, station: name),
                               stationSwitcher: true)
     }
@@ -877,6 +895,7 @@ struct FirstLastConfigurableProvider: AppIntentTimelineProvider {
                               configured: true,
                               stationName: resolved.station,
                               cityName: WidgetData.cityName(resolved.city),
+                              cityKey: resolved.city,
                               lines: WidgetData.lines(city: resolved.city, station: resolved.station),
                               stationSwitcher: true)
     }

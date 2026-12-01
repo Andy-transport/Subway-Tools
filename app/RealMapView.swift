@@ -201,18 +201,14 @@ final class RealMapStore: ObservableObject {
         }
     }
 
-    // MARK: Exits / facilities (no bundled data yet)
+    // MARK: Exits / facilities
     //
-    // No current bundled file carries per-station exit lists or
-    // facilities (stations.json = name/pinyin/coords only;
-    // structure/index.json = diagram images; vt-exits-bj.json =
-    // virtual-transfer exit pairs, Beijing only). The card's two
-    // sections read an optional future file
-    // station-info/<city>.json shaped
-    // { "<station>": { "exits": [...], "facilities": [...] } }
-    // through the same bundle path resolver; until that file is
-    // bundled they stay empty and the card shows 暂无数据 — no
-    // content is invented here.
+    // The card's two sections read station-info/<city>.json
+    // shaped { "<station>": { "exits": [...], "facilities": [...] } }
+    // through the same bundle path resolver. Beijing's file is
+    // bundled since 2026-12-01 (web/station-info/bj.json, from
+    // the bjsubway.com harvest); cities without the file stay
+    // empty and the card shows 暂无数据 — no content invented.
 
     private var stationInfoCache: [String: TransferJSON] = [:]
 
@@ -431,7 +427,15 @@ struct RealMap16View: UIViewRepresentable {
             view.layer.cornerRadius = d / 2
             view.layer.borderWidth = ann.pin.interchange ? 2 : 1.5
             view.layer.borderColor = UIColor(transferColor(fromHex: ann.pin.colorHex)).cgColor
-            view.backgroundColor = .white
+            // Dot fill follows the appearance (app theme via the
+            // hosting controller's overrideUserInterfaceStyle):
+            // white in light mode, black at night; the border
+            // stays the line colour. Dynamic colour re-resolves
+            // on trait changes, so reused views track theme
+            // switches without a reload.
+            view.backgroundColor = UIColor { trait in
+                trait.userInterfaceStyle == .dark ? .black : .white
+            }
             // Station-name label under the dot, shown only when
             // zoomed in (regionDidChange toggles it).
             let label = (view.subviews.first { $0.tag == 77 } as? UILabel) ?? {
@@ -480,6 +484,7 @@ final class RealMapAnnotation: NSObject, MKAnnotation {
 // MARK: Station pin (iOS 17)
 
 struct RealMapPinView: View {
+    @Environment(\.colorScheme) private var colorScheme
     let pin: RealMapStore.StationPin
     let selected: Bool
     var showLabel: Bool = false
@@ -488,7 +493,13 @@ struct RealMapPinView: View {
         let d: CGFloat = pin.interchange ? 13 : 8
         VStack(spacing: 1) {
             Circle()
-                .fill(Color.white)
+                // Fill follows the appearance (app theme, via
+                // the hosting controller's
+                // overrideUserInterfaceStyle): white in light
+                // mode, black at night; border stays the line
+                // colour. The selected ring already uses
+                // Color.primary, so it adapts on its own.
+                .fill(colorScheme == .dark ? Color.black : Color.white)
                 .frame(width: d, height: d)
                 .overlay(Circle().stroke(transferColor(fromHex: pin.colorHex),
                                          lineWidth: pin.interchange ? 2.5 : 1.5))

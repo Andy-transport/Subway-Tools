@@ -160,6 +160,7 @@ extension TransferEngine {
             var mins: Int
             var est: Bool
             var last: Bool
+            var short: Bool = false   // 区间车 (full-table data only)
         }
         var kind: Kind
         var first: String = ""
@@ -210,6 +211,153 @@ extension TransferEngine {
                 est: false, last: true))
         }
         return NextTrainsResult(kind: .run, items: items)
+    }
+
+    // MARK: Full-day timetable (Beijing, bj-full.json)
+
+    /// One direction's real departures from the harvested
+    /// full-day table. `time` is "HH:mm"; `mins` minutes away.
+    struct FullNext {
+        enum Kind { case before, run, over }
+        struct Dep {
+            var time: String
+            var mins: Int
+            var isLast: Bool
+            var isShort: Bool
+        }
+        var kind: Kind
+        var first: String = ""
+        var last: String = ""
+        var mins: Int = 0
+        var deps: [Dep] = []
+    }
+
+    func fullTimes(station: String, line: String, dir: String) -> FullDirTimes? {
+        data.fullTimetable[station]?[line]?[dir]
+    }
+
+    func hasFullTimetable(station: String) -> Bool {
+        !(data.fullTimetable[station]?.isEmpty ?? true)
+    }
+
+    /// Service-day context for the full table: before 04:00 the
+    /// previous day's service still runs, so the day type and
+    /// the "now" minute both roll back (same 04:00 rule as the
+    /// rest of the app). Weekday/weekend follows the service
+    /// date (Mon–Fri weekday, Sat/Sun weekend; public holidays
+    /// are not modelled and follow the weekday rule).
+    private func fullServiceContext(now: Date) -> (weekend: Bool, nowSvc: Double) {
+        let cal = Calendar.current
+        let hour = cal.component(.hour, from: now)
+        let nowM = Double(hour * 60 + cal.component(.minute, from: now))
+            + Double(cal.component(.second, from: now)) / 60
+        let svcDate = hour < 4
+            ? (cal.date(byAdding: .day, value: -1, to: now) ?? now) : now
+        let wd = cal.component(.weekday, from: svcDate)   // 1=Sun … 7=Sat
+        return (wd == 1 || wd == 7, hour < 4 ? nowM + 1440 : nowM)
+    }
+
+    /// Departures of one direction in service-day minutes
+    /// (after-midnight <04:00 rolls past 1440), sorted, plus the
+    /// short-route subset. Falls back to the other day type
+    /// when the requested one has no table (a few directions
+    /// were published with a single table).
+    private func fullDepartures(_ ft: FullDirTimes, weekend: Bool)
+        -> (deps: [Int], short: Set<Int>) {
+        var raw = weekend ? ft.weekend : ft.weekday
+        var short = weekend ? ft.shortWeekend : ft.shortWeekday
+        if raw.isEmpty {
+            raw = weekend ? ft.weekday : ft.weekend
+            short = weekend ? ft.shortWeekday : ft.shortWeekend
+        }
+        func svc(_ m: Int) -> Int { m < 240 ? m + 1440 : m }
+        return (raw.map(svc).sorted(), Set(short.map(svc)))
+    }
+
+    /// Real next departures (up to 3) for one Beijing
+    /// direction; nil when the direction has no full table —
+    /// callers then keep the 6-minute-grid estimate, labelled
+    /// 预估 as before.
+    func fullNext(station: String, line: String, dir: String,
+                  now: Date = Date()) -> FullNext? {
+        guard let ft = fullTimes(station: station, line: line, dir: dir) else { return nil }
+        let (weekend, nowSvc) = fullServiceContext(now: now)
+        let (deps, short) = fullDepartures(ft, weekend: weekend)
+        guard let first = deps.first, let last = deps.last else { return nil }
+        func fmt(_ m: Int) -> String {
+            let v = ((m % 1440) + 1440) % 1440
+            return String(format: "%02d:%02d", v / 60, v % 60)
+        }
+        if nowSvc < Double(first) {
+            return FullNext(kind: .before, first: fmt(first),
+                            mins: Int((Double(first) - nowSvc).rounded(.up)))
+        }
+        if nowSvc > Double(last) {
+            return FullNext(kind: .over, last: fmt(last))
+        }
+        let upcoming = deps.filter { Double($0) >= nowSvc }.prefix(3).map { m in
+            FullNext.Dep(time: fmt(m),
+                         mins: max(0, Int((Double(m) - nowSvc).rounded(.up))),
+                         isLast: m == last, isShort: short.contains(m))
+        }
+        return FullNext(kind: .run, deps: Array(upcoming))
+    }
+
+    /// Next trains with station/line context: Beijing
+    /// directions with a full table answer from real
+    /// departures (est=false, 区间车 flagged); everything else
+    /// keeps the grid estimate above.
+    func nextTrains(station: String, line: String, dir d: TimetableDir,
+                    now: Date = Date()) -> NextTrainsResult? {
+        if let fn = fullNext(station: station, line: line, dir: d.dir, now: now) {
+            switch fn.kind {
+            case .before:
+                return NextTrainsResult(kind: .before, first: fn.first, mins: fn.mins)
+            case .over:
+                return NextTrainsResult(kind: .over, last: fn.last)
+            case .run:
+                return NextTrainsResult(kind: .run, items: fn.deps.map {
+                    NextTrainsResult.Item(time: $0.time, mins: $0.mins,
+                                          est: false, last: $0.isLast,
+                                          short: $0.isShort)
+                })
+            }
+        }
+        return nextTrains(d, now: now)
+    }
+
+    /// One direction's full-day table for display: departures
+    /// grouped by clock hour (0..23), short-route minutes kept
+    /// in `short` (clock minutes, matching `byHour` values).
+    struct FullDayTable {
+        var byHour: [(hour: Int, minutes: [Int])]
+        var short: Set<Int>
+        var weekend: Bool
+    }
+
+    func fullDayTable(station: String, line: String, dir: String,
+                      weekend: Bool) -> FullDayTable? {
+        guard let ft = fullTimes(station: station, line: line, dir: dir) else { return nil }
+        var raw = weekend ? ft.weekend : ft.weekday
+        var short = weekend ? ft.shortWeekend : ft.shortWeekday
+        if raw.isEmpty {
+            raw = weekend ? ft.weekday : ft.weekend
+            short = weekend ? ft.shortWeekday : ft.shortWeekend
+        }
+        guard !raw.isEmpty else { return nil }
+        var byHour: [Int: [Int]] = [:]
+        for m in raw { byHour[m / 60, default: []].append(m % 60) }
+        // Service-day order: 04:00 first, after-midnight last.
+        let hours = byHour.keys.sorted { ($0 < 4 ? $0 + 24 : $0) < ($1 < 4 ? $1 + 24 : $1) }
+        return FullDayTable(
+            byHour: hours.map { (hour: $0, minutes: byHour[$0]!.sorted()) },
+            short: short,
+            weekend: weekend)
+    }
+
+    /// Whether "today" (service-day) uses the weekend table.
+    func fullIsWeekend(now: Date = Date()) -> Bool {
+        fullServiceContext(now: now).weekend
     }
 
     // MARK: Last-train countdown (web ttNextLast)
