@@ -23,20 +23,32 @@ import ActivityKit
 // String parameter — no entities, avoiding the path the old
 // dynamic widget stalled in) and StaticConfiguration on
 // iOS 16. Only one form is registered per OS version.
+//
+// The OS choice cannot live in the bundle's builder closure:
+// WidgetBundleBuilder implements neither buildEither nor
+// buildLimitedAvailability, so `if #available` inside `body`
+// fails to compile (CI #233: "closure containing control flow
+// statement cannot be used with result builder
+// 'WidgetBundleBuilder'"). The choice therefore lives in
+// widgets() below — a plain method outside the builder —
+// which calls WidgetBundleBuilder.buildBlock directly.
 @main
 struct SubwayWidgets: WidgetBundle {
     var body: some Widget {
-        LiveActivityWidget()
-        // The first/last-train home-screen widget (promoted from
-        // the 2026-11-29 static comparison to the formal widget
-        // on 2026-11-30; editing merged in 2026-12-01). Kind
-        // stays "FirstLastStaticWidget" so existing home-screen
-        // instances keep working across the configuration-type
-        // change; display name is 首末班车 on both forms.
+        widgets()
+    }
+
+    // The first/last-train home-screen widget (promoted from
+    // the 2026-11-29 static comparison to the formal widget
+    // on 2026-11-30; editing merged in 2026-12-01). Kind
+    // stays "FirstLastStaticWidget" so existing home-screen
+    // instances keep working across the configuration-type
+    // change; display name is 首末班车 on both forms.
+    private func widgets() -> some Widget {
         if #available(iOS 17.0, *) {
-            FirstLastConfigurableWidget()
+            return WidgetBundleBuilder.buildBlock(LiveActivityWidget(), FirstLastConfigurableWidget())
         } else {
-            FirstLastStaticWidget()
+            return WidgetBundleBuilder.buildBlock(LiveActivityWidget(), FirstLastStaticWidget())
         }
     }
 }
