@@ -5724,16 +5724,16 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // (native picker or web bridge) and once after setup.
     func applyGlassSettings() {
         if let ap = tabAppearance {
-            if glassTab > 0.001 {
-                // 26H08: capped like tintedGlassEffect — the bar
-                // stays frosted glass at 100%, never opaque.
-                let a = CGFloat(min(max(glassTab, 0), 1)) * 0.5
-                ap.backgroundColor = UIColor(dynamicProvider: { trait in
-                    trait.userInterfaceStyle == .dark ? UIColor(white: 0, alpha: a) : UIColor(white: 1, alpha: a)
-                })
-            } else {
-                ap.backgroundColor = .clear
-            }
+            // 26A05 (user 2026-12-03: 「底栏透明度感觉有点暗」):
+            // do NOT set backgroundColor on the tab bar at all.
+            // Any non-nil colour (the white/black slider tint, or
+            // even .clear) replaces iOS 26's own Liquid Glass
+            // material with a plain blur + colour layer, which
+            // reads as a flat grey film in light mode. nil keeps
+            // the stock system glass (the 2026-11-23 ruling:
+            // bottom-bar glass stays untouched). The slider still
+            // drives the other glass surfaces below.
+            ap.backgroundColor = nil
             tabBar.standardAppearance = ap
             tabBar.scrollEdgeAppearance = ap
         }

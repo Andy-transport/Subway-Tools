@@ -417,76 +417,61 @@ struct LineDiagramView: View {
         return area >= 0 ? 1 : -1
     }
 
-    /// Rounded-rectangle ring geometry (user 2026-12-02:
-    /// loop lines drawn as a tall rounded rectangle, not a
-    /// circle). `sample` returns point, outward normal and
-    /// clockwise tangent at an arc length measured clockwise
-    /// from the top-centre (screen coordinates, y down), so
-    /// stations placed by equal arc length stay evenly
-    /// spaced around the corners.
-    private struct RingRect {
+    /// Capsule ("running track") ring geometry (user
+    /// 2026-12-03, from the Line 10 loop-diagram photo):
+    /// two vertical straights joined by semicircular
+    /// ends. `sample` returns point, outward normal and
+    /// clockwise tangent at an arc length measured
+    /// clockwise from the top-centre (screen coordinates,
+    /// y down), so stations placed by equal arc length
+    /// stay evenly spaced around the ends.
+    private struct RingCapsule {
         let center: CGPoint
-        let width: CGFloat
-        let height: CGFloat
-        let corner: CGFloat
+        let width: CGFloat   // diameter of the semicircular ends
+        let height: CGFloat  // total height, ends included
 
-        var perimeter: CGFloat {
-            2 * (width - 2 * corner) + 2 * (height - 2 * corner) + 2 * .pi * corner
-        }
+        var radius: CGFloat { width / 2 }
+        var straight: CGFloat { max(height - width, 0) }  // one vertical straight
+        var perimeter: CGFloat { 2 * straight + 2 * .pi * radius }
 
         func sample(_ sRaw: CGFloat) -> (point: CGPoint, normal: CGPoint, tangent: CGPoint) {
             let P = perimeter
             var s = sRaw.truncatingRemainder(dividingBy: P)
             if s < 0 { s += P }
-            let hw = width / 2, hh = height / 2, r = corner
+            let r = radius, L = straight
             let cx = center.x, cy = center.y
-            let sx = width - 2 * r   // top/bottom straight length
-            let sy = height - 2 * r  // left/right straight length
-            let arc = CGFloat.pi * r / 2
-            func cornerSample(_ ctr: CGPoint, _ a0: CGFloat, _ t: CGFloat)
+            let hh = height / 2
+            let topCtr = CGPoint(x: cx, y: cy - hh + r)
+            let botCtr = CGPoint(x: cx, y: cy + hh - r)
+            let quarter = CGFloat.pi * r / 2
+            func arcSample(_ ctr: CGPoint, _ a0: CGFloat, _ t: CGFloat)
                 -> (point: CGPoint, normal: CGPoint, tangent: CGPoint) {
                 let a = a0 + t / r
                 let n = CGPoint(x: cos(a), y: sin(a))
                 return (CGPoint(x: ctr.x + r * n.x, y: ctr.y + r * n.y), n,
                         CGPoint(x: -n.y, y: n.x))
             }
-            // Clockwise from top-centre: top straight (right
-            // half), TR corner, right straight, BR corner,
-            // bottom straight, BL corner, left straight,
-            // TL corner, top straight (left half).
-            if s < sx / 2 {
-                return (CGPoint(x: cx + s, y: cy - hh), CGPoint(x: 0, y: -1), CGPoint(x: 1, y: 0))
+            // Clockwise from top-centre: top semicircle
+            // (right half), right straight, bottom
+            // semicircle, left straight, top semicircle
+            // (left half).
+            if s < quarter {
+                return arcSample(topCtr, -.pi / 2, s)
             }
-            s -= sx / 2
-            if s < arc {
-                return cornerSample(CGPoint(x: cx + hw - r, y: cy - hh + r), -.pi / 2, s)
+            s -= quarter
+            if s < L {
+                return (CGPoint(x: cx + r, y: topCtr.y + s), CGPoint(x: 1, y: 0), CGPoint(x: 0, y: 1))
             }
-            s -= arc
-            if s < sy {
-                return (CGPoint(x: cx + hw, y: cy - hh + r + s), CGPoint(x: 1, y: 0), CGPoint(x: 0, y: 1))
+            s -= L
+            if s < 2 * quarter {
+                return arcSample(botCtr, 0, s)
             }
-            s -= sy
-            if s < arc {
-                return cornerSample(CGPoint(x: cx + hw - r, y: cy + hh - r), 0, s)
+            s -= 2 * quarter
+            if s < L {
+                return (CGPoint(x: cx - r, y: botCtr.y - s), CGPoint(x: -1, y: 0), CGPoint(x: 0, y: -1))
             }
-            s -= arc
-            if s < sx {
-                return (CGPoint(x: cx + hw - r - s, y: cy + hh), CGPoint(x: 0, y: 1), CGPoint(x: -1, y: 0))
-            }
-            s -= sx
-            if s < arc {
-                return cornerSample(CGPoint(x: cx - hw + r, y: cy + hh - r), .pi / 2, s)
-            }
-            s -= arc
-            if s < sy {
-                return (CGPoint(x: cx - hw, y: cy + hh - r - s), CGPoint(x: -1, y: 0), CGPoint(x: 0, y: -1))
-            }
-            s -= sy
-            if s < arc {
-                return cornerSample(CGPoint(x: cx - hw + r, y: cy - hh + r), .pi, s)
-            }
-            s -= arc
-            return (CGPoint(x: cx - hw + r + s, y: cy - hh), CGPoint(x: 0, y: -1), CGPoint(x: 1, y: 0))
+            s -= L
+            return arcSample(topCtr, .pi, s)
         }
     }
 
@@ -496,8 +481,9 @@ struct LineDiagramView: View {
     private enum RingSide { case left, right, top, bottom }
 
     /// Station-gap indices for the 4 direction arrowheads,
-    /// evenly spaced around the ring; each arrow sits at
-    /// the midpoint after station k (arc (k + 0.5) × P / n).
+    /// evenly spaced around the ring; with the half-gap
+    /// station phase each arrow at arc k × P / n sits at a
+    /// gap midpoint (k = 0 is the top centre).
     private func ringArrowIndices(_ n: Int) -> [Int] {
         guard n > 0 else { return [] }
         var out: [Int] = []
@@ -530,9 +516,10 @@ struct LineDiagramView: View {
     }
 
     /// Ring layout: stations equally spaced by arc length on
-    /// an official-colour rounded rectangle (tall, corner
-    /// radius ~0.3 × width), first station fixed at the
-    /// top-centre, names horizontal outside the ring — left
+    /// an official-colour capsule (two vertical straights
+    /// with semicircular ends, user 2026-12-03), station
+    /// gaps straddling the top/bottom centres, names
+    /// horizontal outside the ring — left
     /// column right-aligned, right column left-aligned,
     /// top/bottom centred above/below the dot (staggered in
     /// two rows so 45-station names never collide; primary
@@ -568,16 +555,21 @@ struct LineDiagramView: View {
         let travel: Double = (store.reversed ? -1 : 1) * dir
         return GeometryReader { geo in
             let c = CGPoint(x: geo.size.width / 2, y: geo.size.height / 2)
-            let rectW = geo.size.width * 0.54
+            let capsuleW = geo.size.width * 0.46
             // Reserve above/below for top/bottom labels:
             // transfer bar + gap + one stagger step + the
-            // full three-line label block.
-            let reserve = 28 + staggerStep + maxBlockH + 4
-            let rectH = max(geo.size.height - reserve * 2, 200)
-            let ring = RingRect(center: c, width: rectW, height: rectH, corner: rectW * 0.30)
+            // full three-line label block, plus a band at
+            // the very top/bottom for the 内环/外环 labels.
+            let reserve = 28 + staggerStep + maxBlockH + 4 + 24
+            let capsuleH = max(geo.size.height - reserve * 2, capsuleW + 40)
+            let ring = RingCapsule(center: c, width: capsuleW, height: capsuleH)
             let P = ring.perimeter
+            // Half-gap phase: stations straddle the
+            // top/bottom centres like the reference photo,
+            // leaving both centres free for the direction
+            // arrowheads and the 内环/外环 labels.
             let samples = (0..<n).map {
-                ring.sample(CGFloat(dir) * CGFloat($0) * P / CGFloat(n))
+                ring.sample(CGFloat(dir) * (CGFloat($0) + 0.5) * P / CGFloat(n))
             }
             let sides: [RingSide] = samples.map { sm in
                 if abs(sm.normal.x) >= abs(sm.normal.y) {
@@ -598,14 +590,16 @@ struct LineDiagramView: View {
                 return gap.isFinite ? min(max(gap * 1.84, 36), 170) : 170
             }
             ZStack {
-                RoundedRectangle(cornerRadius: ring.corner)
+                Capsule()
                     .stroke(lineColor, lineWidth: 7)
-                    .frame(width: rectW, height: rectH)
+                    .frame(width: capsuleW, height: capsuleH)
                     .position(c)
-                // Direction arrowheads on the ring.
+                // Direction arrowheads on the ring, at the
+                // station-gap midpoints (top/bottom centres
+                // included); they flip with the picker.
                 Path { p in
                     for k in ringArrowIndices(n) {
-                        let sm = ring.sample(CGFloat(dir) * (CGFloat(k) + 0.5) * P / CGFloat(n))
+                        let sm = ring.sample(CGFloat(dir) * CGFloat(k) * P / CGFloat(n))
                         let t = CGPoint(x: sm.tangent.x * CGFloat(travel),
                                         y: sm.tangent.y * CGFloat(travel))
                         let u = sm.normal
@@ -618,6 +612,19 @@ struct LineDiagramView: View {
                 }
                 .fill(lineColor)
                 .frame(width: geo.size.width, height: geo.size.height)
+                // Loop-direction labels (reference photo):
+                // 内环 above the top-centre arrowhead, 外环
+                // below the bottom-centre one. The labels
+                // stay fixed; the arrowheads flip with the
+                // picker.
+                Text(store.t("ld.inner"))
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundColor(.primary)
+                    .position(CGPoint(x: c.x, y: 12))
+                Text(store.t("ld.outer"))
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundColor(.primary)
+                    .position(CGPoint(x: c.x, y: geo.size.height - 12))
                 // Transfer bars (under the interchange icons),
                 // pointing outward from the dot centre.
                 ForEach(Array(stations.enumerated()), id: \.offset) { i, name in

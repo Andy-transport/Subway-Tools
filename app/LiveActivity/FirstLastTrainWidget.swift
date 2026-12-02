@@ -270,7 +270,10 @@ struct FirstLastTrainView: View {
         // The topLeading frame + Spacer pin the switcher row
         // to the bottom and make any residual overflow (large
         // Dynamic Type) clip at the bottom, never the header.
-        VStack(alignment: .leading, spacing: 4) {
+        // Spacing widened slightly 2026-12-03 (user: content
+        // hugged the top, bottom half empty); padding trimmed
+        // 10 -> 9 to keep the 3-direction worst case in budget.
+        VStack(alignment: .leading, spacing: 5) {
             stationHeader()
             if let line = entry.lines.first {
                 lineBlock(line, compact: true)
@@ -283,7 +286,7 @@ struct FirstLastTrainView: View {
             Spacer(minLength: 0)
             stationSwitcherRow
         }
-        .padding(10)
+        .padding(9)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
@@ -296,23 +299,38 @@ struct FirstLastTrainView: View {
         // and the switcher row fell off the bottom (user
         // screenshot 2026-12-02). Now the badge rides inline on
         // the first direction row, rows are .caption, and
-        // stations whose two shown lines carry 5-6 direction
-        // rows (Shanghai branch lines have 3 dirs) switch to a
-        // dense variant. Budget at default type size: normal
-        // (<=4 rows) ~143pt, dense 6-row ~154pt. The topLeading
+        // stations whose shown lines carry 5-6 direction rows
+        // (Shanghai branch lines have 3 dirs) switch to a dense
+        // variant. Budget at default type size: normal (<=4
+        // rows) ~146pt, dense 6-row ~140pt. The topLeading
         // frame makes any residual overflow (large Dynamic
         // Type) clip at the bottom only — the station name is
         // never cut.
-        let shown = Array(entry.lines.prefix(2))
+        //
+        // Up to THREE lines are shown (user 2026-12-03:
+        // 平安里 4/6/19号线 must all appear, no truncation
+        // note on 3-line stations); a line is only dropped
+        // when it would push the direction-row total past 6,
+        // and only then does the 「还有N条线路」 note appear
+        // (4+-line stations, or 3-dir branch lines stacking
+        // past the cap). 5-6 rows run dense so three lines
+        // still fit without clipping the header.
+        var shown: [WidgetData.LineTimes] = []
+        var rowBudget = 0
+        for line in entry.lines.prefix(3) {
+            if !shown.isEmpty && rowBudget + line.dirs.count > 6 { break }
+            shown.append(line)
+            rowBudget += line.dirs.count
+        }
         let totalRows = shown.reduce(0) { $0 + $1.dirs.count }
         let dense = totalRows > 4
-        return VStack(alignment: .leading, spacing: dense ? 2 : 3) {
+        return VStack(alignment: .leading, spacing: dense ? 3 : 6) {
             stationHeader(font: dense ? .subheadline : .headline)
             ForEach(Array(shown.enumerated()), id: \.offset) { _, line in
                 mediumLineBlock(line, dense: dense)
             }
-            if entry.lines.count > 2 {
-                Text(WidgetData.t("widget.moreLines", lang: lang, vars: ["n": "\(entry.lines.count - 2)"]))
+            if entry.lines.count > shown.count {
+                Text(WidgetData.t("widget.moreLines", lang: lang, vars: ["n": "\(entry.lines.count - shown.count)"]))
                     .font(.caption2)
                     .foregroundColor(.secondary)
             }
@@ -323,7 +341,7 @@ struct FirstLastTrainView: View {
             stationSwitcherRow
         }
         .padding(.horizontal, 12)
-        .padding(.vertical, dense ? 4 : 8)
+        .padding(.vertical, dense ? 4 : 10)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
@@ -331,7 +349,7 @@ struct FirstLastTrainView: View {
     /// head of the first direction row (medium is wide but
     /// short — a badge row of its own does not fit two lines).
     private func mediumLineBlock(_ line: WidgetData.LineTimes, dense: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
+        VStack(alignment: .leading, spacing: dense ? 2 : 4) {
             ForEach(Array(line.dirs.enumerated()), id: \.offset) { idx, d in
                 dirRow(d, colorHex: line.colorHex, compact: true,
                        badge: idx == 0 ? line.name : nil, dense: dense)
@@ -410,7 +428,7 @@ struct FirstLastTrainView: View {
     }
 
     private func lineBlock(_ line: WidgetData.LineTimes, compact: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 3) {
             Text(line.name)
                 .font(.caption2).fontWeight(.bold)
                 .foregroundColor(.white)

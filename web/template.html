@@ -3238,7 +3238,7 @@
 						 tap-to-reveal-build behaviour. -->
 					<div class="more-card">
 						<div class="more-row"><span>{{ t('app.name') }}</span></div>
-						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.1.0 (26A04)' : '1.1.0'}) }}</span></div>
+						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.1.0 (26A05)' : '1.1.0'}) }}</span></div>
 					</div>
 					<div class="more-card">
 						<div class="more-row" @click="openAppearance"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_APPEARANCE__*/" alt=""><span>{{ t('more.appearance') }}</span><span class="more-chev">›</span></div>
@@ -3365,7 +3365,7 @@
 						<img class="more-about-icon" :src="appIconNow" alt="">
 						<div class="more-about-name">{{ t('app.name') }}</div>
 						<div class="more-about-tag">{{ t('more.about.desc') }}</div>
-						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.1.0 (26A04)' : '1.1.0'}) }}</div>
+						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.1.0 (26A05)' : '1.1.0'}) }}</div>
 					</div>
 					<div class="more-disclaimer">{{ t('more.about.disclaimer') }}</div>
 					<div class="more-card">
@@ -5297,6 +5297,12 @@ function titlePy(py) {
 						relSel: -1,
 						verFull: false,
 						releaseNotes: [
+							{ v: '1.1.0 (26A05)', date: '2026-12-03', lines: [
+							['设计工具标题改为 Central Go：工具箱里设计工具页的标题改成 Central Go', '設計工具標題改為 Central Go：工具箱裏設計工具頁的標題改成 Central Go', 'Design Tool retitled Central Go: the design-tool page in the Toolbox is now titled Central Go'],
+							['底栏玻璃调亮：底部悬浮栏的玻璃不再发暗发灰，改回系统原生清透玻璃', '底欄玻璃調亮：底部懸浮欄的玻璃不再發暗發灰，改回系統原生清透玻璃', 'Bottom-bar glass brightened: the floating bottom bar no longer looks dark or grey — it uses the system’s native clear glass again'],
+							['环线通长改胶囊形：2 号线、10 号线等环线通长图改成跑道胶囊形（左右直段加上下半圆），站名用真实站名，内环在上、外环在下', '環線通長改膠囊形：2 號線、10 號線等環線通長圖改成跑道膠囊形（左右直段加上上半圓），站名用真實站名，內環在上、外環在下', 'Loop diagrams in capsule shape: loop-line diagrams (Lines 2, 10 and others) are now drawn as a capsule — two straight sides with semicircles top and bottom — with real station names, inner loop marked at the top and outer loop at the bottom'],
+							['小组件行距放宽、三线站全显示：首末班车小组件的行距放宽，内容不再挤在上半部；三条线路的车站三条线全显示，不再截断', '小組件行距放寬、三線站全顯示：首末班車小組件的行距放寬，內容不再擠在上半部；三條線路的車站三條線全顯示，不再截斷', 'Widget spacing and three-line stations: the first/last-train widget has looser row spacing so content no longer crowds the top, and three-line stations show all three lines instead of truncating'],
+							] },
 							{ v: '1.1.0 (26A04)', date: '2026-12-02', lines: [
 							['底栏位置对齐：底部悬浮栏的位置按系统原生样式对齐，不再过高', '底欄位置對齊：底部懸浮欄的位置按系統原生樣式對齊，不再過高', 'Bottom bar aligned: the floating bottom bar sits at the native position again, no longer too high'],
 							['环线通长补英文与换乘名：2 号线、10 号线等环线通长图补上英文站名，换乘站显示换乘线路名称', '環線通長補英文與換乘名：2 號線、10 號線等環線通長圖補上英文站名，換乘站顯示換乘線路名稱', 'Loop diagrams get English and transfer names: loop-line diagrams (Lines 2, 10 and others) now show English station names, and interchange stations name the connecting lines'],

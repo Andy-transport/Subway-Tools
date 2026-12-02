@@ -1497,7 +1497,7 @@ enum ToolboxTool {
         case .rmp: return URL(string: "https://railmapgen.org/?app=rmp")!
         }
     }
-    var title: String { self == .rmp ? "RMP" : "ViTool" }
+    var title: String { self == .rmp ? "RMP" : "Central Go" }
 }
 
 /// Toolbox web tool page. The per-tool password gate was removed
