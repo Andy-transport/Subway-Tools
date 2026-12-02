@@ -8,7 +8,7 @@ import WebKit
 // Structure mirrors the test-line 26H06 web Settings (#moreSheet):
 // account card first, then ONE fused card — 切换城市 → 通用 → 定位 →
 // 隐私政策 → 功能介绍 → 即将开通 → 里程排名 → 客流 → 简报 → 车型检索 →
-// 关于. Every row is a real NavigationLink push (the web's fake-push
+// 预留检索 → 关于. Every row is a real NavigationLink push (the web's fake-push
 // stacking bug cannot occur here). Row icons are the test line's own
 // tile artwork (web/seticon-*.b64, decoded by build.sh to
 // SetIcon*.png); the formal-line glyph PNGs (SettingsIcon*) remain
@@ -211,6 +211,15 @@ struct SettingsHomeView: View {
                         Text(store.t("more.trains"))
                     }
                 }
+                // 2026-12-02 (user): 预留检索 moved out of the Toolbox
+                // to here, right under 车型检索.
+                NavigationLink(value: SettingsRoute.reserved) {
+                    HStack(spacing: 12) {
+                        SetIcon(name: "SetIconReserved", darkName: "SetIconReservedDark")
+                        Text(store.t("more.reserved")).foregroundColor(.primary)
+                        BetaBadge()
+                    }
+                }
                 NavigationLink(value: SettingsRoute.about) {
                     HStack(spacing: 12) {
                         SetIcon(name: "SetIconAbout", fallbackGlyph: "SettingsIconAbout")
@@ -224,6 +233,11 @@ struct SettingsHomeView: View {
                     }
                 }
             }
+            // 2026-12-02: the fused card gained the 预留检索 row
+            // (12 rows now); tighten row insets so the home still
+            // fits one screen without scrolling (user 2026-11-29
+            // 「不要上下滑动」).
+            .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 8, trailing: 20))
         }
         .navigationTitle(store.t("app.name"))
         .onAppear {
@@ -1405,7 +1419,8 @@ struct TrainsView: View {
     }
 }
 
-// MARK: - Toolbox （工具箱 BETA: ViTool / RMP / 预留检索）
+// MARK: - Toolbox （工具箱 BETA: ViTool / RMP; 预留检索 moved to the
+// Settings home under 车型检索, user 2026-12-02)
 
 struct ToolboxView: View {
     @EnvironmentObject var store: SettingsStore
@@ -1418,32 +1433,24 @@ struct ToolboxView: View {
         Group {
             if gateUnlocked {
                 List {
-                    NavigationLink(value: SettingsRoute.toolPassword(tool: .vitool)) {
+                    NavigationLink(value: SettingsRoute.tool(tool: .vitool)) {
                         HStack(spacing: 12) {
                             SetIcon(name: "SetIconTest")
                             Text(store.t("more.test")).foregroundColor(.primary)
                             BetaBadge()
                         }
                     }
-                    NavigationLink(value: SettingsRoute.toolPassword(tool: .rmp)) {
+                    NavigationLink(value: SettingsRoute.tool(tool: .rmp)) {
                         HStack(spacing: 12) {
                             SetIcon(name: "SetIconRmp")
                             Text("RMP").foregroundColor(.primary)
                             BetaBadge()
                         }
                     }
-                    NavigationLink(value: SettingsRoute.reserved) {
-                        HStack(spacing: 12) {
-                            SetIcon(name: "SetIconReserved", darkName: "SetIconReservedDark")
-                            Text(store.t("more.reserved")).foregroundColor(.primary)
-                            BetaBadge()
-                        }
-                    }
                 }
             } else {
-                // Entry password gate (user 2026-11-29): same style as
-                // the tool password pages — nav back + Cancel / OK,
-                // no full-width Back button.
+                // Entry password gate (user 2026-11-29): nav back +
+                // Cancel / OK, no full-width Back button.
                 List {
                     Section {
                         SecureField(store.t("more.test.pw"), text: $gatePw)
@@ -1493,59 +1500,16 @@ enum ToolboxTool {
     var title: String { self == .rmp ? "RMP" : "ViTool" }
 }
 
-/// Password gate for the toolbox web tools. Native page: navigation
-/// back (top-left) + Cancel / OK only — no full-width Back button
-/// (user 2026-11-29). Exiting via the nav back always works.
-struct ToolPasswordView: View {
-    @EnvironmentObject var store: SettingsStore
-    @Environment(\.dismiss) private var dismiss
+/// Toolbox web tool page. The per-tool password gate was removed
+/// (user 2026-12-02): tapping 设计工具 / RMP in the toolbox opens
+/// the tool directly. The toolbox entry gate stays.
+struct ToolPageView: View {
     let tool: ToolboxTool
-    @State private var pw = ""
-    @State private var pwErr = false
-    @State private var unlocked = false
 
     var body: some View {
-        Group {
-            if unlocked {
-                ToolWebView(url: tool.url, safariEmbed: tool == .vitool)
-            } else {
-                List {
-                    Section {
-                        SecureField(store.t("more.test.pw"), text: $pw)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled(true)
-                            .onSubmit { unlock() }
-                    }
-                    Section {
-                        HStack(spacing: 12) {
-                            Button(store.t("native.cancel")) { dismiss() }
-                                .buttonStyle(.bordered)
-                            Spacer()
-                            Button(store.t("more.test.ok")) { unlock() }
-                                .buttonStyle(.borderedProminent)
-                        }
-                    }
-                    if pwErr {
-                        Section {
-                            Text(store.t("more.test.wrong")).foregroundColor(.red).font(.footnote)
-                        }
-                    }
-                }
-            }
-        }
-        .navigationTitle(tool.title)
-        .navigationBarTitleDisplayMode(.inline)
-    }
-
-    private func unlock() {
-        // Same check as the web's unlockTest (template.html).
-        let want = tool == .rmp ? "ASDF-BJ-2184" : "ASDF-BJ-0211"
-        if pw.trimmingCharacters(in: .whitespacesAndNewlines) == want {
-            pwErr = false
-            unlocked = true
-        } else {
-            pwErr = true
-        }
+        ToolWebView(url: tool.url, safariEmbed: tool == .vitool)
+            .navigationTitle(tool.title)
+            .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -2280,6 +2244,14 @@ struct ReservedView: View {
     @State private var query = ""
 
     var body: some View {
+        // 2026-12-02 (user): the reserved data is Beijing-only —
+        // any other city sees just the notice, no Beijing rows.
+        Group {
+            if store.city != "bj" {
+                List {
+                    Text(store.t("rsv.bjOnly")).foregroundColor(.secondary)
+                }
+            } else {
         List {
             ForEach(reserved.groups(query: query), id: \.lines) { group in
                 Section(group.lines) {
@@ -2328,9 +2300,11 @@ struct ReservedView: View {
         }
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
                     prompt: store.t("rsv.searchPh"))
+            }
+        }
         .navigationTitle(store.t("more.reserved"))
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { reserved.fetchChips(bridge: store.bridge) }
+        .onAppear { if store.city == "bj" { reserved.fetchChips(bridge: store.bridge) } }
     }
 }
 

@@ -143,6 +143,10 @@ enum SettingsData {
             ["即将开通官方徽章：即将开通页的线路图标换成官方徽章样式", "即將開通官方徽章：即將開通頁的線路圖標換成官方徽章樣式", "Official badges for upcoming lines: line icons on the Upcoming page now use the official badge style"],
             ["小组件布局修复：首末班车小组件的车站名不再被裁掉，按钮完整显示", "小組件佈局修復：首末班車小組件的車站名不再被裁掉，按鈕完整顯示", "Widget layout fixed: the station name on the first/last-train widget is no longer clipped, and the buttons show in full"],
             ["上海票价按日期计算：上海票价按所选出发日期计算，跨到新票价生效日后不再显示旧价格", "上海票價按日期計算：上海票價按所選出發日期計算，跨到新票價生效日後不再顯示舊價格", "Shanghai fares by date: Shanghai fares are computed for the selected departure date, so they no longer stick to the old price after the new fare bands take effect"],
+            ["北京时刻表区间车颜色补全：北京全天时刻表里区间车的颜色标注按官网原图逐图补全，终点站标注更全", "北京時刻表區間車顏色補全：北京全天時刻表裏區間車的顏色標註按官網原圖逐圖補全，終點站標註更全", "Beijing short-working colours completed: the coloured circles in Beijing’s full-day timetables are now labelled image by image from the official posters, with more termini marked"],
+            ["小组件只保留可编辑版：首末班车小组件只保留「首末班车·可编辑」，方向改成「开往」", "小組件只保留可編輯版：首末班車小組件只保留「首末班車·可編輯」，方向改成「開往」", "Editable widget only: only the “First/Last Trains · Editable” widget remains, and Chinese direction labels now read 开往 (bound for)"],
+            ["预留检索移至设置主页：预留检索从工具箱移到设置主页「车型检索」下方，目前仅支持北京，其他城市会提示", "預留檢索移至設定主頁：預留檢索從工具箱移到設定主頁「車型檢索」下方，目前僅支持北京，其他城市會提示", "Reserved Structures moved to the Settings home: it now sits below Train Models on the Settings home page; it currently supports Beijing only, and other cities show a note"],
+            ["设计工具、RMP 取消密码：工具箱里的设计工具和 RMP 不再需要密码，点开直接进入，图标也换新了", "設計工具、RMP 取消密碼：工具箱裏的設計工具和 RMP 不再需要密碼，點開直接進入，圖標也換新了", "Design Tool and RMP no longer need a password: tap to open them directly, and their icons are updated"],
         ]),
         ReleaseNote(version: "1.1.0 (26A03)", date: "2026-12-02", lines: [
             ["底栏回到原生位置：底部悬浮栏改回系统原生位置", "底欄回到原生位置：底部懸浮欄改回系統原生位置", "Bottom bar back to native position: the floating bottom bar returns to the system’s native placement"],

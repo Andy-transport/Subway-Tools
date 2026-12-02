@@ -301,6 +301,7 @@ enum SettingsStrings {
         "ranking.km": ["{n} 公里", "{n} 公里", "{n} km"],
         "ranking.note": ["口径：各市官方头条运营总里程（各市官方公布，含其自报的市域线、磁浮、有轨电车等制式）。本表按头条口径汇总，与交通运输部全国总计（11,992.5 公里）口径不同，不可直接比较。咸阳、昆山、海宁、句容为跨市线路属地段，里程已分别计入西安、上海（及苏州）、杭州、南京的头条总数，为避免重复计算不单独列名次。", "口徑：各市官方頭條營運總里程（各市官方公布，含其自報的市域線、磁浮、有軌電車等制式）。本表按頭條口徑彙總，與交通運輸部全國總計（11,992.5 公里）口徑不同，不可直接比較。咸陽、昆山、海寧、句容為跨市線路屬地段，里程已分別計入西安、上海（及蘇州）、杭州、南京的頭條總數，為避免重複計算不單獨列名次。", "Scope: each city’s official headline total operating mileage (as published by the city, including modes it counts such as suburban lines, maglev and trams). Summed on this headline basis, the table differs in scope from the Ministry of Transport national total (11,992.5 km) and the two are not directly comparable. Xianyang, Kunshan, Haining and Jurong are segments of cross-city lines whose mileage is already counted in the Xi’an, Shanghai (and Suzhou), Hangzhou and Nanjing headlines respectively, so they are not ranked separately."],
         "ranking.src": ["来源：{s} · {d}", "來源：{s} · {d}", "Source: {s} · {d}"],
+        "rsv.bjOnly": ["目前该功能仅支持北京", "目前該功能僅支持北京", "This feature currently supports Beijing only"],
         "rsv.empty": ["没有找到匹配的预留记录", "沒有找到匹配的預留記錄", "No matching reserved records"],
         "rsv.location": ["预留位置", "預留位置", "Location"],
         "rsv.searchPh": ["搜索车站、预留线路或状态", "搜尋車站、預留路線或狀態", "Search station, reserved line or status"],

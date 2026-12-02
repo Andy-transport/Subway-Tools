@@ -316,7 +316,9 @@ struct FirstLastTrainView: View {
                     .font(.caption2)
                     .foregroundColor(.secondary)
             }
-            nextTrainRow
+            // Next-train row removed 2026-12-02 per user
+            // request — the widget shows first/last only.
+            // soonestNextTrain()/nextTrainEstimate kept.
             Spacer(minLength: 0)
             stationSwitcherRow
         }

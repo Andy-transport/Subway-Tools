@@ -45,11 +45,20 @@ import UIKit
 // buildLimitedAvailability, so control flow inside `body`
 // fails to compile (CI #233). With a single static form
 // there is no OS choice left to make here anyway.
+// 2026-12-02 (user 「把第一组去掉，第二组不动」): the
+// static widget duplicates the configurable one in the
+// gallery, so its kind is unregistered — only the Live
+// Activity and the INIntent configurable widget remain.
+// FirstLastTrainWidget.swift stays compiled in (shared
+// FirstLastTrainView / StaticWidgetStationStore /
+// StaticStationStepIntent, still used by the configurable
+// widget and the in-app 「设为小组件车站」 picker); only
+// the bundle registration is gone. Already-added static
+// widgets on the home screen will stop updating (expected).
 @main
 struct SubwayWidgets: WidgetBundle {
     var body: some Widget {
         LiveActivityWidget()
-        FirstLastStaticWidget()
         FirstLastConfigurableWidget()
     }
 }

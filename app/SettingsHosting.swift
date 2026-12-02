@@ -84,7 +84,7 @@ enum SettingsRoute: Hashable {
     case siri
     case siriHelp
     case toolbox
-    case toolPassword(tool: ToolboxTool)
+    case tool(tool: ToolboxTool)
     case reserved
     case commonCity
 }
@@ -133,7 +133,7 @@ struct SettingsRootView: View {
                     case .siri: SiriView()
                     case .siriHelp: SiriHelpView()
                     case .toolbox: ToolboxView()
-                    case .toolPassword(let tool): ToolPasswordView(tool: tool)
+                    case .tool(let tool): ToolPageView(tool: tool)
                     case .reserved: ReservedView()
                     case .commonCity: CommonCityView()
                     }

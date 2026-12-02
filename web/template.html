@@ -3013,6 +3013,7 @@
 					<div class="more-row" @click="openSubPage('showFlowSub'); flowSel = city"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_FLOW__*/" alt=""><span>{{ t('more.flow') }}</span><span class="more-chev">›</span></div>
 					<div class="more-row" @click="openSubPage('showBriefingSub')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_BRIEFING__*/" alt=""><span>{{ t('more.briefing') }}</span><span class="more-row-value">{{ briefingUpdated }}</span><span class="more-chev">›</span></div>
 					<div class="more-row" @click="openSubPage('showTrainSub'); loadTrains()"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_TRAINS__*/" alt=""><span>{{ t('more.trains') }}</span><span class="more-chev">›</span></div>
+					<div class="more-row" @click="openReserved"><img class="more-row-icon rsv-ic-l" src="data:image/png;base64,/*__SETICON_RESERVED__*/" alt=""><img class="more-row-icon rsv-ic-d" src="data:image/png;base64,/*__SETICON_RESERVED-DARK__*/" alt=""><span>{{ t('more.reserved') }}<span class="beta-badge">BETA</span></span><span class="more-chev">›</span></div>
 					<div class="more-row" @click="openSubPage('showAboutSub')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_ABOUT__*/" alt=""><span>{{ t('more.about') }}</span><span class="more-chev">›</span></div>
 				</div>
 								</div>
@@ -3276,20 +3277,6 @@
 					<div class="more-card" v-if="!testTool">
 						<div class="more-row" @click="pickTestTool('vitool')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_TEST__*/" alt=""><span>{{ t('more.test') }}<span class="beta-badge">BETA</span></span><span class="more-chev">›</span></div>
 						<div class="more-row" @click="pickTestTool('rmp')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_RMP__*/" alt=""><span>RMP<span class="beta-badge">BETA</span></span><span class="more-chev">›</span></div>
-						<div class="more-row" @click="openReserved"><img class="more-row-icon rsv-ic-l" src="data:image/png;base64,/*__SETICON_RESERVED__*/" alt=""><img class="more-row-icon rsv-ic-d" src="data:image/png;base64,/*__SETICON_RESERVED-DARK__*/" alt=""><span>{{ t('more.reserved') }}<span class="beta-badge">BETA</span></span><span class="more-chev">›</span></div>
-					</div>
-					<div class="more-card" v-else-if="!testUnlocked">
-						<div class="more-row pw-back-row">
-							<span id="pwBackSlot" class="pw-back-slot"><button class="map-state-btn map-state-btn-cancel" v-if="!nativeApp" @click="cancelTestPw">{{ t('more.test.back') }}</button></span>
-						</div>
-						<div class="more-row">
-							<input class="test-pw-input" type="password" v-model="testPw" :placeholder="t('more.test.pw')" @keyup.enter="unlockTest">
-						</div>
-						<div class="more-row pw-btn-row">
-							<span id="pwCancelSlot" class="pw-btn-slot"><button class="map-state-btn map-state-btn-cancel" v-if="!nativeApp" @click="cancelTestPw">{{ t('native.cancel') }}</button></span>
-							<span id="pwOkSlot" class="pw-btn-slot"><button class="map-state-btn" v-if="!nativeApp" @click="unlockTest">{{ t('more.test.ok') }}</button></span>
-						</div>
-						<div class="more-loc-hint" v-if="testPwErr">{{ t('more.test.wrong') }}</div>
 					</div>
 					<iframe v-else class="test-frame" :src="testTool === 'rmp' ? 'https://railmapgen.org/?app=rmp' : 'https://centralgo.site/vitool/vitool.html'"></iframe>
 				</div>
@@ -3297,13 +3284,14 @@
 				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
 				<div class="more-sub" v-show="showReservedSub">
 					<div class="more-sub-head">
-						<button class="more-sub-back" @click="openSubPage('showTestSub')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
+						<button class="more-sub-back" @click="showReservedSub = false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
 						<div class="more-sub-title">{{ t('more.reserved') }}</div>
 					</div>
-					<div class="more-card">
+					<div class="more-up-note" v-if="city !== 'bj'">{{ t('rsv.bjOnly') }}</div>
+					<div class="more-card" v-if="city === 'bj'">
 						<div class="more-row"><input class="rsv-search-input" type="search" v-model="reservedQuery" :placeholder="t('rsv.searchPh')" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
 					</div>
-					<template v-for="g in reservedGroups" :key="g.lines">
+					<template v-if="city === 'bj'" v-for="g in reservedGroups" :key="g.lines">
 						<div class="more-section">{{ g.lines }}</div>
 						<div class="more-card">
 							<div class="rsv-item" v-for="e in g.items" :key="e.station + '|' + e.reserved">
@@ -3313,7 +3301,7 @@
 							</div>
 						</div>
 					</template>
-					<div class="more-up-note" v-if="reservedGroups.length === 0">{{ t('rsv.empty') }}</div>
+					<div class="more-up-note" v-if="city === 'bj' && reservedGroups.length === 0">{{ t('rsv.empty') }}</div>
 				</div>
 				</transition>
 				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
@@ -3910,6 +3898,7 @@ var I18N = {
   'rsv.searchPh': ['搜索车站、预留线路或状态', '搜尋車站、預留路線或狀態', 'Search station, reserved line or status'],
   'rsv.location': ['预留位置', '預留位置', 'Location'],
   'rsv.status': ['状态', '狀態', 'Status'],
+  'rsv.bjOnly': ['目前该功能仅支持北京', '目前該功能僅支持北京', 'This feature currently supports Beijing only'],
   'rsv.empty': ['没有找到匹配的预留记录', '沒有找到匹配的預留記錄', 'No matching reserved records'],
   'rsv.section': ['预留结构', '預留結構', 'Reserved structure'],
   'more.appearance': ['外观', '外觀', 'Appearance'],
@@ -5318,6 +5307,10 @@ function titlePy(py) {
 							['即将开通官方徽章：即将开通页的线路图标换成官方徽章样式', '即將開通官方徽章：即將開通頁的線路圖標換成官方徽章樣式', 'Official badges for upcoming lines: line icons on the Upcoming page now use the official badge style'],
 							['小组件布局修复：首末班车小组件的车站名不再被裁掉，按钮完整显示', '小組件佈局修復：首末班車小組件的車站名不再被裁掉，按鈕完整顯示', 'Widget layout fixed: the station name on the first/last-train widget is no longer clipped, and the buttons show in full'],
 							['上海票价按日期计算：上海票价按所选出发日期计算，跨到新票价生效日后不再显示旧价格', '上海票價按日期計算：上海票價按所選出發日期計算，跨到新票價生效日後不再顯示舊價格', 'Shanghai fares by date: Shanghai fares are computed for the selected departure date, so they no longer stick to the old price after the new fare bands take effect'],
+							['北京时刻表区间车颜色补全：北京全天时刻表里区间车的颜色标注按官网原图逐图补全，终点站标注更全', '北京時刻表區間車顏色補全：北京全天時刻表裏區間車的顏色標註按官網原圖逐圖補全，終點站標註更全', 'Beijing short-working colours completed: the coloured circles in Beijing’s full-day timetables are now labelled image by image from the official posters, with more termini marked'],
+							['小组件只保留可编辑版：首末班车小组件只保留「首末班车·可编辑」，方向改成「开往」', '小組件只保留可編輯版：首末班車小組件只保留「首末班車·可編輯」，方向改成「開往」', 'Editable widget only: only the “First/Last Trains · Editable” widget remains, and Chinese direction labels now read 开往 (bound for)'],
+							['预留检索移至设置主页：预留检索从工具箱移到设置主页「车型检索」下方，目前仅支持北京，其他城市会提示', '預留檢索移至設定主頁：預留檢索從工具箱移到設定主頁「車型檢索」下方，目前僅支持北京，其他城市會提示', 'Reserved Structures moved to the Settings home: it now sits below Train Models on the Settings home page; it currently supports Beijing only, and other cities show a note'],
+							['设计工具、RMP 取消密码：工具箱里的设计工具和 RMP 不再需要密码，点开直接进入，图标也换新了', '設計工具、RMP 取消密碼：工具箱裏的設計工具和 RMP 不再需要密碼，點開直接進入，圖標也換新了', 'Design Tool and RMP no longer need a password: tap to open them directly, and their icons are updated'],
 							] },
 							{ v: '1.1.0 (26A03)', date: '2026-12-02', lines: [
 							['底栏回到原生位置：底部悬浮栏改回系统原生位置', '底欄回到原生位置：底部懸浮欄改回系統原生位置', 'Bottom bar back to native position: the floating bottom bar returns to the system’s native placement'],
@@ -7492,7 +7485,7 @@ function titlePy(py) {
 						if (this._edgeForceFinish) { try { this._edgeForceFinish(); } catch (e) {} }
 						try {
 							if (this.showCommonCitySub) { this.openSubPage('showProfileSub'); return true; }
-							if (this.showReservedSub) { this.openSubPage('showTestSub'); return true; }
+							if (this.showReservedSub) { this.showReservedSub = false; return true; }
 						if (this.showSiriSub) { this.openSubPage('showGeneralSub'); return true; }
 							if (this.showTestSub) {
 							// 26H06: inside the password card or the tool
@@ -11050,7 +11043,7 @@ function titlePy(py) {
 					// 26H06 (user 2026-11-29): 预留检索 search gets
 					// the same native field over its .rsv-search-input
 					// pill; visible only while the sub-page is open.
-					this.reportOneSearchField(h, 'reserved', document.querySelector('#moreSheet .rsv-search-input'), this.showMore && this.showReservedSub, this.reservedQuery, this.t('rsv.searchPh'));
+					this.reportOneSearchField(h, 'reserved', document.querySelector('#moreSheet .rsv-search-input'), this.showMore && this.showReservedSub && this.city === 'bj', this.reservedQuery, this.t('rsv.searchPh'));
 						// 26H03: the transfer suggestion panel's native
 						// search field (user 2026-11-28: the hint box
 						// below the card becomes a real native field).
@@ -12913,17 +12906,18 @@ function titlePy(py) {
 						this.openSubPage('showTestSub');
 					},
 					pickTestTool(k) {
+						// Per-tool password gate removed (user 2026-12-02):
+						// picking a tool opens it directly.
 						this.testTool = k;
 						this.testPw = '';
-						this.testUnlocked = false;
+						this.testUnlocked = true;
 						this.testPwErr = false;
 						var self = this; this.$nextTick(function() { self.reportPwBtnFrame(); });
 					},
 					unlockTest() {
-						var want = this.testTool === 'rmp' ? 'ASDF-BJ-2184' : 'ASDF-BJ-0211';
-						if ((this.testPw || '').trim() === want) { this.testUnlocked = true; this.testPwErr = false; }
-						else { this.testPwErr = true; }
-						var self = this; this.$nextTick(function() { self.reportPwBtnFrame(); });
+						// Password gate removed (user 2026-12-02); kept as a
+						// no-op so the native pwBtnFrame bridge never calls
+						// a missing method.
 					},
 					cancelTestPw() {
 						this.testTool = '';
