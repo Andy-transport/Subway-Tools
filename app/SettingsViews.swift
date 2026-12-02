@@ -1473,7 +1473,7 @@ struct ToolPasswordView: View {
     var body: some View {
         Group {
             if unlocked {
-                ToolWebView(url: tool.url)
+                ToolWebView(url: tool.url, safariEmbed: tool == .vitool)
             } else {
                 List {
                     Section {
@@ -1517,6 +1517,25 @@ struct ToolPasswordView: View {
 
 struct ToolWebView: UIViewRepresentable {
     let url: URL
+    /// ViTool (centralgo.site) runs an anti-embed script that blocks
+    /// WKWebView at load time: it rejects UAs without Version/ +
+    /// Safari/ tokens (`ios_wkwebview_ua`) and any page whose
+    /// window.webkit.messageHandlers is non-empty (`ios_wkwebview_mh`).
+    /// For that tool only, present a Safari UA (native customUserAgent,
+    /// so the script's native-getter tamper check still passes) and
+    /// defer the toolDownload handler registration until the page has
+    /// finished loading (the coordinator removes it again on each new
+    /// navigation, so the load-time check always sees zero handlers).
+    /// RMP keeps the plain setup.
+    var safariEmbed = false
+
+    static var safariUserAgent: String {
+        let sys = UIDevice.current.systemVersion
+        let osToken = sys.replacingOccurrences(of: ".", with: "_")
+        let major = sys.split(separator: ".").first.map(String.init) ?? "18"
+        return "Mozilla/5.0 (iPhone; CPU iPhone OS \(osToken) like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/\(major).0 Mobile/15E148 Safari/604.1"
+    }
+
     func makeCoordinator() -> ToolWebCoordinator { ToolWebCoordinator() }
     func makeUIView(context: Context) -> WKWebView {
         // 26H08 ViTool/RMP export fix: the bare WKWebView had no
@@ -1530,12 +1549,20 @@ struct ToolWebView: UIViewRepresentable {
         let ucc = WKUserContentController()
         let proxy = WeakScriptHandler()
         proxy.target = context.coordinator
-        ucc.add(proxy, name: "toolDownload")
+        if safariEmbed {
+            context.coordinator.deferToolDownloadHandler = true
+            context.coordinator.toolDownloadProxy = proxy
+        } else {
+            ucc.add(proxy, name: "toolDownload")
+        }
         ucc.addUserScript(WKUserScript(source: ToolWebCoordinator.downloadScript,
                                        injectionTime: .atDocumentStart,
                                        forMainFrameOnly: false))
         config.userContentController = ucc
         let wv = WKWebView(frame: .zero, configuration: config)
+        if safariEmbed {
+            wv.customUserAgent = Self.safariUserAgent
+        }
         wv.navigationDelegate = context.coordinator
         wv.uiDelegate = context.coordinator
         wv.load(URLRequest(url: url))
@@ -2050,7 +2077,25 @@ final class ToolWebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WK
     })();
     """
 
+    /// ViTool anti-embed workaround (see ToolWebView.safariEmbed):
+    /// the toolDownload handler is registered only after each page
+    /// load finishes and removed when a new navigation starts, so
+    /// centralgo.site's load-time check never sees a message handler.
+    var deferToolDownloadHandler = false
+    var toolDownloadProxy: WeakScriptHandler?
+
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        if deferToolDownloadHandler {
+            webView.configuration.userContentController.removeScriptMessageHandler(forName: "toolDownload")
+        }
+    }
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        if deferToolDownloadHandler, let proxy = toolDownloadProxy {
+            let ucc = webView.configuration.userContentController
+            ucc.removeScriptMessageHandler(forName: "toolDownload")
+            ucc.add(proxy, name: "toolDownload")
+        }
         if let on = emuDarkWanted {
             webView.evaluateJavaScript("window.__emuDark && window.__emuDark(\(on)); window.__emuFix && window.__emuFix()", completionHandler: nil)
         }
