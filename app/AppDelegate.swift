@@ -1547,14 +1547,40 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             // #241: 底栏太高了，还是改为原生样式）: the +13
             // raise above (frame bottom below the safe area
             // line) proved too high on device. The frame's
-            // bottom edge now anchors exactly to the safe
-            // area's bottom edge (constant 0) and the system
-            // UITabBar's own internal layout places the
-            // floating capsule — the native look, no manual
-            // offset. Height still unpinned; reportBarFrame
-            // still reads the real frame, so --bar-clear
-            // follows the native geometry on its own.
-            barConstraints.append(tabBar.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: 0))
+            // bottom edge anchored exactly to the safe area's
+            // bottom edge (constant 0) and the system UITabBar's
+            // own internal layout placed the floating capsule —
+            // the native look, no manual offset. Height still
+            // unpinned; reportBarFrame still reads the real
+            // frame, so --bar-clear follows the native geometry
+            // on its own.
+            // Lowered again (user 2026-12-02 on #245/26A03:
+            // 底栏高度不对、太高）: even the native safe-area
+            // position sat too high on device. Back to the
+            // original 26E121 anchor — the frame's bottom edge
+            // 3pt PAST the view's bottom edge (view.bottomAnchor
+            // +3), so the visible capsule lands ~18pt above the
+            // screen bottom with a clear gap over the home
+            // indicator. iPhone bottom bar only — the iPad top
+            // bar (isPadBar branch above) and the Duo sidebar
+            // are separate layouts, untouched. Landscape follows
+            // the view's bottom edge; height still unpinned;
+            // reportBarFrame still reads the real frame (and
+            // reports 0 when the bar is hidden / sidebar active /
+            // non-phone), so --bar-clear follows on its own.
+            // Reference-aligned (user 2026-12-02 22:07
+            // 「底栏高度参考这张图」, signing-app screenshot):
+            // measured on the 1206×2622 capture (≈440×956pt,
+            // 2.74 px/pt) the floating capsule's bottom edge
+            // sits ≈23pt above the screen bottom (edge at
+            // y≈2559px; home indicator ≈9–14pt from bottom).
+            // The +3 anchor put our capsule at ≈18pt, ~5pt too
+            // low vs the reference, so the frame anchor moves
+            // up 5pt to constant −2 (frame bottom edge 2pt
+            // ABOVE the view's bottom edge) — the capsule's
+            // in-frame position is system-set, only the frame
+            // anchor moves. reportBarFrame unchanged.
+            barConstraints.append(tabBar.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -2))
             // 26E115: on iPhone THIS UITabBar is the visible bottom
             // bar again — the system bar with its own Liquid Glass
             // and sliding selection capsule (see the appearance

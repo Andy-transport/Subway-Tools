@@ -920,12 +920,9 @@ struct UpcomingView: View {
                 }
                 ForEach(lines, id: \.key) { line in
                     HStack(spacing: 12) {
-                        Text(line.badge)
-                            .font(.system(size: 13, weight: .bold))
-                            .foregroundColor(Color.textOn(hex: line.colorHex))
-                            .frame(minWidth: 34, minHeight: 28)
-                            .background(Color(hex: line.colorHex))
-                            .clipShape(RoundedRectangle(cornerRadius: 7))
+                        LineBadgeView(parts: badgeParts(for: line),
+                                      colorHex: line.colorHex,
+                                      textHex: badgeTextHex(for: line))
                         VStack(alignment: .leading, spacing: 2) {
                             Text(store.t("upcoming.\(line.key)")).font(.headline)
                             Text(metaText(for: line)).font(.subheadline).foregroundColor(.secondary)
@@ -946,6 +943,43 @@ struct UpcomingView: View {
         }
         .navigationTitle(store.t("more.upcoming"))
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// Official badge parts for an upcoming line (user 2026-12-02:
+    /// same plates as the rest of the app, e.g. Beijing Line 22's
+    /// pink plate — big number, 号线 top-right, Line 22 bottom-right).
+    /// Numbered lines split into number / 号线 / Line N; letter lines
+    /// (R1 京雄快线 / S5 / Z2) render as named plates (Chinese over
+    /// English, English names from the localized titles).
+    private func badgeParts(for line: SettingsData.UpcomingLine) -> BadgeParts {
+        let b = line.badge
+        if !b.isEmpty, b.allSatisfy({ $0.isNumber }) {
+            var top = "号线"
+            if store.effectiveLanguage == .zhHant { top = transferToHant(top) }
+            return BadgeParts(left: b, top: top, bottom: "Line " + b, named: false)
+        }
+        let named: (cn: String, en: String)
+        switch line.key {
+        case "bjjx": named = ("京雄快线", "Jingxiong Express")
+        case "cdS5": named = ("S5线", "S5 Line")
+        case "tjZ2": named = ("Z2线", "Z2 Line")
+        default: named = (b, "Line " + b)
+        }
+        var cn = named.cn
+        if store.effectiveLanguage == .zhHant { cn = transferToHant(cn) }
+        return BadgeParts(left: cn, top: "", bottom: named.en, named: true)
+    }
+
+    /// Badge text colour: dark blue on light plates (the official
+    /// plates, e.g. Beijing Line 22), white on dark ones — same
+    /// luminance rule as the app's other badges.
+    private func badgeTextHex(for line: SettingsData.UpcomingLine) -> String {
+        var h = line.colorHex
+        if h.hasPrefix("#") { h.removeFirst() }
+        var v: UInt64 = 0
+        Scanner(string: h).scanHexInt64(&v)
+        let lum = (0.299 * Double((v >> 16) & 0xFF) + 0.587 * Double((v >> 8) & 0xFF) + 0.114 * Double(v & 0xFF)) / 255
+        return lum > 0.6 ? "#0C2C54" : "#ffffff"
     }
 
     private func metaText(for line: SettingsData.UpcomingLine) -> String {
@@ -1532,8 +1566,17 @@ struct ToolWebView: UIViewRepresentable {
     static var safariUserAgent: String {
         let sys = UIDevice.current.systemVersion
         let osToken = sys.replacingOccurrences(of: ".", with: "_")
-        let major = sys.split(separator: ".").first.map(String.init) ?? "18"
-        return "Mozilla/5.0 (iPhone; CPU iPhone OS \(osToken) like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/\(major).0 Mobile/15E148 Safari/604.1"
+        // The Version/ token must carry the full major.minor, exactly
+        // like real Safari on the same iOS (e.g. iOS 27.2 sends
+        // "Version/27.2"). The previous "Version/<major>.0" on iOS
+        // 27.2 produced a UA no real Safari emits (OS 27_2 +
+        // Version/27.0), and centralgo.site's server answered the
+        // device with a bare nginx 403 (2026-12-02 device report)
+        // even though the same UA passed from other networks.
+        let parts = sys.split(separator: ".")
+        let major = parts.first.map(String.init) ?? "18"
+        let minor = parts.count >= 2 ? String(parts[1]) : "0"
+        return "Mozilla/5.0 (iPhone; CPU iPhone OS \(osToken) like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/\(major).\(minor) Mobile/15E148 Safari/604.1"
     }
 
     func makeCoordinator() -> ToolWebCoordinator { ToolWebCoordinator() }

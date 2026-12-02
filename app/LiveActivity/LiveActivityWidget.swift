@@ -1,6 +1,7 @@
 import SwiftUI
 import WidgetKit
 import ActivityKit
+import UIKit
 
 // Live Activity widget (build 65): renders the active trip on the Lock
 // Screen and in the Dynamic Island. All labels and station names arrive
@@ -134,6 +135,21 @@ func stopsText(_ format: String, _ n: Int) -> String {
     return format.replacingOccurrences(of: "{n}", with: "\(n)")
 }
 
+/// Typographic width of `text` in the bold system font for
+/// `style`, scaled by `factor` (plus a hair of slack for
+/// font-metric drift between UIKit measuring and SwiftUI
+/// rendering). Used as a layout floor: at exactly this width
+/// the text renders in full at `factor` scale — it can shrink
+/// to the floor but never below it, so it never truncates to
+/// an ellipsis.
+func textFloorWidth(_ text: String, style: UIFont.TextStyle, factor: CGFloat) -> CGFloat {
+    let base = UIFont.preferredFont(forTextStyle: style)
+    let font = base.fontDescriptor.withSymbolicTraits(.traitBold)
+        .map { UIFont(descriptor: $0, size: 0) } ?? base
+    let w = (text as NSString).size(withAttributes: [.font: font]).width
+    return ceil(w * factor) + 2
+}
+
 // Line badge in the official rectangular plate style (user
 // 2026-12-01): the line's own colour, small corner radius
 // (white border removed user 2026-12-02 「都不要」). The name arrives pre-localized ("2号线",
@@ -147,12 +163,18 @@ struct TripLineBadge: View {
     let name: String
     let hex: String
     var font: Font = .caption
-    // In tight rows (expanded island) the badge must yield to
-    // the station name next to it: with squeezable on, the
-    // badge text scales down / tail-truncates instead of
-    // holding its ideal width and crushing the name to one
-    // glyph (device report 2026-12-02: 「4号线-大兴线」 ate
-    // the origin name 「西单」 in the leading region).
+    // In tight rows (expanded island) the badge and the
+    // station name next to it must BOTH stay fully readable:
+    // whichever is longer scales down, neither may end in an
+    // ellipsis. With squeezable on, the badge text scales
+    // down to 0.55 but keeps a floor width — the measured
+    // text width at 0.55 scale (see textFloorWidth) — so it
+    // always renders in full, and the station name does the
+    // yielding instead. History: fixedSize badge crushed
+    // 「西单」 to one glyph (2026-12-02); then name-priority
+    // crushed 「6号线」 to 「6…」 (2026-12-02, #245). The
+    // floor is the middle ground. Assumes the default
+    // .caption font (the only squeezable call sites).
     var squeezable: Bool = false
     var body: some View {
         let plate = colorFromHex(hex)
@@ -163,6 +185,7 @@ struct TripLineBadge: View {
             .minimumScaleFactor(squeezable ? 0.55 : 1)
             .allowsTightening(squeezable)
             .truncationMode(.tail)
+            .frame(minWidth: squeezable ? textFloorWidth(name, style: .caption1, factor: 0.55) : nil)
             .padding(.horizontal, 6).padding(.vertical, 2)
             .background(plate)
             .clipShape(RoundedRectangle(cornerRadius: 2.5))
@@ -309,10 +332,13 @@ struct TripIslandOrigin: View {
                     .minimumScaleFactor(0.55)
                     .allowsTightening(true)
                     .truncationMode(.tail)
-                    // The station name wins the row's width;
-                    // the badge scales down instead (see
-                    // TripLineBadge.squeezable).
-                    .layoutPriority(1)
+                    // No layoutPriority: the badge's floor
+                    // width is guaranteed inside TripLineBadge
+                    // (minWidth at 0.55 scale), so the name
+                    // scales down into what remains instead of
+                    // crushing the badge to an ellipsis (the
+                    // old priority did exactly that to 「6号线」
+                    // on the trailing side, #245).
             }
             Text(attrs.fromLabel)
                 .font(.caption2)
@@ -344,9 +370,10 @@ struct TripIslandDestination: View {
                     .minimumScaleFactor(0.55)
                     .allowsTightening(true)
                     .truncationMode(.tail)
-                    // Same as the origin side: name wins,
-                    // badge yields.
-                    .layoutPriority(1)
+                    // Same as the origin side: no priority —
+                    // the badge floor is guaranteed inside
+                    // TripLineBadge, the name scales into the
+                    // remaining width.
                 if !attrs.destLineName.isEmpty {
                     TripLineBadge(name: attrs.destLineName, hex: attrs.destThemeHex,
                                   squeezable: true)

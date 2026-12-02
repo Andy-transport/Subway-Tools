@@ -785,7 +785,7 @@ final class TransferEngine {
 
     func odFare(_ fromName: String, _ toName: String) -> Int? {
         if fromName.isEmpty || toName.isEmpty { return nil }
-        let key = city + "|" + fromName + "|" + toName
+        let key = city + "|" + fromName + "|" + toName + "|" + (searchDate ?? "")
         if let c = odFareCache, c.key == key { return c.fare }
         let sr = shortestRoute(fromName: fromName, toName: toName)
         let fare = sr.flatMap { routeFare($0) }

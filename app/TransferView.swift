@@ -709,6 +709,11 @@ final class TransferStore: ObservableObject {
         return String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0)
     }
 
+    /// Route being ridden while a trip is active — the web
+    /// line-map trace sync (TransferHosting) reads it on
+    /// trip start so the map page can mark the trip route.
+    var activeTripRoute: RouteOption? { tripActive ? tripRoute : nil }
+
     var currentTripInfo: TransferEngine.TripInfo? {
         guard let e = engine, let r = routeResult, let idx = pageTripIdx else { return nil }
         return e.tripInfo(route: r, pageTripIdx: idx)

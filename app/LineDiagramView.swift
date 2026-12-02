@@ -549,6 +549,17 @@ struct LineDiagramView: View {
         let dir = ringOrientation(stations)
         let english = store.engine?.lang == .english
         let fontSize: CGFloat = (n <= 24 ? 13 : n <= 36 ? 12 : 11) - (english ? 1.5 : 0)
+        // Ring labels carry the same three lines as the
+        // vertical diagram (user 2026-12-02): station name,
+        // secondary name (English, or Chinese in English UI),
+        // and the transfer line names at interchanges. The
+        // secondary/transfer sizes are scaled-down versions
+        // of the vertical caption styles so a 45-station ring
+        // (Line 10) still fits without the blocks colliding.
+        let subSize = max(fontSize * 0.62, 6)
+        let trSize = max(fontSize * 0.75, 7)
+        let maxBlockH = (fontSize + subSize + trSize) * 1.3
+        let staggerStep = max(14, maxBlockH * 0.55)
         let dotSize: CGFloat = n <= 24 ? 15 : n <= 36 ? 13 : 11
         // Interchange pictogram at the dot size, same rule as
         // the vertical diagram (user 2026-12-02).
@@ -558,9 +569,11 @@ struct LineDiagramView: View {
         return GeometryReader { geo in
             let c = CGPoint(x: geo.size.width / 2, y: geo.size.height / 2)
             let rectW = geo.size.width * 0.54
-            // Reserve ~62pt above/below for top/bottom labels
-            // (transfer bar + staggered second row).
-            let rectH = max(geo.size.height - 124, 200)
+            // Reserve above/below for top/bottom labels:
+            // transfer bar + gap + one stagger step + the
+            // full three-line label block.
+            let reserve = 28 + staggerStep + maxBlockH + 4
+            let rectH = max(geo.size.height - reserve * 2, 200)
             let ring = RingRect(center: c, width: rectW, height: rectH, corner: rectW * 0.30)
             let P = ring.perimeter
             let samples = (0..<n).map {
@@ -624,7 +637,9 @@ struct LineDiagramView: View {
                     ringStation(line: line, name: name, sample: samples[i],
                                 side: sides[i], stagger: staggers[i],
                                 topWidth: topWidths[i], canvas: geo.size,
-                                fontSize: fontSize, dotSize: dotSize, iconSize: iconSize)
+                                fontSize: fontSize, subSize: subSize, trSize: trSize,
+                                staggerStep: staggerStep,
+                                dotSize: dotSize, iconSize: iconSize)
                 }
             }
         }
@@ -634,44 +649,80 @@ struct LineDiagramView: View {
                              sample sm: (point: CGPoint, normal: CGPoint, tangent: CGPoint),
                              side: RingSide, stagger: Int, topWidth: CGFloat,
                              canvas: CGSize,
-                             fontSize: CGFloat, dotSize: CGFloat, iconSize: CGFloat) -> some View {
+                             fontSize: CGFloat, subSize: CGFloat, trSize: CGFloat,
+                             staggerStep: CGFloat,
+                             dotSize: CGFloat, iconSize: CGFloat) -> some View {
         let others = store.transferLines(name, excluding: line.key)
         let isInterchange = !others.isEmpty
         let barLen: CGFloat = isInterchange ? ringBarLength(others.count, side: side) : 0
-        let primary = store.stationLabels(name).primary
-        let labelH = fontSize * 1.35
+        // Same label content as the vertical diagram: primary
+        // name, secondary name (English / Chinese swapped in
+        // English UI), and the merged transfer line names
+        // (user 2026-12-02 — the ring used to show only the
+        // Chinese name and the coloured bar).
+        let labels = store.stationLabels(name)
+        let transferText: String? = isInterchange
+            ? store.t("ld.transferTo", ["name": mergedLineNames(others)]) : nil
+        var blockH = fontSize * 1.3
+        if !labels.secondary.isEmpty { blockH += subSize * 1.3 }
+        if transferText != nil { blockH += trSize * 1.3 }
         // Label box: outside the dot (or beyond the transfer
         // bar), horizontal on every side.
         let label: (center: CGPoint, width: CGFloat, alignment: Alignment)
+        let stackAlignment: HorizontalAlignment
         switch side {
         case .right:
             let x0 = sm.point.x + (isInterchange ? barLen * sm.normal.x + 4 : 10)
             let w = max(canvas.width - x0 - 4, 24)
             label = (CGPoint(x: x0 + w / 2, y: sm.point.y), w, .leading)
+            stackAlignment = .leading
         case .left:
             let x1 = sm.point.x - (isInterchange ? barLen * abs(sm.normal.x) + 4 : 10)
             let w = max(x1 - 4, 24)
             label = (CGPoint(x: x1 - w / 2, y: sm.point.y), w, .trailing)
+            stackAlignment = .trailing
         case .top:
             let y1 = sm.point.y - (isInterchange ? barLen * abs(sm.normal.y) + 4 : 10)
-                - CGFloat(stagger) * 14
-            label = (CGPoint(x: sm.point.x, y: y1 - labelH / 2), topWidth, .center)
+                - CGFloat(stagger) * staggerStep
+            label = (CGPoint(x: sm.point.x, y: y1 - blockH / 2), topWidth, .center)
+            stackAlignment = .center
         case .bottom:
             let y0 = sm.point.y + (isInterchange ? barLen * abs(sm.normal.y) + 4 : 10)
-                + CGFloat(stagger) * 14
-            label = (CGPoint(x: sm.point.x, y: y0 + labelH / 2), topWidth, .center)
+                + CGFloat(stagger) * staggerStep
+            label = (CGPoint(x: sm.point.x, y: y0 + blockH / 2), topWidth, .center)
+            stackAlignment = .center
         }
         return ZStack {
             Button {
                 store.bridge?.lineDiagramOpenStation(name)
             } label: {
-                Text(primary)
-                    .font(.system(size: fontSize, weight: .semibold))
-                    .foregroundColor(.primary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.55)
-                    .frame(width: label.width, height: labelH, alignment: label.alignment)
-                    .contentShape(Rectangle())
+                // Semibold name, grey secondary, semibold
+                // transfer line — the vertical diagram's font
+                // set, scaled to ring sizes (font rule kept,
+                // user 2026-12-02).
+                VStack(alignment: stackAlignment, spacing: 0) {
+                    Text(labels.primary)
+                        .font(.system(size: fontSize, weight: .semibold))
+                        .foregroundColor(.primary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.55)
+                    if !labels.secondary.isEmpty {
+                        Text(labels.secondary)
+                            .font(.system(size: subSize))
+                            .foregroundColor(.secondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
+                    }
+                    if let transferText {
+                        Text(transferText)
+                            .font(.system(size: trSize, weight: .semibold))
+                            .foregroundColor(.primary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
+                    }
+                }
+                .frame(width: label.width, height: blockH, alignment: label.alignment)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .position(label.center)

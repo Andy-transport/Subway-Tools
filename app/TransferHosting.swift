@@ -182,7 +182,39 @@ extension MapViewController: TransferBridge {
 
     func transferRequestNearbyLocation() { requestNearbyLocation() }
 
-    func transferTripPost(_ dict: [String: Any]) { handleLiveActivity(dict) }
+    func transferTripPost(_ dict: [String: Any]) {
+        handleLiveActivity(dict)
+        syncTripRouteToWeb(dict)
+    }
+
+    /// Keep the web line map's route trace in step with the
+    /// native trip (user 2026-12-02: trip started, but the
+    /// line-map page showed no route marking — the trace
+    /// only existed in detail→map jump mode). On trip start
+    /// the ridden route rides to the web (same JSON shape as
+    /// the jump trace); on end it clears. Route changes and
+    /// city switches already end the trip natively, so they
+    /// clear through here too.
+    private func syncTripRouteToWeb(_ dict: [String: Any]) {
+        guard let action = dict["action"] as? String else { return }
+        if action == "end" {
+            webView.evaluateJavaScript("window.metroApp && window.metroApp.setTripRoute(null)", completionHandler: nil)
+        } else if action == "start", let r = transferStore?.activeTripRoute,
+                  let json = routeTraceJSON(r) {
+            webView.evaluateJavaScript("window.metroApp && window.metroApp.setTripRoute(\(json))", completionHandler: nil)
+        }
+    }
+
+    /// Route → web trace JSON (station sequence + segments,
+    /// same shape as the web routeResult).
+    private func routeTraceJSON(_ r: RouteOption) -> String? {
+        let segs: [[String: Any]] = r.segments.map {
+            ["color": $0.color, "from": $0.from, "to": $0.to, "virtual": $0.virtual]
+        }
+        let payload: [String: Any] = ["stations": r.stations, "segments": segs]
+        guard let data = try? JSONSerialization.data(withJSONObject: payload) else { return nil }
+        return String(data: data, encoding: .utf8)
+    }
 
     func transferOpenTransitApp() { openTransitApp() }
 
@@ -211,8 +243,15 @@ extension MapViewController: TransferBridge {
         // The web method switches to the map tab (tabChanged
         // dismisses this hosting), enters jump mode and locates
         // the station; the native exit button returns here.
+        // The current route rides along (station sequence +
+        // segments, same shape as the web routeResult) so the
+        // web can trace it on the line map while in jump mode.
         let esc = name.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "'", with: "\\'")
-        webView.evaluateJavaScript("window.metroApp && window.metroApp.goStationOnMap('\(esc)')", completionHandler: nil)
+        var routeArg = ""
+        if let r = transferStore?.routeResult, let json = routeTraceJSON(r) {
+            routeArg = ", \(json)"
+        }
+        webView.evaluateJavaScript("window.metroApp && window.metroApp.goStationOnMap('\(esc)'\(routeArg))", completionHandler: nil)
     }
 
     func transferOpenPick(_ which: String) {

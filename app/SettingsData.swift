@@ -133,6 +133,17 @@ enum SettingsData {
     struct ReleaseNote { let version: String; let date: String; let lines: [[String]] }
     /// Test-line release notes, verbatim from web/template.html (26H train).
     static let releaseNotes: [ReleaseNote] = [
+        ReleaseNote(version: "1.1.0 (26A04)", date: "2026-12-02", lines: [
+            ["底栏位置对齐：底部悬浮栏的位置按系统原生样式对齐，不再过高", "底欄位置對齊：底部懸浮欄的位置按系統原生樣式對齊，不再過高", "Bottom bar aligned: the floating bottom bar sits at the native position again, no longer too high"],
+            ["环线通长补英文与换乘名：2 号线、10 号线等环线通长图补上英文站名，换乘站显示换乘线路名称", "環線通長補英文與換乘名：2 號線、10 號線等環線通長圖補上英文站名，換乘站顯示換乘線路名稱", "Loop diagrams get English and transfer names: loop-line diagrams (Lines 2, 10 and others) now show English station names, and interchange stations name the connecting lines"],
+            ["行程路线标记：开始行程后，线路图上会标出整条行程路线", "行程路線標記：開始行程後，線路圖上會標出整條行程路線", "Trip route marked: after starting a trip, the whole route is highlighted on the line map"],
+            ["跳图标记与定位修复：从路线详情点车站跳到线路图时标出整条路线，定位不准、有时不定位的问题修好了", "跳圖標記與定位修復：從路線詳情點車站跳到線路圖時標出整條路線，定位不準、有時不定位的問題修好了", "Map-jump marking and locate fix: jumping from route detail to the line map highlights the whole route, and the wrong-station / no-locate bugs are fixed"],
+            ["灵动岛徽章完整显示：展开灵动岛里起始站名和线路徽章都能完整显示，不再被挤掉", "靈動島徽章完整顯示：展開靈動島裏起始站名和線路徽章都能完整顯示，不再被擠掉", "Island badge fully visible: in the expanded Dynamic Island, both the origin station name and the line badge now display in full instead of being squeezed out"],
+            ["ViTool 打开修复：工具箱里的 ViTool 恢复正常打开，导出照常可用", "ViTool 打開修復：工具箱裏的 ViTool 恢復正常打開，導出照常可用", "ViTool opens again: ViTool in the Toolbox loads normally again, and exports still work"],
+            ["即将开通官方徽章：即将开通页的线路图标换成官方徽章样式", "即將開通官方徽章：即將開通頁的線路圖標換成官方徽章樣式", "Official badges for upcoming lines: line icons on the Upcoming page now use the official badge style"],
+            ["小组件布局修复：首末班车小组件的车站名不再被裁掉，按钮完整显示", "小組件佈局修復：首末班車小組件的車站名不再被裁掉，按鈕完整顯示", "Widget layout fixed: the station name on the first/last-train widget is no longer clipped, and the buttons show in full"],
+            ["上海票价按日期计算：上海票价按所选出发日期计算，跨到新票价生效日后不再显示旧价格", "上海票價按日期計算：上海票價按所選出發日期計算，跨到新票價生效日後不再顯示舊價格", "Shanghai fares by date: Shanghai fares are computed for the selected departure date, so they no longer stick to the old price after the new fare bands take effect"],
+        ]),
         ReleaseNote(version: "1.1.0 (26A03)", date: "2026-12-02", lines: [
             ["底栏回到原生位置：底部悬浮栏改回系统原生位置", "底欄回到原生位置：底部懸浮欄改回系統原生位置", "Bottom bar back to native position: the floating bottom bar returns to the system’s native placement"],
             ["京港地铁首末班以官网为准：京港地铁 4、14、16、17 号线首末班时间改用官网公布的时间", "京港地鐵首末班以官網為準：京港地鐵 4、14、16、17 號線首末班時間改用官網公佈的時間", "MTR Beijing first/last times follow the official site: first and last trains on MTR Beijing Lines 4, 14, 16 and 17 now use the official published times"],

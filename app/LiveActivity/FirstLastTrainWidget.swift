@@ -208,13 +208,15 @@ struct FirstLastTrainView: View {
 
     private var noDataView: some View {
         VStack(alignment: .leading, spacing: 6) {
-            stationHeader
+            stationHeader()
             Text(WidgetData.t("widget.noData", lang: lang))
                 .font(.subheadline)
                 .foregroundColor(.secondary)
+            Spacer(minLength: 0)
             stationSwitcherRow
         }
         .padding(12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
     /// Station stepper (2026-11-30): 上一站 / 下一站 buttons
@@ -247,11 +249,12 @@ struct FirstLastTrainView: View {
         }
     }
 
-    private var stationHeader: some View {
+    private func stationHeader(font: Font = .headline) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(entry.stationName)
-                .font(.headline)
+                .font(font)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
             Text(entry.cityName)
                 .font(.caption)
                 .foregroundColor(.secondary)
@@ -260,8 +263,15 @@ struct FirstLastTrainView: View {
     }
 
     private var smallView: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            stationHeader
+        // Small is ~155pt tall. With a 3-direction first line
+        // (Shanghai branch lines) the old spacing measured
+        // ~167pt and clipped the same way medium did; tighter
+        // spacing/padding brings the worst case to ~152pt.
+        // The topLeading frame + Spacer pin the switcher row
+        // to the bottom and make any residual overflow (large
+        // Dynamic Type) clip at the bottom, never the header.
+        VStack(alignment: .leading, spacing: 4) {
+            stationHeader()
             if let line = entry.lines.first {
                 lineBlock(line, compact: true)
             }
@@ -270,16 +280,36 @@ struct FirstLastTrainView: View {
                     .font(.caption2)
                     .foregroundColor(.secondary)
             }
+            Spacer(minLength: 0)
             stationSwitcherRow
         }
-        .padding(12)
+        .padding(10)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
     private var mediumView: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            stationHeader
-            ForEach(Array(entry.lines.prefix(2).enumerated()), id: \.offset) { _, line in
-                lineBlock(line, compact: false)
+        // Medium is only ~155pt tall (170 on Pro Max). The old
+        // layout — badge on its own row, .subheadline direction
+        // rows, spacing 8, padding 12 — measured ~225pt for two
+        // lines, and WidgetKit centers oversized content, so
+        // the station name was clipped to a sliver at the top
+        // and the switcher row fell off the bottom (user
+        // screenshot 2026-12-02). Now the badge rides inline on
+        // the first direction row, rows are .caption, and
+        // stations whose two shown lines carry 5-6 direction
+        // rows (Shanghai branch lines have 3 dirs) switch to a
+        // dense variant. Budget at default type size: normal
+        // (<=4 rows) ~143pt, dense 6-row ~154pt. The topLeading
+        // frame makes any residual overflow (large Dynamic
+        // Type) clip at the bottom only — the station name is
+        // never cut.
+        let shown = Array(entry.lines.prefix(2))
+        let totalRows = shown.reduce(0) { $0 + $1.dirs.count }
+        let dense = totalRows > 4
+        return VStack(alignment: .leading, spacing: dense ? 2 : 3) {
+            stationHeader(font: dense ? .subheadline : .headline)
+            ForEach(Array(shown.enumerated()), id: \.offset) { _, line in
+                mediumLineBlock(line, dense: dense)
             }
             if entry.lines.count > 2 {
                 Text(WidgetData.t("widget.moreLines", lang: lang, vars: ["n": "\(entry.lines.count - 2)"]))
@@ -287,9 +317,24 @@ struct FirstLastTrainView: View {
                     .foregroundColor(.secondary)
             }
             nextTrainRow
+            Spacer(minLength: 0)
             stationSwitcherRow
         }
-        .padding(12)
+        .padding(.horizontal, 12)
+        .padding(.vertical, dense ? 4 : 8)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    /// Medium line block: the line badge sits inline at the
+    /// head of the first direction row (medium is wide but
+    /// short — a badge row of its own does not fit two lines).
+    private func mediumLineBlock(_ line: WidgetData.LineTimes, dense: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            ForEach(Array(line.dirs.enumerated()), id: \.offset) { idx, d in
+                dirRow(d, colorHex: line.colorHex, compact: true,
+                       badge: idx == 0 ? line.name : nil, dense: dense)
+            }
+        }
     }
 
     /// Next-train estimate line (2026-12-01): the soonest
@@ -363,11 +408,11 @@ struct FirstLastTrainView: View {
     }
 
     private func lineBlock(_ line: WidgetData.LineTimes, compact: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: 2) {
             Text(line.name)
                 .font(.caption2).fontWeight(.bold)
                 .foregroundColor(.white)
-                .padding(.horizontal, 6).padding(.vertical, 2)
+                .padding(.horizontal, 6).padding(.vertical, 1)
                 .background(line.colorHex.isEmpty ? Color.secondary : colorFromHex(line.colorHex))
                 .clipShape(Capsule())
             ForEach(Array(line.dirs.enumerated()), id: \.offset) { _, d in
@@ -376,9 +421,11 @@ struct FirstLastTrainView: View {
         }
     }
 
-    private func dirRow(_ d: WidgetData.DirEntry, colorHex: String, compact: Bool) -> some View {
+    private func dirRow(_ d: WidgetData.DirEntry, colorHex: String, compact: Bool,
+                        badge: String? = nil, dense: Bool = false) -> some View {
         let next = nextKind(first: d.first, last: d.last, at: entry.date)
         let accent = colorHex.isEmpty ? Color.primary : colorFromHex(colorHex)
+        let rowFont: Font = dense ? .caption2 : (compact ? .caption : .subheadline)
         // One font size + weight for every segment in the row —
         // the "next train" highlight changes COLOR only. The old
         // bold-vs-regular split (with the HStack's default center
@@ -386,18 +433,33 @@ struct FirstLastTrainView: View {
         // lower than the bold one's on device (2026-11-29
         // screenshot: 「首」sitting below 「末 00:00」).
         return HStack(alignment: .firstTextBaseline, spacing: 4) {
+            if let badge = badge {
+                Text(badge)
+                    .font(.caption2).fontWeight(.bold)
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 5).padding(.vertical, dense ? 0.5 : 1)
+                    .background(colorHex.isEmpty ? Color.secondary : colorFromHex(colorHex))
+                    .clipShape(Capsule())
+                    .lineLimit(1)
+                    .fixedSize()
+            }
             Text(WidgetData.t("widget.toward", lang: lang) + d.dir)
-                .font(compact ? .caption : .subheadline)
+                .font(rowFont)
                 .lineLimit(1)
-            Spacer()
+                .minimumScaleFactor(0.8)
+            Spacer(minLength: 4)
             Text(WidgetData.t("widget.first", lang: lang) + " " + (d.first ?? "—"))
-                .font(compact ? .caption : .subheadline)
+                .font(rowFont)
                 .foregroundColor(next == "first" ? accent : .primary)
                 .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
             Text(WidgetData.t("widget.last", lang: lang) + " " + (d.last ?? "—"))
-                .font(compact ? .caption : .subheadline)
+                .font(rowFont)
                 .foregroundColor(next == "last" ? accent : .primary)
                 .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
         }
     }
 }

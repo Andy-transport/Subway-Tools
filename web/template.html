@@ -3237,7 +3237,7 @@
 						 tap-to-reveal-build behaviour. -->
 					<div class="more-card">
 						<div class="more-row"><span>{{ t('app.name') }}</span></div>
-						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.1.0 (26A03)' : '1.1.0'}) }}</span></div>
+						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.1.0 (26A04)' : '1.1.0'}) }}</span></div>
 					</div>
 					<div class="more-card">
 						<div class="more-row" @click="openAppearance"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_APPEARANCE__*/" alt=""><span>{{ t('more.appearance') }}</span><span class="more-chev">›</span></div>
@@ -3377,7 +3377,7 @@
 						<img class="more-about-icon" :src="appIconNow" alt="">
 						<div class="more-about-name">{{ t('app.name') }}</div>
 						<div class="more-about-tag">{{ t('more.about.desc') }}</div>
-						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.1.0 (26A03)' : '1.1.0'}) }}</div>
+						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.1.0 (26A04)' : '1.1.0'}) }}</div>
 					</div>
 					<div class="more-disclaimer">{{ t('more.about.disclaimer') }}</div>
 					<div class="more-card">
@@ -5308,6 +5308,17 @@ function titlePy(py) {
 						relSel: -1,
 						verFull: false,
 						releaseNotes: [
+							{ v: '1.1.0 (26A04)', date: '2026-12-02', lines: [
+							['底栏位置对齐：底部悬浮栏的位置按系统原生样式对齐，不再过高', '底欄位置對齊：底部懸浮欄的位置按系統原生樣式對齊，不再過高', 'Bottom bar aligned: the floating bottom bar sits at the native position again, no longer too high'],
+							['环线通长补英文与换乘名：2 号线、10 号线等环线通长图补上英文站名，换乘站显示换乘线路名称', '環線通長補英文與換乘名：2 號線、10 號線等環線通長圖補上英文站名，換乘站顯示換乘線路名稱', 'Loop diagrams get English and transfer names: loop-line diagrams (Lines 2, 10 and others) now show English station names, and interchange stations name the connecting lines'],
+							['行程路线标记：开始行程后，线路图上会标出整条行程路线', '行程路線標記：開始行程後，線路圖上會標出整條行程路線', 'Trip route marked: after starting a trip, the whole route is highlighted on the line map'],
+							['跳图标记与定位修复：从路线详情点车站跳到线路图时标出整条路线，定位不准、有时不定位的问题修好了', '跳圖標記與定位修復：從路線詳情點車站跳到線路圖時標出整條路線，定位不準、有時不定位的問題修好了', 'Map-jump marking and locate fix: jumping from route detail to the line map highlights the whole route, and the wrong-station / no-locate bugs are fixed'],
+							['灵动岛徽章完整显示：展开灵动岛里起始站名和线路徽章都能完整显示，不再被挤掉', '靈動島徽章完整顯示：展開靈動島裏起始站名和線路徽章都能完整顯示，不再被擠掉', 'Island badge fully visible: in the expanded Dynamic Island, both the origin station name and the line badge now display in full instead of being squeezed out'],
+							['ViTool 打开修复：工具箱里的 ViTool 恢复正常打开，导出照常可用', 'ViTool 打開修復：工具箱裏的 ViTool 恢復正常打開，導出照常可用', 'ViTool opens again: ViTool in the Toolbox loads normally again, and exports still work'],
+							['即将开通官方徽章：即将开通页的线路图标换成官方徽章样式', '即將開通官方徽章：即將開通頁的線路圖標換成官方徽章樣式', 'Official badges for upcoming lines: line icons on the Upcoming page now use the official badge style'],
+							['小组件布局修复：首末班车小组件的车站名不再被裁掉，按钮完整显示', '小組件佈局修復：首末班車小組件的車站名不再被裁掉，按鈕完整顯示', 'Widget layout fixed: the station name on the first/last-train widget is no longer clipped, and the buttons show in full'],
+							['上海票价按日期计算：上海票价按所选出发日期计算，跨到新票价生效日后不再显示旧价格', '上海票價按日期計算：上海票價按所選出發日期計算，跨到新票價生效日後不再顯示舊價格', 'Shanghai fares by date: Shanghai fares are computed for the selected departure date, so they no longer stick to the old price after the new fare bands take effect'],
+							] },
 							{ v: '1.1.0 (26A03)', date: '2026-12-02', lines: [
 							['底栏回到原生位置：底部悬浮栏改回系统原生位置', '底欄回到原生位置：底部懸浮欄改回系統原生位置', 'Bottom bar back to native position: the floating bottom bar returns to the system’s native placement'],
 							['京港地铁首末班以官网为准：京港地铁 4、14、16、17 号线首末班时间改用官网公布的时间', '京港地鐵首末班以官網為準：京港地鐵 4、14、16、17 號線首末班時間改用官網公佈的時間', 'MTR Beijing first/last times follow the official site: first and last trains on MTR Beijing Lines 4, 14, 16 and 17 now use the official published times'],
@@ -6030,6 +6041,14 @@ function titlePy(py) {
 						// tabChanged so the native chrome settles in
 						// one pass.
 						if (this._mapJump) { this._mapJump = false; this.postMapJumpMode(); }
+						// Entering the line-map page with a trip
+						// running: (re)draw the trip's route trace
+						// once the tab has rendered (the SVG may
+						// have been re-mounted while away).
+						if (t === 'map' && this._tripRoute) {
+							var _st = this;
+							this.$nextTick(function() { _st.drawJumpRoute(); });
+						}
 						if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.tabChanged) {
 							window.webkit.messageHandlers.tabChanged.postMessage(this.tab);
 						}
@@ -7556,6 +7575,13 @@ function titlePy(py) {
 						var on = !!this._mapJump;
 						if (this._mapJumpPosted === on) return;
 						this._mapJumpPosted = on;
+						// The jump route trace lives only in jump
+						// mode — every exit path (exit button,
+						// manual tab switch, city switch, detail
+						// close) funnels through here with on=false.
+						// clearJumpRoute restores the active trip's
+						// trace when one is running.
+						if (!on) { this.clearJumpRoute(); clearPendingLocate(); }
 						try {
 							var h = (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.mapJumpMode);
 							if (h) h.postMessage({ on: on });
@@ -7565,6 +7591,130 @@ function titlePy(py) {
 						this._mapJump = false;
 						this.postMapJumpMode();
 						this.setTab('transfer');
+					},
+					// Route trace for the detail→map jump (user
+					// 2026-12-02), extended the same day to the
+					// active trip: while in jump mode OR while a
+					// trip is running, mark the whole current
+					// route on the line-map SVG —
+					// per-segment official-colour polyline over a
+					// white halo, route stations as ringed dots
+					// (origin/destination larger), walk segments
+					// dashed. The SVG has no per-station elements,
+					// so the trace is an overlay <g> built from
+					// station x/y, appended inside the
+					// svg-pan-zoom viewport so it pans/zooms with
+					// the map. metroRecolorMap skips this group,
+					// so the colours read the same in both modes.
+					// Cleared by postMapJumpMode on every jump exit.
+					drawJumpRoute() {
+						try {
+							var svg = document.getElementById('svg8');
+							if (!svg) return;
+							var old = document.getElementById('metroRouteHl');
+							if (old && old.parentNode) old.parentNode.removeChild(old);
+							// Jump trace wins while in jump mode;
+							// otherwise the active trip's route.
+							var R = this._jumpRoute || this._tripRoute;
+							if (!R || !R.stations || !R.stations.length || !R.segments || !R.segments.length) return;
+							var byName = {};
+							for (var i = 0; i < this.stations.length; i++) {
+								var s0 = this.stations[i];
+								if (s0 && s0.n && s0.x != null && s0.y != null) byName[s0.n] = s0;
+							}
+							var vbW = 1664;
+							try { var vb = svg.viewBox && svg.viewBox.baseVal; if (vb && vb.width) vbW = vb.width; } catch (e) {}
+							var haloW = vbW * 0.009, lineW = vbW * 0.0055, dotR = vbW * 0.006, endR = vbW * 0.0085, dotSW = vbW * 0.0022;
+							var NS = 'http://www.w3.org/2000/svg';
+							var g = document.createElementNS(NS, 'g');
+							g.setAttribute('id', 'metroRouteHl');
+							g.setAttribute('pointer-events', 'none');
+							var names = R.stations;
+							var idx = 0;
+							var dots = [];
+							for (var si = 0; si < R.segments.length; si++) {
+								var seg = R.segments[si];
+								var pts = [];
+								var j = idx;
+								while (j < names.length) {
+									var stn = byName[names[j]];
+									if (stn) pts.push(stn);
+									if (names[j] === seg.to) { j++; break; }
+									j++;
+								}
+								idx = Math.max(idx, j - 1);
+								var col = '#' + (seg.color || '888888');
+								if (pts.length >= 2) {
+									var d = pts.map(function(p) { return p.x + ',' + p.y; }).join(' ');
+									var halo = document.createElementNS(NS, 'polyline');
+									halo.setAttribute('points', d);
+									halo.setAttribute('fill', 'none');
+									halo.setAttribute('stroke', '#ffffff');
+									halo.setAttribute('stroke-opacity', '0.9');
+									halo.setAttribute('stroke-width', haloW);
+									halo.setAttribute('stroke-linecap', 'round');
+									halo.setAttribute('stroke-linejoin', 'round');
+									g.appendChild(halo);
+									var pl = document.createElementNS(NS, 'polyline');
+									pl.setAttribute('points', d);
+									pl.setAttribute('fill', 'none');
+									pl.setAttribute('stroke', col);
+									pl.setAttribute('stroke-width', lineW);
+									pl.setAttribute('stroke-linecap', 'round');
+									pl.setAttribute('stroke-linejoin', 'round');
+									if (seg.virtual) pl.setAttribute('stroke-dasharray', (lineW * 1.6) + ' ' + (lineW * 1.2));
+									g.appendChild(pl);
+								}
+								for (var k = 0; k < pts.length; k++) dots.push({ st: pts[k], color: col });
+							}
+							var seen = {};
+							var uniq = [];
+							for (var di = dots.length - 1; di >= 0; di--) {
+								if (seen[dots[di].st.n]) continue;
+								seen[dots[di].st.n] = true;
+								uniq.unshift(dots[di]);
+							}
+							for (var ui = 0; ui < uniq.length; ui++) {
+								var isEnd = (ui === 0 || ui === uniq.length - 1);
+								var c = document.createElementNS(NS, 'circle');
+								c.setAttribute('cx', uniq[ui].st.x);
+								c.setAttribute('cy', uniq[ui].st.y);
+								c.setAttribute('r', isEnd ? endR : dotR);
+								c.setAttribute('fill', '#ffffff');
+								c.setAttribute('stroke', uniq[ui].color);
+								c.setAttribute('stroke-width', isEnd ? dotSW * 1.5 : dotSW);
+								g.appendChild(c);
+							}
+							var vp = svg.querySelector('.svg-pan-zoom_viewport') || svg;
+							vp.appendChild(g);
+						} catch (e) {}
+					},
+					clearJumpRoute() {
+						try {
+							var old = document.getElementById('metroRouteHl');
+							if (old && old.parentNode) old.parentNode.removeChild(old);
+						} catch (e) {}
+						this._jumpRoute = null;
+						// An active trip's trace survives the jump
+						// exit — put it back instead of blanking
+						// the map (user 2026-12-02: trip started,
+						// line-map page showed no route marking).
+						if (this._tripRoute) this.drawJumpRoute();
+					},
+					// Active-trip route sync (native trip start/end
+					// calls this via evaluateJavaScript; the web's
+					// own startTrip/endTrip keep it in step too).
+					// While a trip runs, the line-map page shows
+					// the same trace as jump mode; the jump trace
+					// keeps priority while jump mode is on.
+					setTripRoute(route) {
+						this._tripRoute = route || null;
+						if (this._jumpRoute) return;
+						if (this._tripRoute) { this.drawJumpRoute(); return; }
+						try {
+							var old = document.getElementById('metroRouteHl');
+							if (old && old.parentNode) old.parentNode.removeChild(old);
+						} catch (e) {}
 					},
 					notifySubView(open) {
 						try {
@@ -7996,7 +8146,7 @@ function titlePy(py) {
 						}
 						this.setTab('map');
 						this.query = '';
-						if (!st.x || !st.y) {
+						if (st.x == null || st.y == null) {
 							var lines = [];
 							for (var lk in this.routes.lines) { if (this.routes.lines[lk].stations.indexOf(st.n) >= 0) lines.push(this.routes.lines[lk].name); }
 							this.routeError = this.stNameStr(st.n) + ' \u00b7 ' + lines.map(function(n) { return this.lineName(n); }.bind(this)).join(' / ') + this.t('tr.err.nocoord');
@@ -8200,7 +8350,7 @@ function titlePy(py) {
 						var best = null, bestD = Infinity;
 						for (var i = 0; i < this.stations.length; i++) {
 							var st = this.stations[i];
-							if (!st.x || !st.y) continue;
+							if (st.x == null || st.y == null) continue;
 							var dx = st.x - sx, dy = st.y - sy, d = Math.sqrt(dx * dx + dy * dy);
 							if (d < bestD) { bestD = d; best = st; }
 						}
@@ -9098,7 +9248,7 @@ function titlePy(py) {
 					// line show this same value. Cached per OD.
 					odFare(fromName, toName) {
 						if (!fromName || !toName) return null;
-						var key = this.city + '|' + fromName + '|' + toName;
+						var key = this.city + '|' + fromName + '|' + toName + '|' + (this.searchDate || '');
 						if (this._odFareCache && this._odFareCache.key === key) return this._odFareCache.fare;
 						var sr = this.shortestRoute(fromName, toName);
 						var fare = sr ? this.routeFare(sr) : null;
@@ -10982,7 +11132,7 @@ function titlePy(py) {
 						this.stripList = list.filter(function (x) { return x.dist <= 1.5; });
 						if (this.tab === 'map' && list.length) {
 							var _nr = list[0];
-							if (_nr && _nr.st && _nr.st.x && _nr.st.y) locateStation(_nr.st);
+							if (_nr && _nr.st && _nr.st.x != null && _nr.st.y != null) locateStation(_nr.st);
 						}
 						// Display cap (user 2026-11-20): only stations
 						// within 1.5 km (the map strip uses the same cap).
@@ -12187,6 +12337,7 @@ function titlePy(py) {
 						if (!r || !r.stations || !r.stations.length || !this.fromStation || !this.toStation) return;
 						if (this.tripActive) this.endTrip();
 						this.tripRoute = r;
+						this.setTripRoute(r);
 						this.tripStartMs = Date.now();
 						this.tripEtaMs = this.tripStartMs + r.minutes * 60000;
 						this.tripActive = true;
@@ -12212,6 +12363,7 @@ function titlePy(py) {
 						if (this.tripTimer) { clearInterval(this.tripTimer); this.tripTimer = null; }
 						this.tripActive = false;
 						this.tripRoute = null;
+						this.setTripRoute(null);
 						this.tripNext = ''; this.tripRemaining = 0; this.tripEtaText = '';
 						this.tripPost('end', { action: 'end' });
 					},
@@ -12256,7 +12408,7 @@ function titlePy(py) {
 					// rows no longer jump. The jump still enters
 					// jump mode so the native exit button returns
 					// to this still-open detail page.
-					goStationOnMap(name) {
+					goStationOnMap(name, route) {
 						var st = null;
 						for (var i = 0; i < this.stations.length; i++) {
 							if (this.stations[i].n === name) { st = this.stations[i]; break; }
@@ -12268,7 +12420,23 @@ function titlePy(py) {
 						// on the map and returns to this detail page.
 						this._mapJump = true;
 						this.postMapJumpMode();
-						locateStation(st);
+						// Trace the whole route on the map while in
+						// jump mode. The native detail passes its
+						// route (stations + segments) as the second
+						// arg; the web detail's own buttons fall back
+						// to this.routeResult (same shape).
+						this._jumpRoute = route || this.routeResult || null;
+						// Deferred locate: resolves by name against
+						// the stations set current at apply time
+						// and re-applies when the map SVG mounts
+						// (setPanZoom), instead of a one-shot call
+						// that silently died when the map wasn't
+						// ready yet. $nextTick covers the tab
+						// switch's own re-render.
+						requestLocate(name);
+						var _gj = this;
+						this.$nextTick(function() { applyPendingLocate(); if (_gj._mapJump) _gj.drawJumpRoute(); });
+						this.drawJumpRoute();
 					},
 					findRoute(fromName, toName, mode, banned, fromLine, toLine, passThrough) {
 						var R = this.routes;
@@ -13679,6 +13847,10 @@ function titlePy(py) {
 						// Fresh map SVG: re-apply the dark-mode recolour
 						// (the CSS filter that used to cover this is gone).
 						try { if (this.darkNow) metroRecolorMap(true); } catch (e) {}
+						// Fresh SVG node (cached map landed / type
+						// switch): the route trace (jump or active
+						// trip) went with the old node — redraw it.
+						try { if (this._mapJump || this._tripRoute) this.drawJumpRoute(); } catch (e) {}
 						if (this.mapLoading) {
 							if (this._mapLoadingTimer) { clearTimeout(this._mapLoadingTimer); this._mapLoadingTimer = null; }
 							var _mu = this;
@@ -14979,6 +15151,10 @@ function titlePy(py) {
 					}
 				}
 				function walk(el, inhFill, inhStroke) {
+					// The jump-mode route trace keeps its literal
+					// colours in both modes (official line colours
+					// + white halo/dots read on either background).
+					if (el.id === 'metroRouteHl') return;
 					var tag = (el.tagName || '').toLowerCase();
 					if (!el._metroOrig) {
 						el._metroOrig = { fill: ownVal(el, 'fill'), stroke: ownVal(el, 'stroke'), stopColor: ownVal(el, 'stop-color'), color: ownVal(el, 'color') };
@@ -15021,6 +15197,10 @@ function titlePy(py) {
 				} else {
 					svgZoomTo(coord.curr);
 				}
+				// A route-detail jump may be waiting for this
+				// fresh SVG — apply its locate last so it wins
+				// over the fit/restore above.
+				applyPendingLocate();
 			};
 
 			// iPhone Duo (foldable): when the phone folds/unfolds the window
@@ -15084,10 +15264,13 @@ function titlePy(py) {
 			// readable level, pan the station to screen center, show the
 			// crosshair briefly. Syncs coord.curr so later Vue updates restore it.
 			function locateStation(st) {
-				if (!panzoom) return;
-				if (!st || !st.x || !st.y) return;
+				if (!panzoom) return false;
+				// x/y may legitimately be 0 (e.g. Beijing line-map
+				// 西单 = (-80, 0)) — a falsy check silently dropped
+				// the locate for every zero-coordinate station.
+				if (!st || st.x == null || st.y == null) return false;
 				var ele = document.getElementById("svg8");
-				if (!ele) return;
+				if (!ele) return false;
 				var z = Math.min(55, Math.max(panzoom.getZoom(), coord.default[2] * 3));
 				panzoom.zoom(z);
 				var rzoom = panzoom.getSizes().realZoom;
@@ -15100,7 +15283,74 @@ function titlePy(py) {
 				setTimeout(function() {
 					vm.showCrosshair = false;
 				}, 1600);
+				return true;
 			};
+
+			// Pending map locate (route-detail → map jump): the
+			// jump fires right after setTab('map'), but the map
+			// SVG may not be mounted yet (first visit, map still
+			// loading, type switch mid-flight) or panzoom may
+			// still point at the previous SVG. A one-shot
+			// locateStation call was then silently dropped, and
+			// when the SVG later mounted, setPanZoom's
+			// resetView() overwrote coord.curr — the station was
+			// never located. Instead, remember the target by
+			// NAME and (re)apply it whenever the map becomes
+			// ready (setPanZoom end), resolving coordinates from
+			// the CURRENT stations set at apply time so they
+			// always match the mounted SVG's coordinate space.
+			var _pendingLocate = null;
+			function requestLocate(name) {
+				_pendingLocate = { name: name, city: vm.city, at: Date.now() };
+				applyPendingLocate();
+			}
+			function clearPendingLocate() { _pendingLocate = null; }
+			function _locateFindIn(list, name) {
+				if (!list) return null;
+				for (var i = 0; i < list.length; i++) {
+					if (list[i] && list[i].n === name && list[i].x != null && list[i].y != null) return list[i];
+				}
+				return null;
+			}
+			function _locateInViewBox(st) {
+				try {
+					var svg = document.getElementById('svg8');
+					var vb = svg && svg.viewBox && svg.viewBox.baseVal;
+					if (!vb || !vb.width) return true;
+					var mx = vb.width * 0.1, my = vb.height * 0.1;
+					return st.x >= vb.x - mx && st.x <= vb.x + vb.width + mx &&
+						st.y >= vb.y - my && st.y <= vb.y + vb.height + my;
+				} catch (e) { return true; }
+			}
+			function _resolveLocateStation(name) {
+				var st = _locateFindIn(vm.stations, name);
+				if (st && _locateInViewBox(st)) return st;
+				// Coordinate-space mismatch (Beijing has two
+				// station sets — track 配线图 vs line 线路图):
+				// try the other set when the current one's
+				// coordinates fall outside the mounted SVG.
+				if (vm.city === 'bj') {
+					var alt = (vm.stations === vm.bjLineStations) ? (window.METRO_STATIONS || []) : vm.bjLineStations;
+					var st2 = _locateFindIn(alt, name);
+					if (st2 && _locateInViewBox(st2)) return st2;
+				}
+				return st;
+			}
+			function applyPendingLocate() {
+				if (!_pendingLocate) return;
+				if (Date.now() - _pendingLocate.at > 8000) { _pendingLocate = null; return; }
+				if (_pendingLocate.city !== vm.city) { _pendingLocate = null; return; }
+				if (!panzoom || !document.getElementById('svg8')) return;
+				var st = _resolveLocateStation(_pendingLocate.name);
+				if (!st) {
+					// Never fail silently: at least show the
+					// whole map instead of a stale view.
+					_pendingLocate = null;
+					resetView();
+					return;
+				}
+				if (locateStation(st)) _pendingLocate = null;
+			}
 
 
 			// 26E123 ⑧: tap detection on the line map. svg-pan-zoom
