@@ -147,16 +147,26 @@ struct TripLineBadge: View {
     let name: String
     let hex: String
     var font: Font = .caption
+    // In tight rows (expanded island) the badge must yield to
+    // the station name next to it: with squeezable on, the
+    // badge text scales down / tail-truncates instead of
+    // holding its ideal width and crushing the name to one
+    // glyph (device report 2026-12-02: 「4号线-大兴线」 ate
+    // the origin name 「西单」 in the leading region).
+    var squeezable: Bool = false
     var body: some View {
         let plate = colorFromHex(hex)
         Text(name)
             .font(font).fontWeight(.bold)
             .foregroundColor(badgeTextColor(forPlateHex: hex))
             .lineLimit(1)
+            .minimumScaleFactor(squeezable ? 0.55 : 1)
+            .allowsTightening(squeezable)
+            .truncationMode(.tail)
             .padding(.horizontal, 6).padding(.vertical, 2)
             .background(plate)
             .clipShape(RoundedRectangle(cornerRadius: 2.5))
-            .fixedSize()
+            .fixedSize(horizontal: !squeezable, vertical: true)
     }
 }
 
@@ -290,7 +300,8 @@ struct TripIslandOrigin: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 6) {
                 if !attrs.originLineName.isEmpty {
-                    TripLineBadge(name: attrs.originLineName, hex: attrs.originThemeHex)
+                    TripLineBadge(name: attrs.originLineName, hex: attrs.originThemeHex,
+                                  squeezable: true)
                 }
                 Text(attrs.fromName)
                     .font(.headline).fontWeight(.bold)
@@ -298,6 +309,10 @@ struct TripIslandOrigin: View {
                     .minimumScaleFactor(0.55)
                     .allowsTightening(true)
                     .truncationMode(.tail)
+                    // The station name wins the row's width;
+                    // the badge scales down instead (see
+                    // TripLineBadge.squeezable).
+                    .layoutPriority(1)
             }
             Text(attrs.fromLabel)
                 .font(.caption2)
@@ -329,8 +344,12 @@ struct TripIslandDestination: View {
                     .minimumScaleFactor(0.55)
                     .allowsTightening(true)
                     .truncationMode(.tail)
+                    // Same as the origin side: name wins,
+                    // badge yields.
+                    .layoutPriority(1)
                 if !attrs.destLineName.isEmpty {
-                    TripLineBadge(name: attrs.destLineName, hex: attrs.destThemeHex)
+                    TripLineBadge(name: attrs.destLineName, hex: attrs.destThemeHex,
+                                  squeezable: true)
                 }
             }
             Text(attrs.toLabel)
