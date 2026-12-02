@@ -37,12 +37,11 @@ public class SelectWidgetStationIntent: INIntent {
     @NSManaged public var city: String?
     @NSManaged public var station: String?
 
-    @available(iOS 10.0, *)
-    public convenience init(identifier: String?, city: String?, station: String?) {
-        self.init(identifier: identifier)
-        self.city = city
-        self.station = station
-    }
+    // No convenience init: nothing in the app constructs this
+    // intent (the system instantiates it for widget
+    // configuration), and `self.init(identifier:)` resolves
+    // to this class's own initializer rather than INIntent's,
+    // which fails to compile (build #244).
 }
 
 @available(iOS 10.0, *)
