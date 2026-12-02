@@ -1,0 +1,370 @@
+[
+ {
+  "n": "北营",
+  "py": "beiying",
+  "ini": "by",
+  "x": 1271.27,
+  "y": 1208.63,
+  "en": "Beiying"
+ },
+ {
+  "n": "大北门",
+  "py": "dabeimen",
+  "ini": "dbm",
+  "x": 780.3399999999999,
+  "y": 374.28,
+  "en": "Dabeimen"
+ },
+ {
+  "n": "大南门",
+  "py": "dananmen",
+  "ini": "dnm",
+  "x": 780.34,
+  "y": 655.0,
+  "en": "Dananmen"
+ },
+ {
+  "n": "电子西街",
+  "py": "dianzixijie",
+  "ini": "dzxj",
+  "x": 780.3399999999999,
+  "y": 1500.44,
+  "en": "Dianzi West Street"
+ },
+ {
+  "n": "府西街",
+  "py": "fuxijie",
+  "ini": "fxj",
+  "x": 780.3399999999999,
+  "y": 515.9100000000001,
+  "en": "Fuxi Street"
+ },
+ {
+  "n": "郝家沟",
+  "py": "haojiagou",
+  "ini": "hjg",
+  "x": 1167.6299999999999,
+  "y": 655,
+  "en": "Haojiagou"
+ },
+ {
+  "n": "河龙湾",
+  "py": "helongwan",
+  "ini": "hlw",
+  "x": 104.96999999999997,
+  "y": 725.91,
+  "en": "Helongwan"
+ },
+ {
+  "n": "黄陵",
+  "py": "huangling",
+  "ini": "hl",
+  "x": 1222.18,
+  "y": 1355.9,
+  "en": "Huangling"
+ },
+ {
+  "n": "化章西街",
+  "py": "huazhangxijie",
+  "ini": "hzxj",
+  "x": 780.3399999999999,
+  "y": 1732.25,
+  "en": "Huazhang West Street"
+ },
+ {
+  "n": "嘉节",
+  "py": "jiajie",
+  "ini": "jj",
+  "x": 780.3399999999999,
+  "y": 1424.08,
+  "en": "Jiajie"
+ },
+ {
+  "n": "尖草坪",
+  "py": "jiancaoping",
+  "ini": "jcp",
+  "x": 780.3399999999999,
+  "y": 176.56,
+  "en": "Jiancaoping"
+ },
+ {
+  "n": "涧河",
+  "py": "jianhe",
+  "ini": "jh",
+  "x": 780.3399999999999,
+  "y": 248.82999999999998,
+  "en": "Jianhe"
+ },
+ {
+  "n": "缉虎营",
+  "py": "jihuying",
+  "ini": "jhy",
+  "x": 780.3399999999999,
+  "y": 450.46,
+  "en": "Jihuying"
+ },
+ {
+  "n": "晋阳街",
+  "py": "jinyangjie",
+  "ini": "jyj",
+  "x": 780.3399999999999,
+  "y": 1227.72,
+  "en": "Jinyang Street"
+ },
+ {
+  "n": "金阳路",
+  "py": "jinyanglu",
+  "ini": "jyl",
+  "x": 301.34,
+  "y": 655,
+  "en": "Jinyang Road"
+ },
+ {
+  "n": "开化寺街",
+  "py": "kaihuasijie",
+  "ini": "khsj",
+  "x": 780.3399999999999,
+  "y": 592.27,
+  "en": "Kaihuasi Street"
+ },
+ {
+  "n": "康宁街",
+  "py": "kangningjie",
+  "ini": "knj",
+  "x": 780.3399999999999,
+  "y": 1579.53,
+  "en": "Kangning Street"
+ },
+ {
+  "n": "柳南",
+  "py": "liunan",
+  "ini": "ln",
+  "x": 862.16,
+  "y": 655,
+  "en": "Liunan"
+ },
+ {
+  "n": "龙城公园",
+  "py": "longchenggongyuan",
+  "ini": "lcgy",
+  "x": 780.3399999999999,
+  "y": 1355.9,
+  "en": "Longcheng Park"
+ },
+ {
+  "n": "龙兴街",
+  "py": "longxingjie",
+  "ini": "lxj",
+  "x": 780.3399999999999,
+  "y": 1287.72,
+  "en": "Longxing Street"
+ },
+ {
+  "n": "南内环",
+  "py": "nanneihuan",
+  "ini": "nnh",
+  "x": 780.3399999999999,
+  "y": 832.27,
+  "en": "Nanneihuan"
+ },
+ {
+  "n": "南十方街",
+  "py": "nanshifangjie",
+  "ini": "nsfj",
+  "x": 1222.18,
+  "y": 861.98,
+  "en": "Nanshifang Street"
+ },
+ {
+  "n": "南中环",
+  "py": "nanzhonghuan",
+  "ini": "nzh",
+  "x": 780.3399999999999,
+  "y": 1159.54,
+  "en": "Nanzhonghuan"
+ },
+ {
+  "n": "胜利街",
+  "py": "shenglijie",
+  "ini": "slj",
+  "x": 780.3399999999999,
+  "y": 317.01,
+  "en": "Shengli Street"
+ },
+ {
+  "n": "双塔",
+  "py": "shuangta",
+  "ini": "st",
+  "x": 1222.18,
+  "y": 801.82,
+  "en": "Shuangta"
+ },
+ {
+  "n": "太原理工大学",
+  "py": "taiyuanligongdaxue",
+  "ini": "tylgdx",
+  "x": 552.25,
+  "y": 655,
+  "en": "Taiyuan University of Technology"
+ },
+ {
+  "n": "太原南站",
+  "py": "taiyuannanzhan",
+  "ini": "tynz",
+  "x": 1222.18,
+  "y": 1159.54,
+  "en": "Taiyuannan Railway Station"
+ },
+ {
+  "n": "太原站东广场",
+  "py": "taiyuanzhandongguangchang",
+  "ini": "tyzdgc",
+  "x": 1093.99,
+  "y": 655,
+  "en": "Taiyuan Railway Station East Square"
+ },
+ {
+  "n": "太原站西广场",
+  "py": "taiyuanzhanxiguangchang",
+  "ini": "tyzxgc",
+  "x": 1039.44,
+  "y": 655,
+  "en": "Taiyuan Railway Station West Square"
+ },
+ {
+  "n": "桃园路",
+  "py": "taoyuanlu",
+  "ini": "tyl",
+  "x": 699.52,
+  "y": 655,
+  "en": "Taoyuan Road"
+ },
+ {
+  "n": "体育馆",
+  "py": "tiyuguan",
+  "ini": "tyg",
+  "x": 780.3399999999999,
+  "y": 750.45,
+  "en": "Tiyuguan"
+ },
+ {
+  "n": "通达街",
+  "py": "tongdajie",
+  "ini": "tdj",
+  "x": 780.3399999999999,
+  "y": 1644.98,
+  "en": "Tongda Street"
+ },
+ {
+  "n": "王村南街",
+  "py": "wangcunnanjie",
+  "ini": "wcnj",
+  "x": 780.3399999999999,
+  "y": 919.54,
+  "en": "Wangcun South Street"
+ },
+ {
+  "n": "武宿1号2号航站楼",
+  "py": "wusu1hao2haohangzhanlou",
+  "ini": "ws1h2hhzl",
+  "x": 1309.45,
+  "y": 1429.53,
+  "en": "Wusu Airport No.1 / No.2 Terminal"
+ },
+ {
+  "n": "五一广场",
+  "py": "wuyiguangchang",
+  "ini": "wygc",
+  "x": 965.8,
+  "y": 655,
+  "en": "Wuyi Square"
+ },
+ {
+  "n": "下元",
+  "py": "xiayuan",
+  "ini": "xy",
+  "x": 475.89,
+  "y": 655,
+  "en": "Xiayuan"
+ },
+ {
+  "n": "西客站",
+  "py": "xikezhan",
+  "ini": "xkz",
+  "x": 219.51999999999998,
+  "y": 655,
+  "en": "Xikezhan"
+ },
+ {
+  "n": "西铭路",
+  "py": "ximinglu",
+  "ini": "xml",
+  "x": 164.96999999999997,
+  "y": 687.73,
+  "en": "Ximing Road"
+ },
+ {
+  "n": "西桥",
+  "py": "xiqiao",
+  "ini": "xq",
+  "x": 780.3399999999999,
+  "y": 1833.16,
+  "en": "Xiqiao"
+ },
+ {
+  "n": "学府东街",
+  "py": "xuefudongjie",
+  "ini": "xfdj",
+  "x": 1222.18,
+  "y": 993.18,
+  "en": "Xuefu East Street"
+ },
+ {
+  "n": "学府街",
+  "py": "xuefujie",
+  "ini": "xfj",
+  "x": 780.3399999999999,
+  "y": 1088.63,
+  "en": "Xuefu Street"
+ },
+ {
+  "n": "许坦东街",
+  "py": "xutandongjie",
+  "ini": "xtdj",
+  "x": 1222.18,
+  "y": 1076.3600000000001,
+  "en": "Xutan East Street"
+ },
+ {
+  "n": "闫家沟（小井峪路）",
+  "py": "yanjiagou（xiaojingyulu）",
+  "ini": "yjg（xjyl）",
+  "x": 394.07,
+  "y": 655,
+  "en": "Yanjiagou (Xiaojingyu Road)"
+ },
+ {
+  "n": "长风东街",
+  "py": "zhangfengdongjie",
+  "ini": "zfdj",
+  "x": 1222.18,
+  "y": 922.14,
+  "en": "Changfeng East Street"
+ },
+ {
+  "n": "长风街",
+  "py": "zhangfengjie",
+  "ini": "zfj",
+  "x": 780.3399999999999,
+  "y": 993.18,
+  "en": "Changfeng Street"
+ },
+ {
+  "n": "朝阳街",
+  "py": "zhaoyangjie",
+  "ini": "zyj",
+  "x": 1222.18,
+  "y": 698.64,
+  "en": "Chaoyang Street"
+ }
+]

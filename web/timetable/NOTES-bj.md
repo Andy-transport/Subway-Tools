@@ -1,0 +1,355 @@
+# NOTES-bj.md — Beijing first/last train timetable (bj.json)
+
+Companion notes for `bj.json`. Built 2026-11-15 (local only; no push/build).
+Parent compiles the project-level `NOTES.md`; this file is the Beijing
+timetable's own record: sources, exclusions, tiebreak decisions, gaps, flags.
+
+## Coverage summary
+
+- `bj.json`: **415 of 418** stations in `stations.json`; **526** (station,line) pairs.
+- **414** stations have both first+last on every direction.
+- **1** station is last-only: 文华路 (13X 往天通苑东 — first missing, last 23:08).
+- **3** stations have no timetable entry at all:
+  - 潞阳 — in `stations.json` but on no line in `routes.json` (Line 6 ends at 潞城).
+  - 红庙 — in app Line 6 only, but no Line 6 trains stop there (see below).
+  - 龙泽西 — in app Line 13 only, but no Line 13 trains stop there (see below).
+- **6** (station,line) pairs in `routes.json` were omitted (no service): see
+  "App-vs-reality omissions" below.
+- Validation passed: JSON parses; every station key is in `stations.json`;
+  every lineKey is in the allowed list; every `dir` is a real terminus of
+  that line (or 内环/外环 for the Line 2 / Line 10 loops); all times match
+  `HH:MM` (past-midnight written as `00:xx`).
+
+## Format
+
+`{"<station>": {"<lineKey>": [{"dir": "<terminus>", "first": "HH:MM",
+"last": "HH:MM"}, ...]}}`. Two entries per (station,line) — one per
+direction. At a terminus the outward direction is present with
+`first: null, last: null` (it does not run from that station). Loops
+(Line 2, Line 10) use `dir` = 内环 / 外环. A `null` first (or last) on a
+direction that does run means that value could not be sourced (gap);
+only 文华路 13X 往天通苑东 is affected (first missing).
+
+Sun–Thu (regular weekday) times are used throughout. Lines 1 and 2 run
+later last trains on Fri/Sat; those extended times are NOT used.
+
+Short-turn / half-train lasts are NOT used for the terminus direction —
+only the last FULL train to the terminus counts (e.g. Line 4 往天宫院
+22:35, not 往公益西桥 22:48; Line 6 往草房/海淀五路居; 13X 往霍营东).
+
+## Sources (all pages actually read; bjsubway.com is unreachable — never retried)
+
+Primary per-station first+last: **都市圈 dushiquan**
+`https://jt.dushiquan.net/beijing//schedule/` and detail pages
+`https://jt.dushiquan.net/beijing/schedule/{91..119}.html`
+(91=1, 92=2内环, 93=2外环, 94=4, 95=5, 96=6, 97=7, 98=8, 99=9,
+100=10外环, 101=10内环, 102=11, 103=13, 104=14, 105=15, 106=16, 107=17,
+108=19, 109=S1, 112=CP, 113=DAX, 114=FS房山线, 115=AP, 116=XJ, 117=燕房线,
+118=T1, 119=YZ). Used for most lines, but see the per-line notes: dushiquan
+is STALE for Line 2 lasts (Fri/Sat), Line 4 firsts (termini) and lasts,
+Line 7 westbound lasts, Line 11, and Line 17 (pre-2025-12-27).
+
+Last trains: **wayschina** `https://wayschina.com/ja/metro/beijing/last-trains`
+(last verified 2026-10-04 per page). Used for Line 4 lasts and DAX lasts
+only. It is systematically ~5–15 min LATE mid-line on Lines 4, 7, 13, 15,
+YZ, DAX, Line 1 westbound and Line 11; its Line 3 columns are SWAPPED;
+its Line 12, CP and 13X toward-马连洼 lasts are unreliable (see below).
+
+Cross-check / gap-fill: **北京本地宝 bendibao** per-line tables
+(`bj.bendibao.com/ditie/xl_*.shtml`; Line 16 = xl_665, Line 15 = xl_203,
+Line 19 = xl_670, Line 1 table `http://bj.bendibao.com/ditie/time.shtml`).
+Bendibao Line 5 is 1–2 min earlier than Wikipedia throughout; bendibao
+Line 15 is internally scrambled (do not use as primary); bendibao Line 19
+is WRONG for 北太平庄 and 新宫 (see Line 19) and 1–4 min off at
+牛街/草桥/新发地 — use it only for 太平桥 and 景风门 firsts.
+
+Tiebreaker (termini first/last only): **好评好报 gzhphb**
+`https://www.gzhphb.com/cx/ditie_110000.html` (updated 2026-11-13) and
+per-line `dt_*` pages. Its Line 2 entry (末班 22:15 both) and Line 10
+station count (46) are wrong; do not trust blindly.
+
+**Wikipedia station pages** (zh.wikipedia.org) — authoritative per-station
+first/last for Lines 3, 12, 13X and the gap stations on Lines 5, 6, 8, 19,
+FS, CP, plus 西直门站 (Line 2/4), 天宫院站/安河桥北站 (Line 4),
+中国美术馆站 (Line 8), 望京站 (Lines 14/15), 北太平庄站, 蓟门桥站,
+大钟寺站/光熙门站/安华桥站/和平西桥站/长春桥站/人民大学站/马甸桥站/
+安贞桥站/蓝靛厂站/将台西站, 天通苑站/天通苑南站/立水桥站, 二里沟站/
+平安里站/景风门站, 良乡大学城站/阎村站, 朱房北站, 安贞门站/大红门站,
+太平庄站/回龙观西大街站/回龙观东大街站/霍营东站/马连洼站/天通苑东站,
+经海路站, 新首钢站, 环球度假区站, 龙泽西站, 文华路站.
+
+**knowledge.ivjn.us operator timetables** (queried from bjsubway.com
+2026-10-28/29): Line 17 (full 20-station table — dushiquan's Line 17 is
+stale), Line 6 (36 stations, separates full vs short-turn lasts), Line 7
+(full table incl. 终到高楼金 short-turns), Line 11 (updated 2026-11-01).
+
+**Railbox** `app.railbox.cn/station/<line>/<station>/?direction=<dir>` —
+full weekday departure lists (first = earliest, last = latest). Used for
+蓟门桥 Line 12 往四季青桥 (05:32/23:05), 新首钢 Line 11 (05:28/22:18),
+环球度假区 Line 7 (05:09/22:59), 文华路 13X 往马连洼 (05:15/22:56).
+CAUTION: its `direction` parameter is ignored/cached on some pages
+(蓟门桥 东坝北 and 文华路 天通苑东 both returned the other direction's
+timetable) — never trust it for the second direction at the same station.
+
+**Official**: beijing.gov.cn 2024-12-15
+`https://www.beijing.gov.cn/ywdt/gzdt/202412/t20241215_3965616.html`
+(3号线/12号线/昌平线 termini) and 2025-12-28
+`.../t20251228_4370895.html` (18号线 first train 05:09 from 霍营东).
+**MTR (京港地铁) FAQ** `https://www.mtr.bj.cn/service/faq` (Line 4 firsts).
+**dtxlt** `http://www.dtxlt.com/172.html` (Line 2 full Sun-Thu/Fri-Sat,
+全程/半程 table).
+
+## Excluded stations
+
+### Timetable-only stations (not in `stations.json` at all — never emitted)
+- 八角游乐园 (Line 1, closed), 模式口 (Line 11), 陶然桥 (Line 14),
+  福寿岭 (Line 1), 万安 (XJ), 上岸 (S1), 植物园 (XJ old name — the
+  station is now 国家植物园, which IS emitted under XJ).
+
+### App-vs-reality omissions (in `routes.json`, but no trains serve them on
+that line — the (station,line) pair is omitted entirely, NOT nulled)
+- **红庙 / Line 6**: app lists it under Line 6 (金台路–十里堡); in
+  reality it is a Line 14 station. ivjn Line 6 table (36 stations) and
+  the Line 6 Wikipedia route map both omit it. The app does not list it
+  under Line 14 either, so 红庙 has NO entry at all in bj.json.
+- **安贞门 / Line 8**: app lists it under Line 8 and Line 10; in reality
+  Line 10 only (the 8号线 through-running plan was abandoned; dushiquan
+  Line 8 and wayschina Line 8 both omit it). Kept under Line 10 only.
+- **龙泽西 / Line 13**: app lists it under Line 13 only; in reality it is
+  a Line 18/13X station (opened 2025-12-27 as 18号线; Line 13 serves it
+  only after the future split/re-routing). The app's 13X does not include
+  it, so 龙泽西 has NO entry at all in bj.json.
+- **经海路 / 同济南路 / 荣京东街 / T1**: app lists all three under T1
+  (in addition to YZ); in reality YZ-only — T1 does not serve them
+  (dushiquan T1 has 13 stations, Moovit 14, neither lists them). Kept
+  under YZ only.
+- **潞阳**: in `stations.json` but on no line in `routes.json` (Line 6
+  ends at 潞城). No entry.
+
+### Timetable-only stations on a line the app does carry (kept on the
+correct line only)
+- 高家园: in timetable Line 14 tables, but it is a Line 12 station — kept
+  under Line 12 only (no Line 14 entry).
+- 广渠门外: in timetable Line 17 tables, but it is a Line 7 station —
+  kept under Line 7 only (no Line 17 entry).
+- 红庙 on Line 14: see above (no Line 6 service either — omitted entirely).
+
+### App-routes gaps (no timetable data exists for these pairs; the build
+drops them automatically by only emitting lines in `routes.json`)
+- 公主坟: no Line 1 in app (Line 10 only). 海淀黄庄: no Line 4 in app
+  (Line 10 only). 花庄: no Line 7 in app (Line 1 only). 西局: no Line 10
+  in app (Line 14 only). Line 19 app has no 陶然桥/菜户营/景泰
+  (Line 14 stations).
+
+## Per-line notes
+
+- **1** (34/34): dushiquan eastbound (往环球度假区）; westbound REPLACED
+  by bendibao 往苹果园 (full train to 苹果园 — dushiquan's 往古城 column
+  is the short-turn to 古城, e.g. 公主坟 00:04 vs full 23:43). Fri/Sat
+  extended lasts — Sun-Thu times used. Anomalies in bendibao (kept as
+  sourced): 复兴门 last 23:55 and 天安门西 23:50 break monotonicity;
+  四惠东 first 05:05 is later than 四惠 04:56. 苹果园 terminus
+  往苹果园 05:09/22:47 are arrivals → null.
+- **2** (18/18, loop 内环/外环）: firsts dushiquan (match dtxlt exactly
+  at all 18 stations). Lasts REPLACED by dtxlt Sun-Thu 全程 (full-loop)
+  lasts — dushiquan's lasts are the Fri/Sat extended times (e.g. 西直门
+  外环 23:44 = dtxlt Fri-Sat 全程； Sun-Thu 全程 is 22:15). Confirmed by
+  Wikipedia 西直门站 (外环 22:15 full / 内环 23:00). 半程 (half-loop)
+  lasts run later (e.g. 东四十条 内环半程 23:16 / 外环半程 23:28 per
+  Wikipedia 东四十条站) but are NOT used, per the full-train-only rule.
+- **3** (10/10): Wikipedia for all 10 stations (fully coherent both
+  directions). Wayschina DROPPED — its two direction columns are SWAPPED
+  (e.g. 工人体育场 wayschina 23:27/23:14 vs Wikipedia 往东四十条 23:12 /
+  往东坝北 23:26). Official termini (beijing.gov.cn): 东坝北 05:05/22:50,
+  东四十条 05:35/23:25.
+- **4** (34/34): lasts wayschina (confirmed by gzhphb, bendibao index,
+  Wikipedia 国家图书馆/人民大学/平安里: last departures 安河桥北
+  22:35 / 天宫院 22:45, not dushiquan 22:20/22:38). Firsts: dushiquan
+  EXCEPT the termini and three Wikipedia-verified stations — MTR
+  (京港地铁, the operator) + Wikipedia give 天宫院 往安河桥北 05:05
+  (not dushiquan 05:30) and 安河桥北 往天宫院 04:58 (not dushiquan
+  05:00); 人民大学 往安河桥北 05:40 / 往天宫院 05:13, 国家图书馆
+  05:35/05:17, 西直门 05:29/05:22 (Wikipedia). FLAG: other dushiquan
+  Line 4 firsts are unreliable — 往安河桥北 firsts in the south
+  (天宫院–新宫） are ~25 min late (built on the wrong 05:30 departure)
+  and ~4 min late in the north/centre (depot train vs through-train);
+  往天宫院 firsts are ~2–3 min late (wrong 05:00 departure). Dushiquan's
+  own table is internally inconsistent (天宫院 dep 05:30 but 安河桥北
+  arrival 06:00 implies a 05:05 departure).
+- **5** (23/23): dushiquan; 天通苑/立水桥 from Wikipedia (replaces
+  wayschina lasts, ~5 min early: 天通苑 往天通苑北 23:59, 立水桥 23:54).
+  Bendibao Line 5 is 1–2 min earlier than Wikipedia throughout.
+- **6** (35/36; 红庙 omitted): dushiquan; 二里沟 (05:36/23:50,
+  05:31/22:49) and 通运门 (05:01/22:59, 05:30/23:40) from Wikipedia +
+  ivjn Line 6 operator table. App terminus is 潞城 but the line now runs
+  to 潞阳; 往潞阳 full-train values are mapped to dir 潞城. Depot-start
+  firsts kept as-is (e.g. 慈寿寺往金安桥 05:43, 草房往潞城 05:22).
+- **7** (29/29): eastbound lasts + all firsts dushiquan (match ivjn full
+  lasts within 0–1 min). Westbound (往北京西站） lasts REPLACED by ivjn
+  Line 7 (2026-10-28 operator query) — dushiquan's whole westbound last
+  column is ~30 min early, anchored to the OLD 环球度假区 last departure
+  22:29. The last train from 环球度假区 is 22:59 (Wikipedia 环球度假区站,
+  ivjn, gzhphb dt_31, Railbox — 4 sources vs dushiquan's 22:29), a FULL
+  train to 北京西站， so every intermediate westbound last shifts ~30 min
+  later (e.g. 湾子 00:05, 菜市口 23:58, 双井 23:43, 高楼金 23:04).
+  Eastbound short-turns to 高楼金 (23:14 from 北京西站） are not used.
+- **8** (35/36; 安贞门 omitted): dushiquan; 大红门 from Wikipedia
+  (05:37/23:47, 05:24/23:19; opened 2025-11-08). 中国美术馆 north-first
+  05:26 is CORRECT (Wikipedia 中国美术馆站: 往朱辛庄 05:26/23:41,
+  往瀛海 05:16/23:26 — exact match to dushiquan; the "sequence implies
+  ~05:46" suspicion was wrong). Southbound depot-start firsts 04:39–04:58
+  (回龙观东大街–奥林匹克公园） kept as-is.
+- **9** (13/13): dushiquan.
+- **10** (44/44, loop 内环/外环）: dushiquan (full-loop lasts). FLAG:
+  Wikipedia short-turns run later (内环往成寿寺, 外环往车道沟 — e.g.
+  团结湖 23:30 vs dushiquan full-loop 23:06; 长春桥 内环往巴沟 00:12 /
+  内环往成寿寺 22:51; 大红门 内环往巴沟 23:32 / 外环往车道沟 23:17)
+  but only a few stations have Wikipedia short-turn values, so the file
+  uses dushiquan's complete table. 团结湖 外环 last 23:42 breaks
+  monotonicity by 1 min (Wikipedia says 23:44).
+- **11** (3/3): ivjn Line 11 + Railbox full weekday timetable (107
+  trains) — 新首钢 往金安桥 05:28/22:18, 北辛安 05:31/22:21 and
+  05:44/22:34, 金安桥 往新首钢 05:41/22:31. This REPLACES dushiquan /
+  gzhphb / Wikipedia (05:58/21:56), which is an older timetable —
+  Railbox's full departure list proves trains run at 05:28/05:38/05:48
+  and up to 22:18. Dirs are the app termini 金安桥/新首钢 (模式口 is
+  not in the app).
+- **12** (19/19): Wikipedia station pages for all 19 (coherent in both
+  directions with the order …北太平庄, 马甸桥, 安华桥, 安贞桥, 和平西桥,
+  光熙门…). Wayschina DROPPED (termini 22:50 both ends vs official
+  东坝北 22:30 / 四季青桥 23:25). 蓟门桥: 往四季青桥 05:32/23:05 from
+  Railbox; 往东坝北 06:08/23:41 from the bendibao index (fits Wikipedia
+  neighbours 大钟寺 06:06/23:39 → 蓟门桥 06:08/23:41 → 北太平庄
+  06:11/23:44 exactly). Depot-entry firsts kept (三元桥往四季青桥 05:12,
+  东坝西往东坝北 05:14, etc. — 东坝车辆段出入段线 connects at 东坝西）.
+  安华桥 Line 8 keeps dushiquan (Wikipedia Line 8 lasts there are ~35 min
+  early and break coherence — Wikipedia Line 8 suspect at that station).
+- **13** (17/18; 龙泽西 omitted): dushiquan. Runtime calibration: first-
+  train runtime ~55–60 min matches dushiquan lasts; wayschina (~69 min)
+  rejected. Confirmed by Wikipedia at 大钟寺 and 光熙门 (exact matches).
+  霍营 first 05:00 both dirs (回龙观 depot-start).
+- **13X = 地铁18号线** (8/8; app's 8 of the real 11 — 上地软件园,
+  东北旺, 龙泽西 not in app): Wikipedia for 7 stations; wayschina lasts
+  are ~11 min late toward 马连洼 and 1–4 min late toward 天通苑东, so
+  Wikipedia replaces wayschina wherever available. Depot-start firsts
+  kept (霍营东 往马连洼 05:09 — confirmed by beijing.gov.cn 2025-12-28,
+  小辛庄停车场出入线接入霍营东东咽喉； 天通苑 往马连洼 05:26,
+  回龙观西大街 往马连洼 05:17, 回龙观东大街 往马连洼 05:11).
+  Short-turn lasts to 霍营东 (马连洼 23:19, 回龙观西大街 23:33,
+  回龙观东大街 23:38) not used.
+- **14** (33/33): dushiquan; 望京 from Wikipedia (firsts 05:17/06:05)
+  with 往善各庄 last from wayschina (23:57 — Wikipedia 23:15 rejected,
+  inconsistent with neighbours 阜通 23:46 / 东湖渠 23:51) and 往张郭庄
+  last Wikipedia 22:47. FLAG: dushiquan neighbours imply 望京 往张郭庄
+  first ~05:01 and 往善各庄 first ~06:13, but Wikipedia gives 05:17/06:05
+  — possibly 望京-start trains (a Line 14 storage track sits at the
+  platform's north end).
+- **15** (20/20): dushiquan; 望京 from Wikipedia (05:16/22:49,
+  06:03/23:36 — matches dushiquan interpolation exactly). Bendibao
+  Line 15 is internally scrambled; do not use as primary.
+- **16** (30/30): bendibao xl_665 (coherent; matches Wikipedia at
+  5 stations).
+- **17** (20/20): ivjn operator timetable (full 20 stations). Dushiquan's
+  Line 17 is STALE (7 southern stations only, pre-2025-12-27 mid-section
+  opening: 嘉会湖 first 05:30 vs ivjn 05:19; southbound lasts ~47 min too
+  early — old 十里河-terminus times).
+- **19** (10/10): dushiquan (6 stations) + Wikipedia/bendibao for the 4
+  late-opening stations: 北太平庄 (05:55/23:50, 05:31/23:11, Wikipedia),
+  平安里 (05:49/23:44, 05:37/23:17, Wikipedia), 太平桥 (05:46/23:41,
+  05:41/23:21, bendibao xl_670 — lasts match wayschina exactly),
+  景风门 (05:39/23:34, 05:47/23:27, bendibao + gzhphb + wayschina).
+  Bendibao Line 19 is WRONG for 北太平庄 (05:32/22:42, 05:19/23:19 vs
+  Wikipedia 05:31/23:11, 05:55/23:50) and for 新宫 (05:32/23:12 vs
+  correct 05:30/23:25) — use it ONLY for 太平桥/景风门 firsts. FLAG:
+  景风门 往新宫 first 05:47 equals dushiquan 草桥 05:47 (0 min for the
+  2.68 km leg); the bendibao table is internally coherent (牛街 05:43 →
+  景风门 05:47 → 草桥 05:51) but dushiquan says 草桥 05:47 — a 4-min
+  discrepancy on 草桥 往新宫 first, unresolved. The same 2-min tension
+  affects 太平桥 往新宫 first 05:41 vs dushiquan 牛街 05:41.
+- **AP** (5/5): dushiquan. 3号航站楼 both dirs 06:20/22:50 (same loop train).
+- **CP** (20/20): dushiquan; 朱房北 from Wikipedia (05:35/23:36,
+  05:19/23:35 — replaces wayschina lasts 23:14/23:00, ~22–35 min early);
+  蓟门桥 往昌平西山口 05:21/23:21 and 昌平西山口 往蓟门桥 05:00/22:51
+  from beijing.gov.cn (official). Wayschina CP lasts are stale — do not
+  use. FLAG: 清河站 往昌平西山口 first 05:21 and 生命科学园 north-first
+  05:29 are depot-start outliers vs the through-train sequence (朱房北
+  05:35 → 清河站 ~05:37); kept as sourced.
+- **DAX** (3/3): firsts dushiquan (06:00 both ends); lasts wayschina
+  (大兴机场 往草桥 23:00, confirmed by gzhphb + bendibao index).
+  草桥往草桥 22:49 in dushiquan is an arrival → null.
+- **FS** (24/24, combined 房山线+燕房线）: dushiquan FS (114) + FS_YANFANG
+  (117) merged into dirs 燕山/东管头南 (房山-section 往燕山 = FS
+  往阎村东 values; 阎村东 往燕山 05:05/22:30 from YANFANG, 往东管头南
+  05:03/22:19 from FS; 燕山 terminus 往东管头南 05:30/22:55; 东管头南
+  terminus 往燕山 05:47/23:14). 良乡大学城 (06:22/23:49, 05:07/22:30)
+  and 阎村 (05:09/22:34, 05:46/23:11) from Wikipedia.
+- **S1** (7/7): dushiquan. 上岸 not in app — not emitted.
+- **T1** (13/16; 经海路/同济南路/荣京东街 omitted — YZ only): dushiquan
+  (13 stations, plain app names). Gzhphb T1 times are for the full
+  老观里–定海园 line, not the app's 13 stations.
+- **XJ** (5/5): dushiquan; 植物园 renamed to 国家植物园； 万安 dropped
+  (not in stations.json / not in app XJ routes).
+- **YZ** (14/14): dushiquan; confirmed by Wikipedia 经海路站 (exact
+  match). Wayschina YZ is inconsistent (columns/values ~40 min off) —
+  ignored. ivjn YZ is 1 min earlier — ignored.
+
+## Gaps (unresolved — values are null in bj.json)
+
+- **文华路 / 13X 往天通苑东 first**: MISSING. Wikipedia 文华路站 shows
+  no times; Railbox's `direction` parameter is ignored (both directions
+  return the 往马连洼 timetable); no Moovit/bendibao per-station value
+  found. Neighbour interpolation (NOT emitted) would be ~05:55
+  (回龙观西大街 05:53 → 文华路 → 回龙观东大街 05:58). The last
+  (23:08) is from wayschina — the only source; wayschina eastbound lasts
+  run 1–4 min late on 13X, so the true last is likely ~23:05.
+- **红庙, 龙泽西**: no entry at all (no service on their app line — see
+  above). No further fetch will fix these unless the app's routes change.
+- **潞阳**: no entry (no line in `routes.json`).
+
+## Working files (not part of the deliverable)
+
+- `/tmp/bj_data.py` — transcribed data (`DATA[line][station] =
+  {dir: (first, last)}`, `None` = direction does not run) plus
+  `OVERRIDE[line][station][dir] = (first, last)` (a `None` inside a tuple
+  = keep DATA value for first / unknown for last). All tiebreak decisions
+  are recorded inline as comments.
+- `/tmp/build_bj.py` — build script (reads routes.json + stations.json +
+  bj_data.py; applies the FS merge, the XJ rename, the terminus-null rule,
+  and drops non-routes lines/stations and the six app-vs-reality pairs;
+  validates and prints the coverage report).
+
+## Addendum 2026-11-29 — Line 6 east terminus 潞城 → 潞阳
+
+The Line 6 southern extension （潞城—潞阳） opened 2025-12-27; 潞阳 is the
+current east terminus. `routes.json` / `routes_geo.json` / `stations.json`
+already carry 潞阳 as the last Line 6 station (Beijing 421 includes it),
+but `bj.json` still named the eastbound direction 潞城 (35 entries) and had
+no 潞阳 entry — so Siri and the web timetable page said 「往潞城方向」.
+
+Fix applied 2026-11-29 (local, metro-ios-native): all 35 Line 6
+`"dir": "潞城"` renamed to `"dir": "潞阳"` (times unchanged — eastbound
+departures at existing stations are unaffected by the one-stop extension);
+潞阳 added with both directions `first: null, last: null` (westbound times
+unsourced — gap; eastbound is the outward terminus direction). 潞城's
+eastbound entry is now `{dir: 潞阳， null, null}`: the direction runs but
+its first/last from 潞城 are unsourced, so Siri/web skip it rather than
+invent times. Westbound first/last times at 潞城 and westward were sourced
+pre-extension (trains originated at 潞城） and may have shifted now that
+trains originate at 潞阳 — NOT re-verified; needs a post-2025-12-27 source
+（北京地铁官网 / dushiquan Line 6 page re-read) for: 潞阳 westbound
+first/last, 潞城 eastbound first/last, and confirmation of Line 6
+westbound times network-wide. bj.json now 416 stations.
+
+Follow-up 2026-11-29 (same day): 潞阳 westbound and 潞城 eastbound
+first/last filled from the operator's station pages (bjsubway.com,
+checked 2026-11-29; 潞阳 page:
+`https://www.bjsubway.com/mobile/station/detail.html?loc=150996559`):
+潞阳往金安桥 first 05:29, full-train last 22:44 (short-turn to
+海淀五路居 last 23:24 NOT used — full-train-only rule); 潞城往潞阳
+first 05:22, full-train last 23:51. 潞阳 eastbound stays null/null
+(terminus arrivals → null, cf. 苹果园/金安桥）. Cross-check: 潞城
+westbound existing 04:51/22:48 vs official 04:49/22:48 (+short-turn
+23:28) — last matches the full-train value exactly; first differs by
+2 min, left as-is pending the network-wide westbound re-verification
+above. Firsts at both stations are depot-start values (non-monotonic
+vs neighbours, same pattern as 慈寿寺/草房 — kept as sourced).

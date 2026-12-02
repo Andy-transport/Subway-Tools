@@ -1,0 +1,122 @@
+[
+ {
+  "n": "城南",
+  "py": "chengnan",
+  "ini": "cn",
+  "x": 360,
+  "y": 925,
+  "en": "Chengnan"
+ },
+ {
+  "n": "恩泽医院",
+  "py": "enzeyiyuan",
+  "ini": "ezyy",
+  "x": 245,
+  "y": 450,
+  "en": "Enze Yiyuan"
+ },
+ {
+  "n": "国博中心",
+  "py": "guobozhongxin",
+  "ini": "gbzx",
+  "x": 360,
+  "y": 310,
+  "en": "Guobo Zhongxin"
+ },
+ {
+  "n": "汇川王",
+  "py": "huichuanwang",
+  "ini": "hcw",
+  "x": 255,
+  "y": 680,
+  "en": "Huichuanwang"
+ },
+ {
+  "n": "汇丰路",
+  "py": "huifenglu",
+  "ini": "hfl",
+  "x": 360,
+  "y": 370,
+  "en": "Huifeng Lu"
+ },
+ {
+  "n": "锦泰",
+  "py": "jintai",
+  "ini": "jt",
+  "x": 290,
+  "y": 410,
+  "en": "Jintai"
+ },
+ {
+  "n": "九龙大道",
+  "py": "jiulongdadao",
+  "ini": "jldd",
+  "x": 335,
+  "y": 760,
+  "en": "Jiulong Dadao"
+ },
+ {
+  "n": "南屏",
+  "py": "nanping",
+  "ini": "np",
+  "x": 360,
+  "y": 870,
+  "en": "Nanping"
+ },
+ {
+  "n": "台州火车站",
+  "py": "taizhouhuochezhan",
+  "ini": "tzhcz",
+  "x": 290,
+  "y": 220,
+  "en": "Taizhou Huochezhan"
+ },
+ {
+  "n": "台州汽车南站",
+  "py": "taizhouqichenanzhan",
+  "ini": "tzqcnz",
+  "x": 245,
+  "y": 510,
+  "en": "Taizhou Qiche Nanzhan"
+ },
+ {
+  "n": "万昌路",
+  "py": "wanchanglu",
+  "ini": "wcl",
+  "x": 360,
+  "y": 815,
+  "en": "Wanchang Lu"
+ },
+ {
+  "n": "温岭第一人民医院",
+  "py": "wenlingdiyirenminyiyuan",
+  "ini": "wldyrmyy",
+  "x": 295,
+  "y": 720,
+  "en": "Wenling Diyi Renmin Yiyuan"
+ },
+ {
+  "n": "温岭火车站",
+  "py": "wenlinghuochezhan",
+  "ini": "wlhcz",
+  "x": 245,
+  "y": 630,
+  "en": "Wenling Huochezhan"
+ },
+ {
+  "n": "学院路",
+  "py": "xueyuanlu",
+  "ini": "xyl",
+  "x": 335,
+  "y": 265,
+  "en": "Xueyuan Lu"
+ },
+ {
+  "n": "泽国",
+  "py": "zeguo",
+  "ini": "zg",
+  "x": 245,
+  "y": 570,
+  "en": "Zeguo"
+ }
+]
