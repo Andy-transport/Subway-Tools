@@ -60,8 +60,8 @@
       "id": "sy6",
       "source": "沈阳轨道交通",
       "source_en": "Shenyang Metro",
-      "summary": "在建，预计2027年开通。",
-      "summary_en": "Under construction, expected to open in 2027.",
+      "summary": "6号线一期全长约34.51公里、共设29座地下车站（含14座换乘站），2020年12月26日开工，北起皇姑区鸭绿江北街站、南至苏家屯区沙柳路站，途经北塔、沈阳大学、中街、南塔、市图书馆、长白岛、浑河站、雪松路等站，串联皇姑、沈河、和平、苏家屯四区。目前全线仍在建设中，尚未进入试运行，仍按计划推进，预计2027年开通；开通后将提升沈阳南北向通行效率，并与多条既有线路换乘。沿线文萃路站已正式更名为自动化所机器人中心站，乘客请以最新站名为准。",
+      "summary_en": "Line 6 Phase 1 runs about 34.51 km with 29 underground stations (including 14 interchanges); construction began on 26 December 2020. It runs from Yalujiangbeijie in Huanggu District in the north to Shaliulu in Sujiatun District in the south, via Beita, Shenyang Daxue, Zhongjie, Nanta, Shitushuguan, Changbaidao, Hunhezhan and Xuesonglu, linking the Huanggu, Shenhe, Heping and Sujiatun districts. The line is still under construction and has not yet entered trial operation; it remains on schedule for a 2027 opening, after which it will improve north–south travel in Shenyang and interchange with several existing lines. Wencuilu station on the line has been formally renamed Zidonghuasuo Jiqiren Zhongxin (Automation Institute Robot Centre); passengers should follow the latest station name.",
       "title": "沈阳6号线预计2027年开通",
       "title_en": "Shenyang Line 6 expected to open in 2027"
     },
@@ -73,8 +73,8 @@
       "id": "sy9",
       "source": "沈阳轨道交通",
       "source_en": "Shenyang Metro",
-      "summary": "在建，预计2027年开通。",
-      "summary_en": "Under construction, expected to open in 2027.",
+      "summary": "9号线二期为既有9号线的东延段，自建筑大学站向东延伸，全长约7.72公里、设5座车站。目前工程仍在建设中，尚未进入试运行，仍按计划推进，预计2027年开通。开通后将进一步扩大9号线服务范围，方便东部片区市民出行；官方尚未公布具体开通日期。",
+      "summary_en": "Line 9 Phase 2 is the eastward extension of the existing Line 9 from Jianzhu Daxue station, running about 7.72 km with 5 stations. The project is still under construction and has not yet entered trial operation; it remains on schedule for a 2027 opening. Once open it will widen Line 9's coverage and ease travel for residents in the city's east; no exact opening date has been announced yet.",
       "title": "沈阳9号线二期预计2027年开通",
       "title_en": "Shenyang Line 9 Phase 2 expected to open in 2027"
     },
@@ -300,5 +300,5 @@
       "title_en": "Changchun Line 1 south extension enters trial operation; first section expected by year-end"
     }
   ],
-  "updated": "2026-12-02"
+  "updated": "2026-12-03"
 }
