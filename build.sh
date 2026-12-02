@@ -220,46 +220,35 @@ mkdir -p "$APPEX_DIR"
 # via _NSExtensionMain lets ExtensionFoundation set up the extension
 # host/main-queue context first and then invoke the @main type.
 # Do not drop the -e.
-# Legacy INIntent widget configuration (2026-12-02): generate the
-# SelectWidgetStation intent code from the checked-in
-# .intentdefinition. The generated Swift is compiled into BOTH
-# the widget appex below (IntentConfiguration) and the separate
-# WidgetIntents.appex (INExtension options handler, step 2d).
-# FAIL THE BUILD if generation produces nothing — a widget whose
-# intent class is missing must never ship. The full-flag
-# invocation mirrors Xcode's CompileIntents log line; if a flag
-# is rejected by this toolchain, retry with the minimal set and
-# then fail loudly with the tool's own usage in the log.
-mkdir -p build/intents-gen
-if ! xcrun intentscompiler --generate-code \
-    --input app/LiveActivity/WidgetConfig.intentdefinition \
-    --output build/intents-gen \
-    --language Swift \
-    --class-prefix "" \
-    --sdk-root "$SDK_ROOT" \
-    --deployment-target 16.1 \
-    --module-name Metro; then
-  echo "intentscompiler full-flag invocation failed; retrying with minimal flags" >&2
-  xcrun intentscompiler --generate-code \
-    --input app/LiveActivity/WidgetConfig.intentdefinition \
-    --output build/intents-gen \
-    --language Swift \
-    || { echo "ERROR: intentscompiler failed" >&2; xcrun intentscompiler --help >&2 || true; exit 1; }
-fi
-ls build/intents-gen/*.swift >/dev/null 2>&1 || { echo "ERROR: intentscompiler produced no Swift in build/intents-gen" >&2; ls -la build/intents-gen >&2; exit 1; }
-echo "intentscompiler generated:"
-ls build/intents-gen
+# Legacy INIntent widget configuration (2026-12-02): the
+# SelectWidgetStation intent code is HAND-WRITTEN and checked
+# in at app/LiveActivity/SelectWidgetStationIntent.swift (the
+# intentscompiler-equivalent output for
+# WidgetConfig.intentdefinition). Build #243 proved this CI
+# runner's Xcode has no intentscompiler ("unable to find
+# utility intentscompiler"), so generating at build time is
+# impossible here; the checked-in file is compiled into BOTH
+# the widget appex below (IntentConfiguration) and the
+# separate WidgetIntents.appex (INExtension options handler,
+# step 2d), and joins the 2c const-values harvest.
 xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.1 -O -parse-as-library -application-extension \
   -Xlinker -application_extension \
   -Xlinker -e -Xlinker _NSExtensionMain \
   -module-name Metro \
   -framework SwiftUI -framework WidgetKit -framework ActivityKit -framework AppIntents -framework Intents \
-  app/LiveActivity/TripAttributes.swift app/LiveActivity/LiveActivityWidget.swift app/LiveActivity/WidgetData.swift app/LiveActivity/FirstLastTrainWidget.swift app/LiveActivity/FirstLastConfigurableWidget.swift build/intents-gen/*.swift \
+  app/LiveActivity/TripAttributes.swift app/LiveActivity/LiveActivityWidget.swift app/LiveActivity/WidgetData.swift app/LiveActivity/FirstLastTrainWidget.swift app/LiveActivity/FirstLastConfigurableWidget.swift app/LiveActivity/SelectWidgetStationIntent.swift \
   -o "$APPEX_DIR/LiveActivityWidget"
 cp app/LiveActivity/LiveActivity-Info.plist "$APPEX_DIR/Info.plist"
+# The system reads the intent definition (parameter display
+# names, dynamic-enumeration flags) from the widget appex
+# bundle to render the long-press edit panel; Xcode copies
+# the .intentdefinition into the target bundle, and build.sh
+# replaces the Xcode build, so copy it here too.
+cp app/LiveActivity/WidgetConfig.intentdefinition "$APPEX_DIR/"
 chmod +x "$APPEX_DIR/LiveActivityWidget"
 test -f "$APPEX_DIR/LiveActivityWidget" || { echo "ERROR: LiveActivityWidget.appex binary missing" >&2; exit 1; }
 test -f "$APPEX_DIR/Info.plist" || { echo "ERROR: LiveActivityWidget.appex Info.plist missing" >&2; exit 1; }
+test -f "$APPEX_DIR/WidgetConfig.intentdefinition" || { echo "ERROR: widget appex intentdefinition missing - edit panel would have no parameter metadata" >&2; exit 1; }
 # CI #196 proved -Xlinker -application_extension alone does NOT set
 # the bit with this toolchain (flags stayed 0x00200085 — swiftc/ld did
 # not propagate it). The code IS compiled with -application-extension
@@ -343,12 +332,13 @@ echo "== 2c. Widget button intent metadata (appex) =="
 mkdir -p build/obj-widget
 # FirstLastConfigurableWidget.swift (2026-12-02, INIntent route)
 # joins the harvest because LiveActivityWidget.swift's bundle
-# now references it; the intentscompiler output joins too or
-# the harvest compile cannot type-check either file.
-WIDGET_SOURCES="app/LiveActivity/TripAttributes.swift app/LiveActivity/LiveActivityWidget.swift app/LiveActivity/WidgetData.swift app/LiveActivity/FirstLastTrainWidget.swift app/LiveActivity/FirstLastConfigurableWidget.swift"
+# now references it; the hand-written intent code
+# (SelectWidgetStationIntent.swift, replacing intentscompiler
+# output — see 2b) joins too or the harvest compile cannot
+# type-check either file.
+WIDGET_SOURCES="app/LiveActivity/TripAttributes.swift app/LiveActivity/LiveActivityWidget.swift app/LiveActivity/WidgetData.swift app/LiveActivity/FirstLastTrainWidget.swift app/LiveActivity/FirstLastConfigurableWidget.swift app/LiveActivity/SelectWidgetStationIntent.swift"
 WIDGET_SOURCES_ABS=""
 for src in $WIDGET_SOURCES; do WIDGET_SOURCES_ABS="$WIDGET_SOURCES_ABS $ROOT/$src"; done
-for src in "$ROOT"/build/intents-gen/*.swift; do WIDGET_SOURCES_ABS="$WIDGET_SOURCES_ABS $src"; done
 (cd build/obj-widget && xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.1 -O -parse-as-library -application-extension -emit-const-values \
   -const-gather-protocols-list "$ROOT/Metro_const_extract_protocols.json" \
   -module-name Metro -c \
@@ -358,7 +348,6 @@ for src in "$ROOT"/build/intents-gen/*.swift; do WIDGET_SOURCES_ABS="$WIDGET_SOU
 ls -la build/obj-widget/*.swiftconstvalues || { echo "ERROR: widget const-values harvest produced no .swiftconstvalues in build/obj-widget" >&2; exit 1; }
 : > build/obj/widget-sources.txt
 for src in $WIDGET_SOURCES; do echo "$ROOT/$src" >> build/obj/widget-sources.txt; done
-for src in build/intents-gen/*.swift; do echo "$ROOT/$src" >> build/obj/widget-sources.txt; done
 : > build/obj/widget-constvals.txt
 for f in build/obj-widget/*.swiftconstvalues; do if [ -f "$f" ]; then echo "$ROOT/$f" >> build/obj/widget-constvals.txt; fi; done
 echo "-- widget source-file-list (build/obj/widget-sources.txt) --"
@@ -413,7 +402,7 @@ echo "== 2d. Widget intents extension (legacy INIntent options handler) =="
 # entry). Sources are deliberately minimal: the handler, the
 # index-only data reader (WidgetIntentData.swift — WidgetData
 # would drag SwiftUI/WidgetKit in via NextTrainEstimate), and
-# the intentscompiler output from 2b. timetable/index.json is
+# the hand-written intent code from 2b. timetable/index.json is
 # copied in step 3b next to the widget appex copy.
 INTENTS_APPEX_DIR="build/Payload/Subway Tools.app/PlugIns/WidgetIntents.appex"
 mkdir -p "$INTENTS_APPEX_DIR"
@@ -422,12 +411,16 @@ xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.1 -O -parse-as-library -app
   -Xlinker -e -Xlinker _NSExtensionMain \
   -module-name Metro \
   -framework Intents -framework Foundation \
-  app/LiveActivity/IntentHandler.swift app/LiveActivity/WidgetIntentData.swift build/intents-gen/*.swift \
+  app/LiveActivity/IntentHandler.swift app/LiveActivity/WidgetIntentData.swift app/LiveActivity/SelectWidgetStationIntent.swift \
   -o "$INTENTS_APPEX_DIR/WidgetIntents"
 cp app/LiveActivity/WidgetIntents-Info.plist "$INTENTS_APPEX_DIR/Info.plist"
+# Same intent definition as the widget appex (see 2b): the
+# options handler's intent metadata rides in this bundle too.
+cp app/LiveActivity/WidgetConfig.intentdefinition "$INTENTS_APPEX_DIR/"
 chmod +x "$INTENTS_APPEX_DIR/WidgetIntents"
 test -f "$INTENTS_APPEX_DIR/WidgetIntents" || { echo "ERROR: WidgetIntents.appex binary missing" >&2; exit 1; }
 test -f "$INTENTS_APPEX_DIR/Info.plist" || { echo "ERROR: WidgetIntents.appex Info.plist missing" >&2; exit 1; }
+test -f "$INTENTS_APPEX_DIR/WidgetConfig.intentdefinition" || { echo "ERROR: WidgetIntents.appex intentdefinition missing" >&2; exit 1; }
 python3 - "$INTENTS_APPEX_DIR/WidgetIntents" <<'PYEOF'
 import struct, sys
 path = sys.argv[1]
