@@ -1,0 +1,76 @@
+/* Glass components (2026-12-02, HyperOS-style glass system).
+   Tokens come from web/styles/variables.css (source of truth:
+   web/glass-tokens.json). Inlined into the offline page by
+   web/build_offline.py step I3 at the /*__GLASS_CSS__*/ marker.
+   All backdrop-filter rules are gated behind html.liquid-glass:
+   the switch in Settings (default OFF) controls the whole system.
+   OFF = plain translucent fills (no blur); ON = frosted glass.
+   The pre-existing .glass blur (26H05) is untouched by this file.
+   NEVER blur the line map: #svgDiv / #svg8 are guarded below. */
+
+/* Base (switch OFF): plain fills, borders, shadows — no blur. */
+.glass-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--glass-radius);
+  box-shadow: var(--glass-shadow);
+  color: var(--glass-text);
+}
+.glass-search {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--glass-search-radius);
+  box-shadow: var(--glass-shadow);
+  color: var(--glass-text);
+}
+.glass-button {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  box-shadow: var(--glass-shadow);
+  color: var(--glass-text);
+  transition: transform 0.15s ease;
+}
+.glass-button:active {
+  transform: scale(0.97);
+}
+.glass-panel {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--glass-panel-radius);
+  box-shadow: var(--glass-shadow);
+  color: var(--glass-text);
+}
+html.dark .glass-card,
+html.dark .glass-search,
+html.dark .glass-button,
+html.dark .glass-panel {
+  background: var(--glass-bg-dark);
+  border-color: var(--glass-border-dark);
+}
+
+/* Frosted (switch ON): the same surfaces gain backdrop blur. */
+html.liquid-glass .glass-card {
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+}
+html.liquid-glass .glass-search {
+  -webkit-backdrop-filter: blur(var(--glass-search-blur)) saturate(160%);
+  backdrop-filter: blur(var(--glass-search-blur)) saturate(160%);
+}
+html.liquid-glass .glass-button {
+  -webkit-backdrop-filter: blur(var(--glass-search-blur)) saturate(160%);
+  backdrop-filter: blur(var(--glass-search-blur)) saturate(160%);
+}
+html.liquid-glass .glass-panel {
+  -webkit-backdrop-filter: blur(var(--glass-panel-blur)) saturate(160%);
+  backdrop-filter: blur(var(--glass-panel-blur)) saturate(160%);
+}
+
+/* Line map must never blur: station names, line colours and
+   interchange marks would become unreadable. */
+#svgDiv,
+#svg8 {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

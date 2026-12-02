@@ -1,0 +1,22 @@
+/* Glass design tokens (2026-12-02, HyperOS-style glass system).
+   Single source of truth: web/glass-tokens.json in this repo.
+   Mirror: Subway-motion-Android lib/theme/glass_tokens.dart
+   (same values — keep in sync when the JSON changes).
+   Inlined into the offline page by web/build_offline.py step I3
+   at the /*__GLASS_CSS__*/ marker in template.html. */
+:root {
+  --glass-bg: rgba(255, 255, 255, 0.36);
+  --glass-bg-dark: rgba(28, 28, 30, 0.36);
+  --glass-border: rgba(255, 255, 255, 0.48);
+  --glass-border-dark: rgba(255, 255, 255, 0.22);
+  --glass-blur: 16px;
+  --glass-radius: 22px;
+  --glass-search-blur: 14px;
+  --glass-search-radius: 18px;
+  --glass-panel-blur: 22px;
+  --glass-panel-radius: 26px;
+  --glass-shadow: 0 12px 32px rgba(0, 40, 100, 0.18);
+  --glass-text: #252a35;
+  --glass-secondary: #858c9b;
+  --glass-primary: #3478f6;
+}
