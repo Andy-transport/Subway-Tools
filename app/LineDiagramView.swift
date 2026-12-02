@@ -495,6 +495,33 @@ struct LineDiagramView: View {
     /// normal at the station.
     private enum RingSide { case left, right, top, bottom }
 
+    /// Station-gap indices for the 4 direction arrowheads,
+    /// evenly spaced around the ring; each arrow sits at
+    /// the midpoint after station k (arc (k + 0.5) × P / n).
+    private func ringArrowIndices(_ n: Int) -> [Int] {
+        guard n > 0 else { return [] }
+        var out: [Int] = []
+        for k in [0, n / 4, n / 2, 3 * n / 4] where k < n && !out.contains(k) {
+            out.append(k)
+        }
+        return out
+    }
+
+    /// Stagger row (0/1) for top/bottom ring labels,
+    /// alternating by order along the ring; left/right
+    /// stations keep 0. Kept out of the GeometryReader
+    /// builder closure — a for loop there is a control-
+    /// flow statement the ViewBuilder rejects.
+    private func ringStaggers(sides: [RingSide]) -> [Int] {
+        var staggers = [Int](repeating: 0, count: sides.count)
+        var sideCount: [RingSide: Int] = [:]
+        for i in sides.indices where sides[i] == .top || sides[i] == .bottom {
+            staggers[i] = (sideCount[sides[i]] ?? 0) % 2
+            sideCount[sides[i]] = (sideCount[sides[i]] ?? 0) + 1
+        }
+        return staggers
+    }
+
     /// Transfer bar length; shorter on the top/bottom edges
     /// where vertical room is reserved for two label rows.
     private func ringBarLength(_ count: Int, side: RingSide) -> CGFloat {
@@ -548,12 +575,7 @@ struct LineDiagramView: View {
             // Stagger row for top/bottom labels (alternate by
             // order along the ring) and label widths from the
             // horizontal gap to same-side, same-row neighbours.
-            var staggers = [Int](repeating: 0, count: n)
-            var sideCount: [RingSide: Int] = [:]
-            for i in 0..<n where sides[i] == .top || sides[i] == .bottom {
-                staggers[i] = (sideCount[sides[i]] ?? 0) % 2
-                sideCount[sides[i]] = (sideCount[sides[i]] ?? 0) + 1
-            }
+            let staggers = ringStaggers(sides: sides)
             let topWidths: [CGFloat] = (0..<n).map { i in
                 guard sides[i] == .top || sides[i] == .bottom else { return 0 }
                 var gap = CGFloat.greatestFiniteMagnitude
