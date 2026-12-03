@@ -1,0 +1,16 @@
+{
+  "type": "nalvitool",
+  "size-h": 1,
+  "size-l": 4,
+  "group": true,
+  "layers": {
+    "layer1": [
+      {
+        "id": "g1",
+        "align": "center",
+        "elements": ["way@03.svg", "way@02.svg", "oth@A.svg", "oth@one.svg"]
+      }
+    ]
+  },
+  "definitions": {}
+}

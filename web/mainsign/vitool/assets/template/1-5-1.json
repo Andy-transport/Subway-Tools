@@ -1,0 +1,25 @@
+{
+  "type": "nalvitool",
+  "size-h": 1,
+  "size-l": 5,
+  "group": false,
+  "layers": {
+    "layer1": [
+      {
+        "id": "g1",
+        "align": "left",
+        "elements": ["way@02.svg", "oth@space.svg", "oth@space.svg", "oth@A.svg", "custom_1"]
+      }
+    ]
+  },
+  "definitions": {
+    "custom_1": {
+      "c-cn1": "中国人民革命",
+      "c-cn2": "军事博物馆",
+      "c-en1": "The Military Museum of",
+      "c-en2": "The Chinese People's Revolution",
+      "drct": "start",
+      "type": "textC"
+    }
+  }
+}

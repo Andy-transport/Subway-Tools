@@ -1,0 +1,33 @@
+{
+  "type": "nalvitool",
+  "size-h": 2,
+  "size-l": 5,
+  "group": true,
+  "layers": {
+    "layer1": [
+      {
+        "id": "g1",
+        "align": "left",
+        "elements": ["way@05.svg", "line@20.svg"]
+      }
+    ],
+    "layer2": [
+      {
+        "id": "g1",
+        "align": "left",
+        "elements": ["way@05.svg", "stn@24.svg"]
+      },
+      {
+        "id": "g2",
+        "align": "equidistant",
+        "elements": ["oth@yl.svg"]
+      },
+      {
+        "id": "g3",
+        "align": "right",
+        "elements": ["way@02.svg", "way@08.svg"]
+      }
+    ]
+  },
+  "definitions": {}
+}

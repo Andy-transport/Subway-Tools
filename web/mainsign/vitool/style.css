@@ -1,0 +1,3260 @@
+:root {
+    --metro-blue-bg: #092f52;
+    --bg-color2: #ffffff;
+    --tool-bg-color: #092f52;
+    --icon-clr: #00263b;
+
+    /* Mode A/B 动态配色变量 */
+    --mode-bg: #092f52;
+    --mode-item: #ffffff;
+    --mode-cls: #ffffff;
+    --mode-divider: #ffffff;
+    --mode-ydivider: #fff100;
+    --mode-clslight: #ffffff;
+    --mode-clsdark: #002538;
+    --mode-clsblue: #092f52;
+
+    /* 品牌色变量 */
+    --brand-color-vitool: #ad78eb;
+    --brand-gradient-start-vitool: #8a56dd;
+    --brand-gradient-end-vitool: #af80d2;
+    --brand-gradient-vitool: linear-gradient(to top,
+            var(--brand-gradient-start-vitool),
+            var(--brand-gradient-end-vitool));
+    --brand-border-vitool: #7549bc;
+
+    --brand-color-wall: #a35490;
+    --brand-gradient-start-wall: #843d79;
+    --brand-gradient-end-wall: #c46ea9;
+    --brand-gradient-wall: linear-gradient(to top, var(--brand-gradient-start-wall), var(--brand-gradient-end-wall));
+    --brand-border-wall: #683060;
+
+    --brand-color-stasign: #8787eb;
+    --brand-gradient-start-stasign: #7146c2;
+    --brand-gradient-end-stasign: #92a6fc;
+    --brand-gradient-stasign: linear-gradient(to top,
+            var(--brand-gradient-start-stasign),
+            var(--brand-gradient-end-stasign));
+    --brand-border-stasign: #5442ab;
+
+    --brand-color-staline: #66a1c8;
+    --brand-gradient-start-staline: #3a6894;
+    --brand-gradient-end-staline: #84c2db;
+    --brand-gradient-staline: linear-gradient(to top,
+            var(--brand-gradient-start-staline),
+            var(--brand-gradient-end-staline));
+    --brand-border-staline: #30587d;
+
+    --brand-color-trainlcd: #e2a213;
+    --brand-gradient-start-trainlcd: #9e8f04;
+    --brand-gradient-end-trainlcd: #ffb430;
+    --brand-gradient-trainlcd: linear-gradient(to top,
+            var(--brand-gradient-start-trainlcd),
+            var(--brand-gradient-end-trainlcd));
+    --brand-border-trainlcd: #7d6f03;
+
+    --brand-color-project: #67caae;
+    --brand-gradient-start-project: #43b1a2;
+    --brand-gradient-end-project: #8fdeb2;
+    --brand-gradient-project: linear-gradient(to top,
+            var(--brand-gradient-start-project),
+            var(--brand-gradient-end-project));
+    --brand-border-project: #399c8f;
+
+    /* 品牌渐变自动适配变量 (-appname) */
+    --brand-gradient-start-appname: var(--brand-gradient-start-vitool);
+    --brand-gradient-end-appname: var(--brand-gradient-end-vitool);
+    --brand-gradient-appname: linear-gradient(to top,
+            var(--brand-gradient-start-appname),
+            var(--brand-gradient-end-appname));
+    --brand-border-appname: var(--brand-border-vitool);
+}
+
+/* 根据 data-app 自动切换品牌渐变 (提高优先级至 html[data-app]) */
+html[data-app='wall'] {
+    --brand-gradient-start-appname: var(--brand-gradient-start-wall);
+    --brand-gradient-end-appname: var(--brand-gradient-end-wall);
+    --brand-border-appname: var(--brand-border-wall);
+}
+
+html[data-app='stasign'] {
+    --brand-gradient-start-appname: var(--brand-gradient-start-stasign);
+    --brand-gradient-end-appname: var(--brand-gradient-end-stasign);
+    --brand-border-appname: var(--brand-border-stasign);
+}
+
+html[data-app='staline'] {
+    --brand-gradient-start-appname: var(--brand-gradient-start-staline);
+    --brand-gradient-end-appname: var(--brand-gradient-end-staline);
+    --brand-border-appname: var(--brand-border-staline);
+}
+
+html[data-app='trainlcd'] {
+    --brand-gradient-start-appname: var(--brand-gradient-start-trainlcd);
+    --brand-gradient-end-appname: var(--brand-gradient-end-trainlcd);
+    --brand-border-appname: var(--brand-border-trainlcd);
+}
+
+html[data-app='project'] {
+    --brand-gradient-start-appname: var(--brand-gradient-start-project);
+    --brand-gradient-end-appname: var(--brand-gradient-end-project);
+    --brand-border-appname: var(--brand-border-project);
+}
+
+body[data-mode='B'] {
+    --mode-bg: #ffffff;
+    --mode-item: #002538;
+    --mode-cls: transparent;
+    --mode-divider: #002538;
+    --mode-ydivider: #002538;
+    --mode-clslight: #ffffff;
+    --mode-clsdark: #002538;
+    --mode-clsblue: #092f52;
+}
+
+body[data-mode='C'] {
+    --mode-bg: #222222;
+    --mode-item: #ffffff;
+    --mode-cls: #ffffff;
+    --mode-divider: #ffffff;
+    --mode-ydivider: #fff100;
+    --mode-clslight: #ffffff;
+    --mode-clsdark: #1a1a1a;
+    --mode-clsblue: #222222;
+}
+
+body[data-mode='D'] {
+    --mode-bg: #ffffff;
+    --mode-item: #1a1a1a;
+    --mode-cls: transparent;
+    --mode-divider: #222222;
+    --mode-ydivider: #222222;
+    --mode-clslight: #ffffff;
+    --mode-clsdark: #1a1a1a;
+    --mode-clsblue: #222222;
+}
+
+[data-theme='dark'] {
+    --bg-color2: #2b2b2b;
+    --tool-bg-color: #2b2b2b;
+    --icon-clr: #e5e8ea;
+}
+
+/* 暗色模式下加深模块阴影 */
+[data-theme='dark'] .canvas {
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+}
+
+[data-theme='dark'] .canvas.active {
+    box-shadow: 0 10px 50px rgba(0, 0, 0, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    /* 增加微弱边框辅助区分 */
+}
+
+/* 2. 基础布局与重置 */
+html {
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    /* 防止双重滚动条与视口横向撑大导致移动端断点失效 */
+    background-color: var(--bg-color, #f0f4f8);
+    /* --bg-color 由 tool-style.css 提供 */
+}
+
+.tool-header {
+    justify-content: space-between;
+    padding: 8px 20px;
+    align-items: center;
+    /* 桌面端垂直居中 */
+    display: flex;
+    /* 桌面端默认 Flex */
+    z-index: 9999 !important;
+    /* Must be below shadow overlays (10005) */
+}
+
+html[data-embedded='1'] .tool-header {
+    display: none !important;
+}
+
+/* 5. 智能版文字特效 (Smart Badge) - 从 vitool.css 迁移 */
+.smart-badge {
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    color: transparent;
+    font-size: 0.85em;
+    margin-left: 4px;
+    font-weight: bold;
+}
+
+.vitool-header .smart-badge {
+    background: var(--brand-gradient-appname);
+}
+
+/* 6. 下拉菜单 (Dropdown) - 从 vitool.css 迁移，供预留页面使用 */
+.dropdown {
+    position: relative;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+/* 顶部下拉菜单层级必须高于 header，但需低于阴影遮罩（视觉材质与边框交由 cgo_ui.css 管理） */
+.dropdown-content {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 100%;
+    min-width: 170px;
+    z-index: 10001;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-top: 8px;
+}
+
+.dropdown-divider {
+    height: 1px;
+    background-color: var(--border-color, #eee);
+    margin: 4px 0;
+}
+
+.dropdown-content::before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: 0;
+    width: 100%;
+    height: 10px;
+    background: transparent;
+}
+
+.dropdown-content a,
+.dropdown-content .dropdown-submenu-trigger,
+.dropdown-submenu-surface a {
+    color: var(--text-main, #333);
+    padding: 12px 16px;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    transition: background 0.2s;
+    text-align: left;
+}
+
+.dropdown-content a .btn-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.dropdown-content a:hover,
+.dropdown-content .dropdown-submenu-trigger:hover,
+.dropdown-content .dropdown-submenu-trigger[aria-expanded='true'],
+.dropdown-submenu-surface a:hover {
+    background-color: var(--btn-info-hover, #f5f5f7);
+}
+
+.dropdown-content.show {
+    display: block;
+}
+
+.header-right {
+    gap: 8px;
+    display: flex;
+    align-items: center;
+}
+
+.export-group {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+:root[header-mode='classic'] .tool-header.vitool-header,
+.tool-header.vitool-header {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    gap: 16px;
+    padding: 8px 16px !important;
+    overflow: visible !important;
+    z-index: 9999 !important;
+    /* Must be below shadow overlays (10005) */
+}
+
+/* 6. 顶栏布局、CGoUI 按钮规范与三档自适应工具栏 */
+.vitool-header .header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    min-width: 0;
+}
+
+.vitool-header .header-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    white-space: nowrap;
+    flex: 0 1 auto;
+    text-decoration: none;
+    color: inherit;
+}
+
+.vitool-header .header-logo {
+    width: 28px;
+    height: 28px;
+    max-height: 28px;
+    object-fit: contain;
+    flex-shrink: 0;
+    border-radius: 6px;
+}
+
+.vitool-header .app-title {
+    display: inline-flex;
+    align-items: center;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text-main);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.vitool-header .header-divider {
+    display: inline-block;
+    width: 0;
+    height: 20px;
+    border-left: 1px solid var(--border-color);
+    opacity: 0.85;
+    flex-shrink: 0;
+    align-self: center;
+}
+
+.vitool-header .header-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    font-size: 14px;
+    transition: background 0.2s;
+    text-align: left;
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: nowrap;
+}
+
+.vitool-header .header-toolbar-leading,
+.vitool-header .header-toolbar-trailing {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+}
+
+.vitool-header .header-tool-group {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.vitool-header .header-group-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+}
+
+.vitool-header .header-group-collapsed {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.vitool-header .export-group {
+    display: inline-flex;
+    align-items: center;
+}
+
+.vitool-header .header-tool-btn {
+    flex-shrink: 0;
+}
+
+/*
+ * 渐进式多档密度切换：
+ * full      -> 全部按钮显示文字标签
+ * compact-3 -> 第1组保留 #canvas-size-trigger、第2组保留 #scan-btn、第3组保留 #options-btn 标签
+ * compact-2 -> 优先隐藏第2组 #scan-btn 标签，保留 #canvas-size-trigger 与 #options-btn 标签
+ * compact-1 -> 继续隐藏第1组 #canvas-size-trigger 标签，仅保留 #options-btn 标签
+ * icon      -> 全部按钮隐藏文字标签（纯正方形图标）
+ * grouped   -> 折叠为三组下拉菜单触发器
+ */
+.vitool-header[data-toolbar-density='grouped'] .header-group-inline {
+    display: none !important;
+}
+
+.vitool-header[data-toolbar-density='grouped'] .header-group-collapsed:not([hidden]) {
+    display: inline-flex !important;
+}
+
+.vitool-header .btn-icon-only:not([hidden]),
+.vitool-header[data-toolbar-density='compact-3'] .header-group-inline .header-tool-btn:not([hidden]):not(:where(#canvas-size-trigger, #scan-btn, #options-btn)),
+.vitool-header[data-toolbar-density='compact-2'] .header-group-inline .header-tool-btn:not([hidden]):not(:where(#canvas-size-trigger, #options-btn)),
+.vitool-header[data-toolbar-density='compact-1'] .header-group-inline .header-tool-btn:not([hidden]):not(:where(#options-btn)),
+.vitool-header[data-toolbar-density='icon'] .header-group-inline .header-tool-btn:not([hidden]),
+.vitool-header[data-toolbar-density='grouped'] .header-group-trigger:not([hidden]) {
+    width: 34px !important;
+    min-width: 34px !important;
+    max-width: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    aspect-ratio: 1 / 1;
+    flex: 0 0 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+}
+
+.vitool-header [hidden],
+.vitool-header .header-native-select-proxy {
+    display: none !important;
+}
+
+.vitool-header[data-toolbar-density='compact-3'] .header-group-inline .header-tool-btn:not(:where(#canvas-size-trigger, #scan-btn, #options-btn)) :is(.btn-label, .btn-caret),
+.vitool-header[data-toolbar-density='compact-2'] .header-group-inline .header-tool-btn:not(:where(#canvas-size-trigger, #options-btn)) :is(.btn-label, .btn-caret),
+.vitool-header[data-toolbar-density='compact-1'] .header-group-inline .header-tool-btn:not(:where(#options-btn)) :is(.btn-label, .btn-caret),
+.vitool-header[data-toolbar-density='icon'] .header-group-inline .header-tool-btn :is(.btn-label, .btn-caret) {
+    display: none !important;
+}
+
+.vitool-header .btn-icon-only cgo-icon,
+.vitool-header[data-toolbar-density='compact-3'] .header-group-inline .header-tool-btn:not(:where(#canvas-size-trigger, #scan-btn, #options-btn)) cgo-icon,
+.vitool-header[data-toolbar-density='compact-2'] .header-group-inline .header-tool-btn:not(:where(#canvas-size-trigger, #options-btn)) cgo-icon,
+.vitool-header[data-toolbar-density='compact-1'] .header-group-inline .header-tool-btn:not(:where(#options-btn)) cgo-icon,
+.vitool-header[data-toolbar-density='icon'] .header-group-inline .header-tool-btn cgo-icon,
+.vitool-header[data-toolbar-density='grouped'] .header-group-trigger cgo-icon {
+    margin: 0 !important;
+}
+
+.vitool-header .header-tool-btn .btn-caret {
+    opacity: 0.7;
+    margin-left: 2px;
+    transition: transform var(--dur-fast, 140ms) ease;
+}
+
+.vitool-header .dropdown.is-open .btn-caret,
+.vitool-header .dropdown:has(.dropdown-content.show) .btn-caret {
+    transform: rotate(180deg);
+}
+
+.vitool-header .btn[aria-pressed='true'] {
+    background-color: var(--primary-color, #006098) !important;
+    color: #ffffff !important;
+    box-shadow: 0 1px 3px rgba(0, 96, 152, 0.28);
+}
+
+.vitool-header .btn[aria-pressed='true']:hover {
+    background-color: var(--primary-hover, #004f80) !important;
+}
+
+.vitool-header .dropdown-content {
+    z-index: 10001;
+}
+
+.vitool-header .header-mode-dropdown {
+    top: calc(100% + 6px);
+    bottom: auto;
+    right: 0;
+    min-width: 210px;
+}
+
+.vitool-header .dropdown-scroll-body {
+    position: relative;
+    z-index: 3;
+    max-height: min(360px, calc(100dvh - 96px));
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.vitool-header .dropdown-section-label {
+    padding: 6px 12px 4px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-light);
+    letter-spacing: 0.02em;
+    user-select: none;
+}
+
+.vitool-header .dropdown-item.is-selected,
+.vitool-header .dropdown-content a.is-selected {
+    background-color: color-mix(in srgb, var(--primary-color, #006098) 12%, transparent);
+    color: var(--primary-color, #006098);
+    font-weight: 600;
+}
+
+.vitool-header .dropdown-item.is-selected::after,
+.vitool-header .dropdown-content a.is-selected::after {
+    content: '✓';
+    margin-left: auto;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.vitool-header .dropdown-item.permission-disabled,
+.vitool-header .dropdown-content a.permission-disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.vitool-header .dropdown-submenu-toggle .dropdown-submenu-caret {
+    margin-left: auto;
+    opacity: 0.6;
+    transition: transform var(--dur-fast, 140ms) ease;
+}
+
+.vitool-header .dropdown-submenu-toggle[aria-expanded='true'] .dropdown-submenu-caret {
+    transform: rotate(180deg);
+}
+
+.vitool-header .dropdown-submenu-panel {
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+    margin: 2px 0 4px;
+    padding: 4px 0 4px 10px;
+    border-left: 1px solid var(--border-color);
+}
+
+.vitool-header .dropdown-submenu-panel.is-open {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.vitool-header .dropdown-submenu-panel.is-grid {
+    display: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    padding: 6px;
+    border-left: none;
+}
+
+.vitool-header .dropdown-submenu-panel.is-grid.is-open {
+    display: grid;
+}
+
+.vitool-header .dropdown-submenu-panel.is-grid .dropdown-item {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    padding: 8px 4px;
+    gap: 4px;
+    font-size: 11px;
+}
+
+.vitool-header .dropdown-submenu-panel.is-vertical.is-open {
+    align-items: stretch;
+    gap: 2px;
+}
+
+/* 7. 右键菜单 (Context Menu) - 适配主题 (从 vitool.css 迁移) */
+.context-menu {
+    position: fixed;
+    background: var(--card-bg);
+    /* 随主题 */
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    display: none;
+    z-index: 20000;
+    padding: 6px;
+    min-width: 156px;
+    color: var(--text-main);
+}
+
+.context-menu.show {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.menu-group-buttons {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 0 4px;
+}
+
+.menu-group-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1.1rem;
+    padding: 6px;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-main);
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+.menu-group-btn:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: -2px;
+}
+
+.menu-group-btn svg {
+    width: 1em;
+    height: 1em;
+    stroke: currentColor;
+    fill: none;
+    display: block;
+}
+
+.menu-group-btn:hover:not(:disabled) {
+    background-color: var(--btn-info-hover);
+}
+
+.menu-group-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.menu-group-btn.selected {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.menu-group-btn.selected:hover {
+    background-color: var(--primary-color);
+    filter: brightness(1.1);
+}
+
+/* 通用分段单选按钮组（与右键菜单 .menu-group-buttons 同源视觉体系） */
+.segmented-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.dialog-row.segmented-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.segmented-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-light);
+    white-space: nowrap;
+    user-select: none;
+}
+
+.dialog-row.segmented-row .segmented-label {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.menu-group-buttons.is-segmented {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-color);
+}
+
+.menu-group-buttons.is-segmented .menu-group-btn {
+    flex: 0 1 auto;
+    min-width: 32px;
+    min-height: 30px;
+    padding: 5px 9px;
+    border-radius: 4px;
+    font-size: 1rem;
+    gap: 5px;
+    white-space: nowrap;
+}
+
+.menu-group-buttons.is-segmented .menu-group-btn.has-text {
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 5px 12px;
+}
+
+@media (pointer: coarse),
+(max-width: 640px) {
+    .menu-group-buttons.is-segmented .menu-group-btn {
+        min-width: 36px;
+        min-height: 34px;
+        padding: 6px 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .menu-group-btn {
+        transition: none;
+    }
+}
+
+.menu-separator {
+    height: 1px;
+    background-color: var(--border-color);
+    margin: 2px 0;
+}
+
+.menu-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-light);
+    padding: 2px 8px 0;
+    user-select: none;
+    letter-spacing: 0.02em;
+}
+
+.menu-item {
+    padding: 8px 12px;
+    background: none;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+    color: var(--text-main);
+    /* 随主题 */
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+/* 菜单项图标也需要适配颜色 */
+.menu-icon svg {
+    width: 1em;
+    height: 1em;
+    fill: currentColor;
+    vertical-align: -0.15em;
+    pointer-events: none;
+}
+
+.menu-item:hover:not(:disabled) {
+    background-color: var(--btn-info-hover);
+}
+
+.menu-item:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.remove-btn {
+    color: #dc3545;
+}
+
+/* 3. 主内容区域基础布局 (从 vitool.css 迁移，供预留页面使用) */
+.main-container {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    position: relative;
+    background-color: var(--bg-color);
+}
+
+/* 4. 状态底栏 (从 vitool.css 迁移，供预留页面使用) */
+.status-bar {
+    height: calc(30px + env(safe-area-inset-bottom));
+    box-sizing: border-box;
+    padding-bottom: calc(2px + env(safe-area-inset-bottom));
+    background-color: var(--panel-bg);
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-left: 20px;
+    padding-right: 20px;
+    font-size: 0.72rem;
+    color: var(--text-light);
+    z-index: 1000;
+    flex-shrink: 0;
+}
+
+.status-left {
+    display: flex;
+    align-items: center;
+}
+
+.status-item {
+    white-space: nowrap;
+}
+
+#status-filename {
+    color: var(--text-main);
+    font-weight: 500;
+}
+
+.status-divider {
+    margin: 0 10px;
+    color: var(--border-color);
+    opacity: 0.6;
+}
+
+.status-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.status-window-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 22px;
+    padding: 0 9px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background: var(--btn-info-bg);
+    color: var(--text-main);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+        background-color 0.16s ease,
+        border-color 0.16s ease,
+        color 0.16s ease,
+        box-shadow 0.16s ease;
+}
+
+.status-window-btn:hover {
+    background: var(--btn-info-hover);
+    border-color: color-mix(in srgb, var(--primary-color) 45%, var(--border-color));
+}
+
+.status-window-btn:active {
+    transform: translateY(0.5px);
+}
+
+.status-window-btn.is-open {
+    background: color-mix(in srgb, var(--primary-color) 14%, var(--btn-info-bg));
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+.status-window-btn cgo-icon {
+    flex-shrink: 0;
+}
+
+/* ========================================
+7. 偏好设置内容样式 (Settings Panel inside CGoWM Dialog, aligned with map)
+======================================== */
+.settings-body {
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.cgowm-window.settings-cgowm-dialog[data-mode='modal'] {
+    width: min(94vw, var(--cwm-modal-width, 580px)) !important;
+    max-height: 88vh;
+    max-height: 88dvh;
+    border-radius: var(--radius-lg, 14px);
+    border: 1px solid var(--divider, var(--border-color, #dee2e6));
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+    background: var(--panel-bg, #ffffff);
+    overflow: visible;
+}
+
+.cgowm-window.settings-cgowm-dialog>.cgowm-titlebar {
+    display: none !important;
+}
+
+.cgowm-window.settings-cgowm-dialog>.cgowm-content {
+    padding: 0;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    container-type: normal;
+}
+
+/* 偏好设置模态弹窗通用样式已收归 css/shared-shell.css */
+
+/* ========================================
+8. 帮助与对话框内容样式 (Help & Text Dialogs inside CGoWM)
+======================================== */
+.cgowm-window.text-dialog {
+    position: fixed;
+    transform: none;
+    max-width: min(560px, calc(100vw - 24px));
+}
+
+.cgowm-window.cgo-tool-dialog-nonmodal {
+    box-shadow: 0 18px 44px rgba(15, 23, 42, 0.24), 0 0 0 1px color-mix(in srgb, var(--border-color) 90%, transparent);
+}
+
+/* 右下角“窗口与加载项管理器”上弹面板 */
+.window-manager-popover {
+    position: fixed;
+    z-index: 10010;
+    width: min(368px, calc(100vw - 16px));
+    max-height: min(74dvh, 560px);
+    display: flex;
+    flex-direction: column;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    background: color-mix(in srgb, var(--panel-bg) 94%, transparent);
+    backdrop-filter: blur(16px) saturate(135%);
+    -webkit-backdrop-filter: blur(16px) saturate(135%);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+    color: var(--text-main);
+    overflow: hidden;
+    animation: wmPopoverIn 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.window-manager-popover[hidden] {
+    display: none !important;
+}
+
+@keyframes wmPopoverIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.wm-popover-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 10px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.wm-popover-scroll::-webkit-scrollbar {
+    width: 6px;
+}
+
+.wm-popover-scroll::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 4px;
+}
+
+.wm-section-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--text-light);
+    padding: 2px 2px 0;
+    user-select: none;
+}
+
+.wm-panel-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.wm-panel-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--btn-info-bg);
+    color: var(--text-main);
+    font-size: 12px;
+    cursor: pointer;
+    text-align: left;
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.wm-panel-item:hover {
+    background: var(--btn-info-hover);
+    border-color: color-mix(in srgb, var(--primary-color) 40%, var(--border-color));
+}
+
+.wm-panel-item.is-open {
+    border-color: color-mix(in srgb, var(--primary-color) 42%, var(--border-color));
+    background: color-mix(in srgb, var(--primary-color) 8%, var(--btn-info-bg));
+}
+
+.wm-panel-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--text-light);
+}
+
+.wm-panel-item.is-open .wm-panel-icon {
+    color: var(--primary-color);
+}
+
+.wm-panel-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+}
+
+.wm-panel-badge {
+    flex-shrink: 0;
+    min-width: 22px;
+    padding: 1px 5px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 600;
+    text-align: center;
+    background: rgba(127, 127, 127, 0.14);
+    color: var(--text-light);
+}
+
+.wm-panel-item.is-open .wm-panel-badge {
+    color: var(--primary-color);
+    background: color-mix(in srgb, var(--primary-color) 14%, transparent);
+}
+
+.wm-panel-item.is-unavailable {
+    opacity: 0.62;
+}
+
+.wm-panel-item.is-unavailable .wm-panel-badge {
+    background: rgba(127, 127, 127, 0.16);
+    color: var(--text-light);
+}
+
+.wm-addon-categories {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.wm-addon-category {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.wm-addon-category-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-light);
+    opacity: 0.85;
+}
+
+.wm-addon-category-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border-color);
+}
+
+.wm-addon-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.wm-addon-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 9px;
+    border-radius: 9px;
+    border: 1px solid var(--border-color);
+    background: var(--btn-info-bg);
+    transition:
+        border-color 0.15s ease,
+        background-color 0.15s ease;
+}
+
+.wm-addon-row.is-enabled {
+    border-color: color-mix(in srgb, var(--primary-color) 45%, var(--border-color));
+    background: color-mix(in srgb, var(--primary-color) 6%, var(--btn-info-bg));
+}
+
+.wm-addon-row.is-disabled {
+    opacity: 0.6;
+}
+
+.wm-addon-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, var(--primary-color) 12%, transparent);
+    color: var(--primary-color);
+}
+
+.wm-addon-info {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.wm-addon-name-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.wm-addon-name {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.wm-addon-badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--primary-color) 14%, transparent);
+    color: var(--primary-color);
+}
+
+.wm-addon-badge.is-locked {
+    background: rgba(220, 53, 69, 0.14);
+    color: #dc3545;
+}
+
+.wm-addon-badge.is-state {
+    background: rgba(127, 127, 127, 0.14);
+    color: var(--text-light);
+}
+
+.wm-addon-desc {
+    margin-top: 2px;
+    font-size: 11px;
+    line-height: 1.35;
+    color: var(--text-light);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wm-addon-controls {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.wm-addon-locate-btn {
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background: var(--panel-bg);
+    color: var(--text-main);
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+        border-color 0.15s ease,
+        color 0.15s ease;
+}
+
+.wm-addon-locate-btn:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+.wm-addon-empty {
+    padding: 16px 8px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-light);
+}
+
+.wm-popover-footer {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border-top: 1px solid var(--border-color);
+    background: color-mix(in srgb, var(--panel-bg) 92%, transparent);
+}
+
+.wm-popover-footer[hidden] {
+    display: none !important;
+}
+
+.wm-footer-btn {
+    flex: 1 1 auto;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 7px;
+    border: 1px solid var(--border-color);
+    background: var(--btn-info-bg);
+    color: var(--text-main);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.wm-footer-btn:hover {
+    background: var(--btn-info-hover);
+    border-color: color-mix(in srgb, var(--primary-color) 40%, var(--border-color));
+}
+
+.wm-footer-btn.is-primary {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    color: #fff;
+}
+
+.dialog-row {
+    margin-bottom: 15px;
+}
+
+.dialog-row strong,
+.dialog-row label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+    color: var(--text-main);
+}
+
+.dialog-row input[type='text'] {
+    width: 100%;
+    padding: 8px;
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    margin-top: 4px;
+}
+
+.dialog-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 16px;
+    padding: 15px 25px;
+    border-top: 1px solid var(--border-color);
+}
+
+.dialog-buttons button {
+    padding: 6px 12px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+#dialog-cancel {
+    background-color: var(--btn-info-bg);
+    color: var(--text-main);
+}
+
+#dialog-confirm {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.help-container {
+    padding: 0 25px 15px 25px;
+    text-align: left;
+    overflow-y: auto;
+    max-height: 70dvh;
+}
+
+.help-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+    padding: 25px 0 15px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.help-icon-img {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    object-fit: contain;
+}
+
+.help-title-group p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--text-light);
+}
+
+.cgowm-window .help-container {
+    max-height: none;
+    overflow: visible;
+    padding: 0 4px;
+}
+
+.help-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.help-card {
+    background-color: var(--bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.help-card-icon {
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+.help-card h4 {
+    margin: 0 0 5px 0;
+    font-size: 13px;
+    color: var(--text-main);
+    font-weight: bold;
+}
+
+.help-card ul {
+    margin: 0;
+    padding-left: 12px;
+    font-size: 11px;
+    color: var(--text-light);
+    line-height: 1.5;
+}
+
+.help-data-info {
+    background-color: #fff3cd;
+    border: 1px solid #ffeeba;
+    color: #856404;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+[data-theme='dark'] .help-data-info {
+    background-color: #3e3312;
+    border-color: #584610;
+    color: #ffd970;
+}
+
+.help-data-info2 {
+    background: var(--tab-bg, var(--btn-info-bg));
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    margin-bottom: 20px;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.help-action-btn {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    font-size: 0.9rem;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+}
+
+.help-action-btn.primary {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.help-action-btn.secondary {
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+}
+
+.help-action-btn.danger {
+    background-color: #ff4d4f;
+    color: white;
+}
+
+.help-action-btn.danger:hover {
+    background-color: #ff7875;
+}
+
+.help-action-btn.secondary:hover {
+    background-color: var(--btn-info-hover);
+}
+
+.help-footer {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-color);
+    font-size: 0.7rem;
+    color: var(--text-light);
+    text-align: center;
+    line-height: 1.5;
+}
+
+.help-footer-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.help-footer-content a {
+    color: var(--text-light);
+    transition: color 0.2s;
+}
+
+.help-footer-content a:hover {
+    text-decoration: underline;
+    color: var(--text-main);
+}
+
+.help-beian-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.help-beian-icon {
+    height: 12px;
+    width: auto;
+    opacity: 0.8;
+}
+
+/* ========================================
+   9. 移动端（≤640px）双行标题栏与桌面适配
+   ======================================== */
+@media (max-width: 640px) {
+
+    :root[header-mode='classic'] .tool-header.vitool-header,
+    .tool-header.vitool-header[header-mode='classic'],
+    .tool-header.vitool-header {
+        display: grid !important;
+        grid-template-columns: auto auto minmax(0, 1fr) auto !important;
+        grid-template-areas: none !important;
+        align-items: center !important;
+        justify-content: stretch !important;
+        height: auto !important;
+        min-height: 0 !important;
+        padding: 6px 12px !important;
+        column-gap: 6px !important;
+        row-gap: 0 !important;
+    }
+
+    .vitool-header .header-left,
+    .vitool-header .header-right {
+        display: contents !important;
+    }
+
+    .vitool-header .header-left>button.btn-icon-only {
+        grid-row: 1;
+        grid-column: 1;
+        justify-self: start;
+    }
+
+    .vitool-header .header-left>a.btn-icon-only {
+        grid-row: 1;
+        grid-column: 2;
+        justify-self: start;
+    }
+
+    .vitool-header .header-left>.header-divider {
+        display: none !important;
+    }
+
+    .vitool-header .header-brand {
+        grid-row: 1;
+        grid-column: 3;
+        justify-self: center;
+        justify-content: center;
+        margin-inline: 0;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .vitool-header .header-logo {
+        width: 24px;
+        height: 24px;
+    }
+
+    /* 第一行右侧：第三组（文件 + 更多），移动端始终隐藏文字标签 */
+    .vitool-header .header-toolbar-trailing {
+        grid-row: 1;
+        grid-column: 4;
+        justify-self: end;
+        margin-left: 0;
+        gap: 6px;
+        position: relative;
+        z-index: 4;
+    }
+
+    .vitool-header .header-toolbar-trailing .header-group-inline .header-tool-btn:not([hidden]) {
+        width: 34px !important;
+        min-width: 34px !important;
+        max-width: 34px !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        max-height: 34px !important;
+        padding: 0 !important;
+        gap: 0 !important;
+        aspect-ratio: 1 / 1;
+        flex: 0 0 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+    }
+
+    .vitool-header .header-toolbar-trailing .header-group-inline .header-tool-btn :is(.btn-label, .btn-caret) {
+        display: none !important;
+    }
+
+    .vitool-header .header-toolbar-trailing .header-group-inline .header-tool-btn cgo-icon {
+        margin: 0 !important;
+    }
+
+    /* 第二行：左对齐第一组（board），右对齐第二组（style），按宽度动态隐藏文字标签 */
+    .vitool-header .header-toolbar-leading:not([hidden]) {
+        grid-row: 2;
+        grid-column: 1 / -1;
+        width: 100%;
+        margin-top: 6px;
+        padding-top: 6px;
+        border-top: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        min-width: 0;
+        position: relative;
+        z-index: 3;
+    }
+
+    .vitool-header .header-toolbar-leading [data-toolbar-group='board'] {
+        justify-content: flex-start;
+    }
+
+    .vitool-header .header-toolbar-leading [data-toolbar-group='style'] {
+        margin-inline-start: auto;
+        justify-content: flex-end;
+    }
+
+    .vitool-header [data-divider-between='leading-app'],
+    .vitool-header [data-divider-between='board-style'] {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+        border: none;
+        pointer-events: none;
+    }
+
+    .vitool-header .header-toolbar-leading .header-group-inline .header-tool-btn:not([hidden]) {
+        padding: 6px 12px;
+        gap: 6px;
+    }
+
+    .vitool-header .header-toolbar-leading .header-group-inline .header-tool-btn .btn-label {
+        display: inline;
+    }
+
+    .vitool-header .dropdown-content>a>span,
+    .vitool-header .dropdown-main-panel>a>span,
+    .vitool-header .dropdown-content>.dropdown-submenu-trigger>span,
+    .dropdown-submenu-surface>a>span {
+        display: inline !important;
+        font-size: 0.85rem;
+    }
+
+    .float-action-bar {
+        bottom: calc(12px + var(--vitool-mobile-sheet-clearance, 0px));
+    }
+}
+
+/* ========================================
+10. 缩放控制 (Zoom Controls)
+======================================== */
+.zoom-controls {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.zoom-btn {
+    background: none;
+    border: none;
+    color: var(--text-light);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.zoom-btn:hover {
+    background: var(--tab-hover);
+    color: var(--text-main);
+}
+
+#zoom-slider {
+    width: 80px;
+    height: 4px;
+    appearance: none;
+    -webkit-appearance: none;
+    background: var(--border-color);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+}
+
+#zoom-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 12px;
+    height: 12px;
+    background: var(--primary-color);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+#zoom-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+}
+
+#zoom-value {
+    min-width: 44px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 状态栏移动端响应式（统一 CGoUI 2.1 640px 单断点） */
+@media (max-width: 640px) {
+    .status-bar .status-divider:not(.zoom-divider) {
+        display: none;
+    }
+
+    .status-bar #status-size-text,
+    .status-bar #status-board-text,
+    .status-bar #status-mode-text,
+    #zoom-slider {
+        display: none;
+    }
+
+    .status-bar {
+        height: calc(34px + env(safe-area-inset-bottom));
+        padding: 0 12px;
+        padding-bottom: env(safe-area-inset-bottom);
+        font-size: 0.68rem;
+    }
+
+    .status-left {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .zoom-divider {
+        display: none;
+    }
+
+    .zoom-controls {
+        display: flex;
+        align-items: center;
+    }
+
+    .status-divider {
+        margin: 0 6px;
+    }
+
+    #status-filename {
+        max-width: 120px;
+        display: inline-block;
+        vertical-align: bottom;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .status-right {
+        display: flex;
+        flex-shrink: 0;
+        margin-left: 8px;
+    }
+
+    .status-window-btn {
+        height: 22px;
+        padding: 0 8px;
+        font-size: 11px;
+    }
+}
+
+/* ========================================
+11. 悬浮操作栏与通用悬浮按钮 (Floating Bars & Base Buttons)
+======================================== */
+.float-action-bar,
+.canvas-top-bar {
+    position: absolute !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    z-index: 900;
+}
+
+.float-action-bar {
+    bottom: 20px;
+}
+
+.canvas-top-bar {
+    top: 12px;
+}
+
+.btn-float-base {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    border: none;
+    height: 38px;
+    padding: 0 24px;
+    box-sizing: border-box;
+    border-radius: 50px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.btn-float-base:hover {
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    filter: brightness(1.1);
+}
+
+.btn-float-base:active {
+    transform: translateY(1px);
+}
+
+/* 焕新/纠错等通用悬浮按钮颜色 */
+.btn-float-feedback {
+    background-color: #eb9605;
+}
+
+.btn-float-refresh {
+    background-color: #00a0e9;
+}
+
+.btn-float-clear {
+    background-color: var(--diff-bg);
+    color: var(--diff-text);
+}
+
+.btn-float-primary {
+    background-color: var(--primary-color);
+    color: var(--btn-text);
+}
+
+.btn-float-group {
+    background-color: var(--btn-info-bg);
+    color: var(--text-main);
+}
+
+.btn-float-group.active {
+    background-color: var(--brand-color-vitool) !important;
+    color: white !important;
+}
+
+/* ========================================
+12. 配色模式选项样式 (Prime Mode Menu Items)
+======================================== */
+.mode-option-item {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    padding: 10px 16px !important;
+    transition: all 0.2s !important;
+    cursor: pointer;
+}
+
+.mode-option-item:hover {
+    background-color: var(--btn-info-hover) !important;
+}
+
+.mode-option-item.disabled {
+    opacity: 0.5 !important;
+    cursor: not-allowed !important;
+}
+
+.mode-option-item.disabled:hover {
+    background-color: transparent !important;
+}
+
+.mode-option-item.active {
+    background-color: var(--btn-info-bg) !important;
+    color: var(--primary-color) !important;
+}
+
+.mode-option-item.active::after {
+    content: '●';
+    font-size: 8px;
+    margin-left: auto;
+}
+
+.mode-preview-mini {
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+    flex-shrink: 0;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.mode-a-preview {
+    background-color: #092f52;
+}
+
+.mode-b-preview {
+    background-color: #ffffff;
+    border-color: rgba(0, 0, 0, 0.15);
+}
+
+.mode-c-preview {
+    background-color: #222222;
+}
+
+.mode-d-preview {
+    background-color: #ffffff;
+    border-color: rgba(0, 0, 0, 0.15);
+}
+
+.mode-info-mini {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1px;
+}
+
+.mode-label-mini {
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+
+.mode-desc-mini {
+    font-size: 0.72rem;
+    opacity: 0.6;
+}
+
+.canvas-top-bar:not(:has(> :not([style*='display: none']):not([hidden]))),
+.float-action-bar:not(:has(> :not([style*='display: none']):not([hidden]))) {
+    display: none !important;
+    padding: 0 !important;
+}
+
+/* ===== ViTool CGoUI 升级补丁 v260625 ===== */
+
+/* 1. 紫色品牌色防护（防止 cgo_clr.css 蓝色覆盖，且让 AI 识图按钮保留紫色品牌色） */
+.btn-info.scan-primary {
+    background: var(--brand-gradient-appname) !important;
+    border-color: var(--brand-border-appname) !important;
+    border: none !important;
+    color: #ffffff !important;
+}
+
+/* 2. 画板字体防污染（思源黑体+Arial不受CGoUI字体系统影响） */
+#canvas,
+#canvas-2,
+#canvas-3,
+#canvas-4,
+.canvas,
+.artboard-group {
+    font-family: 'Source Han Sans CN', 'Noto Sans CJK SC', '思源黑体', Arial, sans-serif !important;
+}
+
+@media (max-width: 640px) {
+
+    /* 当文字标签被隐藏时，这些功能按钮退化为正圆形 */
+    .btn-float-clear,
+    .btn-float-group,
+    .btn-float-feedback,
+    .btn-float-refresh {
+        width: 38px !important;
+        height: 38px !important;
+        padding: 0 !important;
+        border-radius: 50% !important;
+        justify-content: center !important;
+        align-items: center !important;
+    }
+
+    /* 隐藏文字标签后，重置图标的右边距，使图标在正圆按钮中水平居中 */
+    .btn-float-base cgo-icon,
+    .btn-float-base svg {
+        margin-right: 0 !important;
+    }
+}
+
+/* 通用 DB 车站选择弹窗与 CGoWM 适配（共用样式，覆盖 vitool 与 stasign） */
+.db-station-cgowm-dialog .cgowm-content {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.cgowm-db-station-body.db-station-modal {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    flex: 1 1 auto;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    transform: none;
+}
+
+.db-station-cgowm-dialog[style*='--cwm-modal-height'] .cgowm-db-station-body.db-station-modal {
+    height: 100%;
+}
+
+.db-station-cgowm-subbar {
+    padding: 8px 16px;
+}
+
+@container cgowm-content (max-width: 400px) {
+    .dialog-buttons {
+        flex-wrap: wrap;
+    }
+}
+
+/* ==================== 工具栏、搜索、画布与色板通用样式（从 mainsign.css 上收） ==================== */
+/* --- 工具栏分组图标样式 --- */
+.toolbar-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 8px;
+    /* 图标与文字间距 */
+    line-height: 1;
+}
+
+.toolbar-icon svg,
+.toolbar-icon cgo-icon {
+    width: 1.2em;
+    /* 相对字体大小，约 16-17px */
+    height: 1.2em;
+    --cgo-icon-size: 1.2em;
+    fill: currentColor;
+    color: currentColor;
+    /* 关键：颜色跟随文字 (选中变紫，平时跟随主题) */
+    pointer-events: none;
+}
+
+.global-search-input-wrapper {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+#global-search-input {
+    width: 100%;
+    padding: 6px 30px 6px 10px;
+    font-size: 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    outline: none;
+    min-width: 0;
+    transition: border-color 0.2s;
+}
+
+#global-search-input:focus {
+    border-color: var(--primary-color);
+}
+
+.search-clear-btn {
+    position: absolute;
+    right: 6px;
+    background: none;
+    border: none;
+    padding: 4px;
+    cursor: pointer;
+    color: var(--text-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.6;
+    transition: all 0.2s;
+}
+
+.search-clear-btn:hover {
+    opacity: 1;
+    color: var(--primary-color);
+}
+
+.search-clear-btn svg {
+    width: 14px;
+    height: 14px;
+}
+
+.global-search-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: var(--bg-color);
+    border-radius: 4px;
+    color: var(--text-main);
+    cursor: pointer;
+    border: 1px solid var(--border-color);
+    transition: all 0.2s;
+}
+
+.global-search-btn:hover {
+    background: var(--hover-color);
+}
+
+.global-search-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* 搜索筛选弹出层样式 */
+.search-filter-popover {
+    position: absolute;
+    top: 48px;
+    /* 在搜索框下方 */
+    left: 10px;
+    right: 10px;
+    background-color: var(--panel-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    animation: slideDown 0.2s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-start;
+}
+
+.filter-keyword {
+    padding: 4px 10px;
+    background-color: var(--btn-info-bg);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+}
+
+.filter-keyword:hover {
+    background-color: var(--btn-info-hover);
+}
+
+.filter-keyword.active {
+    background-color: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+.filter-divider {
+    height: 1px;
+    background-color: var(--border-color);
+    margin: 2px 0;
+}
+
+/* 针对颜色的特殊点缀 (可选, 增强视觉) */
+.filter-keyword[data-color='white'] {
+    border-left: 3px solid #eee;
+}
+
+.filter-keyword[data-color='brown'] {
+    border-left: 3px solid #8b4513;
+}
+
+.filter-keyword[data-color='orange'] {
+    border-left: 3px solid #ffa500;
+}
+
+.filter-keyword[data-color='gray'] {
+    border-left: 3px solid #808080;
+}
+
+.filter-keyword[data-color='pink'] {
+    border-left: 3px solid #ffc0cb;
+}
+
+.filter-keyword[data-color='purple'] {
+    border-left: 3px solid #800080;
+}
+
+.filter-keyword[data-color='red'] {
+    border-left: 3px solid #ff0000;
+}
+
+.filter-keyword[data-color='green'] {
+    border-left: 3px solid #008000;
+}
+
+.filter-keyword[data-color='blue'] {
+    border-left: 3px solid #0000ff;
+}
+
+.filter-keyword[data-color='cyan'] {
+    border-left: 3px solid #00ffff;
+}
+
+.filter-keyword[data-color='yellow'] {
+    border-left: 3px solid #ffff00;
+}
+
+/* 选项卡内容容器 */
+.tab-group-container {
+    width: 100%;
+}
+
+.tab-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.tab-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 60px);
+    gap: 10px;
+    justify-content: center;
+    align-content: start;
+    padding-bottom: 20px;
+}
+
+/* --- [重要] 素材视觉保护 --- */
+/* 工具栏里的图标是导向标志素材，必须保持其原始的深蓝背景，否则看不清 */
+.toolbar-item {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* 强制使用深蓝背景，不随主题变 */
+    background-color: var(--tool-bg-color);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: transform 0.2s;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+[data-theme='dark'] .toolbar-item {
+    border-color: #333;
+    /* 深色模式下加个微弱边框增加立体感 */
+}
+
+.toolbar-item:hover {
+    transform: scale(1.05);
+    z-index: 2;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.toolbar-item img {
+    width: 80%;
+    height: 80%;
+    max-width: 80%;
+    max-height: 80%;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+/* 添加文本按钮/导入按钮 (特殊处理，随主题变) */
+.toolbar-item.add-text-btn {
+    grid-column: span 4;
+    width: calc(100% - 20px);
+    height: auto;
+    min-height: 54px;
+    /* 统一高度 */
+    background-color: var(--primary-color);
+    color: white;
+    font-size: 0.9rem;
+    margin: 0 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    /* 左对齐 */
+    padding: 8px 15px;
+    /* 统一内边距 */
+    border: 1px solid var(--border-color);
+}
+
+.toolbar-item.add-text-btn:hover {
+    background-color: var(--primary-hover);
+    transform: none;
+    box-shadow: none;
+    border-color: var(--primary-color);
+}
+
+.toolbar-item.add-text-btn.info-btn {
+    background-color: var(--btn-info-bg);
+    color: var(--text-main);
+}
+
+.toolbar-item.add-text-btn.info-btn:hover {
+    background-color: var(--btn-info-hover);
+}
+
+.toolbar-item.add-text-btn.is-disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    pointer-events: none;
+    filter: grayscale(0.2);
+}
+
+/* 预置按钮样式 */
+.toolbar-item.preset-btn {
+    grid-column: span 4;
+    width: calc(100% - 20px);
+    height: auto;
+    min-height: 54px;
+    /* 统一高度 */
+    background-color: var(--btn-info-bg);
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 8px 15px;
+    margin: 0 10px;
+    text-align: left;
+    border: 1px solid var(--border-color);
+}
+
+.preset-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.2;
+    margin-bottom: 2px;
+}
+
+.preset-subtitle {
+    font-size: 0.72rem;
+    color: var(--text-light);
+    line-height: 1.2;
+    font-weight: normal;
+}
+
+/* 4. 模块区域 (Canvas Area，主容器布局由 style.css 提供) */
+.canvas-area-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    box-sizing: border-box;
+    overflow: visible;
+    position: relative;
+    background-color: var(--bg-color2);
+    background-image:
+        linear-gradient(to right, rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+[data-theme='dark'] .canvas-area-container {
+    background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+}
+
+.canvas-area {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    align-items: safe center;
+    justify-content: center;
+    /* 确保模块居中 */
+    box-sizing: border-box;
+    padding: 60px;
+    /* 增加内边距方便缩放 */
+    overflow: auto;
+    /* 同时支持横纵向滚动 */
+    width: 100%;
+    scroll-behavior: auto;
+    overscroll-behavior: contain;
+    background-image:
+        linear-gradient(to right, rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+.canvas-area.is-space-pan,
+.vs-tree-viewport.is-space-pan,
+.canvas-area.is-space-pan *,
+.vs-tree-viewport.is-space-pan * {
+    cursor: grab !important;
+}
+
+.canvas-area.is-panning,
+.vs-tree-viewport.is-panning,
+.canvas-area.is-panning *,
+.vs-tree-viewport.is-panning * {
+    cursor: grabbing !important;
+    user-select: none !important;
+}
+
+/* 仅在 100% 或更小时隐藏滚动条 */
+.canvas-area.no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.canvas-area.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+[data-theme='dark'] .canvas-area {
+    background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+}
+
+/* 自定义滚动条 (放大后溢出时显示，比原生更精致) */
+.canvas-area::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.canvas-area::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.canvas-area::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 4px;
+}
+
+[data-theme='dark'] .canvas-area::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.canvas-area::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.35);
+}
+
+[data-theme='dark'] .canvas-area::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.4);
+}
+
+/* --- [重要] 画布视觉保护 --- */
+/* 画布代表物理标志牌，必须永远是深蓝色 */
+.canvas {
+    height: 150px;
+    /* 使用动态背景色 */
+    background-color: var(--mode-bg) !important;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    padding: 0 25px;
+    transition: width 0.3s ease;
+    /* 标志牌是实物配色：阻止安卓系统强制暗色反色和高对比度模式改写画板与素材颜色 */
+    color-scheme: only light;
+    forced-color-adjust: none;
+    flex-shrink: 0;
+    margin: 0 auto;
+    min-width: min-content;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+    /* 增加阴影使其在深色模式下也能区分 */
+    position: relative;
+    /* 溢出阴影蒙板需要 */
+    transition:
+        width 0.3s ease,
+        opacity 0.3s ease,
+        border 0.3s ease;
+}
+
+.canvas.active {
+    box-shadow: 0 5px 25px rgba(0, 160, 233, 0.4);
+}
+
+.canvas.frozen {
+    opacity: 0.6;
+    cursor: pointer;
+}
+
+.canvas.frozen * {
+    pointer-events: none;
+}
+
+.canvas-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    align-items: center;
+    width: fit-content;
+    flex-shrink: 0;
+    margin: 0 auto;
+    background-color: transparent;
+    transition:
+        flex-direction 0.3s ease,
+        gap 0.3s ease;
+}
+
+.canvas-container.is-dual-board {
+    flex-direction: row;
+    gap: 40px;
+    align-items: flex-start;
+}
+
+.artboard-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: center;
+    position: relative;
+    width: fit-content;
+    flex-shrink: 0;
+}
+
+/* 溢出部分的阴影遮罩 */
+.canvas::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: var(--fixed-width, 100%);
+    width: calc(100% - var(--fixed-width, 100%));
+    height: 100%;
+    background: rgba(0, 0, 0, 0.65);
+    border-radius: 0 8px 8px 0;
+    pointer-events: none;
+    z-index: 50;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    border-left: 2px dashed #ff4d4f;
+}
+
+.canvas.has-overflow::after {
+    opacity: 1;
+}
+
+.canvas.empty {
+    width: 50px;
+    padding: 0;
+}
+
+.canvas-item {
+    height: 150px;
+    cursor: move;
+    margin-right: 25px;
+    position: relative;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.canvas-item:last-child {
+    margin-right: 0 !important;
+}
+
+.canvas-item img {
+    height: 100%;
+    width: auto;
+}
+
+.canvas-item:hover {
+    transform: scale(1.05);
+}
+
+.canvas-item.active {
+    outline: 3px solid #00a0e9;
+    outline-offset: -4px;
+    opacity: 0.9;
+    border-radius: 4px;
+}
+
+.canvas-item.group-active {
+    outline: 2px dashed rgba(0, 160, 233, 0.72);
+    outline-offset: -3px;
+    background-color: rgba(0, 160, 233, 0.08);
+    border-radius: 4px;
+}
+
+.dragging {
+    opacity: 0.5;
+}
+
+.drop-marker {
+    width: 4px;
+    height: 50px;
+    background-color: #00a0e9;
+    border-radius: 2px;
+    margin: 0 4px;
+    display: inline-block;
+    vertical-align: middle;
+    pointer-events: none;
+    box-shadow: 0 0 6px rgba(0, 160, 233, 0.7);
+}
+
+/* 色板样式 */
+.color-palette {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 8px;
+}
+
+.color-btn {
+    aspect-ratio: 1;
+    border-radius: 4px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.2s;
+}
+
+/* 浅色模式下，为编辑对话框里的色板部分，白色加上一个深灰色外框，透明加上一个浅灰色外框 */
+.color-btn[data-color='#ffffff'] {
+    border-color: #666;
+}
+
+.color-btn[data-color='rgba(0, 0, 0, 0)'] {
+    border-color: #ccc;
+}
+
+[data-theme='dark'] .color-btn {
+    border-color: rgba(255, 255, 255, 0.2);
+    /* 深色模式下给色块加个淡边框 */
+}
+
+.color-btn:hover {
+    transform: scale(1.1);
+}
+
+.color-btn.selected {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px var(--primary-color);
+}
+
+/* 自定义颜色输入行 */
+.custom-color-row {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.custom-color-input-container {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    background-color: var(--bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 2px 8px;
+}
+
+.custom-color-input-container:focus-within {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px rgba(0, 160, 233, 0.2);
+}
+
+.custom-color-input {
+    flex: 1;
+    border: none !important;
+    background: transparent !important;
+    padding: 6px 4px !important;
+    margin: 0 !important;
+    font-family: monospace;
+    font-size: 0.9rem;
+    color: var(--text-main);
+    outline: none;
+}
+
+.custom-color-preview {
+    width: 20px;
+    height: 20px;
+    border-radius: 3px;
+    border: 1px solid var(--border-color);
+    flex-shrink: 0;
+}
+
+/* 桌面端工具栏纵向分组 Rail（>=641px） */
+@media (min-width: 641px) {
+    #global-search-input {
+        height: 32px;
+        box-sizing: border-box;
+    }
+
+    .tab-grid {
+        grid-template-columns: repeat(4, 60px);
+        gap: 8px;
+        justify-content: space-around;
+    }
+}
+
+/* 移动端工作区、工具栏与画板适配（统一 640px 单断点） */
+@media (max-width: 640px) {
+    .main-container {
+        flex-direction: column;
+    }
+
+    .canvas-area-container {
+        min-height: 0;
+        padding-bottom: var(--vitool-mobile-sheet-clearance, 0px);
+    }
+
+    #global-search-input {
+        height: 30px;
+        box-sizing: border-box;
+    }
+
+    .global-search-btn {
+        height: 30px;
+        width: 30px;
+        box-sizing: border-box;
+    }
+
+    /* 防止移动端聚焦输入框时自动放大屏幕 */
+    input[type='text'],
+    input[type='number'],
+    select:not(#canvas-size-btn),
+    textarea {
+        font-size: 16px !important;
+    }
+
+    .tab-grid {
+        grid-template-columns: repeat(auto-fill, minmax(55px, 1fr));
+        max-width: 100%;
+        margin: 0;
+        gap: 10px;
+        justify-content: start;
+    }
+
+    /* 强制显示下拉菜单内的文字标签 */
+    .dropdown-content a span,
+    .dropdown-content .dropdown-submenu-trigger span,
+    .dropdown-submenu-surface a span {
+        display: inline !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+    }
+
+    /* 确保菜单内图标与文字之间有足够间距 */
+    .dropdown-content a .btn-icon {
+        margin-right: 0 !important;
+    }
+
+    .tab-grid .toolbar-item {
+        padding: 0;
+        font-size: 0.75rem;
+        width: auto;
+        height: auto;
+        aspect-ratio: 1/1;
+        max-width: 60px;
+    }
+
+    .tab-list .toolbar-item {
+        width: calc(100% - 20px) !important;
+        height: auto;
+        aspect-ratio: auto;
+        max-width: none;
+    }
+
+    .canvas-area {
+        padding: 15px 20px;
+        overflow-x: auto;
+        overflow-y: auto;
+        min-height: 0;
+        align-items: center;
+        align-items: safe center;
+    }
+
+    .canvas-top-bar,
+    .float-action-bar {
+        padding: 6px 8px;
+        gap: 6px;
+    }
+
+    .btn-float-base {
+        padding: 7px 12px;
+        font-size: 0.8rem;
+    }
+
+    .btn-float-clear span,
+    .btn-float-group span,
+    .btn-float-feedback span,
+    .btn-float-refresh span {
+        display: none;
+    }
+
+    .btn-float-clear svg,
+    .btn-float-group svg,
+    .btn-float-feedback svg,
+    .btn-float-refresh svg {
+        margin-right: 0 !important;
+    }
+
+    #global-search-input,
+    .global-search-btn {
+        height: 32px;
+    }
+}
+
+@media (hover: none) {
+    .canvas-item:hover {
+        transform: none;
+    }
+}
+
+/* ==================== 导入车站 Modal & 多级面板样式 ==================== */
+.db-station-modal {
+    width: 620px;
+    max-width: 92vw;
+    height: 500px;
+    max-height: 88vh;
+    background: var(--card-bg, #ffffff);
+    color: var(--text-main, #1e293b);
+    border: 1px solid var(--border-color, rgba(255, 255, 255, 0.15));
+    border-radius: 12px;
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform: scale(0.95);
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.db-station-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border-color, rgba(0, 0, 0, 0.08));
+    background: var(--card-bg, #ffffff);
+}
+
+.db-station-modal-title {
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-main, #1e293b);
+}
+
+.db-modal-back-btn {
+    background: var(--bg-secondary, rgba(0, 0, 0, 0.06));
+    border: 1px solid var(--border-color, rgba(0, 0, 0, 0.1));
+    color: var(--text-main, #333333);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.15s ease;
+}
+
+.db-modal-back-btn:hover {
+    background: var(--btn-info-hover, rgba(0, 0, 0, 0.12));
+    transform: translateX(-2px);
+}
+
+.db-station-modal-body {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+    position: relative;
+}
+
+/* 步骤2: 四大标志主分类卡片面板 */
+.db-step-container {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: var(--card-bg, #ffffff);
+}
+
+.db-step-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: var(--bg-secondary, rgba(0, 0, 0, 0.03));
+    border: 1px solid var(--border-color, rgba(0, 0, 0, 0.08));
+    font-size: 13px;
+    color: var(--text-main, #1e293b);
+}
+
+.db-category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+}
+
+.db-category-card {
+    padding: 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color, rgba(0, 0, 0, 0.08));
+    background: var(--bg-secondary, rgba(0, 0, 0, 0.02));
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.db-category-card:hover {
+    border-color: var(--brand-color, #0070f3);
+    background: rgba(0, 112, 243, 0.05);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.db-category-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.db-category-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-main, #1e293b);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.db-category-badge {
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(0, 112, 243, 0.1);
+    color: var(--brand-color, #0070f3);
+    font-weight: 500;
+}
+
+.db-category-desc {
+    font-size: 12px;
+    color: var(--text-muted, #64748b);
+    line-height: 1.4;
+}
+
+/* 步骤3: 细分标志组件卡片 */
+.db-subitem-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px;
+}
+
+.db-subitem-card {
+    padding: 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color, rgba(0, 0, 0, 0.08));
+    background: var(--bg-secondary, rgba(0, 0, 0, 0.02));
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.db-subitem-card:hover {
+    border-color: var(--brand-color, #0070f3);
+    background: rgba(0, 112, 243, 0.06);
+    transform: translateY(-1px);
+}
+
+.db-subitem-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-main, #1e293b);
+}
+
+.db-subitem-desc {
+    font-size: 11px;
+    color: var(--text-muted, #64748b);
+}
+
+/* ==================== CGoWM 模块化工作区与弹性布局适配 ==================== */
+.main-container.cgowm-workspace {
+    display: flex;
+    flex-direction: row;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+@media (min-width: 641px) {
+    .main-container.cgowm-workspace {
+        flex-direction: row !important;
+    }
+}
+
+/* 各工具主侧栏/抽屉的 CGoWM 全高面板壳与透明画布宿主（统一收归基类） */
+:is(.cgowm-window.project-panel-window,
+    .cgowm-window.staline-panel-window,
+    .cgowm-window.trainlcd-panel-window,
+    .cgowm-window.stasign-workflow-cgowm-panel)>.cgowm-content,
+.cgowm-mobile-dock-body>.cgowm-content:has(> :is(.prj-panel-shell, .sl-panel-shell, .stasign-workflow-shell)) {
+    padding: 0 !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+:is(.cgowm-window.project-panel-window,
+    .cgowm-window.staline-panel-window,
+    .cgowm-window.trainlcd-panel-window,
+    .cgowm-window.stasign-workflow-cgowm-panel)[data-mode='sidebar']:not(.cgowm-minimized):not(.cgowm-has-dock-height) {
+    flex: 1 1 auto;
+    max-height: none;
+    min-height: var(--vitool-panel-min-h, 180px);
+}
+
+.canvas:is(.prj-tree-host, .staline-canvas-host, .trainlcd-canvas-host) {
+    height: auto !important;
+    min-width: unset !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 auto;
+    display: inline-block;
+}
+
+.cgowm-window:not(.cgowm-mobile-dock) .vitool-search-panel-body,
+.cgowm-window:not(.cgowm-mobile-dock) .vitool-tool-panel-body {
+    padding: 10px;
+    box-sizing: border-box;
+}
+
+.cgowm-mobile-dock-body .vitool-search-panel-body,
+.cgowm-mobile-dock-body .vitool-tool-panel-body {
+    padding: 2px 0;
+    box-sizing: border-box;
+}
+
+.cgowm-window .tab-grid,
+.cgowm-mobile-dock-body .tab-grid {
+    grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+    justify-items: center;
+    justify-content: stretch;
+    align-content: start;
+    gap: 8px;
+    padding: 2px 0 8px;
+}
+
+.cgowm-window .tab-grid>.toolbar-item:not(.add-text-btn):not(.preset-btn),
+.cgowm-mobile-dock-body .tab-grid>.toolbar-item:not(.add-text-btn):not(.preset-btn) {
+    width: 100%;
+    max-width: 64px;
+    height: auto;
+    aspect-ratio: 1 / 1;
+}
+
+.cgowm-window .toolbar-item.add-text-btn,
+.cgowm-window .toolbar-item.preset-btn,
+.cgowm-mobile-dock-body .toolbar-item.add-text-btn,
+.cgowm-mobile-dock-body .toolbar-item.preset-btn {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.cgowm-window .tab-list {
+    gap: 8px;
+    padding: 2px 0 6px;
+}
+
+.cgowm-window :is(.vitool-tool-panel-body, .vitool-search-panel-body) :is(.tab-grid, .tab-list),
+.cgowm-mobile-dock-body :is(.vitool-tool-panel-body, .vitool-search-panel-body) :is(.tab-grid, .tab-list) {
+    padding: 0;
+}
+
+.cgowm-window .tab-list .toolbar-item.add-text-btn,
+.cgowm-window .tab-list .toolbar-item.preset-btn {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+@container cgowm-content (max-width: 480px) {
+    .db-station-modal-body {
+        flex-direction: column;
+    }
+}
+
+.vitool-search-panel-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.modular-search-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.modular-search-popover {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    box-shadow: none;
+    background-color: var(--bg-color);
+}
+
+.vitool-tool-panel-body.cgowm-panel-mode-disabled {
+    opacity: 0.48;
+    pointer-events: none;
+}
+
+/* 共享 3D 预览弹窗样式 */
+.preview-3d-dialog {
+    width: 90%;
+    max-width: 960px;
+    height: 85vh;
+    background: var(--panel-bg);
+    border-radius: 24px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    z-index: 10006;
+    border: 1px solid var(--border-color);
+}
+
+.preview-3d-viewport {
+    flex: 1;
+    background: radial-gradient(circle at center, #1a1a1a 0%, #050505 100%);
+    position: relative;
+    cursor: grab;
+    touch-action: none;
+}
+
+.preview-3d-viewport:active {
+    cursor: grabbing;
+}
+
+.preview-3d-footer {
+    padding: 20px 24px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    border-top: 1px solid var(--border-color);
+    background: var(--bg-color);
+}
+
+.preview-action-btn {
+    padding: 12px 28px;
+    border-radius: 50px;
+    border: none;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.preview-action-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+
+.preview-action-btn.primary {
+    background: var(--primary-color);
+    color: white;
+}
+
+.preview-action-btn.secondary {
+    background: #52c41a;
+    color: white;
+}
+
+.preview-action-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+.preview-3d-tip {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.5);
+    color: white;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    pointer-events: none;
+    opacity: 0.8;
+}
+
+.preview-3d-cgowm-dialog .cgowm-content {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.cgowm-preview-3d-body.preview-3d-dialog {
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    max-height: none;
+    flex: 1;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    transform: none;
+}
+
+@media (max-width: 640px) {
+    .preview-3d-dialog {
+        height: 60vh;
+        width: 95%;
+        border-radius: 16px;
+    }
+
+    .preview-3d-footer {
+        padding: 12px 16px;
+        gap: 12px;
+    }
+
+    .preview-action-btn {
+        padding: 10px 16px;
+        font-size: 0.85rem;
+    }
+}
+
+/* PWA 独立应用与更新/安装横幅样式已收归 css/shared-shell.css */

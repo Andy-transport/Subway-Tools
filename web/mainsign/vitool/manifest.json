@@ -1,0 +1,172 @@
+{
+  "id": "./index.html",
+  "name": "Central Go 设计工作室",
+  "short_name": "CGo 设计工作室",
+  "description": "Central Go 轨道交通导向标志一体化设计工作室套件，支持离线设计、多工具协同、工程树状图管理与矢量导出。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "dir": "ltr",
+  "lang": "zh-CN",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui",
+    "browser"
+  ],
+  "orientation": "any",
+  "theme_color": "#ffffff",
+  "background_color": "#ffffff",
+  "categories": [
+    "design",
+    "graphics",
+    "productivity",
+    "utilities"
+  ],
+  "prefer_related_applications": false,
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://centralgo.site/vitool/manifest.json",
+      "id": "./index.html"
+    }
+  ],
+  "iarc_rating_id": "e84b0053-a6b6-4258-a70b-47e16d3a043d",
+  "scope_extensions": [
+    {
+      "type": "origin",
+      "origin": "https://*.centralgo.site"
+    },
+    {
+      "type": "origin",
+      "origin": "https://centralgo.site"
+    }
+  ],
+  "launch_handler": {
+    "client_mode": [
+      "navigate-existing",
+      "auto"
+    ]
+  },
+  "edge_side_panel": {
+    "preferred_width": 440
+  },
+  "file_handlers": [
+    {
+      "action": "./index.html?action=open-file",
+      "name": "Central Go 导向设计文件",
+      "accept": {
+        "application/vnd.cgo.vitool+zip": [
+          ".cgovi"
+        ],
+        "application/vnd.cgo.package+zip": [
+          ".cgo"
+        ],
+        "application/json": [
+          ".json"
+        ],
+        "application/zip": [
+          ".zip"
+        ]
+      }
+    }
+  ],
+  "protocol_handlers": [
+    {
+      "protocol": "web+cgovitool",
+      "url": "./index.html?link=%s"
+    }
+  ],
+  "icons": [
+    {
+      "src": "./assets/icon/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./assets/icon/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./assets/icon/viicon.png",
+      "sizes": "300x300",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon/viicon2.png",
+      "sizes": "384x384",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "导向设计台",
+      "short_name": "导向设计台",
+      "description": "打开空间多窗口导向设计台 ViStudio",
+      "url": "./vistudio.html",
+      "icons": [
+        {
+          "src": "./assets/icon/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "导向标志设计器",
+      "short_name": "导向标志",
+      "description": "设计横向排版的主要导向标志",
+      "url": "./mainsign.html",
+      "icons": [
+        {
+          "src": "./assets/icon/shortcut-mainsign-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "线路通长设计器",
+      "short_name": "线路通长",
+      "description": "设计纵向与横向线路通长标志",
+      "url": "./staline.html",
+      "icons": [
+        {
+          "src": "./assets/icon/shortcut-staline-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "导向工程管理器",
+      "short_name": "导向工程",
+      "description": "车站级导向树状图编排与生产交付",
+      "url": "./project.html",
+      "icons": [
+        {
+          "src": "./assets/icon/shortcut-project-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

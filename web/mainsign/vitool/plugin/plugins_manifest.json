@@ -1,0 +1,56 @@
+[
+  {
+    "id": "gamepack",
+    "name": "Minecraft资源包管理器",
+    "file": "gamepack.js",
+    "description": "提供导出到Minecraft资源包的功能",
+    "enabled": false,
+    "isPrimeModeOnly": true,
+    "abletool": ["vitool"]
+  },
+  {
+    "id": "others",
+    "name": "其他内容素材库",
+    "file": "others.js",
+    "description": "提供额外的图形素材及导入功能",
+    "enabled": false,
+    "isPrimeModeOnly": true,
+    "abletool": ["vitool"]
+  },
+  {
+    "id": "clss_diy",
+    "name": "自定义文字线路标",
+    "file": "clss_diy.js",
+    "description": "提供一个可以自定文字内容的线路标志组件",
+    "enabled": false,
+    "isPrimeModeOnly": true,
+    "abletool": ["vitool"]
+  },
+  {
+    "id": "minimap",
+    "name": "预览缩略图",
+    "file": "minimap.js",
+    "description": "实时预览画板内容并支持快速跳转",
+    "enabled": false,
+    "isPrimeModeOnly": false,
+    "abletool": ["vitool"]
+  },
+  {
+    "id": "device_scanner",
+    "name": "跨项目设备与条码检索",
+    "file": "device_scanner.js",
+    "description": "扫描或输入工程编号/二维码/条形码，跨项目读取并同步设计稿",
+    "enabled": false,
+    "isPrimeModeOnly": false,
+    "abletool": ["vitool", "wall", "stasign", "staline", "project"]
+  },
+  {
+    "id": "tutorial",
+    "name": "使用教程",
+    "file": "tutorial.js",
+    "description": "查看导向标志设计器使用教程与操作指南",
+    "enabled": false,
+    "isPrimeModeOnly": false,
+    "abletool": ["vitool", "stasign", "staline", "project", "wall", "trainlcd"]
+  }
+]

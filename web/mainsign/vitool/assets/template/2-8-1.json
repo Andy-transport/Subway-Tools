@@ -1,0 +1,88 @@
+{
+  "type": "nalvitool",
+  "mode": "a",
+  "size-h": 2,
+  "size-l": 8,
+  "group": true,
+  "layers": {
+    "layer1": [
+      {
+        "id": "g1",
+        "align": "left",
+        "elements": ["way@07.svg", "way@02.svg", "stn@30.svg", "stn@32.svg"]
+      },
+      {
+        "id": "g2",
+        "align": "equidistant",
+        "elements": ["oth@yl.svg"]
+      },
+      {
+        "id": "g3",
+        "align": "right",
+        "elements": ["stn@23.svg", "way@05.svg"]
+      }
+    ],
+    "layer2": [
+      {
+        "id": "g1",
+        "align": "left",
+        "elements": [
+          "way@07.svg",
+          "line@04.svg",
+          "custom_1",
+          "custom_2",
+          "custom_3",
+          "line@14.svg",
+          "custom_4",
+          "custom_5"
+        ]
+      }
+    ]
+  },
+  "definitions": {
+    "custom_1": {
+      "drct": "start",
+      "clr": "#e60033",
+      "file": "sub@space_e60033_light.svg",
+      "originalSvg": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<svg id=\"c\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 25 150\">\n  <rect y=\"110\" width=\"25\" height=\"40\" style=\"fill: #e60033;\"/>\n<!-- Code injected by live-server -->\n<script>\n\t// <![CDATA[  <-- For SVG support\n\tif ('WebSocket' in window) {\n\t\t(function () {\n\t\t\tfunction refreshCSS() {\n\t\t\t\tvar sheets = [].slice.call(document.getElementsByTagName(\"link\"));\n\t\t\t\tvar head = document.getElementsByTagName(\"head\")[0];\n\t\t\t\tfor (var i = 0; i < sheets.length; ++i) {\n\t\t\t\t\tvar elem = sheets[i];\n\t\t\t\t\tvar parent = elem.parentElement || head;\n\t\t\t\t\tparent.removeChild(elem);\n\t\t\t\t\tvar rel = elem.rel;\n\t\t\t\t\tif (elem.href && typeof rel != \"string\" || rel.length == 0 || rel.toLowerCase() == \"stylesheet\") {\n\t\t\t\t\t\tvar url = elem.href.replace(/(&|\\?)_cacheOverride=\\d+/, '');\n\t\t\t\t\t\telem.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cacheOverride=' + (new Date().valueOf());\n\t\t\t\t\t}\n\t\t\t\t\tparent.appendChild(elem);\n\t\t\t\t}\n\t\t\t}\n\t\t\tvar protocol = window.location.protocol === 'http:' ? 'ws://' : 'wss://';\n\t\t\tvar address = protocol + window.location.host + window.location.pathname + '/ws';\n\t\t\tvar socket = new WebSocket(address);\n\t\t\tsocket.onmessage = function (msg) {\n\t\t\t\tif (msg.data == 'reload') window.location.reload();\n\t\t\t\telse if (msg.data == 'refreshcss') refreshCSS();\n\t\t\t};\n\t\t\tif (sessionStorage && !sessionStorage.getItem('IsThisFirstTime_Log_From_LiveServer')) {\n\t\t\t\tconsole.log('Live reload enabled.');\n\t\t\t\tsessionStorage.setItem('IsThisFirstTime_Log_From_LiveServer', true);\n\t\t\t}\n\t\t})();\n\t}\n\telse {\n\t\tconsole.error('Upgrade your browser. This Browser is NOT supported WebSocket for Live-Reloading.');\n\t}\n\t// ]]>\n</script>\n</svg>",
+      "contentColorMode": "light",
+      "type": "color-icon",
+      "ref": "sub@space.svg"
+    },
+    "custom_2": {
+      "cn": "开往 东四十条",
+      "en": "To Dongsi Shitiao",
+      "drct": "start",
+      "clr": "#e60033",
+      "file": "sub@text-custom-1775230374933.svg",
+      "originalSvg": "\n        <svg height=\"150\" viewBox=\"0 0 298 150\" xmlns=\"http://www.w3.org/2000/svg\">\n        <style>\n            .text-base { dominant-baseline: alphabetic; text-rendering: geometricPrecision; }\n            .cn { font-family: 'Noto Sans SC', 'Source Han Sans SC', sans-serif; font-size: 47.63px; fill: var(--mode-item); font-weight: 500; }\n            .en { font-family: 'Arial-Bold', Arial; font-size: 26.46px; fill: var(--mode-item); font-weight: 700; }\n        </style>\n        <g id=\"b\">\n            <text class=\"text-base cn\" x=\"0.5\" y=\"65.61\" text-anchor=\"start\">开往 东四十条</text>\n            <text class=\"text-base en\" x=\"0.5\" y=\"99\" text-anchor=\"start\" style=\"transform: scaleX(0.95); transform-origin: 0.5px 0; display: block;\">To Dongsi Shitiao</text>\n        </g>\n        <g id=\"c\"><rect x=\"0\" y=\"110\" width=\"298\" height=\"40\" style=\"fill: #e60033;\"/></g>\n        </svg>",
+      "type": "subtext"
+    },
+    "custom_3": {
+      "drct": "start",
+      "clr": "rgba(0, 0, 0, 0)",
+      "file": "sub@space_gba(0, 0, 0, 0)_light.svg",
+      "originalSvg": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<svg id=\"c\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 25 150\">\n  <rect y=\"110\" width=\"25\" height=\"40\" style=\"fill: rgba(0, 0, 0, 0);\"/>\n<!-- Code injected by live-server -->\n<script>\n\t// <![CDATA[  <-- For SVG support\n\tif ('WebSocket' in window) {\n\t\t(function () {\n\t\t\tfunction refreshCSS() {\n\t\t\t\tvar sheets = [].slice.call(document.getElementsByTagName(\"link\"));\n\t\t\t\tvar head = document.getElementsByTagName(\"head\")[0];\n\t\t\t\tfor (var i = 0; i < sheets.length; ++i) {\n\t\t\t\t\tvar elem = sheets[i];\n\t\t\t\t\tvar parent = elem.parentElement || head;\n\t\t\t\t\tparent.removeChild(elem);\n\t\t\t\t\tvar rel = elem.rel;\n\t\t\t\t\tif (elem.href && typeof rel != \"string\" || rel.length == 0 || rel.toLowerCase() == \"stylesheet\") {\n\t\t\t\t\t\tvar url = elem.href.replace(/(&|\\?)_cacheOverride=\\d+/, '');\n\t\t\t\t\t\telem.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cacheOverride=' + (new Date().valueOf());\n\t\t\t\t\t}\n\t\t\t\t\tparent.appendChild(elem);\n\t\t\t\t}\n\t\t\t}\n\t\t\tvar protocol = window.location.protocol === 'http:' ? 'ws://' : 'wss://';\n\t\t\tvar address = protocol + window.location.host + window.location.pathname + '/ws';\n\t\t\tvar socket = new WebSocket(address);\n\t\t\tsocket.onmessage = function (msg) {\n\t\t\t\tif (msg.data == 'reload') window.location.reload();\n\t\t\t\telse if (msg.data == 'refreshcss') refreshCSS();\n\t\t\t};\n\t\t\tif (sessionStorage && !sessionStorage.getItem('IsThisFirstTime_Log_From_LiveServer')) {\n\t\t\t\tconsole.log('Live reload enabled.');\n\t\t\t\tsessionStorage.setItem('IsThisFirstTime_Log_From_LiveServer', true);\n\t\t\t}\n\t\t})();\n\t}\n\telse {\n\t\tconsole.error('Upgrade your browser. This Browser is NOT supported WebSocket for Live-Reloading.');\n\t}\n\t// ]]>\n</script>\n</svg>",
+      "contentColorMode": "light",
+      "type": "color-icon",
+      "ref": "sub@space.svg"
+    },
+    "custom_4": {
+      "drct": "start",
+      "clr": "#c76b00",
+      "file": "sub@space-custom-1775230405521.svg",
+      "originalSvg": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<svg id=\"c\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 25 150\">\n  <rect y=\"110\" width=\"25\" height=\"40\" style=\"fill: #c76b00;\"/>\n<!-- Code injected by live-server -->\n<script>\n\t// <![CDATA[  <-- For SVG support\n\tif ('WebSocket' in window) {\n\t\t(function () {\n\t\t\tfunction refreshCSS() {\n\t\t\t\tvar sheets = [].slice.call(document.getElementsByTagName(\"link\"));\n\t\t\t\tvar head = document.getElementsByTagName(\"head\")[0];\n\t\t\t\tfor (var i = 0; i < sheets.length; ++i) {\n\t\t\t\t\tvar elem = sheets[i];\n\t\t\t\t\tvar parent = elem.parentElement || head;\n\t\t\t\t\tparent.removeChild(elem);\n\t\t\t\t\tvar rel = elem.rel;\n\t\t\t\t\tif (elem.href && typeof rel != \"string\" || rel.length == 0 || rel.toLowerCase() == \"stylesheet\") {\n\t\t\t\t\t\tvar url = elem.href.replace(/(&|\\?)_cacheOverride=\\d+/, '');\n\t\t\t\t\t\telem.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cacheOverride=' + (new Date().valueOf());\n\t\t\t\t\t}\n\t\t\t\t\tparent.appendChild(elem);\n\t\t\t\t}\n\t\t\t}\n\t\t\tvar protocol = window.location.protocol === 'http:' ? 'ws://' : 'wss://';\n\t\t\tvar address = protocol + window.location.host + window.location.pathname + '/ws';\n\t\t\tvar socket = new WebSocket(address);\n\t\t\tsocket.onmessage = function (msg) {\n\t\t\t\tif (msg.data == 'reload') window.location.reload();\n\t\t\t\telse if (msg.data == 'refreshcss') refreshCSS();\n\t\t\t};\n\t\t\tif (sessionStorage && !sessionStorage.getItem('IsThisFirstTime_Log_From_LiveServer')) {\n\t\t\t\tconsole.log('Live reload enabled.');\n\t\t\t\tsessionStorage.setItem('IsThisFirstTime_Log_From_LiveServer', true);\n\t\t\t}\n\t\t})();\n\t}\n\telse {\n\t\tconsole.error('Upgrade your browser. This Browser is NOT supported WebSocket for Live-Reloading.');\n\t}\n\t// ]]>\n</script>\n</svg>",
+      "contentColorMode": "light",
+      "type": "color-icon"
+    },
+    "custom_5": {
+      "cn": "开往 四季青桥",
+      "en": "To Sijiqing Qiao",
+      "drct": "start",
+      "clr": "#c76b00",
+      "file": "sub@text-custom-1775230374933.svg",
+      "originalSvg": "\n        <svg height=\"150\" viewBox=\"0 0 298 150\" xmlns=\"http://www.w3.org/2000/svg\">\n        <style>\n            .text-base { dominant-baseline: alphabetic; text-rendering: geometricPrecision; }\n            .cn { font-family: 'Noto Sans SC', 'Source Han Sans SC', sans-serif; font-size: 47.63px; fill: var(--mode-item); font-weight: 500; }\n            .en { font-family: 'Arial-Bold', Arial; font-size: 26.46px; fill: var(--mode-item); font-weight: 700; }\n        </style>\n        <g id=\"b\">\n            <text class=\"text-base cn\" x=\"0.5\" y=\"65.61\" text-anchor=\"start\">开往 四季青桥</text>\n            <text class=\"text-base en\" x=\"0.5\" y=\"99\" text-anchor=\"start\" style=\"transform: scaleX(0.95); transform-origin: 0.5px 0; display: block;\">To Sijiqing Qiao</text>\n        </g>\n        <g id=\"c\"><rect x=\"0\" y=\"110\" width=\"298\" height=\"40\" style=\"fill: #c76b00;\"/></g>\n        </svg>",
+      "type": "subtext"
+    }
+  }
+}

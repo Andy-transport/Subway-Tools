@@ -1,0 +1,24 @@
+{
+  "type": "nalvitool",
+  "size-h": 1,
+  "size-l": 8,
+  "group": false,
+  "layers": {
+    "layer1": [
+      {
+        "id": "g1",
+        "align": "left",
+        "elements": ["way@06.svg", "clss@01.svg", "custom_1", "clss@06.svg", "clss@27.svg"]
+      }
+    ]
+  },
+  "definitions": {
+    "custom_1": {
+      "cn": "开往 福寿岭",
+      "en": "To Fushouling",
+      "drct": "start",
+      "clr": "",
+      "type": "text"
+    }
+  }
+}

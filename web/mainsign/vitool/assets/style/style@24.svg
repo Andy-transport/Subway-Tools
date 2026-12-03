@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="a" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 150">
+    <polygon
+        points="6.75 102.46 22.54 118.25 23.51 60.4 71.92 108.81 77.86 102.86 83.81 96.92 35.4 48.51 93.25 47.54 77.46 31.75 7.15 32.15 6.75 102.46"
+        style="fill: var(--mode-item);" />
+</svg>
