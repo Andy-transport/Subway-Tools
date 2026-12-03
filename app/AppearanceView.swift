@@ -102,11 +102,10 @@ final class AppearanceView: UIView {
     private let previewPill = UIVisualEffectView()
     private let glassHintLabel = UILabel()
     // 26A05: user-chosen Liquid Glass preview photo (user
-    // 2026-12-03) — pick from the photo library, stored in
-    // Application Support; restore returns to the bundled photo.
-    private let photoButtonRow = UIStackView()
-    private let pickPhotoButton = UIButton(type: .system)
-    private let restorePhotoButton = UIButton(type: .system)
+    // 2026-12-03) — tap the preview card to pick from the
+    // photo library (stored in Application Support);
+    // long-press restores the bundled photo (user
+    // 2026-12-04: no buttons).
     private var queryOpacity: Double = 0.4
     // 26H05: Liquid Glass card
     private let glassCardView = UIView()
@@ -573,28 +572,18 @@ final class AppearanceView: UIView {
         previewImage.applyAppleCorner(radius: 28)
         previewImage.clipsToBounds = true
         loadPreviewImage()
-        // 26A05: photo buttons under the preview — choose a
-        // library photo as the preview backdrop, or restore
-        // the bundled one. Capsules matching the page's cards.
-        for (button, title, symbol) in [(pickPhotoButton, glassPickPhotoTitle, "photo.on.rectangle"), (restorePhotoButton, glassRestorePhotoTitle, "arrow.counterclockwise")] {
-            button.setTitle(title, for: .normal)
-            button.setImage(UIImage(systemName: symbol)?.withConfiguration(UIImage.SymbolConfiguration(pointSize: 13, weight: .semibold)), for: .normal)
-            button.tintColor = .label
-            button.titleLabel?.font = UIFont.systemFont(ofSize: 15, weight: .regular)
-            button.backgroundColor = .secondarySystemBackground
-            button.applyAppleCorner(radius: 20)
-            button.clipsToBounds = true
-            button.contentEdgeInsets = UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 16)
-            button.imageEdgeInsets = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 6)
-        }
-        pickPhotoButton.addTarget(self, action: #selector(pickPhotoTapped), for: .touchUpInside)
-        restorePhotoButton.addTarget(self, action: #selector(restorePhotoTapped), for: .touchUpInside)
-        photoButtonRow.axis = .horizontal
-        photoButtonRow.spacing = 12
-        photoButtonRow.alignment = .center
-        photoButtonRow.addArrangedSubview(pickPhotoButton)
-        photoButtonRow.addArrangedSubview(restorePhotoButton)
-        updatePhotoButtons()
+        // 26A05/26A06: tap the preview card to choose a
+        // library photo as the preview backdrop; long-press
+        // restores the bundled one (user 2026-12-04: no
+        // buttons). The glass mock controls on the card are
+        // display-only, so touches fall through to the card.
+        previewCircle.isUserInteractionEnabled = false
+        previewPill.isUserInteractionEnabled = false
+        let previewTap = UITapGestureRecognizer(target: self, action: #selector(previewCardTapped))
+        let previewLongPress = UILongPressGestureRecognizer(target: self, action: #selector(previewCardLongPressed(_:)))
+        previewTap.require(toFail: previewLongPress)
+        previewCard.addGestureRecognizer(previewTap)
+        previewCard.addGestureRecognizer(previewLongPress)
         previewCircle.applyAppleCorner(radius: 22)
         previewCircle.clipsToBounds = true
         previewPill.applyAppleCorner(radius: 22)
@@ -613,7 +602,7 @@ final class AppearanceView: UIView {
         glassHintLabel.font = UIFont.systemFont(ofSize: 13, weight: .regular)
         glassHintLabel.textColor = .secondaryLabel
         glassHintLabel.numberOfLines = 0
-        for v in [glassPage, previewCard, previewImage, previewCircle, previewPill, circleIcon, pillIcon, pillLabel, glassHintLabel, photoButtonRow, pickPhotoButton, restorePhotoButton] { v.translatesAutoresizingMaskIntoConstraints = false }
+        for v in [glassPage, previewCard, previewImage, previewCircle, previewPill, circleIcon, pillIcon, pillLabel, glassHintLabel] { v.translatesAutoresizingMaskIntoConstraints = false }
         previewCircle.contentView.addSubview(circleIcon)
         previewPill.contentView.addSubview(pillIcon)
         previewPill.contentView.addSubview(pillLabel)
@@ -621,7 +610,6 @@ final class AppearanceView: UIView {
         previewCard.addSubview(previewCircle)
         previewCard.addSubview(previewPill)
         glassPage.addSubview(previewCard)
-        glassPage.addSubview(photoButtonRow)
         glassPage.addSubview(glassCardView)
         glassPage.addSubview(glassHintLabel)
         addSubview(glassPage)
@@ -658,12 +646,7 @@ final class AppearanceView: UIView {
             pillIcon.heightAnchor.constraint(equalToConstant: 18),
             pillLabel.leadingAnchor.constraint(equalTo: pillIcon.trailingAnchor, constant: 8),
             pillLabel.centerYAnchor.constraint(equalTo: previewPill.contentView.centerYAnchor),
-            photoButtonRow.topAnchor.constraint(equalTo: previewCard.bottomAnchor, constant: 12),
-            photoButtonRow.centerXAnchor.constraint(equalTo: glassPage.centerXAnchor),
-            photoButtonRow.heightAnchor.constraint(equalToConstant: 40),
-            pickPhotoButton.heightAnchor.constraint(equalToConstant: 40),
-            restorePhotoButton.heightAnchor.constraint(equalToConstant: 40),
-            glassCardView.topAnchor.constraint(equalTo: photoButtonRow.bottomAnchor, constant: 12),
+            glassCardView.topAnchor.constraint(equalTo: previewCard.bottomAnchor, constant: 12),
             glassCardView.centerXAnchor.constraint(equalTo: glassPage.centerXAnchor),
             glassCardView.leadingAnchor.constraint(equalTo: glassPage.leadingAnchor, constant: 16),
             glassCardView.trailingAnchor.constraint(equalTo: glassPage.trailingAnchor, constant: -16),
@@ -896,12 +879,6 @@ final class AppearanceView: UIView {
         }
     }
 
-    private func updatePhotoButtons() {
-        let hasCustom = customPreviewURL().map { FileManager.default.fileExists(atPath: $0.path) } ?? false
-        restorePhotoButton.isEnabled = hasCustom
-        restorePhotoButton.alpha = hasCustom ? 1 : 0.4
-    }
-
     private func saveCustomPreview(_ image: UIImage) {
         // Downscale to <=1600px (the card is at most 600pt
         // wide), JPEG 0.85 — same spirit as the avatar picker.
@@ -917,7 +894,6 @@ final class AppearanceView: UIView {
         guard (try? data.write(to: url, options: .atomic)) != nil else { return }
         DispatchQueue.main.async { [weak self] in
             self?.previewImage.image = resized
-            self?.updatePhotoButtons()
         }
     }
 
@@ -930,7 +906,7 @@ final class AppearanceView: UIView {
         return nil
     }
 
-    @objc private func pickPhotoTapped() {
+    @objc private func previewCardTapped() {
         guard let vc = nearestViewController() else { return }
         var config = PHPickerConfiguration(photoLibrary: .shared())
         config.filter = .images
@@ -940,12 +916,12 @@ final class AppearanceView: UIView {
         vc.present(picker, animated: true)
     }
 
-    @objc private func restorePhotoTapped() {
+    @objc private func previewCardLongPressed(_ sender: UILongPressGestureRecognizer) {
+        guard sender.state == .began else { return }
         if let url = customPreviewURL() {
             try? FileManager.default.removeItem(at: url)
         }
         loadPreviewImage()
-        updatePhotoButtons()
     }
 
     // Initial state from the web's theme ("system" | "light" |

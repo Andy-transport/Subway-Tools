@@ -1083,6 +1083,8 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         "more.glass.tab": ["底栏", "底欄", "Tab Bar"],
         "more.glass.general": ["通用", "通用", "General"],
         "more.glass.query": ["线路查询", "路線查詢", "Route Query"],
+        "more.glass.pickPhoto": ["从相册选择", "從相簿選擇", "Choose from Photos"],
+        "more.glass.restorePhoto": ["恢复默认", "恢復預設", "Restore Default"],
         "more.theme.options": ["选项", "選項", "Options"],
         "more.theme.timed": ["定时切换外观", "定時切換外觀", "Appearance Schedule"],
         "more.theme.sunset": ["日落到日出", "日落到日出", "Sunset to Sunrise"],

@@ -130,6 +130,32 @@ extension MapViewController: NotesBridge {
     var notesSettingsStore: SettingsStore? { settingsStore }
     func notesAccentColor() -> UIColor { accentColor() }
 
+    /// 搜索行程 → 线路图规划 (user flow 2026-12-04): hand
+    /// the merged route to the web line map on both trace
+    /// channels (selected-route persists after jump mode;
+    /// goStationOnMap switches to the map tab — tabChanged
+    /// dismisses this hosting — enters jump mode, locates
+    /// the origin station and traces the route).
+    func notesShowRouteOnMap(_ route: RouteOption) {
+        guard let json = notesRouteTraceJSON(route),
+              let first = route.stations.first else { return }
+        webView.evaluateJavaScript("window.metroApp && window.metroApp.setSelectedRoute(\(json))", completionHandler: nil)
+        let esc = first.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "'", with: "\\'")
+        webView.evaluateJavaScript("window.metroApp && window.metroApp.goStationOnMap('\(esc)', \(json))", completionHandler: nil)
+    }
+
+    /// Route → web trace JSON (station sequence + segments,
+    /// same shape as the web routeResult; mirrors the
+    /// Transfer hosting helper).
+    private func notesRouteTraceJSON(_ r: RouteOption) -> String? {
+        let segs: [[String: Any]] = r.segments.map {
+            ["color": $0.color, "from": $0.from, "to": $0.to, "virtual": $0.virtual]
+        }
+        let payload: [String: Any] = ["stations": r.stations, "segments": segs]
+        guard let data = try? JSONSerialization.data(withJSONObject: payload) else { return nil }
+        return String(data: data, encoding: .utf8)
+    }
+
     func presentNativeNotes() {
         guard notesHosting == nil, !splashShowing, !whatsNewShowing,
               !PrivacyGate.shared.isShowing else { return }

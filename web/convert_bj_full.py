@@ -90,7 +90,12 @@ def minutes_of(day):
     legend_terms = {lg.get("terminus") for lg in (day.get("legend") or [])}
     legend_terms.discard("")
     legend_terms.discard(None)
-    if len(legend_terms) == 1 and set(terminus.values()) <= legend_terms:
+    # 始发空车 (red hollow circle, empty-origin trains) is not a
+    # terminus: it must not count toward the single-terminus fill,
+    # nor block it via terminus.values().
+    legend_terms.discard("始发空车")
+    term_vals = set(terminus.values()) - {"始发空车"}
+    if len(legend_terms) == 1 and term_vals <= legend_terms:
         only = next(iter(legend_terms))
         for m in short:
             terminus.setdefault(m, only)

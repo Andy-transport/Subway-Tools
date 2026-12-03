@@ -344,10 +344,10 @@ struct RealMap17View: View {
                 // chip) is taller than the dot, and centring the
                 // whole content on the coordinate pushed the dot
                 // off the line crossing. Heights here must match
-                // RealMapPinView: dot 13/8, spacing 1, label
+                // RealMapPinView: dot 10/6, spacing 1, label
                 // chip 17 (13 text + 2×2 padding).
                 let labelShown = showLabels || store.selected == pin.name
-                let d: CGFloat = pin.interchange ? 13 : 8
+                let d: CGFloat = pin.interchange ? 10 : 6
                 let anchorY: CGFloat = labelShown ? (d / 2) / (d + 1 + 17) : 0.5
                 // Empty title on purpose: this SDK has no
                 // coordinate-only Annotation init, and a real
@@ -477,8 +477,11 @@ struct RealMap16View: UIViewRepresentable {
                 ?? MKAnnotationView(annotation: ann, reuseIdentifier: id)
             view.annotation = ann
             view.canShowCallout = false
-            let d: CGFloat = ann.pin.interchange ? 13 : 8
-            view.frame = CGRect(x: 0, y: 0, width: d, height: d)
+            // Tap target keeps the old 13/8 footprint; the
+            // visible dot inside is smaller (10/6).
+            let tap: CGFloat = ann.pin.interchange ? 13 : 8
+            let d: CGFloat = ann.pin.interchange ? 10 : 6
+            view.frame = CGRect(x: 0, y: 0, width: tap, height: tap)
             // The view is exactly the dot, and MapKit centres
             // the view on the coordinate — keep the offset at
             // zero so the dot's centre sits on the line
@@ -497,10 +500,10 @@ struct RealMap16View: UIViewRepresentable {
                 view.addSubview(r)
                 return r
             }()
-            ring.frame = CGRect(x: 0, y: 0, width: d, height: d)
+            ring.frame = CGRect(x: (tap - d) / 2, y: (tap - d) / 2, width: d, height: d)
             let hexes = ann.pin.colorHexes.isEmpty ? [ann.pin.colorHex] : ann.pin.colorHexes
             ring.colors = hexes.map { UIColor(transferColor(fromHex: $0)) }
-            ring.lineWidth = ann.pin.interchange ? 2 : 1.5
+            ring.lineWidth = ann.pin.interchange ? 1.6 : 1.2
             ring.setNeedsDisplay()
             // Station-name label under the dot, on a small
             // ultra-thin-material chip (the iOS 16 stand-in for
@@ -524,7 +527,7 @@ struct RealMap16View: UIViewRepresentable {
             label?.sizeToFit()
             let lw = (label?.frame.width ?? 0) + 10
             let lh = (label?.frame.height ?? 0) + 4
-            chip.frame = CGRect(x: (d - lw) / 2, y: d + 1, width: lw, height: lh)
+            chip.frame = CGRect(x: (tap - lw) / 2, y: (tap + d) / 2 + 1, width: lw, height: lh)
             label?.frame = CGRect(x: 5, y: 2,
                                   width: lw - 10, height: lh - 4)
             // Dot/label zoom gates (selected station always
@@ -614,7 +617,7 @@ struct RealMapPinView: View {
     /// Ordinary stations keep a single full ring.
     private var ring: some View {
         let colors = pin.colorHexes.isEmpty ? [pin.colorHex] : pin.colorHexes
-        let lw: CGFloat = pin.interchange ? 2.5 : 1.5
+        let lw: CGFloat = pin.interchange ? 2 : 1.2
         return ZStack {
             ForEach(colors.indices, id: \.self) { i in
                 Circle()
@@ -627,7 +630,7 @@ struct RealMapPinView: View {
     }
 
     var body: some View {
-        let d: CGFloat = pin.interchange ? 13 : 8
+        let d: CGFloat = pin.interchange ? 10 : 6
         VStack(spacing: 1) {
             Circle()
                 // Fill follows the appearance (app theme, via
@@ -641,7 +644,7 @@ struct RealMapPinView: View {
                 .overlay(ring)
                 .overlay(Circle().stroke(Color.primary.opacity(selected ? 0.55 : 0),
                                          lineWidth: 2)
-                            .frame(width: d + 7, height: d + 7))
+                            .frame(width: d + 6, height: d + 6))
             if showLabel {
                 // Station name floats on a small liquid-glass
                 // chip (NativeGlassCardBackground: glassEffect
@@ -662,7 +665,7 @@ struct RealMapPinView: View {
                     .modifier(NativeGlassCardBackground(cornerRadius: 6))
             }
         }
-        .contentShape(Rectangle().inset(by: -10))
+        .contentShape(Rectangle().inset(by: -12))
     }
 }
 

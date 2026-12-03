@@ -1031,6 +1031,17 @@ final class ReservedStore: ObservableObject {
         }
     }
 
+    /// Sort key for a reserved group header: the first line's
+    /// number ("13号线/昌平线" → 13, "4/16号线" → 4); named lines
+    /// with no leading number （昌平线） sort last.
+    static func lineSortKey(_ lines: String) -> Int {
+        var digits = ""
+        for ch in lines {
+            if ch.isNumber { digits.append(ch) } else { break }
+        }
+        return Int(digits) ?? Int.max
+    }
+
     /// Grouped + filtered like the web's reservedGroups.
     func groups(query: String) -> [(lines: String, items: [ReservedEntry])] {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1045,7 +1056,13 @@ final class ReservedStore: ObservableObject {
             if byKey[k] == nil { order.append(k); byKey[k] = [] }
             byKey[k]?.append(e)
         }
-        return order.map { (lines: $0, items: byKey[$0] ?? []) }
+        // 2026-12-04 (user): groups ordered by line number 1→18,
+        // named lines （昌平线） last; multi-line entries sort by
+        // their first line. Ties keep data order.
+        let sorted = order.enumerated()
+            .sorted { (Self.lineSortKey($0.element), $0.offset) < (Self.lineSortKey($1.element), $1.offset) }
+            .map { $0.element }
+        return sorted.map { (lines: $0, items: byKey[$0] ?? []) }
     }
 
     /// Ask the web for the opened-line chips (colours from its routes table).

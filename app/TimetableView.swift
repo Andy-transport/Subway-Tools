@@ -754,7 +754,11 @@ struct TimetableDirRow: View {
                 if it.est { s += "（\(store.t("tt.est"))）" }
                 if it.short {
                     if let term = it.terminus {
-                        s += "（\(store.t("tt.shortRouteTerminus", ["s": engine.stNameStr(term)]))）"
+                        if term == "始发空车" {
+                            s += "（\(store.t("tt.emptyOriginShort"))）"
+                        } else {
+                            s += "（\(store.t("tt.shortRouteTerminus", ["s": engine.stNameStr(term)]))）"
+                        }
                     } else {
                         s += "（\(store.t("tt.shortRoute"))）"
                     }

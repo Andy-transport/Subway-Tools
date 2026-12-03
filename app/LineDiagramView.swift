@@ -437,9 +437,9 @@ struct LineDiagramContentView: View {
     }
 
     /// Transfer bar length; shorter on the top/bottom edges
-    /// where vertical room is reserved for two label bands.
-    /// Kept small against the dot (user 2026-12-03: the bars
-    /// read as big wedges next to an 11pt dot).
+    /// where the radial label fan needs the room. Kept small
+    /// against the dot (user 2026-12-03: the bars read as
+    /// big wedges next to an 11pt dot).
     private func ringBarLength(_ count: Int, side: RingSide) -> CGFloat {
         let base = 10 + 6 * CGFloat(count)
         return (side == .top || side == .bottom) ? min(base, 18) : min(base, 30)
@@ -457,11 +457,15 @@ struct LineDiagramContentView: View {
     /// one screen and they all overlapped): each station
     /// gets at least one three-line label block of arc, and
     /// the canvas scrolls when that no longer fits the
-    /// screen. Top/bottom labels sit in two bands whose
-    /// inner edges are aligned per row and forced a full
-    /// block apart, and side labels get a minimum vertical
-    /// spacing pass, so no two labels collide (verified
-    /// against Beijing 2/10, Chengdu 7, Chongqing ring).
+    /// screen. Top/bottom labels fan out along each dot's
+    /// outward normal (user 2026-12-04: the old two-band
+    /// alignment left arc labels floating far from their
+    /// dots and the two rows only ~4pt apart, so they read
+    /// as overlapping), the outer stagger row sits a full
+    /// block plus 12pt further out, and a separation pass
+    /// resolves any residual collisions, so no two labels
+    /// collide (verified against Beijing 2/10, Chengdu 7,
+    /// Chongqing ring).
     /// Interchanges keep the official pictogram with the
     /// banded arrow bar pointing outward under it; the name
     /// starts beyond the bar. Arrowheads on the ring show
@@ -487,11 +491,14 @@ struct LineDiagramContentView: View {
         // Arc length budgeted per station: one full label
         // block plus breathing room, so adjacent side
         // labels never overlap vertically.
-        let minArc = maxBlockH + 8
+        let minArc = maxBlockH + 10
         // Reserve above/below the capsule: 内环/外环 band
-        // (24) + top transfer bar (≤18) + gap (4) + two
-        // label bands (maxBlockH each, 4 between) + slack.
-        let reserve = 24 + 18 + 4 + (maxBlockH + 4) + maxBlockH + 6
+        // (24) + top transfer bar (≤18) + gap (5) + outer
+        // stagger row (maxBlockH + 12 beyond the inner row)
+        // + one label block + slack, so the outermost arc
+        // label never reaches the 内环/外环 text or the
+        // canvas edge (user 2026-12-04: 苏州街 clipped).
+        let reserve = 24 + 18 + 5 + (maxBlockH + 12) + maxBlockH + 12
         let dotSize: CGFloat = n <= 24 ? 15 : n <= 36 ? 13 : 11
         // Interchange pictogram at the dot size, same rule as
         // the vertical diagram (user 2026-12-02).
@@ -529,7 +536,7 @@ struct LineDiagramContentView: View {
                                          samples: samples, sides: sides,
                                          staggers: staggers,
                                          fontSize: fontSize, subSize: subSize, trSize: trSize,
-                                         maxBlockH: maxBlockH,
+                                         maxBlockH: maxBlockH, dotSize: dotSize,
                                          canvas: CGSize(width: geo.size.width, height: canvasH))
             ScrollView {
                 ZStack {
@@ -602,18 +609,23 @@ struct LineDiagramContentView: View {
     /// heights per station. Side labels hug their dot (or
     /// sit beyond the transfer bar) and then get a minimum
     /// vertical spacing pass per column. Top/bottom labels
-    /// are band-aligned: each stagger row shares one inner
-    /// edge (the closest any member may sit to its dot),
-    /// and the outer row's edge is forced a full label
-    /// block beyond the inner row's, so arc labels cannot
-    /// collide however the dots' heights differ along the
-    /// curve. Kept out of the GeometryReader builder
-    /// closure (loops there are rejected).
+    /// fan out along each dot's outward normal — beyond the
+    /// transfer bar on the same ray, so the label-to-dot
+    /// correspondence stays readable on the arcs (user
+    /// 2026-12-04) — with the outer stagger row a full
+    /// block plus 12pt further out. Widths come from the
+    /// fanned centres' gaps to same-side neighbours, then a
+    /// bounded separation pass (least-penetration axis,
+    /// dots as obstacles) resolves any residual collisions
+    /// and centres are clamped inside the canvas so arc
+    /// labels are never clipped by the canvas edge. Kept
+    /// out of the GeometryReader builder closure (loops
+    /// there are rejected).
     private func ringLabelLayout(stations: [String], lineKey: String,
                                  samples: [(point: CGPoint, normal: CGPoint, tangent: CGPoint)],
                                  sides: [RingSide], staggers: [Int],
                                  fontSize: CGFloat, subSize: CGFloat, trSize: CGFloat,
-                                 maxBlockH: CGFloat,
+                                 maxBlockH: CGFloat, dotSize: CGFloat,
                                  canvas: CGSize)
         -> (centers: [CGPoint], widths: [CGFloat], blockHs: [CGFloat]) {
         let n = stations.count
@@ -632,52 +644,40 @@ struct LineDiagramContentView: View {
             let isInterchange = !others.isEmpty
             let barLen = isInterchange ? ringBarLength(others.count, side: sides[i]) : 0
             if sides[i] == .right {
-                let x0 = sm.point.x + (isInterchange ? barLen * sm.normal.x + 4 : 10)
+                let x0 = sm.point.x + (isInterchange ? barLen * sm.normal.x + 5 : 12)
                 let w = max(canvas.width - x0 - 4, 24)
                 centers[i] = CGPoint(x: x0 + w / 2, y: sm.point.y)
                 widths[i] = w
             } else {
-                let x1 = sm.point.x - (isInterchange ? barLen * abs(sm.normal.x) + 4 : 10)
+                let x1 = sm.point.x - (isInterchange ? barLen * abs(sm.normal.x) + 5 : 12)
                 let w = max(x1 - 4, 24)
                 centers[i] = CGPoint(x: x1 - w / 2, y: sm.point.y)
                 widths[i] = w
             }
         }
-        // Top/bottom widths from the horizontal gap to
-        // same-side, same-row neighbours (box never wider
-        // than the gap, so same-row boxes cannot overlap).
+        // Top/bottom labels: radial fan along the outward
+        // normal, outer stagger row one block + 12 further.
+        let rowExtra = maxBlockH + 12
+        for i in 0..<n where sides[i] == .top || sides[i] == .bottom {
+            let sm = samples[i]
+            let others = store.transferLines(stations[i], excluding: lineKey)
+            let isInterchange = !others.isEmpty
+            let barLen = isInterchange ? ringBarLength(others.count, side: sides[i]) : 0
+            let base = (isInterchange ? barLen + 9 : 15) + blockHs[i] / 2
+            let dist = base + (staggers[i] == 1 ? rowExtra : 0)
+            centers[i] = CGPoint(x: sm.point.x + sm.normal.x * dist,
+                                 y: sm.point.y + sm.normal.y * dist)
+        }
+        // Top/bottom widths from the horizontal gap to the
+        // nearest same-side neighbour centre (either row —
+        // fanned centres in different rows can sit closer
+        // in x than same-row ones).
         for i in 0..<n where sides[i] == .top || sides[i] == .bottom {
             var gap = CGFloat.greatestFiniteMagnitude
-            for j in 0..<n where j != i && sides[j] == sides[i] && staggers[j] == staggers[i] {
-                gap = min(gap, abs(samples[j].point.x - samples[i].point.x))
+            for j in 0..<n where j != i && sides[j] == sides[i] {
+                gap = min(gap, abs(centers[j].x - centers[i].x))
             }
             widths[i] = gap.isFinite ? min(max(gap, 24), 170) : 170
-        }
-        // Top/bottom band alignment.
-        for side in [RingSide.top, .bottom] {
-            var prevEdge: CGFloat? = nil
-            for row in [0, 1] {
-                let members = (0..<n).filter { sides[$0] == side && staggers[$0] == row }
-                guard !members.isEmpty else { continue }
-                let edges = members.map { i -> CGFloat in
-                    let sm = samples[i]
-                    let others = store.transferLines(stations[i], excluding: lineKey)
-                    let off = others.isEmpty ? 10
-                        : ringBarLength(others.count, side: side) * abs(sm.normal.y) + 4
-                    return side == .top ? sm.point.y - off : sm.point.y + off
-                }
-                var edge = side == .top ? (edges.min() ?? 0) : (edges.max() ?? 0)
-                if let prev = prevEdge {
-                    edge = side == .top ? min(edge, prev - maxBlockH - 4)
-                                        : max(edge, prev + maxBlockH + 4)
-                }
-                for i in members {
-                    centers[i] = CGPoint(x: samples[i].point.x,
-                                         y: side == .top ? edge - blockHs[i] / 2
-                                                         : edge + blockHs[i] / 2)
-                }
-                prevEdge = edge
-            }
         }
         // Side columns: enforce minimum vertical spacing
         // (arc-adjacent stations project closer than one
@@ -688,7 +688,7 @@ struct LineDiagramContentView: View {
             guard idx.count > 1 else { continue }
             for k in 1..<idx.count {
                 let prev = idx[k - 1], cur = idx[k]
-                let minGap = (blockHs[prev] + blockHs[cur]) / 2 + 4
+                let minGap = (blockHs[prev] + blockHs[cur]) / 2 + 7
                 if centers[cur].y < centers[prev].y + minGap {
                     centers[cur].y = centers[prev].y + minGap
                 }
@@ -697,12 +697,72 @@ struct LineDiagramContentView: View {
                 centers[last].y = canvas.height - 4 - blockHs[last] / 2
                 for k in stride(from: idx.count - 2, through: 0, by: -1) {
                     let cur = idx[k], next = idx[k + 1]
-                    let minGap = (blockHs[cur] + blockHs[next]) / 2 + 4
+                    let minGap = (blockHs[cur] + blockHs[next]) / 2 + 7
                     if centers[cur].y > centers[next].y - minGap {
                         centers[cur].y = centers[next].y - minGap
                     }
                 }
             }
+        }
+        // Arc labels: clamp inside the canvas, then resolve
+        // residual collisions (against every label and every
+        // dot) by pushing along the least-penetration axis;
+        // only arc labels move (split when both are arc).
+        let arcIdx = (0..<n).filter { sides[$0] == .top || sides[$0] == .bottom }
+        let arcSet = Set(arcIdx)
+        func labelBox(_ i: Int) -> CGRect {
+            CGRect(x: centers[i].x - widths[i] / 2, y: centers[i].y - blockHs[i] / 2,
+                   width: widths[i], height: blockHs[i])
+        }
+        func clampArc() {
+            for i in arcIdx {
+                centers[i].x = min(max(centers[i].x, widths[i] / 2 + 2),
+                                   canvas.width - widths[i] / 2 - 2)
+                centers[i].y = min(max(centers[i].y, blockHs[i] / 2 + 2),
+                                   canvas.height - blockHs[i] / 2 - 2)
+            }
+        }
+        clampArc()
+        let pad: CGFloat = 3
+        for _ in 0..<60 {
+            var moved = false
+            for i in arcIdx {
+                for j in 0..<n where j != i {
+                    let bi = labelBox(i), bj = labelBox(j)
+                    let ox = min(bi.maxX, bj.maxX) - max(bi.minX, bj.minX) + pad
+                    let oy = min(bi.maxY, bj.maxY) - max(bi.minY, bj.maxY) + pad
+                    guard ox > pad, oy > pad else { continue }
+                    let bothArc = arcSet.contains(j)
+                    let share: CGFloat = bothArc ? 0.5 : 1
+                    if ox < oy {
+                        let sgn: CGFloat = centers[i].x >= centers[j].x ? 1 : -1
+                        centers[i].x += sgn * ox * share
+                        if bothArc { centers[j].x -= sgn * ox * 0.5 }
+                    } else {
+                        let sgn: CGFloat = centers[i].y >= centers[j].y ? 1 : -1
+                        centers[i].y += sgn * oy * share
+                        if bothArc { centers[j].y -= sgn * oy * 0.5 }
+                    }
+                    moved = true
+                }
+                // Dots are obstacles too: push outward along
+                // the normal until the box clears the dot.
+                let r = dotSize / 2
+                for j in 0..<n {
+                    let pt = samples[j].point
+                    let b = labelBox(i)
+                    let cx = min(max(pt.x, b.minX), b.maxX)
+                    let cy = min(max(pt.y, b.minY), b.maxY)
+                    let dx = pt.x - cx, dy = pt.y - cy
+                    if dx * dx + dy * dy < (r + 1) * (r + 1) {
+                        centers[i].x += samples[i].normal.x * 3
+                        centers[i].y += samples[i].normal.y * 3
+                        moved = true
+                    }
+                }
+            }
+            clampArc()
+            if !moved { break }
         }
         return (centers, widths, blockHs)
     }

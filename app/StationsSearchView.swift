@@ -876,13 +876,24 @@ struct StationsDirRow: View {
                         VStack(alignment: .leading, spacing: 3) {
                             ForEach(table.legend, id: \.terminus) { lg in
                                 HStack(spacing: 5) {
-                                    Circle()
-                                        .fill(Self.hexColor(lg.color))
-                                        .frame(width: 11, height: 11)
-                                    Text(store.t("tt.shortTerminus",
-                                                 ["s": engine.stNameStr(lg.terminus)]))
-                                        .font(.caption2)
-                                        .foregroundColor(.secondary)
+                                    if lg.terminus == "始发空车" {
+                                        // Red hollow circle on the poster:
+                                        // empty-origin train, not a terminus.
+                                        Circle()
+                                            .stroke(Self.hexColor(lg.color), lineWidth: 1.5)
+                                            .frame(width: 11, height: 11)
+                                        Text(store.t("tt.emptyOrigin"))
+                                            .font(.caption2)
+                                            .foregroundColor(.secondary)
+                                    } else {
+                                        Circle()
+                                            .fill(Self.hexColor(lg.color))
+                                            .frame(width: 11, height: 11)
+                                        Text(store.t("tt.shortTerminus",
+                                                     ["s": engine.stNameStr(lg.terminus)]))
+                                            .font(.caption2)
+                                            .foregroundColor(.secondary)
+                                    }
                                 }
                             }
                         }
@@ -929,9 +940,17 @@ struct StationsDirRow: View {
         if let term = table.terminus[key],
            let lg = table.legend.first(where: { $0.terminus == term }) {
             let bg = Self.hexColor(lg.color)
-            label
-                .foregroundColor(Self.onColorText(lg.color))
-                .background(bg, in: Circle())
+            if term == "始发空车" {
+                // Hollow red ring as on the poster (empty-origin
+                // train), digits keep the normal text colour.
+                label
+                    .foregroundColor(.primary)
+                    .background(Circle().stroke(bg, lineWidth: 1.5))
+            } else {
+                label
+                    .foregroundColor(Self.onColorText(lg.color))
+                    .background(bg, in: Circle())
+            }
         } else if table.short.contains(key) {
             label
                 .foregroundColor(.primary)
@@ -1013,7 +1032,11 @@ struct StationsDirRow: View {
                 if it.est { s += "（\(store.t("tt.est"))）" }
                 if it.short {
                     if let term = it.terminus {
-                        s += "（\(store.t("tt.shortRouteTerminus", ["s": engine.stNameStr(term)]))）"
+                        if term == "始发空车" {
+                            s += "（\(store.t("tt.emptyOriginShort"))）"
+                        } else {
+                            s += "（\(store.t("tt.shortRouteTerminus", ["s": engine.stNameStr(term)]))）"
+                        }
                     } else {
                         s += "（\(store.t("tt.shortRoute"))）"
                     }

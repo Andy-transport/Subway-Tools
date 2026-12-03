@@ -2003,6 +2003,35 @@ struct RouteDetailView: View {
                     if r.isShortest { badgePill(store.t("tr.badge.few"), bg: Color(red: 0xE3 / 255, green: 0xF2 / 255, blue: 0xFD / 255), fg: Color(red: 0x19 / 255, green: 0x76 / 255, blue: 0xD2 / 255)) }
                     if r.isCheap { badgePill(store.t("tr.badge.cheap"), bg: Color(red: 0xFF / 255, green: 0xF3 / 255, blue: 0xCD / 255), fg: Color(red: 0x8A / 255, green: 0x6D / 255, blue: 0x00 / 255)) }
                     Spacer()
+                    // 查看规划路线 (user 2026-12-04): jump to the
+                    // line map with the whole planned route traced
+                    // (same goStationOnMap + route channel as the
+                    // timeline station taps; jump mode's exit
+                    // button returns to this detail).
+                    Button {
+                        if let first = r.stations.first {
+                            store.bridge?.transferGoStationOnMap(first)
+                        }
+                    } label: {
+                        HStack(spacing: 5) {
+                            // User-supplied tile artwork (cut out
+                            // locally, web/viewroute-icon.b64),
+                            // same 18pt slot + corner as the
+                            // 一卡通 TransitAppIcon beside it.
+                            if let img = UIImage(named: "ViewRouteIcon") {
+                                Image(uiImage: img)
+                                    .resizable().scaledToFit()
+                                    .frame(width: 18, height: 18)
+                                    .clipShape(RoundedRectangle(cornerRadius: 18 * 0.23))
+                            } else {
+                                Image(systemName: "map")
+                                    .font(.subheadline)
+                            }
+                            Text(store.t("trd.viewRoute"))
+                                .font(.subheadline)
+                        }
+                    }
+                    .modifier(TransferActionButtonStyle())
                     Button {
                         store.bridge?.transferOpenTransitApp()
                     } label: {
@@ -2183,12 +2212,12 @@ struct RouteDetailView: View {
                     Button(store.t("trip.arriveBtn")) {
                         store.pageTripAdvance()
                     }
-                    .modifier(TransferSolidButtonStyle())
+                    .modifier(TransferActionButtonStyle())
                 }
                 Button(store.t("trip.exit")) {
                     store.exitPageTrip()
                 }
-                .modifier(TransferSolidButtonStyle())
+                .modifier(TransferActionButtonStyle())
             }
             .padding(14)
             .modifier(TransferSolidCard())

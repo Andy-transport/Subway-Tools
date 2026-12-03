@@ -76,9 +76,12 @@ extension TransferEngine {
         var loop: Bool
     }
 
-    /// All lines for the current city, in routes order, plus the
-    /// timetable-only Shanghai lines (Maglev + Airport Link, not in
-    /// routes.json) with their station order.
+    /// All lines for the current city, plus the timetable-only
+    /// Shanghai lines (Maglev + Airport Link, not in routes.json)
+    /// with their station order. Display order (user 2026-12-04:
+    /// 「18放17后面」): numbered lines ascending by number first,
+    /// named lines after, each group keeping routes order (stable).
+    /// Data order itself is untouched.
     func ttLineList() -> [TtLineInfo] {
         var out: [TtLineInfo] = []
         for k in data.lineOrder {
@@ -95,7 +98,19 @@ extension TransferEngine {
                                   stations: ["虹桥2号航站楼", "中春路", "景洪路", "三林南", "康桥东", "上海国际旅游度假区", "浦东1号2号航站楼"],
                                   loop: false))
         }
-        return out
+        func lineNumber(_ name: String) -> Int? {
+            let digits = name.prefix(while: { $0.isNumber })
+            return digits.isEmpty ? nil : Int(digits)
+        }
+        return out.enumerated().sorted { a, b in
+            let na = lineNumber(a.element.name), nb = lineNumber(b.element.name)
+            switch (na, nb) {
+            case let (x?, y?): return x != y ? x < y : a.offset < b.offset
+            case (_?, nil): return true
+            case (nil, _?): return false
+            case (nil, nil): return a.offset < b.offset
+            }
+        }.map { $0.element }
     }
 
     /// Web ttLineFiltered: name / Hant name / display name / key.

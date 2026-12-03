@@ -133,6 +133,17 @@ enum SettingsData {
     struct ReleaseNote { let version: String; let date: String; let lines: [[String]] }
     /// Test-line release notes, verbatim from web/template.html (26H train).
     static let releaseNotes: [ReleaseNote] = [
+        ReleaseNote(version: "1.1.0 (26A07)", date: "2026-12-04", lines: [
+            ["液态玻璃预览图点图换图：外观页的液态玻璃预览图直接点图片就能换成自己的照片，长按恢复默认", "液態玻璃預覽圖點圖換圖：外觀頁的液態玻璃預覽圖直接點圖片就能換成自己的照片，長按恢復默認", "Tap the glass preview to change it: tap the Liquid Glass preview image on the Appearance page to pick your own photo, long-press to restore the default"],
+            ["环线通长弧段标签防重叠：环线通长图顶部、底部弧段的站名标签沿站圆法线散开，不再重叠，站名完整显示", "環線通長弧段標籤防重疊：環線通長圖頂部、底部弧段的站名標籤沿站圓法線散開，不再重疊，站名完整顯示", "Loop-diagram arc labels no longer overlap: station labels on the top and bottom arcs of loop diagrams fan out along each dot’s normal, so station names display in full"],
+            ["备忘录改打字输入：编辑页改成备忘录式打字输入，线路号加站名用连字符连成链，点搜索直接跳线路图规划路线；画廊卡片改液态玻璃和苹果备忘录尺寸", "備忘錄改打字輸入：編輯頁改成備忘錄式打字輸入，線路號加站名用連字符連成鏈，點搜索直接跳線路圖規劃路線；畫廊卡片改液態玻璃和蘋果備忘錄尺寸", "Notes editor is now type-in: type a chain of line number + station name joined by hyphens, tap Search to jump to the line map with the route planned; gallery cards now use Liquid Glass at Apple Notes size"],
+            ["真实地图站圆点调小：真实地图上的车站圆点调小了，点选范围不变", "真實地圖站圓點調小：真實地圖上的車站圓點調小了，點選範圍不變", "Smaller station dots on the real map: station dots on the real map are smaller now, with the same tap area"],
+            ["规划路线圈浅色模式改黑：浅色模式下线路图上规划路线的车站圆点改成黑色，深色模式保持白色", "規劃路線圈淺色模式改黑：淺色模式下線路圖上規劃路線的車站圓點改成黑色，深色模式保持白色", "Route dots turn black in light mode: planned-route station dots on the line map are black in light mode and stay white in dark mode"],
+            ["路线详情加「查看规划路线」按钮：路线详情可以直接跳到线路图看整条规划路线；「到站」「退出行程」按钮改成液态玻璃", "路線詳情加「查看規劃路線」按鈕：路線詳情可以直接跳到線路圖看整條規劃路線；「到站」「退出行程」按鈕改成液態玻璃", "“View Planned Route” button in route detail: jump straight to the line map to see the whole planned route; the Arrived and End Trip buttons are now Liquid Glass"],
+            ["1 号线灰圈复查：按官网原图逐个复查 1 号线时刻表的灰圈，误标的去掉，始发空车单独标出", "1 號線灰圈複查：按官網原圖逐個複查 1 號線時刻表的灰圈，誤標的去掉，始發空車單獨標出", "Line 1 grey circles rechecked: every grey circle in Line 1 timetables was rechecked against the official posters — false marks removed, empty origin trains now labelled separately"],
+            ["预留检索按线路号排序：预留检索按线路号 1 到 18 顺序排，昌平线放最后", "預留檢索按線路號排序：預留檢索按線路號 1 到 18 順序排，昌平線放最後", "Reserved Structures sorted by line number: entries now run from Line 1 to Line 18, with the Changping Line last"],
+            ["线路列表按号排序：搜索页的线路列表按线路号顺序排，18 号线回到 17 号线后面", "線路列表按號排序：搜索頁的線路列表按線路號順序排，18 號線回到 17 號線後面", "Line list in numeric order: the line list in Search is sorted by line number, with Line 18 back after Line 17"],
+        ]),
         ReleaseNote(version: "1.1.0 (26A06)", date: "2026-12-03", lines: [
             ["选定路线标记：线路图和配线图上会标出当前选定的路线，换路线自动跟着换", "選定路線標記：線路圖和配線圖上會標出當前選定的路線，換路線自動跟着換", "Selected route marked: the line map and track map now highlight the currently selected route, and the marking follows when you pick another route"],
             ["路线标记改细：配线图上的路线标记不再过粗，粗细和线路图一致", "路線標記改細：配線圖上的路線標記不再過粗，粗細和線路圖一致", "Thinner route marking: route markings on the track map are no longer overly thick — they now match the line map"],
