@@ -17,6 +17,10 @@ import Combine
 final class StationsSearchHostingController: UIViewController {
     let store: StationsSearchStore
     let settingsStore: SettingsStore
+    /// 车站通长 diagram store (embedded in the line-stations
+    /// page since 2026-12-03); injected into the root view
+    /// so LineDiagramContentView can read it.
+    let lineDiagramStore: LineDiagramStore
     /// Fired when the search stack pushes/pops (true = a
     /// line-stations or station-detail page is open). Set by
     /// MapViewController on present; mirrors the Settings
@@ -26,9 +30,10 @@ final class StationsSearchHostingController: UIViewController {
     private var activeConstraints: [NSLayoutConstraint] = []
     private var cancellables = Set<AnyCancellable>()
 
-    init(store: StationsSearchStore, settingsStore: SettingsStore) {
+    init(store: StationsSearchStore, settingsStore: SettingsStore, lineDiagramStore: LineDiagramStore) {
         self.store = store
         self.settingsStore = settingsStore
+        self.lineDiagramStore = lineDiagramStore
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -43,6 +48,7 @@ final class StationsSearchHostingController: UIViewController {
             }
             .environmentObject(store)
             .environmentObject(settingsStore)
+            .environmentObject(lineDiagramStore)
         )
         let hc = UIHostingController(rootView: root)
         hc.view.translatesAutoresizingMaskIntoConstraints = false
@@ -58,7 +64,10 @@ final class StationsSearchHostingController: UIViewController {
             .store(in: &cancellables)
         settingsStore.$langPref
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in self?.store.syncEngineLang() }
+            .sink { [weak self] _ in
+                self?.store.syncEngineLang()
+                self?.lineDiagramStore.syncEngineLang()
+            }
             .store(in: &cancellables)
     }
 
@@ -188,7 +197,22 @@ extension MapViewController: StationsSearchBridge {
         guard let store = stationsSearchStore else { return }
         store.bridge = self
         store.syncFromShell()
-        let host = StationsSearchHostingController(store: store, settingsStore: settings)
+        // 车站通长 diagram store (embedded in the line-stations
+        // page since 2026-12-03): same city/language sync as
+        // the search store; station taps open the detail in
+        // this stack.
+        if lineDiagramStore == nil {
+            let s = LineDiagramStore()
+            s.bridge = self
+            lineDiagramStore = s
+        }
+        guard let diagramStore = lineDiagramStore else { return }
+        diagramStore.bridge = self
+        diagramStore.syncFromShell()
+        diagramStore.onOpenStation = { [weak store] name in
+            store?.openStationDetail(name)
+        }
+        let host = StationsSearchHostingController(store: store, settingsStore: settings, lineDiagramStore: diagramStore)
         // Sub-page pushes hide the floating tab bar (the search
         // root keeps it) — see setSearchSubPageOpen.
         host.onSubPageChanged = { [weak self] open in

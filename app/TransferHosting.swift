@@ -35,6 +35,7 @@ protocol TransferBridge: AnyObject {
     func transferPresentSearchConditions(current: String?)
     func transferRequestNearbyLocation()
     func transferTripPost(_ dict: [String: Any])
+    func transferSyncSelectedRoute()
     func transferOpenTransitApp()
     func transferOpenExternal(url: String, fallback: String?)
     func transferOpenStruct(_ name: String)
@@ -202,6 +203,19 @@ extension MapViewController: TransferBridge {
         } else if action == "start", let r = transferStore?.activeTripRoute,
                   let json = routeTraceJSON(r) {
             webView.evaluateJavaScript("window.metroApp && window.metroApp.setTripRoute(\(json))", completionHandler: nil)
+        }
+    }
+
+    /// Selected-route trace sync (user 2026-12-03: a picked
+    /// route is marked on the line map without having to
+    /// start a trip). The store decides the effective route
+    /// (detail open or trip running → routeResult, else nil);
+    /// the web draws it below the jump and trip traces.
+    func transferSyncSelectedRoute() {
+        if let r = transferStore?.mapSelectedRoute, let json = routeTraceJSON(r) {
+            webView.evaluateJavaScript("window.metroApp && window.metroApp.setSelectedRoute(\(json))", completionHandler: nil)
+        } else {
+            webView.evaluateJavaScript("window.metroApp && window.metroApp.setSelectedRoute(null)", completionHandler: nil)
         }
     }
 

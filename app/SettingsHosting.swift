@@ -85,6 +85,8 @@ enum SettingsRoute: Hashable {
     case siriHelp
     case toolbox
     case tool(tool: ToolboxTool)
+    case cgoStudio
+    case cgoDesigner(kind: CGoDesignerKind)
     case reserved
     case commonCity
 }
@@ -134,6 +136,8 @@ struct SettingsRootView: View {
                     case .siriHelp: SiriHelpView()
                     case .toolbox: ToolboxView()
                     case .tool(let tool): ToolPageView(tool: tool)
+                    case .cgoStudio: CGoStudioHomeView()
+                    case .cgoDesigner(let kind): CGoDesignerView(kind: kind)
                     case .reserved: ReservedView()
                     case .commonCity: CommonCityView()
                     }
@@ -345,7 +349,6 @@ extension MapViewController: SettingsBridge {
         hideNearbySmartSwitch()
         hideCellularSwitch()
         hideWifiSwitch()
-        hidePwButtons()
         for btn in themeButtons { btn.isHidden = true }
         for btn in cityDownloadButtons.values { btn.isHidden = true }
         flowRefreshButton?.isHidden = true

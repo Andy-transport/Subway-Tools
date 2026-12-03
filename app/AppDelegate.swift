@@ -300,11 +300,17 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     var stationsSearchStore: StationsSearchStore?
     var stationsSearchHosting: StationsSearchHostingController?
     var stationsSearchActive = false
-    // Native Line Diagram page （车站通长 tab -> SwiftUI,
-    // LineDiagramHosting.swift). Nil while never presented.
+    // 车站通长 diagram store: embedded in the Search page's
+    // line-stations view since 2026-12-03 (no own tab or
+    // hosting controller any more). Nil while the Search
+    // page was never presented.
     var lineDiagramStore: LineDiagramStore?
-    var lineDiagramHosting: LineDiagramHostingController?
-    var lineDiagramActive = false
+    // Native Notes page （备忘录 tab -> SwiftUI saved trip
+    // chains, NotesHosting.swift / NotesView.swift). Nil
+    // while never presented.
+    var notesStore: NotesStore?
+    var notesHosting: NotesHostingController?
+    var notesActive = false
     // Native real map page (SwiftUI MapKit, RealMapHosting.swift).
     // Since 2026-12-01 it is the 地图 view mode of the 线路图 tab
     // (picked from the map tab's top-left menu), not its own tab.
@@ -545,34 +551,41 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // 2026-12-01 (user, later the same day): five tabs again —
         // the old 车站地图 slot (4th) is now 车站通长， the native
         // vertical line diagram (LineDiagramView.swift).
-        ["transfer", "map", "stations", "linediagram", "more"]
+        // 2026-12-03 (user): 车站通长融入搜索 — the diagram is
+        // embedded in the Search tab's line-stations page
+        // （列表 / 通长 toggle); its old 4th slot becomes
+        // 备忘录 (Notes, blank placeholder for now).
+        ["transfer", "map", "stations", "notes", "more"]
     }
     // Titles / images aligned with tabKeys.
     func tabTitles() -> [String] {
-        [L("tab.transfer"), L("tab.map"), L("tab.stations"), L("tab.linediagram"), L("tab.more")]
+        [L("tab.transfer"), L("tab.map"), L("tab.stations"), L("tab.notes"), L("tab.more")]
     }
     func tabImages() -> [UIImage?] {
         // Solid-filled glyphs (26E110, user: the 26E109 bar still
         // read as thin outline icons; match the reference app's
         // filled set). SF Symbols with a true .fill variant use it
         // (map.fill / gearshape.fill — all verified in the SF
-        // Symbols catalog). Two tabs have NO fill variant in
-        // the catalog (verified): arrow.triangle.2.circlepath (only
-        // .camera/.circle/.doc variants) and magnifyingglass — those
-        // read solid through the BOLD symbol configuration applied
-        // where the images are rendered (tabBarItemImage for the
-        // tab bars, sideBarButtonConfig for the Duo sidebar). The
-        // timetable stays the bundled PNG, regenerated solid in
-        // 26E110 (see tabBarItemImage). (The cube.fill that rode
-        // along for the structure tab until 26E111 left with it in
-        // 26E112; the Settings 车站结构 row is web-rendered.)
+        // Symbols catalog). magnifyingglass has NO fill variant
+        // in the catalog (verified) — it reads solid through the
+        // BOLD symbol configuration applied where the images are
+        // rendered (tabBarItemImage for the tab bars,
+        // sideBarButtonConfig for the Duo sidebar). The timetable
+        // stays the bundled PNG, regenerated solid in 26E110 (see
+        // tabBarItemImage). (The cube.fill that rode along for the
+        // structure tab until 26E111 left with it in 26E112; the
+        // Settings 车站结构 row is web-rendered.)
+        // 2026-12-03 (user): the first tab （乘车， renamed from
+        // 换乘） uses the user's metro-train artwork and the 4th
+        // tab （备忘录） the user's note artwork — both extracted
+        // to alpha-mask template PNGs (web/ride-icon*.b64 /
+        // web/notes-icon*.b64, decoded by build.sh) so they tint
+        // with the bar's normal/selected states like the symbols.
         [
-            UIImage(systemName: "arrow.triangle.2.circlepath"),
+            UIImage(named: "RideIcon")?.withRenderingMode(.alwaysTemplate),
             UIImage(systemName: "map.fill"),
             UIImage(systemName: "magnifyingglass"),
-            // 车站通长 (2026-12-01, user icon: rounded square with
-            // text lines) — note.text is that glyph in SF Symbols.
-            UIImage(systemName: "note.text"),
+            UIImage(named: "NotesIcon")?.withRenderingMode(.alwaysTemplate),
             UIImage(systemName: "gearshape.fill"),
         ]
     }
@@ -646,6 +659,18 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             return glyphNormalizedSymbolImage(configured, size: size) ?? configured
         }
         guard image.size.width > 0, image.size.height > 0 else { return image }
+        // Raster tab icons (the 乘车 train and 备忘录 note
+        // template PNGs, 2026-12-03; formerly only the timetable
+        // PNG): measure the glyph box and normalize exactly like
+        // the symbols (glyphNormalizedSymbolImage is generic —
+        // rasterise, measure alpha bbox, pad by the timetable
+        // shares, map onto a `size`-tall canvas) so the true
+        // glyph lands at the same 22pt height as every other
+        // tab. The old hard-coded timetable box below stays as
+        // the fallback when measurement fails.
+        if let normalized = glyphNormalizedSymbolImage(image, size: size) {
+            return normalized
+        }
         // Glyph box as fractions of the image size (measured alpha
         // bbox x 0.067-0.933 / y 0.173-0.880 on the bundled @3x
         // asset decoded from web/timetable-icon@3x.b64 — the solid
@@ -662,7 +687,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         let format = UIGraphicsImageRendererFormat()
         format.scale = 3
         let renderer = UIGraphicsImageRenderer(size: canvas, format: format)
-        return renderer.image { _ in image.draw(in: drawRect) }
+        return renderer.image { _ in image.draw(in: drawRect) }.withRenderingMode(.alwaysTemplate)
     }
     // 26E118: the timetable glyph's share of its finished canvas
     // (measured on the bundled @3x asset vs the padded box the PNG
@@ -993,9 +1018,10 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // Native string table: key -> [zh-Hans, zh-Hant, en]. zh-Hans is the
     // default and the fallback. Mirrors the web I18N table for native UI.
     static let LANG: [String: [String]] = [
-        "tab.transfer": ["换乘", "換乘", "Transfer"],
+        "tab.transfer": ["乘车", "乘車", "Ride"],
         "tab.map": ["线路图", "線路圖", "Line Map"],
         "tab.stations": ["搜索", "搜索", "Search"],
+        "tab.notes": ["备忘录", "備忘錄", "Notes"],
         "tab.realmap": ["车站地图", "車站地圖", "Station Map"],
         "tab.linediagram": ["车站通长", "車站通長", "Line Diagram"],
         "map.type.line": ["线路图", "線路圖", "Line Map"],
@@ -1311,7 +1337,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         config.userContentController.add(self, name: "flowRefreshState") // 26H04
         config.userContentController.add(self, name: "glassSettings") // 26H05
         config.userContentController.add(self, name: "mapStateFrame") // 26H04
-        config.userContentController.add(self, name: "pwBtnFrame") // 26H06
         config.userContentController.add(self, name: "airportBtnFrame") // 26H03 Item M
         config.userContentController.add(self, name: "cityAppBtnFrame") // 26H06: city transit-app button
         config.userContentController.add(self, name: "addShortcut") // 26H06: Siri shortcut rows
@@ -1376,9 +1401,17 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         tabBar.tintColor = .systemBlue
         let _titles = tabTitles()
         let _images = tabImages()
+        // iPad top capsule shows TEXT ONLY (user 2026-12-03
+        // "iPad顶栏仅显示文字不显示图标"): the pad items carry
+        // no image, so the system centres each title in the bar
+        // and the bar's intrinsic height shrinks to the text.
+        // The selection capsule / tint colours are untouched.
+        // iPhone keeps icon + title. (The Duo sidebar builds its
+        // own buttons from tabImages() and is not affected.)
+        let _padTextOnly = UIDevice.current.userInterfaceIdiom == .pad
         var items: [UITabBarItem] = []
         for i in 0..<tabKeys.count {
-            items.append(UITabBarItem(title: _titles[i], image: tabBarItemImage(_images[i]), tag: i))
+            items.append(UITabBarItem(title: _titles[i], image: _padTextOnly ? nil : tabBarItemImage(_images[i]), tag: i))
         }
         tabBar.items = items
         tabBar.selectedItem = items[0] // default tab is transfer (26E126, user 2026-11-24), same as the web page
@@ -2604,7 +2637,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
                     sunsetDesc: self.L("more.theme.sunsetDesc"),
                     glassDesc: self.L("more.glass.desc"),
                     glassHint: self.L("more.glass.hint2"),
-                    searchTitle: self.L("tr.search")
+                    searchTitle: self.L("tr.search"),
+                    glassPickPhotoTitle: self.L("more.glass.pickPhoto"),
+                    glassRestorePhotoTitle: self.L("more.glass.restorePhoto")
                 )
                 picker.onThemeChange = { [weak self] key in
                     self?.applyAppearanceTheme(key)
@@ -3563,11 +3598,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // driven by the "mapStateFrame" bridge.
     var mapConfirmButton: UIButton?
     var mapCancelButton: UIButton?
-    // 26H06: 更多工具 password card native 确定/取消 glass
-    // buttons over the web slots, driven by "pwBtnFrame".
-    var pwOkButton: UIButton?
-    var pwCancelButton: UIButton?
-    var pwBackButton: UIButton?
     var mapSpinner: UIActivityIndicatorView?
     var mapLoadingLabel: UILabel?
     var airportMenuSig = "" // 26H03 Item M: skip UIMenu rebuild when items unchanged
@@ -3790,52 +3820,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             if label.isHidden { label.isHidden = false; view.bringSubviewToFront(label) }
         } else {
             hideMapStateOverlay()
-        }
-    }
-    // 26H06: 更多工具 password card — native Liquid Glass
-    // 确定/取消 buttons over the web slots (same treatment as
-    // the map prompt). Taps hand back to the web
-    // (unlockTest / cancelTestPw); the web owns the password
-    // check and the card state.
-    @objc func pwOkTapped() {
-        webView.evaluateJavaScript("window.metroApp && window.metroApp.unlockTest()", completionHandler: nil)
-    }
-    @objc func pwCancelTapped() {
-        webView.evaluateJavaScript("window.metroApp && window.metroApp.cancelTestPw()", completionHandler: nil)
-    }
-    func hidePwButtons() {
-        pwOkButton?.isHidden = true
-        pwCancelButton?.isHidden = true
-        pwBackButton?.isHidden = true
-    }
-    func placePwButtons(frame dict: [String: Any]) {
-        guard currentTab == "more" && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing else {
-            hidePwButtons()
-            return
-        }
-        let mode = (dict["mode"] as? String) ?? "none"
-        if mode == "prompt",
-           let of = dict["ok"] as? [String: Any],
-           let xf = dict["cancel"] as? [String: Any],
-           let bf = dict["back"] as? [String: Any] {
-            let ok = pwOkButton ?? makeMapPromptButton(id: "pwOkButton", action: #selector(pwOkTapped))
-            pwOkButton = ok
-            let cancel = pwCancelButton ?? makeMapPromptButton(id: "pwCancelButton", action: #selector(pwCancelTapped))
-            pwCancelButton = cancel
-            let back = pwBackButton ?? makeMapPromptButton(id: "pwBackButton", action: #selector(pwCancelTapped))
-            pwBackButton = back
-            for (btn, f) in [(ok, of), (cancel, xf), (back, bf)] {
-                if let t = f["title"] as? String, !t.isEmpty, btn.configuration?.title != t {
-                    btn.configuration?.title = t
-                }
-                btn.frame = CGRect(x: CGFloat(((f["x"] as? Double) ?? 0) + webOffset.x),
-                                   y: CGFloat(((f["y"] as? Double) ?? 0) + webOffset.y),
-                                   width: CGFloat((f["width"] as? Double) ?? 0),
-                                   height: CGFloat((f["height"] as? Double) ?? 0))
-                if btn.isHidden { btn.isHidden = false; view.bringSubviewToFront(btn) }
-            }
-        } else {
-            hidePwButtons()
         }
     }
     // 26H04 (user 2026-11-29 "改成Apple UI SDK27.2 液态玻璃效果"):
@@ -6910,7 +6894,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // (a cold-start deep link may have selected their tab).
         presentNativeTransferIfNeeded()
         presentNativeStationsSearchIfNeeded()
-        presentNativeLineDiagramIfNeeded()
+        presentNativeNotesIfNeeded()
         presentNativeRealMapIfNeeded()
         // 26E127 fix 8: first launch asks for location permission once, after the splash (and the What's New page, if any — that path returns above) and before the main interface is used.
         requestFirstLaunchLocation()
@@ -7034,7 +7018,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         updatePillVisibility()
         presentNativeTransferIfNeeded()
         presentNativeStationsSearchIfNeeded()
-        presentNativeLineDiagramIfNeeded()
+        presentNativeNotesIfNeeded()
         presentNativeRealMapIfNeeded()
         // 26E127 fix 8: the What's New page was in front of the splash — the first-launch location ask goes here, after it is dismissed.
         requestFirstLaunchLocation()
@@ -7380,8 +7364,8 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         if key != "transfer" && transferActive { dismissNativeTransfer() }
         // Leaving the Search tab: same for its native page.
         if key != "stations" && stationsSearchActive { dismissNativeStationsSearch() }
-        // Leaving the Line Diagram tab: same for its native page.
-        if key != "linediagram" && lineDiagramActive { dismissNativeLineDiagram() }
+        // Leaving the Notes tab: same for its native page.
+        if key != "notes" && notesActive { dismissNativeNotes() }
         // Leaving the map tab: the 地图 (MapKit) view mode goes
         // down with it (the mode itself stays remembered).
         if key != "map" && realMapActive { dismissNativeRealMap() }
@@ -7413,7 +7397,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // (the web closes the panel in the same setTab pass and its
         // next structFrame post reports panel: false).
         if key != "more" { hideStructChrome() }
-        if key != "more" { hidePwButtons() }
         // Native Settings tab (26H08 sync): the Settings page is
         // SwiftUI now — the web's #moreSheet is never shown, so the
         // web's setTab('more') is skipped (its tab stays on the
@@ -7433,10 +7416,11 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             // SwiftUI now — the web's station panel is never
             // shown, so the web's setTab('stations') is skipped.
             presentNativeStationsSearch()
-        } else if key == "linediagram" {
-            // Native Line Diagram tab （车站通长）: SwiftUI only,
-            // no web panel exists — the web's setTab is skipped.
-            presentNativeLineDiagram()
+        } else if key == "notes" {
+            // Native Notes tab （备忘录）: SwiftUI blank
+            // placeholder for now, no web panel exists — the
+            // web's setTab is skipped.
+            presentNativeNotes()
         } else {
             webView.evaluateJavaScript("window.metroApp && window.metroApp.setTab('\(key)')", completionHandler: nil)
             // 地图 mode (2026-12-01): the real MapKit map is a
@@ -8065,7 +8049,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             // is never undone by a later dismiss.
             if tab != "transfer" && transferActive { dismissNativeTransfer() }
             if tab != "stations" && stationsSearchActive { dismissNativeStationsSearch() }
-            if tab != "linediagram" && lineDiagramActive { dismissNativeLineDiagram() }
+            if tab != "notes" && notesActive { dismissNativeNotes() }
             if tab != "map" && realMapActive { dismissNativeRealMap() }
             if tab == "transfer" {
                 presentNativeTransfer(webInitiated: true)
@@ -8483,9 +8467,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         } else if message.name == "mapStateFrame",
                   let dict = message.body as? [String: Any] {
             placeMapState(frame: dict)
-        } else if message.name == "pwBtnFrame",
-                  let dict = message.body as? [String: Any] {
-            placePwButtons(frame: dict)
         } else if message.name == "railBtnFrame",
                   let dict = message.body as? [String: Any] {
             placeRailBtn(frame: dict)

@@ -999,7 +999,7 @@ final class FlowStore: ObservableObject {
 
 // MARK: - Reserved structures (预留检索) seed store
 //
-// Seed = the reservedData() list from web/template.html (26 Beijing
+// Seed = the reservedData() list from web/template.html (30 Beijing
 // entries). Opened-line chips (names + colours) come from the web's
 // own reservedOpenedChips() so colours match the web exactly.
 

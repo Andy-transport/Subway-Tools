@@ -61,7 +61,7 @@ mkdir -p build/obj
 # harvest below emits NO .swiftconstvalues at all (experiments 1-3,
 # 2026-11-21); with it plus the plain-AppIntent declarations the
 # harvest produces the real 57 KB file the metadata step consumes.
-SWIFT_SOURCES="app/AppDelegate.swift app/AppIntents.swift app/SearchConditionsViewController.swift app/AppearanceView.swift app/LanguageView.swift app/LiveActivity/TripAttributes.swift app/SettingsStore.swift app/SettingsStrings.swift app/SettingsData.swift app/SettingsSeedData.swift app/SettingsViews.swift app/SettingsHosting.swift app/MapStationCard.swift app/PrivacyGate.swift app/TransferData.swift app/TransferTables.swift app/TransferEngine.swift app/TransferFare.swift app/TransferLabels.swift app/TransferSearch.swift app/TransferView.swift app/TransferHosting.swift app/NativeTabData.swift app/TimetableView.swift app/TimetableHosting.swift app/StationsSearchView.swift app/StationsSearchHosting.swift app/LineDiagramView.swift app/LineDiagramHosting.swift app/RealMapView.swift app/RealMapHosting.swift"
+SWIFT_SOURCES="app/AppDelegate.swift app/AppIntents.swift app/SearchConditionsViewController.swift app/AppearanceView.swift app/LanguageView.swift app/LiveActivity/TripAttributes.swift app/SettingsStore.swift app/SettingsStrings.swift app/SettingsData.swift app/SettingsSeedData.swift app/SettingsViews.swift app/SettingsHosting.swift app/MapStationCard.swift app/PrivacyGate.swift app/TransferData.swift app/TransferTables.swift app/TransferEngine.swift app/TransferFare.swift app/TransferLabels.swift app/TransferSearch.swift app/TransferView.swift app/TransferHosting.swift app/NativeTabData.swift app/TimetableView.swift app/TimetableHosting.swift app/StationsSearchView.swift app/StationsSearchHosting.swift app/LineDiagramView.swift app/LineDiagramHosting.swift app/NotesView.swift app/NotesHosting.swift app/RealMapView.swift app/RealMapHosting.swift app/CGoStudioViews.swift"
 xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.0 -O -parse-as-library -emit-const-values \
   -const-gather-protocols-list Metro_const_extract_protocols.json \
   -module-name Metro -c \
@@ -469,6 +469,22 @@ xcrun ibtool --compile "build/Payload/Subway Tools.app/LaunchScreen.storyboardc"
 cp web/offline/index.html "build/Payload/Subway Tools.app/web/index.html"
 cp web/offline/vue.global.prod.js web/offline/hammer.min.js web/offline/svg-pan-zoom.js "build/Payload/Subway Tools.app/web/"
 cp web/offline/MTR2.8.0.pdf "build/Payload/Subway Tools.app/web/MTR2.8.0.pdf"
+# MainSign offline designer package (toolbox 设计工具, user 2026-12-03):
+# web/mainsign/ is the MainSign repo's offline web/ copied verbatim
+# (vitool/mainsign.html + assets, served in-app under mainsign://local/).
+# Binary PNGs travel through the connector as base64 text (*.png.b64);
+# decode them back to real PNGs here and drop the .b64 copies.
+cp -R web/mainsign "build/Payload/Subway Tools.app/web/mainsign"
+python3 - << 'PYEOF'
+import base64, pathlib
+root = pathlib.Path("build/Payload/Subway Tools.app/web/mainsign")
+for b64 in sorted(root.rglob("*.b64")):
+    dest = pathlib.Path(str(b64)[:-4])  # strip .b64
+    dest.write_bytes(base64.b64decode(b64.read_text(encoding="utf-8")))
+    b64.unlink()
+    print("decoded", dest, dest.stat().st_size)
+PYEOF
+test -f "build/Payload/Subway Tools.app/web/mainsign/vitool/mainsign.html" || { echo "ERROR: web/mainsign/vitool/mainsign.html missing - toolbox designer would open blank" >&2; exit 1; }
 python3 app/decode_icons.py "build/Payload/Subway Tools.app"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/Splash.png','wb').write(base64.b64decode(open('app/splash.b64').read()))"
 # 26H06: Liquid Glass settings preview photo (user's train photo).
@@ -803,6 +819,7 @@ python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconSiriDark.
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconSiriHeader.png','wb').write(base64.b64decode(open('app/seticon-siriheader.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconSiriHeaderDark.png','wb').write(base64.b64decode(open('app/seticon-siriheader-dark.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconTest.png','wb').write(base64.b64decode(open('web/seticon-test.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconCGoStudio.png','wb').write(base64.b64decode(open('web/seticon-cgostudio.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconTrains.png','wb').write(base64.b64decode(open('web/seticon-trains.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconUpcoming.png','wb').write(base64.b64decode(open('web/seticon-upcoming.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconWifi.png','wb').write(base64.b64decode(open('web/seticon-wifi.b64').read()))"
@@ -816,6 +833,10 @@ python3 -c "import base64; open('build/Payload/Subway Tools.app/SettingsIconTrai
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SettingsIconStructure.png','wb').write(base64.b64decode(open('app/settings-icon-structure.b64').read()))"
 for f in web/upcoming-logos/*.b64; do stem=$(basename "$f" .b64); python3 -c "import base64,sys; open('build/Payload/Subway Tools.app/SoonLogo_'+sys.argv[1]+'.png','wb').write(base64.b64decode(open(sys.argv[2]).read()))" "$stem" "$f"; done
 python3 -c "import base64; [open('build/Payload/Subway Tools.app/TimetableIcon' + s + '.png','wb').write(base64.b64decode(open('web/timetable-icon' + s + '.b64').read())) for s in ['', '@2x', '@3x']]"
+# Tab icons from user artwork (2026-12-03): 乘车 train + 备忘录 note,
+# alpha-mask template PNGs extracted from the user's images.
+python3 -c "import base64; [open('build/Payload/Subway Tools.app/RideIcon' + s + '.png','wb').write(base64.b64decode(open('web/ride-icon' + s + '.b64').read())) for s in ['', '@2x', '@3x']]"
+python3 -c "import base64; [open('build/Payload/Subway Tools.app/NotesIcon' + s + '.png','wb').write(base64.b64decode(open('web/notes-icon' + s + '.b64').read())) for s in ['', '@2x', '@3x']]"
 
 echo "== 3a. app icon asset catalog (Assets.car, dark home-screen icon) =="
 # The loose icon files decoded in step 3 carry ~dark variants, but iOS

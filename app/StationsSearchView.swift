@@ -36,6 +36,14 @@ protocol StationsSearchBridge: AnyObject {
     func stationsClose()
 }
 
+/// Line-stations page view mode: the plain station list
+/// or the embedded 车站通长 diagram (user 2026-12-03:
+/// 车站通长融入搜索）.
+enum LineStationsViewMode: String {
+    case list
+    case diagram
+}
+
 final class StationsSearchStore: ObservableObject {
     weak var bridge: StationsSearchBridge?
 
@@ -62,10 +70,22 @@ final class StationsSearchStore: ObservableObject {
     @Published var lineKey: String?
     /// Open station detail (timetable merged into Search).
     @Published var station: String?
+    /// Line-stations page view mode （列表 / 通长）; remembered
+    /// across launches, default 列表.
+    @Published var lineViewMode: LineStationsViewMode = .list {
+        didSet { UserDefaults.standard.set(lineViewMode.rawValue, forKey: "metro-line-view-mode") }
+    }
 
     private var pendingQuery: String?
     private var pendingStationName: String?
     private var pendingLineName: String?
+
+    init() {
+        if let raw = UserDefaults.standard.string(forKey: "metro-line-view-mode"),
+           let m = LineStationsViewMode(rawValue: raw) {
+            lineViewMode = m
+        }
+    }
 
     func t(_ key: String, _ vars: [String: String] = [:]) -> String {
         if let e = engine { return e.t(key, vars) }
@@ -201,6 +221,12 @@ final class StationsSearchStore: ObservableObject {
 
     func pickStation(_ st: TransferStation) {
         station = st.n
+    }
+
+    /// Diagram station tap: open the detail in this stack
+    /// (same push as a list-row tap).
+    func openStationDetail(_ name: String) {
+        station = name
     }
 
     /// Detail back: return to the line's station list when the
@@ -457,7 +483,8 @@ struct StationsSearchHomeView: View {
         .scrollDismissesKeyboard(.interactively)
     }
 
-    // MARK: One line's stations (station order + first/last summary)
+    // MARK: One line's stations (station order + first/last summary,
+    // or the embedded 车站通长 diagram behind the 列表 / 通长 toggle)
 
     private func lineStations(engine e: TransferEngine, lineKey: String) -> some View {
         let info = e.ttLineList().first(where: { $0.key == lineKey })
@@ -478,15 +505,29 @@ struct StationsSearchHomeView: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0) {
-                    ForEach(stations, id: \.n) { st in
-                        stationRow(engine: e, st: st, lineKey: lineKey)
-                    }
-                }
-                .padding(.bottom, 24)
+            // 列表 / 通长 toggle (user 2026-12-03: 车站通长融入
+            // 搜索） — the diagram is the former standalone tab's
+            // content, embedded here; the mode is remembered.
+            Picker("", selection: $store.lineViewMode) {
+                Text(store.t("ld.viewList")).tag(LineStationsViewMode.list)
+                Text(store.t("ld.viewDiagram")).tag(LineStationsViewMode.diagram)
             }
-            .scrollDismissesKeyboard(.interactively)
+            .pickerStyle(.segmented)
+            .padding(.horizontal, 16)
+            .padding(.bottom, 8)
+            if store.lineViewMode == .diagram {
+                LineDiagramContentView(lineKey: lineKey)
+            } else {
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 0) {
+                        ForEach(stations, id: \.n) { st in
+                            stationRow(engine: e, st: st, lineKey: lineKey)
+                        }
+                    }
+                    .padding(.bottom, 24)
+                }
+                .scrollDismissesKeyboard(.interactively)
+            }
         }
         .background(pageBackground)
         .navigationTitle(info.map { e.lineName($0.name, $0.key) } ?? "")

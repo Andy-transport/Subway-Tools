@@ -2,7 +2,7 @@ import UIKit
 import SwiftUI
 import Combine
 
-// MARK: - Native Line Diagram page （车站通长 tab -> SwiftUI, SDK 27.2)
+// MARK: - Native Line Diagram （车站通长， embedded in Search -> SwiftUI, SDK 27.2)
 //
 // Vertical line diagram in the style of the in-train signage the
 // user supplied (2026-12-01): navy banner with the line badge +
@@ -14,8 +14,11 @@ import Combine
 // circle, names radial outside, direction arrowheads on the
 // ring. Rendered natively from the same TransferEngine data as
 // the Search tab (routes order, station English names, official
-// colours) — no images. Tapping a station opens its detail on
-// the Search tab (bridge -> setWebTab + deep link).
+// colours) — no images. Since 2026-12-03 (user: 车站通长融入搜索）
+// the diagram is embedded in the Search tab's line-stations
+// page behind a 列表 / 通长 toggle — there is no standalone
+// tab any more. Tapping a station opens its detail inside
+// the Search stack (LineDiagramStore.onOpenStation).
 
 protocol LineDiagramBridge: AnyObject {
     var lineDiagramCurrentCity: String { get }
@@ -32,13 +35,37 @@ final class LineDiagramStore: ObservableObject {
     private var loadGeneration = 0
 
     @Published var city: String = "bj"
-    /// Selected line (ttLineList key); nil = line list (root),
-    /// non-nil = that line's diagram page is pushed.
+    /// Line shown by the diagram, driven by the Search
+    /// page (the diagram is embedded in its line-stations
+    /// view since 2026-12-03); nil before the first show.
     @Published var lineKey: String?
     /// false = travel towards the last station in data order
     /// (loop lines: 内环， +1 order per TransferLabels.loopRing);
     /// true = the other direction （外环 / towards the first).
     @Published var reversed: Bool = false
+
+    /// Station-tap handler installed by the Search page
+    /// (opens the station detail inside the Search stack).
+    /// Falls back to the bridge when unset.
+    var onOpenStation: ((String) -> Void)?
+
+    func openStation(_ name: String) {
+        if let onOpenStation = onOpenStation {
+            onOpenStation(name)
+        } else {
+            bridge?.lineDiagramOpenStation(name)
+        }
+    }
+
+    /// The Search page drives which line is shown; a line
+    /// change resets the direction (same as picking the
+    /// line in the old standalone line list did).
+    func showLine(_ key: String) {
+        if lineKey != key {
+            lineKey = key
+            reversed = false
+        }
+    }
 
     func t(_ key: String, _ vars: [String: String] = [:]) -> String {
         if let e = engine { return e.t(key, vars) }
@@ -148,121 +175,22 @@ final class LineDiagramStore: ObservableObject {
 
 // MARK: - View
 
-/// Push route for the diagram stack: the path is derived from
-/// the store's lineKey (nil = line list root, non-nil = that
-/// line's diagram page), the same contract as the Search
-/// stack (StationsSearchRootView / SearchRoute). The page
-/// used to open straight into the first line's diagram with
-/// a horizontal badge strip on top; the user asked for the
-/// Search tab's line list as the opening page instead
-/// (2026-12-02), so line picking happens in the list and
-/// the diagram is a pushed page.
-enum LineDiagramRoute: Hashable {
-    case line(String)
-}
-
-struct LineDiagramView: View {
+/// The diagram itself, embedded in the Search tab's
+/// line-stations page （列表 / 通长 toggle, user 2026-12-03:
+/// 车站通长融入搜索）. The line comes from the Search page
+/// (lineKey init param); the store mirrors it so the
+/// vertical diagram's scroll reset and direction state
+/// keep working. The old standalone tab (its own
+/// NavigationStack + line list) is gone — line picking
+/// happens in the Search tab's line list, and the Search
+/// page owns the navigation title / back behaviour.
+struct LineDiagramContentView: View {
     @EnvironmentObject var store: LineDiagramStore
     @Environment(\.colorScheme) private var colorScheme
+    let lineKey: String
 
     var body: some View {
-        NavigationStack(path: pathBinding) {
-            lineList
-                .navigationDestination(for: LineDiagramRoute.self) { route in
-                    switch route {
-                    case .line(let key):
-                        diagramPage(key)
-                    }
-                }
-        }
-    }
-
-    private var pathBinding: Binding<[LineDiagramRoute]> {
-        Binding(
-            get: {
-                if let k = store.lineKey { return [.line(k)] }
-                return []
-            },
-            set: { newPath in
-                // System pop (swipe back / back button) shrinks
-                // the path — mirror it into the store.
-                var newKey: String? = nil
-                for r in newPath {
-                    switch r {
-                    case .line(let k): newKey = k
-                    }
-                }
-                if store.lineKey != newKey { store.lineKey = newKey }
-            })
-    }
-
-    // MARK: Line list (root; same style as the Search tab)
-
-    private var lineList: some View {
-        Group {
-            if store.dataReady {
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 0) {
-                        Text(store.t("tt.totalLines", ["n": String(store.lines.count)]))
-                            .font(.footnote)
-                            .foregroundColor(.secondary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 8)
-                        ForEach(store.lines, id: \.key) { ln in
-                            Button {
-                                store.lineKey = ln.key
-                                store.reversed = false
-                            } label: {
-                                HStack(spacing: 10) {
-                                    LineBadgeView(
-                                        parts: store.engine?.badgeParts(lineKey: ln.key, lineName: ln.name)
-                                            ?? BadgeParts(left: "", top: ln.name, bottom: "", named: true),
-                                        colorHex: ln.color,
-                                        textHex: ln.text
-                                    )
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(store.engine?.lineName(ln.name, ln.key) ?? ln.name)
-                                            .font(.body)
-                                            .foregroundColor(.primary)
-                                            .lineLimit(1)
-                                        Text(store.t("tt.stations", ["n": String(ln.stations.count)]))
-                                            .font(.footnote)
-                                            .foregroundColor(.secondary)
-                                            .lineLimit(1)
-                                    }
-                                    Spacer()
-                                    Image(systemName: "chevron.right")
-                                        .font(.footnote.weight(.semibold))
-                                        .foregroundColor(.secondary)
-                                }
-                                .padding(.horizontal, 16)
-                                .padding(.vertical, 10)
-                                .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            Divider().padding(.leading, 16)
-                        }
-                    }
-                    .padding(.bottom, 24)
-                }
-            } else {
-                VStack {
-                    Spacer()
-                    ProgressView()
-                    Spacer()
-                }
-            }
-        }
-        .background(colorScheme == .dark ? Color.black : Color.white)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.hidden, for: .navigationBar)
-    }
-
-    // MARK: Diagram page (pushed; direction picker + banner + diagram)
-
-    private func diagramPage(_ key: String) -> some View {
-        let line = store.lines.first(where: { $0.key == key })
+        let line = store.lines.first(where: { $0.key == lineKey })
         return Group {
             if let line = line, store.dataReady {
                 VStack(spacing: 0) {
@@ -279,8 +207,8 @@ struct LineDiagramView: View {
             }
         }
         .background(colorScheme == .dark ? Color.black : Color.white)
-        .navigationTitle(line.map { store.engine?.lineName($0.name, $0.key) ?? $0.name } ?? "")
-        .navigationBarTitleDisplayMode(.inline)
+        .onAppear { store.showLine(lineKey) }
+        .onChange(of: lineKey) { store.showLine($0) }
     }
 
     // MARK: Direction picker
@@ -509,26 +437,37 @@ struct LineDiagramView: View {
     }
 
     /// Transfer bar length; shorter on the top/bottom edges
-    /// where vertical room is reserved for two label rows.
+    /// where vertical room is reserved for two label bands.
+    /// Kept small against the dot (user 2026-12-03: the bars
+    /// read as big wedges next to an 11pt dot).
     private func ringBarLength(_ count: Int, side: RingSide) -> CGFloat {
-        let base = 16 + 8 * CGFloat(count)
-        return (side == .top || side == .bottom) ? min(base, 24) : min(base, 40)
+        let base = 10 + 6 * CGFloat(count)
+        return (side == .top || side == .bottom) ? min(base, 18) : min(base, 30)
     }
 
     /// Ring layout: stations equally spaced by arc length on
     /// an official-colour capsule (two vertical straights
     /// with semicircular ends, user 2026-12-03), station
     /// gaps straddling the top/bottom centres, names
-    /// horizontal outside the ring — left
-    /// column right-aligned, right column left-aligned,
-    /// top/bottom centred above/below the dot (staggered in
-    /// two rows so 45-station names never collide; primary
-    /// name only). Interchanges keep the official pictogram
-    /// with the banded arrow bar pointing outward under it;
-    /// the name starts beyond the bar. Arrowheads on the
-    /// ring show the travel direction: 内环 follows data
-    /// order (loopRing +1), 外环 reverses it, so they flip
-    /// with the picker.
+    /// horizontal outside the ring — left column
+    /// right-aligned, right column left-aligned, top/bottom
+    /// centred above/below the dot. The capsule is sized
+    /// from the station count (user 2026-12-03: the
+    /// 45-station Line 10 ring squeezed every label into
+    /// one screen and they all overlapped): each station
+    /// gets at least one three-line label block of arc, and
+    /// the canvas scrolls when that no longer fits the
+    /// screen. Top/bottom labels sit in two bands whose
+    /// inner edges are aligned per row and forced a full
+    /// block apart, and side labels get a minimum vertical
+    /// spacing pass, so no two labels collide (verified
+    /// against Beijing 2/10, Chengdu 7, Chongqing ring).
+    /// Interchanges keep the official pictogram with the
+    /// banded arrow bar pointing outward under it; the name
+    /// starts beyond the bar. Arrowheads on the ring show
+    /// the travel direction: 内环 follows data order
+    /// (loopRing +1), 外环 reverses it, so they flip with
+    /// the picker.
     private func ringDiagram(_ line: TransferEngine.TtLineInfo) -> some View {
         let stations = line.stations
         let n = stations.count
@@ -541,12 +480,18 @@ struct LineDiagramView: View {
         // secondary name (English, or Chinese in English UI),
         // and the transfer line names at interchanges. The
         // secondary/transfer sizes are scaled-down versions
-        // of the vertical caption styles so a 45-station ring
-        // (Line 10) still fits without the blocks colliding.
+        // of the vertical caption styles.
         let subSize = max(fontSize * 0.62, 6)
         let trSize = max(fontSize * 0.75, 7)
         let maxBlockH = (fontSize + subSize + trSize) * 1.3
-        let staggerStep = max(14, maxBlockH * 0.55)
+        // Arc length budgeted per station: one full label
+        // block plus breathing room, so adjacent side
+        // labels never overlap vertically.
+        let minArc = maxBlockH + 8
+        // Reserve above/below the capsule: 内环/外环 band
+        // (24) + top transfer bar (≤18) + gap (4) + two
+        // label bands (maxBlockH each, 4 between) + slack.
+        let reserve = 24 + 18 + 4 + (maxBlockH + 4) + maxBlockH + 6
         let dotSize: CGFloat = n <= 24 ? 15 : n <= 36 ? 13 : 11
         // Interchange pictogram at the dot size, same rule as
         // the vertical diagram (user 2026-12-02).
@@ -554,14 +499,16 @@ struct LineDiagramView: View {
         // Tangent sign for travel: 内环 = data order, 外环 = reverse.
         let travel: Double = (store.reversed ? -1 : 1) * dir
         return GeometryReader { geo in
-            let c = CGPoint(x: geo.size.width / 2, y: geo.size.height / 2)
             let capsuleW = geo.size.width * 0.46
-            // Reserve above/below for top/bottom labels:
-            // transfer bar + gap + one stagger step + the
-            // full three-line label block, plus a band at
-            // the very top/bottom for the 内环/外环 labels.
-            let reserve = 28 + staggerStep + maxBlockH + 4 + 24
-            let capsuleH = max(geo.size.height - reserve * 2, capsuleW + 40)
+            // Capsule height from the station count: the
+            // perimeter (2·straight + π·width) must give
+            // every station `minArc` of arc. Small rings
+            // still fill the viewport; big ones grow past
+            // it and the canvas scrolls.
+            let neededCapsuleH = max((CGFloat(n) * minArc - .pi * capsuleW) / 2, 40) + capsuleW
+            let canvasH = max(geo.size.height, neededCapsuleH + reserve * 2)
+            let capsuleH = canvasH - reserve * 2
+            let c = CGPoint(x: geo.size.width / 2, y: canvasH / 2)
             let ring = RingCapsule(center: c, width: capsuleW, height: capsuleH)
             let P = ring.perimeter
             // Half-gap phase: stations straddle the
@@ -577,91 +524,197 @@ struct LineDiagramView: View {
                 }
                 return sm.normal.y < 0 ? .top : .bottom
             }
-            // Stagger row for top/bottom labels (alternate by
-            // order along the ring) and label widths from the
-            // horizontal gap to same-side, same-row neighbours.
             let staggers = ringStaggers(sides: sides)
-            let topWidths: [CGFloat] = (0..<n).map { i in
-                guard sides[i] == .top || sides[i] == .bottom else { return 0 }
-                var gap = CGFloat.greatestFiniteMagnitude
-                for j in 0..<n where j != i && sides[j] == sides[i] && staggers[j] == staggers[i] {
-                    gap = min(gap, abs(samples[j].point.x - samples[i].point.x))
-                }
-                return gap.isFinite ? min(max(gap * 1.84, 36), 170) : 170
-            }
-            ZStack {
-                Capsule()
-                    .stroke(lineColor, lineWidth: 7)
-                    .frame(width: capsuleW, height: capsuleH)
-                    .position(c)
-                // Direction arrowheads on the ring, at the
-                // station-gap midpoints (top/bottom centres
-                // included); they flip with the picker.
-                Path { p in
-                    for k in ringArrowIndices(n) {
-                        let sm = ring.sample(CGFloat(dir) * CGFloat(k) * P / CGFloat(n))
-                        let t = CGPoint(x: sm.tangent.x * CGFloat(travel),
-                                        y: sm.tangent.y * CGFloat(travel))
-                        let u = sm.normal
-                        let ctr = sm.point
-                        p.move(to: CGPoint(x: ctr.x + t.x * 8, y: ctr.y + t.y * 8))
-                        p.addLine(to: CGPoint(x: ctr.x - t.x * 5 + u.x * 6, y: ctr.y - t.y * 5 + u.y * 6))
-                        p.addLine(to: CGPoint(x: ctr.x - t.x * 5 - u.x * 6, y: ctr.y - t.y * 5 - u.y * 6))
-                        p.closeSubpath()
+            let layout = ringLabelLayout(stations: stations, lineKey: line.key,
+                                         samples: samples, sides: sides,
+                                         staggers: staggers,
+                                         fontSize: fontSize, subSize: subSize, trSize: trSize,
+                                         maxBlockH: maxBlockH,
+                                         canvas: CGSize(width: geo.size.width, height: canvasH))
+            ScrollView {
+                ZStack {
+                    Capsule()
+                        .stroke(lineColor, lineWidth: 7)
+                        .frame(width: capsuleW, height: capsuleH)
+                        .position(c)
+                    // Direction arrowheads on the ring, at the
+                    // station-gap midpoints (top/bottom centres
+                    // included); they flip with the picker.
+                    Path { p in
+                        for k in ringArrowIndices(n) {
+                            let sm = ring.sample(CGFloat(dir) * CGFloat(k) * P / CGFloat(n))
+                            let t = CGPoint(x: sm.tangent.x * CGFloat(travel),
+                                            y: sm.tangent.y * CGFloat(travel))
+                            let u = sm.normal
+                            let ctr = sm.point
+                            p.move(to: CGPoint(x: ctr.x + t.x * 8, y: ctr.y + t.y * 8))
+                            p.addLine(to: CGPoint(x: ctr.x - t.x * 5 + u.x * 6, y: ctr.y - t.y * 5 + u.y * 6))
+                            p.addLine(to: CGPoint(x: ctr.x - t.x * 5 - u.x * 6, y: ctr.y - t.y * 5 - u.y * 6))
+                            p.closeSubpath()
+                        }
+                    }
+                    .fill(lineColor)
+                    .frame(width: geo.size.width, height: canvasH)
+                    // Loop-direction labels (reference photo):
+                    // 内环 above the top-centre arrowhead, 外环
+                    // below the bottom-centre one. The labels
+                    // stay fixed; the arrowheads flip with the
+                    // picker.
+                    Text(store.t("ld.inner"))
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundColor(.primary)
+                        .position(CGPoint(x: c.x, y: 12))
+                    Text(store.t("ld.outer"))
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundColor(.primary)
+                        .position(CGPoint(x: c.x, y: canvasH - 12))
+                    // Transfer bars (under the interchange icons),
+                    // pointing outward from the dot centre.
+                    ForEach(Array(stations.enumerated()), id: \.offset) { i, name in
+                        let others = store.transferLines(name, excluding: line.key)
+                        if !others.isEmpty {
+                            let sm = samples[i]
+                            let barLen = ringBarLength(others.count, side: sides[i])
+                            SegmentedArrowBar(colors: others.map { transferColor(fromHex: $0.color) })
+                                .frame(width: barLen, height: max(iconSize - 2, 8))
+                                .rotationEffect(.radians(atan2(Double(sm.normal.y), Double(sm.normal.x))))
+                                .position(CGPoint(x: sm.point.x + sm.normal.x * barLen / 2,
+                                                  y: sm.point.y + sm.normal.y * barLen / 2))
+                        }
+                    }
+                    // Dots + horizontal name labels.
+                    ForEach(Array(stations.enumerated()), id: \.offset) { i, name in
+                        ringStation(line: line, name: name, sample: samples[i],
+                                    side: sides[i],
+                                    labelCenter: layout.centers[i],
+                                    labelWidth: layout.widths[i],
+                                    blockH: layout.blockHs[i],
+                                    fontSize: fontSize, subSize: subSize, trSize: trSize,
+                                    dotSize: dotSize, iconSize: iconSize)
                     }
                 }
-                .fill(lineColor)
-                .frame(width: geo.size.width, height: geo.size.height)
-                // Loop-direction labels (reference photo):
-                // 内环 above the top-centre arrowhead, 外环
-                // below the bottom-centre one. The labels
-                // stay fixed; the arrowheads flip with the
-                // picker.
-                Text(store.t("ld.inner"))
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundColor(.primary)
-                    .position(CGPoint(x: c.x, y: 12))
-                Text(store.t("ld.outer"))
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundColor(.primary)
-                    .position(CGPoint(x: c.x, y: geo.size.height - 12))
-                // Transfer bars (under the interchange icons),
-                // pointing outward from the dot centre.
-                ForEach(Array(stations.enumerated()), id: \.offset) { i, name in
-                    let others = store.transferLines(name, excluding: line.key)
-                    if !others.isEmpty {
-                        let sm = samples[i]
-                        let barLen = ringBarLength(others.count, side: sides[i])
-                        SegmentedArrowBar(colors: others.map { transferColor(fromHex: $0.color) })
-                            .frame(width: barLen, height: 14)
-                            .rotationEffect(.radians(atan2(Double(sm.normal.y), Double(sm.normal.x))))
-                            .position(CGPoint(x: sm.point.x + sm.normal.x * barLen / 2,
-                                              y: sm.point.y + sm.normal.y * barLen / 2))
-                    }
-                }
-                // Dots + horizontal name labels.
-                ForEach(Array(stations.enumerated()), id: \.offset) { i, name in
-                    ringStation(line: line, name: name, sample: samples[i],
-                                side: sides[i], stagger: staggers[i],
-                                topWidth: topWidths[i], canvas: geo.size,
-                                fontSize: fontSize, subSize: subSize, trSize: trSize,
-                                staggerStep: staggerStep,
-                                dotSize: dotSize, iconSize: iconSize)
-                }
+                .frame(width: geo.size.width, height: canvasH)
             }
         }
     }
 
+    /// Label boxes for the ring: centres, widths and block
+    /// heights per station. Side labels hug their dot (or
+    /// sit beyond the transfer bar) and then get a minimum
+    /// vertical spacing pass per column. Top/bottom labels
+    /// are band-aligned: each stagger row shares one inner
+    /// edge (the closest any member may sit to its dot),
+    /// and the outer row's edge is forced a full label
+    /// block beyond the inner row's, so arc labels cannot
+    /// collide however the dots' heights differ along the
+    /// curve. Kept out of the GeometryReader builder
+    /// closure (loops there are rejected).
+    private func ringLabelLayout(stations: [String], lineKey: String,
+                                 samples: [(point: CGPoint, normal: CGPoint, tangent: CGPoint)],
+                                 sides: [RingSide], staggers: [Int],
+                                 fontSize: CGFloat, subSize: CGFloat, trSize: CGFloat,
+                                 maxBlockH: CGFloat,
+                                 canvas: CGSize)
+        -> (centers: [CGPoint], widths: [CGFloat], blockHs: [CGFloat]) {
+        let n = stations.count
+        let blockHs: [CGFloat] = stations.map { name in
+            var h = fontSize * 1.3
+            if !store.stationLabels(name).secondary.isEmpty { h += subSize * 1.3 }
+            if !store.transferLines(name, excluding: lineKey).isEmpty { h += trSize * 1.3 }
+            return h
+        }
+        var centers = [CGPoint](repeating: .zero, count: n)
+        var widths = [CGFloat](repeating: 0, count: n)
+        // Side labels: natural position beside the dot/bar.
+        for i in 0..<n where sides[i] == .left || sides[i] == .right {
+            let sm = samples[i]
+            let others = store.transferLines(stations[i], excluding: lineKey)
+            let isInterchange = !others.isEmpty
+            let barLen = isInterchange ? ringBarLength(others.count, side: sides[i]) : 0
+            if sides[i] == .right {
+                let x0 = sm.point.x + (isInterchange ? barLen * sm.normal.x + 4 : 10)
+                let w = max(canvas.width - x0 - 4, 24)
+                centers[i] = CGPoint(x: x0 + w / 2, y: sm.point.y)
+                widths[i] = w
+            } else {
+                let x1 = sm.point.x - (isInterchange ? barLen * abs(sm.normal.x) + 4 : 10)
+                let w = max(x1 - 4, 24)
+                centers[i] = CGPoint(x: x1 - w / 2, y: sm.point.y)
+                widths[i] = w
+            }
+        }
+        // Top/bottom widths from the horizontal gap to
+        // same-side, same-row neighbours (box never wider
+        // than the gap, so same-row boxes cannot overlap).
+        for i in 0..<n where sides[i] == .top || sides[i] == .bottom {
+            var gap = CGFloat.greatestFiniteMagnitude
+            for j in 0..<n where j != i && sides[j] == sides[i] && staggers[j] == staggers[i] {
+                gap = min(gap, abs(samples[j].point.x - samples[i].point.x))
+            }
+            widths[i] = gap.isFinite ? min(max(gap, 24), 170) : 170
+        }
+        // Top/bottom band alignment.
+        for side in [RingSide.top, .bottom] {
+            var prevEdge: CGFloat? = nil
+            for row in [0, 1] {
+                let members = (0..<n).filter { sides[$0] == side && staggers[$0] == row }
+                guard !members.isEmpty else { continue }
+                let edges = members.map { i -> CGFloat in
+                    let sm = samples[i]
+                    let others = store.transferLines(stations[i], excluding: lineKey)
+                    let off = others.isEmpty ? 10
+                        : ringBarLength(others.count, side: side) * abs(sm.normal.y) + 4
+                    return side == .top ? sm.point.y - off : sm.point.y + off
+                }
+                var edge = side == .top ? (edges.min() ?? 0) : (edges.max() ?? 0)
+                if let prev = prevEdge {
+                    edge = side == .top ? min(edge, prev - maxBlockH - 4)
+                                        : max(edge, prev + maxBlockH + 4)
+                }
+                for i in members {
+                    centers[i] = CGPoint(x: samples[i].point.x,
+                                         y: side == .top ? edge - blockHs[i] / 2
+                                                         : edge + blockHs[i] / 2)
+                }
+                prevEdge = edge
+            }
+        }
+        // Side columns: enforce minimum vertical spacing
+        // (arc-adjacent stations project closer than one
+        // block height near the 45° transitions).
+        for side in [RingSide.left, .right] {
+            let idx = (0..<n).filter { sides[$0] == side }
+                .sorted { centers[$0].y < centers[$1].y }
+            guard idx.count > 1 else { continue }
+            for k in 1..<idx.count {
+                let prev = idx[k - 1], cur = idx[k]
+                let minGap = (blockHs[prev] + blockHs[cur]) / 2 + 4
+                if centers[cur].y < centers[prev].y + minGap {
+                    centers[cur].y = centers[prev].y + minGap
+                }
+            }
+            if let last = idx.last, centers[last].y + blockHs[last] / 2 > canvas.height - 4 {
+                centers[last].y = canvas.height - 4 - blockHs[last] / 2
+                for k in stride(from: idx.count - 2, through: 0, by: -1) {
+                    let cur = idx[k], next = idx[k + 1]
+                    let minGap = (blockHs[cur] + blockHs[next]) / 2 + 4
+                    if centers[cur].y > centers[next].y - minGap {
+                        centers[cur].y = centers[next].y - minGap
+                    }
+                }
+            }
+        }
+        return (centers, widths, blockHs)
+    }
+
     private func ringStation(line: TransferEngine.TtLineInfo, name: String,
                              sample sm: (point: CGPoint, normal: CGPoint, tangent: CGPoint),
-                             side: RingSide, stagger: Int, topWidth: CGFloat,
-                             canvas: CGSize,
+                             side: RingSide,
+                             labelCenter: CGPoint, labelWidth: CGFloat, blockH: CGFloat,
                              fontSize: CGFloat, subSize: CGFloat, trSize: CGFloat,
-                             staggerStep: CGFloat,
                              dotSize: CGFloat, iconSize: CGFloat) -> some View {
         let others = store.transferLines(name, excluding: line.key)
         let isInterchange = !others.isEmpty
-        let barLen: CGFloat = isInterchange ? ringBarLength(others.count, side: side) : 0
         // Same label content as the vertical diagram: primary
         // name, secondary name (English / Chinese swapped in
         // English UI), and the merged transfer line names
@@ -670,38 +723,22 @@ struct LineDiagramView: View {
         let labels = store.stationLabels(name)
         let transferText: String? = isInterchange
             ? store.t("ld.transferTo", ["name": mergedLineNames(others)]) : nil
-        var blockH = fontSize * 1.3
-        if !labels.secondary.isEmpty { blockH += subSize * 1.3 }
-        if transferText != nil { blockH += trSize * 1.3 }
-        // Label box: outside the dot (or beyond the transfer
-        // bar), horizontal on every side.
-        let label: (center: CGPoint, width: CGFloat, alignment: Alignment)
+        let alignment: Alignment
         let stackAlignment: HorizontalAlignment
         switch side {
         case .right:
-            let x0 = sm.point.x + (isInterchange ? barLen * sm.normal.x + 4 : 10)
-            let w = max(canvas.width - x0 - 4, 24)
-            label = (CGPoint(x: x0 + w / 2, y: sm.point.y), w, .leading)
+            alignment = .leading
             stackAlignment = .leading
         case .left:
-            let x1 = sm.point.x - (isInterchange ? barLen * abs(sm.normal.x) + 4 : 10)
-            let w = max(x1 - 4, 24)
-            label = (CGPoint(x: x1 - w / 2, y: sm.point.y), w, .trailing)
+            alignment = .trailing
             stackAlignment = .trailing
-        case .top:
-            let y1 = sm.point.y - (isInterchange ? barLen * abs(sm.normal.y) + 4 : 10)
-                - CGFloat(stagger) * staggerStep
-            label = (CGPoint(x: sm.point.x, y: y1 - blockH / 2), topWidth, .center)
-            stackAlignment = .center
-        case .bottom:
-            let y0 = sm.point.y + (isInterchange ? barLen * abs(sm.normal.y) + 4 : 10)
-                + CGFloat(stagger) * staggerStep
-            label = (CGPoint(x: sm.point.x, y: y0 + blockH / 2), topWidth, .center)
+        case .top, .bottom:
+            alignment = .center
             stackAlignment = .center
         }
         return ZStack {
             Button {
-                store.bridge?.lineDiagramOpenStation(name)
+                store.openStation(name)
             } label: {
                 // Semibold name, grey secondary, semibold
                 // transfer line — the vertical diagram's font
@@ -728,13 +765,13 @@ struct LineDiagramView: View {
                             .minimumScaleFactor(0.5)
                     }
                 }
-                .frame(width: label.width, height: blockH, alignment: label.alignment)
+                .frame(width: labelWidth, height: blockH, alignment: alignment)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .position(label.center)
+            .position(labelCenter)
             Button {
-                store.bridge?.lineDiagramOpenStation(name)
+                store.openStation(name)
             } label: {
                 Group {
                     if isInterchange {
@@ -742,8 +779,8 @@ struct LineDiagramView: View {
                             .frame(width: iconSize, height: iconSize)
                     } else {
                         Circle()
-                            .fill(colorScheme == .dark ? Color.black : Color.white)
-                            .overlay(Circle().stroke(colorScheme == .dark ? Color.white : Color.black, lineWidth: 2))
+                            .fill(Color.white)
+                            .overlay(Circle().stroke(Color.black, lineWidth: 2))
                             .frame(width: dotSize, height: dotSize)
                     }
                 }
@@ -761,7 +798,7 @@ struct LineDiagramView: View {
         let others = store.transferLines(name, excluding: line.key)
         let lineColor = transferColor(fromHex: line.color)
         return Button {
-            store.bridge?.lineDiagramOpenStation(name)
+            store.openStation(name)
         } label: {
             HStack(alignment: .center, spacing: 10) {
                 // Station names (left, right-aligned like signage).
@@ -915,8 +952,8 @@ struct LineDiagramView: View {
         } else {
             let size: CGFloat = isTerminus ? 22 : 18
             Circle()
-                .fill(colorScheme == .dark ? Color.black : Color.white)
-                .overlay(Circle().stroke(colorScheme == .dark ? Color.white : Color.black, lineWidth: 2))
+                .fill(Color.white)
+                .overlay(Circle().stroke(Color.black, lineWidth: 2))
                 .frame(width: size, height: size)
         }
     }
@@ -1004,7 +1041,7 @@ private struct SegmentedArrowBar: View {
 
     var body: some View {
         GeometryReader { geo in
-            let tip: CGFloat = 12
+            let tip: CGFloat = min(12, geo.size.width * 0.35)
             let bandW = (geo.size.width - tip) / CGFloat(max(colors.count, 1))
             ZStack(alignment: .leading) {
                 ForEach(Array(colors.enumerated()), id: \.offset) { i, color in

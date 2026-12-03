@@ -60,7 +60,12 @@ final class TransferStore: ObservableObject {
 
     // Results (web routeList/routeResult/routeError/routeTab)
     @Published var routeList: [RouteOption] = []
-    @Published var routeResult: RouteOption?
+    @Published var routeResult: RouteOption? {
+        // Every selection change (pick, re-pick, transfer
+        // edit, search, endpoint/city reset) re-syncs the
+        // line map's selected-route trace (user 2026-12-03).
+        didSet { bridge?.transferSyncSelectedRoute() }
+    }
     @Published var routeResultIdx: Int = -1
     @Published var routeError: String = ""
     @Published var routeTab: String = "rec"
@@ -72,7 +77,15 @@ final class TransferStore: ObservableObject {
 
     // Detail (web routeDetailOpen/transferFocus/editAltFor/editMsg/showAirMenu)
     @Published var detailOpen: Bool = false {
-        didSet { if detailOpen != oldValue { bridge?.transferSetDetailOpenNative(detailOpen) } }
+        didSet {
+            if detailOpen != oldValue {
+                bridge?.transferSetDetailOpenNative(detailOpen)
+                // Opening the detail marks the picked route
+                // on the line map; closing it with no trip
+                // running clears the marking (user 2026-12-03).
+                bridge?.transferSyncSelectedRoute()
+            }
+        }
     }
     // City picker second-level page (user 2026-12-02 "改成点击
     // 出现二级界面切换"): pushed from the header city pill,
@@ -632,6 +645,7 @@ final class TransferStore: ObservableObject {
         tripRemaining = p.remaining
         tripEtaText = tripFmtTime(tripEtaMs)
         bridge?.transferTripPost(tripPayload(action: "start", p: p))
+        bridge?.transferSyncSelectedRoute()
         tripTimer?.invalidate()
         tripTimer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
             self?.tripTick()
@@ -648,6 +662,10 @@ final class TransferStore: ObservableObject {
         tripRemaining = 0
         tripEtaText = ""
         bridge?.transferTripPost(["action": "end"])
+        // Trip over: the selected-route trace falls back to
+        // the picked route only while its detail is open
+        // (user 2026-12-03).
+        bridge?.transferSyncSelectedRoute()
     }
 
     func tripTick() {
@@ -713,6 +731,15 @@ final class TransferStore: ObservableObject {
     /// line-map trace sync (TransferHosting) reads it on
     /// trip start so the map page can mark the trip route.
     var activeTripRoute: RouteOption? { tripActive ? tripRoute : nil }
+
+    /// Route to mark on the line map as the selected one
+    /// (user 2026-12-03: picking a route marks it on the
+    /// line-map page without starting a trip). The picked
+    /// route while its detail is open or a trip is running;
+    /// nil otherwise — leaving the detail with no trip, a
+    /// new search, an endpoint clear or a city switch all
+    /// clear the marking through the sync calls.
+    var mapSelectedRoute: RouteOption? { (detailOpen || tripActive) ? routeResult : nil }
 
     var currentTripInfo: TransferEngine.TripInfo? {
         guard let e = engine, let r = routeResult, let idx = pageTripIdx else { return nil }

@@ -133,6 +133,23 @@ enum SettingsData {
     struct ReleaseNote { let version: String; let date: String; let lines: [[String]] }
     /// Test-line release notes, verbatim from web/template.html (26H train).
     static let releaseNotes: [ReleaseNote] = [
+        ReleaseNote(version: "1.1.0 (26A06)", date: "2026-12-03", lines: [
+            ["选定路线标记：线路图和配线图上会标出当前选定的路线，换路线自动跟着换", "選定路線標記：線路圖和配線圖上會標出當前選定的路線，換路線自動跟着換", "Selected route marked: the line map and track map now highlight the currently selected route, and the marking follows when you pick another route"],
+            ["路线标记改细：配线图上的路线标记不再过粗，粗细和线路图一致", "路線標記改細：配線圖上的路線標記不再過粗，粗細和線路圖一致", "Thinner route marking: route markings on the track map are no longer overly thick — they now match the line map"],
+            ["车站通长融入搜索：搜索页的线路车站列表可以切换「列表 / 通长」，通长图直接在搜索里看", "車站通長融入搜索：搜索頁的線路車站列表可以切換「列表 / 通長」，通長圖直接在搜索裏看", "Line diagram inside Search: a line’s station list in Search can switch between List and Diagram, so the full line diagram opens right inside Search"],
+            ["乘车标签与列车图标：第一个标签改名为「乘车」，图标换成列车图标", "乘車標籤與列車圖標：第一個標籤改名為「乘車」，圖標換成列車圖標", "Ride tab with train icon: the first tab is now called Ride and uses a train icon"],
+            ["备忘录新功能：第四个标签改为「备忘录」，可以存多站行程链（起点→途径站→终点），一键搜索必须经过每站的最近路线，还能逐段选线路", "備忘錄新功能：第四個標籤改為「備忘錄」，可以存多站行程鏈（起點→途徑站→終點），一鍵搜索必須經過每站的最近路線，還能逐段選線路", "New Notes tab: the fourth tab is now Notes — save multi-station journey chains (start → via stations → destination) and search for the nearest route that passes through every station, with per-leg line choices"],
+            ["Liquid Glass 预览图自选：外观页的液态玻璃预览图可以从相册自己选，也可以恢复默认", "Liquid Glass 預覽圖自選：外觀頁的液態玻璃預覽圖可以從相冊自己選，也可以恢復默認", "Choose your Liquid Glass preview photo: the glass preview image on the Appearance page can be picked from your photo library, or restored to the default"],
+            ["快捷指令只查当前城市：Siri 查询首末班车等只返回当前城市的车站信息，同名车站不再串城", "快捷指令只查當前城市：Siri 查詢首末班車等只返回當前城市的車站信息，同名車站不再串城", "Shortcuts stay in the current city: Siri first/last-train queries now return only the current city’s station, so same-name stations in other cities no longer pile in"],
+            ["环线通长防重叠：环线通长图拉长可以滚动，站名不再重叠，换乘标记也调小了", "環線通長防重疊：環線通長圖拉長可以滾動，站名不再重疊，換乘標記也調小了", "Loop diagrams no longer overlap: loop-line diagrams are taller and scrollable, station names no longer collide, and transfer marks are smaller"],
+            ["预留检索补 4 条：新增张自忠路（M3）、龙泽西站（M19）、清河站与清河小营桥（M19支线）四条预留信息", "預留檢索補 4 條：新增張自忠路（M3）、龍澤西站（M19）、清河站與清河小營橋（M19支線）四條預留信息", "Four more reserved-structure entries: Zhangzizhong Lu (M3), Longzexi (M19), Qinghe and Qinghe Xiaoying Qiao (M19 branch) are added"],
+            ["普通站深色改白：深色模式下通长图的普通站圆点改成白色，和换乘站图标一致", "普通站深色改白：深色模式下通長圖的普通站圓點改成白色，和換乘站圖標一致", "White station dots in dark mode: ordinary station dots in line diagrams are now white in dark mode, matching the interchange icons"],
+            ["iPad 顶栏纯文字：iPad 顶部标签栏只显示文字，不再显示图标", "iPad 頂欄純文字：iPad 頂部標籤欄只顯示文字，不再顯示圖標", "Text-only iPad top bar: the iPad top tab bar now shows text only, without icons"],
+            ["方向全部改为「开往」：车站详情、时刻表等各页的方向标签从「往」改成「开往」", "方向全部改為「開往」：車站詳情、時刻表等各頁的方向標籤從「往」改成「開往」", "Directions now read 开往 (bound for): direction labels on station pages, timetables and elsewhere now use the full “bound for” wording in Chinese"],
+            ["工具箱取消密码：工具箱不再需要密码，点开直接进入", "工具箱取消密碼：工具箱不再需要密碼，點開直接進入", "Toolbox password removed: the Toolbox opens directly now, with no password"],
+            ["设计工具改离线：工具箱里的设计工具改成本地离线打开，没网也能用，保存导出照常", "設計工具改離線：工具箱裏的設計工具改成本地離線打開，沒網也能用，保存導出照常", "Design Tool works offline: the design tool in the Toolbox now opens from a local offline package, so it works without a network; saving and exporting work as before"],
+            ["Central Go 设计工作室原生版：工具箱新增原生设计工作室，主页和三个设计器（导向标志、墙面标志、站名站牌）先行上线", "Central Go 設計工作室原生版：工具箱新增原生設計工作室，主頁和三個設計器（導向標誌、牆面標誌、站名站牌）先行上線", "Native Central Go Design Studio: a new native design studio joins the Toolbox, starting with its home page and three designers (main signs, wall signs and station name signs)"],
+        ]),
         ReleaseNote(version: "1.1.0 (26A05)", date: "2026-12-03", lines: [
             ["设计工具标题改为 Central Go：工具箱里设计工具页的标题改成 Central Go", "設計工具標題改為 Central Go：工具箱裏設計工具頁的標題改成 Central Go", "Design Tool retitled Central Go: the design-tool page in the Toolbox is now titled Central Go"],
             ["底栏玻璃调亮：底部悬浮栏的玻璃不再发暗发灰，改回系统原生清透玻璃", "底欄玻璃調亮：底部懸浮欄的玻璃不再發暗發灰，改回系統原生清透玻璃", "Bottom-bar glass brightened: the floating bottom bar no longer looks dark or grey — it uses the system’s native clear glass again"],
