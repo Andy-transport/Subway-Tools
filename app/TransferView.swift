@@ -1756,6 +1756,8 @@ struct RouteCardView: View {
                     if route.isEarly { badgeCircle(store.t("tr.badge.early"), bg: Color(red: 0xFD / 255, green: 0xE8 / 255, blue: 0xE8 / 255), fg: Color(red: 0xDD / 255, green: 0x33 / 255, blue: 0x33 / 255)) }
                     if route.isShortest { badgeCircle(store.t("tr.badge.few"), bg: Color(red: 0xE3 / 255, green: 0xF2 / 255, blue: 0xFD / 255), fg: Color(red: 0x19 / 255, green: 0x76 / 255, blue: 0xD2 / 255)) }
                     if route.isCheap { badgeCircle(store.t("tr.badge.cheap"), bg: Color(red: 0xFF / 255, green: 0xF3 / 255, blue: 0xCD / 255), fg: Color(red: 0x8A / 255, green: 0x6D / 255, blue: 0x00 / 255)) }
+                    if route.isFirstTrain { badgeCircle(store.t("tr.badge.first"), bg: Color(red: 0xE6 / 255, green: 0xF4 / 255, blue: 0xEA / 255), fg: Color(red: 0x13 / 255, green: 0x73 / 255, blue: 0x33 / 255)) }
+                    if route.isLastTrain { badgeCircle(store.t("tr.badge.last"), bg: Color(red: 0xF3 / 255, green: 0xE8 / 255, blue: 0xFD / 255), fg: Color(red: 0x7B / 255, green: 0x1F / 255, blue: 0xA2 / 255)) }
                 }
             }
             .padding(14)
@@ -2010,6 +2012,8 @@ struct RouteDetailView: View {
                     if r.isEarly { badgePill(store.t("tr.badge.early"), bg: Color(red: 0xFD / 255, green: 0xE8 / 255, blue: 0xE8 / 255), fg: Color(red: 0xDD / 255, green: 0x33 / 255, blue: 0x33 / 255)) }
                     if r.isShortest { badgePill(store.t("tr.badge.few"), bg: Color(red: 0xE3 / 255, green: 0xF2 / 255, blue: 0xFD / 255), fg: Color(red: 0x19 / 255, green: 0x76 / 255, blue: 0xD2 / 255)) }
                     if r.isCheap { badgePill(store.t("tr.badge.cheap"), bg: Color(red: 0xFF / 255, green: 0xF3 / 255, blue: 0xCD / 255), fg: Color(red: 0x8A / 255, green: 0x6D / 255, blue: 0x00 / 255)) }
+                    if r.isFirstTrain { badgePill(store.t("tr.badge.first"), bg: Color(red: 0xE6 / 255, green: 0xF4 / 255, blue: 0xEA / 255), fg: Color(red: 0x13 / 255, green: 0x73 / 255, blue: 0x33 / 255)) }
+                    if r.isLastTrain { badgePill(store.t("tr.badge.last"), bg: Color(red: 0xF3 / 255, green: 0xE8 / 255, blue: 0xFD / 255), fg: Color(red: 0x7B / 255, green: 0x1F / 255, blue: 0xA2 / 255)) }
                     Spacer()
                     // 地图 (user 2026-12-04): jump to the map tab
                     // in 地图 (MapKit) mode with the whole planned

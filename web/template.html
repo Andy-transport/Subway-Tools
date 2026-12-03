@@ -3238,13 +3238,13 @@
 						 tap-to-reveal-build behaviour. -->
 					<div class="more-card">
 						<div class="more-row"><span>{{ t('app.name') }}</span></div>
-						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.1.0 (26A08)' : '1.1.0'}) }}</span></div>
+						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.1.0 (26A09)' : '1.1.0'}) }}</span></div>
 					</div>
 					<div class="more-card">
 						<div class="more-row" @click="openAppearance"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_APPEARANCE__*/" alt=""><span>{{ t('more.appearance') }}</span><span class="more-chev">›</span></div>
 						<div class="more-row"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_LANGUAGE__*/" alt=""><span>{{ t('more.lang') }}</span><span class="more-row-value">{{ langDisplayName }}</span></div>
 						<div class="more-row" @click="openSubPage('showSiriSub')"><img class="more-row-icon siri-ic-l" src="data:image/png;base64,/*__SETICON_SIRI__*/" alt=""><img class="more-row-icon siri-ic-d" src="data:image/png;base64,/*__SETICON_SIRI-DARK__*/" alt=""><span>{{ t('more.siri') }}</span><span class="more-chev">›</span></div>
-						<div class="more-row" @click="requestNotif"><span>{{ t('siri.notif') }}<span class="siri-row-sub">{{ t('siri.notif.desc') }}</span></span><span class="more-chev">›</span></div>
+						<div class="more-row" @click="requestNotif"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_LASTTRAIN__*/" alt=""><span>{{ t('siri.notif') }}</span><span class="more-chev">›</span></div>
 					</div>
 					<div class="more-section">{{ t('more.general') }}</div>
 					<div class="more-card">
@@ -3365,7 +3365,7 @@
 						<img class="more-about-icon" :src="appIconNow" alt="">
 						<div class="more-about-name">{{ t('app.name') }}</div>
 						<div class="more-about-tag">{{ t('more.about.desc') }}</div>
-						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.1.0 (26A08)' : '1.1.0'}) }}</div>
+						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.1.0 (26A09)' : '1.1.0'}) }}</div>
 					</div>
 					<div class="more-disclaimer">{{ t('more.about.disclaimer') }}</div>
 					<div class="more-card">
@@ -3483,16 +3483,18 @@
 	<span id="mapSpinSlot" class="map-spin-slot"></span>
 	<div class="map-state-text" v-if="!nativeApp">{{ t('map.downloading') }}</div>
 </div>
-<!-- 26H04: current city's map deleted / never downloaded —
-     guide to Settings to download (2026-12-01 user: first open
-     downloads nothing; downloads happen only in Settings).
-     Native glass buttons over the slots; 取消 dismisses for
-     this map-tab visit only. -->
+<!-- 26H04 / 26A09: current city's map deleted / never
+     downloaded — prompt 「该线路图暂未下载，是否立即下载」
+     with 是/否 (2026-12-04 user). 是 downloads in place via
+     the existing ensureMap path (cellular/Wi-Fi gates apply)
+     and the map shows when it lands; 否 dismisses for this
+     map-tab visit only, leaving the blank page. Native
+     glass buttons over the slots. -->
 <div class="map-state" v-else-if="mapPromptShow">
 	<div class="map-state-text">{{ t('map.notDownloaded') }}</div>
 	<div class="map-prompt-btns">
-		<span id="mapConfirmSlot" class="map-prompt-slot"><button class="map-state-btn" v-if="!nativeApp" @click="goMapSettings">{{ t('map.loc.settings') }}</button></span>
-		<span id="mapCancelSlot" class="map-prompt-slot"><button class="map-state-btn map-state-btn-cancel" v-if="!nativeApp" @click="dismissMapPrompt">{{ t('native.cancel') }}</button></span>
+		<span id="mapConfirmSlot" class="map-prompt-slot"><button class="map-state-btn" v-if="!nativeApp" @click="downloadPromptMap">{{ t('map.yes') }}</button></span>
+		<span id="mapCancelSlot" class="map-prompt-slot"><button class="map-state-btn map-state-btn-cancel" v-if="!nativeApp" @click="dismissMapPrompt">{{ t('map.no') }}</button></span>
 	</div>
 </div>
 <span id="svgDiv" v-html="curr.svgDom"></span>
@@ -3606,8 +3608,10 @@ var I18N = {
   'map.download': ['下载', '下載', 'Download'],
   'map.delete': ['删除', '刪除', 'Delete'],
   'map.downloading': ['正在下载线路图…', '正在下載線路圖…', 'Downloading line map…'],
-  'map.notDownloaded': ['该城市线路图未下载，请到设置「切换城市」中下载', '該城市線路圖未下載，請到設定「切換城市」中下載', 'This city’s line map is not downloaded. Download it in Settings → Switch City'],
+  'map.notDownloaded': ['该线路图暂未下载，是否立即下载', '該線路圖暫未下載，是否立即下載', 'This line map isn’t downloaded yet. Download it now?'],
   'map.notDownloadedShort': ['未下载', '未下載', 'Not downloaded'],
+  'map.yes': ['是', '是', 'Yes'],
+  'map.no': ['否', '否', 'No'],
   'map.confirm': ['确认', '確認', 'Confirm'],
   'map.loading': ['加载中', '加載中', 'Loading'],
   'map.downloadingShort': ['下载中…', '下載中…', 'Downloading…'],
@@ -3682,6 +3686,8 @@ var I18N = {
   'tr.badge.early': ['早', '早', 'Fast'],
   'tr.badge.few': ['短', '短', 'Short'],
   'tr.badge.cheap': ['省', '省', 'Cheap'],
+  'tr.badge.first': ['首', '首', 'First'],
+  'tr.badge.last': ['末', '末', 'Last'],
   'tr.fare.est': ['¥{n}', '¥{n}', '¥{n}'],
   'tr.fare.cont': ['票价连续计费', '票價連續計費', 'Continuous fare'],
   'tr.fare.nocont': ['票价不连续计费', '票價不連續計費', 'Non-continuous fare'],
@@ -3919,7 +3925,7 @@ var I18N = {
   'siri.lineMap.p': ['打开线路图', '打開線路圖', 'Open the line map'],
   'siri.diagram': ['打开车站结构图', '打開車站結構圖', 'Station Diagram'],
   'siri.diagram.p': ['城轨通打开望京西结构图', '城軌通打開望京西結構圖', '城轨通, open the Wangjingxi diagram'],
-  'siri.notif': ['开启末班车通知', '開啟末班車通知', 'Enable last-train notifications'],
+  'siri.notif': ['末班车通知', '末班車通知', 'Last-train notifications'],
   'siri.notif.desc': ['查末班车后通知还剩几分钟，临近发车再提醒一次', '查末班車後通知還剩幾分鐘，臨近發車再提醒一次', 'After a last-train query, get the minutes remaining and a reminder before departure'],
   'siri.notif.current': ['开往{dir} · 末班 {time}', '開往{dir} · 末班 {time}', 'To {dir} · last train {time}'],
   'tt.countdown': ['末班车倒计时', '末班車倒計時', 'Last train countdown'],
@@ -5043,7 +5049,7 @@ function titlePy(py) {
 						// own loadProd path; 'bj' here is the LINE map.
 						mapState: { bj: '', sy: '', sh: '', hb: '', dl: '', jh: '', cz: '', cq: '', cc: '', sz: '', cd: '', qd: '', sjz: '', tj: '', wx: '', ly: '', gz: '', nj: '', wh: '', hz: '', zz: '', xa: '', su: '', hf: '', jn: '', cs: '', fz: '', km: '', nc: '' },
 						// 26H04: not-downloaded prompt on the map tab.
-						// mapPromptDismissed = 取消 tapped this visit
+						// mapPromptDismissed = 否 tapped this visit
 						// (reset on tab leave / city switch);
 						// mapIdbScanned gates the prompt until the
 						// launch IndexedDB scan has marked cached
@@ -5339,6 +5345,14 @@ function titlePy(py) {
 						relSel: -1,
 						verFull: false,
 						releaseNotes: [
+							{ v: '1.1.0 (26A09)', date: '2026-12-04', lines: [
+							['路线首/末班车标记：搜索路线时，首段是首班车或末段赶上末班车的路线卡和详情会自动加「首」「末」标记', '路線首/末班車標記：搜索路線時，首段是首班車或末段趕上末班車的路線卡和詳情會自動加「首」「末」標記', 'First/last-train route badges: when a searched route starts on the first train or ends on the last train, its card and detail now carry First / Last badges automatically'],
+							['末班车通知行新图标：通用页的末班车通知行加上列车图标，标题改为「末班车通知」，说明文字去掉', '末班車通知行新圖標：通用頁的末班車通知行加上列車圖標，標題改為「末班車通知」，說明文字去掉', 'New icon on the last-train row: the last-train notification row in General now has a train icon, its title is shortened to “Last-train notifications”, and the description text is removed'],
+							['备忘录画廊瀑布流：备忘录画廊卡片改成苹果备忘录的瀑布流排版，高度随内容错落；编辑页的返回和完成按钮放大到和其他图标一样大', '備忘錄畫廊瀑布流：備忘錄畫廊卡片改成蘋果備忘錄的瀑布流排版，高度隨內容錯落；編輯頁的返回和完成按鈕放大到和其他圖標一樣大', 'Notes gallery waterfall: Notes gallery cards now use Apple Notes’ staggered waterfall layout with heights that follow content, and the editor’s back and done buttons are enlarged to match the other icon buttons'],
+							['未下载线路图立即下载：打开未下载城市的线路图时会提示「该线路图暂未下载，是否立即下载」，点是直接下载显示', '未下載線路圖立即下載：打開未下載城市的線路圖時會提示「該線路圖暫未下載，是否立即下載」，點是直接下載顯示', 'Download undownloaded maps in place: opening the line map of a city that is not downloaded now asks “This line map isn’t downloaded yet. Download it now?” — tap Yes to download and display it right away'],
+							['环图站名贴近圆点：环线通长图弧段的站名贴近各自圆点，不再对不上；换乘线路的箭头改指向环内', '環圖站名貼近圓點：環線通長圖弧段的站名貼近各自圓點，不再對不上；換乘線路的箭頭改指向環內', 'Loop labels hug their dots: station names on loop-diagram arcs now sit close to their own dots so they are easy to match, and transfer-line arrows point into the loop'],
+							['液态玻璃滑杆紧凑：液态玻璃页的滑杆卡片改成系统样式的细长胶囊，预览图上的演示控件也缩小了', '液態玻璃滑杆緊湊：液態玻璃頁的滑杆卡片改成系統樣式的細長膠囊，預覽圖上的演示控件也縮小了', 'Compact glass slider: the Liquid Glass page’s slider card is now a slim system-style capsule, and the demo controls on the preview image are smaller too'],
+							] },
 							{ v: '1.1.0 (26A08)', date: '2026-12-04', lines: [
 							['路线标记圆点改白：线路图上规划路线的车站圆点改成白色填充，浅色模式下圆环是灰色，深色模式是线路色', '路線標記圓點改白：線路圖上規劃路線的車站圓點改成白色填充，淺色模式下圓環是灰色，深色模式是線路色', 'Route dots back to white: planned-route station dots on the line map are white-filled again, with a grey ring in light mode and the line colour in dark mode'],
 							['路线标记框贴合边缘：路线标记的外框收窄贴合路线边缘，不再过宽', '路線標記框貼合邊緣：路線標記的外框收窄貼合路線邊緣，不再過寬', 'Route halo hugs the line: the route marking outline now sits tight against the route edge instead of spreading wide'],
@@ -6072,7 +6086,7 @@ function titlePy(py) {
 						// 26H04: leaving the map tab ends the visit —
 						// the not-downloaded prompt may show again on
 						// the next map-tab open (but never nags twice
-						// within one visit after 取消）.
+						// within one visit after 否）.
 						if (t !== 'map') this.mapPromptDismissed = false;
 						if (t === 'stations') {
 							this.tab = 'stations';
@@ -6284,11 +6298,10 @@ function titlePy(py) {
 						return p;
 					},
 					// Cache-only map load (2026-12-01 user: first open
-					// downloads nothing — line maps download only from
-					// Settings). Memory -> IndexedDB; a miss resolves
-					// null and leaves the city undownloaded (the map tab
-					// then shows the go-to-Settings prompt). Never
-					// fetches, never sets 'loading'/'error'.
+					// downloads nothing). Memory -> IndexedDB; a miss
+					// resolves null and leaves the city undownloaded
+					// (the map tab then shows the download prompt).
+					// Never fetches, never sets 'loading'/'error'.
 					loadCachedMap(c) {
 						var self = this;
 						var field = this.mapFieldFor(c);
@@ -6327,8 +6340,8 @@ function titlePy(py) {
 					// again, the 已下载 count drops, the native city
 					// menu re-marks it). The current city may be
 					// deleted too — its map tab then shows the
-					// go-to-Settings prompt until it is downloaded
-					// again from Settings. Beijing's bundled TRACK map is untouched
+					// download prompt until it is downloaded again.
+					// Beijing's bundled TRACK map is untouched
 					// (only the on-demand line schematic is cached).
 					deleteCityMap(key) {
 						mapIdbDelete('map:' + key);
@@ -6529,7 +6542,7 @@ function titlePy(py) {
 					// railway station (destIsRailway).
 					// 26H04: map-tab prompt/loading bridge. Posts the
 					// prompt's two button slots (native Liquid Glass
-					// 确认/取消） or the loading spinner centre
+					// 是/否） or the loading spinner centre
 					// (native UIActivityIndicatorView + 加载中 label);
 					// 'none' hides all of them. Runs in the updated()
 					// frame batch like the other slot reporters.
@@ -6541,8 +6554,8 @@ function titlePy(py) {
 							if (!cEl || !xEl) { h.postMessage({ mode: 'none' }); return; }
 							var cr = cEl.getBoundingClientRect(), xr = xEl.getBoundingClientRect();
 							h.postMessage({ mode: 'prompt',
-								confirm: { x: cr.left, y: cr.top, width: cr.width, height: cr.height, title: this.t('map.loc.settings') },
-								cancel: { x: xr.left, y: xr.top, width: xr.width, height: xr.height, title: this.t('native.cancel') } });
+								confirm: { x: cr.left, y: cr.top, width: cr.width, height: cr.height, title: this.t('map.yes') },
+								cancel: { x: xr.left, y: xr.top, width: xr.width, height: xr.height, title: this.t('map.no') } });
 							return;
 						}
 						if (this.tab === 'map' && !this.curr.svgDom && this.mapState[this.city] === 'loading') {
@@ -6554,16 +6567,15 @@ function titlePy(py) {
 						}
 						h.postMessage({ mode: 'none' });
 					},
-					// Map-tab not-downloaded prompt primary button
-					// (browser fallback; in the app the native glass
-					// button jumps to the native Settings page itself —
-					// see AppDelegate.mapConfirmTapped). No download
-					// starts here (2026-12-01 user: first open downloads
-					// nothing; the user downloads in Settings).
-					goMapSettings() {
-						this.mapPromptDismissed = true;
-						this.setTab('more');
-						this.openSubPage('showCitySub');
+					// Map-tab not-downloaded prompt 是 button (browser
+					// fallback; in the app the native glass button
+					// calls this too — see AppDelegate.mapConfirmTapped).
+					// Downloads the current city's map in place through
+					// the existing ensureMap path (cellular/Wi-Fi gates
+					// apply; blocked/failed lands on the error overlay
+					// with retry) and fills the pane when it lands.
+					downloadPromptMap() {
+						this.downloadCityMap(this.city);
 					},
 					dismissMapPrompt() {
 						this.mapPromptDismissed = true;

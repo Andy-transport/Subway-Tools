@@ -127,7 +127,6 @@ final class LiquidGlassSettingsViewController: UIViewController {
     var historyDefaultTitle: String = "默认列车图"
 
     private let slider = UISlider()
-    private let percentLabel = UILabel()
     private let previewImageView = UIImageView()
 
     override func viewDidLoad() {
@@ -136,7 +135,6 @@ final class LiquidGlassSettingsViewController: UIViewController {
         title = localizedTitle
         buildUI()
         slider.value = Float(GlassSettings.tint)
-        updatePercent()
     }
 
     private func buildUI() {
@@ -182,10 +180,10 @@ final class LiquidGlassSettingsViewController: UIViewController {
         searchIcon.tintColor = .white.withAlphaComponent(0.7)
         let searchLabel = UILabel()
         searchLabel.text = searchPlaceholder
-        searchLabel.font = .systemFont(ofSize: 20)
+        searchLabel.font = .systemFont(ofSize: 17)
         searchLabel.textColor = .white.withAlphaComponent(0.7)
         let searchStack = UIStackView(arrangedSubviews: [searchIcon, searchLabel])
-        searchStack.spacing = 10
+        searchStack.spacing = 8
         searchStack.alignment = .center
         searchStack.translatesAutoresizingMaskIntoConstraints = false
         searchGlass.contentView.addSubview(searchStack)
@@ -196,16 +194,13 @@ final class LiquidGlassSettingsViewController: UIViewController {
         menuGlass.isUserInteractionEnabled = true
         menuGlass.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(menuTapped)))
 
-        // 控制卡片
+        // 控制卡片（2026-12-04 按系统液态玻璃设置改紧凑：无卡内
+        // 标题、无百分比，细长胶囊一行，两端图标在胶囊内）。
         let card = UIView()
         card.backgroundColor = .secondarySystemBackground
-        card.layer.cornerRadius = 32
+        card.layer.cornerRadius = 28
         card.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(card)
-
-        let cardTitle = UILabel()
-        cardTitle.text = localizedTitle
-        cardTitle.font = .systemFont(ofSize: 22, weight: .semibold)
 
         let leftIcon = UIImageView(image: UIImage(systemName: "square.on.square"))
         let rightIcon = UIImageView(image: UIImage(systemName: "square.on.square.fill"))
@@ -214,24 +209,15 @@ final class LiquidGlassSettingsViewController: UIViewController {
             $0.setContentHuggingPriority(.required, for: .horizontal)
         }
 
-        percentLabel.font = .monospacedDigitSystemFont(ofSize: 20, weight: .regular)
-        percentLabel.textColor = .secondaryLabel
-        percentLabel.textAlignment = .right
-        percentLabel.widthAnchor.constraint(equalToConstant: 56).isActive = true
-
         slider.minimumValue = 0
         slider.maximumValue = 1
         slider.addTarget(self, action: #selector(sliderChanged), for: .valueChanged)
 
-        let row = UIStackView(arrangedSubviews: [leftIcon, slider, rightIcon, percentLabel])
-        row.spacing = 12
+        let row = UIStackView(arrangedSubviews: [leftIcon, slider, rightIcon])
+        row.spacing = 10
         row.alignment = .center
-
-        let cardStack = UIStackView(arrangedSubviews: [cardTitle, row])
-        cardStack.axis = .vertical
-        cardStack.spacing = 16
-        cardStack.translatesAutoresizingMaskIntoConstraints = false
-        card.addSubview(cardStack)
+        row.translatesAutoresizingMaskIntoConstraints = false
+        card.addSubview(row)
 
         let footnote = UILabel()
         footnote.text = footnoteText
@@ -248,28 +234,29 @@ final class LiquidGlassSettingsViewController: UIViewController {
             preview.trailingAnchor.constraint(equalTo: g.trailingAnchor, constant: -16),
             preview.heightAnchor.constraint(equalTo: preview.widthAnchor, multiplier: 0.8),
 
+            // 演示控件按系统液态玻璃设置页比例（2026-12-04 用户「也不要这么大」：56→44）。
             menuGlass.leadingAnchor.constraint(equalTo: preview.leadingAnchor, constant: 16),
             menuGlass.bottomAnchor.constraint(equalTo: preview.bottomAnchor, constant: -16),
-            menuGlass.widthAnchor.constraint(equalToConstant: 56),
-            menuGlass.heightAnchor.constraint(equalToConstant: 56),
+            menuGlass.widthAnchor.constraint(equalToConstant: 44),
+            menuGlass.heightAnchor.constraint(equalToConstant: 44),
             menuIcon.centerXAnchor.constraint(equalTo: menuGlass.contentView.centerXAnchor),
             menuIcon.centerYAnchor.constraint(equalTo: menuGlass.contentView.centerYAnchor),
 
-            searchGlass.leadingAnchor.constraint(equalTo: menuGlass.trailingAnchor, constant: 10),
+            searchGlass.leadingAnchor.constraint(equalTo: menuGlass.trailingAnchor, constant: 8),
             searchGlass.trailingAnchor.constraint(equalTo: preview.trailingAnchor, constant: -16),
             searchGlass.bottomAnchor.constraint(equalTo: menuGlass.bottomAnchor),
-            searchGlass.heightAnchor.constraint(equalToConstant: 56),
-            searchStack.leadingAnchor.constraint(equalTo: searchGlass.contentView.leadingAnchor, constant: 20),
+            searchGlass.heightAnchor.constraint(equalToConstant: 44),
+            searchStack.leadingAnchor.constraint(equalTo: searchGlass.contentView.leadingAnchor, constant: 16),
             searchStack.centerYAnchor.constraint(equalTo: searchGlass.contentView.centerYAnchor),
 
             card.topAnchor.constraint(equalTo: preview.bottomAnchor, constant: 16),
             card.leadingAnchor.constraint(equalTo: preview.leadingAnchor),
             card.trailingAnchor.constraint(equalTo: preview.trailingAnchor),
 
-            cardStack.topAnchor.constraint(equalTo: card.topAnchor, constant: 22),
-            cardStack.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -22),
-            cardStack.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 24),
-            cardStack.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -24),
+            row.topAnchor.constraint(equalTo: card.topAnchor, constant: 10),
+            row.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -10),
+            row.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 16),
+            row.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -16),
 
             footnote.topAnchor.constraint(equalTo: card.bottomAnchor, constant: 12),
             footnote.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 8),
@@ -288,11 +275,6 @@ final class LiquidGlassSettingsViewController: UIViewController {
 
     @objc private func sliderChanged() {
         GlassSettings.tint = CGFloat(slider.value)   // 会通知所有 GlassBackgroundView
-        updatePercent()
-    }
-
-    private func updatePercent() {
-        percentLabel.text = "\(Int((slider.value * 100).rounded()))%"
     }
 
     // MARK: - 自选预览照片（与旧液态玻璃页同一存储）

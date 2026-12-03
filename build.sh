@@ -811,6 +811,7 @@ python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconFeatures.
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconFlow.png','wb').write(base64.b64decode(open('web/seticon-flow.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconGeneral.png','wb').write(base64.b64decode(open('web/seticon-general.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconLanguage.png','wb').write(base64.b64decode(open('web/seticon-language.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconLastTrain.png','wb').write(base64.b64decode(open('web/seticon-lasttrain.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconLocation.png','wb').write(base64.b64decode(open('web/seticon-location.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconMileage.png','wb').write(base64.b64decode(open('web/seticon-mileage.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconMoreTools.png','wb').write(base64.b64decode(open('web/seticon-moretools.b64').read()))"

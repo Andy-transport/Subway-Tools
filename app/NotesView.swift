@@ -835,9 +835,11 @@ struct NotesRootView: View {
                 store.closeEditor()
             } label: {
                 Image(systemName: "chevron.left")
-                    .font(.body.weight(.semibold))
+                    .font(.title2.weight(.semibold))
+                    .frame(width: 34, height: 34)
             }
             .modifier(NativeGlassCircleButtonStyle())
+            .controlSize(.large)
             .foregroundColor(.accentColor)
             .accessibilityLabel(store.t("more.back"))
             Text(store.cityName)
@@ -850,9 +852,9 @@ struct NotesRootView: View {
                     store.searchTrip(syncToMap: true)
                 } label: {
                     Image(systemName: "checkmark")
-                        .font(.body.weight(.bold))
+                        .font(.title2.weight(.bold))
                         .foregroundColor(.white)
-                        .frame(width: 34, height: 34)
+                        .frame(width: 48, height: 48)
                         .background(Color.yellow, in: Circle())
                 }
                 .buttonStyle(.plain)
@@ -1084,15 +1086,14 @@ struct NotesRootView: View {
         return cols
     }
 
-    // Apple Notes gallery proportions: tall vertical cards (height floor ≈ 1.35×
-    // the ~174pt column width), so short chains still read as note pages.
-    private static let galleryCardMinHeight: CGFloat = 236
-
+    // Apple Notes masonry: card height hugs its content (date + title lines +
+    // preview lines), so the two columns stagger instead of aligning in rows.
+    // This estimate only balances the columns; the card itself sizes to content.
     private func estimatedCardHeight(_ chain: NoteChain) -> CGFloat {
-        let titleLines = max(1, (cardTitle(chain).count + 9) / 10)
+        let titleLines = min(2, max(1, (cardTitle(chain).count + 9) / 10))
         let previewLines = min(8, max(1, (chainText(chain).count + 11) / 12))
         let content = 30 + CGFloat(titleLines) * 22 + CGFloat(previewLines) * 20 + 32
-        return max(Self.galleryCardMinHeight, content) + 14
+        return content + 14
     }
 
     @ViewBuilder
@@ -1120,7 +1121,7 @@ struct NotesRootView: View {
                     .multilineTextAlignment(.leading)
             }
             .padding(16)
-            .frame(maxWidth: .infinity, minHeight: Self.galleryCardMinHeight, alignment: .topLeading)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
             .modifier(NativeGlassCardBackground(cornerRadius: 28))
             .overlay(alignment: .topTrailing) {
                 if store.selecting {

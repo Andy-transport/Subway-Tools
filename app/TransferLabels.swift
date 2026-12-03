@@ -753,6 +753,7 @@ extension TransferEngine {
         var time: String   // "HH:mm" (first / next / last train)
         var mins: Int      // minutes until `time` (0 = arriving now)
         var isLast: Bool   // running && `time` is the real last train
+        var isFirst: Bool = false   // `time` is the first train (beforeFirst, or running on it)
         var isEstimate: Bool = true   // false = real full-table time (Beijing)
         var isShort: Bool = false     // 区间车 (full-table data only)
     }
@@ -794,7 +795,7 @@ extension TransferEngine {
             case .before:
                 return NextTrainEstimate(kind: .beforeFirst, time: fn.first,
                                          mins: fn.mins, isLast: false,
-                                         isEstimate: false)
+                                         isFirst: true, isEstimate: false)
             case .over:
                 return NextTrainEstimate(kind: .afterLast, time: fn.last,
                                          mins: 0, isLast: true,
@@ -803,6 +804,7 @@ extension TransferEngine {
                 guard let dep = fn.deps.first else { return nil }
                 return NextTrainEstimate(kind: .running, time: dep.time,
                                          mins: dep.mins, isLast: dep.isLast,
+                                         isFirst: dep.isFirst,
                                          isEstimate: false, isShort: dep.isShort)
             }
         }
@@ -826,7 +828,7 @@ extension TransferEngine {
         if svc < Double(f) {
             return NextTrainEstimate(kind: .beforeFirst, time: fmt(Double(f)),
                                      mins: Int((Double(f) - svc).rounded(.up)),
-                                     isLast: false)
+                                     isLast: false, isFirst: true)
         }
         if svc > Double(last) {
             return NextTrainEstimate(kind: .afterLast, time: fmt(Double(last)),
@@ -844,7 +846,7 @@ extension TransferEngine {
         if t >= Double(last) { t = Double(last); isLast = true }
         return NextTrainEstimate(kind: .running, time: fmt(t),
                                  mins: max(0, Int((t - svc).rounded(.up))),
-                                 isLast: isLast)
+                                 isLast: isLast, isFirst: t == Double(f))
     }
 
     /// Absolute estimated arrival of the next train at `station`
@@ -886,6 +888,50 @@ extension TransferEngine {
             if est.isShort { s += "（\(t("tt.shortRoute"))）" }
             return s
         }
+    }
+
+    /// 首/末班车标记 (user 2026-12-04): whether the train
+    /// boarded on the route's FIRST ride segment is that
+    /// direction's first train, and whether the train boarded
+    /// on the LAST ride segment is its last train. Boarding
+    /// moments follow routeOperable's elapsed walk from the
+    /// search base time (virtual walk minutes, +5 transfer,
+    /// stops×2 ride); the verdict itself comes from
+    /// nextTrainEstimate — Beijing full-table real departures,
+    /// other cities the first/last grid. No timetable data for
+    /// a segment → false for that end, never guessed.
+    func routeFirstLastFlags(_ r: RouteOption) -> (first: Bool, last: Bool) {
+        guard !r.segments.isEmpty else { return (false, false) }
+        let base = departBase()
+        var boardAt: [Int: Date] = [:]
+        var boardStIdx: [Int: Int] = [:]
+        var elapsed = 0
+        var stIdx = 0
+        for (k, seg) in r.segments.enumerated() {
+            if seg.virtual {
+                let w = walkMinutesAt(r, k)
+                elapsed += w == 0 ? 5 : w
+                stIdx += 1
+                continue
+            }
+            if k > 0, !r.segments[k - 1].virtual { elapsed += 5 }
+            boardAt[k] = base.addingTimeInterval(Double(elapsed) * 60)
+            boardStIdx[k] = stIdx
+            elapsed += seg.stops * 2
+            stIdx += seg.stops
+        }
+        guard let firstK = boardAt.keys.min(), let lastK = boardAt.keys.max() else {
+            return (false, false)
+        }
+        func flag(_ k: Int, first: Bool) -> Bool {
+            let seg = r.segments[k]
+            guard let at = boardAt[k], let si = boardStIdx[k] else { return false }
+            let next = si + 1 < r.stations.count ? r.stations[si + 1] : nil
+            guard let est = nextTrainEstimate(station: seg.from, seg: seg,
+                                              nextStation: next, now: at) else { return false }
+            return first ? est.isFirst : est.isLast
+        }
+        return (flag(firstK, first: true), flag(lastK, first: false))
     }
 
     func tripSegIndex(route: RouteOption, pageTripIdx: Int) -> Int {

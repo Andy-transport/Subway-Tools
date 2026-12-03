@@ -524,6 +524,7 @@ struct GeneralView: View {
                 // shared state). The switch is the only control
                 // on the row; the row itself no longer taps.
                 HStack(spacing: 12) {
+                    SetIcon(name: "SetIconLastTrain")
                     VStack(alignment: .leading, spacing: 2) {
                         Text(store.t("siri.notif")).foregroundColor(.primary)
                         if let alert = store.lastTrainAlert {
@@ -536,8 +537,6 @@ struct GeneralView: View {
                             }
                         } else if store.notifStatus == .denied {
                             Text(store.t("siri.notif.denied")).font(.subheadline).foregroundColor(.secondary)
-                        } else {
-                            Text(store.t("siri.notif.desc")).font(.subheadline).foregroundColor(.secondary)
                         }
                     }
                     Spacer()

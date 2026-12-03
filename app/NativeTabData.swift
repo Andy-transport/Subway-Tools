@@ -251,6 +251,7 @@ extension TransferEngine {
             var isLast: Bool
             var isShort: Bool
             var terminus: String? = nil
+            var isFirst: Bool = false   // first departure of the service day
         }
         var kind: Kind
         var first: String = ""
@@ -330,7 +331,7 @@ extension TransferEngine {
             FullNext.Dep(time: fmt(m),
                          mins: max(0, Int((Double(m) - nowSvc).rounded(.up))),
                          isLast: m == last, isShort: short.contains(m),
-                         terminus: term[m])
+                         terminus: term[m], isFirst: m == first)
         }
         return FullNext(kind: .run, deps: Array(upcoming))
     }

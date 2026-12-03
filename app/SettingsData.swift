@@ -133,6 +133,14 @@ enum SettingsData {
     struct ReleaseNote { let version: String; let date: String; let lines: [[String]] }
     /// Test-line release notes, verbatim from web/template.html (26H train).
     static let releaseNotes: [ReleaseNote] = [
+        ReleaseNote(version: "1.1.0 (26A09)", date: "2026-12-04", lines: [
+            ["路线首/末班车标记：搜索路线时，首段是首班车或末段赶上末班车的路线卡和详情会自动加「首」「末」标记", "路線首/末班車標記：搜索路線時，首段是首班車或末段趕上末班車的路線卡和詳情會自動加「首」「末」標記", "First/last-train route badges: when a searched route starts on the first train or ends on the last train, its card and detail now carry First / Last badges automatically"],
+            ["末班车通知行新图标：通用页的末班车通知行加上列车图标，标题改为「末班车通知」，说明文字去掉", "末班車通知行新圖標：通用頁的末班車通知行加上列車圖標，標題改為「末班車通知」，說明文字去掉", "New icon on the last-train row: the last-train notification row in General now has a train icon, its title is shortened to “Last-train notifications”, and the description text is removed"],
+            ["备忘录画廊瀑布流：备忘录画廊卡片改成苹果备忘录的瀑布流排版，高度随内容错落；编辑页的返回和完成按钮放大到和其他图标一样大", "備忘錄畫廊瀑布流：備忘錄畫廊卡片改成蘋果備忘錄的瀑布流排版，高度隨內容錯落；編輯頁的返回和完成按鈕放大到和其他圖標一樣大", "Notes gallery waterfall: Notes gallery cards now use Apple Notes’ staggered waterfall layout with heights that follow content, and the editor’s back and done buttons are enlarged to match the other icon buttons"],
+            ["未下载线路图立即下载：打开未下载城市的线路图时会提示「该线路图暂未下载，是否立即下载」，点是直接下载显示", "未下載線路圖立即下載：打開未下載城市的線路圖時會提示「該線路圖暫未下載，是否立即下載」，點是直接下載顯示", "Download undownloaded maps in place: opening the line map of a city that is not downloaded now asks “This line map isn’t downloaded yet. Download it now?” — tap Yes to download and display it right away"],
+            ["环图站名贴近圆点：环线通长图弧段的站名贴近各自圆点，不再对不上；换乘线路的箭头改指向环内", "環圖站名貼近圓點：環線通長圖弧段的站名貼近各自圓點，不再對不上；換乘線路的箭頭改指向環內", "Loop labels hug their dots: station names on loop-diagram arcs now sit close to their own dots so they are easy to match, and transfer-line arrows point into the loop"],
+            ["液态玻璃滑杆紧凑：液态玻璃页的滑杆卡片改成系统样式的细长胶囊，预览图上的演示控件也缩小了", "液態玻璃滑杆緊湊：液態玻璃頁的滑杆卡片改成系統樣式的細長膠囊，預覽圖上的演示控件也縮小了", "Compact glass slider: the Liquid Glass page’s slider card is now a slim system-style capsule, and the demo controls on the preview image are smaller too"],
+        ]),
         ReleaseNote(version: "1.1.0 (26A08)", date: "2026-12-04", lines: [
             ["路线标记圆点改白：线路图上规划路线的车站圆点改成白色填充，浅色模式下圆环是灰色，深色模式是线路色", "路線標記圓點改白：線路圖上規劃路線的車站圓點改成白色填充，淺色模式下圓環是灰色，深色模式是線路色", "Route dots back to white: planned-route station dots on the line map are white-filled again, with a grey ring in light mode and the line colour in dark mode"],
             ["路线标记框贴合边缘：路线标记的外框收窄贴合路线边缘，不再过宽", "路線標記框貼合邊緣：路線標記的外框收窄貼合路線邊緣，不再過寬", "Route halo hugs the line: the route marking outline now sits tight against the route edge instead of spreading wide"],

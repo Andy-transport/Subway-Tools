@@ -3734,15 +3734,15 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // 26H04: map-tab state overlay — the web posts one of
     // {mode:'prompt', confirm:{...}, cancel:{...}} (current
     // city's map deleted / not downloaded: native Liquid
-    // Glass 去设置/取消 buttons over the web slots under the
-    // 「该城市线路图未下载，请到设置「切换城市」中下载」 text),
+    // Glass 是/否 buttons over the web slots under the
+    // 「该线路图暂未下载，是否立即下载」 text),
     // {mode:'loading', x, y, label} (map downloading/loading:
     // native spinner + 加载中 label centred in the map area),
-    // or {mode:'none'}. 取消 hands back to the web
+    // or {mode:'none'}. 否 hands back to the web
     // (dismissMapPrompt; the web owns the per-visit dismissal);
-    // 去设置 jumps to the native Settings 切换城市 page, where
-    // the download buttons live (2026-12-01 user: first open
-    // downloads nothing — downloads happen only in Settings).
+    // 是 downloads the current city's map in place through
+    // the web's ensureMap path (downloadPromptMap;
+    // cellular/Wi-Fi gates included) — 2026-12-04 user.
     func makeMapPromptButton(id: String, action: Selector) -> UIButton {
         let btn = UIButton(configuration: extButtonConfig())
         btn.translatesAutoresizingMaskIntoConstraints = true
@@ -3753,14 +3753,14 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         return btn
     }
     @objc func mapConfirmTapped() {
-        // 去设置 (2026-12-01): no download starts from the map
-        // tab. Hide the overlay at once (the web prompt stays
-        // armed underneath, so returning to the map tab without
-        // downloading shows it again), then switch to the
-        // Settings tab seeded with the 切换城市 page.
+        // 是 (2026-12-04): download the current city's map in
+        // place — the web owns the download (ensureMap,
+        // cellular/Wi-Fi gates included) and fills the pane
+        // when it lands; the loading overlay takes over from
+        // here. Hide the prompt buttons at once so a second
+        // tap can't double-fire.
         hideMapStateOverlay()
-        pendingSettingsRoute = .city
-        if let idx = tabKeys.firstIndex(of: "more") { setWebTab(index: idx) }
+        webView.evaluateJavaScript("window.metroApp && window.metroApp.downloadPromptMap()", completionHandler: nil)
     }
     @objc func mapCancelTapped() {
         webView.evaluateJavaScript("window.metroApp && window.metroApp.dismissMapPrompt()", completionHandler: nil)

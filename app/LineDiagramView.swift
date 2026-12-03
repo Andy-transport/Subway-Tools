@@ -541,14 +541,17 @@ struct LineDiagramContentView: View {
     /// outward normal (user 2026-12-04: the old two-band
     /// alignment left arc labels floating far from their
     /// dots and the two rows only ~4pt apart, so they read
-    /// as overlapping), the outer stagger row sits a full
-    /// block plus 12pt further out, and a separation pass
-    /// resolves any residual collisions, so no two labels
-    /// collide (verified against Beijing 2/10, Chengdu 7,
-    /// Chongqing ring).
+    /// as overlapping), the outer stagger row sits only
+    /// 0.3 of a block plus 2pt further out (user
+    /// 2026-12-04: a full block of stagger left arc names
+    /// too far from their dots to match), and a separation
+    /// pass resolves any residual collisions, so no two
+    /// labels collide (verified against Beijing 2/10,
+    /// Chengdu 7, Chongqing ring).
     /// Interchanges keep the official pictogram with the
-    /// banded arrow bar pointing outward under it; the name
-    /// starts beyond the bar. Arrowheads on the ring show
+    /// banded arrow bar pointing inward under it (user
+    /// 2026-12-04); the name stays outside the ring.
+    /// Arrowheads on the ring show
     /// the travel direction: 内环 follows data order
     /// (loopRing +1), 外环 reverses it, so they flip with
     /// the picker.
@@ -574,11 +577,11 @@ struct LineDiagramContentView: View {
         let minArc = maxBlockH + 10
         // Reserve above/below the capsule: 内环/外环 band
         // (24) + top transfer bar (≤18) + gap (5) + outer
-        // stagger row (maxBlockH + 12 beyond the inner row)
+        // stagger row (0.3 block + 2 beyond the inner row)
         // + one label block + slack, so the outermost arc
         // label never reaches the 内环/外环 text or the
         // canvas edge (user 2026-12-04: 苏州街 clipped).
-        let reserve = 24 + 18 + 5 + (maxBlockH + 12) + maxBlockH + 12
+        let reserve = 24 + 18 + 5 + (maxBlockH * 0.3 + 2) + maxBlockH + 12
         let dotSize: CGFloat = n <= 24 ? 15 : n <= 36 ? 13 : 11
         // Interchange pictogram at the dot size, same rule as
         // the vertical diagram (user 2026-12-02).
@@ -681,7 +684,9 @@ struct LineDiagramContentView: View {
                         .foregroundColor(.primary)
                         .position(CGPoint(x: c.x, y: canvasH - 12))
                     // Transfer bars (under the interchange icons),
-                    // pointing outward from the dot centre.
+                    // pointing inward toward the ring centre
+                    // (user 2026-12-04); the name labels stay
+                    // outside the ring.
                     ForEach(Array(stations.enumerated()), id: \.offset) { i, name in
                         let others = store.transferLines(name, excluding: line.key)
                         if !others.isEmpty {
@@ -689,9 +694,9 @@ struct LineDiagramContentView: View {
                             let barLen = ringBarLength(others.count, side: sides[i])
                             SegmentedArrowBar(colors: others.map { transferColor(fromHex: $0.color) })
                                 .frame(width: barLen, height: max(iconSize - 2, 8))
-                                .rotationEffect(.radians(atan2(Double(sm.normal.y), Double(sm.normal.x))))
-                                .position(CGPoint(x: sm.point.x + sm.normal.x * barLen / 2,
-                                                  y: sm.point.y + sm.normal.y * barLen / 2))
+                                .rotationEffect(.radians(atan2(Double(-sm.normal.y), Double(-sm.normal.x))))
+                                .position(CGPoint(x: sm.point.x - sm.normal.x * barLen / 2,
+                                                  y: sm.point.y - sm.normal.y * barLen / 2))
                         }
                     }
                     // Dots + horizontal name labels.
@@ -717,9 +722,9 @@ struct LineDiagramContentView: View {
     /// fan out along each dot's outward normal — beyond the
     /// transfer bar on the same ray, so the label-to-dot
     /// correspondence stays readable on the arcs (user
-    /// 2026-12-04) — with the outer stagger row a full
-    /// block plus 12pt further out. Widths come from the
-    /// fanned centres' gaps to same-side neighbours, then a
+    /// 2026-12-04) — with the outer stagger row only 0.3
+    /// of a block plus 2pt further out so names hug their
+    /// dots. Widths come from the fanned centres' gaps to same-side neighbours, then a
     /// bounded separation pass (least-penetration axis,
     /// dots as obstacles) resolves any residual collisions
     /// and centres are clamped inside the canvas so arc
@@ -761,14 +766,18 @@ struct LineDiagramContentView: View {
             }
         }
         // Top/bottom labels: radial fan along the outward
-        // normal, outer stagger row one block + 12 further.
-        let rowExtra = maxBlockH + 12
+        // normal, outer stagger row only slightly further
+        // out (0.3 of a block + 2 — user 2026-12-04: a full
+        // block of stagger left arc names floating far from
+        // their dots; the separation pass below resolves
+        // the residual collisions the tighter fan creates).
+        let rowExtra = maxBlockH * 0.3 + 2
         for i in 0..<n where sides[i] == .top || sides[i] == .bottom {
             let sm = samples[i]
             let others = store.transferLines(stations[i], excluding: lineKey)
             let isInterchange = !others.isEmpty
             let barLen = isInterchange ? ringBarLength(others.count, side: sides[i]) : 0
-            let base = (isInterchange ? barLen + 9 : 15) + blockHs[i] / 2
+            let base = (isInterchange ? barLen + 3 : 8) + blockHs[i] / 2
             let dist = base + (staggers[i] == 1 ? rowExtra : 0)
             centers[i] = CGPoint(x: sm.point.x + sm.normal.x * dist,
                                  y: sm.point.y + sm.normal.y * dist)

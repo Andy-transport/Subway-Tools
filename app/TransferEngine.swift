@@ -39,6 +39,8 @@ struct RouteOption: Equatable {
     var isEarly: Bool = false
     var isShortest: Bool = false
     var isCheap: Bool = false
+    var isFirstTrain: Bool = false   // first ride segment boards the first train
+    var isLastTrain: Bool = false    // last ride segment boards the last train
 }
 
 struct LineBadgeInfo: Equatable {
@@ -593,6 +595,9 @@ final class TransferEngine {
                 seenSt.insert(st)
                 return false
             }
+            let fl = routeFirstLastFlags(r)
+            r.isFirstTrain = fl.first
+            r.isLastTrain = fl.last
             list[i] = r
         }
         // 26E110 T filter block.
@@ -708,6 +713,9 @@ final class TransferEngine {
             seenSt.insert(st)
             return false
         }
+        let fl = routeFirstLastFlags(r)
+        r.isFirstTrain = fl.first
+        r.isLastTrain = fl.last
     }
 
     func refreshRouteBadges(_ list: inout [RouteOption]) {
