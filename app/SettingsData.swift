@@ -133,6 +133,20 @@ enum SettingsData {
     struct ReleaseNote { let version: String; let date: String; let lines: [[String]] }
     /// Test-line release notes, verbatim from web/template.html (26H train).
     static let releaseNotes: [ReleaseNote] = [
+        ReleaseNote(version: "1.1.0 (26A08)", date: "2026-12-04", lines: [
+            ["路线标记圆点改白：线路图上规划路线的车站圆点改成白色填充，浅色模式下圆环是灰色，深色模式是线路色", "路線標記圓點改白：線路圖上規劃路線的車站圓點改成白色填充，淺色模式下圓環是灰色，深色模式是線路色", "Route dots back to white: planned-route station dots on the line map are white-filled again, with a grey ring in light mode and the line colour in dark mode"],
+            ["路线标记框贴合边缘：路线标记的外框收窄贴合路线边缘，不再过宽", "路線標記框貼合邊緣：路線標記的外框收窄貼合路線邊緣，不再過寬", "Route halo hugs the line: the route marking outline now sits tight against the route edge instead of spreading wide"],
+            ["2 号线环图改圆角矩形：北京 2 号线的环线通长图改成圆角矩形，其他环线保持胶囊形", "2 號線環圖改圓角矩形：北京 2 號線的環線通長圖改成圓角矩形，其他環線保持膠囊形", "Line 2 loop diagram is now a rounded rectangle: Beijing Line 2’s loop diagram uses a rounded rectangle, other loop lines keep the capsule shape"],
+            ["备忘录线路号按到达线：备忘录里每个站名前的线路号表示到达该站的线路；按回车直接搜索行程；命名线可用代码输入（西郊线 xj、亦庄线 yz、亦庄 T1 yzt1、昌平线 cp、房山线 fs、大兴机场线 dae、首都机场线 cae、燕房线 yf）", "備忘錄線路號按到達線：備忘錄裏每個站名前的線路號表示到達該站的線路；按回車直接搜索行程；命名線可用代碼輸入（西郊線 xj、亦莊線 yz、亦莊 T1 yzt1、昌平線 cp、房山線 fs、大興機場線 dae、首都機場線 cae、燕房線 yf）", "Notes line numbers mean the arrival line: the number before each station in Notes is the line you arrive on; press Return to search the trip; named lines accept codes (Xijiao xj, Yizhuang yz, Yizhuang T1 yzt1, Changping cp, Fangshan fs, Daxing Airport dae, Capital Airport cae, Yanfang yf)"],
+            ["备忘录编辑页改苹果备忘录布局：编辑页按苹果备忘录排版，键盘上方有工具栏，右上角黄色对勾完成并搜索", "備忘錄編輯頁改蘋果備忘錄佈局：編輯頁按蘋果備忘錄排版，鍵盤上方有工具欄，右上角黃色對勾完成並搜索", "Notes editor in Apple Notes layout: the editor follows Apple Notes — a toolbar above the keyboard and a yellow tick at top-right to finish and search"],
+            ["真实地图显示路线：真实地图上会画出当前规划的整条路线，起终点和换乘站有标记", "真實地圖顯示路線：真實地圖上會畫出當前規劃的整條路線，起終點和換乘站有標記", "Route on the real map: the real map now draws the whole planned route, with markers at the origin, destination and interchange stations"],
+            ["地图定位箭头新图标：线路图页的定位按钮换成新的导航箭头图标", "地圖定位箭頭新圖標：線路圖頁的定位按鈕換成新的導航箭頭圖標", "New navigation-arrow icon: the locate button on the line-map page uses a new navigation arrow"],
+            ["路线详情加「地图」按钮：路线详情的按钮改为「地图」和「线路图」，点地图直接在真实地图上看整条路线", "路線詳情加「地圖」按鈕：路線詳情的按鈕改為「地圖」和「線路圖」，點地圖直接在真實地圖上看整條路線", "Map button in route detail: route detail now has Map and Line Map buttons — tap Map to see the whole route on the real map"],
+            ["备忘录规划完不跳转：备忘录搜索行程后留在备忘录页看结果，不再自动跳线路图", "備忘錄規劃完不跳轉：備忘錄搜索行程後留在備忘錄頁看結果，不再自動跳線路圖", "Notes search stays put: after searching a trip in Notes you stay on the Notes page to read the result instead of jumping to the line map"],
+            ["公里数一位小数：路线公里数统一只显示一位小数", "公里數一位小數：路線公里數統一只顯示一位小數", "Kilometres to one decimal: route distances now always show one decimal place"],
+            ["液态玻璃新设置页：液态玻璃设置页换新版，滑块全 App 玻璃跟随；预览图点菜单按钮可以看之前换过的图片", "液態玻璃新設置頁：液態玻璃設置頁換新版，滑塊全 App 玻璃跟隨；預覽圖點菜單按鈕可以看之前換過的圖片", "New Liquid Glass settings page: the glass settings page is rebuilt, its slider now drives glass across the whole app, and the preview’s menu button shows previously used images"],
+            ["设计工具更新：工具箱的设计工具更新到 MainSign 最新版，图标换新", "設計工具更新：工具箱的設計工具更新到 MainSign 最新版，圖標換新", "Design Tool updated: the Toolbox design tool is updated to the latest MainSign, with a new icon"],
+        ]),
         ReleaseNote(version: "1.1.0 (26A07)", date: "2026-12-04", lines: [
             ["液态玻璃预览图点图换图：外观页的液态玻璃预览图直接点图片就能换成自己的照片，长按恢复默认", "液態玻璃預覽圖點圖換圖：外觀頁的液態玻璃預覽圖直接點圖片就能換成自己的照片，長按恢復默認", "Tap the glass preview to change it: tap the Liquid Glass preview image on the Appearance page to pick your own photo, long-press to restore the default"],
             ["环线通长弧段标签防重叠：环线通长图顶部、底部弧段的站名标签沿站圆法线散开，不再重叠，站名完整显示", "環線通長弧段標籤防重疊：環線通長圖頂部、底部弧段的站名標籤沿站圓法線散開，不再重疊，站名完整顯示", "Loop-diagram arc labels no longer overlap: station labels on the top and bottom arcs of loop diagrams fan out along each dot’s normal, so station names display in full"],

@@ -1085,6 +1085,8 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         "more.glass.query": ["线路查询", "路線查詢", "Route Query"],
         "more.glass.pickPhoto": ["从相册选择", "從相簿選擇", "Choose from Photos"],
         "more.glass.restorePhoto": ["恢复默认", "恢復預設", "Restore Default"],
+        "more.glass.history": ["预览图历史", "預覽圖歷史", "Preview History"],
+        "more.glass.history.default": ["默认列车图", "預設列車圖", "Default Train Photo"],
         "more.theme.options": ["选项", "選項", "Options"],
         "more.theme.timed": ["定时切换外观", "定時切換外觀", "Appearance Schedule"],
         "more.theme.sunset": ["日落到日出", "日落到日出", "Sunset to Sunrise"],
@@ -1874,6 +1876,17 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         }
 
         setupNativePills()
+        // Liquid Glass slider now lives in GlassSettings.tint
+        // (LiquidGlassSettingsViewController): sync the legacy
+        // three-scope values from it once (the getter migrates
+        // the old stored average on first read), then follow
+        // live slider changes. The tab bar stays system glass
+        // (applyGlassSettings leaves its backgroundColor nil).
+        let glassTintNow = Double(GlassSettings.tint)
+        glassTab = glassTintNow
+        glassGeneral = glassTintNow
+        glassQuery = glassTintNow
+        NotificationCenter.default.addObserver(self, selector: #selector(glassTintDidChange), name: .glassTintChanged, object: nil)
         // 26H05: apply persisted Liquid Glass opacities (tab bar
         // tint + registered glass surfaces) once everything exists.
         applyGlassSettings()
@@ -2641,23 +2654,17 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
                     glassHint: self.L("more.glass.hint2"),
                     searchTitle: self.L("tr.search"),
                     glassPickPhotoTitle: self.L("more.glass.pickPhoto"),
-                    glassRestorePhotoTitle: self.L("more.glass.restorePhoto")
+                    glassRestorePhotoTitle: self.L("more.glass.restorePhoto"),
+                    glassHistoryTitle: self.L("more.glass.history"),
+                    glassHistoryDefaultTitle: self.L("more.glass.history.default")
                 )
                 picker.onThemeChange = { [weak self] key in
                     self?.applyAppearanceTheme(key)
                 }
-                // 26H05: Liquid Glass sliders — native picker is
-                // the primary UI; values apply live.
-                picker.configureGlass(tab: self.glassTab, general: self.glassGeneral, query: self.glassQuery)
-                picker.onGlassChange = { [weak self] scope, value in
-                    guard let self = self else { return }
-                    switch scope {
-                    case "tab": self.setGlassOpacity(tab: value)
-                    case "general": self.setGlassOpacity(general: value)
-                    case "query": self.setGlassOpacity(query: value)
-                    default: break
-                    }
-                }
+                // Liquid Glass slider now lives in
+                // LiquidGlassSettingsViewController /
+                // GlassSettings.tint; glassTintDidChange keeps
+                // the UIKit glass surfaces + web in sync.
                 picker.lightPreview.refreshPoster(city: self.currentCity)
                 picker.darkPreview.refreshPoster(city: self.currentCity)
                 picker.onScheduleChange = { [weak self] lightAt, darkAt in
@@ -2979,7 +2986,10 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         mapToolsPill.translatesAutoresizingMaskIntoConstraints = false
         locateButton = UIButton(type: .system)
         locateButton.translatesAutoresizingMaskIntoConstraints = false
-        locateButton.setImage(UIImage(systemName: "location.fill"), for: .normal)
+        // 2026-12-04 (user): locate arrow is the user's navigation-
+        // arrow artwork (web/navarrow-icon*.b64, decoded by build.sh)
+        // as an alpha-mask template so it tints like the symbols.
+        locateButton.setImage(UIImage(named: "NavArrowIcon")?.withRenderingMode(.alwaysTemplate) ?? UIImage(systemName: "location.fill"), for: .normal)
         locateButton.addTarget(self, action: #selector(centerOnMyLocation), for: .touchUpInside)
         searchPill = UIButton(type: .system)
         searchPill.translatesAutoresizingMaskIntoConstraints = false
@@ -3395,7 +3405,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             actions.append(track)
         }
         let geo = UIAction(title: L("map.type.geo"),
-                           image: UIImage(systemName: "location.fill"),
+                           image: UIImage(named: "NavArrowIcon")?.withRenderingMode(.alwaysTemplate) ?? UIImage(systemName: "location.fill"),
                            state: type == "geo" ? .on : .off) { [weak self] _ in
             self?.pickMapType("geo")
         }
@@ -5694,7 +5704,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         if #available(iOS 26.0, *) {
             let e = UIGlassEffect(style: (clear || opacity <= 0.001) ? .clear : .regular)
             if opacity > 0.001 {
-                let a = CGFloat(min(max(opacity, 0), 1)) * 0.5
+                let a = CGFloat(min(max(opacity, 0), 1)) * GlassSettings.maxTintAlpha
                 e.tintColor = UIColor(dynamicProvider: { trait in
                     trait.userInterfaceStyle == .dark ? UIColor(white: 0, alpha: a) : UIColor(white: 1, alpha: a)
                 })
@@ -5740,6 +5750,16 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         if notifyWeb {
             webView.evaluateJavaScript("window.__setGlass && window.__setGlass(\(glassTab), \(glassGeneral), \(glassQuery))", completionHandler: nil)
         }
+    }
+
+    // Liquid Glass slider (GlassSettings.tint) moved: drive the
+    // legacy three-scope values (UIKit glass surfaces + web
+    // __setGlass) from the single slider value. The tab bar
+    // itself stays untinted system glass (see
+    // applyGlassSettings).
+    @objc private func glassTintDidChange() {
+        let t = Double(GlassSettings.tint)
+        setGlassOpacity(tab: t, general: t, query: t)
     }
 
     func makeGlassEffectView() -> UIVisualEffectView {
@@ -8417,6 +8437,11 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
                             general: (dict["general"] as? NSNumber)?.doubleValue,
                             query: (dict["query"] as? NSNumber)?.doubleValue,
                             notifyWeb: false)
+            // Keep the single-slider store (GlassSettings.tint)
+            // in sync with the web fallback's per-scope values
+            // (the notification re-applies the average natively
+            // and mirrors it back to the web CSS vars).
+            GlassSettings.tint = CGFloat((glassTab + glassGeneral + glassQuery) / 3)
         } else if message.name == "flowRefreshState" {
             // 26H04: the web reports the manual 客流 refresh fetch
             // state; mirror it as the button's activity indicator

@@ -104,6 +104,11 @@ let realMapLabelSpanThreshold: CLLocationDegrees = 0.16
 protocol RealMapBridge: AnyObject {
     var realMapCurrentCity: String { get }
     var realMapSettingsStore: SettingsStore? { get }
+    /// The route currently marked on the line-map page
+    /// (active trip first, then the picked/selected route —
+    /// the same state the web trace draws; jump mode never
+    /// shows the real map, so it needs no entry here).
+    var realMapRoute: RouteOption? { get }
     /// Set one transfer endpoint (web state, like the map card)
     /// and switch to the transfer tab.
     func realMapSetEndpoint(isFrom: Bool, stationName: String)
@@ -120,6 +125,20 @@ final class RealMapStore: ObservableObject {
     @Published var city: String = "bj"
     /// Tapped station (card open); nil = no card.
     @Published var selected: String?
+    /// Route marked on the line-map page, mirrored here so
+    /// the real map traces it too (user 2026-12-04: 「地图
+    /// 也能显示路线」). Same state as the web trace:
+    /// active trip > selected route; nil clears the trace.
+    @Published var route: RouteOption?
+    @Published var routeVersion = 0
+
+    func syncRoute() {
+        let r = bridge?.realMapRoute
+        if r != route {
+            route = r
+            routeVersion += 1
+        }
+    }
 
     func t(_ key: String, _ vars: [String: String] = [:]) -> String {
         if let e = engine { return e.t(key, vars) }
@@ -131,6 +150,7 @@ final class RealMapStore: ObservableObject {
 
     func syncFromShell() {
         guard let bridge = bridge else { return }
+        syncRoute()
         let c = bridge.realMapCurrentCity
         if c != city || engine == nil {
             city = c
@@ -222,6 +242,87 @@ final class RealMapStore: ObservableObject {
                               colorHex: lines.first?.color ?? "8e8e93",
                               colorHexes: lines.map { $0.color })
         }
+    }
+
+    // MARK: Route trace model
+    //
+    // Same slicing as the web line map's drawJumpRoute: walk
+    // the route's station sequence, cut one polyline per
+    // segment (segment colour; virtual segments dashed), and
+    // collect one dot per route station (origin / transfer /
+    // destination marked bigger).
+
+    struct RouteSegPath: Identifiable {
+        var id: Int
+        var colorHex: String
+        var virtual: Bool
+        var coords: [CLLocationCoordinate2D]
+    }
+
+    struct RouteDot: Identifiable {
+        enum Kind { case origin, transfer, normal, destination }
+        var id: String { name }
+        var name: String
+        var coord: CLLocationCoordinate2D
+        var colorHex: String
+        var kind: Kind
+    }
+
+    func routeSegPaths() -> [RouteSegPath] {
+        guard let e = engine, let r = route else { return [] }
+        var out: [RouteSegPath] = []
+        var idx = 0
+        for (si, seg) in r.segments.enumerated() {
+            var coords: [CLLocationCoordinate2D] = []
+            var j = idx
+            while j < r.stations.count {
+                let name = r.stations[j]
+                if let st = e.data.stationByName[name], let la = st.lat, let lo = st.lng {
+                    coords.append(realMapDisplayCoord(lat: la, lng: lo))
+                }
+                if name == seg.to { j += 1; break }
+                j += 1
+            }
+            idx = max(idx, j - 1)
+            if coords.count >= 2 {
+                out.append(RouteSegPath(id: si, colorHex: seg.color,
+                                        virtual: seg.virtual, coords: coords))
+            }
+        }
+        return out
+    }
+
+    func routeDots() -> [RouteDot] {
+        guard let e = engine, let r = route, !r.stations.isEmpty else { return [] }
+        // Dot ring colour = the last segment covering the
+        // station (mirrors the web trace's dedupe).
+        var colorByName: [String: String] = [:]
+        var idx = 0
+        for seg in r.segments {
+            var j = idx
+            while j < r.stations.count {
+                colorByName[r.stations[j]] = seg.color
+                if r.stations[j] == seg.to { j += 1; break }
+                j += 1
+            }
+            idx = max(idx, j - 1)
+        }
+        let transferNames = Set(r.segments.dropFirst().map { $0.from })
+        var seen = Set<String>()
+        var out: [RouteDot] = []
+        for name in r.stations {
+            guard !seen.contains(name) else { continue }
+            seen.insert(name)
+            guard let st = e.data.stationByName[name], let la = st.lat, let lo = st.lng else { continue }
+            let kind: RouteDot.Kind = name == r.stations.first ? .origin
+                : name == r.stations.last ? .destination
+                : transferNames.contains(name) ? .transfer : .normal
+            out.append(RouteDot(name: name,
+                                coord: realMapDisplayCoord(lat: la, lng: lo),
+                                colorHex: colorByName[name] ?? "888888",
+                                kind: kind))
+        }
+        return out
     }
 
     // MARK: Exits / facilities
@@ -317,6 +418,7 @@ struct RealMapHomeView: View {
 @available(iOS 17.0, *)
 struct RealMap17View: View {
     @EnvironmentObject var store: RealMapStore
+    @Environment(\.colorScheme) private var colorScheme
     @State private var position: MapCameraPosition = .automatic
     /// Station dots only when zoomed in past the pin threshold —
     /// the full-city view shows lines only (dots would pile up).
@@ -331,6 +433,21 @@ struct RealMap17View: View {
             ForEach(store.linePaths()) { path in
                 MapPolyline(coordinates: path.coords)
                     .stroke(transferColor(fromHex: path.colorHex), lineWidth: 3)
+            }
+            // Route trace (same route the line-map page
+            // marks): per-segment polylines in segment
+            // colours over a thin halo hugging the line —
+            // white in dark mode, grey in light (mirrors the
+            // web trace); virtual segments dashed.
+            ForEach(store.routeSegPaths()) { seg in
+                MapPolyline(coordinates: seg.coords)
+                    .stroke(colorScheme == .dark ? Color.white
+                            : Color(red: 136.0 / 255.0, green: 136.0 / 255.0, blue: 136.0 / 255.0),
+                            style: StrokeStyle(lineWidth: 8, lineCap: .round, lineJoin: .round))
+                MapPolyline(coordinates: seg.coords)
+                    .stroke(transferColor(fromHex: seg.colorHex),
+                            style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round,
+                                               dash: seg.virtual ? [8, 6] : []))
             }
             ForEach(store.stationPins().filter { showPins || store.selected == $0.name }) { pin in
                 // Title-less Annotation: the titled form draws
@@ -359,6 +476,17 @@ struct RealMap17View: View {
                     RealMapPinView(pin: pin, selected: store.selected == pin.name,
                                    showLabel: labelShown)
                         .onTapGesture { store.selected = pin.name }
+                }
+            }
+            // Route station dots on top of the network pins,
+            // always shown (no zoom gate — the route is the
+            // focus). White fill; ring grey in light mode,
+            // segment colour in dark (web trace rule).
+            // Origin / transfer / destination dots bigger.
+            ForEach(store.routeDots()) { dot in
+                Annotation("", coordinate: dot.coord, anchor: .center) {
+                    RealMapRouteDotView(dot: dot)
+                        .onTapGesture { store.selected = dot.name }
                 }
             }
             UserAnnotation()
@@ -418,12 +546,15 @@ struct RealMap16View: UIViewRepresentable {
     final class Coordinator: NSObject, MKMapViewDelegate {
         let store: RealMapStore
         private var loadedVersion = -1
+        private var loadedRouteVersion = -1
 
         init(store: RealMapStore) { self.store = store }
 
         func reload(_ map: MKMapView, force: Bool) {
-            guard force || loadedVersion != store.dataVersion else { return }
+            let dataChanged = force || loadedVersion != store.dataVersion
+            guard dataChanged || loadedRouteVersion != store.routeVersion else { return }
             loadedVersion = store.dataVersion
+            loadedRouteVersion = store.routeVersion
             map.removeOverlays(map.overlays)
             map.removeAnnotations(map.annotations.filter { !($0 is MKUserLocation) })
             for path in store.linePaths() {
@@ -431,11 +562,38 @@ struct RealMap16View: UIViewRepresentable {
                 line.colorHex = path.colorHex
                 map.addOverlay(line)
             }
+            // Route trace over the network lines: halo first
+            // (white in dark mode, grey in light — dynamic
+            // colour so it tracks the appearance), then the
+            // segment-coloured line, dashed for virtual
+            // segments. Overlay order = draw order.
+            let haloColor = UIColor { trait in
+                trait.userInterfaceStyle == .dark
+                    ? .white
+                    : UIColor(red: 136.0 / 255.0, green: 136.0 / 255.0, blue: 136.0 / 255.0, alpha: 1)
+            }
+            for seg in store.routeSegPaths() {
+                let halo = RealMapPolyline(coordinates: seg.coords, count: seg.coords.count)
+                halo.strokeUIColor = haloColor
+                halo.lineWidth = 8
+                map.addOverlay(halo)
+                let line = RealMapPolyline(coordinates: seg.coords, count: seg.coords.count)
+                line.colorHex = seg.colorHex
+                line.lineWidth = 5
+                line.dashed = seg.virtual
+                map.addOverlay(line)
+            }
             for pin in store.stationPins() {
                 let ann = RealMapAnnotation(pin: pin)
                 map.addAnnotation(ann)
             }
-            if let r = store.cityRegion() {
+            for dot in store.routeDots() {
+                map.addAnnotation(RealMapRouteAnnotation(dot: dot))
+            }
+            // Re-fit only on data (city/language) reloads —
+            // a route-only change must not yank the camera
+            // away from where the user is looking.
+            if dataChanged, let r = store.cityRegion() {
                 map.setRegion(r, animated: false)
             }
         }
@@ -463,14 +621,52 @@ struct RealMap16View: UIViewRepresentable {
         func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
             if let line = overlay as? RealMapPolyline {
                 let r = MKPolylineRenderer(polyline: line)
-                r.strokeColor = UIColor(transferColor(fromHex: line.colorHex))
-                r.lineWidth = 3
+                r.strokeColor = line.strokeUIColor ?? UIColor(transferColor(fromHex: line.colorHex))
+                r.lineWidth = line.lineWidth
+                r.lineCap = .round
+                r.lineJoin = .round
+                if line.dashed { r.lineDashPattern = [8, 6] }
                 return r
             }
             return MKOverlayRenderer(overlay: overlay)
         }
 
         func mapView(_ mapView: MKMapView, viewFor annotation: MKAnnotation) -> MKAnnotationView? {
+            if let ann = annotation as? RealMapRouteAnnotation {
+                // Route station dot: white-filled ring (grey
+                // ring in light mode, segment colour in dark
+                // — dynamic colour), bigger at origin /
+                // transfer / destination. Always visible (no
+                // zoom gate, unlike the network pins).
+                let id = "routeDot"
+                let view = mapView.dequeueReusableAnnotationView(withIdentifier: id)
+                    ?? MKAnnotationView(annotation: ann, reuseIdentifier: id)
+                view.annotation = ann
+                view.canShowCallout = false
+                let big = ann.dot.kind != .normal
+                let d: CGFloat = big ? 13 : 9
+                view.frame = CGRect(x: 0, y: 0, width: d, height: d)
+                view.centerOffset = .zero
+                view.backgroundColor = .clear
+                let ring = (view.subviews.first { $0.tag == 78 } as? RealMapRingView) ?? {
+                    let r = RealMapRingView()
+                    r.tag = 78
+                    r.isOpaque = false
+                    view.addSubview(r)
+                    return r
+                }()
+                ring.frame = view.bounds
+                ring.fillOverride = .white
+                let segColor = UIColor(transferColor(fromHex: ann.dot.colorHex))
+                ring.colors = [UIColor { trait in
+                    trait.userInterfaceStyle == .dark
+                        ? segColor
+                        : UIColor(red: 136.0 / 255.0, green: 136.0 / 255.0, blue: 136.0 / 255.0, alpha: 1)
+                }]
+                ring.lineWidth = big ? 2.5 : 2
+                ring.setNeedsDisplay()
+                return view
+            }
             guard let ann = annotation as? RealMapAnnotation else { return nil }
             let id = "station"
             let view = mapView.dequeueReusableAnnotationView(withIdentifier: id)
@@ -546,6 +742,8 @@ struct RealMap16View: UIViewRepresentable {
         func mapView(_ mapView: MKMapView, didSelect view: MKAnnotationView) {
             if let ann = view.annotation as? RealMapAnnotation {
                 store.selected = ann.pin.name
+            } else if let ann = view.annotation as? RealMapRouteAnnotation {
+                store.selected = ann.dot.name
             }
         }
     }
@@ -553,6 +751,18 @@ struct RealMap16View: UIViewRepresentable {
 
 final class RealMapPolyline: MKPolyline {
     var colorHex: String = ""
+    /// Explicit stroke colour (route halo); nil = colour
+    /// from colorHex.
+    var strokeUIColor: UIColor?
+    var lineWidth: CGFloat = 3
+    var dashed = false
+}
+
+final class RealMapRouteAnnotation: NSObject, MKAnnotation {
+    let dot: RealMapStore.RouteDot
+    init(dot: RealMapStore.RouteDot) { self.dot = dot }
+    var coordinate: CLLocationCoordinate2D { dot.coord }
+    var title: String? { nil }
 }
 
 final class RealMapAnnotation: NSObject, MKAnnotation {
@@ -576,6 +786,9 @@ final class RealMapAnnotation: NSObject, MKAnnotation {
 final class RealMapRingView: UIView {
     var colors: [UIColor] = []
     var lineWidth: CGFloat = 1.5
+    /// Fixed fill (route dots stay white in both modes);
+    /// nil = appearance fill (white light / black dark).
+    var fillOverride: UIColor?
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
@@ -585,7 +798,8 @@ final class RealMapRingView: UIView {
     override func draw(_ rect: CGRect) {
         let d = min(rect.width, rect.height)
         let center = CGPoint(x: rect.midX, y: rect.midY)
-        let fill: UIColor = traitCollection.userInterfaceStyle == .dark ? .black : .white
+        let fill: UIColor = fillOverride
+            ?? (traitCollection.userInterfaceStyle == .dark ? .black : .white)
         fill.setFill()
         UIBezierPath(ovalIn: CGRect(x: center.x - d / 2, y: center.y - d / 2,
                                     width: d, height: d)).fill()
@@ -669,6 +883,29 @@ struct RealMapPinView: View {
     }
 }
 
+/// Route station dot for the iOS 17 map path: white-filled
+/// ring (grey ring in light mode, segment colour in dark —
+/// the web trace's rule), bigger at the origin, transfer
+/// stations and the destination.
+@available(iOS 17.0, *)
+struct RealMapRouteDotView: View {
+    @Environment(\.colorScheme) private var colorScheme
+    let dot: RealMapStore.RouteDot
+
+    var body: some View {
+        let big = dot.kind != .normal
+        let d: CGFloat = big ? 13 : 9
+        Circle()
+            .fill(Color.white)
+            .frame(width: d, height: d)
+            .overlay(Circle().stroke(colorScheme == .dark
+                                     ? transferColor(fromHex: dot.colorHex)
+                                     : Color(red: 136.0 / 255.0, green: 136.0 / 255.0, blue: 136.0 / 255.0),
+                                     lineWidth: big ? 2.5 : 2))
+            .contentShape(Rectangle().inset(by: -10))
+    }
+}
+
 // MARK: Station card
 
 /// Liquid Glass card background for the station card: native
@@ -680,8 +917,9 @@ struct NativeGlassCardBackground: ViewModifier {
 
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
-            content.glassEffect(.regular,
-                                in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            // AdjustableGlass (user file 2026-12-04): .clear
+            // glass + slider tint (GlassSettings.tint).
+            content.adjustableGlass(in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
         } else {
             content.background(.ultraThinMaterial,
                                in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))

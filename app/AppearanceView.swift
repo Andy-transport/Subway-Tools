@@ -17,10 +17,9 @@ import PhotosUI
 final class AppearanceView: UIView {
 
     var onThemeChange: ((String) -> Void)?
-    // 26H05: Liquid Glass opacity sliders (user 2026-11-29).
-    // scope is "tab" | "general" | "query"; value is opacity 0...1.
-    // The 总 (master) slider drives all three scope sliders.
-    var onGlassChange: ((String, Double) -> Void)?
+    // Liquid Glass page is now LiquidGlassSettingsViewController
+    // (user file 2026-12-04), embedded in the glass inner page;
+    // the slider value lives in GlassSettings.tint.
     // 26H06: custom schedule (user 2026-11-29) — "HH:mm" strings.
     var onScheduleChange: ((String, String) -> Void)?
     // 26H08: 日落到日出 flavour — the host computes today's
@@ -96,23 +95,15 @@ final class AppearanceView: UIView {
     private var sunsetTitleText: String = ""
     private var sunsetDescText: String = ""
     private let glassPage = UIView()
-    private let previewCard = UIView()
-    private let previewImage = UIImageView()
-    private let previewCircle = UIVisualEffectView()
-    private let previewPill = UIVisualEffectView()
-    private let glassHintLabel = UILabel()
-    // 26A05: user-chosen Liquid Glass preview photo (user
-    // 2026-12-03) — tap the preview card to pick from the
-    // photo library (stored in Application Support);
-    // long-press restores the bundled photo (user
-    // 2026-12-04: no buttons).
-    private var queryOpacity: Double = 0.4
-    // 26H05: Liquid Glass card
-    private let glassCardView = UIView()
-    private let glassTitleLabel = UILabel()
-    private var glassRows: [(scope: String, label: UILabel, slider: UISlider, value: UILabel)] = []
-    private var glassMasterSlider: UISlider?
-    private var glassMasterValue: UILabel?
+    // Liquid Glass inner page hosts the user-supplied
+    // LiquidGlassSettingsViewController as a child VC,
+    // embedded on first open (embedGlassSettingsIfNeeded).
+    private var glassSettingsVC: LiquidGlassSettingsViewController?
+    private var glassTitleText: String = ""
+    private var glassHintText: String = ""
+    private var searchTitleText: String = ""
+    private var glassHistoryTitleText: String = ""
+    private var glassHistoryDefaultText: String = ""
 
     // 26H08 fix (user screenshots 2026-11-29): the host's docked
     // back button sits in the 44pt header strip below the safe
@@ -124,10 +115,9 @@ final class AppearanceView: UIView {
     // below the strip on every device.
     private var titleTopConstraint: NSLayoutConstraint?
     private var optionsCardTopConstraint: NSLayoutConstraint?
-    private var previewCardTopConstraint: NSLayoutConstraint?
     private var baseTopInset: CGFloat = 64
 
-    init(lightTitle: String, darkTitle: String, autoTitle: String, appearanceTitle: String, glassTitle: String, glassMasterTitle: String, glassTabTitle: String, glassGeneralTitle: String, glassQueryTitle: String, optionsTitle: String, systemTitle: String, scheduleTitle: String, sunsetTitle: String, customTitle: String, lightAtTitle: String, darkAtTitle: String, autoDesc: String, systemDesc: String, sunsetDesc: String, glassDesc: String, glassHint: String, searchTitle: String, glassPickPhotoTitle: String, glassRestorePhotoTitle: String) {
+    init(lightTitle: String, darkTitle: String, autoTitle: String, appearanceTitle: String, glassTitle: String, glassMasterTitle: String, glassTabTitle: String, glassGeneralTitle: String, glassQueryTitle: String, optionsTitle: String, systemTitle: String, scheduleTitle: String, sunsetTitle: String, customTitle: String, lightAtTitle: String, darkAtTitle: String, autoDesc: String, systemDesc: String, sunsetDesc: String, glassDesc: String, glassHint: String, searchTitle: String, glassPickPhotoTitle: String, glassRestorePhotoTitle: String, glassHistoryTitle: String, glassHistoryDefaultTitle: String) {
         super.init(frame: .zero)
         backgroundColor = .systemBackground
         autoDescText = autoDesc
@@ -135,6 +125,11 @@ final class AppearanceView: UIView {
         systemTitleText = systemTitle
         sunsetTitleText = sunsetTitle
         sunsetDescText = sunsetDesc
+        glassTitleText = glassTitle
+        glassHintText = glassHint
+        searchTitleText = searchTitle
+        glassHistoryTitleText = glassHistoryTitle
+        glassHistoryDefaultText = glassHistoryDefaultTitle
 
         // 26H06: the old 22pt in-view title becomes the small
         // section header above the card (the strip carries the
@@ -220,7 +215,6 @@ final class AppearanceView: UIView {
         // block below installs against a real ancestor chain.
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         contentView.translatesAutoresizingMaskIntoConstraints = false
-        glassCardView.translatesAutoresizingMaskIntoConstraints = false
         addSubview(scrollView)
         scrollView.addSubview(contentView)
         contentView.addSubview(titleLabel)
@@ -334,79 +328,6 @@ final class AppearanceView: UIView {
             glassCaptionLabel.topAnchor.constraint(equalTo: glassEntryCard.bottomAnchor, constant: 8),
             glassCaptionLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 28),
             glassCaptionLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -28),
-        ])
-
-        // 26H05: Liquid Glass card — opacity sliders. 26H06:
-        // lives on the glass inner page under the live preview.
-        // 26H08 (user): a SINGLE slider drives every glass
-        // surface (tab/general/query all follow it, storage
-        // keys unchanged), and the row carries no left label —
-        // just the slider and its percent value.
-        glassCardView.backgroundColor = .secondarySystemBackground
-        glassCardView.applyAppleCorner(radius: 28)
-        glassCardView.clipsToBounds = true
-        glassTitleLabel.text = glassTitle
-        glassTitleLabel.font = UIFont.systemFont(ofSize: 17, weight: .semibold)
-        glassTitleLabel.textColor = .label
-        glassCardView.addSubview(glassTitleLabel)
-        glassTitleLabel.translatesAutoresizingMaskIntoConstraints = false
-        // Single slider (scope "master"): no left label. The
-        // per-scope title params stay in the init signature for
-        // the call site; the label object is kept in glassRows
-        // (never added to the hierarchy) so configureGlass /
-        // glassSliderChanged keep their existing shape.
-        let scopes: [(String, String)] = [("master", glassMasterTitle)]
-        var prevRow: UIView = glassTitleLabel
-        for (scope, title) in scopes {
-            let row = UIView()
-            let lab = UILabel()
-            lab.text = title
-            let slider = UISlider()
-            slider.minimumValue = 0
-            slider.maximumValue = 100
-            slider.minimumTrackTintColor = .systemBlue
-            slider.maximumTrackTintColor = .systemGray4
-            // 26H08: user-supplied end glyphs (outline left, solid
-            // right) as template images; the dynamic secondaryLabel
-            // tint follows light/dark automatically.
-            if let minImg = UIImage(named: "GlassSliderMin") {
-                slider.minimumValueImage = minImg.withRenderingMode(.alwaysTemplate)
-            }
-            if let maxImg = UIImage(named: "GlassSliderMax") {
-                slider.maximumValueImage = maxImg.withRenderingMode(.alwaysTemplate)
-            }
-            slider.tintColor = .secondaryLabel
-            slider.tag = scopes.firstIndex(where: { $0.0 == scope }) ?? 0
-            slider.addTarget(self, action: #selector(glassSliderChanged(_:)), for: .valueChanged)
-            let val = UILabel()
-            val.font = UIFont.systemFont(ofSize: 13)
-            val.textColor = .secondaryLabel
-            val.textAlignment = .right
-            val.text = "0%"
-            for v in [slider, val] { v.translatesAutoresizingMaskIntoConstraints = false; row.addSubview(v) }
-            row.translatesAutoresizingMaskIntoConstraints = false
-            glassCardView.addSubview(row)
-            NSLayoutConstraint.activate([
-                slider.leadingAnchor.constraint(equalTo: row.leadingAnchor),
-                slider.centerYAnchor.constraint(equalTo: row.centerYAnchor),
-                val.leadingAnchor.constraint(equalTo: slider.trailingAnchor, constant: 8),
-                val.trailingAnchor.constraint(equalTo: row.trailingAnchor),
-                val.centerYAnchor.constraint(equalTo: row.centerYAnchor),
-                val.widthAnchor.constraint(equalToConstant: 44),
-                row.leadingAnchor.constraint(equalTo: glassCardView.leadingAnchor, constant: 24),
-                row.trailingAnchor.constraint(equalTo: glassCardView.trailingAnchor, constant: -24),
-                row.heightAnchor.constraint(equalToConstant: 44),
-                row.topAnchor.constraint(equalTo: prevRow.bottomAnchor, constant: 10),
-            ])
-            if scope == "master" { glassMasterSlider = slider; glassMasterValue = val }
-            glassRows.append((scope, lab, slider, val))
-            prevRow = row
-        }
-        NSLayoutConstraint.activate([
-            glassTitleLabel.topAnchor.constraint(equalTo: glassCardView.topAnchor, constant: 20),
-            glassTitleLabel.leadingAnchor.constraint(equalTo: glassCardView.leadingAnchor, constant: 24),
-            glassTitleLabel.trailingAnchor.constraint(lessThanOrEqualTo: glassCardView.trailingAnchor, constant: -24),
-            prevRow.bottomAnchor.constraint(equalTo: glassCardView.bottomAnchor, constant: -16),
         ])
 
         // 26H06: options inner page — 定时切换外观 (redesigned
@@ -558,104 +479,19 @@ final class AppearanceView: UIView {
             darkWheel.bottomAnchor.constraint(equalTo: timesCard.bottomAnchor, constant: -8),
         ])
 
-        // 26H06: glass inner page — live preview + slider card.
+        // Liquid Glass inner page: container only — the
+        // LiquidGlassSettingsViewController is embedded as a
+        // child VC on first open (embedGlassSettingsIfNeeded).
         glassPage.backgroundColor = .systemBackground
         glassPage.isHidden = true
-        previewCard.applyAppleCorner(radius: 28)
-        previewCard.clipsToBounds = true
-        previewCard.backgroundColor = .secondarySystemBackground
-        previewImage.contentMode = .scaleAspectFill
-        // 26H08: round the photo itself with the card's radius
-        // so its square corners can never poke out, even if
-        // container clipping lags (iOS 26 cornerConfiguration
-        // does not clip subviews on its own).
-        previewImage.applyAppleCorner(radius: 28)
-        previewImage.clipsToBounds = true
-        loadPreviewImage()
-        // 26A05/26A06: tap the preview card to choose a
-        // library photo as the preview backdrop; long-press
-        // restores the bundled one (user 2026-12-04: no
-        // buttons). The glass mock controls on the card are
-        // display-only, so touches fall through to the card.
-        previewCircle.isUserInteractionEnabled = false
-        previewPill.isUserInteractionEnabled = false
-        let previewTap = UITapGestureRecognizer(target: self, action: #selector(previewCardTapped))
-        let previewLongPress = UILongPressGestureRecognizer(target: self, action: #selector(previewCardLongPressed(_:)))
-        previewTap.require(toFail: previewLongPress)
-        previewCard.addGestureRecognizer(previewTap)
-        previewCard.addGestureRecognizer(previewLongPress)
-        previewCircle.applyAppleCorner(radius: 22)
-        previewCircle.clipsToBounds = true
-        previewPill.applyAppleCorner(radius: 22)
-        previewPill.clipsToBounds = true
-        let circleIcon = UIImageView(image: UIImage(systemName: "line.3.horizontal")?.withConfiguration(UIImage.SymbolConfiguration(pointSize: 16, weight: .semibold)))
-        circleIcon.tintColor = .label
-        circleIcon.contentMode = .scaleAspectFit
-        let pillIcon = UIImageView(image: UIImage(systemName: "magnifyingglass")?.withConfiguration(UIImage.SymbolConfiguration(pointSize: 15, weight: .semibold)))
-        pillIcon.tintColor = .secondaryLabel
-        pillIcon.contentMode = .scaleAspectFit
-        let pillLabel = UILabel()
-        pillLabel.text = searchTitle
-        pillLabel.font = UIFont.systemFont(ofSize: 16, weight: .regular)
-        pillLabel.textColor = .secondaryLabel
-        glassHintLabel.text = glassHint
-        glassHintLabel.font = UIFont.systemFont(ofSize: 13, weight: .regular)
-        glassHintLabel.textColor = .secondaryLabel
-        glassHintLabel.numberOfLines = 0
-        for v in [glassPage, previewCard, previewImage, previewCircle, previewPill, circleIcon, pillIcon, pillLabel, glassHintLabel] { v.translatesAutoresizingMaskIntoConstraints = false }
-        previewCircle.contentView.addSubview(circleIcon)
-        previewPill.contentView.addSubview(pillIcon)
-        previewPill.contentView.addSubview(pillLabel)
-        previewCard.addSubview(previewImage)
-        previewCard.addSubview(previewCircle)
-        previewCard.addSubview(previewPill)
-        glassPage.addSubview(previewCard)
-        glassPage.addSubview(glassCardView)
-        glassPage.addSubview(glassHintLabel)
+        glassPage.translatesAutoresizingMaskIntoConstraints = false
         addSubview(glassPage)
-        let previewCardTop = previewCard.topAnchor.constraint(equalTo: glassPage.topAnchor, constant: topInset)
-        previewCardTopConstraint = previewCardTop
         NSLayoutConstraint.activate([
             glassPage.topAnchor.constraint(equalTo: topAnchor),
             glassPage.leadingAnchor.constraint(equalTo: leadingAnchor),
             glassPage.trailingAnchor.constraint(equalTo: trailingAnchor),
             glassPage.bottomAnchor.constraint(equalTo: bottomAnchor),
-            previewCardTop,
-            previewCard.centerXAnchor.constraint(equalTo: glassPage.centerXAnchor),
-            previewCard.leadingAnchor.constraint(greaterThanOrEqualTo: glassPage.leadingAnchor, constant: 16),
-            previewCard.trailingAnchor.constraint(lessThanOrEqualTo: glassPage.trailingAnchor, constant: -16),
-            previewCard.widthAnchor.constraint(lessThanOrEqualToConstant: 600),
-            previewCard.heightAnchor.constraint(equalTo: previewCard.widthAnchor, multiplier: 0.8),
-            previewImage.topAnchor.constraint(equalTo: previewCard.topAnchor),
-            previewImage.leadingAnchor.constraint(equalTo: previewCard.leadingAnchor),
-            previewImage.trailingAnchor.constraint(equalTo: previewCard.trailingAnchor),
-            previewImage.bottomAnchor.constraint(equalTo: previewCard.bottomAnchor),
-            previewCircle.leadingAnchor.constraint(equalTo: previewCard.leadingAnchor, constant: 16),
-            previewCircle.bottomAnchor.constraint(equalTo: previewCard.bottomAnchor, constant: -16),
-            previewCircle.widthAnchor.constraint(equalToConstant: 44),
-            previewCircle.heightAnchor.constraint(equalToConstant: 44),
-            circleIcon.centerXAnchor.constraint(equalTo: previewCircle.contentView.centerXAnchor),
-            circleIcon.centerYAnchor.constraint(equalTo: previewCircle.contentView.centerYAnchor),
-            previewPill.leadingAnchor.constraint(equalTo: previewCircle.trailingAnchor, constant: 10),
-            previewPill.trailingAnchor.constraint(equalTo: previewCard.trailingAnchor, constant: -16),
-            previewPill.bottomAnchor.constraint(equalTo: previewCard.bottomAnchor, constant: -16),
-            previewPill.heightAnchor.constraint(equalToConstant: 44),
-            pillIcon.leadingAnchor.constraint(equalTo: previewPill.contentView.leadingAnchor, constant: 14),
-            pillIcon.centerYAnchor.constraint(equalTo: previewPill.contentView.centerYAnchor),
-            pillIcon.widthAnchor.constraint(equalToConstant: 18),
-            pillIcon.heightAnchor.constraint(equalToConstant: 18),
-            pillLabel.leadingAnchor.constraint(equalTo: pillIcon.trailingAnchor, constant: 8),
-            pillLabel.centerYAnchor.constraint(equalTo: previewPill.contentView.centerYAnchor),
-            glassCardView.topAnchor.constraint(equalTo: previewCard.bottomAnchor, constant: 12),
-            glassCardView.centerXAnchor.constraint(equalTo: glassPage.centerXAnchor),
-            glassCardView.leadingAnchor.constraint(equalTo: glassPage.leadingAnchor, constant: 16),
-            glassCardView.trailingAnchor.constraint(equalTo: glassPage.trailingAnchor, constant: -16),
-            glassCardView.widthAnchor.constraint(lessThanOrEqualToConstant: 600),
-            glassHintLabel.topAnchor.constraint(equalTo: glassCardView.bottomAnchor, constant: 8),
-            glassHintLabel.leadingAnchor.constraint(equalTo: glassPage.leadingAnchor, constant: 28),
-            glassHintLabel.trailingAnchor.constraint(equalTo: glassPage.trailingAnchor, constant: -28),
         ])
-        updatePreviewGlass()
 
         // 26H05: scroll-view constraints (hierarchy set up above).
         NSLayoutConstraint.activate([
@@ -686,7 +522,74 @@ final class AppearanceView: UIView {
         let inset = max(baseTopInset, safeAreaInsets.top + 56)
         titleTopConstraint?.constant = inset
         optionsCardTopConstraint?.constant = inset
-        previewCardTopConstraint?.constant = inset
+        updateGlassSettingsInsets()
+    }
+
+    // MARK: - Liquid Glass page (LiquidGlassSettingsViewController)
+
+    /// Embed the user-supplied Liquid Glass settings VC as a
+    /// child of the host view controller, filling the glass
+    /// inner page. Back button / title strip / bottom-bar
+    /// behaviour stay with the host (same as the old page).
+    private func embedGlassSettingsIfNeeded() {
+        guard glassSettingsVC == nil, let parent = nearestViewController() else { return }
+        let vc = LiquidGlassSettingsViewController()
+        vc.localizedTitle = glassTitleText
+        vc.searchPlaceholder = searchTitleText
+        vc.footnoteText = glassHintText
+        vc.historyTitle = glassHistoryTitleText
+        vc.historyDefaultTitle = glassHistoryDefaultText
+        vc.bundledPreviewImage = bundledGlassPreviewImage()
+        vc.previewImage = currentGlassPreviewImage() ?? vc.bundledPreviewImage
+        parent.addChild(vc)
+        vc.view.translatesAutoresizingMaskIntoConstraints = false
+        glassPage.addSubview(vc.view)
+        NSLayoutConstraint.activate([
+            vc.view.topAnchor.constraint(equalTo: glassPage.topAnchor),
+            vc.view.leadingAnchor.constraint(equalTo: glassPage.leadingAnchor),
+            vc.view.trailingAnchor.constraint(equalTo: glassPage.trailingAnchor),
+            vc.view.bottomAnchor.constraint(equalTo: glassPage.bottomAnchor),
+        ])
+        vc.didMove(toParent: parent)
+        glassSettingsVC = vc
+        updateGlassSettingsInsets()
+    }
+
+    /// The host's 44pt header strip (docked back button) sits
+    /// below the safe area; push the embedded VC's safe area
+    /// down so its preview clears the strip — same inset math
+    /// as the old glass page (max(baseTopInset, safeTop+56),
+    /// minus the VC's own 12pt top padding).
+    private func updateGlassSettingsInsets() {
+        guard let vc = glassSettingsVC else { return }
+        let inset = max(baseTopInset, safeAreaInsets.top + 56)
+        vc.additionalSafeAreaInsets = UIEdgeInsets(
+            top: max(0, inset - safeAreaInsets.top - 12),
+            left: 0, bottom: 0, right: 0)
+    }
+
+    override func willMove(toSuperview newSuperview: UIView?) {
+        super.willMove(toSuperview: newSuperview)
+        if newSuperview == nil, let vc = glassSettingsVC {
+            vc.willMove(toParent: nil)
+            vc.view.removeFromSuperview()
+            vc.removeFromParent()
+            glassSettingsVC = nil
+        }
+    }
+
+    private func bundledGlassPreviewImage() -> UIImage? {
+        if let img = UIImage(named: "GlassPreview") { return img }
+        if let path = Bundle.main.path(forResource: "GlassPreview", ofType: "jpg") {
+            return UIImage(contentsOfFile: path)
+        }
+        return nil
+    }
+
+    private func currentGlassPreviewImage() -> UIImage? {
+        guard let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return nil }
+        let url = dir.appendingPathComponent("glass-preview-custom.jpg")
+        return UIImage(contentsOfFile: url.path)
     }
 
     required init?(coder: NSCoder) {
@@ -697,6 +600,7 @@ final class AppearanceView: UIView {
 
     private func showPage(_ page: String) {
         guard page != currentPage else { return }
+        if page == "glass" { embedGlassSettingsIfNeeded() }
         let incoming: UIView = page == "options" ? optionsPage : (page == "glass" ? glassPage : scrollView)
         let outgoing: UIView = currentPage == "options" ? optionsPage : (currentPage == "glass" ? glassPage : scrollView)
         currentPage = page
@@ -826,77 +730,6 @@ final class AppearanceView: UIView {
         autoCaptionLabel.text = sunset ? sunsetDescText : (sched ? autoDescText : systemDescText)
     }
 
-    // MARK: - Preview glass (26H06)
-
-    private func previewGlassEffect(opacity: Double) -> UIVisualEffect {
-        if #available(iOS 26.0, *) {
-            // 26H08 fix (user: 「拉杆要真能调节透明度」): the
-            // preview pill mimics the 线路查询 search pill,
-            // whose real glass is .clear (makeClearGlassEffectView)
-            // — the preview used .regular, whose built-in frost
-            // left a grey layer even at 0%. .clear at 0% is
-            // almost fully transparent (blur only), and the
-            // tint alpha (same ×0.5 mapping as
-            // AppDelegate.tintedGlassEffect) drives it to
-            // noticeably occluding at 100%.
-            let e = UIGlassEffect(style: .clear)
-            if opacity > 0.001 {
-                let a = CGFloat(min(max(opacity, 0), 1)) * 0.5
-                e.tintColor = UIColor(dynamicProvider: { trait in
-                    trait.userInterfaceStyle == .dark ? UIColor(white: 0, alpha: a) : UIColor(white: 1, alpha: a)
-                })
-            }
-            return e
-        }
-        return UIBlurEffect(style: .systemUltraThinMaterial)
-    }
-
-    private func updatePreviewGlass() {
-        // Separate effect instances per view (a shared
-        // UIGlassEffect instance is not guaranteed to drive
-        // two effect views identically).
-        previewCircle.effect = previewGlassEffect(opacity: queryOpacity)
-        previewPill.effect = previewGlassEffect(opacity: queryOpacity)
-    }
-
-    // MARK: - Custom preview photo (user 2026-12-03)
-
-    // The picked photo lives in Application Support (local
-    // only, never uploaded); when present it replaces the
-    // bundled GlassPreview photo on every open.
-    private func customPreviewURL() -> URL? {
-        guard let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return nil }
-        return dir.appendingPathComponent("glass-preview-custom.jpg")
-    }
-
-    private func loadPreviewImage() {
-        if let url = customPreviewURL(), let img = UIImage(contentsOfFile: url.path) {
-            previewImage.image = img
-        } else if let img = UIImage(named: "GlassPreview") {
-            previewImage.image = img
-        } else if let path = Bundle.main.path(forResource: "GlassPreview", ofType: "jpg") {
-            previewImage.image = UIImage(contentsOfFile: path)
-        }
-    }
-
-    private func saveCustomPreview(_ image: UIImage) {
-        // Downscale to <=1600px (the card is at most 600pt
-        // wide), JPEG 0.85 — same spirit as the avatar picker.
-        let maxSide: CGFloat = 1600
-        let scale = min(1.0, maxSide / max(image.size.width, image.size.height))
-        let size = CGSize(width: max(1, image.size.width * scale), height: max(1, image.size.height * scale))
-        let renderer = UIGraphicsImageRenderer(size: size)
-        let resized = renderer.image { _ in
-            image.draw(in: CGRect(origin: .zero, size: size))
-        }
-        guard let data = resized.jpegData(compressionQuality: 0.85), let url = customPreviewURL() else { return }
-        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        guard (try? data.write(to: url, options: .atomic)) != nil else { return }
-        DispatchQueue.main.async { [weak self] in
-            self?.previewImage.image = resized
-        }
-    }
-
     private func nearestViewController() -> UIViewController? {
         var responder: UIResponder? = self
         while let r = responder {
@@ -904,24 +737,6 @@ final class AppearanceView: UIView {
             responder = r.next
         }
         return nil
-    }
-
-    @objc private func previewCardTapped() {
-        guard let vc = nearestViewController() else { return }
-        var config = PHPickerConfiguration(photoLibrary: .shared())
-        config.filter = .images
-        config.selectionLimit = 1
-        let picker = PHPickerViewController(configuration: config)
-        picker.delegate = self
-        vc.present(picker, animated: true)
-    }
-
-    @objc private func previewCardLongPressed(_ sender: UILongPressGestureRecognizer) {
-        guard sender.state == .began else { return }
-        if let url = customPreviewURL() {
-            try? FileManager.default.removeItem(at: url)
-        }
-        loadPreviewImage()
     }
 
     // Initial state from the web's theme ("system" | "light" |
@@ -1005,51 +820,6 @@ final class AppearanceView: UIView {
         updateRadios()
     }
 
-    // 26H05: seed the Liquid Glass sliders from the stored
-    // opacities (0...1). The master shows their average.
-    func configureGlass(tab: Double, general: Double, query: Double) {
-        // Single slider shows the average; the preview follows
-        // the slider, not the old per-scope query value.
-        queryOpacity = (tab + general + query) / 3
-        updatePreviewGlass()
-        let vals: [String: Double] = ["tab": tab, "general": general, "query": query]
-        for row in glassRows {
-            if row.scope == "master" {
-                let avg = (tab + general + query) / 3
-                row.slider.value = Float(avg * 100)
-                row.value.text = "\(Int((avg * 100).rounded()))%"
-            } else if let v = vals[row.scope] {
-                row.slider.value = Float(v * 100)
-                row.value.text = "\(Int((v * 100).rounded()))%"
-            }
-        }
-    }
-
-    @objc private func glassSliderChanged(_ sender: UISlider) {
-        let scopes = ["master", "tab", "general", "query"]
-        guard sender.tag >= 0 && sender.tag < scopes.count else { return }
-        let scope = scopes[sender.tag]
-        let v = Double(sender.value) / 100
-        for row in glassRows where row.scope == scope {
-            row.value.text = "\(Int(sender.value.rounded()))%"
-        }
-        if scope == "master" {
-            // The single slider drives all three scopes
-            // together (storage keys + bridge unchanged).
-            for s in ["tab", "general", "query"] {
-                onGlassChange?(s, v)
-            }
-            queryOpacity = v
-            updatePreviewGlass()
-        } else {
-            onGlassChange?(scope, v)
-            if scope == "query" {
-                queryOpacity = v
-                updatePreviewGlass()
-            }
-        }
-    }
-
     private func updateRadios() {
         styleRadio(lightRadio, selected: selectedKey == "light")
         styleRadio(darkRadio, selected: selectedKey == "dark")
@@ -1069,20 +839,6 @@ final class AppearanceView: UIView {
             radio.layer.borderWidth = 2
             radio.layer.borderColor = UIColor.systemGray3.cgColor
             radio.setImage(nil, for: .normal)
-        }
-    }
-}
-
-// PHPicker (PhotosUI, no photo-library permission needed) for
-// the custom Liquid Glass preview photo.
-extension AppearanceView: PHPickerViewControllerDelegate {
-    func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
-        picker.dismiss(animated: true)
-        guard let provider = results.first?.itemProvider,
-              provider.canLoadObject(ofClass: UIImage.self) else { return }
-        provider.loadObject(ofClass: UIImage.self) { [weak self] object, _ in
-            guard let image = object as? UIImage else { return }
-            self?.saveCustomPreview(image)
         }
     }
 }

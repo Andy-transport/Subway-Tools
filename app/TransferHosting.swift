@@ -40,6 +40,7 @@ protocol TransferBridge: AnyObject {
     func transferOpenExternal(url: String, fallback: String?)
     func transferOpenStruct(_ name: String)
     func transferGoStationOnMap(_ name: String)
+    func transferGoRouteOnRealMap()
     func transferOpenPick(_ which: String)
     func transferEvaluateJS(_ js: String, completion: ((Any?) -> Void)?)
     func transferStructIcon() -> UIImage?
@@ -204,6 +205,8 @@ extension MapViewController: TransferBridge {
                   let json = routeTraceJSON(r) {
             webView.evaluateJavaScript("window.metroApp && window.metroApp.setTripRoute(\(json))", completionHandler: nil)
         }
+        // The real map traces the same route (2026-12-04).
+        realMapStore?.syncRoute()
     }
 
     /// Selected-route trace sync (user 2026-12-03: a picked
@@ -217,6 +220,8 @@ extension MapViewController: TransferBridge {
         } else {
             webView.evaluateJavaScript("window.metroApp && window.metroApp.setSelectedRoute(null)", completionHandler: nil)
         }
+        // The real map traces the same route (2026-12-04).
+        realMapStore?.syncRoute()
     }
 
     /// Route → web trace JSON (station sequence + segments,
@@ -266,6 +271,23 @@ extension MapViewController: TransferBridge {
             routeArg = ", \(json)"
         }
         webView.evaluateJavaScript("window.metroApp && window.metroApp.goStationOnMap('\(esc)'\(routeArg))", completionHandler: nil)
+    }
+
+    /// 地图 button on the route detail (user 2026-12-04):
+    /// switch to the map tab in 地图 (MapKit) mode — the real
+    /// map traces the same selected route (realMapRoute falls
+    /// back to mapSelectedRoute while the detail is open, and
+    /// presentNativeRealMap re-syncs it on entry). The detail
+    /// state persists in the store across the tab switch, so
+    /// tapping 乘车 returns to this detail.
+    func transferGoRouteOnRealMap() {
+        mapGeoMode = true
+        UserDefaults.standard.set(true, forKey: "metro-map-geo")
+        if let idx = tabKeys.firstIndex(of: "map") {
+            tabBar.selectedItem = tabBar.items?[idx]
+            setWebTab(index: idx)
+        }
+        cityPill.menu = cityMenu()
     }
 
     func transferOpenPick(_ which: String) {

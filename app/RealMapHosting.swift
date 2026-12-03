@@ -128,6 +128,17 @@ extension MapViewController: RealMapBridge {
     var realMapCurrentCity: String { currentCity }
     var realMapSettingsStore: SettingsStore? { settingsStore }
 
+    /// Same route the line-map page marks (web trace
+    /// priority trip > selected; jump mode never shows the
+    /// real map). The Notes merged route rides the web's
+    /// selected channel, so it is the last fallback.
+    var realMapRoute: RouteOption? {
+        if let r = transferStore?.activeTripRoute { return r }
+        if let r = transferStore?.mapSelectedRoute { return r }
+        if let ns = notesStore, ns.city == currentCity { return ns.result?.merged }
+        return nil
+    }
+
     /// Same endpoint chain as the line-map station card: set the
     /// web endpoint, then open the transfer tab — the native
     /// Transfer store pulls the web endpoints back on present

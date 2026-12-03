@@ -130,18 +130,19 @@ extension MapViewController: NotesBridge {
     var notesSettingsStore: SettingsStore? { settingsStore }
     func notesAccentColor() -> UIColor { accentColor() }
 
-    /// 搜索行程 → 线路图规划 (user flow 2026-12-04): hand
-    /// the merged route to the web line map on both trace
-    /// channels (selected-route persists after jump mode;
-    /// goStationOnMap switches to the map tab — tabChanged
-    /// dismisses this hosting — enters jump mode, locates
-    /// the origin station and traces the route).
-    func notesShowRouteOnMap(_ route: RouteOption) {
-        guard let json = notesRouteTraceJSON(route),
-              let first = route.stations.first else { return }
+    /// 搜索行程 → 同步路线标记 (user flow 2026-12-04,
+    /// revised same day: no auto-jump): hand the merged
+    /// route to the web line map on the selected-route
+    /// trace channel only — setSelectedRoute stores and
+    /// redraws the trace without switching tabs, so the
+    /// user stays on the Notes page with the segment
+    /// result and sees the trace when they go to the
+    /// line map / real map themselves.
+    func notesSyncRouteToMap(_ route: RouteOption) {
+        guard let json = notesRouteTraceJSON(route) else { return }
         webView.evaluateJavaScript("window.metroApp && window.metroApp.setSelectedRoute(\(json))", completionHandler: nil)
-        let esc = first.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "'", with: "\\'")
-        webView.evaluateJavaScript("window.metroApp && window.metroApp.goStationOnMap('\(esc)', \(json))", completionHandler: nil)
+        // The real map traces the same route (2026-12-04).
+        realMapStore?.syncRoute()
     }
 
     /// Route → web trace JSON (station sequence + segments,

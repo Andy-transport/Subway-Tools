@@ -1050,7 +1050,15 @@ private struct CircleButtonShape: ViewModifier {
 struct TransferActionButtonStyle: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
-            content.buttonStyle(.glass)
+            // AdjustableGlass (user file 2026-12-04): plain
+            // style + interactive .clear glass with the slider
+            // tint; 7pt padding replaces the .glass style's
+            // own insets (~7pt per side, see call-site notes).
+            content
+                .buttonStyle(.plain)
+                .padding(7)
+                .adjustableGlass(in: Capsule(), interactive: true)
+                .contentShape(Capsule())
         } else {
             content.buttonStyle(.bordered)
         }
@@ -1767,7 +1775,7 @@ struct RouteCardView: View {
         }
         s += store.t("tr.transfers", ["n": String(route.transfers)])
         if let km = route.km {
-            s += " · " + store.t("tr.km", ["n": TransferEngine.jsNum(km)])
+            s += " · " + store.t("tr.km", ["n": TransferEngine.kmText(km)])
         }
         return s
     }
@@ -2003,11 +2011,39 @@ struct RouteDetailView: View {
                     if r.isShortest { badgePill(store.t("tr.badge.few"), bg: Color(red: 0xE3 / 255, green: 0xF2 / 255, blue: 0xFD / 255), fg: Color(red: 0x19 / 255, green: 0x76 / 255, blue: 0xD2 / 255)) }
                     if r.isCheap { badgePill(store.t("tr.badge.cheap"), bg: Color(red: 0xFF / 255, green: 0xF3 / 255, blue: 0xCD / 255), fg: Color(red: 0x8A / 255, green: 0x6D / 255, blue: 0x00 / 255)) }
                     Spacer()
-                    // 查看规划路线 (user 2026-12-04): jump to the
-                    // line map with the whole planned route traced
-                    // (same goStationOnMap + route channel as the
-                    // timeline station taps; jump mode's exit
-                    // button returns to this detail).
+                    // 地图 (user 2026-12-04): jump to the map tab
+                    // in 地图 (MapKit) mode with the whole planned
+                    // route traced on the real map (same selected
+                    // route state as the line-map trace; tapping
+                    // 乘车 returns to this detail).
+                    Button {
+                        store.bridge?.transferGoRouteOnRealMap()
+                    } label: {
+                        HStack(spacing: 5) {
+                            // User-supplied navigation arrow
+                            // (web/navarrow-icon.b64, same artwork
+                            // as the map locate button), template
+                            // rendering so it follows the label
+                            // colour; 18pt slot like its neighbours.
+                            if let img = UIImage(named: "NavArrowIcon") {
+                                Image(uiImage: img)
+                                    .renderingMode(.template)
+                                    .resizable().scaledToFit()
+                                    .frame(width: 18, height: 18)
+                            } else {
+                                Image(systemName: "location.fill")
+                                    .font(.subheadline)
+                            }
+                            Text(store.t("trd.viewMap"))
+                                .font(.subheadline)
+                        }
+                    }
+                    .modifier(TransferActionButtonStyle())
+                    // 线路图 (user 2026-12-04, was 查看规划路线):
+                    // jump to the line map with the whole planned
+                    // route traced (same goStationOnMap + route
+                    // channel as the timeline station taps; jump
+                    // mode's exit button returns to this detail).
                     Button {
                         if let first = r.stations.first {
                             store.bridge?.transferGoStationOnMap(first)
@@ -2144,7 +2180,7 @@ struct RouteDetailView: View {
         var s = ""
         if let f = r.fare { s += e.fareRangeText(f) + " · " }
         s += store.t("tr.transfers", ["n": String(r.transfers)])
-        if let km = r.km { s += " · " + store.t("tr.km", ["n": TransferEngine.jsNum(km)]) }
+        if let km = r.km { s += " · " + store.t("tr.km", ["n": TransferEngine.kmText(km)]) }
         return s
     }
 

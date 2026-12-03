@@ -61,7 +61,7 @@ mkdir -p build/obj
 # harvest below emits NO .swiftconstvalues at all (experiments 1-3,
 # 2026-11-21); with it plus the plain-AppIntent declarations the
 # harvest produces the real 57 KB file the metadata step consumes.
-SWIFT_SOURCES="app/AppDelegate.swift app/AppIntents.swift app/SearchConditionsViewController.swift app/AppearanceView.swift app/LanguageView.swift app/LiveActivity/TripAttributes.swift app/SettingsStore.swift app/SettingsStrings.swift app/SettingsData.swift app/SettingsSeedData.swift app/SettingsViews.swift app/SettingsHosting.swift app/MapStationCard.swift app/PrivacyGate.swift app/TransferData.swift app/TransferTables.swift app/TransferEngine.swift app/TransferFare.swift app/TransferLabels.swift app/TransferSearch.swift app/TransferView.swift app/TransferHosting.swift app/NativeTabData.swift app/TimetableView.swift app/TimetableHosting.swift app/StationsSearchView.swift app/StationsSearchHosting.swift app/LineDiagramView.swift app/LineDiagramHosting.swift app/NotesView.swift app/NotesHosting.swift app/RealMapView.swift app/RealMapHosting.swift app/CGoStudioViews.swift"
+SWIFT_SOURCES="app/AppDelegate.swift app/AppIntents.swift app/SearchConditionsViewController.swift app/AppearanceView.swift app/LanguageView.swift app/LiveActivity/TripAttributes.swift app/SettingsStore.swift app/SettingsStrings.swift app/SettingsData.swift app/SettingsSeedData.swift app/SettingsViews.swift app/SettingsHosting.swift app/MapStationCard.swift app/PrivacyGate.swift app/TransferData.swift app/TransferTables.swift app/TransferEngine.swift app/TransferFare.swift app/TransferLabels.swift app/TransferSearch.swift app/TransferView.swift app/TransferHosting.swift app/NativeTabData.swift app/TimetableView.swift app/TimetableHosting.swift app/StationsSearchView.swift app/StationsSearchHosting.swift app/LineDiagramView.swift app/LineDiagramHosting.swift app/NotesView.swift app/NotesHosting.swift app/RealMapView.swift app/RealMapHosting.swift app/CGoStudioViews.swift app/LiquidGlassSettings.swift app/AdjustableGlass.swift"
 xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.0 -O -parse-as-library -emit-const-values \
   -const-gather-protocols-list Metro_const_extract_protocols.json \
   -module-name Metro -c \
@@ -841,6 +841,9 @@ python3 -c "import base64; [open('build/Payload/Subway Tools.app/TimetableIcon' 
 # alpha-mask template PNGs extracted from the user's images.
 python3 -c "import base64; [open('build/Payload/Subway Tools.app/RideIcon' + s + '.png','wb').write(base64.b64decode(open('web/ride-icon' + s + '.b64').read())) for s in ['', '@2x', '@3x']]"
 python3 -c "import base64; [open('build/Payload/Subway Tools.app/NotesIcon' + s + '.png','wb').write(base64.b64decode(open('web/notes-icon' + s + '.b64').read())) for s in ['', '@2x', '@3x']]"
+# Map locate arrow from user artwork (2026-12-04): navigation arrow,
+# alpha-mask template PNG extracted from the user's image.
+python3 -c "import base64; [open('build/Payload/Subway Tools.app/NavArrowIcon' + s + '.png','wb').write(base64.b64decode(open('web/navarrow-icon' + s + '.b64').read())) for s in ['', '@2x', '@3x']]"
 
 echo "== 3a. app icon asset catalog (Assets.car, dark home-screen icon) =="
 # The loose icon files decoded in step 3 carry ~dark variants, but iOS

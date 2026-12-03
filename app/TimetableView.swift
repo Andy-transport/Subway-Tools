@@ -184,8 +184,9 @@ final class TimetableStore: ObservableObject {
 struct NativeGlassSearchFieldBackground: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
-            content.glassEffect(.regular,
-                                in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            // AdjustableGlass (user file 2026-12-04): .clear
+            // glass + slider tint (GlassSettings.tint).
+            content.adjustableGlass(in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         } else {
             content.background(Color(uiColor: .secondarySystemBackground),
                                in: RoundedRectangle(cornerRadius: 10))
@@ -196,9 +197,15 @@ struct NativeGlassSearchFieldBackground: ViewModifier {
 struct NativeGlassCapsuleButtonStyle: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
+            // .glass button style can't take the slider tint,
+            // so: plain style + interactive adjustable glass.
+            // Padding replaces the glass style's own insets.
             content
-                .buttonStyle(.glass)
-                .buttonBorderShape(.capsule)
+                .buttonStyle(.plain)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .adjustableGlass(in: Capsule(), interactive: true)
+                .contentShape(Capsule())
         } else if #available(iOS 17.0, *) {
             content
                 .buttonStyle(.bordered)
@@ -215,8 +222,10 @@ struct NativeGlassCircleButtonStyle: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
             content
-                .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
+                .buttonStyle(.plain)
+                .padding(7)
+                .adjustableGlass(in: Circle(), interactive: true)
+                .contentShape(Circle())
         } else if #available(iOS 17.0, *) {
             content
                 .buttonStyle(.bordered)

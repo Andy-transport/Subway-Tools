@@ -20,9 +20,11 @@ protocol NotesBridge: AnyObject {
     var notesCurrentCity: String { get }
     var notesSettingsStore: SettingsStore? { get }
     func notesAccentColor() -> UIColor
-    /// Jump to the line-map tab with the planned route
-    /// traced on it (selected-route + jump trace channels).
-    func notesShowRouteOnMap(_ route: RouteOption)
+    /// Sync the planned route to the line map / real map
+    /// trace (selected-route channel only — no tab switch;
+    /// the user stays on the Notes page and sees the trace
+    /// when they go to the map themselves).
+    func notesSyncRouteToMap(_ route: RouteOption)
 }
 
 struct NoteChain: Codable, Identifiable, Equatable {
@@ -81,22 +83,36 @@ final class NotesStore: ObservableObject {
     @Published var selecting = false
     @Published var selectedIDs: Set<UUID> = []
     /// Per-leg pinned boarding line (leg index → line key),
-    /// Transfer-page lock semantics. Cleared whenever the
-    /// chain changes. An empty-string value means the user
-    /// explicitly unpinned a leg whose text carries a line
-    /// prefix.
+    /// Transfer-page lock semantics, set from the leg-card
+    /// picker. Cleared whenever the chain changes. An
+    /// empty-string value means the user explicitly
+    /// unpinned a leg whose text carries a line prefix.
     @Published var legPins: [Int: String] = [:]
-    /// Boarding-line pins parsed from the editor text's
-    /// line prefixes (leg index → line key). The leg-card
-    /// picker (legPins) overrides these.
-    @Published var textPins: [Int: String] = [:]
+    /// Departure-line pin parsed from the editor text
+    /// (leg index → line key): only leg 0, from the number
+    /// typed before the first station.
+    @Published var textFromPins: [Int: String] = [:]
+    /// Arrival-line pins parsed from the editor text
+    /// (leg index → line key): the number typed before a
+    /// station is the line you ARRIVE at that station on,
+    /// so it pins the leg that ends there. The leg-card
+    /// picker (legPins) overrides the text pins.
+    @Published var textToPins: [Int: String] = [:]
 
     /// Effective boarding-line pin for a leg: explicit
     /// picker choice first ("" = forced none), then the
-    /// text prefix.
-    func effectivePin(leg: Int) -> String? {
+    /// text's first-station number.
+    func effectiveFromPin(leg: Int) -> String? {
         if let p = legPins[leg] { return p.isEmpty ? nil : p }
-        return textPins[leg]
+        return textFromPins[leg]
+    }
+
+    /// Effective arrival-line pin for a leg: the text
+    /// number before the leg's destination station. A
+    /// picker choice on the leg replaces the text pins.
+    func effectiveToPin(leg: Int) -> String? {
+        if legPins[leg] != nil { return nil }
+        return textToPins[leg]
     }
 
     private static let chainsKey = "metro-note-chains"
@@ -302,12 +318,14 @@ final class NotesStore: ObservableObject {
     // User format (2026-12-04): segments separated by "-",
     // each segment = line number + station name, e.g.
     // "3石佛营--14大望路-1-国贸-10金台夕照-17永安里". The
-    // line number pins that leg's boarding line at that
-    // station (same as the leg-card line lock). Consecutive
-    // separators ("--") collapse; a segment that is only a
-    // line identifier ("-1-") applies to the next station.
-    // Segments without a line number auto-pick the nearest
-    // route. → / newline / 、/ ，/ ； also separate.
+    // line number before a station is the line you ARRIVE
+    // at that station on (the first station's number is
+    // the departure line), so it pins the leg ending at
+    // that station. Consecutive separators ("--")
+    // collapse; a segment that is only a line identifier
+    // ("-1-") applies to the next station. Segments
+    // without a line number auto-pick the nearest route.
+    // → / newline / 、/ ，/ ； also separate.
 
     static let separators: Set<Character> = ["-", "—", "－", "→", ">", "、", "，", ",", "；", ";", "\n", "\r"]
 
@@ -340,6 +358,34 @@ final class NotesStore: ObservableObject {
             if n.hasSuffix("号线") { n = String(n.dropLast(2)) }
             else if n.hasSuffix("线") { n = String(n.dropLast()) }
             if n == t || line.name == typed || key == typed { return key }
+        }
+        // Letter codes for named lines (case-insensitive):
+        // xj=西郊线 yz=亦庄线 yzt1=亦庄T1线 cp=昌平线
+        // fs=房山线 dae=大兴机场线 cae=首都机场线 yf=燕房线.
+        let codes: [String: String] = [
+            "xj": "西郊线", "yz": "亦庄线", "yzt1": "亦庄T1线",
+            "cp": "昌平线", "fs": "房山线", "dae": "大兴机场线",
+            "cae": "首都机场线", "yf": "燕房线",
+        ]
+        if let target = codes[t.lowercased()] {
+            for key in e.data.lineOrder {
+                if e.data.lines[key]?.name == target { return key }
+            }
+        }
+        // Case-insensitive key match for lines not in the
+        // code table ("s1" for S1).
+        for key in e.data.lineOrder {
+            if key.lowercased() == t.lowercased() { return key }
+        }
+        // Pure digits ("1", "4") mean the N号线 line even
+        // when its display name is longer (1号线-八通线,
+        // 4号线-大兴线): match the name's leading number.
+        if t.allSatisfy({ $0.isNumber }) {
+            for key in e.data.lineOrder {
+                guard let line = e.data.lines[key] else { continue }
+                let digits = line.name.prefix(while: { $0.isNumber })
+                if !digits.isEmpty, String(digits) == t { return key }
+            }
         }
         return nil
     }
@@ -520,8 +566,11 @@ final class NotesStore: ObservableObject {
     /// or nil with errorText set (unknown segments are named
     /// and also marked in invalidTokens; a station whose
     /// typed line does not serve it is named too). The
-    /// text's line prefixes land in textPins (leg index →
-    /// boarding line key).
+    /// text's line prefixes land in textFromPins /
+    /// textToPins (leg index → line key): the first
+    /// station's number pins leg 0's departure line, every
+    /// later station's number pins the arrival line of the
+    /// leg ending there.
     private func validatedNames() -> [String]? {
         let parsed = parsedChain()
         invalidTokens = parsed.invalid
@@ -545,9 +594,15 @@ final class NotesStore: ObservableObject {
             return nil
         }
         slots = names.map { Optional($0) }
-        textPins = [:]
+        textFromPins = [:]
+        textToPins = [:]
         for (i, entry) in parsed.entries.enumerated() {
-            if let lk = entry.lineKey { textPins[i] = lk }
+            guard let lk = entry.lineKey else { continue }
+            if i == 0 {
+                textFromPins[0] = lk
+            } else {
+                textToPins[i - 1] = lk
+            }
         }
         return names
     }
@@ -556,10 +611,12 @@ final class NotesStore: ObservableObject {
     /// the previous arrives) and merge. Every leg takes the
     /// NEAREST route (fewest minutes, then fewest transfers,
     /// then shortest km) so the total is minimal; a leg with
-    /// a pinned boarding line (legPins, like the Transfer
-    /// page's locked line) takes the nearest route that
-    /// boards on that line.
-    func searchTrip(jumpToMap: Bool = false) {
+    /// pinned lines (text arrival/departure numbers, or the
+    /// leg-card picker like the Transfer page's locked line)
+    /// takes the nearest route matching them. On leg 0, if
+    /// the departure and arrival pins conflict, the arrival
+    /// line wins.
+    func searchTrip(syncToMap: Bool = false) {
         guard let e = engine, dataReady else { return }
         errorText = ""
         guard let names = validatedNames() else {
@@ -575,20 +632,29 @@ final class NotesStore: ObservableObject {
         var depart: String? = nil
         for i in 0..<(names.count - 1) {
             e.departTime = depart
-            let pin = effectivePin(leg: i)
-            e.fromLineKey = pin
-            e.toLineKey = nil
-            let list = e.findRoutes(fromName: names[i], toName: names[i + 1])
-            let picked: RouteOption?
-            if pin != nil {
+            let fromPin = effectiveFromPin(leg: i)
+            let toPin = effectiveToPin(leg: i)
+            e.fromLineKey = fromPin
+            e.toLineKey = toPin
+            var list = e.findRoutes(fromName: names[i], toName: names[i + 1])
+            var picked: RouteOption?
+            if fromPin != nil || toPin != nil {
                 picked = list.filter { $0.pinMatch }.min(by: nearer)
+                if picked == nil, fromPin != nil, toPin != nil {
+                    // Departure and arrival pins conflict:
+                    // the arrival line wins.
+                    e.fromLineKey = nil
+                    list = e.findRoutes(fromName: names[i], toName: names[i + 1])
+                    picked = list.filter { $0.pinMatch }.min(by: nearer)
+                }
             } else {
                 picked = list.min(by: nearer)
             }
             guard let leg = picked else {
                 e.departTime = nil
                 e.fromLineKey = nil
-                if let pin = pin {
+                e.toLineKey = nil
+                if let pin = toPin ?? fromPin {
                     errorText = t("notes.errPinNoRoute",
                                   ["line": e.lineName(e.lineNameByKey(pin), pin)])
                 } else {
@@ -603,14 +669,17 @@ final class NotesStore: ObservableObject {
         }
         e.departTime = nil
         e.fromLineKey = nil
+        e.toLineKey = nil
         let merged = Self.merge(legs)
         result = NotePlanResult(legs: legs, merged: merged)
-        // User flow (2026-12-04): type the chain, tap
-        // 搜索行程, then plan on the line map — jump to the
-        // map tab with the merged route traced (the segment
-        // result stays here for when the user comes back).
-        if jumpToMap {
-            bridge?.notesShowRouteOnMap(merged)
+        // User flow (2026-12-04, revised same day): type the
+        // chain, tap 搜索行程 — the segment result shows
+        // here on the Notes page and NO tab jump happens;
+        // the merged route is still synced to the line map /
+        // real map trace (selected channel) so it is there
+        // when the user switches over themselves.
+        if syncToMap {
+            bridge?.notesSyncRouteToMap(merged)
         }
     }
 
@@ -681,7 +750,7 @@ final class NotesStore: ObservableObject {
     /// leg whose text carries a line prefix stores the ""
     /// sentinel so the text pin stays overridden.
     func toggleLegPin(leg: Int, lineKey: String) {
-        if effectivePin(leg: leg) == lineKey {
+        if effectiveFromPin(leg: leg) == lineKey {
             legPins[leg] = ""
         } else {
             legPins[leg] = lineKey
@@ -724,9 +793,7 @@ struct NotesRootView: View {
                 editorHeader
                 if store.dataReady, store.engine != nil {
                     documentEditor
-                    suggestionBar
                     invalidRow
-                    actionButtons
                     if !store.errorText.isEmpty {
                         Text(store.errorText)
                             .font(.subheadline.weight(.semibold))
@@ -748,11 +815,20 @@ struct NotesRootView: View {
             .padding(.top, 12)
             .padding(.bottom, 28)
         }
+        .safeAreaInset(edge: .bottom) {
+            editorBottomBar
+        }
         .onAppear {
             if store.editorText.isEmpty { editorFocused = true }
         }
     }
 
+    // Apple Notes editor chrome (user screenshots
+    // 2026-12-04): back circle + city name top-left.
+    // Top-right while typing: yellow ✓ = finish (dismiss
+    // keyboard + 搜索行程， same as the return key).
+    // Otherwise: a glass capsule holding 保存 (share icon)
+    // and a … menu （搜索行程 / 保存）.
     private var editorHeader: some View {
         HStack(spacing: 10) {
             Button {
@@ -768,6 +844,51 @@ struct NotesRootView: View {
                 .font(.title2.weight(.bold))
                 .foregroundColor(.primary)
             Spacer()
+            if editorFocused {
+                Button {
+                    editorFocused = false
+                    store.searchTrip(syncToMap: true)
+                } label: {
+                    Image(systemName: "checkmark")
+                        .font(.body.weight(.bold))
+                        .foregroundColor(.white)
+                        .frame(width: 34, height: 34)
+                        .background(Color.yellow, in: Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(store.t("native.finish"))
+            } else {
+                HStack(spacing: 2) {
+                    Button {
+                        store.saveCurrentChain()
+                    } label: {
+                        Image(systemName: "square.and.arrow.up")
+                            .font(.body.weight(.semibold))
+                            .frame(width: 36, height: 32)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(store.t("notes.save"))
+                    Menu {
+                        Button {
+                            store.searchTrip(syncToMap: true)
+                        } label: {
+                            Label(store.t("notes.searchTrip"), systemImage: "magnifyingglass")
+                        }
+                        Button {
+                            store.saveCurrentChain()
+                        } label: {
+                            Label(store.t("notes.save"), systemImage: "square.and.arrow.down")
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis")
+                            .font(.body.weight(.bold))
+                            .frame(width: 36, height: 32)
+                    }
+                }
+                .padding(.horizontal, 6)
+                .modifier(NativeGlassCardBackground(cornerRadius: 20))
+                .foregroundColor(.primary)
+            }
         }
     }
 
@@ -1126,59 +1247,129 @@ struct NotesRootView: View {
                 .frame(minHeight: 170)
                 .scrollContentBackground(.hidden)
                 .focused($editorFocused)
-                .onChange(of: store.editorText) { _ in store.textDidChange() }
+                .submitLabel(.search)
+                .onChange(of: store.editorText) { newValue in
+                    // Return key = 搜索行程 (same as the ✓
+                    // button): a trailing newline from the keyboard runs
+                    // the search instead of adding a separator.
+                    // The newline stays in the text (parsing
+                    // treats it as a separator and drops the
+                    // empty tail segment).
+                    if newValue.hasSuffix("\n") || newValue.hasSuffix("\r") {
+                        editorFocused = false
+                        store.searchTrip(syncToMap: true)
+                    } else {
+                        store.textDidChange()
+                    }
+                }
         }
     }
 
+    // Completion chips (name + line badges, same semantics
+    // as the Transfer suggestions): name tap inserts with
+    // the station's first line as prefix; tapping a badge
+    // inserts with that line. Shown in the editor bottom
+    // bar (and above the keyboard while typing).
     @ViewBuilder
-    private var suggestionBar: some View {
-        if let e = store.engine, !store.editorText.isEmpty {
-            let list = store.suggestionQuery.isEmpty
-                ? [] : e.suggestList(query: store.suggestionQuery)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
+    private func suggestionChips(_ e: TransferEngine) -> some View {
+        let list = store.suggestionQuery.isEmpty
+            ? [] : e.suggestList(query: store.suggestionQuery)
+        HStack(spacing: 8) {
+            ForEach(list, id: \.st.n) { sug in
+                HStack(spacing: 5) {
                     Button {
-                        store.appendSeparator()
+                        store.completeCurrentToken(with: sug.st.n, lineKey: nil)
                     } label: {
-                        Text("→")
+                        Text(e.stName(sug.st))
                             .font(.subheadline.weight(.semibold))
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
+                            .lineLimit(1)
                     }
-                    .modifier(NativeGlassCapsuleButtonStyle())
-                    .foregroundColor(.primary)
-                    ForEach(list, id: \.st.n) { sug in
-                        // Name tap inserts with the station's
-                        // first line as prefix; tapping a
-                        // badge inserts with that line.
-                        HStack(spacing: 5) {
-                            Button {
-                                store.completeCurrentToken(with: sug.st.n, lineKey: nil)
-                            } label: {
-                                Text(e.stName(sug.st))
-                                    .font(.subheadline.weight(.semibold))
-                                    .lineLimit(1)
-                            }
-                            .buttonStyle(.plain)
-                            ForEach(sug.lines, id: \.key) { ln in
-                                Button {
-                                    store.completeCurrentToken(with: sug.st.n, lineKey: ln.key)
-                                } label: {
-                                    LineBadgeView(parts: e.badgeParts(ln),
-                                                  colorHex: ln.color, textHex: ln.text)
-                                }
-                                .buttonStyle(.plain)
-                            }
+                    .buttonStyle(.plain)
+                    ForEach(sug.lines, id: \.key) { ln in
+                        Button {
+                            store.completeCurrentToken(with: sug.st.n, lineKey: ln.key)
+                        } label: {
+                            LineBadgeView(parts: e.badgeParts(ln),
+                                          colorHex: ln.color, textHex: ln.text)
                         }
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .modifier(NativeGlassCapsuleButtonStyle())
-                        .foregroundColor(.primary)
+                        .buttonStyle(.plain)
                     }
                 }
-                .padding(.vertical, 2)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .modifier(NativeGlassCapsuleButtonStyle())
+                .foregroundColor(.primary)
             }
         }
+        .padding(.vertical, 2)
+    }
+
+    // Editor bottom bar (Apple Notes style, user
+    // screenshots 2026-12-04): glass toolbar capsule with
+    // the → separator button and the completion chips.
+    // While the keyboard is up the bar rides above it
+    // (safeAreaInset) at full width and gains a 搜索行程
+    // button; otherwise a compose circle sits bottom-right
+    // (fresh chain), like the history screen.
+    private var editorBottomBar: some View {
+        HStack(alignment: .center, spacing: 10) {
+            if editorFocused {
+                toolbarCapsule
+                    .frame(maxWidth: .infinity)
+            } else {
+                toolbarCapsule
+                Spacer(minLength: 0)
+                Button {
+                    store.newChain()
+                } label: {
+                    Image(systemName: "square.and.pencil")
+                        .font(.title2.weight(.semibold))
+                        .frame(width: 34, height: 34)
+                }
+                .modifier(NativeGlassCircleButtonStyle())
+                .controlSize(.large)
+                .foregroundColor(.primary)
+                .accessibilityLabel(store.t("notes.new"))
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.bottom, 10)
+    }
+
+    private var toolbarCapsule: some View {
+        HStack(spacing: 8) {
+            Button {
+                store.appendSeparator()
+            } label: {
+                Text("→")
+                    .font(.subheadline.weight(.semibold))
+                    .frame(width: 30, height: 30)
+            }
+            .buttonStyle(.plain)
+            .foregroundColor(.primary)
+            if let e = store.engine, !store.editorText.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    suggestionChips(e)
+                }
+                .frame(maxWidth: editorFocused ? .infinity : 200)
+            }
+            if editorFocused {
+                Spacer(minLength: 8)
+                Button {
+                    editorFocused = false
+                    store.searchTrip(syncToMap: true)
+                } label: {
+                    Text(store.t("notes.searchTrip"))
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(1)
+                }
+                .buttonStyle(.plain)
+                .foregroundColor(.accentColor)
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .modifier(NativeGlassCardBackground(cornerRadius: 24))
     }
 
     @ViewBuilder
@@ -1195,44 +1386,6 @@ struct NotesRootView: View {
         }
     }
 
-    // MARK: Actions
-
-    private var actionButtons: some View {
-        HStack(spacing: 10) {
-            Button {
-                store.searchTrip(jumpToMap: true)
-            } label: {
-                Text(store.t("notes.searchTrip"))
-                    .font(.headline)
-                    .foregroundColor(searchButtonTextColor)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 48)
-                    .background(Color(uiColor: store.accentColor), in: Capsule())
-            }
-            .buttonStyle(.plain)
-            Button {
-                store.saveCurrentChain()
-            } label: {
-                Text(store.t("notes.save"))
-                    .font(.headline)
-                    .frame(height: 48)
-                    .padding(.horizontal, 20)
-            }
-            .modifier(TransferSolidButtonStyle())
-        }
-    }
-
-    private var searchButtonTextColor: Color {
-        // Same luminance rule as the Transfer search button.
-        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
-        guard store.accentColor.getRed(&r, green: &g, blue: &b, alpha: &a) else { return .white }
-        func lin(_ c: CGFloat) -> CGFloat {
-            c <= 0.03928 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)
-        }
-        let lum = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
-        return lum > 0.35 ? .black : .white
-    }
-
     // MARK: Result
 
     private func metaText(_ r: RouteOption, _ e: TransferEngine) -> String {
@@ -1240,7 +1393,7 @@ struct NotesRootView: View {
         if let f = r.fare { s += e.fareRangeText(f) + " · " }
         s += store.t("tr.transfers", ["n": String(r.transfers)])
         s += " · " + store.t("tr.stops", ["n": String(r.stops)])
-        if let km = r.km { s += " · " + store.t("tr.km", ["n": TransferEngine.jsNum(km)]) }
+        if let km = r.km { s += " · " + store.t("tr.km", ["n": TransferEngine.kmText(km)]) }
         return s
     }
 
@@ -1305,7 +1458,7 @@ struct NotesRootView: View {
                                 store.toggleLegPin(leg: i, lineKey: ln.key)
                             } label: {
                                 LineBadgeView(parts: e.badgeParts(ln), colorHex: ln.color,
-                                              textHex: ln.text, locked: store.effectivePin(leg: i) == ln.key)
+                                              textHex: ln.text, locked: store.effectiveFromPin(leg: i) == ln.key)
                             }
                             .buttonStyle(.plain)
                         }

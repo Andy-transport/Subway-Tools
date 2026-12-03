@@ -403,6 +403,84 @@ struct LineDiagramContentView: View {
         }
     }
 
+    /// Rounded-rectangle ring geometry (Beijing Line 2
+    /// only, user 2026-12-04: 「圆角矩形」 — the Line 2
+    /// loop reads as a rounded rectangle, not a
+    /// near-circle capsule): flat top/bottom and side
+    /// straights joined by quarter-circle corners of
+    /// radius ~width/4, on a wider aspect than the
+    /// capsule. Same sampling convention as RingCapsule
+    /// (arc length clockwise from the top-centre), so
+    /// station placement, arrowheads and the label
+    /// layout are shared unchanged.
+    private struct RingRoundedRect {
+        let center: CGPoint
+        let width: CGFloat
+        let height: CGFloat
+        let cornerRadius: CGFloat
+
+        var radius: CGFloat { min(cornerRadius, width / 2, height / 2) }
+        var topStraight: CGFloat { max(width - 2 * radius, 0) }
+        var sideStraight: CGFloat { max(height - 2 * radius, 0) }
+        var perimeter: CGFloat { 2 * topStraight + 2 * sideStraight + 2 * .pi * radius }
+
+        func sample(_ sRaw: CGFloat) -> (point: CGPoint, normal: CGPoint, tangent: CGPoint) {
+            let P = perimeter
+            var s = sRaw.truncatingRemainder(dividingBy: P)
+            if s < 0 { s += P }
+            let r = radius
+            let cx = center.x, cy = center.y
+            let hw = width / 2, hh = height / 2
+            let ts = topStraight, ss = sideStraight
+            let quarter = CGFloat.pi * r / 2
+            func arcSample(_ ctr: CGPoint, _ a0: CGFloat, _ t: CGFloat)
+                -> (point: CGPoint, normal: CGPoint, tangent: CGPoint) {
+                let a = a0 + t / r
+                let n = CGPoint(x: cos(a), y: sin(a))
+                return (CGPoint(x: ctr.x + r * n.x, y: ctr.y + r * n.y), n,
+                        CGPoint(x: -n.y, y: n.x))
+            }
+            // Clockwise from top-centre: top straight
+            // (right half), top-right corner, right
+            // straight, bottom-right corner, bottom
+            // straight, bottom-left corner, left straight,
+            // top-left corner, top straight (left half).
+            if s < ts / 2 {
+                return (CGPoint(x: cx + s, y: cy - hh), CGPoint(x: 0, y: -1), CGPoint(x: 1, y: 0))
+            }
+            s -= ts / 2
+            if s < quarter {
+                return arcSample(CGPoint(x: cx + ts / 2, y: cy - hh + r), -.pi / 2, s)
+            }
+            s -= quarter
+            if s < ss {
+                return (CGPoint(x: cx + hw, y: cy - hh + r + s), CGPoint(x: 1, y: 0), CGPoint(x: 0, y: 1))
+            }
+            s -= ss
+            if s < quarter {
+                return arcSample(CGPoint(x: cx + ts / 2, y: cy + hh - r), 0, s)
+            }
+            s -= quarter
+            if s < ts {
+                return (CGPoint(x: cx + ts / 2 - s, y: cy + hh), CGPoint(x: 0, y: 1), CGPoint(x: -1, y: 0))
+            }
+            s -= ts
+            if s < quarter {
+                return arcSample(CGPoint(x: cx - ts / 2, y: cy + hh - r), .pi / 2, s)
+            }
+            s -= quarter
+            if s < ss {
+                return (CGPoint(x: cx - hw, y: cy + hh - r - s), CGPoint(x: -1, y: 0), CGPoint(x: 0, y: -1))
+            }
+            s -= ss
+            if s < quarter {
+                return arcSample(CGPoint(x: cx - ts / 2, y: cy - hh + r), .pi, s)
+            }
+            s -= quarter
+            return (CGPoint(x: cx - ts / 2 + s, y: cy - hh), CGPoint(x: 0, y: -1), CGPoint(x: 1, y: 0))
+        }
+    }
+
     /// Which side of the ring a station label sits on,
     /// decided by the dominant component of the outward
     /// normal at the station.
@@ -447,7 +525,9 @@ struct LineDiagramContentView: View {
 
     /// Ring layout: stations equally spaced by arc length on
     /// an official-colour capsule (two vertical straights
-    /// with semicircular ends, user 2026-12-03), station
+    /// with semicircular ends, user 2026-12-03; Beijing
+    /// Line 2 alone uses a wider rounded rectangle with
+    /// corner radius ~width/4, user 2026-12-04), station
     /// gaps straddling the top/bottom centres, names
     /// horizontal outside the ring — left column
     /// right-aligned, right column left-aligned, top/bottom
@@ -505,25 +585,42 @@ struct LineDiagramContentView: View {
         let iconSize: CGFloat = dotSize
         // Tangent sign for travel: 内环 = data order, 外环 = reverse.
         let travel: Double = (store.reversed ? -1 : 1) * dir
+        // Beijing Line 2 only (user 2026-12-04): rounded
+        // rectangle instead of the capsule — wider
+        // aspect, corner radius ~width/4. Every other
+        // loop line keeps the capsule.
+        let roundedRect = store.city == "bj" && line.key == "2"
         return GeometryReader { geo in
-            let capsuleW = geo.size.width * 0.46
-            // Capsule height from the station count: the
-            // perimeter (2·straight + π·width) must give
-            // every station `minArc` of arc. Small rings
-            // still fill the viewport; big ones grow past
-            // it and the canvas scrolls.
-            let neededCapsuleH = max((CGFloat(n) * minArc - .pi * capsuleW) / 2, 40) + capsuleW
-            let canvasH = max(geo.size.height, neededCapsuleH + reserve * 2)
-            let capsuleH = canvasH - reserve * 2
+            let ringW = geo.size.width * (roundedRect ? 0.54 : 0.46)
+            let cornerRadius = ringW * 0.25
+            // Ring height from the station count: the
+            // perimeter must give every station `minArc`
+            // of arc (capsule: 2·straight + π·width;
+            // rounded rect: 2·(width+height) − 8r + 2πr).
+            // Small rings still fill the viewport; big
+            // ones grow past it and the canvas scrolls.
+            let neededRingH = roundedRect
+                ? max((CGFloat(n) * minArc - 2 * ringW + 8 * cornerRadius - 2 * .pi * cornerRadius) / 2,
+                      2 * cornerRadius + 40)
+                : max((CGFloat(n) * minArc - .pi * ringW) / 2, 40) + ringW
+            let canvasH = max(geo.size.height, neededRingH + reserve * 2)
+            // The capsule stretches to fill the canvas;
+            // the rounded rect keeps its computed height
+            // (centred) so its wider aspect survives tall
+            // viewports instead of stretching back tall.
+            let ringH = roundedRect ? neededRingH : canvasH - reserve * 2
             let c = CGPoint(x: geo.size.width / 2, y: canvasH / 2)
-            let ring = RingCapsule(center: c, width: capsuleW, height: capsuleH)
-            let P = ring.perimeter
+            let capsule = RingCapsule(center: c, width: ringW, height: ringH)
+            let rect = RingRoundedRect(center: c, width: ringW, height: ringH,
+                                       cornerRadius: cornerRadius)
+            let P = roundedRect ? rect.perimeter : capsule.perimeter
             // Half-gap phase: stations straddle the
             // top/bottom centres like the reference photo,
             // leaving both centres free for the direction
             // arrowheads and the 内环/外环 labels.
-            let samples = (0..<n).map {
-                ring.sample(CGFloat(dir) * (CGFloat($0) + 0.5) * P / CGFloat(n))
+            let samples = (0..<n).map { i in
+                let s = CGFloat(dir) * (CGFloat(i) + 0.5) * P / CGFloat(n)
+                return roundedRect ? rect.sample(s) : capsule.sample(s)
             }
             let sides: [RingSide] = samples.map { sm in
                 if abs(sm.normal.x) >= abs(sm.normal.y) {
@@ -540,16 +637,24 @@ struct LineDiagramContentView: View {
                                          canvas: CGSize(width: geo.size.width, height: canvasH))
             ScrollView {
                 ZStack {
-                    Capsule()
-                        .stroke(lineColor, lineWidth: 7)
-                        .frame(width: capsuleW, height: capsuleH)
-                        .position(c)
+                    Group {
+                        if roundedRect {
+                            RoundedRectangle(cornerRadius: cornerRadius)
+                                .stroke(lineColor, lineWidth: 7)
+                        } else {
+                            Capsule()
+                                .stroke(lineColor, lineWidth: 7)
+                        }
+                    }
+                    .frame(width: ringW, height: ringH)
+                    .position(c)
                     // Direction arrowheads on the ring, at the
                     // station-gap midpoints (top/bottom centres
                     // included); they flip with the picker.
                     Path { p in
                         for k in ringArrowIndices(n) {
-                            let sm = ring.sample(CGFloat(dir) * CGFloat(k) * P / CGFloat(n))
+                            let s = CGFloat(dir) * CGFloat(k) * P / CGFloat(n)
+                            let sm = roundedRect ? rect.sample(s) : capsule.sample(s)
                             let t = CGPoint(x: sm.tangent.x * CGFloat(travel),
                                             y: sm.tangent.y * CGFloat(travel))
                             let u = sm.normal

@@ -90,6 +90,13 @@ final class TransferEngine {
         return "\(v)"
     }
 
+    /// Route distance for display: exactly one decimal. km values can
+    /// be sums of rounded legs (Notes total), so raw Double printing
+    /// leaks binary float noise (18.400000000000002).
+    static func kmText(_ v: Double) -> String {
+        String(format: "%.1f", v)
+    }
+
     // MARK: Line helpers
 
     func lineTextColor(_ hex: String, _ key: String?) -> String {
