@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="a" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 150">
+    <rect x="1.5" y="26.5" width="187" height="97" rx="3.5" ry="3.5"
+        style="fill:#78848b; stroke: var(--mode-cls); stroke-miterlimit:10; stroke-width:3px;" />
+    <g style="isolation:isolate;">
+        <g style="isolation:isolate;">
+            <text class="cn" x="95" y="77.6" text-anchor="middle"
+                style="fill: var(--mode-clslight); font-family:&apos;Noto Sans SC&apos;, sans-serif; font-size:43px; font-weight:500; isolation:isolate; letter-spacing:.1em;">
+                <tspan>自定义</tspan>
+            </text>
+        </g>
+    </g>
+    <g style="isolation:isolate;">
+        <g style="isolation:isolate;">
+            <text class="en" x="95" y="108.6" transform="matrix(0.9 0 0 1 9.5 0)" text-anchor="middle"
+                style="fill: var(--mode-clslight); font-family:Arial, sans-serif; font-size:26.5px; isolation:isolate;">
+                <tspan>Custom</tspan>
+            </text>
+        </g>
+    </g>
+</svg>
