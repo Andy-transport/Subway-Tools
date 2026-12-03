@@ -19,10 +19,10 @@
       "date": "预计2026年底",
       "date_en": "Expected end of 2026",
       "id": "sh22",
-      "source": "上海轨道交通 / 上海崇明",
-      "source_en": "Shanghai Metro / Shanghai Chongming",
-      "summary": "22号线（崇明线）全长约42.9公里、设8座车站，自浦东金吉路至崇明裕安，最高时速120公里，是上海首条跨长江地铁线，2026年4月已实现全线轨道贯通，目前正推进车辆交付与调试，力争年底具备开通条件。首批7列车已交付，列车采用GoA4全自动无人驾驶系统，车厢首次设置弧形“家庭座”，高峰6节、低谷3节灵活编组，出现小故障可无感持续运行并自行回库检修。通车后崇明将首次接入上海地铁网，东滩至浦东金桥约30分钟。",
-      "summary_en": "Line 22 (Chongming Line) runs about 42.9 km with 8 stations, from Jinji Road in Pudong to Yu'an on Chongming Island, at up to 120 km/h — Shanghai's first metro line across the Yangtze. Track laying finished in April 2026 and vehicle delivery and testing are under way, aiming to be ready for opening by year-end. The first seven trainsets have been delivered; they run in GoA4 fully automatic mode, with the first-ever curved 'family seats' in the cars and flexible 3-car off-peak / 6-car peak formation, and can keep running through minor faults and return to the depot unaided. Once open, Chongming joins the Shanghai metro network for the first time, with Dongtan to Jinqiao in about 30 minutes.",
+      "source": "上海轨道交通 / 上海崇明 / 上海市国资委",
+      "source_en": "Shanghai Metro / Shanghai Chongming / Shanghai SASAC",
+      "summary": "22号线（崇明线）全长约43公里、设8座车站，自浦东金吉路至崇明裕安，最高时速120公里，是上海首条跨长江地铁线，2026年4月已实现全线轨道贯通，目前正推进车辆交付与调试，力争年底具备开通条件。全线共采购40列3编组全自动列车，目前已交付14列，其中10列完成车辆调试后已交付信号，通号静态调试已全部完成，6列正开展ATO动态测试，全线ATO同步动车测试中；全线接触网已一次性送电成功，热滑试验顺利收官，线路已具备列车上线调试条件。列车采用GoA4全自动无人驾驶系统，车厢首次设置弧形“家庭座”，高峰6节、低谷3节灵活编组，出现小故障可无感持续运行并自行回库检修。通车后崇明将首次接入上海地铁网，东滩至浦东金桥约30分钟；官方尚未公布具体开通日期。",
+      "summary_en": "Line 22 (Chongming Line) runs about 43 km with 8 stations, from Jinji Road in Pudong to Yu'an on Chongming Island, at up to 120 km/h — Shanghai's first metro line across the Yangtze. Track laying finished in April 2026 and vehicle delivery and testing are under way, aiming to be ready for opening by year-end. Of 40 three-car fully automatic trainsets ordered, 14 have been delivered; 10 have completed vehicle testing and been handed over for signalling, all static signalling tests are complete, six trains are in ATO dynamic testing and full-line ATO testing is under way; the catenary has been energised at the first attempt and hot-sliding trials have finished successfully, so the line is ready for on-track train testing. The trains run in GoA4 fully automatic mode, with the first-ever curved 'family seats' and flexible 3-car off-peak / 6-car peak formation, and can keep running through minor faults and return to the depot unaided. Once open, Chongming joins the Shanghai metro network for the first time, with Dongtan to Jinqiao in about 30 minutes; no exact opening date has been announced yet.",
       "title": "上海22号线预计2026年底开通",
       "title_en": "Shanghai Line 22 expected to open by end of 2026"
     },
@@ -123,12 +123,25 @@
       "date": "预计2027",
       "date_en": "Expected 2027",
       "id": "tjZ2",
-      "source": "新浪网",
-      "source_en": "Sina.com",
-      "summary": "Z2线一期是串联天津中心城区与滨海新区的骨干轨道交通线路，沿线串联空港经济区、经开区西区、高新区渤龙湖科技园、滨海—中关村科技园等重点产业片区。11月19日，洞庭路站跨洞庭路连续梁施工顺利完成，较既定节点提前13天，标志着该项目重难点跨路施工取得关键性突破，为后续区间结构贯通创造了条件。线路仍按计划推进，预计2027年开通。",
-      "summary_en": "Line Z2 Phase 1 is the backbone metro line linking central Tianjin with Binhai New Area, serving the Airport Economic Zone, the western Tianjin Economic-Technological Development Area, the Bolonghu Science Park and the Binhai–Zhongguancun Science Park. On 19 November, the continuous beam crossing Dongting Road at Dongtinglu station was completed, 13 days ahead of schedule — a breakthrough on one of the project’s hardest road-crossing sections, paving the way for the remaining structural works. The line remains on schedule for a 2027 opening.",
+      "source": "新浪网 / 天津发布",
+      "source_en": "Sina.com / Tianjin Release",
+      "summary": "Z2线一期是串联天津中心城区与滨海新区的骨干轨道交通线路，沿线串联空港经济区、经开区西区、高新区渤龙湖科技园、滨海—中关村科技园等重点产业片区。11月19日，洞庭路站跨洞庭路连续梁施工顺利完成，较既定节点提前13天，标志着该项目重难点跨路施工取得关键性突破，为后续区间结构贯通创造了条件。11月27日，Z2线08标预制梁场完成全部预制梁制作任务，累计预制箱梁196片，为后续架梁施工奠定基础；12月1日，跨塘汉公路现浇连续梁门洞支架体系搭设完成，采用“钢管柱+型钢+盘扣”组合门洞保通方案全程保持公路正常通行，为宁塘区间连续梁浇筑创造了条件，跨路施工取得实质性突破。线路仍按计划推进，预计2027年开通。",
+      "summary_en": "Line Z2 Phase 1 is the backbone metro line linking central Tianjin with Binhai New Area, serving the Airport Economic Zone, the western Tianjin Economic-Technological Development Area, the Bolonghu Science Park and the Binhai–Zhongguancun Science Park. On 19 November, the continuous beam crossing Dongting Road at Dongtinglu station was completed, 13 days ahead of schedule — a breakthrough on one of the project's hardest road-crossing sections, paving the way for the remaining structural works. On 27 November the Lot 08 precast yard completed all 196 box girders, laying the groundwork for subsequent girder erection; on 1 December the portal falsework for the cast-in-place continuous beam across Tanghan Road was erected using a steel-column, steel-section and ring-lock scaffold portal that keeps the road open throughout, clearing the way for beam pouring on the Ning-Tang section — a substantive breakthrough in road-crossing construction. The line remains on schedule for a 2027 opening.",
       "title": "天津Z2线预计2027年开通",
       "title_en": "Tianjin Line Z2 expected to open in 2027"
+    },
+    {
+      "city": "bj",
+      "color": "#888888",
+      "date": "2026年12月3日",
+      "date_en": "3 December 2026",
+      "id": "bjmoscow",
+      "source": "中华网",
+      "source_en": "China.com (hea.china.com)",
+      "summary": "12月3日，“探索莫斯科”主题列车在北京地铁2号线正式发车，将运营至2026年12月31日。这是“莫斯科文化节”在华系列活动之一，也是莫斯科首次在北京地铁拥有专属主题列车，列车以红色为主色调，车厢内展示克里姆林宫和红场、莫斯科地铁、国家经济成就展览中心（VDNH）、斯大林时期摩天大楼及莫斯科动物园等标志性景观，乘客可拍照打卡并扫码进入“探索莫斯科”旅游门户网站参与互动、预订莫斯科之旅。该项目由中方出资，是对莫斯科春节主题列车的回礼，延续了北京与莫斯科在文旅领域的合作；2号线为环绕北京中心城区的历史悠久、客流繁忙线路，主题列车将把日常通勤变成一次莫斯科“微旅行”。",
+      "summary_en": "On 3 December, the 'Explore Moscow' themed train entered service on Beijing Subway Line 2 and will run until 31 December 2026. Part of the Moscow Culture Festival series in China, it is Moscow's first dedicated themed train on the Beijing Subway; decorated mainly in red, the carriages feature the Kremlin and Red Square, the Moscow Metro, VDNH (the Exhibition of Achievements of the National Economy), Stalin-era skyscrapers and Moscow Zoo, with photo spots and QR codes linking to the Explore Moscow tourism portal for interactive games and trip booking. Funded by the Chinese side as a return gift for Moscow's Spring Festival themed trains, the project continues tourism and cultural cooperation between the two capitals; Line 2, a long-established and busy line looping around central Beijing, will turn everyday commutes into a Moscow 'micro-trip'.",
+      "title": "北京地铁2号线“探索莫斯科”主题列车12月3日发车，将运营至年底",
+      "title_en": "Beijing Line 2 'Explore Moscow' themed train enters service on 3 December, running to year-end"
     },
     {
       "city": "fz",
@@ -138,8 +151,8 @@
       "id": "fz6e",
       "source": "福州新闻网 / 福州地铁集团 / 海峡都市报",
       "source_en": "Fuzhou News Network / Fuzhou Metro Group / Haixia Metropolis Daily",
-      "summary": "12月1日9时，福州地铁6号线东调段（万寿至十八孔闸）开通初期运营。东调段全长约5.55公里、设5座地下车站（万沙·三中滨海、滨海中央商务区、沙尾、文武砂·国际学校、十八孔闸），其中滨海中央商务区站可换乘滨海快线前往福州长乐国际机场；东调段已于2026年2月通过项目工程验收，此前已进入试运行并完成开通前各项准备。开通后6号线全长约36.6公里（潘墩至十八孔闸），滨海新城迎来地铁与滨海快线“双轨”时代，主城与滨海新城、长乐中心城区的联系进一步加强；东调段开通后6号线票价表新增两种计价路径，乘客出行请留意站内票价指引，6号线运营时间为06:00至22:30。开通后跨片区出行效率显著提升，从闽都站前往十八孔闸站最快约45分钟，长乐老城区郑和站抵达十八孔闸站仅需30分钟。",
-      "summary_en": "At 09:00 on 1 December, the east extension of Fuzhou Metro Line 6 (Wanshou to Shibakongzha) opened for initial operation. The roughly 5.55 km section has five underground stations (Wansha/Sanzhong Binhai, Binhai Central Business District, Shawei, Wenwusha/International School and Shibakongzha), with interchange to the Binhai Express Line for Fuzhou Changle International Airport at Binhai Central Business District; the section passed its project acceptance inspection in February 2026 and had completed trial running and pre-opening preparations. Line 6 now runs about 36.6 km from Pandun to Shibakongzha, giving Binhai New Town a second rail line alongside the Binhai Express and strengthening links between the main city, Binhai New Town and central Changle; fare tables now show two pricing routes for Line 6 journeys, so passengers should check station fare guidance, and Line 6 operates from 06:00 to 22:30. Cross-district journeys are now much faster, with Mindu to Shibakongzha taking as little as about 45 minutes and Zhenghe in old Changle to Shibakongzha only 30 minutes.",
+      "summary": "12月1日9时，福州地铁6号线东调段（万寿至十八孔闸）开通初期运营。东调段全长约5.55公里、设5座地下车站（万沙·三中滨海、滨海中央商务区、沙尾、文武砂·国际学校、十八孔闸），其中滨海中央商务区站可换乘滨海快线前往福州长乐国际机场；东调段已于2026年2月通过项目工程验收，此前已进入试运行并完成开通前各项准备。开通后6号线全长约36.6公里（潘墩至十八孔闸），实行大小交路混跑（大交路潘墩至十八孔闸、小交路潘墩至万寿，开行比例2:1），滨海新城迎来地铁与滨海快线“双轨”时代，主城与滨海新城、长乐中心城区的联系进一步加强；福州地铁线网运营里程达约215.9公里、车站120座、换乘站增至14座，6号线运营时间为06:00至22:30，票价最低2元不变，最高票价分两档（经滨海中央商务区换乘滨海快线新区段最高26元，不经该换乘区间最高22元）。开通后跨片区出行效率显著提升，从闽都站前往十八孔闸站最快约45分钟，长乐老城区郑和站抵达十八孔闸站仅需30分钟。",
+      "summary_en": "At 09:00 on 1 December, the east extension of Fuzhou Metro Line 6 (Wanshou to Shibakongzha) opened for initial operation. The roughly 5.55 km section has five underground stations (Wansha/Sanzhong Binhai, Binhai Central Business District, Shawei, Wenwusha/International School and Shibakongzha), with interchange to the Binhai Express Line for Fuzhou Changle International Airport at Binhai Central Business District; the section passed its project acceptance inspection in February 2026 and had completed trial running and pre-opening preparations. Line 6 now runs about 36.6 km from Pandun to Shibakongzha with mixed long/short workings (Pandun–Shibakongzha and Pandun–Wanshou at a 2:1 ratio), giving Binhai New Town a second rail line alongside the Binhai Express and strengthening links between the main city, Binhai New Town and central Changle; the Fuzhou network now totals about 215.9 km with 120 stations and 14 interchanges, Line 6 operates from 06:00 to 22:30, the minimum fare stays ¥2 and maximum fares are ¥26 for journeys interchanging to the Binhai Express new-area section at Binhai CBD and ¥22 otherwise. Cross-district journeys are now much faster, with Mindu to Shibakongzha taking as little as about 45 minutes and Zhenghe in old Changle to Shibakongzha only 30 minutes.",
       "title": "福州地铁6号线东调段12月1日开通，滨海新城迎来双轨时代",
       "title_en": "Fuzhou Metro Line 6 (east extension) opens on 1 December; Binhai New Town gains second rail line"
     },
@@ -261,32 +274,6 @@
       "title_en": "Hefei Line S1 (Hefei section) opens; Anhui's first driverless suburban express reaches Xinqiao Airport"
     },
     {
-      "city": "wlmq",
-      "color": "#888888",
-      "date": "2026年11月15日",
-      "date_en": "15 November 2026",
-      "id": "wlmq2open",
-      "source": "中国新闻网 / 新疆日报",
-      "source_en": "China News Service / Xinjiang Daily",
-      "summary": "11月15日7时40分，乌鲁木齐地铁2号线北段（南门至华山街）开通运营，这座新疆维吾尔自治区首府正式进入“双地铁城市”行列。该段全长13.94公里、共设10座车站（南门、中桥、碾子沟、南梁坡、农业大学、马料地、平川路、九家湾、乌鲁木齐站、华山街），途经天山区、沙依巴克区和经济技术开发区（头屯河区），南门站可与1号线无缝换乘，并串联乌鲁木齐站铁路枢纽，打通主城区到高铁枢纽的快速通道。2号线运营时间为7:40至23:30，票价起步2元可乘5公里、全程最高4元。",
-      "summary_en": "At 07:40 on 15 November, the northern section of Urumqi Metro Line 2 (Nanmen to Huashan Street) opened, making the Xinjiang capital a two-line metro city. The 13.94 km section has 10 stations (Nanmen, Zhongqiao, Nianzigou, Nanliangpo, Nongye Daxue, Maliaodi, Pingchuanlu, Jiujiawan, Urumqi Station and Huashan Street) through Tianshan, Saybagh and the Economic-Technological Development Zone (Toutunhe), with a seamless interchange to Line 1 at Nanmen and a direct link to Urumqi Station, opening a fast route from the city centre to the high-speed rail hub. Line 2 runs from 07:40 to 23:30, with fares from ¥2 for the first 5 km up to a ¥4 maximum.",
-      "title": "乌鲁木齐地铁2号线北段开通运营，迈入“双地铁”时代",
-      "title_en": "Urumqi Metro Line 2 (north section) opens; city enters two-line era"
-    },
-    {
-      "city": "cq",
-      "color": "#888888",
-      "date": "2026年11月12日",
-      "date_en": "12 November 2026",
-      "id": "cq15open",
-      "source": "重庆日报 / 重庆市人民政府网",
-      "source_en": "Chongqing Daily / Chongqing Municipal Government Website",
-      "summary": "11月12日，重庆首条城轨快线、首条全自动运行线路——轨道交通15号线井口至两江影视城段正式开通初期运营。该段全长约48公里、设18座车站，其中换乘站7座（金山寺与6号线、欢乐谷与国博线、重光与5号线、金童路与3号线、宝圣湖与9号线、江北机场T3航站楼与10号线、复盛与4号线换乘）；列车采用6辆编组城轨快线车辆，设计最高时速140公里，是目前重庆中心城区运行速度最快的轨道交通线路，初期运营时间为7:30至20:30、最小行车间隔9分钟。15号线全长72公里、西起曾家站、东至两江影视城站，此次开通后重庆轨道交通运营里程正式跨越600公里，建成全球规模最大的山地城市轨道交通网络；剩余段（井口至曾家）仍在建设中。",
-      "summary_en": "On 12 November, Chongqing's first urban express line and first fully automatic line — the Jingkou to Liangjiang Movie City section of Rail Transit Line 15 — opened for initial operation. The roughly 48 km section has 18 stations, including seven interchanges (Jinshansi with Line 6, Huanlegu with the Guobo Line, Chongguang with Line 5, Jintonglu with Line 3, Baoshenghu with Line 9, Jiangbei Airport T3 with Line 10 and Fusheng with Line 4); its six-car express trains are designed for up to 140 km/h, the fastest in central Chongqing, initially running from 07:30 to 20:30 at 9-minute minimum headways. The full Line 15 runs 72 km from Zengjia to Liangjiang Movie City; with this opening Chongqing's rail network passed 600 km, the world's largest mountain-city metro network, while the remaining Jingkou–Zengjia section is still under construction.",
-      "title": "重庆15号线首通段开通运营，轨道里程跨越600公里",
-      "title_en": "Chongqing Line 15 first section opens; network passes 600 km"
-    },
-    {
       "city": "cc",
       "color": "#888888",
       "date": "预计2026年底",
@@ -300,5 +287,5 @@
       "title_en": "Changchun Line 1 south extension enters trial operation; first section expected by year-end"
     }
   ],
-  "updated": "2026-12-03"
+  "updated": "2026-12-04"
 }
