@@ -3238,7 +3238,7 @@
 						 tap-to-reveal-build behaviour. -->
 					<div class="more-card">
 						<div class="more-row"><span>{{ t('app.name') }}</span></div>
-						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.1.0 (26A09)' : '1.1.0'}) }}</span></div>
+						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.1.0 (26A10)' : '1.1.0'}) }}</span></div>
 					</div>
 					<div class="more-card">
 						<div class="more-row" @click="openAppearance"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_APPEARANCE__*/" alt=""><span>{{ t('more.appearance') }}</span><span class="more-chev">›</span></div>
@@ -3365,7 +3365,7 @@
 						<img class="more-about-icon" :src="appIconNow" alt="">
 						<div class="more-about-name">{{ t('app.name') }}</div>
 						<div class="more-about-tag">{{ t('more.about.desc') }}</div>
-						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.1.0 (26A09)' : '1.1.0'}) }}</div>
+						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.1.0 (26A10)' : '1.1.0'}) }}</div>
 					</div>
 					<div class="more-disclaimer">{{ t('more.about.disclaimer') }}</div>
 					<div class="more-card">
@@ -5345,6 +5345,13 @@ function titlePy(py) {
 						relSel: -1,
 						verFull: false,
 						releaseNotes: [
+							{ v: '1.1.0 (26A10)', date: '2026-12-04', lines: [
+							['线路车站页顶栏上滑收起：向上滑动时线路车站页的徽章行和分段控件整块被推走，通长图占满全高展示；滑回顶部顶栏回来', '線路車站頁頂欄上滑收起：向上滑動時線路車站頁的徽章行和分段控件整塊被推走，通長圖佔滿全高展示；滑回頂部頂欄回來', 'Line-page header slides away: on the line-stations page the badge row and segmented controls now slide up and away as you scroll, so the full-length diagram fills the screen; scroll back to the top and the header returns'],
+							['备忘录画廊高大竖版卡片：备忘录画廊卡片改成苹果备忘录的高大竖版形式，预览文字贴满卡片', '備忘錄畫廊高大豎版卡片：備忘錄畫廊卡片改成蘋果備忘錄的高大豎版形式，預覽文字貼滿卡片', 'Tall portrait Notes cards: Notes gallery cards now use Apple Notes’ tall portrait form, with preview text filling the card'],
+							['返回和新建按钮动画优化：备忘录编辑页的返回按钮和新建按钮加了按压回弹动画，进出编辑页的转场更顺滑', '返回和新建按鈕動畫優化：備忘錄編輯頁的返回按鈕和新建按鈕加了按壓回彈動畫，進出編輯頁的轉場更順滑', 'Smoother back and compose buttons: the Notes editor’s back and compose buttons now bounce on press, and moving in and out of the editor is smoother'],
+							['去掉输入占位文字：备忘录编辑区为空时不再显示「输入站名链」占位文字', '去掉輸入佔位文字：備忘錄編輯區為空時不再顯示「輸入站名鏈」佔位文字', 'Placeholder text removed: an empty Notes editor no longer shows the “enter a station chain” placeholder'],
+							['补全条只在打字时显示：车站补全建议只在打字时出现，键盘收起看结果时不再浮着挡住卡片', '補全條只在打字時顯示：車站補全建議只在打字時出現，鍵盤收起看結果時不再浮著擋住卡片', 'Suggestions only while typing: station suggestions now appear only while you type, instead of floating over the result cards after the keyboard closes'],
+							] },
 							{ v: '1.1.0 (26A09)', date: '2026-12-04', lines: [
 							['路线首/末班车标记：搜索路线时，首段是首班车或末段赶上末班车的路线卡和详情会自动加「首」「末」标记', '路線首/末班車標記：搜索路線時，首段是首班車或末段趕上末班車的路線卡和詳情會自動加「首」「末」標記', 'First/last-train route badges: when a searched route starts on the first train or ends on the last train, its card and detail now carry First / Last badges automatically'],
 							['末班车通知行新图标：通用页的末班车通知行加上列车图标，标题改为「末班车通知」，说明文字去掉', '末班車通知行新圖標：通用頁的末班車通知行加上列車圖標，標題改為「末班車通知」，說明文字去掉', 'New icon on the last-train row: the last-train notification row in General now has a train icon, its title is shortened to “Last-train notifications”, and the description text is removed'],

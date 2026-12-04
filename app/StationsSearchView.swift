@@ -44,6 +44,32 @@ enum LineStationsViewMode: String {
     case diagram
 }
 
+/// Scroll-offset plumbing for the line-stations page's
+/// collapsing header (user 2026-12-04: 向上滑动顶栏都向上
+/// 推动，展示完整通长）: the page's ScrollViews (station
+/// list, vertical diagram, ring diagram) report their
+/// content's minY in this named space; the header block
+/// (badge row + 列表/通长 + direction pickers) shrinks
+/// 1:1 with the scroll so the diagram gets the full
+/// height, and grows back at the top.
+enum LineStationsScrollSpace {
+    static let name = "lineStationsScroll"
+}
+
+struct LineStationsScrollOffsetKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
+    }
+}
+
+struct LineStationsHeaderHeightKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
+    }
+}
+
 final class StationsSearchStore: ObservableObject {
     weak var bridge: StationsSearchBridge?
 
@@ -316,8 +342,18 @@ struct StationsSearchRootView: View {
 
 struct StationsSearchHomeView: View {
     @EnvironmentObject var store: StationsSearchStore
+    @EnvironmentObject var lineDiagramStore: LineDiagramStore
     @Environment(\.colorScheme) private var colorScheme
     @FocusState private var searchFocused: Bool
+    /// Line-stations header collapse (user 2026-12-04):
+    /// natural header height (measured) and the page
+    /// scroll offset driving the 1:1 shrink.
+    @State private var lineHeaderHeight: CGFloat = 0
+    @State private var lineScrollOffset: CGFloat = 0
+
+    private var lineHeaderCollapse: CGFloat {
+        min(max(lineScrollOffset, 0), lineHeaderHeight)
+    }
 
     private var pageBackground: Color {
         colorScheme == .dark ? .black : .white
@@ -489,32 +525,72 @@ struct StationsSearchHomeView: View {
     private func lineStations(engine e: TransferEngine, lineKey: String) -> some View {
         let info = e.ttLineList().first(where: { $0.key == lineKey })
         let stations = (info?.stations ?? []).compactMap { e.data.stationByName[$0] }
+        // Direction picker data (diagram mode only; the picker
+        // moved here from LineDiagramContentView 2026-12-04 so
+        // it collapses with the rest of the header).
+        let diagramLine = lineDiagramStore.dataReady
+            ? lineDiagramStore.lines.first(where: { $0.key == lineKey })
+            : nil
         return VStack(spacing: 0) {
-            HStack(spacing: 8) {
-                // System back button + swipe-back (pushed page);
-                // no custom chevron — hiding the system back
-                // button would kill the interactive pop gesture.
-                if let info = info {
-                    LineBadgeView(parts: e.badgeParts(lineKey: info.key, lineName: info.name),
-                                  colorHex: info.color, textHex: info.text)
+            // Collapsing header (user 2026-12-04: 向上滑动这个
+            // 地方都向上推动，向上滑动展示完整通长）: badge row
+            // + 列表/通长 + direction pickers shrink 1:1 with
+            // the scroll (bottom-aligned in a shrinking frame,
+            // so the block reads as pushed up), giving the
+            // diagram/list the full height; scrolling back to
+            // the top brings it back. The navy banner stays
+            // pinned inside LineDiagramContentView.
+            VStack(spacing: 0) {
+                HStack(spacing: 8) {
+                    // System back button + swipe-back (pushed page);
+                    // no custom chevron — hiding the system back
+                    // button would kill the interactive pop gesture.
+                    if let info = info {
+                        LineBadgeView(parts: e.badgeParts(lineKey: info.key, lineName: info.name),
+                                      colorHex: info.color, textHex: info.text)
+                    }
+                    Text(store.t("tt.stations", ["n": String(stations.count)]))
+                        .font(.footnote)
+                        .foregroundColor(.secondary)
+                    Spacer()
                 }
-                Text(store.t("tt.stations", ["n": String(stations.count)]))
-                    .font(.footnote)
-                    .foregroundColor(.secondary)
-                Spacer()
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                // 列表 / 通长 toggle (user 2026-12-03: 车站通长融入
+                // 搜索） — the diagram is the former standalone tab's
+                // content, embedded here; the mode is remembered.
+                Picker("", selection: $store.lineViewMode) {
+                    Text(store.t("ld.viewList")).tag(LineStationsViewMode.list)
+                    Text(store.t("ld.viewDiagram")).tag(LineStationsViewMode.diagram)
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 8)
+                if store.lineViewMode == .diagram, let dline = diagramLine {
+                    Picker("", selection: $lineDiagramStore.reversed) {
+                        if dline.loop {
+                            Text(lineDiagramStore.t("ld.inner")).tag(false)
+                            Text(lineDiagramStore.t("ld.outer")).tag(true)
+                        } else {
+                            Text(lineDiagramStore.t("ld.to", ["name": lineDiagramStore.terminusLabel(dline.stations.last ?? "")])).tag(false)
+                            Text(lineDiagramStore.t("ld.to", ["name": lineDiagramStore.terminusLabel(dline.stations.first ?? "")])).tag(true)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 2)
+                    .padding(.bottom, 10)
+                }
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            // 列表 / 通长 toggle (user 2026-12-03: 车站通长融入
-            // 搜索） — the diagram is the former standalone tab's
-            // content, embedded here; the mode is remembered.
-            Picker("", selection: $store.lineViewMode) {
-                Text(store.t("ld.viewList")).tag(LineStationsViewMode.list)
-                Text(store.t("ld.viewDiagram")).tag(LineStationsViewMode.diagram)
-            }
-            .pickerStyle(.segmented)
-            .padding(.horizontal, 16)
-            .padding(.bottom, 8)
+            .fixedSize(horizontal: false, vertical: true)
+            .background(GeometryReader { geo in
+                Color.clear.preference(key: LineStationsHeaderHeightKey.self,
+                                       value: geo.size.height)
+            })
+            .frame(height: lineHeaderHeight > 0
+                   ? max(lineHeaderHeight - lineHeaderCollapse, 0) : nil,
+                   alignment: .bottom)
+            .clipped()
             if store.lineViewMode == .diagram {
                 LineDiagramContentView(lineKey: lineKey)
             } else {
@@ -525,13 +601,30 @@ struct StationsSearchHomeView: View {
                         }
                     }
                     .padding(.bottom, 24)
+                    .background(GeometryReader { geo in
+                        Color.clear.preference(
+                            key: LineStationsScrollOffsetKey.self,
+                            value: geo.frame(in: .named(LineStationsScrollSpace.name)).minY)
+                    })
                 }
+                .coordinateSpace(name: LineStationsScrollSpace.name)
                 .scrollDismissesKeyboard(.interactively)
             }
         }
         .background(pageBackground)
         .navigationTitle(info.map { e.lineName($0.name, $0.key) } ?? "")
         .navigationBarTitleDisplayMode(.inline)
+        .onPreferenceChange(LineStationsScrollOffsetKey.self) { minY in
+            let offset = -minY
+            if abs(offset - lineScrollOffset) >= 1 {
+                lineScrollOffset = offset
+            }
+        }
+        .onPreferenceChange(LineStationsHeaderHeightKey.self) { h in
+            if h > 0, abs(h - lineHeaderHeight) >= 0.5 {
+                lineHeaderHeight = h
+            }
+        }
     }
 
     // MARK: Cross-line station search (query non-empty)

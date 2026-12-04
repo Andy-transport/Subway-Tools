@@ -193,8 +193,11 @@ struct LineDiagramContentView: View {
         let line = store.lines.first(where: { $0.key == lineKey })
         return Group {
             if let line = line, store.dataReady {
+                // The direction picker lives in the Search
+                // page's collapsing header since 2026-12-04
+                // (user: 顶栏随滚动收起）; the banner stays
+                // pinned here above the diagram.
                 VStack(spacing: 0) {
-                    directionPicker(line)
                     banner(line)
                     diagram(line)
                 }
@@ -209,24 +212,6 @@ struct LineDiagramContentView: View {
         .background(colorScheme == .dark ? Color.black : Color.white)
         .onAppear { store.showLine(lineKey) }
         .onChange(of: lineKey) { store.showLine($0) }
-    }
-
-    // MARK: Direction picker
-
-    private func directionPicker(_ line: TransferEngine.TtLineInfo) -> some View {
-        Picker("", selection: $store.reversed) {
-            if line.loop {
-                Text(store.t("ld.inner")).tag(false)
-                Text(store.t("ld.outer")).tag(true)
-            } else {
-                Text(store.t("ld.to", ["name": store.terminusLabel(line.stations.last ?? "")])).tag(false)
-                Text(store.t("ld.to", ["name": store.terminusLabel(line.stations.first ?? "")])).tag(true)
-            }
-        }
-        .pickerStyle(.segmented)
-        .padding(.horizontal, 16)
-        .padding(.top, 10)
-        .padding(.bottom, 10)
     }
 
     // MARK: Banner （开往X → / To X on navy)
@@ -306,7 +291,16 @@ struct LineDiagramContentView: View {
                     }
                 }
                 .padding(.vertical, 8)
+                // Report the scroll offset so the Search
+                // page's header collapses as the diagram
+                // scrolls (user 2026-12-04).
+                .background(GeometryReader { g in
+                    Color.clear.preference(
+                        key: LineStationsScrollOffsetKey.self,
+                        value: g.frame(in: .named(LineStationsScrollSpace.name)).minY)
+                })
             }
+            .coordinateSpace(name: LineStationsScrollSpace.name)
             .onAppear {
                 if let origin = display.last {
                     proxy.scrollTo(origin, anchor: .bottom)
@@ -711,7 +705,16 @@ struct LineDiagramContentView: View {
                     }
                 }
                 .frame(width: geo.size.width, height: canvasH)
+                // Report the scroll offset so the Search
+                // page's header collapses as the ring
+                // scrolls (user 2026-12-04).
+                .background(GeometryReader { g in
+                    Color.clear.preference(
+                        key: LineStationsScrollOffsetKey.self,
+                        value: g.frame(in: .named(LineStationsScrollSpace.name)).minY)
+                })
             }
+            .coordinateSpace(name: LineStationsScrollSpace.name)
         }
     }
 

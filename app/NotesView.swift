@@ -759,13 +759,34 @@ final class NotesStore: ObservableObject {
     }
 }
 
+// Press-bounce feedback for the round glass buttons, matching the
+// editor back button: scale 0.88 + opacity 0.72 while pressed,
+// springy release (user 2026-12-04).
+private struct PressBounceModifier: ViewModifier {
+    @State private var pressed = false
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(pressed ? 0.88 : 1.0)
+            .opacity(pressed ? 0.72 : 1.0)
+            .animation(.spring(response: 0.22, dampingFraction: 0.62), value: pressed)
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { _ in pressed = true }
+                    .onEnded { _ in pressed = false }
+            )
+    }
+}
+
 // MARK: - Root view
 
 struct NotesRootView: View {
     @EnvironmentObject var store: NotesStore
     @Environment(\.colorScheme) private var colorScheme
     @State private var searchActive = false
+    @State private var backPressed = false
     @FocusState private var editorFocused: Bool
+    /// Measured gallery column width (drives the tall-card minimum height).
+    @State private var galleryColumnWidth: CGFloat = 172
 
     private var pageBackground: Color {
         colorScheme == .dark ? .black : .white
@@ -775,13 +796,21 @@ struct NotesRootView: View {
         ZStack(alignment: .bottom) {
             if store.editing {
                 editorScreen
+                    .transition(.asymmetric(
+                        insertion: .move(edge: .trailing).combined(with: .opacity),
+                        removal: .move(edge: .trailing).combined(with: .opacity)))
             } else {
                 historyScreen
+                    .transition(.asymmetric(
+                        insertion: .move(edge: .leading).combined(with: .opacity),
+                        removal: .move(edge: .leading).combined(with: .opacity)))
             }
             if !store.editing {
                 floatingButtons
+                    .transition(.opacity.combined(with: .move(edge: .bottom)))
             }
         }
+        .animation(.spring(response: 0.38, dampingFraction: 0.86), value: store.editing)
         .background(pageBackground)
     }
 
@@ -832,7 +861,10 @@ struct NotesRootView: View {
     private var editorHeader: some View {
         HStack(spacing: 10) {
             Button {
-                store.closeEditor()
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                withAnimation(.spring(response: 0.38, dampingFraction: 0.86)) {
+                    store.closeEditor()
+                }
             } label: {
                 Image(systemName: "chevron.left")
                     .font(.title2.weight(.semibold))
@@ -841,6 +873,14 @@ struct NotesRootView: View {
             .modifier(NativeGlassCircleButtonStyle())
             .controlSize(.large)
             .foregroundColor(.accentColor)
+            .scaleEffect(backPressed ? 0.88 : 1.0)
+            .opacity(backPressed ? 0.72 : 1.0)
+            .animation(.spring(response: 0.22, dampingFraction: 0.62), value: backPressed)
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { _ in backPressed = true }
+                    .onEnded { _ in backPressed = false }
+            )
             .accessibilityLabel(store.t("more.back"))
             Text(store.cityName)
                 .font(.title2.weight(.bold))
@@ -1019,8 +1059,11 @@ struct NotesRootView: View {
             } else {
                 HStack {
                     Button {
-                        searchActive.toggle()
-                        if !searchActive { store.historyQuery = "" }
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        withAnimation(.spring(response: 0.38, dampingFraction: 0.86)) {
+                            searchActive.toggle()
+                            if !searchActive { store.historyQuery = "" }
+                        }
                     } label: {
                         Image(systemName: "magnifyingglass")
                             .font(.title2.weight(.semibold))
@@ -1029,9 +1072,13 @@ struct NotesRootView: View {
                     .modifier(NativeGlassCircleButtonStyle())
                     .controlSize(.large)
                     .foregroundColor(.primary)
+                    .modifier(PressBounceModifier())
                     Spacer()
                     Button {
-                        store.newChain()
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        withAnimation(.spring(response: 0.38, dampingFraction: 0.86)) {
+                            store.newChain()
+                        }
                     } label: {
                         Image(systemName: "square.and.pencil")
                             .font(.title2.weight(.semibold))
@@ -1040,6 +1087,7 @@ struct NotesRootView: View {
                     .modifier(NativeGlassCircleButtonStyle())
                     .controlSize(.large)
                     .foregroundColor(.primary)
+                    .modifier(PressBounceModifier())
                     .accessibilityLabel(store.t("notes.new"))
                 }
             }
@@ -1071,6 +1119,22 @@ struct NotesRootView: View {
             .padding(.horizontal, 16)
             .padding(.top, 4)
             .padding(.bottom, 96)
+            .background(
+                GeometryReader { geo in
+                    Color.clear
+                        .onAppear { updateGalleryColumnWidth(geo.size.width) }
+                        .onChange(of: geo.size.width) { updateGalleryColumnWidth($0) }
+                }
+            )
+        }
+    }
+
+    /// Gallery column width from the measured row width (16pt side padding +
+    /// 14pt column spacing), used for the tall-card minimum height.
+    private func updateGalleryColumnWidth(_ totalWidth: CGFloat) {
+        let w = (totalWidth - 32 - 14) / 2
+        if w > 80, abs(w - galleryColumnWidth) > 0.5 {
+            galleryColumnWidth = w
         }
     }
 
@@ -1086,14 +1150,16 @@ struct NotesRootView: View {
         return cols
     }
 
-    // Apple Notes masonry: card height hugs its content (date + title lines +
-    // preview lines), so the two columns stagger instead of aligning in rows.
-    // This estimate only balances the columns; the card itself sizes to content.
+    // Apple Notes masonry with tall vertical cards: every card is at least
+    // column width × 1.35 high (content top-aligned, empty space below like
+    // Apple Notes), and longer previews grow the card past that minimum, so
+    // the two columns still stagger instead of aligning in rows.
+    // This estimate only balances the columns; the card sizes itself.
     private func estimatedCardHeight(_ chain: NoteChain) -> CGFloat {
         let titleLines = min(2, max(1, (cardTitle(chain).count + 9) / 10))
-        let previewLines = min(8, max(1, (chainText(chain).count + 11) / 12))
+        let previewLines = min(14, max(1, (chainText(chain).count + 11) / 12))
         let content = 30 + CGFloat(titleLines) * 22 + CGFloat(previewLines) * 20 + 32
-        return content + 14
+        return max(galleryColumnWidth * 1.35, content) + 14
     }
 
     @ViewBuilder
@@ -1117,11 +1183,11 @@ struct NotesRootView: View {
                 Text(chainText(chain))
                     .font(.subheadline)
                     .foregroundColor(.secondary)
-                    .lineLimit(8)
+                    .lineLimit(14)
                     .multilineTextAlignment(.leading)
             }
             .padding(16)
-            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .frame(maxWidth: .infinity, minHeight: galleryColumnWidth * 1.35, alignment: .topLeading)
             .modifier(NativeGlassCardBackground(cornerRadius: 28))
             .overlay(alignment: .topTrailing) {
                 if store.selecting {
@@ -1236,13 +1302,8 @@ struct NotesRootView: View {
 
     private var documentEditor: some View {
         ZStack(alignment: .topLeading) {
-            if store.editorText.isEmpty {
-                Text(store.t("notes.editorPh"))
-                    .font(.body)
-                    .foregroundColor(.secondary)
-                    .padding(.top, 8)
-                    .padding(.leading, 5)
-            }
+            // No placeholder text when empty (user
+            // 2026-12-04): the editor area stays blank.
             TextEditor(text: $store.editorText)
                 .font(.body)
                 .frame(minHeight: 170)
@@ -1321,7 +1382,10 @@ struct NotesRootView: View {
                 toolbarCapsule
                 Spacer(minLength: 0)
                 Button {
-                    store.newChain()
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    withAnimation(.spring(response: 0.38, dampingFraction: 0.86)) {
+                        store.newChain()
+                    }
                 } label: {
                     Image(systemName: "square.and.pencil")
                         .font(.title2.weight(.semibold))
@@ -1330,6 +1394,7 @@ struct NotesRootView: View {
                 .modifier(NativeGlassCircleButtonStyle())
                 .controlSize(.large)
                 .foregroundColor(.primary)
+                .modifier(PressBounceModifier())
                 .accessibilityLabel(store.t("notes.new"))
             }
         }
@@ -1348,11 +1413,16 @@ struct NotesRootView: View {
             }
             .buttonStyle(.plain)
             .foregroundColor(.primary)
-            if let e = store.engine, !store.editorText.isEmpty {
+            // Completion chips only while typing (keyboard
+            // up). In the non-editing state (keyboard down,
+            // results shown) the capsule keeps just the →
+            // button — chips floating over the result cards
+            // were a bug (user screenshot 2026-12-04).
+            if editorFocused, let e = store.engine, !store.editorText.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     suggestionChips(e)
                 }
-                .frame(maxWidth: editorFocused ? .infinity : 200)
+                .frame(maxWidth: .infinity)
             }
             if editorFocused {
                 Spacer(minLength: 8)
