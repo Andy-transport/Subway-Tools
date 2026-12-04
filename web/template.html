@@ -1034,9 +1034,9 @@
 		   blur always shows through).
 		   These rules must follow the background shorthands. */
 		.glass { background-color: rgba(255, 255, 255, var(--glass-general, 0)); }
-		html.dark .glass { background-color: rgba(28, 28, 30, var(--glass-general, 0)); }
+		html.dark .glass { background-color: rgba(142, 142, 147, var(--glass-general, 0)); }
 		#brandChip, #searchPill { background-color: rgba(255, 255, 255, var(--glass-query, 0)); }
-		html.dark #brandChip, html.dark #searchPill { background-color: rgba(28, 28, 30, var(--glass-query, 0)); }
+		html.dark #brandChip, html.dark #searchPill { background-color: rgba(142, 142, 147, var(--glass-query, 0)); }
 		.glass-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
 		.glass-lab { width: 72px; flex: none; font-size: 15px; }
 		.glass-slider { flex: 1; min-width: 0; accent-color: #007aff; }
@@ -2946,7 +2946,7 @@
 					<div class="trd-page-head"><button class="trd-back" @click="closeRouteDetail()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button><div class="trd-page-title">{{ t('trd.title') }}</div></div>
 					<div class="trd-page-scroll" id="trdScroll">
 						<div class="trd-summary">
-							<span id="structBtnSlot" v-if="routeStructStations.length"></span>
+							<span id="structBtnSlot" v-if="routeStructStations.length && showRouteStructBtn"></span>
 							<div class="ropt-time">{{ routeResult.depart }} → {{ routeResult.arrive }}<span>{{ t('tr.minutes', {n: routeResult.minutes}) }}</span></div>
 							<div class="ropt-meta"><span v-if="routeResult.fare != null">{{ fareRangeText(routeResult.fare) }} · </span>{{ t('tr.transfers', {n: routeResult.transfers}) }}<span v-if="routeResult.km != null"> · {{ t('tr.km', {n: routeResult.km}) }}</span></div>
 							<div class="ropt-opwarn" v-if="routeOpWarning(routeResult)">⚠ {{ routeOpWarning(routeResult) }}</div>
@@ -2986,7 +2986,7 @@
 
 			<div id="sheetBackdrop" v-show="showMore" @click="closeMore"></div>
 			<div id="moreSheet" class="glass glass-panel" :class="{ 'home-lock': showMore && !anySubViewOpen && !locPermHint && !homeOverflow, 'home-scroll': showMore && !anySubViewOpen && homeOverflow, 'profile-lock': showMore && showProfileSub && !profileOverflow, 'profile-scroll': showMore && showProfileSub && profileOverflow, 'sub-open': showMore && anySubViewOpen }" v-show="showMore">
-				<div class="more-main" v-show="!showCitySub && !showLangSub && !showWhatsNewSub && !showUpcomingSub && !showBriefingSub && !showAppearanceSub && !showGeneralSub && !showTrainSub && !showLocSub && !showAboutSub && !showProfileSub && !showRankingSub && !showFlowSub && !showTestSub && !showReservedSub && !showCommonCitySub && !showSiriSub && !showPrivacySub">
+				<div class="more-main" v-show="!showCitySub && !showLangSub && !showWhatsNewSub && !showUpcomingSub && !showBriefingSub && !showAppearanceSub && !showGeneralSub && !showTrainSub && !showLocSub && !showAboutSub && !showProfileSub && !showRankingSub && !showFlowSub && !showTestSub && !showReservedSub && !showCommonCitySub && !showSiriSub && !showPrivacySub && !showAgreementSub && !showSdkSub && !showDataSourcesSub && !showCopyrightSub">
 				<div class="more-title">{{ t('app.name') }}</div>
 				<!-- 26E117: the account (login) card is FIRST on the
 					 Settings home (user 2026-11-22), and the standalone
@@ -3029,6 +3029,7 @@
 					<div class="more-row" @click="openSubPage('showFlowSub'); flowSel = city"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_FLOW__*/" alt=""><span>{{ t('more.flow') }}</span><span class="more-chev">›</span></div>
 					<div class="more-row" @click="openSubPage('showBriefingSub')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_BRIEFING__*/" alt=""><span>{{ t('more.briefing') }}</span><span class="more-row-value">{{ briefingUpdated }}</span><span class="more-chev">›</span></div>
 					<div class="more-row" @click="openSubPage('showTrainSub'); loadTrains()"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_TRAINS__*/" alt=""><span>{{ t('more.trains') }}</span><span class="more-chev">›</span></div>
+					<div class="more-row" @click="openReserved"><img class="more-row-icon rsv-ic-l" src="data:image/png;base64,/*__SETICON_RESERVED__*/" alt=""><img class="more-row-icon rsv-ic-d" src="data:image/png;base64,/*__SETICON_RESERVED-DARK__*/" alt=""><span>{{ t('more.reserved') }}</span><span class="more-chev">›</span></div>
 					<div class="more-row" @click="openSubPage('showAboutSub')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_ABOUT__*/" alt=""><span>{{ t('more.about') }}</span><span class="more-chev">›</span></div>
 				</div>
 								</div>
@@ -3263,13 +3264,13 @@
 						 tap-to-reveal-build behaviour. -->
 					<div class="more-card">
 						<div class="more-row"><span>{{ t('app.name') }}</span></div>
-						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.1.0 (26A03)' : '1.1.0'}) }}</span></div>
+						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.1.0 (26A11)' : '1.1.0'}) }}</span></div>
 					</div>
 					<div class="more-card">
 						<div class="more-row" @click="openAppearance"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_APPEARANCE__*/" alt=""><span>{{ t('more.appearance') }}</span><span class="more-chev">›</span></div>
 						<div class="more-row"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_LANGUAGE__*/" alt=""><span>{{ t('more.lang') }}</span><span class="more-row-value">{{ langDisplayName }}</span></div>
 						<div class="more-row" @click="openSubPage('showSiriSub')"><img class="more-row-icon siri-ic-l" src="data:image/png;base64,/*__SETICON_SIRI__*/" alt=""><img class="more-row-icon siri-ic-d" src="data:image/png;base64,/*__SETICON_SIRI-DARK__*/" alt=""><span>{{ t('more.siri') }}</span><span class="more-chev">›</span></div>
-						<div class="more-row" @click="requestNotif"><span>{{ t('siri.notif') }}<span class="siri-row-sub">{{ t('siri.notif.desc') }}</span></span><span class="more-chev">›</span></div>
+						<div class="more-row" @click="requestNotif"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_LASTTRAIN__*/" alt=""><span>{{ t('siri.notif') }}</span><span class="more-chev">›</span></div>
 					</div>
 					<div class="more-section">{{ t('more.general') }}</div>
 					<div class="more-card">
@@ -3302,20 +3303,6 @@
 					<div class="more-card" v-if="!testTool">
 						<div class="more-row" @click="pickTestTool('vitool')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_TEST__*/" alt=""><span>{{ t('more.test') }}<span class="beta-badge">BETA</span></span><span class="more-chev">›</span></div>
 						<div class="more-row" @click="pickTestTool('rmp')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_RMP__*/" alt=""><span>RMP<span class="beta-badge">BETA</span></span><span class="more-chev">›</span></div>
-						<div class="more-row" @click="openReserved"><img class="more-row-icon rsv-ic-l" src="data:image/png;base64,/*__SETICON_RESERVED__*/" alt=""><img class="more-row-icon rsv-ic-d" src="data:image/png;base64,/*__SETICON_RESERVED-DARK__*/" alt=""><span>{{ t('more.reserved') }}<span class="beta-badge">BETA</span></span><span class="more-chev">›</span></div>
-					</div>
-					<div class="more-card" v-else-if="!testUnlocked">
-						<div class="more-row pw-back-row">
-							<span id="pwBackSlot" class="pw-back-slot"><button class="map-state-btn map-state-btn-cancel" v-if="!nativeApp" @click="cancelTestPw">{{ t('more.test.back') }}</button></span>
-						</div>
-						<div class="more-row">
-							<input class="test-pw-input" type="password" v-model="testPw" :placeholder="t('more.test.pw')" @keyup.enter="unlockTest">
-						</div>
-						<div class="more-row pw-btn-row">
-							<span id="pwCancelSlot" class="pw-btn-slot"><button class="map-state-btn map-state-btn-cancel" v-if="!nativeApp" @click="cancelTestPw">{{ t('native.cancel') }}</button></span>
-							<span id="pwOkSlot" class="pw-btn-slot"><button class="map-state-btn" v-if="!nativeApp" @click="unlockTest">{{ t('more.test.ok') }}</button></span>
-						</div>
-						<div class="more-loc-hint" v-if="testPwErr">{{ t('more.test.wrong') }}</div>
 					</div>
 					<iframe v-else class="test-frame" :src="testTool === 'rmp' ? 'https://railmapgen.org/?app=rmp' : 'https://centralgo.site/vitool/vitool.html'"></iframe>
 				</div>
@@ -3323,13 +3310,14 @@
 				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
 				<div class="more-sub" v-show="showReservedSub">
 					<div class="more-sub-head">
-						<button class="more-sub-back" @click="openSubPage('showTestSub')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
+						<button class="more-sub-back" @click="showReservedSub = false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
 						<div class="more-sub-title">{{ t('more.reserved') }}</div>
 					</div>
-					<div class="more-card">
+					<div class="more-up-note" v-if="city !== 'bj'">{{ t('rsv.bjOnly') }}</div>
+					<div class="more-card" v-if="city === 'bj'">
 						<div class="more-row"><input class="rsv-search-input" type="search" v-model="reservedQuery" :placeholder="t('rsv.searchPh')" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
 					</div>
-					<template v-for="g in reservedGroups" :key="g.lines">
+					<template v-if="city === 'bj'" v-for="g in reservedGroups" :key="g.lines">
 						<div class="more-section">{{ g.lines }}</div>
 						<div class="more-card">
 							<div class="rsv-item" v-for="e in g.items" :key="e.station + '|' + e.reserved">
@@ -3339,7 +3327,7 @@
 							</div>
 						</div>
 					</template>
-					<div class="more-up-note" v-if="reservedGroups.length === 0">{{ t('rsv.empty') }}</div>
+					<div class="more-up-note" v-if="city === 'bj' && reservedGroups.length === 0">{{ t('rsv.empty') }}</div>
 				</div>
 				</transition>
 				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
@@ -3365,6 +3353,50 @@
 					</div>
 					<div class="more-card">
 						<div class="more-row"><div class="privacy-body">{{ t('privacy.body') }}</div></div>
+					</div>
+				</div>
+				</transition>
+				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
+				<div class="more-sub" v-show="showAgreementSub">
+					<div class="more-sub-head">
+						<button class="more-sub-back" @click="openSubPage('showAboutSub')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
+						<div class="more-sub-title">{{ t('more.agreement') }}</div>
+					</div>
+					<div class="more-card">
+						<div class="more-row"><div class="privacy-body">{{ t('agreement.body') }}</div></div>
+					</div>
+				</div>
+				</transition>
+				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
+				<div class="more-sub" v-show="showSdkSub">
+					<div class="more-sub-head">
+						<button class="more-sub-back" @click="openSubPage('showAboutSub')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
+						<div class="more-sub-title">{{ t('more.sdkList') }}</div>
+					</div>
+					<div class="more-card">
+						<div class="more-row"><div class="privacy-body">{{ t('sdk.body') }}</div></div>
+					</div>
+				</div>
+				</transition>
+				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
+				<div class="more-sub" v-show="showDataSourcesSub">
+					<div class="more-sub-head">
+						<button class="more-sub-back" @click="openSubPage('showAboutSub')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
+						<div class="more-sub-title">{{ t('more.dataSources') }}</div>
+					</div>
+					<div class="more-card">
+						<div class="more-row"><div class="privacy-body">{{ t('datasources.body') }}</div></div>
+					</div>
+				</div>
+				</transition>
+				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
+				<div class="more-sub" v-show="showCopyrightSub">
+					<div class="more-sub-head">
+						<button class="more-sub-back" @click="openSubPage('showAboutSub')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
+						<div class="more-sub-title">{{ t('more.copyright') }}</div>
+					</div>
+					<div class="more-card">
+						<div class="more-row"><div class="privacy-body">{{ t('copyright.body') }}</div></div>
 					</div>
 				</div>
 				</transition>
@@ -3403,7 +3435,7 @@
 						<img class="more-about-icon" :src="appIconNow" alt="">
 						<div class="more-about-name">{{ t('app.name') }}</div>
 						<div class="more-about-tag">{{ t('more.about.desc') }}</div>
-						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.1.0 (26A03)' : '1.1.0'}) }}</div>
+						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.1.0 (26A11)' : '1.1.0'}) }}</div>
 					</div>
 					<div class="more-disclaimer">{{ t('more.about.disclaimer') }}</div>
 					<div class="more-card">
@@ -3412,6 +3444,12 @@
 						<div class="more-row" @click="aboutDouyin"><span>{{ t('more.about.compile') }}</span><span class="more-row-value">351453703</span><span class="more-chev">›</span></div>
 						<div class="more-row" @click="aboutDouyin2"><span>{{ t('more.about.test') }}</span><span class="more-row-value">xlcty199</span><span class="more-chev">›</span></div>
 						<div class="more-row" @click="aboutDouyin3"><span>{{ t('more.about.debug') }}</span><span class="more-row-value">75387112248</span><span class="more-chev">›</span></div>
+					</div>
+					<div class="more-card">
+						<div class="more-row" @click="openSubPage('showAgreementSub')"><span>{{ t('more.agreement') }}</span><span class="more-chev">›</span></div>
+						<div class="more-row" @click="openSubPage('showSdkSub')"><span>{{ t('more.sdkList') }}</span><span class="more-chev">›</span></div>
+						<div class="more-row" @click="openSubPage('showDataSourcesSub')"><span>{{ t('more.dataSources') }}</span><span class="more-chev">›</span></div>
+						<div class="more-row" @click="openSubPage('showCopyrightSub')"><span>{{ t('more.copyright') }}</span><span class="more-chev">›</span></div>
 					</div>
 				</div>
 				</transition>
@@ -3521,16 +3559,18 @@
 	<span id="mapSpinSlot" class="map-spin-slot"></span>
 	<div class="map-state-text" v-if="!nativeApp">{{ t('map.downloading') }}</div>
 </div>
-<!-- 26H04: current city's map deleted / never downloaded —
-     guide to Settings to download (2026-12-01 user: first open
-     downloads nothing; downloads happen only in Settings).
-     Native glass buttons over the slots; 取消 dismisses for
-     this map-tab visit only. -->
+<!-- 26H04 / 26A09: current city's map deleted / never
+     downloaded — prompt 「该线路图暂未下载，是否立即下载」
+     with 是/否 (2026-12-04 user). 是 downloads in place via
+     the existing ensureMap path (cellular/Wi-Fi gates apply)
+     and the map shows when it lands; 否 dismisses for this
+     map-tab visit only, leaving the blank page. Native
+     glass buttons over the slots. -->
 <div class="map-state" v-else-if="mapPromptShow">
 	<div class="map-state-text">{{ t('map.notDownloaded') }}</div>
 	<div class="map-prompt-btns">
-		<span id="mapConfirmSlot" class="map-prompt-slot"><button class="map-state-btn" v-if="!nativeApp" @click="goMapSettings">{{ t('map.loc.settings') }}</button></span>
-		<span id="mapCancelSlot" class="map-prompt-slot"><button class="map-state-btn map-state-btn-cancel" v-if="!nativeApp" @click="dismissMapPrompt">{{ t('native.cancel') }}</button></span>
+		<span id="mapConfirmSlot" class="map-prompt-slot"><button class="map-state-btn" v-if="!nativeApp" @click="downloadPromptMap">{{ t('map.yes') }}</button></span>
+		<span id="mapCancelSlot" class="map-prompt-slot"><button class="map-state-btn map-state-btn-cancel" v-if="!nativeApp" @click="dismissMapPrompt">{{ t('map.no') }}</button></span>
 	</div>
 </div>
 <span id="svgDiv" v-html="curr.svgDom"></span>
@@ -3564,7 +3604,40 @@
 // lang index: 0 = zh-Hans (Simplified, default), 1 = zh-Hant (Traditional), 2 = en (English).
 // zh-Hant values generated with OpenCC s2t (verified); en is hand-written.
 var I18N = {
-  'tab.transfer': ['换乘', '換乘', 'Transfer'],
+  'tab.transfer': ['乘车', '乘車', 'Ride'],
+  'tab.notes': ['备忘录', '備忘錄', 'Notes'],
+  'notes.from': ['起点', '起點', 'Start'],
+  'notes.via': ['途径站', '途經站', 'Via'],
+  'notes.to': ['终点', '終點', 'End'],
+  'notes.pickStation': ['选择车站', '選擇車站', 'Pick a Station'],
+  'notes.addVia': ['添加途径站', '添加途經站', 'Add Via Station'],
+  'notes.searchTrip': ['搜索行程', '搜尋行程', 'Search Trip'],
+  'notes.save': ['保存', '保存', 'Save'],
+  'notes.saved': ['已保存的行程', '已保存的行程', 'Saved Trips'],
+  'notes.emptySaved': ['暂无保存的行程', '暫無保存的行程', 'No saved trips yet'],
+  'notes.delete': ['删除', '刪除', 'Delete'],
+  'notes.leg': ['第{n}段', '第{n}段', 'Leg {n}'],
+  'notes.total': ['合计', '合計', 'Total'],
+  'notes.errIncomplete': ['请先输入至少两个车站', '請先輸入至少兩個車站', 'Enter at least two stations first'],
+  'notes.editorPh': ['输入站名链，如：3石佛营-14大望路-1国贸-10金台夕照-17永安里', '輸入站名鏈，如：3石佛營-14大望路-1國貿-10金台夕照-17永安里', 'Type a station chain, e.g. 3Shifoying-14Dawanglu-1Guomao-10Jintaixizhao-17Yonganli'],
+  'notes.errInvalidStation': ['「{name}」不存在，请检查站名', '「{name}」不存在，請檢查站名', '“{name}” is not a station in this city'],
+  'notes.errLineNotAtStation': ['「{station}」没有{line}，请检查', '「{station}」沒有{line}，請檢查', '{station} is not on {line}'],
+  'notes.errSame': ['相邻车站不能相同', '相鄰車站不能相同', 'Adjacent stations must differ'],
+  'notes.errNoRoute': ['{a} → {b} 没有可用路线', '{a} → {b} 沒有可用路線', 'No route from {a} to {b}'],
+  'notes.today': ['今天', '今天', 'Today'],
+  'notes.yesterday': ['昨天', '昨天', 'Yesterday'],
+  'notes.past7': ['过去7天', '過去7天', 'Previous 7 Days'],
+  'notes.past30': ['过去30天', '過去30天', 'Previous 30 Days'],
+  'notes.earlier': ['更早', '更早', 'Earlier'],
+  'notes.searchPh': ['搜索已保存的行程', '搜尋已保存的行程', 'Search saved trips'],
+  'notes.new': ['新建行程', '新建行程', 'New Trip'],
+  'notes.noMatch': ['没有匹配的行程', '沒有匹配的行程', 'No matching trips'],
+  'notes.grid': ['网格', '網格', 'Grid'],
+  'notes.list': ['列表', '列表', 'List'],
+  'notes.select': ['选择', '選擇', 'Select'],
+  'notes.selectedCount': ['已选{n}项', '已選{n}項', '{n} Selected'],
+  'notes.pickLine': ['选择线路', '選擇線路', 'Choose Line'],
+  'notes.errPinNoRoute': ['无法按{line}规划此段', '無法按{line}規劃此段', 'Cannot plan this leg via {line}'],
   'tab.map': ['线路图', '線路圖', 'Line Map'],
   'tab.stations': ['搜索', '搜索', 'Search'],
   'tab.timetable': ['时刻表', '時刻表', 'Timetable'],
@@ -3600,6 +3673,8 @@ var I18N = {
   'ld.inner': ['内环', '內環', 'Inner Loop'],
   'ld.outer': ['外环', '外環', 'Outer Loop'],
   'ld.pickLine': ['选择线路', '選擇線路', 'Select Line'],
+  'ld.viewList': ['列表', '列表', 'List'],
+  'ld.viewDiagram': ['通长', '通長', 'Diagram'],
   'map.verInfo': ['{c}地铁线网图 , {d} , {l}条线 {s}站', '{c}地鐵線網圖 , {d} , {l}條線 {s}站', '{c} Metro network map, {d}, {l} lines, {s} stations'],
   'map.type.track': ['配线图', '配線圖', 'Track Layout'],
   'map.type.line': ['线路图', '線路圖', 'Line Map'],
@@ -3609,8 +3684,10 @@ var I18N = {
   'map.download': ['下载', '下載', 'Download'],
   'map.delete': ['删除', '刪除', 'Delete'],
   'map.downloading': ['正在下载线路图…', '正在下載線路圖…', 'Downloading line map…'],
-  'map.notDownloaded': ['该城市线路图未下载，请到设置「切换城市」中下载', '該城市線路圖未下載，請到設定「切換城市」中下載', 'This city’s line map is not downloaded. Download it in Settings → Switch City'],
+  'map.notDownloaded': ['该线路图暂未下载，是否立即下载', '該線路圖暫未下載，是否立即下載', 'This line map isn’t downloaded yet. Download it now?'],
   'map.notDownloadedShort': ['未下载', '未下載', 'Not downloaded'],
+  'map.yes': ['是', '是', 'Yes'],
+  'map.no': ['否', '否', 'No'],
   'map.confirm': ['确认', '確認', 'Confirm'],
   'map.loading': ['加载中', '加載中', 'Loading'],
   'map.downloadingShort': ['下载中…', '下載中…', 'Downloading…'],
@@ -3622,6 +3699,7 @@ var I18N = {
   'more.cellular.desc': ['开启后，蜂窝网络下可直接下载线路图与结构图；关闭后仅在 Wi-Fi 下下载。', '開啟後，蜂窩網絡下可直接下載線路圖與結構圖；關閉後僅在 Wi-Fi 下下載。', 'When on, line maps and structure diagrams download over cellular; when off, they download on Wi-Fi only.'],
   'more.cellularDl': ['蜂窝数据下载', '蜂窩數據下載', 'Cellular downloads'],
   'more.wifiDl': ['无线局域网下载', '無線局域網下載', 'Wi-Fi downloads'],
+  'more.routeStructBtn': ['路线详情显示结构图按钮', '路線詳情顯示結構圖按鈕', 'Show layout button on route detail'],
   'more.download.desc': ['关闭后，对应网络下不会下载线路图与结构图。', '關閉後，對應網絡下不會下載線路圖與結構圖。', 'When off, line maps and structure diagrams will not download on that network.'],
   'map.wifiOff': ['已关闭无线局域网下载，请在设置中开启', '已關閉無線局域網下載，請在設定中開啟', 'Wi-Fi downloads are off — turn them on in Settings'],
   'map.retry': ['重试', '重試', 'Retry'],  'tr.applepay': ['Apple Pay', 'Apple Pay', 'Apple Pay'],
@@ -3634,7 +3712,7 @@ var I18N = {
   'tt.back': ['返回', '返回', 'Back'],
   'tt.stations': ['{n} 个车站', '{n} 個車站', '{n} stations'],
   'tt.loop': ['环线', '環線', 'Loop'],
-  'tt.to': ['往{d}', '往{d}', 'To {d}'],
+  'tt.to': ['开往{d}', '開往{d}', 'To {d}'],
   'tt.first': ['首班', '首班', 'First'],
   'tt.last': ['末班', '末班', 'Last'],
   'tt.next': ['下一班', '下一班', 'Next'],
@@ -3645,11 +3723,13 @@ var I18N = {
   'tt.nextNote': ['下一班时间为按首班车及假定间隔推算的预估值，请以车站显示为准。', '下一班時間為按首班車及假定間隔推算的預估值，請以車站顯示為準。', 'Next-train times are estimates from the first train and an assumed interval; please follow station displays.'],
   'tt.nextNote.event': ['如遇大型活动及天气临时调整，请查询官方信息。', '如遇大型活動及天氣臨時調整，請查詢官方資訊。', 'In case of temporary adjustments during major events or severe weather, please check official announcements.'],
   'tt.terminus': ['终点站', '終點站', 'Terminus'],
+  'tt.emptyOrigin': ['古城站始发空车', '古城站始發空車', 'Empty train from Gucheng'],
+  'tt.emptyOriginShort': ['始发空车', '始發空車', 'empty-origin train'],
   'tt.nodata': ['暂无数据', '暫無數據', 'No data'],
   'tt.note': ['周日–周四标准时刻表；周五、周六末班车可能延后。', '週日–週四標準時刻表；週五、週六末班車可能延後。', 'Sun–Thu standard timetable; Fri/Sat last trains may run later.'],
-  'tt.note.sy': ['沈阳为冬季时刻表（2026-11-01 至 2027-03-31），2027-04-01 起执行夏季时刻表。3号线甘官以东车站往李达方向末班为半程车，终点站甘官。', '瀋陽為冬季時刻表（2026-11-01 至 2027-03-31），2027-04-01 起執行夏季時刻表。3號線甘官以東車站往李達方向末班為半程車，終點站甘官。', 'Shenyang winter timetable (2026-11-01 to 2027-03-31); summer timetable from 2027-04-01. Line 3 stations east of Gangua: last trains toward Lida are short-turn, ending at Gangua.'],
+  'tt.note.sy': ['沈阳为冬季时刻表（2026-11-01 至 2027-03-31），2027-04-01 起执行夏季时刻表。3号线甘官以东车站开往李达方向末班为半程车，终点站甘官。', '瀋陽為冬季時刻表（2026-11-01 至 2027-03-31），2027-04-01 起執行夏季時刻表。3號線甘官以東車站開往李達方向末班為半程車，終點站甘官。', 'Shenyang winter timetable (2026-11-01 to 2027-03-31); summer timetable from 2027-04-01. Line 3 stations east of Gangua: last trains toward Lida are short-turn, ending at Gangua.'],
   'tt.note.hb': ['哈尔滨时刻表为估算值（首末班 05:30–22:30，按站间约 2 分钟推算），请以车站公布为准。', '哈爾濱時刻表為估算值（首末班 05:30–22:30，按站間約 2 分鐘推算），請以車站公佈為準。', 'Harbin timetable is estimated (first/last 05:30–22:30, ~2 min per stop). Please follow station notices.'],
-  'tt.note.dl': ['大连5号线时刻表为估算值（按站间距离推算），请以车站公布为准；3号线大连站往金石滩末班 19:30，往保税区末班 21:30。', '大連5號線時刻表為估算值（按站間距離推算），請以車站公佈為準；3號線大連站往金石灘末班 19:30，往保稅區末班 21:30。', 'Dalian Line 5 timetable is estimated (by inter-station distance). Please follow station notices. Line 3 from Dalian Station: last train to Jinshitan 19:30, to Baoshuiqu 21:30.'],
+  'tt.note.dl': ['大连5号线时刻表为估算值（按站间距离推算），请以车站公布为准；3号线大连站开往金石滩末班 19:30，开往保税区末班 21:30。', '大連5號線時刻表為估算值（按站間距離推算），請以車站公佈為準；3號線大連站開往金石灘末班 19:30，開往保稅區末班 21:30。', 'Dalian Line 5 timetable is estimated (by inter-station distance). Please follow station notices. Line 3 from Dalian Station: last train to Jinshitan 19:30, to Baoshuiqu 21:30.'],
   'tt.note.cq': ['首班车时间为估算（按末班车行车时间推算），15号线/璧铜线各站时间为估算；末班车及江跳线时间为官方时刻表。', '首班車時間為估算（按末班車行車時間推算），15號線/璧銅線各站時間為估算；末班車及江跳線時間為官方時刻表。', 'First trains are estimated (from last-train travel times); Line 15 / Bitong Line times are estimated. Last trains and the Jiangtiao Line are from the official timetable.'],
   'tt.note.cc': ['2、5号线为官方逐站时刻表；其余线路为估算值（首末班时间按官方公布，站间约 2 分钟推算；冬季时刻），请以车站公布为准。', '2、5號線為官方逐站時刻表；其餘線路為估算值（首末班時間按官方公佈，站間約 2 分鐘推算；冬季時刻），請以車站公佈為準。', 'Lines 2 and 5 use the official per-station timetable; other lines are estimated (official first/last times, ~2 min per stop; winter timetable). Please follow station notices.'],
   'tt.note.cd': ['全线时刻表为估算值（按官方公布的首末班时间，站间约 2 分钟推算；快线 18/19 号线与市域线 S3 的站间用时偏长，误差较大），请以车站公布为准。', '全線時刻表為估算值（按官方公佈的首末班時間，站間約 2 分鐘推算；快線 18/19 號線與市域線 S3 的站間用時偏長，誤差較大），請以車站公佈為準。', 'All times are estimated (official first/last times, ~2 min per stop; express Lines 18/19 and intercity Line S3 take longer per stop, so error is larger). Please follow station notices.'],
@@ -3683,6 +3763,8 @@ var I18N = {
   'tr.badge.early': ['早', '早', 'Fast'],
   'tr.badge.few': ['短', '短', 'Short'],
   'tr.badge.cheap': ['省', '省', 'Cheap'],
+  'tr.badge.first': ['首', '首', 'First'],
+  'tr.badge.last': ['末', '末', 'Last'],
   'tr.fare.est': ['¥{n}', '¥{n}', '¥{n}'],
   'tr.fare.cont': ['票价连续计费', '票價連續計費', 'Continuous fare'],
   'tr.fare.nocont': ['票价不连续计费', '票價不連續計費', 'Non-continuous fare'],
@@ -3693,6 +3775,8 @@ var I18N = {
   'tr.virtual': ['虚拟换乘 · 出站步行{dist}', '虛擬換乘 · 出站步行{dist}', 'Virtual transfer · exit and walk {dist}'],
   'tr.virtualOut': ['出闸换乘', '出閘換乘', 'Out-of-gate transfer'],
   'trd.title': ['路线详情', '路線詳情', 'Route Details'],
+  'trd.viewRoute': ['线路图', '線路圖', 'Line Map'],
+  'trd.viewMap': ['地图', '地圖', 'Map'],
   'wn.title': ['更新内容', '更新內容', 'What’s New'],
   'wn.confirm': ['知道了', '知道了', 'Got It'],
   'trip.start': ['开始行程', '開始行程', 'Start Trip'],
@@ -3885,6 +3969,8 @@ var I18N = {
   'more.glass.tab': ['底栏', '底欄', 'Tab Bar'],
   'more.glass.general': ['通用', '通用', 'General'],
   'more.glass.query': ['线路查询', '路線查詢', 'Route Query'],
+  'more.glass.pickPhoto': ['从相册选择', '從相簿選擇', 'Choose from Photos'],
+  'more.glass.restorePhoto': ['恢复默认', '恢復預設', 'Restore Default'],
   'more.glass.hint': ['数值越大越不透明；「总」同时调整下面三项', '數值越大越不透明；「總」同時調整下面三項', 'Higher means more opaque; All adjusts the three below together'],
   'more.glass.liquid': ['液态玻璃效果', '液態玻璃效果', 'Liquid glass effect'],
   'more.glass.liquid.desc': ['打开后卡片与底栏使用磨砂玻璃效果，关闭则为普通不透明样式', '打開後卡片與底欄使用磨砂玻璃效果，關閉則為普通不透明樣式', 'When on, cards and the tab bar use frosted glass; when off, plain opaque styles'],
@@ -3918,12 +4004,21 @@ var I18N = {
   'siri.lineMap.p': ['打开线路图', '打開線路圖', 'Open the line map'],
   'siri.diagram': ['打开车站结构图', '打開車站結構圖', 'Station Diagram'],
   'siri.diagram.p': ['城轨通打开望京西结构图', '城軌通打開望京西結構圖', '城轨通, open the Wangjingxi diagram'],
-  'siri.notif': ['开启末班车通知', '開啟末班車通知', 'Enable last-train notifications'],
+  'siri.notif': ['末班车通知', '末班車通知', 'Last-train notifications'],
   'siri.notif.desc': ['查末班车后通知还剩几分钟，临近发车再提醒一次', '查末班車後通知還剩幾分鐘，臨近發車再提醒一次', 'After a last-train query, get the minutes remaining and a reminder before departure'],
+  'siri.notif.current': ['开往{dir} · 末班 {time}', '開往{dir} · 末班 {time}', 'To {dir} · last train {time}'],
   'tt.countdown': ['末班车倒计时', '末班車倒計時', 'Last train countdown'],
-  'tt.countdownTo': ['往{d} · 还剩 {t}', '往{d} · 還剩 {t}', 'To {d} · {t} left'],
+  'tt.countdownTo': ['开往{d} · 还剩 {t}', '開往{d} · 還剩 {t}', 'To {d} · {t} left'],
   'more.privacy': ['隐私政策', '隱私政策', 'Privacy Policy'],
-  'privacy.body': ['城轨通隐私政策\n\n更新日期：2026年12月1日\n\n1. 本地数据\n城轨通不收集、不上传您的个人信息。登录资料（头像、昵称、自动生成的 ID、登录日期）只保存在您的设备上，不经过任何服务器。搜索历史、常用城市、下载的线路图和各项设置同样只保存在本机；清除缓存或卸载 App 即可删除。\n\n2. 定位\n定位仅用于「附近车站」和最近车站查询（包括 Siri 与快捷指令），位置在本机计算，不会上传。「车站地图」使用 Apple 地图显示底图，线路与车站由 App 在本机绘制。您可以随时在系统设置中关闭定位权限。\n\n3. 数据更新\n线路、时刻表、线路图、车站结构图、客流、信息简报等公开数据通过 GitHub / jsDelivr 下载更新，请求中不包含您的个人信息。\n\n4. 通知\n末班车通知和行程到达提醒为本地通知，由您的设备按时刻表生成，不经过服务器，也没有远程推送；末班车通知可在设置「通用」中关闭。\n\n5. Siri 与快捷指令\nSiri 指令中的站名在本机匹配，行程信息只在本机显示（包括灵动岛），不会上传。\n\n6. 第三方服务\nApp 内的外部链接和工具箱网页工具（如中国铁路、航空公司、设计工具、RMP 等）打开后，适用其各自的隐私政策；导出文件只保存在您的设备上。\n\n7. 变更\n本政策如有更新，会在新版 App 中公布；重大变更会再次请您确认。', '城軌通隱私政策\n\n更新日期：2026年12月1日\n\n1. 本地資料\n城軌通不收集、不上傳您的個人資訊。登入資料（頭像、暱稱、自動生成的 ID、登入日期）只保存在您的裝置上，不經過任何伺服器。搜尋歷史、常用城市、下載的線路圖和各項設定同樣只保存在本機；清除快取或解除安裝 App 即可刪除。\n\n2. 定位\n定位僅用於「附近車站」和最近車站查詢（包括 Siri 與快捷指令），位置在本機計算，不會上傳。「車站地圖」使用 Apple 地圖顯示底圖，線路與車站由 App 在本機繪製。您可以隨時在系統設定中關閉定位權限。\n\n3. 資料更新\n線路、時刻表、線路圖、車站結構圖、客流、資訊簡報等公開資料透過 GitHub / jsDelivr 下載更新，請求中不包含您的個人資訊。\n\n4. 通知\n末班車通知和行程到達提醒為本地通知，由您的裝置按時刻表生成，不經過伺服器，也沒有遠端推播；末班車通知可在設定「通用」中關閉。\n\n5. Siri 與快捷指令\nSiri 指令中的站名在本機比對，行程資訊只在本機顯示（包括靈動島），不會上傳。\n\n6. 第三方服務\nApp 內的外部連結和工具箱網頁工具（如中國鐵路、航空公司、設計工具、RMP 等）開啟後，適用其各自的隱私政策；匯出檔案只保存在您的裝置上。\n\n7. 變更\n本政策如有更新，會在新版 App 中公布；重大變更會再次請您確認。', '城轨通 Privacy Policy\n\nUpdated: December 1, 2026\n\n1. On-device data\n城轨通 does not collect or upload your personal information. Sign-in details (avatar, nickname, auto-generated ID, sign-in date) stay on your device and never pass through a server. Search history, common cities, downloaded line maps and settings are also stored only on-device; clear the cache or delete the app to remove them.\n\n2. Location\nLocation is used only for nearby-station features (including Siri and Shortcuts) and is computed on-device, never uploaded. The Station Map uses Apple Maps for the base map; lines and stations are drawn on-device by the app. You can turn it off anytime in system Settings.\n\n3. Data updates\nPublic data such as lines, timetables, line maps, station diagrams, ridership and the information briefing is downloaded from GitHub / jsDelivr; requests contain no personal information.\n\n4. Notifications\nLast-train notifications and trip-arrival reminders are local notifications generated on your device from the timetable. No server is involved and there is no remote push; last-train notifications can be turned off in General settings.\n\n5. Siri & Shortcuts\nStation names in Siri commands are matched on-device, and trip information is shown only on your device (including the Dynamic Island). Nothing is uploaded.\n\n6. Third-party services\nExternal links and toolbox web tools in the app (such as China Railway, airlines, design tools and RMP) are governed by their own privacy policies once opened. Exported files stay on your device.\n\n7. Changes\nUpdates to this policy will be published in new app versions; major changes will ask for your confirmation again.'],
+  'privacy.body': ['城轨通隐私政策\n\n更新日期：2026年12月1日\n\n1. 本地数据\n城轨通不收集、不上传您的个人信息。登录资料（头像、昵称、自动生成的 ID、登录日期）只保存在您的设备上，不经过任何服务器。搜索历史、常用城市、下载的线路图和各项设置同样只保存在本机；清除缓存或卸载 App 即可删除。\n\n2. 定位\n定位仅用于「附近车站」和最近车站查询（包括 Siri 与快捷指令），位置在本机计算，不会上传。「车站地图」使用 Apple 地图显示底图，线路与车站由 App 在本机绘制。您可以随时在系统设置中关闭定位权限。\n\n3. 数据更新\n线路、时刻表、线路图、车站结构图、客流、信息简报等公开数据通过 GitHub / jsDelivr 下载更新，请求中不包含您的个人信息。\n\n4. 通知\n末班车通知和行程到达提醒为本地通知，由您的设备按时刻表生成，不经过服务器，也没有远程推送；末班车通知可在设置「通用」中关闭。\n\n5. Siri、快捷指令与小组件\nSiri 指令中的站名在本机匹配，行程信息只在本机显示（包括灵动岛），不会上传。桌面小组件只读取本机保存的车站与时刻表数据并在本机显示，不联网、不上传。\n\n6. 第三方服务\nApp 内的外部链接和工具箱网页工具（如中国铁路、航空公司、设计工具、RMP 等）打开后，适用其各自的隐私政策；导出文件只保存在您的设备上。\n\n7. 变更\n本政策如有更新，会在新版 App 中公布；重大变更会再次请您确认。', '城軌通隱私政策\n\n更新日期：2026年12月1日\n\n1. 本地資料\n城軌通不收集、不上傳您的個人資訊。登入資料（頭像、暱稱、自動生成的 ID、登入日期）只保存在您的裝置上，不經過任何伺服器。搜尋歷史、常用城市、下載的線路圖和各項設定同樣只保存在本機；清除快取或解除安裝 App 即可刪除。\n\n2. 定位\n定位僅用於「附近車站」和最近車站查詢（包括 Siri 與快捷指令），位置在本機計算，不會上傳。「車站地圖」使用 Apple 地圖顯示底圖，線路與車站由 App 在本機繪製。您可以隨時在系統設定中關閉定位權限。\n\n3. 資料更新\n線路、時刻表、線路圖、車站結構圖、客流、資訊簡報等公開資料透過 GitHub / jsDelivr 下載更新，請求中不包含您的個人資訊。\n\n4. 通知\n末班車通知和行程到達提醒為本地通知，由您的裝置按時刻表生成，不經過伺服器，也沒有遠端推播；末班車通知可在設定「通用」中關閉。\n\n5. Siri、快捷指令與小組件\nSiri 指令中的站名在本機比對，行程資訊只在本機顯示（包括靈動島），不會上傳。桌面小組件只讀取本機保存的車站與時刻表資料並在本機顯示，不聯網、不上傳。\n\n6. 第三方服務\nApp 內的外部連結和工具箱網頁工具（如中國鐵路、航空公司、設計工具、RMP 等）開啟後，適用其各自的隱私政策；匯出檔案只保存在您的裝置上。\n\n7. 變更\n本政策如有更新，會在新版 App 中公布；重大變更會再次請您確認。', '城轨通 Privacy Policy\n\nUpdated: December 1, 2026\n\n1. On-device data\n城轨通 does not collect or upload your personal information. Sign-in details (avatar, nickname, auto-generated ID, sign-in date) stay on your device and never pass through a server. Search history, common cities, downloaded line maps and settings are also stored only on-device; clear the cache or delete the app to remove them.\n\n2. Location\nLocation is used only for nearby-station features (including Siri and Shortcuts) and is computed on-device, never uploaded. The Station Map uses Apple Maps for the base map; lines and stations are drawn on-device by the app. You can turn it off anytime in system Settings.\n\n3. Data updates\nPublic data such as lines, timetables, line maps, station diagrams, ridership and the information briefing is downloaded from GitHub / jsDelivr; requests contain no personal information.\n\n4. Notifications\nLast-train notifications and trip-arrival reminders are local notifications generated on your device from the timetable. No server is involved and there is no remote push; last-train notifications can be turned off in General settings.\n\n5. Siri, Shortcuts & Widgets\nStation names in Siri commands are matched on-device, and trip information is shown only on your device (including the Dynamic Island). Nothing is uploaded. Home-screen widgets only read the station and timetable data stored on your device and display it on-device; they do not connect to the network or upload anything.\n\n6. Third-party services\nExternal links and toolbox web tools in the app (such as China Railway, airlines, design tools and RMP) are governed by their own privacy policies once opened. Exported files stay on your device.\n\n7. Changes\nUpdates to this policy will be published in new app versions; major changes will ask for your confirmation again.'],
+  'more.agreement': ['用户协议', '用戶協議', 'User Agreement'],
+  'agreement.body': ['城轨通用户协议\n\n更新日期：2026年12月4日\n\n1. 服务说明\n城轨通是一款免费的城市轨道交通信息查询工具，提供线路与车站查询、首末班车与时刻表、换乘路线规划、票价参考、客流数据、车型资料等信息服务。下载、安装或使用本 App，即表示您同意本协议。\n\n2. 数据仅供参考\n本 App 中的时刻表、首末班车、票价、客流、运营信息等均整理自公开信息，仅供出行参考，不构成运营承诺。实际运营安排（包括临时调整、停运与票价）以各城市轨道交通运营方的官方发布为准。因数据误差或运营调整造成的行程延误等损失，本 App 不承担责任。\n\n3. 使用规范\n请勿以任何方式干扰本 App 的正常运行，包括批量抓取数据、绕过限制、传播误导性信息；请勿将本 App 的数据用于违法用途，或冒充官方发布。\n\n4. 服务变更\n本 App 的功能与数据可能随版本更新而调整、增加或停止，重要变更会在新版 App 的更新说明中公布。\n\n5. 非官方说明\n本 App 为个人开发的非官方工具，与各城市轨道交通运营方无隶属关系。线路徽章、站名等标识归其权利方所有，详见「版权说明」。\n\n6. 协议更新\n本协议如有更新，会在新版 App 中公布；继续使用即表示接受更新后的协议。', '城軌通用戶協議\n\n更新日期：2026年12月4日\n\n1. 服務說明\n城軌通是一款免費的城市軌道交通資訊查詢工具，提供線路與車站查詢、首末班車與時刻表、換乘路線規劃、票價參考、客流資料、車型資料等資訊服務。下載、安裝或使用本 App，即表示您同意本協議。\n\n2. 資料僅供參考\n本 App 中的時刻表、首末班車、票價、客流、營運資訊等均整理自公開資訊，僅供出行參考，不構成營運承諾。實際營運安排（包括臨時調整、停運與票價）以各城市軌道交通營運方的官方發布為準。因資料誤差或營運調整造成的行程延誤等損失，本 App 不承擔責任。\n\n3. 使用規範\n請勿以任何方式干擾本 App 的正常運行，包括批量抓取資料、繞過限制、傳播誤導性資訊；請勿將本 App 的資料用於違法用途，或冒充官方發布。\n\n4. 服務變更\n本 App 的功能與資料可能隨版本更新而調整、增加或停止，重要變更會在新版 App 的更新說明中公布。\n\n5. 非官方說明\n本 App 為個人開發的非官方工具，與各城市軌道交通營運方無隸屬關係。線路徽章、站名等標識歸其權利方所有，詳見「版權說明」。\n\n6. 協議更新\n本協議如有更新，會在新版 App 中公布；繼續使用即表示接受更新後的協議。', '城轨通 User Agreement\n\nUpdated: December 4, 2026\n\n1. About the service\n城轨通 is a free urban rail transit information tool. It provides line and station lookup, first/last trains and timetables, transfer route planning, fare references, ridership data, and rolling-stock information. By downloading, installing, or using this app, you agree to this agreement.\n\n2. Information only\nTimetables, first/last trains, fares, ridership, and service information in this app are compiled from public information and are provided for reference only. They are not a service commitment. Actual operations (including temporary adjustments, suspensions, and fares) are subject to the official announcements of each city\'s rail transit operator. This app is not liable for losses such as trip delays caused by data errors or service changes.\n\n3. Acceptable use\nDo not interfere with the normal operation of this app in any way, including bulk scraping, bypassing restrictions, or spreading misleading information. Do not use this app\'s data for unlawful purposes or present it as an official release.\n\n4. Service changes\nFeatures and data may be adjusted, added, or discontinued with app updates. Major changes will be announced in the release notes of new versions.\n\n5. Unofficial app\nThis app is an unofficial tool developed by an individual and is not affiliated with any city\'s rail transit operator. Line badges, station names, and other marks belong to their respective owners; see the Copyright notice.\n\n6. Updates to this agreement\nUpdates to this agreement will be published in new app versions. Continued use means you accept the updated agreement.'],
+  'more.sdkList': ['第三方 SDK 与服务清单', '第三方 SDK 與服務清單', 'Third-Party SDKs & Services'],
+  'sdk.body': ['城轨通第三方 SDK 与服务清单\n\n更新日期：2026年12月4日\n\n1. Apple MapKit（iOS 系统服务）\n「车站地图」的底图由 Apple 地图（MapKit）提供，属于 iOS 系统服务，不是第三方 SDK 集成。线路与车站由本 App 在本机绘制。地图数据适用 Apple 的服务条款与隐私政策。\n\n2. GitHub 与 jsDelivr（数据分发）\n线路、时刻表、线路图、车站结构图、客流、信息简报等公开数据文件通过 GitHub 仓库与 jsDelivr CDN 下载更新。请求仅为静态文件下载，不包含您的个人信息；本 App 没有自有服务器。\n\n3. Apple Pay（系统支付入口）\n换乘页中的 Apple Pay 仅为系统支付入口跳转（打开系统钱包等界面）。本 App 不处理、不接触任何支付信息，也不提供购票服务。\n\n4. 未集成的服务\n本 App 未集成高德地图等任何第三方地图 SDK，未集成广告 SDK、统计分析 SDK 或远程推送 SDK。末班车通知与行程提醒均为设备本地通知。\n\n5. 外部链接与工具箱\nApp 内的外部链接（如中国铁路、航空公司等）与工具箱网页工具打开后，适用其各自的服务条款与隐私政策，本 App 不对其内容负责。', '城軌通第三方 SDK 與服務清單\n\n更新日期：2026年12月4日\n\n1. Apple MapKit（iOS 系統服務）\n「車站地圖」的底圖由 Apple 地圖（MapKit）提供，屬於 iOS 系統服務，不是第三方 SDK 集成。線路與車站由本 App 在本機繪製。地圖資料適用 Apple 的服務條款與隱私政策。\n\n2. GitHub 與 jsDelivr（資料分發）\n線路、時刻表、線路圖、車站結構圖、客流、資訊簡報等公開資料檔案透過 GitHub 倉庫與 jsDelivr CDN 下載更新。請求僅為靜態檔案下載，不包含您的個人資訊；本 App 沒有自有伺服器。\n\n3. Apple Pay（系統支付入口）\n換乘頁中的 Apple Pay 僅為系統支付入口跳轉（開啟系統錢包等介面）。本 App 不處理、不接觸任何支付資訊，也不提供購票服務。\n\n4. 未集成的服務\n本 App 未集成高德地圖等任何第三方地圖 SDK，未集成廣告 SDK、統計分析 SDK 或遠端推播 SDK。末班車通知與行程提醒均為裝置本地通知。\n\n5. 外部連結與工具箱\nApp 內的外部連結（如中國鐵路、航空公司等）與工具箱網頁工具開啟後，適用其各自的服務條款與隱私政策，本 App 不對其內容負責。', '城轨通 Third-Party SDKs & Services\n\nUpdated: December 4, 2026\n\n1. Apple MapKit (iOS system service)\nThe base map in the Station Map is provided by Apple Maps (MapKit), an iOS system service — not a third-party SDK integration. Lines and stations are drawn on-device by this app. Map data is subject to Apple\'s terms of service and privacy policy.\n\n2. GitHub & jsDelivr (data distribution)\nPublic data files such as lines, timetables, line maps, station diagrams, ridership, and the information briefing are downloaded from a GitHub repository via the jsDelivr CDN. Requests are static file downloads only and contain no personal information. This app has no server of its own.\n\n3. Apple Pay (system payment entry)\nApple Pay on the transfer page is only a shortcut to the system payment entry (such as opening Wallet). This app does not process or access any payment information and does not sell tickets.\n\n4. Services not integrated\nThis app does not integrate any third-party map SDK (such as Amap), any advertising SDK, analytics SDK, or remote-push SDK. Last-train notifications and trip reminders are local notifications generated on your device.\n\n5. External links & toolbox\nExternal links in the app (such as China Railway and airlines) and toolbox web tools are governed by their own terms and privacy policies once opened. This app is not responsible for their content.'],
+  'more.dataSources': ['数据来源说明', '資料來源說明', 'Data Sources'],
+  'datasources.body': ['城轨通数据来源说明\n\n更新日期：2026年12月4日\n\n1. 线路与车站数据\n线路、车站、换乘关系、站间距等数据整理自各城市轨道交通运营方公开信息。\n\n2. 时刻表与首末班车\n首末班车与时刻表来自运营方公开信息（如北京地铁、京港地铁等官方发布）。部分城市仅有首末班车数据，全天时刻表以运营方公开内容为准。\n\n3. 票价\n票价按各城市公开的计价规则计算，仅供参考；实际票价以运营方与售票渠道为准。\n\n4. 客流数据\n客流数据来自各城市官方发布（如北京轨指中心等），经整理后展示。\n\n5. 车型资料\n车型检索中的车辆资料来自公开车辆资料站点，打开后适用其各自条款。\n\n6. 数据更新方式\n公开数据文件通过 GitHub 仓库与 jsDelivr CDN 更新。App 会在联网时下载最新数据；无网络时使用本机已下载的数据。\n\n7. 估算数据标注\n部分数据为估算值（如按站间距估算的距离、无全天时刻表城市的下一班车预估），界面会以「预计」「预估」等字样标注，请以官方信息为准。', '城軌通資料來源說明\n\n更新日期：2026年12月4日\n\n1. 線路與車站資料\n線路、車站、換乘關係、站間距等資料整理自各城市軌道交通營運方公開資訊。\n\n2. 時刻表與首末班車\n首末班車與時刻表來自營運方公開資訊（如北京地鐵、京港地鐵等官方發布）。部分城市僅有首末班車資料，全天時刻表以營運方公開內容為準。\n\n3. 票價\n票價按各城市公開的計價規則計算，僅供參考；實際票價以營運方與售票渠道為準。\n\n4. 客流資料\n客流資料來自各城市官方發布（如北京軌指中心等），經整理後展示。\n\n5. 車型資料\n車型檢索中的車輛資料來自公開車輛資料站點，開啟後適用其各自條款。\n\n6. 資料更新方式\n公開資料檔案透過 GitHub 倉庫與 jsDelivr CDN 更新。App 會在聯網時下載最新資料；無網絡時使用本機已下載的資料。\n\n7. 估算資料標註\n部分資料為估算值（如按站間距估算的距離、無全天時刻表城市的下一班車預估），介面會以「預計」「預估」等字樣標註，請以官方資訊為準。', '城轨通 Data Sources\n\nUpdated: December 4, 2026\n\n1. Line and station data\nLines, stations, transfer connections, and station spacing are compiled from information published by each city\'s rail transit operator.\n\n2. Timetables and first/last trains\nFirst/last trains and timetables come from operator-published information (such as official releases by Beijing Subway, MTR Beijing, and others). Some cities have first/last train data only; full-day timetables follow the operators\' published content.\n\n3. Fares\nFares are calculated from each city\'s published fare rules and are for reference only. Actual fares are subject to the operator and ticketing channels.\n\n4. Ridership data\nRidership figures come from official releases in each city (such as Beijing\'s rail transit command center) and are shown after compilation.\n\n5. Rolling-stock information\nVehicle information in the train search comes from public rolling-stock reference sites and is subject to their terms once opened.\n\n6. How data updates\nPublic data files are updated through a GitHub repository and the jsDelivr CDN. The app downloads the latest data when online and uses on-device data when offline.\n\n7. Estimated data\nSome values are estimates (such as distances estimated from station spacing, or next-train estimates for cities without full-day timetables). These are labeled as estimates in the interface; please rely on official information.'],
+  'more.copyright': ['版权说明', '版權說明', 'Copyright'],
+  'copyright.body': ['城轨通版权说明\n\n更新日期：2026年12月4日\n\n1. 非官方工具\n本 App 为个人开发的非官方信息查询工具，与各城市轨道交通运营方无隶属或授权关系。\n\n2. 标识与名称\n线路徽章、线路名称、车站名称等为各运营方的标识与名称，本 App 仅用于信息展示与查询识别，不主张任何权利。\n\n3. 车站结构图\n车站结构图来自运营方公开渠道（如京港地铁）与网络平台公开图片，仅供查询参考。如权利方认为展示不当，请联系开发者删除。\n\n4. 线路图\n线路图为基于公开线路信息绘制的示意图，仅供出行参考。\n\n5. 字体与图标\n界面文字使用系统字体。App 图标与部分界面图标为开发者自制或经授权使用。\n\n6. 本 App 内容\n本 App 的程序与原创内容版权归开发者所有，未经许可不得复制、分发或用于商业用途。', '城軌通版權說明\n\n更新日期：2026年12月4日\n\n1. 非官方工具\n本 App 為個人開發的非官方資訊查詢工具，與各城市軌道交通營運方無隸屬或授權關係。\n\n2. 標識與名稱\n線路徽章、線路名稱、車站名稱等為各營運方的標識與名稱，本 App 僅用於資訊展示與查詢識別，不主張任何權利。\n\n3. 車站結構圖\n車站結構圖來自營運方公開渠道（如京港地鐵）與網絡平台公開圖片，僅供查詢參考。如權利方認為展示不當，請聯繫開發者刪除。\n\n4. 線路圖\n線路圖為基於公開線路資訊繪製的示意圖，僅供出行參考。\n\n5. 字體與圖標\n介面文字使用系統字體。App 圖標與部分介面圖標為開發者自製或經授權使用。\n\n6. 本 App 內容\n本 App 的程式與原創內容版權歸開發者所有，未經許可不得複製、分發或用於商業用途。', '城轨通 Copyright Notice\n\nUpdated: December 4, 2026\n\n1. Unofficial app\nThis app is an unofficial information tool developed by an individual. It is not affiliated with or endorsed by any city\'s rail transit operator.\n\n2. Marks and names\nLine badges, line names, station names, and similar marks belong to their respective operators. They are used in this app only for information display and identification; no rights are claimed.\n\n3. Station diagrams\nStation structure diagrams come from operators\' public channels (such as MTR Beijing) and publicly posted images on online platforms, and are shown for reference only. Rights holders who object to any display may contact the developer for removal.\n\n4. Line maps\nLine maps are schematic diagrams drawn from publicly available line information and are for travel reference only.\n\n5. Fonts and icons\nInterface text uses system fonts. The app icon and some interface icons are the developer\'s own work or used with permission.\n\n6. This app\'s content\nThe program and original content of this app are copyrighted by the developer. They may not be copied, distributed, or used commercially without permission.'],
   'privacy.consent.agree': ['同意并继续', '同意並繼續', 'Agree & Continue'],
   'privacy.consent.disagree': ['不同意', '不同意', 'Disagree'],
   'privacy.consent.exitHint': ['不同意将无法使用城轨通，您可以退出 App。', '不同意將無法使用城軌通，您可以退出 App。', 'If you disagree, you cannot use 城轨通. You may quit the app.'],
@@ -3938,6 +4033,7 @@ var I18N = {
   'rsv.searchPh': ['搜索车站、预留线路或状态', '搜尋車站、預留路線或狀態', 'Search station, reserved line or status'],
   'rsv.location': ['预留位置', '預留位置', 'Location'],
   'rsv.status': ['状态', '狀態', 'Status'],
+  'rsv.bjOnly': ['目前该功能仅支持北京', '目前該功能僅支持北京', 'This feature currently supports Beijing only'],
   'rsv.empty': ['没有找到匹配的预留记录', '沒有找到匹配的預留記錄', 'No matching reserved records'],
   'rsv.section': ['预留结构', '預留結構', 'Reserved structure'],
   'more.appearance': ['外观', '外觀', 'Appearance'],
@@ -4012,9 +4108,17 @@ var I18N = {
   'more.structure': ['车站结构', '車站結構', 'Station Structure'],
   'more.trains.ph': ['输入城市名、列车型号或线路（如沈阳地铁1号线）', '輸入城市名、列車型號或線路（如瀋陽地鐵1號線）', 'Enter a city, train model or line (e.g. Shenyang Metro Line 1)'],
   'more.trains.hint': ['输入城市名（如北京）、列车型号（如 DKZ4）或线路（如沈阳地铁1号线）进行搜索。', '輸入城市名（如北京）、列車型號（如 DKZ4）或線路（如瀋陽地鐵1號線）進行搜尋。', 'Enter a city (e.g. Beijing), a train model (e.g. DKZ4) or a line (e.g. Shenyang Metro Line 1) to search.'],
-  'more.trains.none': ['未找到相关列车。仅支持北京、沈阳、上海、哈尔滨、大连、金华、常州、重庆、长春、深圳、成都、青岛、石家庄 13 个城市。', '未找到相關列車。僅支援北京、瀋陽、上海、哈爾濱、大連、金華、常州、重慶、長春、深圳、成都、青島、石家莊 13 個城市。', 'No matching train. Only Beijing, Shenyang, Shanghai, Harbin, Dalian, Jinhua, Changzhou, Chongqing, Changchun, Shenzhen, Chengdu, Qingdao and Shijiazhuang are covered.'],
-  'more.trains.source': ['数据来源：china-emu.cn，型号及参数仅供参考，非官方数据。', '資料來源：china-emu.cn，型號及參數僅供參考，非官方資料。', 'Source: china-emu.cn. Models and parameters are for reference only, not official data.'],
+  'more.trains.none': ['未找到相关列车。', '未找到相關列車。', 'No matching train.'],
   'more.trains.site': ['{name}地铁官网', '{name}地鐵官網', '{name} Metro official site'],
+  'more.trains.nodata': ['暂无数据', '暫無數據', 'No data available'],
+  'more.trains.f.maker': ['制造商', '製造商', 'Manufacturer'],
+  'more.trains.f.line': ['所属线路', '所屬線路', 'Line'],
+  'more.trains.f.speed': ['设计速度', '設計速度', 'Design speed'],
+  'more.trains.f.type': ['列车类型', '列車類型', 'Train type'],
+  'more.trains.f.form': ['编组形式', '編組形式', 'Formation'],
+  'more.trains.f.goa': ['自动化等级', '自動化等級', 'Automation level'],
+  'more.trains.f.count': ['列车组数', '列車組數', 'Trainsets'],
+  'more.trains.f.years': ['制造年份', '製造年份', 'Built'],
   'more.briefing.source': ['来源：{s}', '來源：{s}', 'Source: {s}'],
   'alerts.type.extension': ['延长运营', '延長運營', 'Extended hours'],
   'alerts.type.adjustment': ['运营调整', '營運調整', 'Service adjustment'],
@@ -5038,9 +5142,9 @@ function titlePy(py) {
 						// ('' = not downloaded, 'loading', 'ready', 'error').
 						// Beijing's default (track) map still comes from its
 						// own loadProd path; 'bj' here is the LINE map.
-						mapState: { bj: '', sy: '', sh: '', hb: '', dl: '', jh: '', cz: '', cq: '', cc: '', sz: '', cd: '', qd: '', sjz: '', tj: '', wx: '', ly: '', gz: '', nj: '', wh: '', hz: '', zz: '', xa: '', su: '', hf: '', jn: '', cs: '', fz: '', km: '', nc: '' },
+						mapState: { bj: '', sy: '', sh: '', hb: '', dl: '', jh: '', cz: '', cq: '', cc: '', sz: '', cd: '', qd: '', sjz: '', tj: '', wx: '', ly: '', gz: '', nj: '', wh: '', hz: '', zz: '', xa: '', su: '', hf: '', jn: '', cs: '', fz: '', km: '', nc: '', dg: '', ty: '', nt: '', lz: '', hhht: '', tz: '' },
 						// 26H04: not-downloaded prompt on the map tab.
-						// mapPromptDismissed = 取消 tapped this visit
+						// mapPromptDismissed = 否 tapped this visit
 						// (reset on tab leave / city switch);
 						// mapIdbScanned gates the prompt until the
 						// launch IndexedDB scan has marked cached
@@ -5310,6 +5414,11 @@ function titlePy(py) {
 						cellularBlocked: false,
 						allowWifi: (function () { try { return window.localStorage.getItem('metro-allow-wifi') !== '0'; } catch (e) { return true; } })(),
 						wifiBlocked: false,
+						// Route-detail 查看结构图 button visibility
+						// (Settings > General switch, default on;
+						// native owns the value in UserDefaults and
+						// writes it through — see setRouteStructBtn).
+						showRouteStructBtn: (function () { try { return window.localStorage.getItem('metro-route-struct-btn') !== '0'; } catch (e) { return true; } })(),
 						nearbyList: [],
 						nearbyMsg: '',
 						noteToast: '',
@@ -5339,6 +5448,91 @@ function titlePy(py) {
 						relSel: -1,
 						verFull: false,
 						releaseNotes: [
+							{ v: '1.1.0 (26A11)', date: '2026-12-04', lines: [
+							['液态玻璃越推越磨砂：液态玻璃滑杆推高时玻璃更磨砂、更不透明，不再发深发黑', '液態玻璃越推越磨砂：液態玻璃滑杆推高時玻璃更磨砂、更不透明，不再發深發黑', 'Glass slider frosts instead of darkening: pushing the Liquid Glass slider up now makes the glass more frosted and opaque instead of darker'],
+							['Central Go 设计工作室编辑功能补全：导向、墙面、站名站牌三个设计器都能真正编辑并导出 PNG，保存的设计可在最近使用项里继续编辑', 'Central Go 設計工作室編輯功能補全：導向、牆面、站名站牌三個設計器都能真正編輯並導出 PNG，保存的設計可在最近使用項裏繼續編輯', 'Central Go studio editing completed: the sign, wall-sign and station-name designers are now fully editable with PNG export, and saved designs can be reopened from Recent items'],
+							['关于页新增法律文件：设置→关于新增用户协议、第三方 SDK 与服务清单、数据来源说明和版权说明', '關於頁新增法律文件：設置→關於新增用戶協議、第三方 SDK 與服務清單、數據來源說明和版權說明', 'Legal documents in About: Settings → About now includes the User Agreement, Third-party SDKs & Services list, Data Sources and Copyright notice'],
+							['车型检索离线：35 个城市 636 条车型数据打包进 App，断网也能打开搜索', '車型檢索離線：35 個城市 636 條車型數據打包進 App，斷網也能打開搜索', 'Offline train search: 636 train models across 35 cities are now bundled in the app, so train search works without a network'],
+							['路线详情结构图按钮开关：设置→通用新增开关，可控制路线详情页结构图按钮是否显示', '路線詳情結構圖按鈕開關：設置→通用新增開關，可控制路線詳情頁結構圖按鈕是否顯示', 'Layout-button switch for route detail: a new switch in Settings → General shows or hides the layout button on the route detail page'],
+							] },
+							{ v: '1.1.0 (26A10)', date: '2026-12-04', lines: [
+							['线路车站页顶栏上滑收起：向上滑动时线路车站页的徽章行和分段控件整块被推走，通长图占满全高展示；滑回顶部顶栏回来', '線路車站頁頂欄上滑收起：向上滑動時線路車站頁的徽章行和分段控件整塊被推走，通長圖佔滿全高展示；滑回頂部頂欄回來', 'Line-page header slides away: on the line-stations page the badge row and segmented controls now slide up and away as you scroll, so the full-length diagram fills the screen; scroll back to the top and the header returns'],
+							['备忘录画廊高大竖版卡片：备忘录画廊卡片改成苹果备忘录的高大竖版形式，预览文字贴满卡片', '備忘錄畫廊高大豎版卡片：備忘錄畫廊卡片改成蘋果備忘錄的高大豎版形式，預覽文字貼滿卡片', 'Tall portrait Notes cards: Notes gallery cards now use Apple Notes’ tall portrait form, with preview text filling the card'],
+							['返回和新建按钮动画优化：备忘录编辑页的返回按钮和新建按钮加了按压回弹动画，进出编辑页的转场更顺滑', '返回和新建按鈕動畫優化：備忘錄編輯頁的返回按鈕和新建按鈕加了按壓回彈動畫，進出編輯頁的轉場更順滑', 'Smoother back and compose buttons: the Notes editor’s back and compose buttons now bounce on press, and moving in and out of the editor is smoother'],
+							['去掉输入占位文字：备忘录编辑区为空时不再显示「输入站名链」占位文字', '去掉輸入佔位文字：備忘錄編輯區為空時不再顯示「輸入站名鏈」佔位文字', 'Placeholder text removed: an empty Notes editor no longer shows the “enter a station chain” placeholder'],
+							['补全条只在打字时显示：车站补全建议只在打字时出现，键盘收起看结果时不再浮着挡住卡片', '補全條只在打字時顯示：車站補全建議只在打字時出現，鍵盤收起看結果時不再浮著擋住卡片', 'Suggestions only while typing: station suggestions now appear only while you type, instead of floating over the result cards after the keyboard closes'],
+							] },
+							{ v: '1.1.0 (26A09)', date: '2026-12-04', lines: [
+							['路线首/末班车标记：搜索路线时，首段是首班车或末段赶上末班车的路线卡和详情会自动加「首」「末」标记', '路線首/末班車標記：搜索路線時，首段是首班車或末段趕上末班車的路線卡和詳情會自動加「首」「末」標記', 'First/last-train route badges: when a searched route starts on the first train or ends on the last train, its card and detail now carry First / Last badges automatically'],
+							['末班车通知行新图标：通用页的末班车通知行加上列车图标，标题改为「末班车通知」，说明文字去掉', '末班車通知行新圖標：通用頁的末班車通知行加上列車圖標，標題改為「末班車通知」，說明文字去掉', 'New icon on the last-train row: the last-train notification row in General now has a train icon, its title is shortened to “Last-train notifications”, and the description text is removed'],
+							['备忘录画廊瀑布流：备忘录画廊卡片改成苹果备忘录的瀑布流排版，高度随内容错落；编辑页的返回和完成按钮放大到和其他图标一样大', '備忘錄畫廊瀑布流：備忘錄畫廊卡片改成蘋果備忘錄的瀑布流排版，高度隨內容錯落；編輯頁的返回和完成按鈕放大到和其他圖標一樣大', 'Notes gallery waterfall: Notes gallery cards now use Apple Notes’ staggered waterfall layout with heights that follow content, and the editor’s back and done buttons are enlarged to match the other icon buttons'],
+							['未下载线路图立即下载：打开未下载城市的线路图时会提示「该线路图暂未下载，是否立即下载」，点是直接下载显示', '未下載線路圖立即下載：打開未下載城市的線路圖時會提示「該線路圖暫未下載，是否立即下載」，點是直接下載顯示', 'Download undownloaded maps in place: opening the line map of a city that is not downloaded now asks “This line map isn’t downloaded yet. Download it now?” — tap Yes to download and display it right away'],
+							['环图站名贴近圆点：环线通长图弧段的站名贴近各自圆点，不再对不上；换乘线路的箭头改指向环内', '環圖站名貼近圓點：環線通長圖弧段的站名貼近各自圓點，不再對不上；換乘線路的箭頭改指向環內', 'Loop labels hug their dots: station names on loop-diagram arcs now sit close to their own dots so they are easy to match, and transfer-line arrows point into the loop'],
+							['液态玻璃滑杆紧凑：液态玻璃页的滑杆卡片改成系统样式的细长胶囊，预览图上的演示控件也缩小了', '液態玻璃滑杆緊湊：液態玻璃頁的滑杆卡片改成系統樣式的細長膠囊，預覽圖上的演示控件也縮小了', 'Compact glass slider: the Liquid Glass page’s slider card is now a slim system-style capsule, and the demo controls on the preview image are smaller too'],
+							] },
+							{ v: '1.1.0 (26A08)', date: '2026-12-04', lines: [
+							['路线标记圆点改白：线路图上规划路线的车站圆点改成白色填充，浅色模式下圆环是灰色，深色模式是线路色', '路線標記圓點改白：線路圖上規劃路線的車站圓點改成白色填充，淺色模式下圓環是灰色，深色模式是線路色', 'Route dots back to white: planned-route station dots on the line map are white-filled again, with a grey ring in light mode and the line colour in dark mode'],
+							['路线标记框贴合边缘：路线标记的外框收窄贴合路线边缘，不再过宽', '路線標記框貼合邊緣：路線標記的外框收窄貼合路線邊緣，不再過寬', 'Route halo hugs the line: the route marking outline now sits tight against the route edge instead of spreading wide'],
+							['2 号线环图改圆角矩形：北京 2 号线的环线通长图改成圆角矩形，其他环线保持胶囊形', '2 號線環圖改圓角矩形：北京 2 號線的環線通長圖改成圓角矩形，其他環線保持膠囊形', 'Line 2 loop diagram is now a rounded rectangle: Beijing Line 2’s loop diagram uses a rounded rectangle, other loop lines keep the capsule shape'],
+							['备忘录线路号按到达线：备忘录里每个站名前的线路号表示到达该站的线路；按回车直接搜索行程；命名线可用代码输入（西郊线 xj、亦庄线 yz、亦庄 T1 yzt1、昌平线 cp、房山线 fs、大兴机场线 dae、首都机场线 cae、燕房线 yf）', '備忘錄線路號按到達線：備忘錄裏每個站名前的線路號表示到達該站的線路；按回車直接搜索行程；命名線可用代碼輸入（西郊線 xj、亦莊線 yz、亦莊 T1 yzt1、昌平線 cp、房山線 fs、大興機場線 dae、首都機場線 cae、燕房線 yf）', 'Notes line numbers mean the arrival line: the number before each station in Notes is the line you arrive on; press Return to search the trip; named lines accept codes (Xijiao xj, Yizhuang yz, Yizhuang T1 yzt1, Changping cp, Fangshan fs, Daxing Airport dae, Capital Airport cae, Yanfang yf)'],
+							['备忘录编辑页改苹果备忘录布局：编辑页按苹果备忘录排版，键盘上方有工具栏，右上角黄色对勾完成并搜索', '備忘錄編輯頁改蘋果備忘錄佈局：編輯頁按蘋果備忘錄排版，鍵盤上方有工具欄，右上角黃色對勾完成並搜索', 'Notes editor in Apple Notes layout: the editor follows Apple Notes — a toolbar above the keyboard and a yellow tick at top-right to finish and search'],
+							['真实地图显示路线：真实地图上会画出当前规划的整条路线，起终点和换乘站有标记', '真實地圖顯示路線：真實地圖上會畫出當前規劃的整條路線，起終點和換乘站有標記', 'Route on the real map: the real map now draws the whole planned route, with markers at the origin, destination and interchange stations'],
+							['地图定位箭头新图标：线路图页的定位按钮换成新的导航箭头图标', '地圖定位箭頭新圖標：線路圖頁的定位按鈕換成新的導航箭頭圖標', 'New navigation-arrow icon: the locate button on the line-map page uses a new navigation arrow'],
+							['路线详情加「地图」按钮：路线详情的按钮改为「地图」和「线路图」，点地图直接在真实地图上看整条路线', '路線詳情加「地圖」按鈕：路線詳情的按鈕改為「地圖」和「線路圖」，點地圖直接在真實地圖上看整條路線', 'Map button in route detail: route detail now has Map and Line Map buttons — tap Map to see the whole route on the real map'],
+							['备忘录规划完不跳转：备忘录搜索行程后留在备忘录页看结果，不再自动跳线路图', '備忘錄規劃完不跳轉：備忘錄搜索行程後留在備忘錄頁看結果，不再自動跳線路圖', 'Notes search stays put: after searching a trip in Notes you stay on the Notes page to read the result instead of jumping to the line map'],
+							['公里数一位小数：路线公里数统一只显示一位小数', '公里數一位小數：路線公里數統一只顯示一位小數', 'Kilometres to one decimal: route distances now always show one decimal place'],
+							['液态玻璃新设置页：液态玻璃设置页换新版，滑块全 App 玻璃跟随；预览图点菜单按钮可以看之前换过的图片', '液態玻璃新設置頁：液態玻璃設置頁換新版，滑塊全 App 玻璃跟隨；預覽圖點菜單按鈕可以看之前換過的圖片', 'New Liquid Glass settings page: the glass settings page is rebuilt, its slider now drives glass across the whole app, and the preview’s menu button shows previously used images'],
+							['设计工具更新：工具箱的设计工具更新到 MainSign 最新版，图标换新', '設計工具更新：工具箱的設計工具更新到 MainSign 最新版，圖標換新', 'Design Tool updated: the Toolbox design tool is updated to the latest MainSign, with a new icon'],
+							] },
+							{ v: '1.1.0 (26A07)', date: '2026-12-04', lines: [
+							['液态玻璃预览图点图换图：外观页的液态玻璃预览图直接点图片就能换成自己的照片，长按恢复默认', '液態玻璃預覽圖點圖換圖：外觀頁的液態玻璃預覽圖直接點圖片就能換成自己的照片，長按恢復默認', 'Tap the glass preview to change it: tap the Liquid Glass preview image on the Appearance page to pick your own photo, long-press to restore the default'],
+							['环线通长弧段标签防重叠：环线通长图顶部、底部弧段的站名标签沿站圆法线散开，不再重叠，站名完整显示', '環線通長弧段標籤防重疊：環線通長圖頂部、底部弧段的站名標籤沿站圓法線散開，不再重疊，站名完整顯示', 'Loop-diagram arc labels no longer overlap: station labels on the top and bottom arcs of loop diagrams fan out along each dot’s normal, so station names display in full'],
+							['备忘录改打字输入：编辑页改成备忘录式打字输入，线路号加站名用连字符连成链，点搜索直接跳线路图规划路线；画廊卡片改液态玻璃和苹果备忘录尺寸', '備忘錄改打字輸入：編輯頁改成備忘錄式打字輸入，線路號加站名用連字符連成鏈，點搜索直接跳線路圖規劃路線；畫廊卡片改液態玻璃和蘋果備忘錄尺寸', 'Notes editor is now type-in: type a chain of line number + station name joined by hyphens, tap Search to jump to the line map with the route planned; gallery cards now use Liquid Glass at Apple Notes size'],
+							['真实地图站圆点调小：真实地图上的车站圆点调小了，点选范围不变', '真實地圖站圓點調小：真實地圖上的車站圓點調小了，點選範圍不變', 'Smaller station dots on the real map: station dots on the real map are smaller now, with the same tap area'],
+							['规划路线圈浅色模式改黑：浅色模式下线路图上规划路线的车站圆点改成黑色，深色模式保持白色', '規劃路線圈淺色模式改黑：淺色模式下線路圖上規劃路線的車站圓點改成黑色，深色模式保持白色', 'Route dots turn black in light mode: planned-route station dots on the line map are black in light mode and stay white in dark mode'],
+							['路线详情加「查看规划路线」按钮：路线详情可以直接跳到线路图看整条规划路线；「到站」「退出行程」按钮改成液态玻璃', '路線詳情加「查看規劃路線」按鈕：路線詳情可以直接跳到線路圖看整條規劃路線；「到站」「退出行程」按鈕改成液態玻璃', '“View Planned Route” button in route detail: jump straight to the line map to see the whole planned route; the Arrived and End Trip buttons are now Liquid Glass'],
+							['1 号线灰圈复查：按官网原图逐个复查 1 号线时刻表的灰圈，误标的去掉，始发空车单独标出', '1 號線灰圈複查：按官網原圖逐個複查 1 號線時刻表的灰圈，誤標的去掉，始發空車單獨標出', 'Line 1 grey circles rechecked: every grey circle in Line 1 timetables was rechecked against the official posters — false marks removed, empty origin trains now labelled separately'],
+							['预留检索按线路号排序：预留检索按线路号 1 到 18 顺序排，昌平线放最后', '預留檢索按線路號排序：預留檢索按線路號 1 到 18 順序排，昌平線放最後', 'Reserved Structures sorted by line number: entries now run from Line 1 to Line 18, with the Changping Line last'],
+							['线路列表按号排序：搜索页的线路列表按线路号顺序排，18 号线回到 17 号线后面', '線路列表按號排序：搜索頁的線路列表按線路號順序排，18 號線回到 17 號線後面', 'Line list in numeric order: the line list in Search is sorted by line number, with Line 18 back after Line 17'],
+							] },
+							{ v: '1.1.0 (26A06)', date: '2026-12-03', lines: [
+							['选定路线标记：线路图和配线图上会标出当前选定的路线，换路线自动跟着换', '選定路線標記：線路圖和配線圖上會標出當前選定的路線，換路線自動跟着換', 'Selected route marked: the line map and track map now highlight the currently selected route, and the marking follows when you pick another route'],
+							['路线标记改细：配线图上的路线标记不再过粗，粗细和线路图一致', '路線標記改細：配線圖上的路線標記不再過粗，粗細和線路圖一致', 'Thinner route marking: route markings on the track map are no longer overly thick — they now match the line map'],
+							['车站通长融入搜索：搜索页的线路车站列表可以切换「列表 / 通长」，通长图直接在搜索里看', '車站通長融入搜索：搜索頁的線路車站列表可以切換「列表 / 通長」，通長圖直接在搜索裏看', 'Line diagram inside Search: a line’s station list in Search can switch between List and Diagram, so the full line diagram opens right inside Search'],
+							['乘车标签与列车图标：第一个标签改名为「乘车」，图标换成列车图标', '乘車標籤與列車圖標：第一個標籤改名為「乘車」，圖標換成列車圖標', 'Ride tab with train icon: the first tab is now called Ride and uses a train icon'],
+							['备忘录新功能：第四个标签改为「备忘录」，可以存多站行程链（起点→途径站→终点），一键搜索必须经过每站的最近路线，还能逐段选线路', '備忘錄新功能：第四個標籤改為「備忘錄」，可以存多站行程鏈（起點→途徑站→終點），一鍵搜索必須經過每站的最近路線，還能逐段選線路', 'New Notes tab: the fourth tab is now Notes — save multi-station journey chains (start → via stations → destination) and search for the nearest route that passes through every station, with per-leg line choices'],
+							['Liquid Glass 预览图自选：外观页的液态玻璃预览图可以从相册自己选，也可以恢复默认', 'Liquid Glass 預覽圖自選：外觀頁的液態玻璃預覽圖可以從相冊自己選，也可以恢復默認', 'Choose your Liquid Glass preview photo: the glass preview image on the Appearance page can be picked from your photo library, or restored to the default'],
+							['快捷指令只查当前城市：Siri 查询首末班车等只返回当前城市的车站信息，同名车站不再串城', '快捷指令只查當前城市：Siri 查詢首末班車等只返回當前城市的車站信息，同名車站不再串城', 'Shortcuts stay in the current city: Siri first/last-train queries now return only the current city’s station, so same-name stations in other cities no longer pile in'],
+							['环线通长防重叠：环线通长图拉长可以滚动，站名不再重叠，换乘标记也调小了', '環線通長防重疊：環線通長圖拉長可以滾動，站名不再重疊，換乘標記也調小了', 'Loop diagrams no longer overlap: loop-line diagrams are taller and scrollable, station names no longer collide, and transfer marks are smaller'],
+							['预留检索补 4 条：新增张自忠路（M3）、龙泽西站（M19）、清河站与清河小营桥（M19支线）四条预留信息', '預留檢索補 4 條：新增張自忠路（M3）、龍澤西站（M19）、清河站與清河小營橋（M19支線）四條預留信息', 'Four more reserved-structure entries: Zhangzizhong Lu (M3), Longzexi (M19), Qinghe and Qinghe Xiaoying Qiao (M19 branch) are added'],
+							['普通站深色改白：深色模式下通长图的普通站圆点改成白色，和换乘站图标一致', '普通站深色改白：深色模式下通長圖的普通站圓點改成白色，和換乘站圖標一致', 'White station dots in dark mode: ordinary station dots in line diagrams are now white in dark mode, matching the interchange icons'],
+							['iPad 顶栏纯文字：iPad 顶部标签栏只显示文字，不再显示图标', 'iPad 頂欄純文字：iPad 頂部標籤欄只顯示文字，不再顯示圖標', 'Text-only iPad top bar: the iPad top tab bar now shows text only, without icons'],
+							['方向全部改为「开往」：车站详情、时刻表等各页的方向标签从「往」改成「开往」', '方向全部改為「開往」：車站詳情、時刻表等各頁的方向標籤從「往」改成「開往」', 'Directions now read 开往 (bound for): direction labels on station pages, timetables and elsewhere now use the full “bound for” wording in Chinese'],
+							['工具箱取消密码：工具箱不再需要密码，点开直接进入', '工具箱取消密碼：工具箱不再需要密碼，點開直接進入', 'Toolbox password removed: the Toolbox opens directly now, with no password'],
+							['设计工具改离线：工具箱里的设计工具改成本地离线打开，没网也能用，保存导出照常', '設計工具改離線：工具箱裏的設計工具改成本地離線打開，沒網也能用，保存導出照常', 'Design Tool works offline: the design tool in the Toolbox now opens from a local offline package, so it works without a network; saving and exporting work as before'],
+							['Central Go 设计工作室原生版：工具箱新增原生设计工作室，主页和三个设计器（导向标志、墙面标志、站名站牌）先行上线', 'Central Go 設計工作室原生版：工具箱新增原生設計工作室，主頁和三個設計器（導向標誌、牆面標誌、站名站牌）先行上線', 'Native Central Go Design Studio: a new native design studio joins the Toolbox, starting with its home page and three designers (main signs, wall signs and station name signs)'],
+							] },
+							{ v: '1.1.0 (26A05)', date: '2026-12-03', lines: [
+							['设计工具标题改为 Central Go：工具箱里设计工具页的标题改成 Central Go', '設計工具標題改為 Central Go：工具箱裏設計工具頁的標題改成 Central Go', 'Design Tool retitled Central Go: the design-tool page in the Toolbox is now titled Central Go'],
+							['底栏玻璃调亮：底部悬浮栏的玻璃不再发暗发灰，改回系统原生清透玻璃', '底欄玻璃調亮：底部懸浮欄的玻璃不再發暗發灰，改回系統原生清透玻璃', 'Bottom-bar glass brightened: the floating bottom bar no longer looks dark or grey — it uses the system’s native clear glass again'],
+							['环线通长改胶囊形：2 号线、10 号线等环线通长图改成跑道胶囊形（左右直段加上下半圆），站名用真实站名，内环在上、外环在下', '環線通長改膠囊形：2 號線、10 號線等環線通長圖改成跑道膠囊形（左右直段加上上半圓），站名用真實站名，內環在上、外環在下', 'Loop diagrams in capsule shape: loop-line diagrams (Lines 2, 10 and others) are now drawn as a capsule — two straight sides with semicircles top and bottom — with real station names, inner loop marked at the top and outer loop at the bottom'],
+							['小组件行距放宽、三线站全显示：首末班车小组件的行距放宽，内容不再挤在上半部；三条线路的车站三条线全显示，不再截断', '小組件行距放寬、三線站全顯示：首末班車小組件的行距放寬，內容不再擠在上半部；三條線路的車站三條線全顯示，不再截斷', 'Widget spacing and three-line stations: the first/last-train widget has looser row spacing so content no longer crowds the top, and three-line stations show all three lines instead of truncating'],
+							] },
+							{ v: '1.1.0 (26A04)', date: '2026-12-02', lines: [
+							['底栏位置对齐：底部悬浮栏的位置按系统原生样式对齐，不再过高', '底欄位置對齊：底部懸浮欄的位置按系統原生樣式對齊，不再過高', 'Bottom bar aligned: the floating bottom bar sits at the native position again, no longer too high'],
+							['环线通长补英文与换乘名：2 号线、10 号线等环线通长图补上英文站名，换乘站显示换乘线路名称', '環線通長補英文與換乘名：2 號線、10 號線等環線通長圖補上英文站名，換乘站顯示換乘線路名稱', 'Loop diagrams get English and transfer names: loop-line diagrams (Lines 2, 10 and others) now show English station names, and interchange stations name the connecting lines'],
+							['行程路线标记：开始行程后，线路图上会标出整条行程路线', '行程路線標記：開始行程後，線路圖上會標出整條行程路線', 'Trip route marked: after starting a trip, the whole route is highlighted on the line map'],
+							['跳图标记与定位修复：从路线详情点车站跳到线路图时标出整条路线，定位不准、有时不定位的问题修好了', '跳圖標記與定位修復：從路線詳情點車站跳到線路圖時標出整條路線，定位不準、有時不定位的問題修好了', 'Map-jump marking and locate fix: jumping from route detail to the line map highlights the whole route, and the wrong-station / no-locate bugs are fixed'],
+							['灵动岛徽章完整显示：展开灵动岛里起始站名和线路徽章都能完整显示，不再被挤掉', '靈動島徽章完整顯示：展開靈動島裏起始站名和線路徽章都能完整顯示，不再被擠掉', 'Island badge fully visible: in the expanded Dynamic Island, both the origin station name and the line badge now display in full instead of being squeezed out'],
+							['ViTool 打开修复：工具箱里的 ViTool 恢复正常打开，导出照常可用', 'ViTool 打開修復：工具箱裏的 ViTool 恢復正常打開，導出照常可用', 'ViTool opens again: ViTool in the Toolbox loads normally again, and exports still work'],
+							['即将开通官方徽章：即将开通页的线路图标换成官方徽章样式', '即將開通官方徽章：即將開通頁的線路圖標換成官方徽章樣式', 'Official badges for upcoming lines: line icons on the Upcoming page now use the official badge style'],
+							['小组件布局修复：首末班车小组件的车站名不再被裁掉，按钮完整显示', '小組件佈局修復：首末班車小組件的車站名不再被裁掉，按鈕完整顯示', 'Widget layout fixed: the station name on the first/last-train widget is no longer clipped, and the buttons show in full'],
+							['上海票价按日期计算：上海票价按所选出发日期计算，跨到新票价生效日后不再显示旧价格', '上海票價按日期計算：上海票價按所選出發日期計算，跨到新票價生效日後不再顯示舊價格', 'Shanghai fares by date: Shanghai fares are computed for the selected departure date, so they no longer stick to the old price after the new fare bands take effect'],
+							['北京时刻表区间车颜色补全：北京全天时刻表里区间车的颜色标注按官网原图逐图补全，终点站标注更全', '北京時刻表區間車顏色補全：北京全天時刻表裏區間車的顏色標註按官網原圖逐圖補全，終點站標註更全', 'Beijing short-working colours completed: the coloured circles in Beijing’s full-day timetables are now labelled image by image from the official posters, with more termini marked'],
+							['小组件只保留可编辑版：首末班车小组件只保留「首末班车·可编辑」，方向改成「开往」', '小組件只保留可編輯版：首末班車小組件只保留「首末班車·可編輯」，方向改成「開往」', 'Editable widget only: only the “First/Last Trains · Editable” widget remains, and Chinese direction labels now read 开往 (bound for)'],
+							['预留检索移至设置主页：预留检索从工具箱移到设置主页「车型检索」下方，目前仅支持北京，其他城市会提示', '預留檢索移至設定主頁：預留檢索從工具箱移到設定主頁「車型檢索」下方，目前僅支持北京，其他城市會提示', 'Reserved Structures moved to the Settings home: it now sits below Train Models on the Settings home page; it currently supports Beijing only, and other cities show a note'],
+							['设计工具、RMP 取消密码：工具箱里的设计工具和 RMP 不再需要密码，点开直接进入，图标也换新了', '設計工具、RMP 取消密碼：工具箱裏的設計工具和 RMP 不再需要密碼，點開直接進入，圖標也換新了', 'Design Tool and RMP no longer need a password: tap to open them directly, and their icons are updated'],
+							] },
 							{ v: '1.1.0 (26A03)', date: '2026-12-02', lines: [
 							['底栏回到原生位置：底部悬浮栏改回系统原生位置', '底欄回到原生位置：底部懸浮欄改回系統原生位置', 'Bottom bar back to native position: the floating bottom bar returns to the system’s native placement'],
 							['京港地铁首末班以官网为准：京港地铁 4、14、16、17 号线首末班时间改用官网公布的时间', '京港地鐵首末班以官網為準：京港地鐵 4、14、16、17 號線首末班時間改用官網公佈的時間', 'MTR Beijing first/last times follow the official site: first and last trains on MTR Beijing Lines 4, 14, 16 and 17 now use the official published times'],
@@ -5697,7 +5891,7 @@ function titlePy(py) {
 					profileNameDraft: '', profileAvatarDraft: '', logoutArm: false,
 					showTrainSub: false, trainQuery: '', trainItems: [],
 					showAppearanceSub: false,
-					showGeneralSub: false, showTestSub: false, testPw: '', testUnlocked: false, testPwErr: false, testTool: '', showReservedSub: false, reservedQuery: '', showCommonCitySub: false, showSiriSub: false, showPrivacySub: false, nowTs: Date.now(), siriShortcuts: [{id: 'openApp'}, {id: 'firstTrain'}, {id: 'lastTrain'}, {id: 'planRoute'}, {id: 'nearestStation'}, {id: 'timetable'}, {id: 'lineMap'}, {id: 'diagram'}], cacheCleared: false,
+					showGeneralSub: false, showTestSub: false, testTool: '', showReservedSub: false, reservedQuery: '', showCommonCitySub: false, showSiriSub: false, showPrivacySub: false, showAgreementSub: false, showSdkSub: false, showDataSourcesSub: false, showCopyrightSub: false, nowTs: Date.now(), siriShortcuts: [{id: 'openApp'}, {id: 'firstTrain'}, {id: 'lastTrain'}, {id: 'planRoute'}, {id: 'nearestStation'}, {id: 'timetable'}, {id: 'lineMap'}, {id: 'diagram'}], cacheCleared: false,
 						lastTab: 'transfer',
 
 						sideMenu: [{
@@ -6009,7 +6203,7 @@ function titlePy(py) {
 						// 26H04: leaving the map tab ends the visit —
 						// the not-downloaded prompt may show again on
 						// the next map-tab open (but never nags twice
-						// within one visit after 取消）.
+						// within one visit after 否）.
 						if (t !== 'map') this.mapPromptDismissed = false;
 						if (t === 'stations') {
 							this.tab = 'stations';
@@ -6066,6 +6260,15 @@ function titlePy(py) {
 						// tabChanged so the native chrome settles in
 						// one pass.
 						if (this._mapJump) { this._mapJump = false; this.postMapJumpMode(); }
+						// Entering the line-map page with a trip
+						// running (or a route selected): (re)draw
+						// the route trace once the tab has
+						// rendered (the SVG may have been
+						// re-mounted while away).
+						if (t === 'map' && (this._tripRoute || this._selectedRoute)) {
+							var _st = this;
+							this.$nextTick(function() { _st.drawJumpRoute(); });
+						}
 						if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.tabChanged) {
 							window.webkit.messageHandlers.tabChanged.postMessage(this.tab);
 						}
@@ -6155,6 +6358,17 @@ function titlePy(py) {
 					},
 					toggleAllowWifi() {
 						this.setAllowWifi(!this.allowWifi);
+					},
+					// Single write path for the route-detail
+					// 查看结构图 button switch (same pattern as
+					// setAllowCellular): the native Settings toggle
+					// lands here via window.__setRouteStructBtn.
+					// Hiding the slot makes reportStructBtnFrame
+					// post a zero rect, which hides the native
+					// overlay button on this page too.
+					setRouteStructBtn(v) {
+						this.showRouteStructBtn = !!v;
+						try { window.localStorage.setItem('metro-route-struct-btn', this.showRouteStructBtn ? '1' : '0'); } catch (e) {}
 					},
 					// Cache-first map load: Vue field (in memory) ->
 					// in-memory mirror -> IndexedDB -> jsDelivr fetch.
@@ -6266,11 +6480,10 @@ function titlePy(py) {
 						});
 					},
 					// Cache-only map load (2026-12-01 user: first open
-					// downloads nothing — line maps download only from
-					// Settings). Memory -> IndexedDB; a miss resolves
-					// null and leaves the city undownloaded (the map tab
-					// then shows the go-to-Settings prompt). Never
-					// fetches, never sets 'loading'/'error'.
+					// downloads nothing). Memory -> IndexedDB; a miss
+					// resolves null and leaves the city undownloaded
+					// (the map tab then shows the download prompt).
+					// Never fetches, never sets 'loading'/'error'.
 					loadCachedMap(c) {
 						var self = this;
 						var field = this.mapFieldFor(c);
@@ -6318,8 +6531,8 @@ function titlePy(py) {
 					// again, the 已下载 count drops, the native city
 					// menu re-marks it). The current city may be
 					// deleted too — its map tab then shows the
-					// go-to-Settings prompt until it is downloaded
-					// again from Settings. Beijing's bundled TRACK map is untouched
+					// download prompt until it is downloaded again.
+					// Beijing's bundled TRACK map is untouched
 					// (only the on-demand line schematic is cached).
 					deleteCityMap(key) {
 						mapIdbDelete('map:' + key);
@@ -6520,7 +6733,7 @@ function titlePy(py) {
 					// railway station (destIsRailway).
 					// 26H04: map-tab prompt/loading bridge. Posts the
 					// prompt's two button slots (native Liquid Glass
-					// 确认/取消） or the loading spinner centre
+					// 是/否） or the loading spinner centre
 					// (native UIActivityIndicatorView + 加载中 label);
 					// 'none' hides all of them. Runs in the updated()
 					// frame batch like the other slot reporters.
@@ -6532,8 +6745,8 @@ function titlePy(py) {
 							if (!cEl || !xEl) { h.postMessage({ mode: 'none' }); return; }
 							var cr = cEl.getBoundingClientRect(), xr = xEl.getBoundingClientRect();
 							h.postMessage({ mode: 'prompt',
-								confirm: { x: cr.left, y: cr.top, width: cr.width, height: cr.height, title: this.t('map.loc.settings') },
-								cancel: { x: xr.left, y: xr.top, width: xr.width, height: xr.height, title: this.t('native.cancel') } });
+								confirm: { x: cr.left, y: cr.top, width: cr.width, height: cr.height, title: this.t('map.yes') },
+								cancel: { x: xr.left, y: xr.top, width: xr.width, height: xr.height, title: this.t('map.no') } });
 							return;
 						}
 						if (this.tab === 'map' && !this.curr.svgDom && this.mapState[this.city] === 'loading') {
@@ -6545,16 +6758,15 @@ function titlePy(py) {
 						}
 						h.postMessage({ mode: 'none' });
 					},
-					// Map-tab not-downloaded prompt primary button
-					// (browser fallback; in the app the native glass
-					// button jumps to the native Settings page itself —
-					// see AppDelegate.mapConfirmTapped). No download
-					// starts here (2026-12-01 user: first open downloads
-					// nothing; the user downloads in Settings).
-					goMapSettings() {
-						this.mapPromptDismissed = true;
-						this.setTab('more');
-						this.openSubPage('showCitySub');
+					// Map-tab not-downloaded prompt 是 button (browser
+					// fallback; in the app the native glass button
+					// calls this too — see AppDelegate.mapConfirmTapped).
+					// Downloads the current city's map in place through
+					// the existing ensureMap path (cellular/Wi-Fi gates
+					// apply; blocked/failed lands on the error overlay
+					// with retry) and fills the pane when it lands.
+					downloadPromptMap() {
+						this.downloadCityMap(this.city);
 					},
 					dismissMapPrompt() {
 						this.mapPromptDismissed = true;
@@ -6664,6 +6876,7 @@ function titlePy(py) {
 						this.fromQuery = ''; this.toQuery = '';
 						this.fromLine = null; this.toLine = null;
 						this.routeList = []; this.routeResult = null; this.routeError = '';
+						this.setSelectedRoute(null);
 						// 26E127 fix 10: a city switch closes any open route detail — routeResult is cleared above so the page unmounts, but the flag must follow, or transferFrame keeps posting detailOpen:true and the native card stays hidden forever.
 						this.routeDetailOpen = false;
 						// 26F132: the detail is gone — leave jump mode too.
@@ -7084,7 +7297,7 @@ function titlePy(py) {
 					// 4-大兴线), else a grey badge with the name.
 					// 26H05: Beijing reserved transfer structures
 					// (user-supplied 2026-11-29, verbatim).
-					reservedData() { return [{"lines": "1号线-八通线/7号线", "station": "花庄", "reserved": "S6", "location": "站厅南侧（对称接口）", "status": "预留中，等待新线路接入"}, {"lines": "3号线", "station": "朝阳站", "reserved": "M20（R4）", "location": "3号线站台北侧（蓝色卷帘门）\n3号线站厅北侧（空白区域）", "status": "预留中，等待新线路接入"}, {"lines": "3号线", "station": "东坝北", "reserved": "L4", "location": "3/12号线站厅南侧 预留空白区", "status": "预留中，等待新线路接入"}, {"lines": "4号线", "station": "西四", "reserved": "M6/M3", "location": "4号线站台中部（中间三角房）\n4号线站厅中部（钢卷帘门）", "status": "可能预留废弃"}, {"lines": "6号线", "station": "田村", "reserved": "M3", "location": "6号线站台中部（节点楼梯）\n6号线站厅中部（台阶）", "status": "预留中，等待新线路"}, {"lines": "6号线", "station": "东四", "reserved": "中国美术馆-东四 3-5-6-8枢纽", "location": "6号线站厅西侧（深入接口）", "status": "规划变动，预留废弃"}, {"lines": "6号线", "station": "运河商务区", "reserved": "M18", "location": "6号线站台南侧（节点楼梯）\n6号线站厅南侧（对称接口）", "status": "改造中，已经接入22号线"}, {"lines": "6号线", "station": "通运门", "reserved": "S6", "location": "6号线站台（节点楼梯）\n6号线站厅（对称接口）", "status": "预留中，后续未知"}, {"lines": "7号线", "station": "大郊亭", "reserved": "M28", "location": "7号线站厅", "status": "改造中，已经接入28号线"}, {"lines": "7号线", "station": "万盛西", "reserved": "S6", "location": "7号线站厅南侧", "status": "预留中，等待新线路接入"}, {"lines": "8号线", "station": "奥林匹克森林公园", "reserved": "快速公交（BRT）", "location": "8号线站台（北侧）\n8号线站厅/15号线G口\n（入口通道按换乘站规模设计，预留了扩展空间）", "status": "规划变动，预留废弃"}, {"lines": "8号线", "station": "中国美术馆", "reserved": "中国美术馆-东四 3-5-6-8枢纽", "location": "8号线站厅北侧，站厅东北侧呈斜面 下面可活动\n（内部有一钢质卷帘门）", "status": "规划变动，预留废弃"}, {"lines": "8号线", "station": "天桥", "reserved": "M20（R4）", "location": "8号线站厅", "status": "预留中，等待新线路接入"}, {"lines": "9号线", "station": "六里桥东", "reserved": "M11", "location": "7号线站厅北侧卷帘门", "status": "规划变动，预留废弃"}, {"lines": "9号线", "station": "白堆子", "reserved": "M3", "location": "9号线站台南侧（卷帘门），直梯预留B2层\n9号线站厅", "status": "预留可能需要做些调整，启用需改造"}, {"lines": "10号线", "station": "西钓鱼台", "reserved": "M3", "location": "10号线站台北侧（铁门）\n10号线站厅北侧（预留）", "status": "预留中，等待新线路接入"}, {"lines": "10号线", "station": "安贞门", "reserved": "8-10联络线", "location": "10号线站台", "status": "联络线，偶尔使用"}, {"lines": "10号线", "station": "劲松", "reserved": "M7", "location": "10号线站厅中部（结构性）", "status": "规划变动，预留废弃"}, {"lines": "10号线", "station": "潘家园", "reserved": "M11", "location": "10号线站台北侧（节点）\n10号线站厅北侧（预留空间）", "status": "预留中，等待新线路\n（是否可以启用或者改造未知）"}, {"lines": "14号线", "station": "高家园", "reserved": null, "location": null, "status": "预留车站，等待周边拆迁"}, {"lines": "14号线", "station": "红庙", "reserved": "M22/20（R4）", "location": "14号线站台中部（准节点点）", "status": "优化中，已经接入22号线\n持续预留20（R4）号线"}, {"lines": "15号线", "station": "顺义", "reserved": "S6", "location": "15号线站厅中部，共同站厅（南侧，北侧）\n15号线进站通道，两线共用，直梯预留B3层", "status": "预留中，等待新线路"}, {"lines": "4/16号线", "station": "西苑", "reserved": "M15", "location": "16-4换乘通道中部空白区（西北/东南侧）", "status": "预留中，等待新线路"}, {"lines": "14/16号线", "station": "丽泽商务区", "reserved": "大兴机场线/M11/房山线（北延）", "location": "14/16号线站厅/16号线站台", "status": "预留中，等待新线路\n（是否可以启用或者改造未知）"}, {"lines": "17号线", "station": "天通苑东", "reserved": "M17支", "location": "17号线轨道", "status": "预留中，等待新线路"}, {"lines": "17号线", "station": "潘家园西", "reserved": "M11", "location": "17号线叠落式站厅北侧，上下两层（预留空间）", "status": "预留中，等待新线路"}]; },
+					reservedData() { return [{"lines": "1号线-八通线/7号线", "station": "花庄", "reserved": "S6", "location": "站厅南侧（对称接口）", "status": "预留中，等待新线路接入"}, {"lines": "3号线", "station": "朝阳站", "reserved": "M20（R4）", "location": "3号线站台北侧（蓝色卷帘门）\n3号线站厅北侧（空白区域）", "status": "预留中，等待新线路接入"}, {"lines": "3号线", "station": "东坝北", "reserved": "L4", "location": "3/12号线站厅南侧 预留空白区", "status": "预留中，等待新线路接入"}, {"lines": "4号线", "station": "西四", "reserved": "M6/M3", "location": "4号线站台中部（中间三角房）\n4号线站厅中部（钢卷帘门）", "status": "可能预留废弃"}, {"lines": "6号线", "station": "田村", "reserved": "M3", "location": "6号线站台中部（节点楼梯）\n6号线站厅中部（台阶）", "status": "预留中，等待新线路"}, {"lines": "6号线", "station": "东四", "reserved": "中国美术馆-东四 3-5-6-8枢纽", "location": "6号线站厅西侧（深入接口）", "status": "规划变动，预留废弃"}, {"lines": "6号线", "station": "运河商务区", "reserved": "M18", "location": "6号线站台南侧（节点楼梯）\n6号线站厅南侧（对称接口）", "status": "改造中，已经接入22号线"}, {"lines": "6号线", "station": "通运门", "reserved": "S6", "location": "6号线站台（节点楼梯）\n6号线站厅（对称接口）", "status": "预留中，后续未知"}, {"lines": "7号线", "station": "大郊亭", "reserved": "M28", "location": "7号线站厅", "status": "改造中，已经接入28号线"}, {"lines": "7号线", "station": "万盛西", "reserved": "S6", "location": "7号线站厅南侧", "status": "预留中，等待新线路接入"}, {"lines": "8号线", "station": "奥林匹克森林公园", "reserved": "快速公交（BRT）", "location": "8号线站台（北侧）\n8号线站厅/15号线G口\n（入口通道按换乘站规模设计，预留了扩展空间）", "status": "规划变动，预留废弃"}, {"lines": "8号线", "station": "中国美术馆", "reserved": "中国美术馆-东四 3-5-6-8枢纽", "location": "8号线站厅北侧，站厅东北侧呈斜面 下面可活动\n（内部有一钢质卷帘门）", "status": "规划变动，预留废弃"}, {"lines": "8号线", "station": "天桥", "reserved": "M20（R4）", "location": "8号线站厅", "status": "预留中，等待新线路接入"}, {"lines": "9号线", "station": "六里桥东", "reserved": "M11", "location": "7号线站厅北侧卷帘门", "status": "规划变动，预留废弃"}, {"lines": "9号线", "station": "白堆子", "reserved": "M3", "location": "9号线站台南侧（卷帘门），直梯预留B2层\n9号线站厅", "status": "预留可能需要做些调整，启用需改造"}, {"lines": "10号线", "station": "西钓鱼台", "reserved": "M3", "location": "10号线站台北侧（铁门）\n10号线站厅北侧（预留）", "status": "预留中，等待新线路接入"}, {"lines": "10号线", "station": "安贞门", "reserved": "8-10联络线", "location": "10号线站台", "status": "联络线，偶尔使用"}, {"lines": "10号线", "station": "劲松", "reserved": "M7", "location": "10号线站厅中部（结构性）", "status": "规划变动，预留废弃"}, {"lines": "10号线", "station": "潘家园", "reserved": "M11", "location": "10号线站台北侧（节点）\n10号线站厅北侧（预留空间）", "status": "预留中，等待新线路\n（是否可以启用或者改造未知）"}, {"lines": "14号线", "station": "高家园", "reserved": null, "location": null, "status": "预留车站，等待周边拆迁"}, {"lines": "14号线", "station": "红庙", "reserved": "M22/20（R4）", "location": "14号线站台中部（准节点点）", "status": "优化中，已经接入22号线\n持续预留20（R4）号线"}, {"lines": "15号线", "station": "顺义", "reserved": "S6", "location": "15号线站厅中部，共同站厅（南侧，北侧）\n15号线进站通道，两线共用，直梯预留B3层", "status": "预留中，等待新线路"}, {"lines": "4/16号线", "station": "西苑", "reserved": "M15", "location": "16-4换乘通道中部空白区（西北/东南侧）", "status": "预留中，等待新线路"}, {"lines": "14/16号线", "station": "丽泽商务区", "reserved": "大兴机场线/M11/房山线（北延）", "location": "14/16号线站厅/16号线站台", "status": "预留中，等待新线路\n（是否可以启用或者改造未知）"}, {"lines": "17号线", "station": "天通苑东", "reserved": "M17支", "location": "17号线轨道", "status": "预留中，等待新线路"}, {"lines": "17号线", "station": "潘家园西", "reserved": "M11", "location": "17号线叠落式站厅北侧，上下两层（预留空间）", "status": "预留中，等待新线路"}, {"lines": "5号线", "station": "张自忠路", "reserved": "M3", "location": "站厅东侧蓝色卷帘门 预留接口", "status": "预留中，等待新线路接入"}, {"lines": "18号线", "station": "龙泽西站", "reserved": "M19", "location": "站厅中部墙", "status": "预留中，等待新线路接入"}, {"lines": "13号线/昌平线", "station": "清河站", "reserved": "M19支线", "location": "站厅", "status": "预留中，等待新线路接入"}, {"lines": "昌平线", "station": "清河小营桥", "reserved": "M19支线", "location": "对侧站台", "status": "预留中，等待新线路接入"}]; },
 					reservedOpenedChips(entry) {
 						var parts = String(entry.lines || '').split(/[\/\-]/).map(function(x) { return x.trim(); }).filter(function(x) { return x; });
 						var self = this;
@@ -7617,20 +7830,24 @@ function titlePy(py) {
 						if (this._edgeForceFinish) { try { this._edgeForceFinish(); } catch (e) {} }
 						try {
 							if (this.showCommonCitySub) { this.openSubPage('showProfileSub'); return true; }
-							if (this.showReservedSub) { this.openSubPage('showTestSub'); return true; }
+							if (this.showReservedSub) { this.showReservedSub = false; return true; }
 						if (this.showSiriSub) { this.openSubPage('showGeneralSub'); return true; }
 							if (this.showTestSub) {
-							// 26H06: inside the password card or the tool
+							// 26H06: inside the tool
 							// iframe, back returns to the tool list
 							// first — exiting straight to 通用 stranded
 							// the card state (user: 「退出也有问题」).
-							if (this.testTool) { this.cancelTestPw(); return true; }
-							this.openSubPage('showGeneralSub'); this.reportPwBtnFrame(); return true;
+							if (this.testTool) { this.testTool = ''; return true; }
+							this.openSubPage('showGeneralSub'); return true;
 						}
 						if (this.showCitySub) { this.bjMapExpanded = false; this.showCitySub = false; return true; }
 							if (this.showLangSub) { this.showLangSub = false; return true; }
 							if (this.showWhatsNewSub) { this.showWhatsNewSub = false; return true; }
 						if (this.showPrivacySub) { this.showPrivacySub = false; return true; }
+							if (this.showAgreementSub) { this.openSubPage('showAboutSub'); return true; }
+							if (this.showSdkSub) { this.openSubPage('showAboutSub'); return true; }
+							if (this.showDataSourcesSub) { this.openSubPage('showAboutSub'); return true; }
+							if (this.showCopyrightSub) { this.openSubPage('showAboutSub'); return true; }
 							if (this.showUpcomingSub) { this.showUpcomingSub = false; return true; }
 							if (this.showRankingSub) { this.showRankingSub = false; return true; }
 							if (this.showFlowSub) { this.showFlowSub = false; return true; }
@@ -7700,6 +7917,13 @@ function titlePy(py) {
 						var on = !!this._mapJump;
 						if (this._mapJumpPosted === on) return;
 						this._mapJumpPosted = on;
+						// The jump route trace lives only in jump
+						// mode — every exit path (exit button,
+						// manual tab switch, city switch, detail
+						// close) funnels through here with on=false.
+						// clearJumpRoute restores the active trip's
+						// trace when one is running.
+						if (!on) { this.clearJumpRoute(); clearPendingLocate(); }
 						try {
 							var h = (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.mapJumpMode);
 							if (h) h.postMessage({ on: on });
@@ -7709,6 +7933,189 @@ function titlePy(py) {
 						this._mapJump = false;
 						this.postMapJumpMode();
 						this.setTab('transfer');
+					},
+					// Route trace for the detail→map jump (user
+					// 2026-12-02), extended the same day to the
+					// active trip: while in jump mode OR while a
+					// trip is running, mark the whole current
+					// route on the line-map SVG —
+					// per-segment official-colour polyline over a
+					// white halo, route stations as ringed dots
+					// (origin/destination larger), walk segments
+					// dashed. The SVG has no per-station elements,
+					// so the trace is an overlay <g> built from
+					// station x/y, appended inside the
+					// svg-pan-zoom viewport so it pans/zooms with
+					// the map. metroRecolorMap skips this group,
+					// so the line colours read the same in both
+					// modes; only the station-dot fill flips with
+					// the background (user 2026-12-04: 「背景为
+					// 白色的时候规划路线圈黑色」 — black fill on
+					// the light map, white fill on the dark map;
+					// applyTheme redraws the trace on a switch).
+					// Cleared by postMapJumpMode on every jump exit.
+					drawJumpRoute() {
+						try {
+							var svg = document.getElementById('svg8');
+							if (!svg) return;
+							var old = document.getElementById('metroRouteHl');
+							if (old && old.parentNode) old.parentNode.removeChild(old);
+							// Jump trace wins while in jump mode;
+							// otherwise the active trip's route,
+							// then the selected (picked) route.
+							var R = this._jumpRoute || this._tripRoute || this._selectedRoute;
+							if (!R || !R.stations || !R.stations.length || !R.segments || !R.segments.length) return;
+							var byName = {};
+							for (var i = 0; i < this.stations.length; i++) {
+								var s0 = this.stations[i];
+								if (s0 && s0.n && s0.x != null && s0.y != null) byName[s0.n] = s0;
+							}
+							var vbW = 1664;
+							try { var vb = svg.viewBox && svg.viewBox.baseVal; if (vb && vb.width) vbW = vb.width; } catch (e) {}
+							// Thinned to sit just above the map's own
+							// linework (user 2026-12-03: 「不要标粗」 —
+							// the old vbW factors drew giant bands on
+							// the track map). The two map families have
+							// very different native strokes: RMP line
+							// maps (vbW ~1200–2700) draw lines at 5
+							// with station dots r 4–6, while Beijing's
+							// track map (MTR2, vbW 5000) draws hairlines
+							// ~0.8 with 9×2 platform boxes — so each
+							// family gets its own factors, both landing
+							// ~1.5–3× the native line, dots near the
+							// native station size. Virtual-segment
+							// dashes scale off lineW automatically.
+							var isTrack = (this.city === 'bj' && this.bjMapType !== 'line') || vbW > 4000;
+							var lineW, dotR, endR, dotSW;
+							if (isTrack) {
+								lineW = vbW * 0.0006; dotR = vbW * 0.0007; endR = vbW * 0.001; dotSW = vbW * 0.00022;
+							} else {
+								lineW = vbW * 0.0042; dotR = vbW * 0.0026; endR = vbW * 0.0036; dotSW = vbW * 0.001;
+							}
+							// Halo hugs the route line's edge — just a
+							// thin border either side, not a wide band
+							// (user 2026-12-04: 「贴合路线边缘即可」).
+							var haloW = lineW * 1.25;
+							var NS = 'http://www.w3.org/2000/svg';
+							var g = document.createElementNS(NS, 'g');
+							g.setAttribute('id', 'metroRouteHl');
+							g.setAttribute('pointer-events', 'none');
+							var names = R.stations;
+							var idx = 0;
+							var dots = [];
+							for (var si = 0; si < R.segments.length; si++) {
+								var seg = R.segments[si];
+								var pts = [];
+								var j = idx;
+								while (j < names.length) {
+									var stn = byName[names[j]];
+									if (stn) pts.push(stn);
+									if (names[j] === seg.to) { j++; break; }
+									j++;
+								}
+								idx = Math.max(idx, j - 1);
+								var col = '#' + (seg.color || '888888');
+								if (pts.length >= 2) {
+									var d = pts.map(function(p) { return p.x + ',' + p.y; }).join(' ');
+									var halo = document.createElementNS(NS, 'polyline');
+									halo.setAttribute('points', d);
+									halo.setAttribute('fill', 'none');
+									// Halo frame: grey in light mode (same
+									// grey as the dot rings), white in dark
+									// mode (user 2026-12-04).
+									halo.setAttribute('stroke', this.darkNow ? '#ffffff' : '#888888');
+									halo.setAttribute('stroke-opacity', '0.9');
+									halo.setAttribute('stroke-width', haloW);
+									halo.setAttribute('stroke-linecap', 'round');
+									halo.setAttribute('stroke-linejoin', 'round');
+									g.appendChild(halo);
+									var pl = document.createElementNS(NS, 'polyline');
+									pl.setAttribute('points', d);
+									pl.setAttribute('fill', 'none');
+									pl.setAttribute('stroke', col);
+									pl.setAttribute('stroke-width', lineW);
+									pl.setAttribute('stroke-linecap', 'round');
+									pl.setAttribute('stroke-linejoin', 'round');
+									if (seg.virtual) pl.setAttribute('stroke-dasharray', (lineW * 1.6) + ' ' + (lineW * 1.2));
+									g.appendChild(pl);
+								}
+								for (var k = 0; k < pts.length; k++) dots.push({ st: pts[k], color: col });
+							}
+							var seen = {};
+							var uniq = [];
+							for (var di = dots.length - 1; di >= 0; di--) {
+								if (seen[dots[di].st.n]) continue;
+								seen[dots[di].st.n] = true;
+								uniq.unshift(dots[di]);
+							}
+							// Route dots are rings: white fill in both
+							// modes; the ring is grey in light mode and
+							// the segment colour in dark mode (user
+							// 2026-12-04: 「浅色模式框应该是灰色
+							// 圈内保持不变」 — reverts the light-mode
+							// black fill, which read as solid discs).
+							var dotFill = '#ffffff';
+							var lightRing = '#888888';
+							for (var ui = 0; ui < uniq.length; ui++) {
+								var isEnd = (ui === 0 || ui === uniq.length - 1);
+								var c = document.createElementNS(NS, 'circle');
+								c.setAttribute('cx', uniq[ui].st.x);
+								c.setAttribute('cy', uniq[ui].st.y);
+								c.setAttribute('r', isEnd ? endR : dotR);
+								c.setAttribute('fill', dotFill);
+								c.setAttribute('stroke', this.darkNow ? uniq[ui].color : lightRing);
+								c.setAttribute('stroke-width', isEnd ? dotSW * 1.5 : dotSW);
+								g.appendChild(c);
+							}
+							var vp = svg.querySelector('.svg-pan-zoom_viewport') || svg;
+							vp.appendChild(g);
+						} catch (e) {}
+					},
+					clearJumpRoute() {
+						try {
+							var old = document.getElementById('metroRouteHl');
+							if (old && old.parentNode) old.parentNode.removeChild(old);
+						} catch (e) {}
+						this._jumpRoute = null;
+						// An active trip's trace survives the jump
+						// exit — put it back instead of blanking
+						// the map (user 2026-12-02: trip started,
+						// line-map page showed no route marking).
+						// Same for the selected route's trace
+						// (user 2026-12-03).
+						if (this._tripRoute || this._selectedRoute) this.drawJumpRoute();
+					},
+					// Active-trip route sync (native trip start/end
+					// calls this via evaluateJavaScript; the web's
+					// own startTrip/endTrip keep it in step too).
+					// While a trip runs, the line-map page shows
+					// the same trace as jump mode; the jump trace
+					// keeps priority while jump mode is on.
+					setTripRoute(route) {
+						this._tripRoute = route || null;
+						if (this._jumpRoute) return;
+						if (this._tripRoute || this._selectedRoute) { this.drawJumpRoute(); return; }
+						try {
+							var old = document.getElementById('metroRouteHl');
+							if (old && old.parentNode) old.parentNode.removeChild(old);
+						} catch (e) {}
+					},
+					// Selected-route trace (user 2026-12-03: a
+					// picked route is marked on the line map
+					// even without a running trip). Synced by
+					// the native store whenever the picked
+					// route changes; the web's own pickRoute /
+					// closeRouteDetail / doSearch / switchCity
+					// keep it in step too. Draw priority:
+					// jump > trip > selected.
+					setSelectedRoute(route) {
+						this._selectedRoute = route || null;
+						if (this._jumpRoute) return;
+						if (this._tripRoute || this._selectedRoute) { this.drawJumpRoute(); return; }
+						try {
+							var old = document.getElementById('metroRouteHl');
+							if (old && old.parentNode) old.parentNode.removeChild(old);
+						} catch (e) {}
 					},
 					notifySubView(open) {
 						try {
@@ -7758,6 +8165,10 @@ function titlePy(py) {
 									else if (this.showCommonCitySub) expT = this.t('profile.commonCity');
 								else if (this.showSiriSub) expT = this.t('more.siri');
 								else if (this.showPrivacySub) expT = this.t('more.privacy');
+									else if (this.showAgreementSub) expT = this.t('more.agreement');
+									else if (this.showSdkSub) expT = this.t('more.sdkList');
+									else if (this.showDataSourcesSub) expT = this.t('more.dataSources');
+									else if (this.showCopyrightSub) expT = this.t('more.copyright');
 								}
 								// 26E127 fix 3: route detail page (transfer tab) —
 								// its title rides in the same native strip.
@@ -8041,18 +8452,15 @@ function titlePy(py) {
 					// never touches bundled offline data (the app stays
 					// fully usable offline afterwards).
 					// Load the train data (web/trains.json): inlined seed first
-					// (offline build), then a relative fetch, then GitHub.
-					// Only the app's 13 cities are in the file, so no other
-					// city can ever match.
+					// (offline build), then a relative fetch. Fully offline —
+					// no remote fallback (user 2026-12-04).
 					loadTrains() {
 						if (this.trainItems && this.trainItems.length) return;
 						var self = this;
 						var seed = window.TRAINS_SEED;
 						if (seed && seed.cities && seed.cities.length) { self.trainItems = seed.cities; return; }
 						var done = function (d) { if (d && d.cities) self.trainItems = d.cities; };
-						fetch('trains.json').then(function (r) { return r.json(); }).then(done).catch(function () {
-							fetch('https://raw.githubusercontent.com/Andy-transport/Subway-Tools/main/web/trains.json').then(function (r) { return r.json(); }).then(done).catch(function () {});
-						});
+						fetch('trains.json').then(function (r) { return r.json(); }).then(done).catch(function () {});
 					},
 					// Train search results, grouped by city. A city-name
 					// match returns that city's whole list; otherwise only
@@ -8140,7 +8548,7 @@ function titlePy(py) {
 						}
 						this.setTab('map');
 						this.query = '';
-						if (!st.x || !st.y) {
+						if (st.x == null || st.y == null) {
 							var lines = [];
 							for (var lk in this.routes.lines) { if (this.routes.lines[lk].stations.indexOf(st.n) >= 0) lines.push(this.routes.lines[lk].name); }
 							this.routeError = this.stNameStr(st.n) + ' \u00b7 ' + lines.map(function(n) { return this.lineName(n); }.bind(this)).join(' / ') + this.t('tr.err.nocoord');
@@ -8344,7 +8752,7 @@ function titlePy(py) {
 						var best = null, bestD = Infinity;
 						for (var i = 0; i < this.stations.length; i++) {
 							var st = this.stations[i];
-							if (!st.x || !st.y) continue;
+							if (st.x == null || st.y == null) continue;
 							var dx = st.x - sx, dy = st.y - sy, d = Math.sqrt(dx * dx + dy * dy);
 							if (d < bestD) { bestD = d; best = st; }
 						}
@@ -8489,6 +8897,11 @@ function titlePy(py) {
 						// Dark-mode map recolour (2026-12-01): remap the
 						// mounted #svg8 colours, or restore originals.
 						try { metroRecolorMap(dark); } catch (e) {}
+						// Route-trace dots flip fill with the map
+						// background (user 2026-12-04) and
+						// metroRecolorMap skips the trace group —
+						// redraw it so an already-drawn trace follows.
+						try { if (this._jumpRoute || this._tripRoute || this._selectedRoute) this.drawJumpRoute(); } catch (e) {}
 						// Tell native the effective appearance (user 2026-11-19):
 						// the native launch splash picks its light/dark poster
 						// variant from the persisted value on the next launch.
@@ -8538,8 +8951,12 @@ function titlePy(py) {
 							// shows through (frosted, never opaque).
 							// Stored percents and the native bridge
 							// values are unchanged.
-							el.style.setProperty('--glass-general', String((this.glass.general / 100) * 0.5));
-							el.style.setProperty('--glass-query', String((this.glass.query / 100) * 0.5));
+							// 2026-12-04: cap aligned with native
+							// GlassSettings.maxTintAlpha (0.45) and
+							// the dark tint is neutral grey — pushing
+							// the slider frosts, never darkens.
+							el.style.setProperty('--glass-general', String((this.glass.general / 100) * 0.45));
+							el.style.setProperty('--glass-query', String((this.glass.query / 100) * 0.45));
 						} catch (e) {}
 						if (post) {
 							try {
@@ -9258,7 +9675,7 @@ function titlePy(py) {
 					// line show this same value. Cached per OD.
 					odFare(fromName, toName) {
 						if (!fromName || !toName) return null;
-						var key = this.city + '|' + fromName + '|' + toName;
+						var key = this.city + '|' + fromName + '|' + toName + '|' + (this.searchDate || '');
 						if (this._odFareCache && this._odFareCache.key === key) return this._odFareCache.fare;
 						var sr = this.shortestRoute(fromName, toName);
 						var fare = sr ? this.routeFare(sr) : null;
@@ -11060,7 +11477,7 @@ function titlePy(py) {
 					// 26H06 (user 2026-11-29): 预留检索 search gets
 					// the same native field over its .rsv-search-input
 					// pill; visible only while the sub-page is open.
-					this.reportOneSearchField(h, 'reserved', document.querySelector('#moreSheet .rsv-search-input'), this.showMore && this.showReservedSub, this.reservedQuery, this.t('rsv.searchPh'));
+					this.reportOneSearchField(h, 'reserved', document.querySelector('#moreSheet .rsv-search-input'), this.showMore && this.showReservedSub && this.city === 'bj', this.reservedQuery, this.t('rsv.searchPh'));
 						// 26H03: the transfer suggestion panel's native
 						// search field (user 2026-11-28: the hint box
 						// below the card becomes a real native field).
@@ -11142,7 +11559,7 @@ function titlePy(py) {
 						this.stripList = list.filter(function (x) { return x.dist <= 1.5; });
 						if (this.tab === 'map' && list.length) {
 							var _nr = list[0];
-							if (_nr && _nr.st && _nr.st.x && _nr.st.y) locateStation(_nr.st);
+							if (_nr && _nr.st && _nr.st.x != null && _nr.st.y != null) locateStation(_nr.st);
 						}
 						// Display cap (user 2026-11-20): only stations
 						// within 1.5 km (the map strip uses the same cap).
@@ -12023,6 +12440,7 @@ function titlePy(py) {
 						// (it tracked the old route).
 						if (this.tripActive && this.tripRoute !== r) this.endTrip();
 						this.routeResult = r;
+						this.setSelectedRoute(r);
 						this.transferFocus = -1;
 						// 26E124: the detail is its own page now — the
 						// list stays mounted underneath (scroll position
@@ -12069,6 +12487,10 @@ function titlePy(py) {
 					},
 					closeRouteDetail() {
 						this.routeDetailOpen = false;
+						// Leaving the detail with no trip running
+						// clears the selected-route map trace
+						// (user 2026-12-03).
+						if (!this.tripActive) this.setSelectedRoute(null);
 						this.showAirMenu = false;
 						// 26F132: no detail page to return to — leave
 						// the map jump mode too.
@@ -12176,6 +12598,7 @@ function titlePy(py) {
 						var ix = this.routeList.indexOf(r);
 						if (ix >= 0) this.routeList.splice(ix, 1, merged);
 						this.routeResult = merged;
+						this.setSelectedRoute(merged);
 						this.transferFocus = -1;
 						this.editAltFor = -1;
 						this.editMsg = '';
@@ -12347,6 +12770,7 @@ function titlePy(py) {
 						if (!r || !r.stations || !r.stations.length || !this.fromStation || !this.toStation) return;
 						if (this.tripActive) this.endTrip();
 						this.tripRoute = r;
+						this.setTripRoute(r);
 						this.tripStartMs = Date.now();
 						this.tripEtaMs = this.tripStartMs + r.minutes * 60000;
 						this.tripActive = true;
@@ -12372,6 +12796,7 @@ function titlePy(py) {
 						if (this.tripTimer) { clearInterval(this.tripTimer); this.tripTimer = null; }
 						this.tripActive = false;
 						this.tripRoute = null;
+						this.setTripRoute(null);
 						this.tripNext = ''; this.tripRemaining = 0; this.tripEtaText = '';
 						this.tripPost('end', { action: 'end' });
 					},
@@ -12381,6 +12806,7 @@ function titlePy(py) {
 						this.pageTrip = null;
 						this.routeError = '';
 						this.routeResult = null;
+						this.setSelectedRoute(null);
 						this.routeList = [];
 						this.suggestFor = null;
 						var fs = this.resolveStation(this.fromQuery);
@@ -12416,7 +12842,7 @@ function titlePy(py) {
 					// rows no longer jump. The jump still enters
 					// jump mode so the native exit button returns
 					// to this still-open detail page.
-					goStationOnMap(name) {
+					goStationOnMap(name, route) {
 						var st = null;
 						for (var i = 0; i < this.stations.length; i++) {
 							if (this.stations[i].n === name) { st = this.stations[i]; break; }
@@ -12428,7 +12854,23 @@ function titlePy(py) {
 						// on the map and returns to this detail page.
 						this._mapJump = true;
 						this.postMapJumpMode();
-						locateStation(st);
+						// Trace the whole route on the map while in
+						// jump mode. The native detail passes its
+						// route (stations + segments) as the second
+						// arg; the web detail's own buttons fall back
+						// to this.routeResult (same shape).
+						this._jumpRoute = route || this.routeResult || null;
+						// Deferred locate: resolves by name against
+						// the stations set current at apply time
+						// and re-applies when the map SVG mounts
+						// (setPanZoom), instead of a one-shot call
+						// that silently died when the map wasn't
+						// ready yet. $nextTick covers the tab
+						// switch's own re-render.
+						requestLocate(name);
+						var _gj = this;
+						this.$nextTick(function() { applyPendingLocate(); if (_gj._mapJump) _gj.drawJumpRoute(); });
+						this.drawJumpRoute();
 					},
 					findRoute(fromName, toName, mode, banned, fromLine, toLine, passThrough) {
 						var R = this.routes;
@@ -12864,9 +13306,8 @@ function titlePy(py) {
 					// (clean element, like goBack), then sole-open.
 					openSubPage(key) {
 						if (this._edgeForceFinish) { try { this._edgeForceFinish(); } catch (e) {} }
-						var subs = ['showCitySub', 'showLangSub', 'showWhatsNewSub', 'showUpcomingSub', 'showRankingSub', 'showFlowSub', 'showAppearanceSub', 'showLocSub', 'showTrainSub', 'showGeneralSub', 'showBriefingSub', 'showAboutSub', 'showProfileSub', 'showTestSub', 'showReservedSub', 'showCommonCitySub', 'showSiriSub', 'showPrivacySub'];
+						var subs = ['showCitySub', 'showLangSub', 'showWhatsNewSub', 'showUpcomingSub', 'showRankingSub', 'showFlowSub', 'showAppearanceSub', 'showLocSub', 'showTrainSub', 'showGeneralSub', 'showBriefingSub', 'showAboutSub', 'showProfileSub', 'showTestSub', 'showReservedSub', 'showCommonCitySub', 'showSiriSub', 'showPrivacySub', 'showAgreementSub', 'showSdkSub', 'showDataSourcesSub', 'showCopyrightSub'];
 						for (var i = 0; i < subs.length; i++) this[subs[i]] = (subs[i] === key);
-						this.reportPwBtnFrame();
 						// 26H04: opening 客流数据 auto-scrolls the
 						// current city's row into view at the top
 						if (key === 'showFlowSub') this.scrollFlowToCurrent();
@@ -12877,7 +13318,7 @@ function titlePy(py) {
 					// never float over a different sub-page even if
 					// two flags somehow end up true.
 					soleSubOpen(key) {
-						var subs = ['showCitySub', 'showLangSub', 'showWhatsNewSub', 'showUpcomingSub', 'showRankingSub', 'showFlowSub', 'showAppearanceSub', 'showLocSub', 'showTrainSub', 'showGeneralSub', 'showBriefingSub', 'showAboutSub', 'showProfileSub', 'showTestSub', 'showReservedSub', 'showCommonCitySub', 'showSiriSub', 'showPrivacySub'];
+						var subs = ['showCitySub', 'showLangSub', 'showWhatsNewSub', 'showUpcomingSub', 'showRankingSub', 'showFlowSub', 'showAppearanceSub', 'showLocSub', 'showTrainSub', 'showGeneralSub', 'showBriefingSub', 'showAboutSub', 'showProfileSub', 'showTestSub', 'showReservedSub', 'showCommonCitySub', 'showSiriSub', 'showPrivacySub', 'showAgreementSub', 'showSdkSub', 'showDataSourcesSub', 'showCopyrightSub'];
 						for (var i = 0; i < subs.length; i++) { if (this[subs[i]] && subs[i] !== key) return false; }
 						return !!this[key];
 					},
@@ -12898,49 +13339,13 @@ function titlePy(py) {
 						this.openSubPage('showReservedSub');
 					},
 					openTest() {
-						this.testPw = '';
-						this.testUnlocked = false;
-						this.testPwErr = false;
 						this.testTool = '';
 						this.openSubPage('showTestSub');
 					},
 					pickTestTool(k) {
+						// Per-tool password gate removed (user 2026-12-02):
+						// picking a tool opens it directly.
 						this.testTool = k;
-						this.testPw = '';
-						this.testUnlocked = false;
-						this.testPwErr = false;
-						var self = this; this.$nextTick(function() { self.reportPwBtnFrame(); });
-					},
-					unlockTest() {
-						var want = this.testTool === 'rmp' ? 'ASDF-BJ-2184' : 'ASDF-BJ-0211';
-						if ((this.testPw || '').trim() === want) { this.testUnlocked = true; this.testPwErr = false; }
-						else { this.testPwErr = true; }
-						var self = this; this.$nextTick(function() { self.reportPwBtnFrame(); });
-					},
-					cancelTestPw() {
-						this.testTool = '';
-						this.testPw = '';
-						this.testPwErr = false;
-						var self = this; this.$nextTick(function() { self.reportPwBtnFrame(); });
-					},
-					// 26H06 (user: password card gets native Apple UI
-					// 确定/取消）: post the two slot frames to the
-					// native glass buttons, mirroring reportMapStateFrame.
-					reportPwBtnFrame() {
-						var h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.pwBtnFrame;
-						if (!h) return;
-						if (this.showTestSub && this.testTool && !this.testUnlocked) {
-							var oEl = document.getElementById('pwOkSlot'), xEl = document.getElementById('pwCancelSlot'), bEl = document.getElementById('pwBackSlot');
-							if (!oEl || !xEl || !bEl) { h.postMessage({ mode: 'none' }); return; }
-							var orr = oEl.getBoundingClientRect(), xr = xEl.getBoundingClientRect(), br = bEl.getBoundingClientRect();
-							if (!orr.width || !xr.width || !br.width) { h.postMessage({ mode: 'none' }); return; }
-							h.postMessage({ mode: 'prompt',
-								ok: { x: orr.left, y: orr.top, width: orr.width, height: orr.height, title: this.t('more.test.ok') },
-								cancel: { x: xr.left, y: xr.top, width: xr.width, height: xr.height, title: this.t('native.cancel') },
-								back: { x: br.left, y: br.top, width: br.width, height: br.height, title: this.t('more.test.back') } });
-							return;
-						}
-						h.postMessage({ mode: 'none' });
 					},
 					openProfile() {
 						this.profileNameDraft = this.profile ? this.profile.name : '';
@@ -13314,10 +13719,18 @@ function titlePy(py) {
 							if (!byKey[k]) { byKey[k] = { lines: k, items: [] }; groups.push(byKey[k]); }
 							byKey[k].items.push(e);
 						});
+						// 2026-12-04 (user): groups ordered by line
+						// number 1→18, named lines （昌平线） last;
+						// multi-line entries sort by their first line.
+						function rsvLineKey(s) { var m = /^\d+/.exec(s || ''); return m ? parseInt(m[0], 10) : 999; }
+						groups = groups.map(function(g, i) { return { g: g, i: i }; }).sort(function(a, b) {
+							var d = rsvLineKey(a.g.lines) - rsvLineKey(b.g.lines);
+							return d !== 0 ? d : a.i - b.i;
+						}).map(function(x) { return x.g; });
 						return groups;
 					},
 					anySubViewOpen() {
-						var settingsSub = this.showCitySub || this.showLangSub || this.showWhatsNewSub || this.showUpcomingSub || this.showAppearanceSub || this.showLocSub || this.showTrainSub || this.showGeneralSub || this.showBriefingSub || this.showAboutSub || this.showProfileSub || this.showRankingSub || this.showFlowSub || this.showTestSub || this.showReservedSub || this.showCommonCitySub || this.showSiriSub || this.showPrivacySub;
+						var settingsSub = this.showCitySub || this.showLangSub || this.showWhatsNewSub || this.showUpcomingSub || this.showAppearanceSub || this.showLocSub || this.showTrainSub || this.showGeneralSub || this.showBriefingSub || this.showAboutSub || this.showProfileSub || this.showRankingSub || this.showFlowSub || this.showTestSub || this.showReservedSub || this.showCommonCitySub || this.showSiriSub || this.showPrivacySub || this.showAgreementSub || this.showSdkSub || this.showDataSourcesSub || this.showCopyrightSub;
 						if (this.tab === 'more' && settingsSub) return true;
 						if (this.tab === 'timetable' && (this.ttLine != null || this.ttStation)) return true;
 						if (this.tab === 'transfer' && this.routeDetailOpen) return true;
@@ -13599,9 +14012,13 @@ function titlePy(py) {
 						if (this.city === 'nc') return this.ncTimetable;
 						return this.bjTimetable;
 					},
-					// All lines for the current city, in routes order, plus the
-					// timetable-only Shanghai lines (Maglev + Airport Link,
-					// not in routes.json) with their station order.
+					// All lines for the current city, plus the timetable-only
+					// Shanghai lines (Maglev + Airport Link, not in
+					// routes.json) with their station order. Display order
+					// (user 2026-12-04: 「18放17后面」): numbered lines
+					// ascending by number first, named lines after, each
+					// group keeping routes order (stable). Data order
+					// itself is untouched.
 					ttLineList() {
 						var out = [];
 						var R = this.routes;
@@ -13615,7 +14032,18 @@ function titlePy(py) {
 							out.push({ key: 'MAG', name: '磁浮线', color: '009944', text: '#ffffff', stations: ['龙阳路', '浦东1号2号航站楼'], loop: false });
 							out.push({ key: 'AIR', name: '市域机场线', color: '0066CC', text: '#ffffff', stations: ['虹桥2号航站楼', '中春路', '景洪路', '三林南', '康桥东', '上海国际旅游度假区', '浦东1号2号航站楼'], loop: false });
 						}
-						return out;
+						function lineNumber(nm) {
+							var m = /^(\d+)/.exec(nm || '');
+							return m ? parseInt(m[1], 10) : null;
+						}
+						return out.map(function(ln, i) { return { ln: ln, i: i, n: lineNumber(ln.name) }; })
+							.sort(function(a, b) {
+								if (a.n !== null && b.n !== null) return a.n !== b.n ? a.n - b.n : a.i - b.i;
+								if (a.n !== null) return -1;
+								if (b.n !== null) return 1;
+								return a.i - b.i;
+							})
+							.map(function(x) { return x.ln; });
 					},
 					ttLineFiltered() {
 						var q = this.ttQuery.trim().toLowerCase();
@@ -13839,6 +14267,11 @@ function titlePy(py) {
 						// Fresh map SVG: re-apply the dark-mode recolour
 						// (the CSS filter that used to cover this is gone).
 						try { if (this.darkNow) metroRecolorMap(true); } catch (e) {}
+						// Fresh SVG node (cached map landed / type
+						// switch): the route trace (jump, active
+						// trip or selected route) went with the
+						// old node — redraw it.
+						try { if (this._mapJump || this._tripRoute || this._selectedRoute) this.drawJumpRoute(); } catch (e) {}
 						if (this.mapLoading) {
 							if (this._mapLoadingTimer) { clearTimeout(this._mapLoadingTimer); this._mapLoadingTimer = null; }
 							var _mu = this;
@@ -13847,9 +14280,9 @@ function titlePy(py) {
 					}
 					if (this.nativeApp) {
 						var self = this;
-						window.requestAnimationFrame(function() { self.reportTabsFrame(); self.reportTransferFrame(); self.reportDepartFrame(); self.reportStructBtnFrame(); self.reportRailBtnFrame(); self.reportAirportBtnFrame(); self.reportCityAppBtnFrame(); self.reportProfileFrame(); self.reportThemeFrame(); self.reportSwitchFrame(); self.reportCellularFrame(); self.reportWifiFrame(); self.reportStructFrame(); self.reportProfileFrame(); self.reportMapsDownloadFrame(); self.reportCityDownloadFrames(); self.reportSearchFieldFrames(); self.reportMapStateFrame(); self.reportPwBtnFrame(); });
+						window.requestAnimationFrame(function() { self.reportTabsFrame(); self.reportTransferFrame(); self.reportDepartFrame(); self.reportStructBtnFrame(); self.reportRailBtnFrame(); self.reportAirportBtnFrame(); self.reportCityAppBtnFrame(); self.reportProfileFrame(); self.reportThemeFrame(); self.reportSwitchFrame(); self.reportCellularFrame(); self.reportWifiFrame(); self.reportStructFrame(); self.reportProfileFrame(); self.reportMapsDownloadFrame(); self.reportCityDownloadFrames(); self.reportSearchFieldFrames(); self.reportMapStateFrame(); });
 						clearTimeout(window._metroTabsTimer);
-						window._metroTabsTimer = setTimeout(function() { self.reportTabsFrame(); self.reportTransferFrame(); self.reportDepartFrame(); self.reportStructBtnFrame(); self.reportRailBtnFrame(); self.reportAirportBtnFrame(); self.reportCityAppBtnFrame(); self.reportProfileFrame(); self.reportThemeFrame(); self.reportSwitchFrame(); self.reportCellularFrame(); self.reportWifiFrame(); self.reportStructFrame(); self.reportProfileFrame(); self.reportMapsDownloadFrame(); self.reportCityDownloadFrames(); self.reportSearchFieldFrames(); self.reportMapStateFrame(); self.reportPwBtnFrame(); }, 300);
+						window._metroTabsTimer = setTimeout(function() { self.reportTabsFrame(); self.reportTransferFrame(); self.reportDepartFrame(); self.reportStructBtnFrame(); self.reportRailBtnFrame(); self.reportAirportBtnFrame(); self.reportCityAppBtnFrame(); self.reportProfileFrame(); self.reportThemeFrame(); self.reportSwitchFrame(); self.reportCellularFrame(); self.reportWifiFrame(); self.reportStructFrame(); self.reportProfileFrame(); self.reportMapsDownloadFrame(); self.reportCityDownloadFrames(); self.reportSearchFieldFrames(); self.reportMapStateFrame(); }, 300);
 					}
 				},
 				mounted: function() {
@@ -14830,6 +15263,7 @@ function titlePy(py) {
 			window.__setNearbySmart = function(v) { if (window.metroApp) window.metroApp.setNearbySmart(v); };
 			window.__setAllowCellular = function(v) { if (window.metroApp) window.metroApp.setAllowCellular(v); };
 			window.__setAllowWifi = function(v) { if (window.metroApp) window.metroApp.setAllowWifi(v); };
+			window.__setRouteStructBtn = function(v) { if (window.metroApp) window.metroApp.setRouteStructBtn(v); };
 		// 26H05: native Liquid Glass sliders -> web CSS vars.
 		window.__setGlass = function(tab, general, query) { if (window.metroApp) window.metroApp.setGlassFromNative(tab, general, query); };
 			window.__openStructFromRoute = function(n) { if (window.metroApp) window.metroApp.openStructFromRoute(n); };
@@ -15149,6 +15583,10 @@ function titlePy(py) {
 					}
 				}
 				function walk(el, inhFill, inhStroke) {
+					// The jump-mode route trace keeps its literal
+					// colours in both modes (official line colours
+					// + white halo/dots read on either background).
+					if (el.id === 'metroRouteHl') return;
 					var tag = (el.tagName || '').toLowerCase();
 					if (!el._metroOrig) {
 						el._metroOrig = { fill: ownVal(el, 'fill'), stroke: ownVal(el, 'stroke'), stopColor: ownVal(el, 'stop-color'), color: ownVal(el, 'color') };
@@ -15191,6 +15629,10 @@ function titlePy(py) {
 				} else {
 					svgZoomTo(coord.curr);
 				}
+				// A route-detail jump may be waiting for this
+				// fresh SVG — apply its locate last so it wins
+				// over the fit/restore above.
+				applyPendingLocate();
 			};
 
 			// iPhone Duo (foldable): when the phone folds/unfolds the window
@@ -15254,10 +15696,13 @@ function titlePy(py) {
 			// readable level, pan the station to screen center, show the
 			// crosshair briefly. Syncs coord.curr so later Vue updates restore it.
 			function locateStation(st) {
-				if (!panzoom) return;
-				if (!st || !st.x || !st.y) return;
+				if (!panzoom) return false;
+				// x/y may legitimately be 0 (e.g. Beijing line-map
+				// 西单 = (-80, 0)) — a falsy check silently dropped
+				// the locate for every zero-coordinate station.
+				if (!st || st.x == null || st.y == null) return false;
 				var ele = document.getElementById("svg8");
-				if (!ele) return;
+				if (!ele) return false;
 				var z = Math.min(55, Math.max(panzoom.getZoom(), coord.default[2] * 3));
 				panzoom.zoom(z);
 				var rzoom = panzoom.getSizes().realZoom;
@@ -15270,7 +15715,74 @@ function titlePy(py) {
 				setTimeout(function() {
 					vm.showCrosshair = false;
 				}, 1600);
+				return true;
 			};
+
+			// Pending map locate (route-detail → map jump): the
+			// jump fires right after setTab('map'), but the map
+			// SVG may not be mounted yet (first visit, map still
+			// loading, type switch mid-flight) or panzoom may
+			// still point at the previous SVG. A one-shot
+			// locateStation call was then silently dropped, and
+			// when the SVG later mounted, setPanZoom's
+			// resetView() overwrote coord.curr — the station was
+			// never located. Instead, remember the target by
+			// NAME and (re)apply it whenever the map becomes
+			// ready (setPanZoom end), resolving coordinates from
+			// the CURRENT stations set at apply time so they
+			// always match the mounted SVG's coordinate space.
+			var _pendingLocate = null;
+			function requestLocate(name) {
+				_pendingLocate = { name: name, city: vm.city, at: Date.now() };
+				applyPendingLocate();
+			}
+			function clearPendingLocate() { _pendingLocate = null; }
+			function _locateFindIn(list, name) {
+				if (!list) return null;
+				for (var i = 0; i < list.length; i++) {
+					if (list[i] && list[i].n === name && list[i].x != null && list[i].y != null) return list[i];
+				}
+				return null;
+			}
+			function _locateInViewBox(st) {
+				try {
+					var svg = document.getElementById('svg8');
+					var vb = svg && svg.viewBox && svg.viewBox.baseVal;
+					if (!vb || !vb.width) return true;
+					var mx = vb.width * 0.1, my = vb.height * 0.1;
+					return st.x >= vb.x - mx && st.x <= vb.x + vb.width + mx &&
+						st.y >= vb.y - my && st.y <= vb.y + vb.height + my;
+				} catch (e) { return true; }
+			}
+			function _resolveLocateStation(name) {
+				var st = _locateFindIn(vm.stations, name);
+				if (st && _locateInViewBox(st)) return st;
+				// Coordinate-space mismatch (Beijing has two
+				// station sets — track 配线图 vs line 线路图):
+				// try the other set when the current one's
+				// coordinates fall outside the mounted SVG.
+				if (vm.city === 'bj') {
+					var alt = (vm.stations === vm.bjLineStations) ? (window.METRO_STATIONS || []) : vm.bjLineStations;
+					var st2 = _locateFindIn(alt, name);
+					if (st2 && _locateInViewBox(st2)) return st2;
+				}
+				return st;
+			}
+			function applyPendingLocate() {
+				if (!_pendingLocate) return;
+				if (Date.now() - _pendingLocate.at > 8000) { _pendingLocate = null; return; }
+				if (_pendingLocate.city !== vm.city) { _pendingLocate = null; return; }
+				if (!panzoom || !document.getElementById('svg8')) return;
+				var st = _resolveLocateStation(_pendingLocate.name);
+				if (!st) {
+					// Never fail silently: at least show the
+					// whole map instead of a stale view.
+					_pendingLocate = null;
+					resetView();
+					return;
+				}
+				if (locateStation(st)) _pendingLocate = null;
+			}
 
 
 			// 26E123 ⑧: tap detection on the line map. svg-pan-zoom
