@@ -5705,8 +5705,11 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             let e = UIGlassEffect(style: (clear || opacity <= 0.001) ? .clear : .regular)
             if opacity > 0.001 {
                 let a = CGFloat(min(max(opacity, 0), 1)) * GlassSettings.maxTintAlpha
+                // 中性磨砂方向（2026-12-04 用户：「推动拉杆是
+                // 深色 不应该是加透明度的模糊吗？」）：深色模式
+                // 用中性灰不是黑，推高更磨砂/更不透明，不变深。
                 e.tintColor = UIColor(dynamicProvider: { trait in
-                    trait.userInterfaceStyle == .dark ? UIColor(white: 0, alpha: a) : UIColor(white: 1, alpha: a)
+                    trait.userInterfaceStyle == .dark ? UIColor(white: 0.5, alpha: a) : UIColor(white: 1, alpha: a)
                 })
             }
             return e

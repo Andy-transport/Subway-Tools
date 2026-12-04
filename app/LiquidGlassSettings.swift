@@ -43,11 +43,16 @@ enum GlassSettings {
     }
 
     /// 色调最大不透明度，可按效果调整
-    static let maxTintAlpha: CGFloat = 0.6
+    static let maxTintAlpha: CGFloat = 0.45
 
-    /// 深色模式用黑，浅色模式用白
+    /// 染色基色走中性磨砂方向（2026-12-04 用户真机反馈：
+    /// 「为什么推动拉杆是深色 不应该是加透明度的模糊吗？」——
+    /// 滑杆推高应更磨砂/更不透明，不是变深，与 2026-11-29
+    /// 「应该是变模糊不是变深」一致）。深色模式用中性灰
+    /// （不是黑），浅色模式用白；推满是磨砂材质感，不会
+    /// 变近黑。
     static var tintBase: UIColor {
-        UIColor { $0.userInterfaceStyle == .dark ? .black : .white }
+        UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.5, alpha: 1) : .white }
     }
 }
 
@@ -92,7 +97,11 @@ final class GlassBackgroundView: UIVisualEffectView {
         let color = GlassSettings.tintBase.withAlphaComponent(GlassSettings.maxTintAlpha * t)
 
         if #available(iOS 26.0, *) {
-            let glass = UIGlassEffect(style: .clear)
+            // 0% 时 .clear 全透明（只有模糊）；推高切 .regular，
+            // 用材质本身的磨砂/不透明度 + 中性染色呈现「更磨砂」，
+            // 不靠黑染色变深（与 AppDelegate.tintedGlassEffect
+            // 通用面的映射一致）。
+            let glass = UIGlassEffect(style: t <= 0.001 ? .clear : .regular)
             glass.isInteractive = interactive
             glass.tintColor = color
             if animated {

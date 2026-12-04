@@ -2006,8 +2006,10 @@ struct RouteDetailView: View {
                 // Keep the badge chain clear of the centred struct
                 // button column (40pt button + 8pt inset) so a long
                 // chain wraps before sliding under the glass button.
+                // No reservation while the button is switched off
+                // in Settings （路线详情显示结构图按钮）.
                 RouteChainView(route: r)
-                    .padding(.trailing, structStations.isEmpty ? 0 : 48)
+                    .padding(.trailing, structStations.isEmpty || !settings.showRouteStructButton ? 0 : 48)
                 HStack(spacing: 8) {
                     if r.isEarly { badgePill(store.t("tr.badge.early"), bg: Color(red: 0xFD / 255, green: 0xE8 / 255, blue: 0xE8 / 255), fg: Color(red: 0xDD / 255, green: 0x33 / 255, blue: 0x33 / 255)) }
                     if r.isShortest { badgePill(store.t("tr.badge.few"), bg: Color(red: 0xE3 / 255, green: 0xF2 / 255, blue: 0xFD / 255), fg: Color(red: 0x19 / 255, green: 0x76 / 255, blue: 0xD2 / 255)) }
@@ -2137,7 +2139,7 @@ struct RouteDetailView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .modifier(TransferSolidCard())
 
-            if !structStations.isEmpty {
+            if settings.showRouteStructButton && !structStations.isEmpty {
                 Button {
                     if structStations.count == 1 {
                         store.bridge?.transferOpenStruct(structStations[0])

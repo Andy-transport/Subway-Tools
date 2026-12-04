@@ -149,6 +149,11 @@ final class SettingsStore: ObservableObject {
     // Download switches live in the web (localStorage), mirrored here.
     @Published var allowCellular: Bool = true
     @Published var allowWifi: Bool = true
+    // Route-detail 查看结构图 (cube) button visibility (Settings >
+    // General switch, default on). Native owns the value in
+    // UserDefaults ('metro-route-struct-btn'); the web route detail
+    // mirrors it in localStorage under the same key name.
+    @Published var showRouteStructButton: Bool = true
     // Per-city map download state (web mapState: '' / loading / ready / error).
     @Published var mapState: [String: String] = [:]
     @Published var mapDownloadingAll: Bool = false
@@ -234,6 +239,10 @@ final class SettingsStore: ObservableObject {
         if let m = d.string(forKey: "metro-bj-maptype"), ["track", "line"].contains(m) {
             bjMapType = m
         }
+        // Route-detail struct button switch: absent key = on.
+        if let v = d.object(forKey: "metro-route-struct-btn") as? Bool {
+            showRouteStructButton = v
+        }
         if let data = d.data(forKey: "metro-profile"),
            let p = try? JSONDecoder().decode(UserProfile.self, from: data) {
             profile = p
@@ -287,6 +296,17 @@ final class SettingsStore: ObservableObject {
         }
         bridge?.settingsEvaluateJS("window.metroApp ? window.metroApp.allowWifi : null") { [weak self] result in
             if let v = result as? Bool { DispatchQueue.main.async { self?.allowWifi = v } }
+        }
+        // Route-detail struct button switch: native owns it, but
+        // adopt the web's value if it ever diverges (same
+        // read-back as bjMapType above).
+        bridge?.settingsEvaluateJS("window.metroApp ? window.metroApp.showRouteStructBtn : null") { [weak self] result in
+            if let v = result as? Bool {
+                DispatchQueue.main.async {
+                    self?.showRouteStructButton = v
+                    UserDefaults.standard.set(v, forKey: "metro-route-struct-btn")
+                }
+            }
         }
         fetchMapState()
         refreshNotifStatus()
@@ -460,6 +480,18 @@ final class SettingsStore: ObservableObject {
         bridge?.settingsEvaluateJS(
             "try{window.localStorage.setItem('metro-bj-maptype','\(t)')}catch(e){};" +
             "window.metroApp && window.metroApp.pickBjMapType && window.metroApp.pickBjMapType('\(t)')",
+            completion: nil)
+    }
+
+    func setShowRouteStructButton(_ on: Bool) {
+        showRouteStructButton = on
+        UserDefaults.standard.set(on, forKey: "metro-route-struct-btn")
+        // Write the web's localStorage too, then run its setter so
+        // an open web route detail hides/shows its struct-button
+        // slot at once (web setRouteStructBtn).
+        bridge?.settingsEvaluateJS(
+            "try{window.localStorage.setItem('metro-route-struct-btn','\(on ? "1" : "0")')}catch(e){};" +
+            "window.__setRouteStructBtn && window.__setRouteStructBtn(\(on))",
             completion: nil)
     }
 
@@ -783,7 +815,7 @@ final class BriefingStore: ObservableObject {
 }
 
 struct TrainEntry: Decodable, Hashable {
-    let model: String; let maker: String; let line: String; let spec: String?; let img: String?
+    let model: String; let maker: String; let line: String; let spec: String?; let img: String?; let color: String?
 }
 struct TrainCity: Decodable, Hashable {
     let key: String; let name: String; let name_en: String?; let trains: [TrainEntry]
@@ -793,15 +825,11 @@ struct TrainsSeed: Decodable { let cities: [TrainCity]; let updated: String?; le
 final class TrainsStore: ObservableObject {
     @Published var cities: [TrainCity] = []
     @Published var updated: String = ""
-    private let refreshURL = URL(string: "https://raw.githubusercontent.com/Andy-transport/Subway-Tools/main/web/trains.json")!
 
+    // Fully offline (user 2026-12-04): bundled seed only — no network
+    // refresh, no cached override, so the page opens with no network.
     init() {
         loadSeed()
-        if let data = UserDefaults.standard.data(forKey: "metro-trains"),
-           let seed = try? JSONDecoder().decode(TrainsSeed.self, from: data), !seed.cities.isEmpty {
-            cities = seed.cities
-            updated = seed.updated ?? updated
-        }
     }
 
     func loadSeed() {
@@ -856,16 +884,9 @@ final class TrainsStore: ObservableObject {
         return l.contains(r) || r.contains(l)
     }
 
-    func refresh() {
-        URLSession.shared.dataTask(with: refreshURL) { [weak self] data, response, _ in
-            guard let data = data, (response as? HTTPURLResponse)?.statusCode == 200,
-                  let seed = try? JSONDecoder().decode(TrainsSeed.self, from: data), !seed.cities.isEmpty else { return }
-            DispatchQueue.main.async {
-                self?.cities = seed.cities
-                self?.updated = seed.updated ?? ""
-                UserDefaults.standard.set(data, forKey: "metro-trains")
-            }
-        }.resume()
+    /// Trains of one city (empty when the city has no bundled data).
+    func trains(forCity key: String) -> [TrainEntry] {
+        cities.first { $0.key == key }?.trains ?? []
     }
 }
 

@@ -30,17 +30,23 @@ struct AdjustableGlass<S: Shape>: ViewModifier {
     let interactive: Bool
 
     func body(content: Content) -> some View {
-        let base: Color = scheme == .dark ? .black : .white
+        // 中性磨砂方向（2026-12-04 用户：「推动拉杆是深色
+        // 不应该是加透明度的模糊吗？」）：深色模式用中性灰
+        // 不是黑，推高更磨砂/更不透明，不变深。
+        let base: Color = scheme == .dark ? Color(white: 0.5) : .white
         let color = base.opacity(Double(GlassSettings.maxTintAlpha * model.tint))
+        // 0% 时 .clear 全透明；推高切 .regular，用材质本身
+        // 的磨砂/不透明度呈现（与 AppDelegate 通用面一致）。
+        let glassStyle: Glass = model.tint <= 0.001 ? .clear : .regular
 
         if #available(iOS 26.0, *) {
             if interactive {
                 content
-                    .glassEffect(Glass.clear.tint(color).interactive(), in: shape)
+                    .glassEffect(glassStyle.tint(color).interactive(), in: shape)
                     .animation(.smooth(duration: 0.2), value: model.tint)
             } else {
                 content
-                    .glassEffect(Glass.clear.tint(color), in: shape)
+                    .glassEffect(glassStyle.tint(color), in: shape)
                     .animation(.smooth(duration: 0.2), value: model.tint)
             }
         } else {

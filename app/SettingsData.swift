@@ -133,6 +133,13 @@ enum SettingsData {
     struct ReleaseNote { let version: String; let date: String; let lines: [[String]] }
     /// Test-line release notes, verbatim from web/template.html (26H train).
     static let releaseNotes: [ReleaseNote] = [
+        ReleaseNote(version: "1.1.0 (26A11)", date: "2026-12-04", lines: [
+            ["液态玻璃越推越磨砂：液态玻璃滑杆推高时玻璃更磨砂、更不透明，不再发深发黑", "液態玻璃越推越磨砂：液態玻璃滑杆推高時玻璃更磨砂、更不透明，不再發深發黑", "Glass slider frosts instead of darkening: pushing the Liquid Glass slider up now makes the glass more frosted and opaque instead of darker"],
+            ["Central Go 设计工作室编辑功能补全：导向、墙面、站名站牌三个设计器都能真正编辑并导出 PNG，保存的设计可在最近使用项里继续编辑", "Central Go 設計工作室編輯功能補全：導向、牆面、站名站牌三個設計器都能真正編輯並導出 PNG，保存的設計可在最近使用項裏繼續編輯", "Central Go studio editing completed: the sign, wall-sign and station-name designers are now fully editable with PNG export, and saved designs can be reopened from Recent items"],
+            ["关于页新增法律文件：设置→关于新增用户协议、第三方 SDK 与服务清单、数据来源说明和版权说明", "關於頁新增法律文件：設置→關於新增用戶協議、第三方 SDK 與服務清單、數據來源說明和版權說明", "Legal documents in About: Settings → About now includes the User Agreement, Third-party SDKs & Services list, Data Sources and Copyright notice"],
+            ["车型检索离线：35 个城市 636 条车型数据打包进 App，断网也能打开搜索", "車型檢索離線：35 個城市 636 條車型數據打包進 App，斷網也能打開搜索", "Offline train search: 636 train models across 35 cities are now bundled in the app, so train search works without a network"],
+            ["路线详情结构图按钮开关：设置→通用新增开关，可控制路线详情页结构图按钮是否显示", "路線詳情結構圖按鈕開關：設置→通用新增開關，可控制路線詳情頁結構圖按鈕是否顯示", "Layout-button switch for route detail: a new switch in Settings → General shows or hides the layout button on the route detail page"],
+        ]),
         ReleaseNote(version: "1.1.0 (26A10)", date: "2026-12-04", lines: [
             ["线路车站页顶栏上滑收起：向上滑动时线路车站页的徽章行和分段控件整块被推走，通长图占满全高展示；滑回顶部顶栏回来", "線路車站頁頂欄上滑收起：向上滑動時線路車站頁的徽章行和分段控件整塊被推走，通長圖佔滿全高展示；滑回頂部頂欄回來", "Line-page header slides away: on the line-stations page the badge row and segmented controls now slide up and away as you scroll, so the full-length diagram fills the screen; scroll back to the top and the header returns"],
             ["备忘录画廊高大竖版卡片：备忘录画廊卡片改成苹果备忘录的高大竖版形式，预览文字贴满卡片", "備忘錄畫廊高大豎版卡片：備忘錄畫廊卡片改成蘋果備忘錄的高大豎版形式，預覽文字貼滿卡片", "Tall portrait Notes cards: Notes gallery cards now use Apple Notes’ tall portrait form, with preview text filling the card"],

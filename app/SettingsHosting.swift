@@ -72,6 +72,10 @@ enum SettingsRoute: Hashable {
     case general
     case location
     case privacy
+    case agreement
+    case sdkList
+    case dataSources
+    case copyright
     case whatsNew
     case whatsNewDetail(version: String)
     case upcoming
@@ -87,6 +91,7 @@ enum SettingsRoute: Hashable {
     case tool(tool: ToolboxTool)
     case cgoStudio
     case cgoDesigner(kind: CGoDesignerKind)
+    case cgoDesignerDoc(id: String)
     case reserved
     case commonCity
 }
@@ -121,7 +126,11 @@ struct SettingsRootView: View {
                     case .city: CityView()
                     case .general: GeneralView()
                     case .location: LocView()
-                    case .privacy: PrivacyView()
+                    case .privacy: LegalDocView(bodyKey: "privacy.body", titleKey: "more.privacy")
+                    case .agreement: LegalDocView(bodyKey: "agreement.body", titleKey: "more.agreement")
+                    case .sdkList: LegalDocView(bodyKey: "sdk.body", titleKey: "more.sdkList")
+                    case .dataSources: LegalDocView(bodyKey: "datasources.body", titleKey: "more.dataSources")
+                    case .copyright: LegalDocView(bodyKey: "copyright.body", titleKey: "more.copyright")
                     case .whatsNew: WhatsNewView()
                     case .whatsNewDetail(let version):
                         WhatsNewDetailView(release: SettingsData.releaseNotes.first(where: { $0.version == version }) ?? SettingsData.releaseNotes[0])
@@ -138,6 +147,12 @@ struct SettingsRootView: View {
                     case .tool(let tool): ToolPageView(tool: tool)
                     case .cgoStudio: CGoStudioHomeView()
                     case .cgoDesigner(let kind): CGoDesignerView(kind: kind)
+                    case .cgoDesignerDoc(let id):
+                        if let doc = CGoDesignStore.shared.document(id: id), let kind = doc.kind {
+                            CGoDesignerView(kind: kind, documentID: id)
+                        } else {
+                            CGoStudioHomeView()
+                        }
                     case .reserved: ReservedView()
                     case .commonCity: CommonCityView()
                     }

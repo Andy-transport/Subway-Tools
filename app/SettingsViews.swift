@@ -573,6 +573,17 @@ struct GeneralView: View {
                         alertSwitch = armed
                     }
                 }
+                // Route-detail 查看结构图 (cube) button switch
+                // (2026-12-04): off hides the cube button on the
+                // route-detail summary card (native + web detail);
+                // the badge chain reclaims its trailing padding.
+                HStack(spacing: 12) {
+                    SetIcon(name: "SetIconStructure", fallbackGlyph: "SettingsIconStructure")
+                    Toggle(store.t("more.routeStructBtn"), isOn: Binding(
+                        get: { store.showRouteStructButton },
+                        set: { store.setShowRouteStructButton($0) }
+                    ))
+                }
             }
             Section {
                 Button(action: { store.clearCache() }) {
@@ -825,17 +836,20 @@ struct LocView: View {
     }
 }
 
-// MARK: - Privacy policy
+// MARK: - Legal documents (privacy policy / user agreement / SDK list /
+// data sources / copyright — all share the same block format)
 
-struct PrivacyView: View {
+struct LegalDocView: View {
     @EnvironmentObject var store: SettingsStore
+    let bodyKey: String
+    let titleKey: String
 
-    // The policy text is one string with blank-line-separated blocks:
+    // The document text is one string with blank-line-separated blocks:
     // title, "updated" line, then "N. Heading\nbody" sections. Render
     // each section as its own List section so headings read as
     // headings (semibold) instead of one undifferentiated text blob.
     private var blocks: [String] {
-        store.t("privacy.body")
+        store.t(bodyKey)
             .components(separatedBy: "\n\n")
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
@@ -877,7 +891,7 @@ struct PrivacyView: View {
                 }
             }
         }
-        .navigationTitle(store.t("more.privacy"))
+        .navigationTitle(store.t(titleKey))
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -1251,170 +1265,151 @@ struct BriefingView: View {
 
 // MARK: - Train search
 
+/// Offline train-model search (user 2026-12-04): bundled data only —
+/// no embedded web page, no network, no source shown. Search filters
+/// by model / maker / line across all cities; with an empty query the
+/// current city's trains are listed. Cities without bundled data show
+/// 「暂无数据」. Tapping a train opens its detail page.
 struct TrainsView: View {
     @EnvironmentObject var store: SettingsStore
-    @Environment(\.colorScheme) private var colorScheme
     @StateObject private var trains = TrainsStore()
     @State private var query = ""
-    // china-emu page chosen by tapping a local result (line page when
-    // derivable, else the result city's page); nil = follow current city.
-    @State private var emuTargetURL: URL?
 
-    // Verbatim from web TRAIN_OFFICIAL_SITES (template.html).
-    private static let officialSites: [String: String] = [
-        "bj": "https://www.bjsubway.com", "sh": "https://www.shmetro.com",
-        "cd": "https://www.chengdurail.com", "sz": "https://www.szmc.net",
-        "cq": "https://www.cqmetro.cn", "tj": "https://www.tjgdjt.com",
-        "qd": "https://www.qd-metro.com", "sy": "https://www.symtc.com",
-        "cc": "https://www.ccqg.com", "dl": "https://www.dltransgrp.com",
-        "wx": "http://www.wxmetro.net", "hb": "http://www.harbin-metro.com",
-    ]
-
-    // china-emu.cn city page slugs (checked against the site's city
-    // index 2026-11-29: capitalized pinyin — Beijing, Xian, Suzhou,
-    // Harbin, Shijiazhuang, Jinhua, Qingdao, Luoyang, Wuxi and
-    // Chongqing opened directly; the rest follow the same pattern).
-    private static let emuSlugs: [String: String] = [
-        "bj": "Beijing", "sy": "Shenyang", "sh": "Shanghai", "hb": "Harbin",
-        "dl": "Dalian", "jh": "Jinhua", "cz": "Changzhou", "cq": "Chongqing",
-        "cc": "Changchun", "sz": "Shenzhen", "cd": "Chengdu", "qd": "Qingdao",
-        "sjz": "Shijiazhuang", "tj": "Tianjin", "wx": "Wuxi", "ly": "Luoyang", "dg": "Dongguan", "ty": "Taiyuan", "nt": "Nantong", "lz": "Lanzhou", "hhht": "Hohhot", "tz": "Taizhou",
-        "gz": "Guangzhou", "nj": "Nanjing", "wh": "Wuhan", "hz": "Hangzhou",
-        "zz": "Zhengzhou", "xa": "Xian", "su": "Suzhou", "hf": "Hefei",
-        "jn": "Jinan", "cs": "Changsha", "fz": "Fuzhou", "km": "Kunming",
-        "nc": "Nanchang",
-    ]
-
-    private var emuURL: URL? {
-        let slug = Self.emuSlugs[store.city] ?? "Beijing"
-        return URL(string: "https://www.china-emu.cn/Trains/UrbanRails/City/\(slug)/")
-    }
-
-    // GB/T 2260 administrative-code prefixes for china-emu line pages:
-    // /UrbanRails/Line/{gb4}{line:02d}/ — verified 2026-11-29 against
-    // Beijing L1 (110001), Shenyang L1 (210101), Guangzhou L3 (440103);
-    // the rest are the standard codes under the same scheme.
-    private static let emuGB4: [String: String] = [
-        "bj": "1100", "tj": "1200", "sh": "3100", "cq": "5000",
-        "sy": "2101", "dl": "2102", "cc": "2201", "hb": "2301",
-        "nj": "3201", "wx": "3202", "cz": "3204", "su": "3205",
-        "hz": "3301", "jh": "3307", "hf": "3401", "fz": "3501",
-        "nc": "3601", "jn": "3701", "qd": "3702", "zz": "4101",
-        "ly": "4103", "dg": "4419", "ty": "1401", "nt": "3206", "lz": "6201", "hhht": "1501", "tz": "3310", "wh": "4201", "cs": "4301", "gz": "4401",
-        "sz": "4403", "cd": "5101", "km": "5301", "xa": "6101",
-        "sjz": "1301",
-    ]
-
-    /// Tap target for a local result (user 2026-11-29: 搜索点击直接在
-    /// App内跳转）: the china-emu line page for the result's line when
-    /// a line number is derivable, else the result city's page. Model
-    /// detail pages use site-internal ids (M-1015-T.html) that cannot
-    /// be derived from the model name, so the line page (which lists
-    /// the model) is the closest in-app target.
-    private func emuTapURL(cityKey: String, train: TrainEntry) -> URL? {
-        if let gb = Self.emuGB4[cityKey], let n = Self.lineNumber(train.line) {
-            return URL(string: "https://www.china-emu.cn/UrbanRails/Line/\(gb)\(String(format: "%02d", n))/")
-        }
-        let slug = Self.emuSlugs[cityKey] ?? "Beijing"
-        return URL(string: "https://www.china-emu.cn/Trains/UrbanRails/City/\(slug)/")
-    }
-
-    /// First number in a line label ("13号线/18号线" → 13,
-    /// "亦庄线（24号线）" → 24), ignoring letter-prefixed codes
-    /// ("S1线"/"T1线" → nil, those fall back to the city page).
-    private static func lineNumber(_ line: String) -> Int? {
-        let chars = Array(line)
-        var i = 0
-        while i < chars.count {
-            if chars[i].isNumber {
-                if i > 0, chars[i - 1].isLetter, chars[i - 1].isASCII { return nil }
-                var j = i
-                while j < chars.count, chars[j].isNumber { j += 1 }
-                guard j - i <= 2, let n = Int(String(chars[i..<j])), (1...99).contains(n) else { return nil }
-                return n
-            }
-            i += 1
-        }
-        return nil
+    private var isSearching: Bool {
+        !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     private var groups: [(city: TrainCity, trains: [TrainEntry])] {
-        query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? [] : trains.results(for: query)
+        isSearching ? trains.results(for: query) : []
     }
 
-    private var officialSite: (name: String, url: String)? {
-        guard groups.count == 1, let url = Self.officialSites[groups[0].city.key] else { return nil }
-        return (groups[0].city.name, url)
+    /// Current city's trains grouped by line, in data order.
+    private var currentCityGroups: [(line: String, trains: [TrainEntry])] {
+        var order: [String] = []
+        var byLine: [String: [TrainEntry]] = [:]
+        for tr in trains.trains(forCity: store.city) {
+            if byLine[tr.line] == nil { order.append(tr.line) }
+            byLine[tr.line, default: []].append(tr)
+        }
+        return order.map { ($0, byLine[$0] ?? []) }
     }
 
     var body: some View {
-        ScrollViewReader { proxy in
         List {
-            if !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && groups.isEmpty {
-                Text(store.t("more.trains.none")).foregroundColor(.secondary)
-            }
-            if let site = officialSite {
-                Section {
-                    Button(action: {
-                        if let u = URL(string: site.url) {
-                            store.bridge?.settingsOpenExternal(u, fallback: nil)
-                        }
-                    }) {
-                        HStack {
-                            Text(store.t("more.trains.site", vars: ["name": site.name])).foregroundColor(.primary)
-                            Spacer()
-                            Image(systemName: "arrow.up.right").font(.footnote).foregroundColor(.secondary)
+            if isSearching {
+                if groups.isEmpty {
+                    Text(store.t("more.trains.none")).foregroundColor(.secondary)
+                }
+                ForEach(groups.indices, id: \.self) { gi in
+                    let group = groups[gi]
+                    Section(store.effectiveLanguage == .english ? (group.city.name_en ?? group.city.name) : group.city.name) {
+                        ForEach(group.trains.indices, id: \.self) { ti in
+                            trainRow(group.trains[ti], cityName: store.effectiveLanguage == .english ? (group.city.name_en ?? group.city.name) : group.city.name)
                         }
                     }
                 }
-            }
-            ForEach(groups.indices, id: \.self) { gi in
-                let group = groups[gi]
-                Section(store.effectiveLanguage == .english ? (group.city.name_en ?? group.city.name) : group.city.name) {
-                    ForEach(group.trains, id: \.model) { tr in
-                        Button(action: {
-                            emuTargetURL = emuTapURL(cityKey: group.city.key, train: tr)
-                            withAnimation { proxy.scrollTo("emuWebSection", anchor: .top) }
-                        }) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                if let img = tr.img, let u = URL(string: img) {
-                                    AsyncImage(url: u) { image in
-                                        image.resizable().scaledToFit()
-                                    } placeholder: {
-                                        Color.clear.frame(height: 0)
-                                    }
-                                    .frame(maxHeight: 120)
-                                }
-                                Text(tr.model).font(.headline)
-                                Text("\(tr.maker) · \(tr.line)").font(.subheadline).foregroundColor(.secondary)
-                                if let spec = tr.spec {
-                                    Text(spec).font(.footnote).foregroundColor(.secondary)
-                                }
-                            }
-                            .padding(.vertical, 2)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .contentShape(Rectangle())
+            } else if currentCityGroups.isEmpty {
+                Text(store.t("more.trains.nodata")).foregroundColor(.secondary)
+            } else {
+                ForEach(currentCityGroups.indices, id: \.self) { gi in
+                    let group = currentCityGroups[gi]
+                    Section(group.line) {
+                        ForEach(group.trains.indices, id: \.self) { ti in
+                            trainRow(group.trains[ti], cityName: nil)
                         }
-                        .buttonStyle(.plain)
                     }
                 }
-            }
-            if let emu = emuTargetURL ?? emuURL {
                 Section {
-                    EmuCityWebView(url: emu, dark: colorScheme == .dark)
-                        .frame(height: 560)
-                        .listRowInsets(EdgeInsets())
-                        .id("emuWebSection")
+                    Text(store.t("more.trains.hint"))
+                        .font(.footnote).foregroundColor(.secondary)
                 }
             }
-        }
         }
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
                     prompt: store.t("more.trains.ph"))
         .navigationTitle(store.t("more.trains"))
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { trains.refresh() }
-        .onChange(of: store.city) { _ in emuTargetURL = nil }
+    }
+
+    private func trainRow(_ tr: TrainEntry, cityName: String?) -> some View {
+        NavigationLink(destination: TrainDetailView(train: tr, cityName: cityName)) {
+            HStack(spacing: 10) {
+                if let hex = tr.color {
+                    Circle().fill(Color(hex: hex)).frame(width: 10, height: 10)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(tr.model).font(.headline)
+                    Text("\(tr.maker) · \(tr.line)").font(.subheadline).foregroundColor(.secondary)
+                    if let spec = tr.spec {
+                        Text(spec).font(.footnote).foregroundColor(.secondary)
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+        }
+    }
+}
+
+/// One train's parameters, parsed out of the bundled spec string
+/// ("80 km/h · 6准B · 3M3T · GoA2 · 31组 · 1998-2001造"). A part the
+/// data does not carry is simply not shown.
+struct TrainDetailView: View {
+    @EnvironmentObject var store: SettingsStore
+    let train: TrainEntry
+    let cityName: String?
+
+    private var fields: [(label: String, value: String)] {
+        var out: [(String, String)] = []
+        out.append((store.t("more.trains.f.maker"), train.maker))
+        out.append((store.t("more.trains.f.line"), train.line))
+        var speed: String?, type: String?, form: String?, goa: String?, count: String?, years: String?
+        var rest: [String] = []
+        for part in (train.spec ?? "").components(separatedBy: " · ") where !part.isEmpty {
+            if part.contains("km/h") { speed = part }
+            else if part.hasPrefix("GoA") { goa = part }
+            else if part.hasSuffix("组") { count = part }
+            else if part.hasSuffix("造") { years = part }
+            else { rest.append(part) }
+        }
+        if !rest.isEmpty { type = rest[0] }
+        if rest.count > 1 { form = rest[1] }
+        if let speed { out.append((store.t("more.trains.f.speed"), speed)) }
+        if let type { out.append((store.t("more.trains.f.type"), type)) }
+        if let form { out.append((store.t("more.trains.f.form"), form)) }
+        if let goa { out.append((store.t("more.trains.f.goa"), goa)) }
+        if let count { out.append((store.t("more.trains.f.count"), count)) }
+        if let years { out.append((store.t("more.trains.f.years"), years)) }
+        return out
+    }
+
+    var body: some View {
+        List {
+            Section {
+                HStack(spacing: 10) {
+                    if let hex = train.color {
+                        Circle().fill(Color(hex: hex)).frame(width: 12, height: 12)
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(train.model).font(.title3.bold())
+                        if let cityName {
+                            Text(cityName).font(.subheadline).foregroundColor(.secondary)
+                        }
+                    }
+                }
+                .padding(.vertical, 4)
+            }
+            Section {
+                ForEach(fields.indices, id: \.self) { i in
+                    HStack {
+                        Text(fields[i].label).foregroundColor(.secondary)
+                        Spacer()
+                        Text(fields[i].value).multilineTextAlignment(.trailing)
+                    }
+                }
+            }
+        }
+        .navigationTitle(train.model)
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -1649,62 +1644,6 @@ struct ToolWebView: UIViewRepresentable {
     }
 }
 
-/// china-emu.cn city page embedded in TrainsView (user 2026-11-29).
-/// Same coordinator as the toolbox tools (download + in-place
-/// navigation handling). Dark mode （user 2026-11-29: 深色模式只改
-/// 背景，蓝色框也不动，文字也不动）: only the page-level background
-/// goes dark — html/body plus full-page shell containers get a dark
-/// background-color; text, line-color borders/blocks, card
-/// backgrounds and images all keep the site's original colors.
-/// The script also hides the site's own bottom tab bar and
-/// breadcrumb row in both modes.
-struct EmuCityWebView: UIViewRepresentable {
-    let url: URL
-    let dark: Bool
-    func makeCoordinator() -> ToolWebCoordinator { ToolWebCoordinator() }
-    func makeUIView(context: Context) -> WKWebView {
-        let config = WKWebViewConfiguration()
-        let ucc = WKUserContentController()
-        let proxy = WeakScriptHandler()
-        proxy.target = context.coordinator
-        ucc.add(proxy, name: "toolDownload")
-        ucc.addUserScript(WKUserScript(source: ToolWebCoordinator.downloadScript,
-                                       injectionTime: .atDocumentStart,
-                                       forMainFrameOnly: false))
-        ucc.addUserScript(WKUserScript(source: ToolWebCoordinator.emuDarkScript,
-                                       injectionTime: .atDocumentStart,
-                                       forMainFrameOnly: true))
-        ucc.addUserScript(WKUserScript(source: "window.__emuDark && window.__emuDark(\(dark))",
-                                       injectionTime: .atDocumentEnd,
-                                       forMainFrameOnly: true))
-        config.userContentController = ucc
-        let wv = WKWebView(frame: .zero, configuration: config)
-        wv.navigationDelegate = context.coordinator
-        wv.uiDelegate = context.coordinator
-        wv.isOpaque = false
-        wv.backgroundColor = .systemBackground
-        wv.scrollView.backgroundColor = .systemBackground
-        context.coordinator.emuCityURL = url.absoluteString
-        context.coordinator.emuDarkWanted = dark
-        wv.load(URLRequest(url: url))
-        return wv
-    }
-    func updateUIView(_ uiView: WKWebView, context: Context) {
-        let c = context.coordinator
-        if c.emuCityURL != url.absoluteString {
-            c.emuCityURL = url.absoluteString
-            uiView.load(URLRequest(url: url))
-        }
-        if c.emuDarkWanted != dark {
-            c.emuDarkWanted = dark
-            uiView.evaluateJavaScript("window.__emuDark && window.__emuDark(\(dark))", completionHandler: nil)
-        }
-    }
-    static func dismantleUIView(_ uiView: WKWebView, coordinator: ToolWebCoordinator) {
-        uiView.configuration.userContentController.removeScriptMessageHandler(forName: "toolDownload")
-    }
-}
-
 /// WKUserContentController retains its script handlers; the proxy keeps
 /// the coordinator from being retained by the web view it serves.
 final class WeakScriptHandler: NSObject, WKScriptMessageHandler {
@@ -1837,396 +1776,6 @@ final class ToolWebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WK
 
     private var downloadDestinations: [ObjectIdentifier: URL] = [:]
 
-    // MARK: china-emu embedded page (TrainsView) — unused on the
-    // ToolWebView path (emuDarkWanted stays nil there).
-
-    var emuCityURL: String?
-    var emuDarkWanted: Bool?
-
-    static let emuDarkScript = """
-    (function(){
-      if (window.__emuDark) return;
-      var st = document.createElement('style');
-      st.textContent = 'html.__emu-dark{background:#000!important}' +
-        'html.__emu-dark body{background:#000!important}' +
-        'html.__emu-dark .__emu-shell{background-color:#000!important}' +
-        'html.__emu-dark .__emu-card{background-color:#000!important}' +
-        'html.__emu-dark .__emu-wtxt{color:#fff!important}';
-      (document.head || document.documentElement).appendChild(st);
-      // Dark mode darkens backgrounds only (user 2026-11-29:
-      // 深色模式只改背景，蓝色框也不动； follow-up same day:
-      // 这个底色还是改为黑色 + 黑色的文字改成白色）: the page
-      // background AND card backgrounds go black, and near-black /
-      // dark-gray text sitting on a darkened background turns white
-      // so it stays readable. Colored text, line-color
-      // borders/blocks and images keep the site's original colors.
-      // html/body are darkened by the CSS above; darkenShell tags
-      // full-page shell containers (≥90% of the viewport wide, ≥85%
-      // tall — the wrappers whose solid background-color is the
-      // canvas showing between cards) so their background-color
-      // goes dark too. background-image is never touched.
-      function darkenShell(){
-        if (!document.body) return;
-        var vh = window.innerHeight || 0, vw = window.innerWidth || 0;
-        if (!vh || !vw) return;
-        var els = document.querySelectorAll('body *');
-        for (var i = 0; i < els.length; i++) {
-          var el = els[i];
-          var tag = el.tagName;
-          if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK' || tag === 'META') continue;
-          if (el.classList.contains('__emu-shell')) continue;
-          try {
-            var r = el.getBoundingClientRect();
-            if (r.width < vw * 0.9 || r.height < vh * 0.85) continue;
-            var bg = getComputedStyle(el).backgroundColor;
-            if (!bg || bg === 'transparent' || bg === 'rgba(0, 0, 0, 0)') continue;
-            el.classList.add('__emu-shell');
-          } catch(e){}
-        }
-      }
-      function parseRGB(s){
-        var m = /rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)(?:,\\s*([\\d.]+))?\\)/.exec(s || '');
-        if (!m) return null;
-        return {r: +m[1], g: +m[2], b: +m[3], a: (m[4] === undefined ? 1 : +m[4])};
-      }
-      // True when el's text actually sits on a background that dark
-      // mode turned black: walk up to the nearest ancestor with any
-      // background; a background-image (photo) or a semi-transparent
-      // background (caption bar over a photo) stops the walk with
-      // false, a solid background decides by whether that ancestor
-      // is a tagged shell/card. Reaching body means the text sits
-      // directly on the page background, which the CSS above forces
-      // to #000 in dark mode — that counts as black too (headings
-      // and paragraphs on train detail pages live there, outside
-      // any card; user 2026-12-02: 文字应该是白色).
-      function textOnBlack(el){
-        var n = el;
-        while (n && n !== document.body) {
-          var cs = getComputedStyle(n);
-          if (cs.backgroundImage && cs.backgroundImage !== 'none') return false;
-          var bg = parseRGB(cs.backgroundColor);
-          if (bg && bg.a > 0) {
-            if (bg.a < 0.99) return false;
-            return n.classList.contains('__emu-card') || n.classList.contains('__emu-shell');
-          }
-          n = n.parentElement;
-        }
-        return true;
-      }
-      // Darken card backgrounds and whiten dark text on them. A card
-      // candidate has a solid near-white/light-gray background-color
-      // (all channels ≥200, spread ≤30 — saturated line-color blocks
-      // and badges never qualify), no background-image (photo areas
-      // and the hero image are never touched), card-like size and
-      // text inside. Then, anywhere the text really sits on a black
-      // background (textOnBlack — a darkened card/shell, or the
-      // CSS-blackened page background itself), elements whose text
-      // color is near-black/dark-gray (max channel ≤140, spread
-      // ≤40 — colored text such as line red never qualifies) get
-      // their color turned white.
-      function darkenCards(){
-        if (!document.body) return;
-        var els = document.querySelectorAll('body *');
-        var i, el, tag;
-        for (i = 0; i < els.length; i++) {
-          el = els[i];
-          tag = el.tagName;
-          if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK' || tag === 'META') continue;
-          if (el.classList.contains('__emu-card') || el.classList.contains('__emu-shell')) continue;
-          try {
-            var cs = getComputedStyle(el);
-            if (cs.backgroundImage && cs.backgroundImage !== 'none') continue;
-            var bg = parseRGB(cs.backgroundColor);
-            if (!bg || bg.a < 0.99) continue;
-            var mn = Math.min(bg.r, bg.g, bg.b), mx = Math.max(bg.r, bg.g, bg.b);
-            if (mn < 200 || mx - mn > 30) continue;
-            var r = el.getBoundingClientRect();
-            if (r.width < 40 || r.height < 20) continue;
-            if (!((el.textContent || '').replace(/\\s+/g, ''))) continue;
-            el.classList.add('__emu-card');
-          } catch(e){}
-        }
-        for (i = 0; i < els.length; i++) {
-          el = els[i];
-          tag = el.tagName;
-          if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK' || tag === 'META') continue;
-          if (el.classList.contains('__emu-wtxt')) continue;
-          try {
-            var fg = parseRGB(getComputedStyle(el).color);
-            if (!fg || fg.a < 0.5) continue;
-            var fmn = Math.min(fg.r, fg.g, fg.b), fmx = Math.max(fg.r, fg.g, fg.b);
-            if (fmx > 140 || fmx - fmn > 40) continue;
-            if (!textOnBlack(el)) continue;
-            el.classList.add('__emu-wtxt');
-          } catch(e){}
-        }
-      }
-      // Hide the site's own bottom tab bar （动车组/线路/logo/旅程/话题）
-      // in both modes — the app has its own tab bar below.
-      function hideNav(){
-        if (!document.body) return;
-        var vh = window.innerHeight || 0;
-        var done = false;
-        var all = document.querySelectorAll('body *');
-        for (var i = 0; i < all.length; i++) {
-          var el = all[i];
-          try {
-            var cs = getComputedStyle(el);
-            if (cs.position !== 'fixed') continue;
-            var r = el.getBoundingClientRect();
-            if (r.height === 0 || (vh > 0 && r.height > vh * 0.3)) continue;
-            if (vh > 0 && Math.abs(r.bottom - vh) > 4) continue;
-            var txt = el.textContent || '';
-            if (txt.indexOf('动车组') !== -1 || txt.indexOf('话题') !== -1 || txt.indexOf('旅程') !== -1) {
-              if (el.style.display !== 'none') el.style.setProperty('display', 'none', 'important');
-              done = true;
-            }
-          } catch(e){}
-        }
-        if (!done) {
-          var links = document.querySelectorAll('a');
-          for (var j = 0; j < links.length && !done; j++) {
-            var t = (links[j].textContent || '').replace(/\\s+/g, '');
-            if (t !== '动车组' && t !== '话题' && t !== '旅程' && t !== '线路') continue;
-            var node = links[j];
-            for (var k = 0; k < 6 && node && node !== document.body; k++) {
-              node = node.parentElement;
-              if (!node) break;
-              try {
-                var ncs = getComputedStyle(node);
-                var nr = node.getBoundingClientRect();
-                if ((ncs.position === 'fixed' || ncs.position === 'sticky' ||
-                     node.tagName === 'NAV' || node.tagName === 'FOOTER') &&
-                    (vh === 0 || nr.height < vh * 0.3)) {
-                  if (node.style.display !== 'none') node.style.setProperty('display', 'none', 'important');
-                  done = true;
-                  break;
-                }
-              } catch(e){}
-            }
-          }
-        }
-      }
-      // Hide the site's breadcrumb row （主页 > 动车组列车 > 城市轨道交通 >
-      // 北京的列车） in both modes — the app page already says where you are.
-      // Anchor on the 主页 link, then take the smallest ancestor that also
-      // carries another crumb label; the height cap keeps the hero image
-      // and content cards above/below out of reach.
-      function hideCrumb(){
-        if (!document.body) return;
-        var vh = window.innerHeight || 0;
-        var links = document.querySelectorAll('a');
-        for (var j = 0; j < links.length; j++) {
-          var t = (links[j].textContent || '').replace(/\\s+/g, '');
-          if (t !== '主页') continue;
-          var node = links[j];
-          for (var k = 0; k < 6 && node && node !== document.body; k++) {
-            node = node.parentElement;
-            if (!node || node === document.body) break;
-            try {
-              var txt = node.textContent || '';
-              if (txt.indexOf('动车组列车') === -1 && txt.indexOf('城市轨道交通') === -1) continue;
-              var r = node.getBoundingClientRect();
-              if (r.height === 0 || r.height > 120 || (vh > 0 && r.height > vh * 0.2)) continue;
-              if (node.style.display !== 'none') node.style.setProperty('display', 'none', 'important');
-              break;
-            } catch(e){}
-          }
-        }
-      }
-      // Hide the site footer (link columns 列车/线路/旅程/话题 +
-      // 关于本站/使用协议与版权信息/隐私政策/参考文献/友情链接/京ICP备
-      // + 慧伊创新 copyright line and logo) in both modes. Prefer a
-      // real <footer>; otherwise anchor on a column entry （干线动车组
-      // etc.) and take the smallest ancestor that also carries the
-      // ICP filing / 友情链接 row — that is the footer box. The
-      // copyright line and logo below it are hidden separately.
-      // Position/height guards keep content cards out of reach.
-      function hideFooter(){
-        if (!document.body) return;
-        var foots = document.querySelectorAll('footer');
-        for (var i = 0; i < foots.length; i++) {
-          if (foots[i].style.display !== 'none') foots[i].style.setProperty('display', 'none', 'important');
-        }
-        var docH = Math.max(document.body.scrollHeight || 0, document.documentElement.scrollHeight || 0);
-        var yoff = window.pageYOffset || 0;
-        var colMarks = ['干线动车组', '铁道搭乘指南', '高速综合检测列车', '全部内容'];
-        var rowMarks = ['京ICP备', '友情链接', '关于本站'];
-        var all = document.querySelectorAll('body *');
-        for (var j = 0; j < all.length; j++) {
-          var el = all[j];
-          if (el.children.length > 0) continue;
-          var txt = el.textContent || '';
-          var hit = false;
-          for (var m = 0; m < colMarks.length; m++) { if (txt.indexOf(colMarks[m]) !== -1) { hit = true; break; } }
-          if (!hit) continue;
-          var node = el;
-          for (var k = 0; k < 8 && node && node !== document.body; k++) {
-            node = node.parentElement;
-            if (!node || node === document.body) break;
-            try {
-              var ntxt = node.textContent || '';
-              var hasRow = false;
-              for (var m2 = 0; m2 < rowMarks.length; m2++) { if (ntxt.indexOf(rowMarks[m2]) !== -1) { hasRow = true; break; } }
-              if (!hasRow) continue;
-              var r = node.getBoundingClientRect();
-              if (r.height === 0) continue;
-              if (docH > 0 && r.height > docH * 0.7) continue;
-              if (docH > 0 && (r.top + yoff) < docH * 0.4) continue;
-              if (node.style.display !== 'none') node.style.setProperty('display', 'none', 'important');
-              break;
-            } catch(e){}
-          }
-        }
-        // Copyright line （慧伊创新 © …) and logo below the footer box.
-        for (var c = 0; c < all.length; c++) {
-          var cel = all[c];
-          if (cel.children.length > 0) continue;
-          var ctxt = cel.textContent || '';
-          if (ctxt.indexOf('慧伊创新 ©') === -1 && ctxt.indexOf('慧伊创新©') === -1) continue;
-          try {
-            var cr = cel.getBoundingClientRect();
-            if (docH > 0 && (cr.top + yoff) < docH * 0.4) continue;
-            var cnode = cel;
-            for (var ck = 0; ck < 2 && cnode.parentElement && cnode.parentElement !== document.body; ck++) {
-              var pr = cnode.parentElement.getBoundingClientRect();
-              if (pr.height > 120) break;
-              cnode = cnode.parentElement;
-            }
-            if (cnode.style.display !== 'none') cnode.style.setProperty('display', 'none', 'important');
-          } catch(e){}
-        }
-        var imgs = document.querySelectorAll('img');
-        for (var n = 0; n < imgs.length; n++) {
-          var im = imgs[n];
-          var alt = im.getAttribute('alt') || '';
-          var src = (im.getAttribute('src') || '').toLowerCase();
-          if (alt.indexOf('慧伊') === -1 && src.indexOf('huyii') === -1) continue;
-          try {
-            var ir = im.getBoundingClientRect();
-            if (docH > 0 && (ir.top + yoff) < docH * 0.4) continue;
-            if (im.style.display !== 'none') im.style.setProperty('display', 'none', 'important');
-          } catch(e){}
-        }
-      }
-      // Hide the numbered reference list ([02]…[14] style entries) on
-      // train detail pages. Anchor on an entry starting with [n],
-      // then take the smallest ancestor holding at least three such
-      // entries — that is the list container.
-      function hideRefs(){
-        if (!document.body) return;
-        var inlineTags = {BR:1, SPAN:1, A:1, I:1, B:1, EM:1, STRONG:1, FONT:1, SUP:1, SUB:1};
-        var all = document.querySelectorAll('body *');
-        for (var i = 0; i < all.length; i++) {
-          var el = all[i];
-          var onlyInline = true;
-          for (var q = 0; q < el.children.length; q++) {
-            if (!inlineTags[el.children[q].tagName]) { onlyInline = false; break; }
-          }
-          if (!onlyInline) continue;
-          var txt = el.textContent || '';
-          if (!/^\\s*\\[\\d+\\]/.test(txt)) continue;
-          var node = el;
-          for (var k = 0; k < 5 && node && node !== document.body; k++) {
-            node = node.parentElement;
-            if (!node || node === document.body) break;
-            try {
-              var ntxt = node.textContent || '';
-              var m = ntxt.match(/\\[\\d+\\]/g);
-              if (!m || m.length < 3) continue;
-              var r = node.getBoundingClientRect();
-              if (r.height === 0) continue;
-              if (node.style.display !== 'none') node.style.setProperty('display', 'none', 'important');
-              break;
-            } catch(e){}
-          }
-        }
-        // A standalone 参考文献 heading above the list (not the
-        // footer link of the same name).
-        for (var h = 0; h < all.length; h++) {
-          var hel = all[h];
-          if (hel.tagName === 'A') continue;
-          var ht = (hel.textContent || '').replace(/\\s+/g, '');
-          if (ht !== '参考文献') continue;
-          try {
-            var hp = hel.parentElement;
-            if (!hp) continue;
-            var hm = (hp.textContent || '').match(/\\[\\d+\\]/g);
-            if (!hm || hm.length < 3) continue;
-            if (hel.style.display !== 'none') hel.style.setProperty('display', 'none', 'important');
-          } catch(e){}
-        }
-      }
-      // Hide the 简要说明 section (heading + body) on train detail
-      // pages. Anchor on the exact heading text, then take the
-      // smallest ancestor that also carries the body anchor
-      // （本站并非CR或者CRRC官网…); fall back to heading + next
-      // sibling when the body sits beside the heading.
-      function hideBrief(){
-        if (!document.body) return;
-        var docH = Math.max(document.body.scrollHeight || 0, document.documentElement.scrollHeight || 0);
-        var all = document.querySelectorAll('body *');
-        for (var i = 0; i < all.length; i++) {
-          var el = all[i];
-          var t = (el.textContent || '').replace(/\\s+/g, '');
-          if (t !== '简要说明') continue;
-          // Innermost match only: skip wrappers whose child carries it.
-          var inner = false;
-          for (var q = 0; q < el.children.length; q++) {
-            if ((el.children[q].textContent || '').replace(/\\s+/g, '') === '简要说明') { inner = true; break; }
-          }
-          if (inner) continue;
-          try {
-            var node = el;
-            var hid = false;
-            for (var k = 0; k < 4 && node && node !== document.body; k++) {
-              node = node.parentElement;
-              if (!node || node === document.body) break;
-              var ntxt = node.textContent || '';
-              if (ntxt.indexOf('本站并非') === -1) continue;
-              var r = node.getBoundingClientRect();
-              if (r.height === 0) continue;
-              if (docH > 0 && r.height > docH * 0.6) continue;
-              if (node.style.display !== 'none') node.style.setProperty('display', 'none', 'important');
-              hid = true;
-              break;
-            }
-            if (!hid) {
-              if (el.style.display !== 'none') el.style.setProperty('display', 'none', 'important');
-              var sib = el.nextElementSibling;
-              if (sib && (sib.textContent || '').indexOf('本站并非') !== -1) {
-                if (sib.style.display !== 'none') sib.style.setProperty('display', 'none', 'important');
-              }
-            }
-          } catch(e){}
-        }
-      }
-      var fixTimer = null;
-      function fix(){
-        if (fixTimer) clearTimeout(fixTimer);
-        fixTimer = setTimeout(function(){
-          if (document.documentElement.classList.contains('__emu-dark')) { darkenShell(); darkenCards(); }
-          hideNav();
-          hideCrumb();
-          hideFooter();
-          hideRefs();
-          hideBrief();
-        }, 60);
-      }
-      window.__emuFix = fix;
-      window.__emuDark = function(on){
-        document.documentElement.classList.toggle('__emu-dark', !!on);
-        fix();
-      };
-      document.addEventListener('DOMContentLoaded', fix);
-      window.addEventListener('load', fix);
-      try {
-        var mo = new MutationObserver(function(){ fix(); });
-        mo.observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class']});
-      } catch(e){}
-      fix();
-    })();
-    """
 
     /// ViTool anti-embed workaround (see ToolWebView.safariEmbed):
     /// the toolDownload handler is registered only after each page
@@ -2251,9 +1800,6 @@ final class ToolWebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WK
             let ucc = webView.configuration.userContentController
             ucc.removeScriptMessageHandler(forName: "toolDownload")
             ucc.add(proxy, name: "toolDownload")
-        }
-        if let on = emuDarkWanted {
-            webView.evaluateJavaScript("window.__emuDark && window.__emuDark(\(on)); window.__emuFix && window.__emuFix()", completionHandler: nil)
         }
     }
 
@@ -2937,6 +2483,22 @@ struct AboutView: View {
                 }
                 Button(action: { store.openDouyin(userID: "75387112248") }) {
                     HStack { Text(store.t("more.about.debug")).foregroundColor(.primary); Spacer(); Text("75387112248").foregroundColor(.secondary); Image(systemName: "chevron.right").font(.footnote).foregroundColor(.secondary) }
+                }
+            }
+            // Legal documents (2026-12-04): live here, not on the
+            // Settings home card — the home must stay one screen.
+            Section {
+                NavigationLink(value: SettingsRoute.agreement) {
+                    Text(store.t("more.agreement"))
+                }
+                NavigationLink(value: SettingsRoute.sdkList) {
+                    Text(store.t("more.sdkList"))
+                }
+                NavigationLink(value: SettingsRoute.dataSources) {
+                    Text(store.t("more.dataSources"))
+                }
+                NavigationLink(value: SettingsRoute.copyright) {
+                    Text(store.t("more.copyright"))
                 }
             }
         }
