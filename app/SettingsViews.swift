@@ -1267,6 +1267,65 @@ struct BriefingView: View {
 
 /// Offline train-model search (user 2026-12-04): bundled data only —
 /// no embedded web page, no network, no source shown. Search filters
+/// Custom search field for the settings subpages. While focused it
+/// shows a round cancel ✕ to the right of the field — tapping it
+/// dismisses the keyboard. Kept per user 2026-12-04 「不要去掉，
+/// 优化动画」: it springs in/out (scale + fade) instead of popping.
+/// The in-field clear ✕ only shows while text is present.
+struct SettingsSearchBar: View {
+    @Binding var text: String
+    var prompt: String
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        HStack(spacing: 8) {
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundColor(.secondary)
+                TextField(prompt, text: $text)
+                    .focused($focused)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+                if !text.isEmpty {
+                    Button { text = "" } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundColor(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 7)
+            .background(Color(.secondarySystemFill), in: RoundedRectangle(cornerRadius: 10))
+            if focused {
+                Button { focused = false } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(.primary)
+                        .frame(width: 30, height: 30)
+                        .background(Color(.secondarySystemFill), in: Circle())
+                }
+                .buttonStyle(SearchCancelButtonStyle())
+                .transition(.scale(scale: 0.6).combined(with: .opacity))
+            }
+        }
+        .animation(.spring(response: 0.38, dampingFraction: 0.86), value: focused)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+    }
+}
+
+/// Press feedback for the search cancel ✕, matching the Notes
+/// editor buttons (scale 0.88 + opacity 0.72, spring 0.22/0.62).
+private struct SearchCancelButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.88 : 1.0)
+            .opacity(configuration.isPressed ? 0.72 : 1.0)
+            .animation(.spring(response: 0.22, dampingFraction: 0.62), value: configuration.isPressed)
+    }
+}
+
 /// by model / maker / line across all cities; with an empty query the
 /// current city's trains are listed. Cities without bundled data show
 /// 「暂无数据」. Tapping a train opens its detail page.
@@ -1304,7 +1363,7 @@ struct TrainsView: View {
                     let group = groups[gi]
                     Section(store.effectiveLanguage == .english ? (group.city.name_en ?? group.city.name) : group.city.name) {
                         ForEach(group.trains.indices, id: \.self) { ti in
-                            trainRow(group.trains[ti], cityName: store.effectiveLanguage == .english ? (group.city.name_en ?? group.city.name) : group.city.name)
+                            trainRow(group.trains[ti], cityName: store.effectiveLanguage == .english ? (group.city.name_en ?? group.city.name) : group.city.name, cityKey: group.city.key)
                         }
                     }
                 }
@@ -1315,7 +1374,7 @@ struct TrainsView: View {
                     let group = currentCityGroups[gi]
                     Section(group.line) {
                         ForEach(group.trains.indices, id: \.self) { ti in
-                            trainRow(group.trains[ti], cityName: nil)
+                            trainRow(group.trains[ti], cityName: nil, cityKey: store.city)
                         }
                     }
                 }
@@ -1325,18 +1384,18 @@ struct TrainsView: View {
                 }
             }
         }
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
-                    prompt: store.t("more.trains.ph"))
+        .safeAreaInset(edge: .top, spacing: 0) {
+            SettingsSearchBar(text: $query, prompt: "")
+                .background(.bar)
+        }
         .navigationTitle(store.t("more.trains"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func trainRow(_ tr: TrainEntry, cityName: String?) -> some View {
-        NavigationLink(destination: TrainDetailView(train: tr, cityName: cityName)) {
+    private func trainRow(_ tr: TrainEntry, cityName: String?, cityKey: String) -> some View {
+        NavigationLink(destination: TrainDetailView(train: tr, cityName: cityName, cityKey: cityKey)) {
             HStack(spacing: 10) {
-                if let hex = tr.color {
-                    Circle().fill(Color(hex: hex)).frame(width: 10, height: 10)
-                }
+                TrainLineBadge(entry: tr, cityKey: cityKey, lang: store.effectiveLanguage)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(tr.model).font(.headline)
                     Text("\(tr.maker) · \(tr.line)").font(.subheadline).foregroundColor(.secondary)
@@ -1350,6 +1409,101 @@ struct TrainsView: View {
     }
 }
 
+/// Official line badge (with the white frame, like the
+/// studio's 经典线路标 plates — user 2026-12-04 「搜索列车
+/// 图标改成这些」) for a train's line, built from the bundled
+/// line string ("1号线(含八通线)", "13号线/18号线", "亦庄线
+/// (24号线)" …): main line only, parenthetical dropped, parts
+/// and text colour mirror TransferEngine.badgeParts /
+/// lineTextColor. Falls back to the plain colour dot when the
+/// entry carries no line name or colour.
+struct TrainLineBadge: View {
+    let entry: TrainEntry
+    let cityKey: String
+    let lang: SettingsLanguage
+
+    private var mainLine: String {
+        var name = entry.line
+        if let slash = name.firstIndex(of: "/") { name = String(name[..<slash]) }
+        if let p = name.firstIndex(where: { $0 == "（" || $0 == "(" }) { name = String(name[..<p]) }
+        return name.trimmingCharacters(in: .whitespaces)
+    }
+
+    private var parts: BadgeParts {
+        let name = mainLine
+        // Numbered lines: "N号线…" anywhere in the string (some
+        // bundled names carry a city prefix, e.g. 青岛地铁7号线).
+        var digits = ""
+        var suffix = ""
+        var isNumbered = false
+        if let firstDigit = name.firstIndex(where: { $0.isNumber }) {
+            var idx = firstDigit
+            while idx < name.endIndex, name[idx].isNumber {
+                digits.append(name[idx])
+                idx = name.index(after: idx)
+            }
+            if String(name[idx...]).hasPrefix("号线") {
+                isNumbered = true
+                suffix = String(name[idx...].dropFirst(2))
+            } else {
+                digits = ""
+            }
+        }
+        var left = "", top = "", bottom = ""
+        if isNumbered {
+            left = digits
+            top = "号线" + suffix
+            bottom = "Line " + digits
+            if cityKey == "bj", suffix.isEmpty, digits == "1" {
+                top = "号线-八通线"
+                bottom = "Line 1-Batong Line"
+            } else if cityKey == "bj", suffix.isEmpty, digits == "4" {
+                top = "号线-大兴线"
+                bottom = "Line 4-Daxing Line"
+            }
+        } else {
+            left = name
+            top = ""
+            if name == "首都机场线" {
+                bottom = "Capital Airport Express"
+            } else if name == "大兴机场线" {
+                bottom = "Daxing Airport Express"
+            } else {
+                bottom = TransferEngine.lineEnNames[name] ?? ""
+            }
+        }
+        if lang == .zhHant {
+            left = transferToHant(left)
+            top = transferToHant(top)
+        }
+        return BadgeParts(left: left, top: top, bottom: bottom, named: !isNumbered)
+    }
+
+    private var textHex: String {
+        let name = mainLine
+        if cityKey == "bj", ["7号线", "9号线", "13号线", "14号线", "19号线", "昌平线", "首都机场线"].contains(name) {
+            return "#0C2C54"
+        }
+        if cityKey == "bj", name == "11号线" {
+            return "#ffffff"
+        }
+        var h = entry.color ?? ""
+        if h.hasPrefix("#") { h.removeFirst() }
+        var v: UInt64 = 0
+        Scanner(string: h).scanHexInt64(&v)
+        let lum = (0.299 * Double((v >> 16) & 0xFF) + 0.587 * Double((v >> 8) & 0xFF) + 0.114 * Double(v & 0xFF)) / 255
+        return lum > 0.6 ? "#1a1a1a" : "#ffffff"
+    }
+
+    var body: some View {
+        if let hex = entry.color, !mainLine.isEmpty {
+            CGoClassicBadgeView(parts: parts, colorHex: hex, textHex: textHex)
+        } else if let hex = entry.color {
+            Circle().fill(Color(hex: hex)).frame(width: 10, height: 10)
+        }
+    }
+}
+
 /// One train's parameters, parsed out of the bundled spec string
 /// ("80 km/h · 6准B · 3M3T · GoA2 · 31组 · 1998-2001造"). A part the
 /// data does not carry is simply not shown.
@@ -1357,6 +1511,7 @@ struct TrainDetailView: View {
     @EnvironmentObject var store: SettingsStore
     let train: TrainEntry
     let cityName: String?
+    let cityKey: String
 
     private var fields: [(label: String, value: String)] {
         var out: [(String, String)] = []
@@ -1386,9 +1541,7 @@ struct TrainDetailView: View {
         List {
             Section {
                 HStack(spacing: 10) {
-                    if let hex = train.color {
-                        Circle().fill(Color(hex: hex)).frame(width: 12, height: 12)
-                    }
+                    TrainLineBadge(entry: train, cityKey: cityKey, lang: store.effectiveLanguage)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(train.model).font(.title3.bold())
                         if let cityName {
@@ -2059,8 +2212,10 @@ struct ReservedView: View {
                 Text(store.t("rsv.empty")).foregroundColor(.secondary)
             }
         }
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
-                    prompt: store.t("rsv.searchPh"))
+        .safeAreaInset(edge: .top, spacing: 0) {
+            SettingsSearchBar(text: $query, prompt: store.t("rsv.searchPh"))
+                .background(.bar)
+        }
             }
         }
         .navigationTitle(store.t("more.reserved"))

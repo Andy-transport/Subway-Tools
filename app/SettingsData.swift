@@ -133,6 +133,15 @@ enum SettingsData {
     struct ReleaseNote { let version: String; let date: String; let lines: [[String]] }
     /// Test-line release notes, verbatim from web/template.html (26H train).
     static let releaseNotes: [ReleaseNote] = [
+        ReleaseNote(version: "1.1.0 (26A12)", date: "2026-12-04", lines: [
+            ["换乘建议徽章对齐：换乘页车站建议列表的线路徽章对齐成一列，不再随站名长短错位", "換乘建議徽章對齊：換乘頁車站建議列表的線路徽章對齊成一列，不再隨站名長短錯位", "Aligned badges in transfer suggestions: line badges in the transfer page’s station suggestion list now line up in a column instead of shifting with station-name length"],
+            ["三个火车站补中国铁路徽章：亦庄火车站、西直门、黄村火车站补上中国铁路徽章，路线详情终点是这些站时会出现中国铁路按钮", "三個火車站補中國鐵路徽章：亦莊火車站、西直門、黃村火車站補上中國鐵路徽章，路線詳情終點是這些站時會出現中國鐵路按鈕", "China Railway badges for three stations: Yizhuang Railway Station, Xizhimen and Huangcun Railway Station now carry the China Railway badge, and the China Railway button appears when a route ends at these stations"],
+            ["液态玻璃磨砂加强：液态玻璃滑杆推满时磨砂更明显，仍然是中性灰不发黑", "液態玻璃磨砂加強：液態玻璃滑杆推滿時磨砂更明顯，仍然是中性灰不發黑", "Stronger glass frost: the Liquid Glass slider now frosts more noticeably at full, staying neutral grey instead of darkening"],
+            ["备忘录补全条动画优化：补全条出现、消失和内容切换加了平滑动画，底部工具栏和新建按钮进出也更顺滑", "備忘錄補全條動畫優化：補全條出現、消失和內容切換加了平滑動畫，底部工具欄和新建按鈕進出也更順滑", "Smoother Notes suggestions: the completion strip now animates in, out and between contents, and the bottom toolbar and compose button move more smoothly"],
+            ["设计工作室图标重画：工作室的箭头和设施图标按国标图形符号重画，去掉 AI 功能，线路标加上白色边框", "設計工作室圖標重畫：工作室的箭頭和設施圖標按國標圖形符號重畫，去掉 AI 功能，線路標加上白色邊框", "Studio icons redrawn: the studio’s arrow and facility icons are redrawn to national-standard pictograms, the AI feature is removed, and line badges now have white borders"],
+            ["车型检索图标换线路徽章：车型列表左侧改成带白边的线路徽章，搜索框去掉占位文字，聚焦时的 ✕ 按钮加平滑动画", "車型檢索圖標換線路徽章：車型列表左側改成帶白邊的線路徽章，搜索框去掉佔位文字，聚焦時的 ✕ 按鈕加平滑動畫", "Line badges in train search: train list rows now show white-bordered line badges, the search field drops its placeholder text, and the ✕ button animates smoothly when the field is focused"],
+            ["环图页顶栏上滑收起修复：环线通长图页向上滑动时顶栏现在能正常收起", "環圖頁頂欄上滑收起修復：環線通長圖頁向上滑動時頂欄現在能正常收起", "Loop-page header fix: the header on loop-diagram pages now slides away correctly when you scroll up"],
+        ]),
         ReleaseNote(version: "1.1.0 (26A11)", date: "2026-12-04", lines: [
             ["液态玻璃越推越磨砂：液态玻璃滑杆推高时玻璃更磨砂、更不透明，不再发深发黑", "液態玻璃越推越磨砂：液態玻璃滑杆推高時玻璃更磨砂、更不透明，不再發深發黑", "Glass slider frosts instead of darkening: pushing the Liquid Glass slider up now makes the glass more frosted and opaque instead of darker"],
             ["Central Go 设计工作室编辑功能补全：导向、墙面、站名站牌三个设计器都能真正编辑并导出 PNG，保存的设计可在最近使用项里继续编辑", "Central Go 設計工作室編輯功能補全：導向、牆面、站名站牌三個設計器都能真正編輯並導出 PNG，保存的設計可在最近使用項裏繼續編輯", "Central Go studio editing completed: the sign, wall-sign and station-name designers are now fully editable with PNG export, and saved designs can be reopened from Recent items"],

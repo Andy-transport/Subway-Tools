@@ -583,10 +583,10 @@ struct StationsSearchHomeView: View {
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
-            .background(GeometryReader { geo in
+            .overlay(GeometryReader { geo in
                 Color.clear.preference(key: LineStationsHeaderHeightKey.self,
                                        value: geo.size.height)
-            })
+            }.allowsHitTesting(false))
             .frame(height: lineHeaderHeight > 0
                    ? max(lineHeaderHeight - lineHeaderCollapse, 0) : nil,
                    alignment: .bottom)
@@ -601,11 +601,11 @@ struct StationsSearchHomeView: View {
                         }
                     }
                     .padding(.bottom, 24)
-                    .background(GeometryReader { geo in
+                    .overlay(GeometryReader { geo in
                         Color.clear.preference(
                             key: LineStationsScrollOffsetKey.self,
                             value: geo.frame(in: .named(LineStationsScrollSpace.name)).minY)
-                    })
+                    }.allowsHitTesting(false))
                 }
                 .coordinateSpace(name: LineStationsScrollSpace.name)
                 .scrollDismissesKeyboard(.interactively)

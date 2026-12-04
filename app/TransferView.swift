@@ -1334,6 +1334,17 @@ struct TransferHomeView: View {
     private func suggestionPanel(_ which: TransferField) -> some View {
         let list = store.suggestions(for: which)
         let query = which == .from ? store.fromQuery : store.toQuery
+        // Fixed station-name column (user 2026-12-04: 徽章不齐 —
+        // badges followed each row's name length): the column
+        // takes the widest displayed name in this list (capped),
+        // so every row's badge group starts at the same x. Long
+        // names shrink via minimumScaleFactor instead of
+        // truncating; the English subtitle stays right-aligned.
+        let nameFont = UIFont.preferredFont(forTextStyle: .body)
+        let nameColWidth = min(120, list.map {
+            ((store.engine?.stName($0.st) ?? $0.st.n) as NSString)
+                .size(withAttributes: [.font: nameFont]).width
+        }.max() ?? 0) + 2
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
             ForEach(list, id: \.st.n) { sug in
@@ -1343,7 +1354,9 @@ struct TransferHomeView: View {
                         Text(store.engine?.stName(sug.st) ?? sug.st.n)
                             .font(.body)
                             .foregroundColor(.primary)
-                        Spacer()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .frame(width: nameColWidth, alignment: .leading)
                         if let e = store.engine {
                             MapBadgeFlowLayout(spacing: 5) {
                                 ForEach(sug.lines, id: \.key) { ln in
@@ -1359,9 +1372,13 @@ struct TransferHomeView: View {
                                 }
                             }
                         }
+                        Spacer()
                         Text(store.engine?.stSub(sug.st) ?? "")
                             .font(.caption)
                             .foregroundColor(.secondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .multilineTextAlignment(.trailing)
                     }
                     .padding(.horizontal, 14)
                     .padding(.vertical, 9)

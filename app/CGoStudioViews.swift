@@ -46,9 +46,9 @@ enum CGoDesignerKind: String, Hashable, CaseIterable {
     /// Top toolbar items, mirroring the original editors.
     var toolbarItems: [String] {
         switch self {
-        case .mainsign: return ["画板尺寸", "配色", "导入车站", "AI识图", "文件", "更多"]
+        case .mainsign: return ["画板尺寸", "配色", "导入车站", "文件", "更多"]
         case .wall: return ["牌体规格", "配色", "导入车站", "文件", "更多"]
-        case .stasign: return ["AI识图", "文件", "更多"]
+        case .stasign: return ["文件", "更多"]
         }
     }
     /// Left material-panel categories (mainsign / wall).
@@ -143,18 +143,13 @@ struct CGoStudioHomeView: View {
         .clipShape(RoundedRectangle(cornerRadius: 16))
     }
 
-    // v5.0 新功能 cards (original home: 智能文件识别 / AI 实拍识图）.
+    // v5.0 新功能 card (original home: 智能文件识别）.
     private var featureCards: some View {
         VStack(alignment: .leading, spacing: 10) {
             sectionTitle("v5.0 新功能")
-            HStack(spacing: 10) {
-                featureCard(title: "智能文件识别与 v2 设计规范",
-                            body: "直接打开或拖入 CGoVi 文件，或任意受支持的 ZIP / JSON，自动识别所属设计器并一键跳转还原编辑。",
-                            glyph: "doc.badge.gearshape.fill")
-                featureCard(title: "AI 实拍识图与三维预览",
-                            body: "上传站内实拍导向照片即可自动还原矢量排版，支持一键焕新与 GLB / USDZ 导出。",
-                            glyph: "camera.viewfinder")
-            }
+            featureCard(title: "智能文件识别与 v2 设计规范",
+                        body: "直接打开或拖入 CGoVi 文件，或任意受支持的 ZIP / JSON，自动识别所属设计器并一键跳转还原编辑。",
+                        glyph: "doc.badge.gearshape.fill")
         }
     }
 
@@ -198,7 +193,7 @@ struct CGoStudioHomeView: View {
                          glyph: "folder.fill", enabled: false)
                 toolCard(name: "报站屏幕设计器", intro: "地铁列车车门上方 LCD 报站屏幕设计与模拟运行器",
                          glyph: "tv.fill", enabled: false)
-                toolCard(name: "导向设计台", intro: "AI 导向设计桌面",
+                toolCard(name: "导向设计台", intro: "导向设计桌面",
                          glyph: "sparkles", enabled: false)
             }
         }

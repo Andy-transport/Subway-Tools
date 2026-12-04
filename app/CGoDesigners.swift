@@ -105,7 +105,7 @@ struct CGoElement: Codable, Identifiable, Equatable {
     var fontSize: Double = 72        // board units
     var w: Double = 520              // board units (band / rect / line)
     var h: Double = 72               // board units (band / rect)
-    var glyph: String = ""           // SF Symbol name (arrow / icon)
+    var glyph: String = ""           // pictogram key (arrow / icon, see CGoPictogram)
     // Badge parts snapshot (rendering needs no engine).
     var badgeLeft: String = ""
     var badgeTop: String = ""
@@ -128,7 +128,7 @@ struct CGoMainSignState: Codable, Equatable {
     /// Sample board shown on a fresh canvas.
     static func sample() -> CGoMainSignState {
         var s = CGoMainSignState()
-        var arrow = CGoElement(kind: "arrow", x: 0.16, y: 0.5, scale: 1.2, glyph: "arrow.right")
+        var arrow = CGoElement(kind: "arrow", x: 0.16, y: 0.5, scale: 1.2, glyph: "arrowRight")
         arrow.colorHex = "#ffffff"
         var title = CGoElement(kind: "text", x: 0.42, y: 0.5, text: "换乘 2号线",
                                subText: "Transfer to Line 2", fontSize: 76)
@@ -249,6 +249,30 @@ struct CGoSwatchRow: View {
             }
             .padding(.vertical, 2)
         }
+    }
+}
+
+/// Studio-only classic line badge: the original studio's
+/// 经典线路标 plates carry a white frame (user screenshot
+/// 2026-12-04), unlike the app's borderless LineBadgeView.
+/// Same badge underneath; the frame is an overlay stroke at
+/// ~1/16 of the badge height, drawn in badge-local points so
+/// it scales with the studio's scaleEffect rendering. Used by
+/// the material drawer and the three boards only — the app's
+/// LineBadgeView stays borderless everywhere else.
+struct CGoClassicBadgeView: View {
+    let parts: BadgeParts
+    let colorHex: String
+    let textHex: String
+    var large: Bool = false
+
+    var body: some View {
+        LineBadgeView(parts: parts, colorHex: colorHex, textHex: textHex,
+                      large: large, lockedRing: false)
+            .overlay {
+                RoundedRectangle(cornerRadius: large ? 2 : 1.5)
+                    .strokeBorder(Color.white, lineWidth: large ? 2 : 1.6)
+            }
     }
 }
 
@@ -393,7 +417,20 @@ enum CGoExport {
                   let root = scene.windows.first(where: { $0.isKeyWindow })?.rootViewController else { return }
             var top = root
             while let presented = top.presentedViewController { top = presented }
-            let avc = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+            // Image exports share as UIImage so the sheet offers
+            // "Save Image" (a bare file URL never does); the file
+            // name rides along as the subject. Other files share
+            // as files, unchanged.
+            let ext = url.pathExtension.lowercased()
+            let items: [Any]
+            if ["png", "jpg", "jpeg"].contains(ext),
+               let image = UIImage(contentsOfFile: url.path) {
+                items = [image]
+            } else {
+                items = [url]
+            }
+            let avc = UIActivityViewController(activityItems: items, applicationActivities: nil)
+            avc.setValue(url.lastPathComponent, forKey: "subject")
             if let pop = avc.popoverPresentationController {
                 pop.sourceView = top.view
                 pop.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.midY, width: 0, height: 0)

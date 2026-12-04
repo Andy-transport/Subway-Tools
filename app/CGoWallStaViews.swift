@@ -75,12 +75,11 @@ struct CGoWallBoardView: View {
             VStack(spacing: 0) {
                 // 模块1 箭头区
                 VStack(spacing: 14 * s) {
-                    Image(systemName: arrowGlyph)
-                        .font(.system(size: 120 * s, weight: .bold))
-                        .foregroundColor(.white)
+                    CGoPictogramView(kind: arrowKind, color: .white)
+                        .frame(width: 120 * s, height: 120 * s)
                     if state.showBadge {
-                        LineBadgeView(parts: state.badgeParts, colorHex: state.lineColorHex,
-                                      textHex: state.lineTextHex, large: true, lockedRing: false)
+                        CGoClassicBadgeView(parts: state.badgeParts, colorHex: state.lineColorHex,
+                                            textHex: state.lineTextHex, large: true)
                             .scaleEffect((64 * s) / 34)
                             .frame(height: 64 * s)
                     }
@@ -120,12 +119,12 @@ struct CGoWallBoardView: View {
         }
     }
 
-    private var arrowGlyph: String {
+    private var arrowKind: String {
         switch state.arrowDir {
-        case "left": return "arrow.left"
-        case "up": return "arrow.up"
-        case "down": return "arrow.down"
-        default: return "arrow.right"
+        case "left": return "arrowLeft"
+        case "up": return "arrowUp"
+        case "down": return "arrowDown"
+        default: return "arrowRight"
         }
     }
 }
@@ -401,8 +400,8 @@ struct CGoStaSignBoardView: View {
             VStack(spacing: 0) {
                 // 本站区：徽章 + 站名
                 HStack(alignment: .center, spacing: 28 * s) {
-                    LineBadgeView(parts: state.badgeParts, colorHex: state.lineColorHex,
-                                  textHex: state.lineTextHex, large: true, lockedRing: false)
+                    CGoClassicBadgeView(parts: state.badgeParts, colorHex: state.lineColorHex,
+                                        textHex: state.lineTextHex, large: true)
                         .scaleEffect((92 * s) / 34)
                         .frame(width: 230 * s, height: 92 * s)
                     VStack(alignment: .leading, spacing: 6 * s) {
@@ -482,7 +481,6 @@ struct CGoStaSignDesignerView: View {
     @State private var showStationPicker = false
     @State private var showSaveAlert = false
     @State private var saveName = ""
-    @State private var showLaterAlert = false
     @State private var showSavedToast = false
 
     var body: some View {
@@ -512,11 +510,6 @@ struct CGoStaSignDesignerView: View {
         } message: {
             Text("保存后会出现在工作室主页的「最近使用项」中。")
         }
-        .alert("后续版本提供", isPresented: $showLaterAlert) {
-            Button("好", role: .cancel) {}
-        } message: {
-            Text("AI识图需要配置密钥，该功能将在后续版本中提供。")
-        }
         .alert("已保存", isPresented: $showSavedToast) {
             Button("好", role: .cancel) {}
         }
@@ -525,7 +518,6 @@ struct CGoStaSignDesignerView: View {
     private var toolbar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                CGoToolButton(title: "AI识图", glyph: "camera.viewfinder") { showLaterAlert = true }
                 Menu {
                     Button("新建") { newDocument() }
                     Button("保存") { requestSave() }

@@ -66,8 +66,8 @@ struct CGoMainSignBoardView: View {
         Group {
             switch e.kind {
             case "badge":
-                LineBadgeView(parts: e.badgeParts, colorHex: e.bgHex, textHex: e.textHex,
-                              large: true, lockedRing: false)
+                CGoClassicBadgeView(parts: e.badgeParts, colorHex: e.bgHex, textHex: e.textHex,
+                                    large: true)
                     .scaleEffect(size.height / 34)
             case "headsign":
                 headsignView(e, size: size)
@@ -87,13 +87,14 @@ struct CGoMainSignBoardView: View {
                 Rectangle().fill(Color(hex: e.colorHex))
                     .frame(width: size.width, height: size.height)
             case "arrow":
-                Image(systemName: e.glyph.isEmpty ? "arrow.right" : e.glyph)
-                    .font(.system(size: 96 * s * sc, weight: .bold))
-                    .foregroundColor(Color(hex: e.colorHex))
+                CGoPictogramView(kind: e.glyph.isEmpty ? "arrowRight" : e.glyph,
+                                 color: Color(hex: e.colorHex))
+                    .frame(width: 96 * s * sc, height: 96 * s * sc)
             case "icon":
                 VStack(spacing: 4 * s) {
-                    Image(systemName: e.glyph.isEmpty ? "info.circle" : e.glyph)
-                        .font(.system(size: 64 * s * sc, weight: .semibold))
+                    CGoPictogramView(kind: e.glyph.isEmpty ? "info" : e.glyph,
+                                     color: Color(hex: e.colorHex))
+                        .frame(width: 72 * s * sc, height: 72 * s * sc)
                     if !e.text.isEmpty {
                         Text(e.text)
                             .font(.system(size: CGFloat(e.fontSize) * 0.5 * s * sc, weight: .semibold))
@@ -214,7 +215,6 @@ struct CGoMainSignDesignerView: View {
     @State private var showStationPicker = false
     @State private var showSaveAlert = false
     @State private var saveName = ""
-    @State private var showLaterAlert = false
     @State private var showSavedToast = false
 
     private let categories = ["经典线路标", "经典车头标", "色带线路标", "方向指示", "车站设施", "文本与布局", "预置与导入"]
@@ -256,11 +256,6 @@ struct CGoMainSignDesignerView: View {
         } message: {
             Text("保存后会出现在工作室主页的「最近使用项」中。")
         }
-        .alert("后续版本提供", isPresented: $showLaterAlert) {
-            Button("好", role: .cancel) {}
-        } message: {
-            Text("AI识图需要配置密钥，该功能将在后续版本中提供。")
-        }
         .alert("已保存", isPresented: $showSavedToast) {
             Button("好", role: .cancel) {}
         }
@@ -286,7 +281,6 @@ struct CGoMainSignDesignerView: View {
                     toolLabel("配色", glyph: "paintpalette")
                 }
                 CGoToolButton(title: "导入车站", glyph: "mappin.and.ellipse") { showStationPicker = true }
-                CGoToolButton(title: "AI识图", glyph: "camera.viewfinder") { showLaterAlert = true }
                 Menu {
                     Button("新建") { newDocument() }
                     Button("保存") { requestSave() }
@@ -466,14 +460,14 @@ struct CGoMainSignDesignerView: View {
             }
             .frame(width: 64, height: 22)
         default:
-            LineBadgeView(parts: parts, colorHex: line.color, textHex: line.text, lockedRing: false)
+            CGoClassicBadgeView(parts: parts, colorHex: line.color, textHex: line.text)
         }
     }
 
     private var arrowGrid: some View {
-        let glyphs = ["arrow.left", "arrow.right", "arrow.up", "arrow.down",
-                      "arrow.up.left", "arrow.up.right", "arrow.down.left", "arrow.down.right",
-                      "arrow.turn.up.left", "arrow.turn.up.right", "arrow.uturn.left", "arrow.uturn.right"]
+        let glyphs = ["arrowLeft", "arrowRight", "arrowUp", "arrowDown",
+                      "arrowUpLeft", "arrowUpRight", "arrowDownLeft", "arrowDownRight",
+                      "turnLeft", "turnRight", "uturnLeft", "uturnRight"]
         return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
             ForEach(glyphs, id: \.self) { g in
                 Button {
@@ -481,9 +475,8 @@ struct CGoMainSignDesignerView: View {
                     el.colorHex = "#ffffff"
                     addElement(el)
                 } label: {
-                    Image(systemName: g)
-                        .font(.system(size: 24, weight: .bold))
-                        .foregroundColor(CGoEditorTheme.textPrimary)
+                    CGoPictogramView(kind: g, color: CGoEditorTheme.textPrimary)
+                        .frame(width: 30, height: 30)
                         .frame(maxWidth: .infinity, minHeight: 52)
                         .background(CGoEditorTheme.bg)
                         .clipShape(RoundedRectangle(cornerRadius: 8))
@@ -496,18 +489,23 @@ struct CGoMainSignDesignerView: View {
 
     private var facilityGrid: some View {
         let items: [(String, String, String)] = [
-            ("arrow.up.forward", "出口", "Exit"),
-            ("arrow.down.right", "进站", "Entry"),
-            ("arrow.left.arrow.right", "换乘", "Transfer"),
-            ("figure.stand", "卫生间", "Toilet"),
-            ("accessibility", "无障碍", "Accessible"),
-            ("ticket.fill", "售票处", "Tickets"),
-            ("person.crop.circle", "客服中心", "Service"),
-            ("arrow.up.arrow.down", "电梯", "Elevator"),
-            ("stairs", "扶梯", "Escalator"),
-            ("shield.fill", "警务室", "Police"),
-            ("bag.fill", "寄存", "Storage"),
-            ("info.circle", "信息", "Information"),
+            ("exit", "出口", "Exit"),
+            ("emergencyExit", "紧急出口", "Emergency Exit"),
+            ("entranceExit", "出入口", "Entrance / Exit"),
+            ("entry", "进站", "Entry"),
+            ("transfer", "换乘", "Transfer"),
+            ("toilet", "卫生间", "Toilet"),
+            ("male", "男卫生间", "Men"),
+            ("female", "女卫生间", "Women"),
+            ("accessible", "无障碍", "Accessible"),
+            ("elevator", "电梯", "Elevator"),
+            ("escalator", "扶梯", "Escalator"),
+            ("stairs", "楼梯", "Stairs"),
+            ("tickets", "售票处", "Tickets"),
+            ("info", "问询", "Information"),
+            ("service", "客服中心", "Service"),
+            ("police", "警务室", "Police"),
+            ("storage", "寄存", "Storage"),
         ]
         return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
             ForEach(items, id: \.1) { it in
@@ -517,7 +515,8 @@ struct CGoMainSignDesignerView: View {
                     addElement(el)
                 } label: {
                     VStack(spacing: 4) {
-                        Image(systemName: it.0).font(.system(size: 20, weight: .semibold))
+                        CGoPictogramView(kind: it.0, color: CGoEditorTheme.textPrimary)
+                            .frame(width: 26, height: 26)
                         Text(it.1).font(.system(size: 12))
                     }
                     .foregroundColor(CGoEditorTheme.textPrimary)
@@ -533,14 +532,15 @@ struct CGoMainSignDesignerView: View {
 
     private var layoutGrid: some View {
         let items: [(String, String)] = [
-            ("textformat", "文本框"), ("minus", "分隔线"),
-            ("rectangle.fill", "矩形色块"), ("rectangle", "描边矩形"),
+            ("textBox", "文本框"), ("divider", "分隔线"),
+            ("solidRect", "矩形色块"), ("outlineRect", "描边矩形"),
         ]
         return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 2), spacing: 8) {
             ForEach(items, id: \.1) { it in
                 Button { addLayoutElement(it.1) } label: {
                     HStack(spacing: 8) {
-                        Image(systemName: it.0).font(.system(size: 16, weight: .semibold))
+                        CGoPictogramView(kind: it.0, color: CGoEditorTheme.textPrimary)
+                            .frame(width: 22, height: 22)
                         Text(it.1).font(.system(size: 13))
                     }
                     .foregroundColor(CGoEditorTheme.textPrimary)
@@ -781,7 +781,7 @@ struct CGoMainSignDesignerView: View {
             s.bgHex = state.bgHex
             state = s
         case 1: // 出口导向牌
-            var arrow = CGoElement(kind: "arrow", x: 0.82, y: 0.5, scale: 1.2, glyph: "arrow.up.right")
+            var arrow = CGoElement(kind: "arrow", x: 0.82, y: 0.5, scale: 1.2, glyph: "arrowUpRight")
             arrow.colorHex = "#ffffff"
             var t = CGoElement(kind: "text", x: 0.34, y: 0.5, text: "出口", subText: "Exit", fontSize: 96)
             t.colorHex = "#ffffff"
@@ -789,7 +789,7 @@ struct CGoMainSignDesignerView: View {
         default: // 进站导向牌
             var t = CGoElement(kind: "text", x: 0.3, y: 0.5, text: "进站", subText: "Entry", fontSize: 96)
             t.colorHex = "#ffffff"
-            var arrow = CGoElement(kind: "arrow", x: 0.58, y: 0.5, scale: 1.2, glyph: "arrow.down")
+            var arrow = CGoElement(kind: "arrow", x: 0.58, y: 0.5, scale: 1.2, glyph: "arrowDown")
             arrow.colorHex = "#ffffff"
             var badge = CGoElement(kind: "badge", x: 0.84, y: 0.5, scale: 1.1,
                                    bgHex: "#c23a30", textHex: "#ffffff",

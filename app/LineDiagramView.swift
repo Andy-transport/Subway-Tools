@@ -294,11 +294,11 @@ struct LineDiagramContentView: View {
                 // Report the scroll offset so the Search
                 // page's header collapses as the diagram
                 // scrolls (user 2026-12-04).
-                .background(GeometryReader { g in
+                .overlay(GeometryReader { g in
                     Color.clear.preference(
                         key: LineStationsScrollOffsetKey.self,
                         value: g.frame(in: .named(LineStationsScrollSpace.name)).minY)
-                })
+                }.allowsHitTesting(false))
             }
             .coordinateSpace(name: LineStationsScrollSpace.name)
             .onAppear {
@@ -634,6 +634,20 @@ struct LineDiagramContentView: View {
                                          canvas: CGSize(width: geo.size.width, height: canvasH))
             ScrollView {
                 ZStack {
+                    // Scroll-offset reporter as a real content
+                    // view filling the canvas (not in
+                    // .background): on this static canvas a
+                    // background GeometryReader does not
+                    // reliably re-report while scrolling, so
+                    // the header never collapsed on the ring
+                    // page (user 2026-12-04). Its minY in the
+                    // scroll space is -offset on every scroll.
+                    GeometryReader { g in
+                        Color.clear.preference(
+                            key: LineStationsScrollOffsetKey.self,
+                            value: g.frame(in: .named(LineStationsScrollSpace.name)).minY)
+                    }
+                    .allowsHitTesting(false)
                     Group {
                         if roundedRect {
                             RoundedRectangle(cornerRadius: cornerRadius)
@@ -705,14 +719,6 @@ struct LineDiagramContentView: View {
                     }
                 }
                 .frame(width: geo.size.width, height: canvasH)
-                // Report the scroll offset so the Search
-                // page's header collapses as the ring
-                // scrolls (user 2026-12-04).
-                .background(GeometryReader { g in
-                    Color.clear.preference(
-                        key: LineStationsScrollOffsetKey.self,
-                        value: g.frame(in: .named(LineStationsScrollSpace.name)).minY)
-                })
             }
             .coordinateSpace(name: LineStationsScrollSpace.name)
         }

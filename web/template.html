@@ -3207,7 +3207,7 @@
 						<button class="more-sub-back" @click="showTrainSub = false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
 						<div class="more-sub-title">{{ t('more.trains') }}</div>
 					</div>
-					<div class="more-search"><input class="more-search-input" type="text" v-model="trainQuery" :placeholder="t('more.trains.ph')" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+					<div class="more-search"><input class="more-search-input" type="text" v-model="trainQuery" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
 					<template v-if="trainQuery.trim()">
 						<div class="more-card train-site-card" v-if="trainOfficialSite()"><div class="more-row" @click="openTrainSite()"><span>{{ t('more.trains.site', {name: trainOfficialSite().name}) }}</span><span class="more-chev">↗</span></div></div>
 						<template v-for="g in trainResults()" :key="g.key">
@@ -3238,7 +3238,7 @@
 						 tap-to-reveal-build behaviour. -->
 					<div class="more-card">
 						<div class="more-row"><span>{{ t('app.name') }}</span></div>
-						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.1.0 (26A11)' : '1.1.0'}) }}</span></div>
+						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.1.0 (26A12)' : '1.1.0'}) }}</span></div>
 					</div>
 					<div class="more-card">
 						<div class="more-row" @click="openAppearance"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_APPEARANCE__*/" alt=""><span>{{ t('more.appearance') }}</span><span class="more-chev">›</span></div>
@@ -3409,7 +3409,7 @@
 						<img class="more-about-icon" :src="appIconNow" alt="">
 						<div class="more-about-name">{{ t('app.name') }}</div>
 						<div class="more-about-tag">{{ t('more.about.desc') }}</div>
-						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.1.0 (26A11)' : '1.1.0'}) }}</div>
+						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.1.0 (26A12)' : '1.1.0'}) }}</div>
 					</div>
 					<div class="more-disclaimer">{{ t('more.about.disclaimer') }}</div>
 					<div class="more-card">
@@ -4225,11 +4225,13 @@ var LINE_EN_NAMES = {
 // final destination is one of these). Names are the APP's
 // station names, verified against each city's data files
 // 2026-11-29. Deliberately conservative — when in doubt a
-// station is left out (e.g. 北京北站/西直门, 西安南站 whose
-// railway station is not in service, 昆明火车北站 which is not
-// an HSR stop). Edit this one table to correct the set.
+// station is left out (e.g. 西安南站 whose railway station
+// is not in service, 昆明火车北站 which is not an HSR stop).
+// Edit this one table to correct the set. 2026-12-04: 北京
+// added 亦庄火车站 （京津城际）, 西直门 （北京北站/京张高铁）,
+// 黄村火车站 （黄村站/京沪京九普速）.
 var RAILWAY_STATIONS = {
-  bj: ['北京南站', '北京西站', '北京站', '朝阳站', '清河站', '丰台站', '大兴机场'],
+  bj: ['北京南站', '北京西站', '北京站', '朝阳站', '清河站', '丰台站', '大兴机场', '亦庄火车站', '西直门', '黄村火车站'],
   sh: ['虹桥火车站', '上海火车站', '上海南站', '上海西站', '虹桥1号航站楼', '虹桥2号航站楼'],
   gz: ['广州南站', '广州火车站', '广州东站', '广州北站', '广州白云站', '新塘', '庆盛', '机场北'],
   sz: ['深圳北站', '罗湖', '福田', '布吉', '光明城', '坪山围', '机场', '机场东', '机场北'],
@@ -4271,7 +4273,7 @@ var RAILWAY_STATIONS = {
 // serves it (CR200J intercity EMUs run on conventional
 // lines only).
 var RAILWAY_CLASS = {
-  bj: { '北京南站': 'H', '北京西站': 'B', '北京站': 'B', '朝阳站': 'H', '清河站': 'H', '丰台站': 'B', '大兴机场': 'H' },
+  bj: { '北京南站': 'H', '北京西站': 'B', '北京站': 'B', '朝阳站': 'H', '清河站': 'H', '丰台站': 'B', '大兴机场': 'H', '亦庄火车站': 'H', '西直门': 'H', '黄村火车站': 'P' },
   sh: { '虹桥火车站': 'H', '上海火车站': 'B', '上海南站': 'H', '上海西站': 'H', '虹桥1号航站楼': 'H', '虹桥2号航站楼': 'H' },
   gz: { '广州南站': 'H', '广州火车站': 'B', '广州东站': 'H', '广州北站': 'B', '广州白云站': 'B', '新塘': 'B', '庆盛': 'H', '机场北': 'H' },
   sz: { '深圳北站': 'H', '罗湖': 'B', '福田': 'H', '布吉': 'P', '光明城': 'H', '坪山围': 'H', '机场': 'H', '机场东': 'H', '机场北': 'H' },
@@ -5417,6 +5419,15 @@ function titlePy(py) {
 						relSel: -1,
 						verFull: false,
 						releaseNotes: [
+							{ v: '1.1.0 (26A12)', date: '2026-12-04', lines: [
+							['换乘建议徽章对齐：换乘页车站建议列表的线路徽章对齐成一列，不再随站名长短错位', '換乘建議徽章對齊：換乘頁車站建議列表的線路徽章對齊成一列，不再隨站名長短錯位', 'Aligned badges in transfer suggestions: line badges in the transfer page’s station suggestion list now line up in a column instead of shifting with station-name length'],
+							['三个火车站补中国铁路徽章：亦庄火车站、西直门、黄村火车站补上中国铁路徽章，路线详情终点是这些站时会出现中国铁路按钮', '三個火車站補中國鐵路徽章：亦莊火車站、西直門、黃村火車站補上中國鐵路徽章，路線詳情終點是這些站時會出現中國鐵路按鈕', 'China Railway badges for three stations: Yizhuang Railway Station, Xizhimen and Huangcun Railway Station now carry the China Railway badge, and the China Railway button appears when a route ends at these stations'],
+							['液态玻璃磨砂加强：液态玻璃滑杆推满时磨砂更明显，仍然是中性灰不发黑', '液態玻璃磨砂加強：液態玻璃滑杆推滿時磨砂更明顯，仍然是中性灰不發黑', 'Stronger glass frost: the Liquid Glass slider now frosts more noticeably at full, staying neutral grey instead of darkening'],
+							['备忘录补全条动画优化：补全条出现、消失和内容切换加了平滑动画，底部工具栏和新建按钮进出也更顺滑', '備忘錄補全條動畫優化：補全條出現、消失和內容切換加了平滑動畫，底部工具欄和新建按鈕進出也更順滑', 'Smoother Notes suggestions: the completion strip now animates in, out and between contents, and the bottom toolbar and compose button move more smoothly'],
+							['设计工作室图标重画：工作室的箭头和设施图标按国标图形符号重画，去掉 AI 功能，线路标加上白色边框', '設計工作室圖標重畫：工作室的箭頭和設施圖標按國標圖形符號重畫，去掉 AI 功能，線路標加上白色邊框', 'Studio icons redrawn: the studio’s arrow and facility icons are redrawn to national-standard pictograms, the AI feature is removed, and line badges now have white borders'],
+							['车型检索图标换线路徽章：车型列表左侧改成带白边的线路徽章，搜索框去掉占位文字，聚焦时的 ✕ 按钮加平滑动画', '車型檢索圖標換線路徽章：車型列表左側改成帶白邊的線路徽章，搜索框去掉佔位文字，聚焦時的 ✕ 按鈕加平滑動畫', 'Line badges in train search: train list rows now show white-bordered line badges, the search field drops its placeholder text, and the ✕ button animates smoothly when the field is focused'],
+							['环图页顶栏上滑收起修复：环线通长图页向上滑动时顶栏现在能正常收起', '環圖頁頂欄上滑收起修復：環線通長圖頁向上滑動時頂欄現在能正常收起', 'Loop-page header fix: the header on loop-diagram pages now slides away correctly when you scroll up'],
+							] },
 							{ v: '1.1.0 (26A11)', date: '2026-12-04', lines: [
 							['液态玻璃越推越磨砂：液态玻璃滑杆推高时玻璃更磨砂、更不透明，不再发深发黑', '液態玻璃越推越磨砂：液態玻璃滑杆推高時玻璃更磨砂、更不透明，不再發深發黑', 'Glass slider frosts instead of darkening: pushing the Liquid Glass slider up now makes the glass more frosted and opaque instead of darker'],
 							['Central Go 设计工作室编辑功能补全：导向、墙面、站名站牌三个设计器都能真正编辑并导出 PNG，保存的设计可在最近使用项里继续编辑', 'Central Go 設計工作室編輯功能補全：導向、牆面、站名站牌三個設計器都能真正編輯並導出 PNG，保存的設計可在最近使用項裏繼續編輯', 'Central Go studio editing completed: the sign, wall-sign and station-name designers are now fully editable with PNG export, and saved designs can be reopened from Recent items'],
@@ -8808,11 +8819,11 @@ function titlePy(py) {
 							// Stored percents and the native bridge
 							// values are unchanged.
 							// 2026-12-04: cap aligned with native
-							// GlassSettings.maxTintAlpha (0.45) and
+							// GlassSettings.maxTintAlpha (0.65) and
 							// the dark tint is neutral grey — pushing
 							// the slider frosts, never darkens.
-							el.style.setProperty('--glass-general', String((this.glass.general / 100) * 0.45));
-							el.style.setProperty('--glass-query', String((this.glass.query / 100) * 0.45));
+							el.style.setProperty('--glass-general', String((this.glass.general / 100) * 0.65));
+							el.style.setProperty('--glass-query', String((this.glass.query / 100) * 0.65));
 						} catch (e) {}
 						if (post) {
 							try {
@@ -11313,7 +11324,7 @@ function titlePy(py) {
 						// field over its .more-search-input pill; visible
 						// only while the sub-page is open (zero frame ->
 						// native hides + resigns, no auto-focus).
-						this.reportOneSearchField(h, 'trains', document.querySelector('#moreSheet .more-search-input'), this.showMore && this.showTrainSub, this.trainQuery, this.t('more.trains.ph'));
+						this.reportOneSearchField(h, 'trains', document.querySelector('#moreSheet .more-search-input'), this.showMore && this.showTrainSub, this.trainQuery, '');
 					// 26H06 (user 2026-11-29): 预留检索 search gets
 					// the same native field over its .rsv-search-input
 					// pill; visible only while the sub-page is open.
@@ -14463,7 +14474,7 @@ function titlePy(py) {
 							if (self.showGeneralSub) { self.reportCellularFrame(); }
 							if (self.showTrainSub) {
 								var _h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.searchFieldFrame;
-								if (_h) { self.reportOneSearchField(_h, 'trains', document.querySelector('#moreSheet .more-search-input'), true, self.trainQuery, self.t('more.trains.ph')); }
+								if (_h) { self.reportOneSearchField(_h, 'trains', document.querySelector('#moreSheet .more-search-input'), true, self.trainQuery, ''); }
 							}
 						} catch (e) {}
 					}

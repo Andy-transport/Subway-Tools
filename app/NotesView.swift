@@ -1361,9 +1361,15 @@ struct NotesRootView: View {
                 .padding(.vertical, 6)
                 .modifier(NativeGlassCapsuleButtonStyle())
                 .foregroundColor(.primary)
+                .modifier(PressBounceModifier())
+                .transition(.scale(scale: 0.8).combined(with: .opacity))
             }
         }
         .padding(.vertical, 2)
+        // Chips glide in/out as the suggestion list changes
+        // while typing instead of jump-cutting.
+        .animation(.spring(response: 0.32, dampingFraction: 0.82),
+                   value: list.map { $0.st.n })
     }
 
     // Editor bottom bar (Apple Notes style, user
@@ -1375,11 +1381,12 @@ struct NotesRootView: View {
     // (fresh chain), like the history screen.
     private var editorBottomBar: some View {
         HStack(alignment: .center, spacing: 10) {
-            if editorFocused {
-                toolbarCapsule
-                    .frame(maxWidth: .infinity)
-            } else {
-                toolbarCapsule
+            // One capsule identity in both states so its width
+            // change (full width while typing) animates instead
+            // of crossfading between two branch instances.
+            toolbarCapsule
+                .frame(maxWidth: editorFocused ? .infinity : nil)
+            if !editorFocused {
                 Spacer(minLength: 0)
                 Button {
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -1396,10 +1403,17 @@ struct NotesRootView: View {
                 .foregroundColor(.primary)
                 .modifier(PressBounceModifier())
                 .accessibilityLabel(store.t("notes.new"))
+                .transition(.asymmetric(
+                    insertion: .move(edge: .bottom).combined(with: .opacity),
+                    removal: .move(edge: .bottom).combined(with: .opacity)))
             }
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 10)
+        // Editing ↔ results: the compose circle slides/fades in
+        // and the capsule resizes with a spring instead of the
+        // bar jump-cutting (user 2026-12-04).
+        .animation(.spring(response: 0.38, dampingFraction: 0.86), value: editorFocused)
     }
 
     private var toolbarCapsule: some View {
@@ -1423,6 +1437,9 @@ struct NotesRootView: View {
                     suggestionChips(e)
                 }
                 .frame(maxWidth: .infinity)
+                .transition(.asymmetric(
+                    insertion: .move(edge: .bottom).combined(with: .opacity),
+                    removal: .move(edge: .bottom).combined(with: .opacity)))
             }
             if editorFocused {
                 Spacer(minLength: 8)
@@ -1436,11 +1453,16 @@ struct NotesRootView: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundColor(.accentColor)
+                .transition(.move(edge: .trailing).combined(with: .opacity))
             }
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
         .modifier(NativeGlassCardBackground(cornerRadius: 24))
+        // Capsule layout (chips / search button appearing) springs
+        // with the keyboard instead of snapping.
+        .animation(.spring(response: 0.38, dampingFraction: 0.86), value: editorFocused)
+        .animation(.spring(response: 0.38, dampingFraction: 0.86), value: store.editorText.isEmpty)
     }
 
     @ViewBuilder
