@@ -37,17 +37,28 @@ struct AdjustableGlass<S: Shape>: ViewModifier {
         let color = base.opacity(Double(GlassSettings.maxTintAlpha * model.tint))
         // 0% 时 .clear 全透明；推高切 .regular，用材质本身
         // 的磨砂/不透明度呈现（与 AppDelegate 通用面一致）。
-        let glassStyle: Glass = model.tint <= 0.001 ? .clear : .regular
-
+        // Glass 类型 iOS 26+ 才有，样式选择必须留在可用性块内。
         if #available(iOS 26.0, *) {
-            if interactive {
-                content
-                    .glassEffect(glassStyle.tint(color).interactive(), in: shape)
-                    .animation(.smooth(duration: 0.2), value: model.tint)
+            if model.tint <= 0.001 {
+                if interactive {
+                    content
+                        .glassEffect(.clear.tint(color).interactive(), in: shape)
+                        .animation(.smooth(duration: 0.2), value: model.tint)
+                } else {
+                    content
+                        .glassEffect(.clear.tint(color), in: shape)
+                        .animation(.smooth(duration: 0.2), value: model.tint)
+                }
             } else {
-                content
-                    .glassEffect(glassStyle.tint(color), in: shape)
-                    .animation(.smooth(duration: 0.2), value: model.tint)
+                if interactive {
+                    content
+                        .glassEffect(.regular.tint(color).interactive(), in: shape)
+                        .animation(.smooth(duration: 0.2), value: model.tint)
+                } else {
+                    content
+                        .glassEffect(.regular.tint(color), in: shape)
+                        .animation(.smooth(duration: 0.2), value: model.tint)
+                }
             }
         } else {
             content
