@@ -1010,15 +1010,28 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // Location permission row (Settings): true while waiting for the
     // user to answer the permission prompt triggered from the row.
     var locPermPending = false
-    // iPhone Duo sidebar (build 63): on a wide iPhone (Duo unfolded)
-    // the bottom tab bar is replaced by a vertical floating glass
-    // sidebar on the right edge. Same 5 tabs, same order, icons only
-    // (user 2026-12-05 effect image; icon-above-label before). iPad
-    // keeps its custom top bar, narrow iPhone the bottom tab bar.
+    // iPhone Duo sidebar (build 63): on a Duo the bottom tab bar is
+    // replaced by a vertical floating glass sidebar on the right
+    // edge — unfolded AND folded (user 2026-12-05: the folded form
+    // uses the sidebar too, no bottom bar). Same 5 tabs, same order,
+    // icons only (user 2026-12-05 effect image; icon-above-label
+    // before). iPad keeps its custom top bar, a slab iPhone the
+    // bottom tab bar.
     var sideBar: UIView!
     var sideBarEffectView: UIVisualEffectView!
     var sideBarButtons: [UIButton] = []
     var sideBarActive = false
+    // Latched once this phone has been seen with an unfolded-size
+    // canvas (sideBarShouldShow): the device is a Duo, so the folded
+    // outer display — indistinguishable from a slab iPhone by size —
+    // uses the sidebar too (user 2026-12-05 "Duo 折叠形式也改成
+    // 这样"). Persisted so a cold start while folded keeps the
+    // sidebar; a slab iPhone never latches (it never reaches the
+    // unfolded canvas) and keeps the bottom tab bar forever.
+    var duoDeviceKnown: Bool {
+        get { UserDefaults.standard.bool(forKey: "metro-duo-device") }
+        set { UserDefaults.standard.set(newValue, forKey: "metro-duo-device") }
+    }
     // True while the Duo sidebar owns the right edge: the wide-iPhone
     // layout is active AND no sub-page is hiding the bar. While true
     // the right edge is a native safe area (additionalSafeAreaInsets
@@ -7579,16 +7592,18 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // MARK: - iPhone Duo sidebar (build 63)
 
     // The sidebar is a vertical floating glass capsule on the right
-    // edge, vertically centered, with the same 5 tabs in the same
-    // order as the bottom tab bar (transfer, map, stations, notes,
-    // more), ICONS ONLY — no labels (user 2026-12-05 effect image:
-    // "侧边栏按这个效果做 一切原生"; the build-63 icon-above-label
-    // version is replaced). The selected item is a system-blue icon
-    // on a grey circle (the bottom bar's selected tint since 26E112);
-    // unselected icons are label-coloured (black in light mode,
-    // white in dark). It appears ONLY on a wide iPhone (Duo
-    // unfolded); iPad keeps its top bar and narrow iPhone the bottom
-    // floating tab bar. Content is never covered: while the sidebar
+    // edge, ~half the screen tall and bottom-aligned per the effect
+    // image (user 2026-12-05 "按这个做原生的 高度不变"), with the
+    // same 5 tabs in the same order as the bottom tab bar
+    // (transfer, map, stations, notes, more), ICONS ONLY — no labels
+    // (user 2026-12-05 effect image: "侧边栏按这个效果做 一切原生";
+    // the build-63 icon-above-label version is replaced). The
+    // selected item is a system-blue icon on a grey circle (the
+    // bottom bar's selected tint since 26E112); unselected icons are
+    // label-coloured (black in light mode, white in dark). It
+    // appears on a Duo unfolded AND folded (see sideBarShouldShow);
+    // iPad keeps its top bar and a slab iPhone the bottom floating
+    // tab bar. Content is never covered: while the sidebar
     // owns the right edge (sideBarVisible) that side is a native
     // safe area (additionalSafeAreaInsets.right, see
     // applySideBarSafeAreaInset) and the web view / native hosts
@@ -7621,9 +7636,13 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
 
         let stack = UIStackView()
         stack.axis = .vertical
-        stack.spacing = 4
+        stack.spacing = 4 // minimum gap; equalSpacing grows the gaps
         stack.alignment = .fill
-        stack.distribution = .fill
+        // The capsule is ~half the screen tall (effect image), taller
+        // than the 5 fixed 48pt buttons: equalSpacing keeps the
+        // buttons 48x48 (true-circle selected background) and spreads
+        // the extra height as even gaps between the icons.
+        stack.distribution = .equalSpacing
         stack.translatesAutoresizingMaskIntoConstraints = false
         sideBarEffectView.contentView.addSubview(stack)
         NSLayoutConstraint.activate([
@@ -7648,10 +7667,22 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             sideBarButtons.append(btn)
         }
 
+        // Height & position per the effect image (user 2026-12-05
+        // "按这个做原生的 高度不变", confirmed: ~half the screen
+        // tall, toward the bottom): the capsule's bottom sits 12pt
+        // above the safe area's bottom edge and its height is half
+        // the view's height. The half-height constraint is
+        // defaultHigh so the content minimum (5x48pt buttons + gaps
+        // + insets = 276pt) wins on short screens (landscape, where
+        // half the height is under 276pt) instead of squeezing the
+        // icons.
+        let halfHeight = sideBar.heightAnchor.constraint(equalTo: view.heightAnchor, multiplier: 0.5)
+        halfHeight.priority = .defaultHigh
         NSLayoutConstraint.activate([
             sideBar.widthAnchor.constraint(equalToConstant: 60),
             sideBar.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -12), // Real screen edge, NOT the safe area: on the unfolded Duo the safe area's trailing inset is huge and left a ~20% black strip with the sidebar floating at its inner edge (user 2026-11-21).
-            sideBar.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            sideBar.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -12),
+            halfHeight,
         ])
     }
 
@@ -7803,29 +7834,38 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         }
     }
 
-    // Sidebar = iPhone Duo UNFOLDED only (user 2026-11-22: a regular
-    // iPhone keeps the floating BOTTOM tab bar in landscape too — the
-    // old rule, width >= 700 or portrait width >= 600, caught every
-    // landscape iPhone, e.g. 874x402). The 600pt threshold assumed a
-    // ~690pt-wide inner display; measured from the user's 2026-12-05
-    // Duo screenshot (the 48pt search button spans 97px → ~2.02px/pt
-    // → the 1019x1448px shot is ~510x724pt) the unfolded inner
-    // display's smaller dimension is ~510pt, so >= 600 failed in BOTH
-    // orientations and fullscreen unfolded showed no dock (user
-    // 2026-12-05 "iPhone duo全屏没有dock栏"). 480pt sits between the
-    // Duo (~510pt) and every slab iPhone / the folded Duo's outer
-    // display (smaller dimension <= 440pt: portrait width, landscape
-    // height), so the 2026-11-22 ruling still holds. A regular/
+    // Sidebar = iPhone Duo, unfolded AND folded (user 2026-12-05:
+    // "Duo 折叠形式也改成这样——折叠时同样显示右侧侧边栏、不要
+    // 底栏"; supersedes the 2026-11-22 unfolded-only ruling for the
+    // Duo itself — a slab iPhone still keeps the floating BOTTOM
+    // tab bar in both orientations). The unfolded canvas is the
+    // only size signal that separates a Duo from a slab phone: the
+    // 600pt threshold assumed a ~690pt-wide inner display; measured
+    // from the user's 2026-12-05 Duo screenshot (the 48pt search
+    // button spans 97px → ~2.02px/pt → the 1019x1448px shot is
+    // ~510x724pt) the unfolded inner display's smaller dimension is
+    // ~510pt, so >= 600 failed in BOTH orientations and fullscreen
+    // unfolded showed no dock (user 2026-12-05 "iPhone duo全屏没有
+    // dock栏"). 480pt sits between the Duo (~510pt) and every slab
+    // iPhone / the folded Duo's outer display (smaller dimension
+    // <= 440pt: portrait width, landscape height). A regular/
     // regular size class on a phone idiom is the same tablet-like
     // canvas signal (slab iPhones are never wR+hR: portrait wC,
-    // landscape wR+hC at most) and counts too. iPad never gets the
-    // sidebar — it keeps its top tab bar.
+    // landscape wR+hC at most) and counts too. Seeing the unfolded
+    // canvas latches duoDeviceKnown (persisted): the folded outer
+    // display then uses the sidebar as well, while a slab iPhone —
+    // which never reaches the unfolded canvas — never latches and
+    // keeps the bottom bar. iPad never gets the sidebar — it keeps
+    // its top tab bar.
     func sideBarShouldShow() -> Bool {
         if UIDevice.current.userInterfaceIdiom != .phone { return false }
-        if traitCollection.horizontalSizeClass == .regular && traitCollection.verticalSizeClass == .regular { return true }
-        let w = view.bounds.width
-        let h = view.bounds.height
-        return w >= 480 && h >= 480
+        let unfolded = (traitCollection.horizontalSizeClass == .regular && traitCollection.verticalSizeClass == .regular)
+            || (view.bounds.width >= 480 && view.bounds.height >= 480)
+        if unfolded {
+            if !duoDeviceKnown { duoDeviceKnown = true }
+            return true
+        }
+        return duoDeviceKnown
     }
 
     // Switch between sidebar (wide iPhone) and bottom tab bar

@@ -133,6 +133,10 @@ enum SettingsData {
     struct ReleaseNote { let version: String; let date: String; let lines: [[String]] }
     /// Test-line release notes, verbatim from web/template.html (26H train).
     static let releaseNotes: [ReleaseNote] = [
+        ReleaseNote(version: "1.1.0 (26A14)", date: "2026-12-05", lines: [
+            ["Duo 侧边栏高度按效果图：Duo 侧边栏胶囊改成约半屏高、靠下，5 个图标在胶囊内均匀排布", "Duo 側邊欄高度按效果圖：Duo 側邊欄膠囊改成約半屏高、靠下，5 個圖標在膠囊內均勻排布", "Duo sidebar height per reference: the Duo sidebar capsule is now about half the screen height and sits at the bottom, with the 5 icons evenly spaced inside"],
+            ["Duo 折叠也走侧边栏：Duo 折叠时也显示右侧侧边栏，不再显示底部栏", "Duo 摺疊也走側邊欄：Duo 摺疊時也顯示右側側邊欄，不再顯示底部欄", "Duo folded form uses the sidebar too: when folded, the Duo now shows the right-hand sidebar instead of the bottom bar"],
+        ]),
         ReleaseNote(version: "1.1.0 (26A13)", date: "2026-12-05", lines: [
             ["iPad 顶栏重做：iPad 顶部改用纯文字自有标签栏，没有图标位，文字垂直居中，进入设置、搜索等二级页时顶栏自动隐藏", "iPad 頂欄重做：iPad 頂部改用純文字自有標籤欄，沒有圖標位，文字垂直居中，進入設置、搜索等二級頁時頂欄自動隱藏", "iPad top bar redone: the iPad top bar is now a text-only bar with no icon slots and vertically centered labels, and it hides automatically on secondary pages such as Settings and Search"],
             ["外观页 iPad 尺寸适配：iPad 上外观页的浅色、深色预览卡回到手机尺寸并居中显示", "外觀頁 iPad 尺寸適配：iPad 上外觀頁的淺色、深色預覽卡回到手機尺寸並居中顯示", "Appearance page sized for iPad: the light and dark preview cards on the Appearance page are back to phone size and centered on iPad"],
