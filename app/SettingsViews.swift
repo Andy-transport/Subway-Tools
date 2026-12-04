@@ -1947,7 +1947,20 @@ final class ToolWebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WK
                   let root = scene.windows.first(where: { $0.isKeyWindow })?.rootViewController else { return }
             var top = root
             while let presented = top.presentedViewController { top = presented }
-            let avc = UIActivityViewController(activityItems: [fileURL], applicationActivities: nil)
+            // Image exports share as UIImage so the sheet offers
+            // "Save Image" (a bare file URL never does); the file
+            // name rides along as the subject. Other files share
+            // as files, unchanged.
+            let ext = fileURL.pathExtension.lowercased()
+            let items: [Any]
+            if ["png", "jpg", "jpeg"].contains(ext),
+               let image = UIImage(contentsOfFile: fileURL.path) {
+                items = [image]
+            } else {
+                items = [fileURL]
+            }
+            let avc = UIActivityViewController(activityItems: items, applicationActivities: nil)
+            avc.setValue(fileURL.lastPathComponent, forKey: "subject")
             if let pop = avc.popoverPresentationController {
                 pop.sourceView = top.view
                 pop.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.midY, width: 0, height: 0)
