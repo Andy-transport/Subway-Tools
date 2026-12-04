@@ -1682,22 +1682,27 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // iPad custom text-only top bar (user 2026-12-05): the
         // visible top capsule on iPad — five text labels, no icon
         // slot (the system bar's stacked layout kept reserving one,
-        // which is what pushed the titles off-centre). Same frame
-        // as the system capsule it replaces (16pt side insets,
-        // 10pt below the safe-area top); the system UITabBar stays
-        // created but permanently hidden on iPad, so its many
-        // existing references keep resolving. Created here — before
-        // the sub-view chrome anchors below read padBarBottomAnchor.
+        // which is what pushed the titles off-centre). Compact
+        // capsule centred at the top (user 2026-12-05: the earlier
+        // full-width capsule was too wide — width now hugs the
+        // five labels via intrinsicContentSize, capped at the
+        // view width minus 32pt so narrow split-screen windows
+        // can't overflow it), 10pt below the safe-area top; the
+        // system UITabBar stays created but permanently hidden on
+        // iPad, so its many existing references keep resolving.
+        // Created here — before the sub-view chrome anchors below
+        // read padBarBottomAnchor.
         if isPadBar {
             let bar = PadTopBarView()
             bar.configure(titles: _titles, selected: 0)
             bar.onSelect = { [weak self] idx in self?.padTopBarTapped(idx) }
             bar.translatesAutoresizingMaskIntoConstraints = false
             bar.isHidden = true // splash gate, same as tabBar above
+            bar.setContentHuggingPriority(.required, for: .horizontal)
             view.addSubview(bar)
             NSLayoutConstraint.activate([
-                bar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
-                bar.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
+                bar.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+                bar.widthAnchor.constraint(lessThanOrEqualTo: view.widthAnchor, constant: -32),
                 bar.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 10),
                 bar.heightAnchor.constraint(equalToConstant: PadTopBarView.barHeight),
             ])
@@ -9181,7 +9186,18 @@ final class PadTopBarView: UIView {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     override var intrinsicContentSize: CGSize {
-        CGSize(width: UIView.noIntrinsicMetric, height: Self.barHeight)
+        // Compact width (user 2026-12-05): equal cells sized to
+        // the widest title (measured in the selected medium font,
+        // so selection changes never resize the bar) plus 28pt of
+        // cell padding; the creation-site constraint caps this at
+        // the window width minus 32pt for narrow split screens.
+        guard !titles.isEmpty else {
+            return CGSize(width: 240, height: Self.barHeight)
+        }
+        let font = UIFont.systemFont(ofSize: 14, weight: .medium)
+        let widest = titles.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
+        let cellW = ceil(widest) + 28
+        return CGSize(width: cellW * CGFloat(titles.count), height: Self.barHeight)
     }
 
     func configure(titles: [String], selected: Int) {
@@ -9198,17 +9214,24 @@ final class PadTopBarView: UIView {
             buttons.append(btn)
             let lb = UILabel()
             lb.textAlignment = .center
+            // Narrow split-screen windows cap the bar width below
+            // its intrinsic size; shrink the text a little instead
+            // of truncating it.
+            lb.adjustsFontSizeToFitWidth = true
+            lb.minimumScaleFactor = 0.8
             lb.isUserInteractionEnabled = false
             addSubview(lb)
             titleLabels.append(lb)
         }
         applyContent()
+        invalidateIntrinsicContentSize()
         setNeedsLayout()
     }
 
     func reloadTitles(_ titles: [String]) {
         self.titles = titles
         applyContent()
+        invalidateIntrinsicContentSize()
     }
 
     func setSelected(_ idx: Int) {
