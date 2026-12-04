@@ -98,7 +98,7 @@ final class NotesHostingController: UIViewController {
         ]
         if UIDevice.current.userInterfaceIdiom == .pad {
             if let tabBar = parent.tabBar {
-                constraints.append(hc.view.topAnchor.constraint(equalTo: tabBar.bottomAnchor, constant: 8))
+                constraints.append(hc.view.topAnchor.constraint(equalTo: parent.padBarBottomAnchor, constant: 8))
             } else {
                 constraints.append(hc.view.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor))
             }
@@ -113,11 +113,12 @@ final class NotesHostingController: UIViewController {
             bottomClearance = max(0, parent.view.bounds.height - tabBar.frame.minY)
         }
         hc.additionalSafeAreaInsets = UIEdgeInsets(top: 0, left: 0, bottom: bottomClearance, right: 0)
-        if parent.sideBarActive, let sideBar = parent.sideBar {
-            constraints.append(hc.view.trailingAnchor.constraint(equalTo: sideBar.leadingAnchor, constant: -8))
-        } else {
-            constraints.append(hc.view.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor))
-        }
+        // Trailing = safe area (user 2026-12-05 "按Apple UI原生的
+        // 将那一侧设为安全区"): while the Duo sidebar owns the
+        // right edge, the parent's additionalSafeAreaInsets makes
+        // the safe area exclude the dock strip; a sub-page hides
+        // the bar, releases the edge, and content reclaims it.
+        constraints.append(hc.view.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor))
         activeConstraints = constraints
         NSLayoutConstraint.activate(constraints)
     }
@@ -191,7 +192,7 @@ extension MapViewController: NotesBridge {
         notesHosting = host
         notesActive = true
         webView.isHidden = true
-        view.bringSubviewToFront(tabBar)
+        bringTabBarToFront()
     }
 
     func dismissNativeNotes() {

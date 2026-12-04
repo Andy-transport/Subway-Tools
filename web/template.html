@@ -3238,7 +3238,7 @@
 						 tap-to-reveal-build behaviour. -->
 					<div class="more-card">
 						<div class="more-row"><span>{{ t('app.name') }}</span></div>
-						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.1.0 (26A12)' : '1.1.0'}) }}</span></div>
+						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.1.0 (26A13)' : '1.1.0'}) }}</span></div>
 					</div>
 					<div class="more-card">
 						<div class="more-row" @click="openAppearance"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_APPEARANCE__*/" alt=""><span>{{ t('more.appearance') }}</span><span class="more-chev">›</span></div>
@@ -3409,7 +3409,7 @@
 						<img class="more-about-icon" :src="appIconNow" alt="">
 						<div class="more-about-name">{{ t('app.name') }}</div>
 						<div class="more-about-tag">{{ t('more.about.desc') }}</div>
-						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.1.0 (26A12)' : '1.1.0'}) }}</div>
+						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.1.0 (26A13)' : '1.1.0'}) }}</div>
 					</div>
 					<div class="more-disclaimer">{{ t('more.about.disclaimer') }}</div>
 					<div class="more-card">
@@ -5419,6 +5419,13 @@ function titlePy(py) {
 						relSel: -1,
 						verFull: false,
 						releaseNotes: [
+							{ v: '1.1.0 (26A13)', date: '2026-12-05', lines: [
+							['iPad 顶栏重做：iPad 顶部改用纯文字自有标签栏，没有图标位，文字垂直居中，进入设置、搜索等二级页时顶栏自动隐藏', 'iPad 頂欄重做：iPad 頂部改用純文字自有標籤欄，沒有圖標位，文字垂直居中，進入設置、搜索等二級頁時頂欄自動隱藏', 'iPad top bar redone: the iPad top bar is now a text-only bar with no icon slots and vertically centered labels, and it hides automatically on secondary pages such as Settings and Search'],
+							['外观页 iPad 尺寸适配：iPad 上外观页的浅色、深色预览卡回到手机尺寸并居中显示', '外觀頁 iPad 尺寸適配：iPad 上外觀頁的淺色、深色預覽卡回到手機尺寸並居中顯示', 'Appearance page sized for iPad: the light and dark preview cards on the Appearance page are back to phone size and centered on iPad'],
+							['Liquid Glass 页 iPad 适配：iPad 上预览图限宽居中，整页可以滑动，滑杆够得着', 'Liquid Glass 頁 iPad 適配：iPad 上預覽圖限寬居中，整頁可以滑動，滑杆夠得着', 'Liquid Glass page on iPad: the preview image is width-capped and centered, and the whole page now scrolls so the slider is reachable'],
+							['Duo 侧边栏重做：展开全屏时右侧竖排 dock 栏按效果图原生重做，纯图标、选中项灰色圆底，dock 一侧设为安全区，内容不被遮挡', 'Duo 側邊欄重做：展開全屏時右側豎排 dock 欄按效果圖原生重做，純圖標、選中項灰色圓底，dock 一側設為安全區，內容不被遮擋', 'Duo sidebar redone: in unfolded full screen the right-hand dock is rebuilt natively to match the reference — icons only, grey circle on the selected item — and the dock side is now a safe area so content is never covered'],
+							['车型检索徽章去框：车型检索列表的线路徽章去掉白色边框', '車型檢索徽章去框：車型檢索列表的線路徽章去掉白色邊框', 'Borderless badges in train search: line badges in the train list no longer have a white border'],
+							] },
 							{ v: '1.1.0 (26A12)', date: '2026-12-04', lines: [
 							['换乘建议徽章对齐：换乘页车站建议列表的线路徽章对齐成一列，不再随站名长短错位', '換乘建議徽章對齊：換乘頁車站建議列表的線路徽章對齊成一列，不再隨站名長短錯位', 'Aligned badges in transfer suggestions: line badges in the transfer page’s station suggestion list now line up in a column instead of shifting with station-name length'],
 							['三个火车站补中国铁路徽章：亦庄火车站、西直门、黄村火车站补上中国铁路徽章，路线详情终点是这些站时会出现中国铁路按钮', '三個火車站補中國鐵路徽章：亦莊火車站、西直門、黃村火車站補上中國鐵路徽章，路線詳情終點是這些站時會出現中國鐵路按鈕', 'China Railway badges for three stations: Yizhuang Railway Station, Xizhimen and Huangcun Railway Station now carry the China Railway badge, and the China Railway button appears when a route ends at these stations'],

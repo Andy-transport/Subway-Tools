@@ -1497,7 +1497,7 @@ struct TrainLineBadge: View {
 
     var body: some View {
         if let hex = entry.color, !mainLine.isEmpty {
-            CGoClassicBadgeView(parts: parts, colorHex: hex, textHex: textHex)
+            LineBadgeView(parts: parts, colorHex: hex, textHex: textHex, lockedRing: false)
         } else if let hex = entry.color {
             Circle().fill(Color(hex: hex)).frame(width: 10, height: 10)
         }

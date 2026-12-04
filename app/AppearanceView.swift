@@ -223,20 +223,32 @@ final class AppearanceView: UIView {
         contentView.addSubview(glassEntryCard)
         contentView.addSubview(glassCaptionLabel)
 
-        let topInset: CGFloat = UIDevice.current.userInterfaceIdiom == .pad ? 132 : 64 // iPad: the top tab bar + native header strip occupy ~106pt, so the title starts below them (user 2026-11-21).
+        let isPad = UIDevice.current.userInterfaceIdiom == .pad
+        let topInset: CGFloat = isPad ? 132 : 64 // iPad: the top tab bar + native header strip occupy ~106pt, so the title starts below them (user 2026-11-21).
+        // iPad width cap (user 2026-12-04: the preview cards
+        // filled the screen): the whole content column is
+        // capped at iPhone-Pro-Max width and centered, so the
+        // 1.9-aspect previews stay phone-sized instead of
+        // scaling with the screen width. iPhone widths never
+        // reach either cap, so the phone layout is unchanged.
+        let contentCap: CGFloat = isPad ? 430 : 600
         baseTopInset = topInset
         let titleTop = titleLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: topInset)
         titleTopConstraint = titleTop
         NSLayoutConstraint.activate([
             titleTop,
-            titleLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 28),
-            titleLabel.trailingAnchor.constraint(lessThanOrEqualTo: contentView.trailingAnchor, constant: -28),
+            // iPad: the section header aligns with the centered
+            // card column (card margin 16 + 12 = the phone's 28).
+            isPad ? titleLabel.leadingAnchor.constraint(equalTo: cardView.leadingAnchor, constant: 12)
+                  : titleLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 28),
+            isPad ? titleLabel.trailingAnchor.constraint(lessThanOrEqualTo: cardView.trailingAnchor, constant: -12)
+                  : titleLabel.trailingAnchor.constraint(lessThanOrEqualTo: contentView.trailingAnchor, constant: -28),
 
             cardView.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 10),
             cardView.centerXAnchor.constraint(equalTo: contentView.centerXAnchor),
             cardView.leadingAnchor.constraint(greaterThanOrEqualTo: contentView.leadingAnchor, constant: 16),
             cardView.trailingAnchor.constraint(lessThanOrEqualTo: contentView.trailingAnchor, constant: -16),
-            cardView.widthAnchor.constraint(lessThanOrEqualToConstant: 600), // Wide screens (iPad / Duo): cap the card so the 1.9-aspect previews fit the screen height; iPhone widths are under the cap and unchanged (user 2026-11-21).
+            cardView.widthAnchor.constraint(lessThanOrEqualToConstant: contentCap), // Wide screens (iPad / Duo): cap the card so the 1.9-aspect previews stay phone-sized and fit the screen height; iPhone widths are under the cap and unchanged (user 2026-11-21; iPad cap tightened 2026-12-04).
 
             lightColumn.topAnchor.constraint(equalTo: cardView.topAnchor, constant: 24),
             lightColumn.leadingAnchor.constraint(equalTo: cardView.leadingAnchor, constant: 24),
@@ -310,14 +322,16 @@ final class AppearanceView: UIView {
             optionsValueLabel.centerYAnchor.constraint(equalTo: optionsRow.centerYAnchor),
 
             autoCaptionLabel.topAnchor.constraint(equalTo: cardView.bottomAnchor, constant: 8),
-            autoCaptionLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 28),
-            autoCaptionLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -28),
+            isPad ? autoCaptionLabel.leadingAnchor.constraint(equalTo: cardView.leadingAnchor, constant: 12)
+                  : autoCaptionLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 28),
+            isPad ? autoCaptionLabel.trailingAnchor.constraint(equalTo: cardView.trailingAnchor, constant: -12)
+                  : autoCaptionLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -28),
 
             glassEntryCard.topAnchor.constraint(equalTo: autoCaptionLabel.bottomAnchor, constant: 20),
             glassEntryCard.centerXAnchor.constraint(equalTo: contentView.centerXAnchor),
             glassEntryCard.leadingAnchor.constraint(greaterThanOrEqualTo: contentView.leadingAnchor, constant: 16),
             glassEntryCard.trailingAnchor.constraint(lessThanOrEqualTo: contentView.trailingAnchor, constant: -16),
-            glassEntryCard.widthAnchor.constraint(lessThanOrEqualToConstant: 600),
+            glassEntryCard.widthAnchor.constraint(lessThanOrEqualToConstant: contentCap),
             glassEntryCard.heightAnchor.constraint(equalToConstant: 56),
 
             glassEntryLabel.leadingAnchor.constraint(equalTo: glassEntryCard.leadingAnchor, constant: 24),
@@ -326,8 +340,10 @@ final class AppearanceView: UIView {
             glassEntryChevron.centerYAnchor.constraint(equalTo: glassEntryCard.centerYAnchor),
 
             glassCaptionLabel.topAnchor.constraint(equalTo: glassEntryCard.bottomAnchor, constant: 8),
-            glassCaptionLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 28),
-            glassCaptionLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -28),
+            isPad ? glassCaptionLabel.leadingAnchor.constraint(equalTo: cardView.leadingAnchor, constant: 12)
+                  : glassCaptionLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 28),
+            isPad ? glassCaptionLabel.trailingAnchor.constraint(equalTo: cardView.trailingAnchor, constant: -12)
+                  : glassCaptionLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -28),
         ])
 
         // 26H06: options inner page — 定时切换外观 (redesigned
@@ -389,11 +405,11 @@ final class AppearanceView: UIView {
         let optionsCardTop = optionsCard.topAnchor.constraint(equalTo: optionsPage.topAnchor, constant: topInset)
         optionsCardTopConstraint = optionsCardTop
         // Card width (2026-11-30 fix): centerX + >= / <= margins
-        // + a <=600 cap alone leave the width ambiguous and the
+        // + a width cap alone leave the width ambiguous and the
         // solver collapsed the card to the narrowest content
         // chain (the narrow-capsule bug). Pin width to the page
         // width minus margins at priority 750: iPhone fills the
-        // width, iPad keeps the required 600 cap, centered.
+        // width, iPad keeps the required width cap, centered.
         let optionsCardWidth = optionsCard.widthAnchor.constraint(equalTo: optionsPage.widthAnchor, constant: -32)
         optionsCardWidth.priority = UILayoutPriority(750)
         let timesCardWidth = timesCard.widthAnchor.constraint(equalTo: optionsPage.widthAnchor, constant: -32)
@@ -412,7 +428,7 @@ final class AppearanceView: UIView {
             optionsCard.centerXAnchor.constraint(equalTo: optionsPage.centerXAnchor),
             optionsCard.leadingAnchor.constraint(greaterThanOrEqualTo: optionsPage.leadingAnchor, constant: 16),
             optionsCard.trailingAnchor.constraint(lessThanOrEqualTo: optionsPage.trailingAnchor, constant: -16),
-            optionsCard.widthAnchor.constraint(lessThanOrEqualToConstant: 600),
+            optionsCard.widthAnchor.constraint(lessThanOrEqualToConstant: contentCap),
             sunsetRow.topAnchor.constraint(equalTo: optionsCard.topAnchor, constant: 8),
             sunsetRow.leadingAnchor.constraint(equalTo: optionsCard.leadingAnchor, constant: 24),
             sunsetRow.trailingAnchor.constraint(equalTo: optionsCard.trailingAnchor, constant: -24),
@@ -445,7 +461,7 @@ final class AppearanceView: UIView {
             timesCard.centerXAnchor.constraint(equalTo: optionsPage.centerXAnchor),
             timesCard.leadingAnchor.constraint(greaterThanOrEqualTo: optionsPage.leadingAnchor, constant: 16),
             timesCard.trailingAnchor.constraint(lessThanOrEqualTo: optionsPage.trailingAnchor, constant: -16),
-            timesCard.widthAnchor.constraint(lessThanOrEqualToConstant: 600),
+            timesCard.widthAnchor.constraint(lessThanOrEqualToConstant: contentCap),
             lightTimeRow.topAnchor.constraint(equalTo: timesCard.topAnchor, constant: 8),
             lightTimeRow.leadingAnchor.constraint(equalTo: timesCard.leadingAnchor, constant: 24),
             lightTimeRow.trailingAnchor.constraint(equalTo: timesCard.trailingAnchor, constant: -24),

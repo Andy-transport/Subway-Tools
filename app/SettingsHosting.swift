@@ -26,8 +26,10 @@ import Combine
 //    get from --bar-clear.
 //      iPhone: top = view top, bottom = view bottom;
 //      iPad:   top = tab bar (top capsule) bottom + 8, bottom = view bottom;
-//      Duo unfolded (sideBarActive): trailing = sidebar leading - 8,
-//      otherwise trailing = safe area trailing.
+//      trailing = safe area trailing always: while the Duo sidebar
+//      owns the right edge, the parent's additionalSafeAreaInsets
+//      makes the safe area exclude the dock strip; a sub-page hides
+//      the sidebar and releases the edge (user 2026-12-05).
 //    Constraints are re-applied in viewDidLayoutSubviews, so a fold /
 //    unfold / rotation re-lays the page instead of leaving it under a bar.
 //  * Theme: the hosting controller's overrideUserInterfaceStyle follows
@@ -258,9 +260,13 @@ final class SettingsHostingController: UIViewController {
             hc.view.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
         ]
         if UIDevice.current.userInterfaceIdiom == .pad {
-            // iPad top capsule tab bar: page starts below it.
-            if let tabBar = parent.tabBar {
-                constraints.append(hc.view.topAnchor.constraint(equalTo: tabBar.bottomAnchor, constant: 8))
+            // iPad custom top bar: page starts below it; on a
+            // sub-page the bar hides (iPhone rule, user 2026-12-05)
+            // and the page reclaims the strip up to the safe area.
+            if parent.settingsSubPageOpen {
+                constraints.append(hc.view.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor))
+            } else if let tabBar = parent.tabBar {
+                constraints.append(hc.view.topAnchor.constraint(equalTo: parent.padBarBottomAnchor, constant: 8))
             } else {
                 constraints.append(hc.view.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor))
             }
@@ -286,12 +292,12 @@ final class SettingsHostingController: UIViewController {
         // definitely receives it (its lists then scroll under the
         // capsule and rest clear of it).
         hc.additionalSafeAreaInsets = UIEdgeInsets(top: 0, left: 0, bottom: bottomClearance, right: 0)
-        if parent.sideBarActive, let sideBar = parent.sideBar {
-            // Duo unfolded: the 64pt sidebar owns the right edge.
-            constraints.append(hc.view.trailingAnchor.constraint(equalTo: sideBar.leadingAnchor, constant: -8))
-        } else {
-            constraints.append(hc.view.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor))
-        }
+        // Trailing = safe area (user 2026-12-05 "按Apple UI原生的
+        // 将那一侧设为安全区"): while the Duo sidebar owns the
+        // right edge, the parent's additionalSafeAreaInsets makes
+        // the safe area exclude the dock strip; a sub-page hides
+        // the bar, releases the edge, and content reclaims it.
+        constraints.append(hc.view.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor))
         activeConstraints = constraints
         NSLayoutConstraint.activate(constraints)
     }
@@ -401,7 +407,7 @@ extension MapViewController: SettingsBridge {
         settingsActive = true
         webView.isHidden = true
         // The tab bar must stay on top of the hosted page.
-        view.bringSubviewToFront(tabBar)
+        bringTabBarToFront()
     }
 
     /// Remove the native Settings page and restore the web view.

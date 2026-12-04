@@ -150,12 +150,24 @@ final class LiquidGlassSettingsViewController: UIViewController {
     }
 
     private func buildUI() {
+        // 整页可滚动：iPad 上预览区限宽后内容仍可能高于一屏，
+        // 滑杆卡片要能滑到（2026-12-05 iPad 真机反馈：预览图
+        // 铺满全屏、滑杆够不到、页面不能滑动）。iPhone 内容
+        // 一屏放得下，布局与改前一致。
+        let scrollView = UIScrollView()
+        scrollView.alwaysBounceVertical = true
+        scrollView.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(scrollView)
+        let contentView = UIView()
+        contentView.translatesAutoresizingMaskIntoConstraints = false
+        scrollView.addSubview(contentView)
+
         // 预览区
         let preview = UIView()
         preview.layer.cornerRadius = 32
         preview.clipsToBounds = true
         preview.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(preview)
+        contentView.addSubview(preview)
 
         if let img = previewImage {
             previewImageView.image = img
@@ -212,7 +224,7 @@ final class LiquidGlassSettingsViewController: UIViewController {
         card.backgroundColor = .secondarySystemBackground
         card.layer.cornerRadius = 28
         card.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(card)
+        contentView.addSubview(card)
 
         let leftIcon = UIImageView(image: UIImage(systemName: "square.on.square"))
         let rightIcon = UIImageView(image: UIImage(systemName: "square.on.square.fill"))
@@ -237,13 +249,30 @@ final class LiquidGlassSettingsViewController: UIViewController {
         footnote.textColor = .secondaryLabel
         footnote.numberOfLines = 0
         footnote.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(footnote)
+        contentView.addSubview(footnote)
 
         let g = view.safeAreaLayoutGuide
-        NSLayoutConstraint.activate([
-            preview.topAnchor.constraint(equalTo: g.topAnchor, constant: 12),
-            preview.leadingAnchor.constraint(equalTo: g.leadingAnchor, constant: 16),
-            preview.trailingAnchor.constraint(equalTo: g.trailingAnchor, constant: -16),
+        // iPad 预览区限宽居中（2026-12-05 真机反馈：预览照片
+        // 铺满全屏）；iPhone 不加上限，布局不变。宽度约束降
+        // 一级优先级，让 iPad 的上限（必选）能压过它。
+        let previewWidth = preview.widthAnchor.constraint(equalTo: contentView.widthAnchor, constant: -32)
+        previewWidth.priority = .defaultHigh
+        var constraints: [NSLayoutConstraint] = [
+            scrollView.topAnchor.constraint(equalTo: g.topAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: g.bottomAnchor),
+            scrollView.leadingAnchor.constraint(equalTo: g.leadingAnchor),
+            scrollView.trailingAnchor.constraint(equalTo: g.trailingAnchor),
+            contentView.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor),
+            contentView.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor),
+            contentView.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor),
+            contentView.trailingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.trailingAnchor),
+            contentView.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor),
+
+            preview.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 12),
+            preview.centerXAnchor.constraint(equalTo: contentView.centerXAnchor),
+            preview.leadingAnchor.constraint(greaterThanOrEqualTo: contentView.leadingAnchor, constant: 16),
+            preview.trailingAnchor.constraint(lessThanOrEqualTo: contentView.trailingAnchor, constant: -16),
+            previewWidth,
             preview.heightAnchor.constraint(equalTo: preview.widthAnchor, multiplier: 0.8),
 
             // 演示控件按系统液态玻璃设置页比例（2026-12-04 用户「也不要这么大」：56→44）。
@@ -273,7 +302,12 @@ final class LiquidGlassSettingsViewController: UIViewController {
             footnote.topAnchor.constraint(equalTo: card.bottomAnchor, constant: 12),
             footnote.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 8),
             footnote.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -8),
-        ])
+            footnote.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -16),
+        ]
+        if traitCollection.userInterfaceIdiom == .pad {
+            constraints.append(preview.widthAnchor.constraint(lessThanOrEqualToConstant: 560))
+        }
+        NSLayoutConstraint.activate(constraints)
     }
 
     private func pin(_ v: UIView, to parent: UIView) {

@@ -138,8 +138,13 @@ final class TransferHostingController: UIViewController {
             hc.view.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
         ]
         if UIDevice.current.userInterfaceIdiom == .pad {
-            if let tabBar = parent.tabBar {
-                constraints.append(hc.view.topAnchor.constraint(equalTo: tabBar.bottomAnchor, constant: 8))
+            // Below the custom top bar; with the city picker open
+            // the bar hides (iPhone rule, user 2026-12-05) and the
+            // page reclaims the strip up to the safe area.
+            if parent.transferCityPickerOpen {
+                constraints.append(hc.view.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor))
+            } else if let tabBar = parent.tabBar {
+                constraints.append(hc.view.topAnchor.constraint(equalTo: parent.padBarBottomAnchor, constant: 8))
             } else {
                 constraints.append(hc.view.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor))
             }
@@ -154,11 +159,12 @@ final class TransferHostingController: UIViewController {
             bottomClearance = max(0, parent.view.bounds.height - tabBar.frame.minY)
         }
         hc.additionalSafeAreaInsets = UIEdgeInsets(top: 0, left: 0, bottom: bottomClearance, right: 0)
-        if parent.sideBarActive, let sideBar = parent.sideBar {
-            constraints.append(hc.view.trailingAnchor.constraint(equalTo: sideBar.leadingAnchor, constant: -8))
-        } else {
-            constraints.append(hc.view.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor))
-        }
+        // Trailing = safe area (user 2026-12-05 "按Apple UI原生的
+        // 将那一侧设为安全区"): while the Duo sidebar owns the
+        // right edge, the parent's additionalSafeAreaInsets makes
+        // the safe area exclude the dock strip; a sub-page hides
+        // the bar, releases the edge, and content reclaims it.
+        constraints.append(hc.view.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor))
         activeConstraints = constraints
         NSLayoutConstraint.activate(constraints)
     }
@@ -254,7 +260,7 @@ extension MapViewController: TransferBridge {
         if let seg = structSeg { view.bringSubviewToFront(seg) }
         if let btn = structSearchButton { view.bringSubviewToFront(btn) }
         if let btn = structExitButton { view.bringSubviewToFront(btn) }
-        view.bringSubviewToFront(tabBar)
+        bringTabBarToFront()
         openStructFromRoute(name)
     }
 
@@ -284,7 +290,7 @@ extension MapViewController: TransferBridge {
         mapGeoMode = true
         UserDefaults.standard.set(true, forKey: "metro-map-geo")
         if let idx = tabKeys.firstIndex(of: "map") {
-            tabBar.selectedItem = tabBar.items?[idx]
+            syncTabSelection(idx)
             setWebTab(index: idx)
         }
         cityPill.menu = cityMenu()
@@ -410,7 +416,7 @@ extension MapViewController: TransferBridge {
         transferHosting = host
         transferActive = true
         webView.isHidden = true
-        view.bringSubviewToFront(tabBar)
+        bringTabBarToFront()
     }
 
     func dismissNativeTransfer() {

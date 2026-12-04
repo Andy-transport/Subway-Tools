@@ -97,7 +97,7 @@ final class RealMapHostingController: UIViewController {
         ]
         if UIDevice.current.userInterfaceIdiom == .pad {
             if let tabBar = parent.tabBar {
-                constraints.append(hc.view.topAnchor.constraint(equalTo: tabBar.bottomAnchor, constant: 8))
+                constraints.append(hc.view.topAnchor.constraint(equalTo: parent.padBarBottomAnchor, constant: 8))
             } else {
                 constraints.append(hc.view.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor))
             }
@@ -112,11 +112,12 @@ final class RealMapHostingController: UIViewController {
             bottomClearance = max(0, parent.view.bounds.height - tabBar.frame.minY)
         }
         hc.additionalSafeAreaInsets = UIEdgeInsets(top: 0, left: 0, bottom: bottomClearance, right: 0)
-        if parent.sideBarActive, let sideBar = parent.sideBar {
-            constraints.append(hc.view.trailingAnchor.constraint(equalTo: sideBar.leadingAnchor, constant: -8))
-        } else {
-            constraints.append(hc.view.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor))
-        }
+        // Trailing = safe area (user 2026-12-05 "按Apple UI原生的
+        // 将那一侧设为安全区"): while the Duo sidebar owns the
+        // right edge, the parent's additionalSafeAreaInsets makes
+        // the safe area exclude the dock strip; a sub-page hides
+        // the bar, releases the edge, and content reclaims it.
+        constraints.append(hc.view.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor))
         activeConstraints = constraints
         NSLayoutConstraint.activate(constraints)
     }
@@ -152,7 +153,7 @@ extension MapViewController: RealMapBridge {
             + "a.\(which)Line=null;})()"
         webView.evaluateJavaScript(js, completionHandler: nil)
         if let idx = tabKeys.firstIndex(of: "transfer") {
-            tabBar.selectedItem = tabBar.items?[idx]
+            syncTabSelection(idx)
             setWebTab(index: idx)
         }
     }
@@ -193,7 +194,7 @@ extension MapViewController: RealMapBridge {
         realMapHosting = host
         realMapActive = true
         webView.isHidden = true
-        view.bringSubviewToFront(tabBar)
+        bringTabBarToFront()
         // 2026-12-01: the map tab's city pill carries the
         // map-type menu （线路图 / 配线图 / 地图） — it must stay
         // reachable above the MapKit view so the user can
