@@ -33,13 +33,6 @@ import UserNotifications
 //    The native City page mirrors it in UserDefaults under the same
 //    key name AND writes the web's localStorage + pickBjMapType()
 //    through JS, so the two can never drift apart.
-//  * Profile lives ONLY in the web (localStorage 'metro-profile',
-//    {name, avatar, id, since}, template.html ~3260s). The native
-//    Profile page owns it in UserDefaults under the same key name
-//    (it survives, unlike file:// localStorage) and mirrors every
-//    save/logout back into the web's localStorage. On first use it
-//    migrates any profile already saved by the web.
-
 /// The currently armed last-train alert, as stored by
 /// SubwayNotify (AppIntents.swift) under UserDefaults key
 /// "metro-lastTrainAlert" when the user sets one via Siri.
@@ -110,16 +103,6 @@ protocol SettingsBridge: AnyObject {
     func settingsOpenExternal(_ url: URL, fallback: URL?)
 }
 
-struct UserProfile: Codable, Equatable {
-    var name: String
-    var avatar: String // JPEG data URI (<=256px, q0.85 on white), "" = none
-    var id: String     // "CT" + 10 digits, minted at first save
-    var since: String  // yyyy-MM-dd of first save
-    var commonCity: String? // 常用城市 (26E122), nil = unset
-
-    var initial: String { name.isEmpty ? "" : String(name.prefix(1)) }
-}
-
 final class SettingsStore: ObservableObject {
     weak var bridge: SettingsBridge?
 
@@ -129,7 +112,6 @@ final class SettingsStore: ObservableObject {
     @Published var theme: String = "system"
     @Published var nearbySmart: Bool = true
     @Published var bjMapType: String = "track"
-    @Published var profile: UserProfile?
     @Published var cacheCleared: Bool = false
     /// Last-train notification authorization (26H08: the 通用 row shows
     /// live status; refreshed on page appear + after every request).
@@ -243,14 +225,13 @@ final class SettingsStore: ObservableObject {
         if let v = d.object(forKey: "metro-route-struct-btn") as? Bool {
             showRouteStructButton = v
         }
-        if let data = d.data(forKey: "metro-profile"),
-           let p = try? JSONDecoder().decode(UserProfile.self, from: data) {
-            profile = p
-        }
+        // Login removed (26A18): drop any profile saved by older
+        // builds instead of keeping it around unread.
+        d.removeObject(forKey: "metro-profile")
     }
 
-    /// Pull the web-only values (nearbySmart, bjMapType, profile
-    /// migration) from the running web page. No-ops gracefully when the
+    /// Pull the web-only values (nearbySmart, bjMapType) from
+    /// the running web page. No-ops gracefully when the
     /// web is not ready yet — the UserDefaults values above stand.
     func refreshFromWeb() {
         bridge?.settingsEvaluateJS("window.metroApp ? window.metroApp.nearbySmart : null") { [weak self] result in
@@ -264,32 +245,8 @@ final class SettingsStore: ObservableObject {
                 }
             }
         }
-        // One-time profile migration: if native has no profile yet, adopt
-        // whatever the web already saved (then native owns it from here on).
-        if profile == nil {
-            bridge?.settingsEvaluateJS("try{window.localStorage.getItem('metro-profile')}catch(e){null}") { [weak self] result in
-                guard let s = result as? String, let data = s.data(using: .utf8),
-                      let p = try? JSONDecoder().decode(UserProfile.self, from: data) else { return }
-                DispatchQueue.main.async {
-                    self?.profile = p
-                    self?.saveProfileToDefaults(p)
-                }
-            }
-        } else {
-            // The web's Home City picker writes commonCity into the web
-            // profile; adopt it so the native page shows the same value.
-            bridge?.settingsEvaluateJS("try{window.localStorage.getItem('metro-profile')}catch(e){null}") { [weak self] result in
-                guard let s = result as? String, let data = s.data(using: .utf8),
-                      let p = try? JSONDecoder().decode(UserProfile.self, from: data),
-                      let cc = p.commonCity, !cc.isEmpty else { return }
-                DispatchQueue.main.async {
-                    guard var cur = self?.profile, cur.commonCity != cc else { return }
-                    cur.commonCity = cc
-                    self?.profile = cur
-                    self?.saveProfileToDefaults(cur)
-                }
-            }
-        }
+        // Login removed (26A18): clear the web-side profile too.
+        bridge?.settingsEvaluateJS("try{window.localStorage.removeItem('metro-profile')}catch(e){}", completion: nil)
         // Download switches (web-owned localStorage flags).
         bridge?.settingsEvaluateJS("window.metroApp ? window.metroApp.allowCellular : null") { [weak self] result in
             if let v = result as? Bool { DispatchQueue.main.async { self?.allowCellular = v } }
@@ -434,30 +391,6 @@ final class SettingsStore: ObservableObject {
         bridge?.settingsEvaluateJS("window.metroApp && window.metroApp.downloadAllMaps()", completion: nil)
     }
 
-    // MARK: - Home City (常用城市, 26E122)
-
-    func setCommonCity(_ key: String) {
-        guard var p = profile, SettingsData.cities.contains(where: { $0.key == key }) else { return }
-        p.commonCity = key
-        profile = p
-        saveProfileToDefaults(p)
-        mirrorProfileToWeb(p)
-    }
-
-    /// Location recommendation: the web runs the fix and posts
-    /// recommendCity, which native confirms with an alert; the web
-    /// then writes commonCity (adopted back on the next refresh).
-    func recommendCommonCityByLoc() {
-        bridge?.settingsEvaluateJS("window.metroApp && window.metroApp.recommendCommonCityByLoc()", completion: nil)
-    }
-
-    private func mirrorProfileToWeb(_ p: UserProfile) {
-        if let data = try? JSONEncoder().encode(p), let json = String(data: data, encoding: .utf8) {
-            let escaped = json.replacingOccurrences(of: "'", with: "\\'")
-            bridge?.settingsEvaluateJS("try{window.localStorage.setItem('metro-profile','\(escaped)')}catch(e){}", completion: nil)
-        }
-    }
-
     func setLanguage(_ key: String) {
         guard ["system", "zh-Hans", "zh-Hant", "en"].contains(key) else { return }
         langPref = key
@@ -493,46 +426,6 @@ final class SettingsStore: ObservableObject {
             "try{window.localStorage.setItem('metro-route-struct-btn','\(on ? "1" : "0")')}catch(e){};" +
             "window.__setRouteStructBtn && window.__setRouteStructBtn(\(on))",
             completion: nil)
-    }
-
-    // MARK: - Profile (local only, no server)
-
-    func saveProfile(name: String, avatarDataURI: String) {
-        let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        let finalName = cleanName.isEmpty ? t("profile.defaultName") : cleanName
-        let id = profile?.id ?? genAppUid()
-        let since = profile?.since ?? fmtDate(Date())
-        let p = UserProfile(name: finalName, avatar: avatarDataURI, id: id, since: since,
-                            commonCity: profile?.commonCity)
-        profile = p
-        saveProfileToDefaults(p)
-        mirrorProfileToWeb(p)
-    }
-
-    func logoutProfile() {
-        profile = nil
-        UserDefaults.standard.removeObject(forKey: "metro-profile")
-        bridge?.settingsEvaluateJS("try{window.localStorage.removeItem('metro-profile')}catch(e){}", completion: nil)
-    }
-
-    private func saveProfileToDefaults(_ p: UserProfile) {
-        if let data = try? JSONEncoder().encode(p) {
-            UserDefaults.standard.set(data, forKey: "metro-profile")
-        }
-    }
-
-    private func genAppUid() -> String {
-        // Same scheme as the web (template.html genAppUid): "CT" + 10 digits.
-        var s = "CT"
-        for _ in 0..<10 { s += String(Int.random(in: 0...9)) }
-        return s
-    }
-
-    private func fmtDate(_ date: Date) -> String {
-        let f = DateFormatter()
-        f.calendar = Calendar(identifier: .gregorian)
-        f.dateFormat = "yyyy-MM-dd"
-        return f.string(from: date)
     }
 
     // MARK: - Location / Siri / cache / links

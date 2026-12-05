@@ -606,7 +606,7 @@ CITIES = [
     ("nc", "南昌", "web/nanchang"), ("ly", "洛阳", "web/luoyang"),
     ("dg", "东莞", "web/dongguan"), ("ty", "太原", "web/taiyuan"),
     ("nt", "南通", "web/nantong"), ("lz", "兰州", "web/lanzhou"),
-    ("hhht", "呼和浩特", "web/hohhot"), ("tz", "台州", "web/taizhou"),
+    ("hhht", "呼和浩特", "web/hohhot"), ("tz", "台州", "web/taizhou"), ("hk", "香港", "web/hongkong"), ("xz", "徐州", "web/xuzhou"), ("xm", "厦门", "web/xiamen"), ("wuhu", "芜湖", "web/wuhu"), ("wz", "温州", "web/wenzhou"), ("wlmq", "乌鲁木齐", "web/urumqi"), ("sx", "绍兴", "web/shaoxing"), ("nb", "宁波", "web/ningbo"), ("nn", "南宁", "web/nanning"), ("gy", "贵阳", "web/guiyang"), ("fs", "佛山", "web/foshan"), ("chuzhou", "滁州", "web/chuzhou"),
     ("tj", "天津", "web/tianjin"), ("wx", "无锡", "web/wuxi"),
     ("ly", "洛阳", "web/luoyang"), ("gz", "广州", "web/guangzhou"),
     ("nj", "南京", "web/nanjing"),
@@ -678,7 +678,7 @@ CITIES = [
     ("sjz", "web/shijiazhuang"), ("tj", "web/tianjin"), ("wx", "web/wuxi"),
     ("ly", "web/luoyang"), ("dg", "web/dongguan"), ("ty", "web/taiyuan"),
     ("nt", "web/nantong"), ("lz", "web/lanzhou"), ("hhht", "web/hohhot"),
-    ("tz", "web/taizhou"), ("gz", "web/guangzhou"), ("nj", "web/nanjing"),
+    ("tz", "web/taizhou"), ("hk", "web/hongkong"), ("xz", "web/xuzhou"), ("xm", "web/xiamen"), ("wuhu", "web/wuhu"), ("wz", "web/wenzhou"), ("wlmq", "web/urumqi"), ("sx", "web/shaoxing"), ("nb", "web/ningbo"), ("nn", "web/nanning"), ("gy", "web/guiyang"), ("fs", "web/foshan"), ("chuzhou", "web/chuzhou"), ("gz", "web/guangzhou"), ("nj", "web/nanjing"),
     ("wh", "web/wuhan"), ("hz", "web/hangzhou"), ("zz", "web/zhengzhou"),
     ("xa", "web/xian"), ("su", "web/suzhou"), ("hf", "web/hefei"),
     ("jn", "web/jinan"), ("cs", "web/changsha"), ("fz", "web/fuzhou"),
@@ -735,6 +735,10 @@ python3 -c "import base64; open('build/Payload/Subway Tools.app/FareIcon.png','w
 # (user-supplied grey tile artwork, cut out locally; same 18pt
 # slot as the 一卡通 transit icon).
 python3 -c "import base64; open('build/Payload/Subway Tools.app/ViewRouteIcon.png','wb').write(base64.b64decode(open('web/viewroute-icon.b64').read()))"
+# 26A18: Notes transfer-marker tile icon (user-supplied grey tile
+# with white circular arrows, cut out locally; master
+# ~/workspace/settings-icons/transfer.png).
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TransferIcon.png','wb').write(base64.b64decode(open('web/transfer-icon.b64').read()))"
 # 26H08: per-city transit-app icons for the native transfer page's
 # 一卡通 buttons — the same App Store artwork the web inlines as
 # transitIcon (web/*-icon.b64), decoded to TransitIcon<CITY>.png.
@@ -785,6 +789,19 @@ python3 -c "import base64; open('build/Payload/Subway Tools.app/TaiyuanLogo.png'
 python3 -c "import base64; open('build/Payload/Subway Tools.app/NantongLogo.png','wb').write(base64.b64decode(open('web/nantong/logo.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/LanzhouLogo.png','wb').write(base64.b64decode(open('web/lanzhou/logo.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/HohhotLogo.png','wb').write(base64.b64decode(open('web/hohhot/logo.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TaizhouLogo.png','wb').write(base64.b64decode(open('web/taizhou/logo.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/HongkongLogo.png','wb').write(base64.b64decode(open('web/hongkong/logo.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/XuzhouLogo.png','wb').write(base64.b64decode(open('web/xuzhou/logo.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/XiamenLogo.png','wb').write(base64.b64decode(open('web/xiamen/logo.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/WuhuLogo.png','wb').write(base64.b64decode(open('web/wuhu/logo.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/WenzhouLogo.png','wb').write(base64.b64decode(open('web/wenzhou/logo.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/UrumqiLogo.png','wb').write(base64.b64decode(open('web/urumqi/logo.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/ShaoxingLogo.png','wb').write(base64.b64decode(open('web/shaoxing/logo.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/NingboLogo.png','wb').write(base64.b64decode(open('web/ningbo/logo.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/NanningLogo.png','wb').write(base64.b64decode(open('web/nanning/logo.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/GuiyangLogo.png','wb').write(base64.b64decode(open('web/guiyang/logo.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/FoshanLogo.png','wb').write(base64.b64decode(open('web/foshan/logo.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/ChuzhouLogo.png','wb').write(base64.b64decode(open('web/chuzhou/logo.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/GuangzhouLogo.png','wb').write(base64.b64decode(open('web/guangzhou/logo.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/NanjingLogo.png','wb').write(base64.b64decode(open('web/nanjing/logo.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/WuhanLogo.png','wb').write(base64.b64decode(open('web/wuhan/logo.b64').read()))"

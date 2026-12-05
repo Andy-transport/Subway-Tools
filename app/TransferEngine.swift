@@ -154,9 +154,34 @@ final class TransferEngine {
         "昌平线": "Changping Line",
         "房山线": "Fangshan Line",
         "燕房线": "Yanfang Line",
+        "港島綫": "Island Line",
+        "觀塘綫": "Kwun Tong Line",
+        "荃灣綫": "Tsuen Wan Line",
+        "將軍澳綫": "Tseung Kwan O Line",
+        "將軍澳綫康城支綫": "Tseung Kwan O Line",
+        "南港島綫": "South Island Line",
+        "東涌綫": "Tung Chung Line",
+        "迪士尼綫": "Disneyland Resort Line",
+        "東鐵綫": "East Rail Line",
+        "東鐵綫落馬洲支綫": "East Rail Line",
+        "屯馬綫": "Tuen Ma Line",
+        "機場快綫": "Airport Express",
+        "机场捷运": "Airport MRT",
     ]
 
+    /// Display name with the 试乘中 tag for trial-ride lines
+    /// (routes.json "trial": true — Xiamen Lines 4/6, user
+    /// 2026-12-05). Badges keep the plain name (badgeParts reads
+    /// the raw data name, never this).
     func lineName(_ name: String, _ key: String?) -> String {
+        let base = lineNameBase(name, key)
+        if base.isEmpty { return base }
+        let k = (key?.isEmpty == false) ? key! : lineKeyByName(name)
+        if data.lines[k]?.trial == true { return base + t("line.trial") }
+        return base
+    }
+
+    func lineNameBase(_ name: String, _ key: String?) -> String {
         if name.isEmpty { return "" }
         if name == "磁浮线" { return t("line.maglev") }
         if name == "磁浮快线" { return t("line.maglevExpress") }
@@ -974,6 +999,42 @@ final class TransferEngine {
         case "tz":
             let t: [String: Double] = ["S1": 16.587]
             return t[lineKey] ?? 16.587
+        case "hk":
+            let t: [String: Double] = ["ISL": 66.081, "KTL": 69.829, "TWL": 55.231, "TKL": 37.652, "SIL": 47.99, "TCL": 22.529, "DRL": 22.749, "EAL": 22.756, "TML": 38.605, "AEL": 17.613]
+            return t[lineKey] ?? 40.103
+        case "xz":
+            let t: [String: Double] = ["1": 39.515, "2": 41.37, "3": 50.073, "6": 35.502]
+            return t[lineKey] ?? 41.615
+        case "xm":
+            let t: [String: Double] = ["1": 33.769, "2": 34.324, "3": 40.993, "4": 29.128, "6": 36.172]
+            return t[lineKey] ?? 34.877
+        case "wuhu":
+            let t: [String: Double] = ["1": 31.517, "2": 31.902]
+            return t[lineKey] ?? 31.709
+        case "wz":
+            let t: [String: Double] = ["S1": 16.111, "S2": 13.827]
+            return t[lineKey] ?? 14.969
+        case "wlmq":
+            let t: [String: Double] = ["1": 55.264, "2": 66.181, "APM": 25.449]
+            return t[lineKey] ?? 48.965
+        case "sx":
+            let t: [String: Double] = ["1": 40.024, "1B": 47.615, "2": 51.074]
+            return t[lineKey] ?? 46.238
+        case "nb":
+            let t: [String: Double] = ["1": 30.708, "2": 46.868, "3": 37.324, "4": 44.095, "5": 41.467, "6": 43.905, "7": 48.584, "8": 55.712, "12": 10.724]
+            return t[lineKey] ?? 39.932
+        case "nn":
+            let t: [String: Double] = ["1": 81.099, "2": 84.054, "3": 81.046, "4": 92.683, "5": 94.304]
+            return t[lineKey] ?? 86.637
+        case "gy":
+            let t: [String: Double] = ["1": 25.831, "2": 27.241, "3": 22.973, "S1": 17.167]
+            return t[lineKey] ?? 23.303
+        case "fs":
+            let t: [String: Double] = ["1": 42.255, "2": 35.065, "3": 32.708]
+            return t[lineKey] ?? 36.676
+        case "chuzhou":
+            let t: [String: Double] = ["S4": 17.663]
+            return t[lineKey] ?? 17.663
         case "gz":
             let t: [String: Double] = ["1": 61.821, "2": 40.947, "3": 31.92, "4": 23.574, "5": 51.333,
                                        "6": 51.415, "7": 41.039, "8": 49.915, "9": 39.859, "10": 48.786,

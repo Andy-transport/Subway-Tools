@@ -1,0 +1,761 @@
+[
+ {
+  "n": "安吉客运站",
+  "py": "anjikeyunzhan",
+  "ini": "ajkyz",
+  "x": 1110,
+  "y": 470,
+  "en": "ANJI Coach Station"
+ },
+ {
+  "n": "白苍岭",
+  "py": "baicangling",
+  "ini": "bcl",
+  "x": 1010,
+  "y": 1000,
+  "en": "BAICANGLING"
+ },
+ {
+  "n": "百花岭",
+  "py": "baihualing",
+  "ini": "bhl",
+  "x": 2415,
+  "y": 1000,
+  "en": "BAIHUALING"
+ },
+ {
+  "n": "北湖北路",
+  "py": "beihubeilu",
+  "ini": "bhbl",
+  "x": 1250,
+  "y": 470,
+  "en": "BEIHUBEI LU"
+ },
+ {
+  "n": "北湖南路",
+  "py": "beihunanlu",
+  "ini": "bhnl",
+  "x": 1260,
+  "y": 805,
+  "en": "BEIHUNAN LU"
+ },
+ {
+  "n": "滨湖路",
+  "py": "binhulu",
+  "ini": "bhl",
+  "x": 1830,
+  "y": 940,
+  "en": "BINHU LU"
+ },
+ {
+  "n": "创业路",
+  "py": "chuangyelu",
+  "ini": "cyl",
+  "x": 1020,
+  "y": 470,
+  "en": "CHUANGYE LU"
+ },
+ {
+  "n": "大鸡村",
+  "py": "dajicun",
+  "ini": "djc",
+  "x": 1555,
+  "y": 470,
+  "en": "DAJICUN"
+ },
+ {
+  "n": "大沙田",
+  "py": "dashatian",
+  "ini": "dst",
+  "x": 1245,
+  "y": 1580,
+  "en": "DASHATIAN"
+ },
+ {
+  "n": "东风路",
+  "py": "dongfenglu",
+  "ini": "dfl",
+  "x": 1305,
+  "y": 1945,
+  "en": "DONGFENG LU"
+ },
+ {
+  "n": "东葛路",
+  "py": "donggelu",
+  "ini": "dgl",
+  "x": 1790,
+  "y": 900,
+  "en": "DONGGE LU"
+ },
+ {
+  "n": "东沟岭",
+  "py": "donggouling",
+  "ini": "dgl",
+  "x": 1705,
+  "y": 685,
+  "en": "DONGGOULING"
+ },
+ {
+  "n": "东盟商务区",
+  "py": "dongmengshangwuqu",
+  "ini": "dmswq",
+  "x": 2140,
+  "y": 1090,
+  "en": "ASEAN Business District"
+ },
+ {
+  "n": "动物园",
+  "py": "dongwuyuan",
+  "ini": "dwy",
+  "x": 700,
+  "y": 1000,
+  "en": "Nanning Zoo"
+ },
+ {
+  "n": "飞龙路",
+  "py": "feilonglu",
+  "ini": "fll",
+  "x": 1980,
+  "y": 1580,
+  "en": "FEILONG LU"
+ },
+ {
+  "n": "凤岭",
+  "py": "fengling",
+  "ini": "fl",
+  "x": 2230,
+  "y": 1090,
+  "en": "FENGLING"
+ },
+ {
+  "n": "福建园",
+  "py": "fujianyuan",
+  "ini": "fjy",
+  "x": 1245,
+  "y": 1355,
+  "en": "FUJIANYUAN"
+ },
+ {
+  "n": "佛子岭",
+  "py": "fuziling",
+  "ini": "fzl",
+  "x": 2415,
+  "y": 890,
+  "en": "FOZILING"
+ },
+ {
+  "n": "广西大学",
+  "py": "guangxidaxue",
+  "ini": "gxdx",
+  "x": 910,
+  "y": 1000,
+  "en": "Guangxi University"
+ },
+ {
+  "n": "广西规划馆",
+  "py": "guangxiguihuaguan",
+  "ini": "gxghg",
+  "x": 1870,
+  "y": 1645,
+  "en": "GUANGXI Planning Exhibition Hall"
+ },
+ {
+  "n": "国凯大道",
+  "py": "guokaidadao",
+  "ini": "gkdd",
+  "x": 910,
+  "y": 1685,
+  "en": "GUOKAI DADAO"
+ },
+ {
+  "n": "洪运路",
+  "py": "hongyunlu",
+  "ini": "hyl",
+  "x": 590,
+  "y": 1580,
+  "en": "HONGYUN LU"
+ },
+ {
+  "n": "会展中心",
+  "py": "huizhanzhongxin",
+  "ini": "hzzx",
+  "x": 1960,
+  "y": 1090,
+  "en": "Convention & Exhibition Center"
+ },
+ {
+  "n": "火车东站",
+  "py": "huochedongzhan",
+  "ini": "hcdz",
+  "x": 2310,
+  "y": 810,
+  "en": "Nanning East Railway Station"
+ },
+ {
+  "n": "火车站",
+  "py": "huochezhan",
+  "ini": "hcz",
+  "x": 1120,
+  "y": 1010,
+  "en": "Nanning Railway Station"
+ },
+ {
+  "n": "虎邱",
+  "py": "huqiu",
+  "ini": "hq",
+  "x": 1380,
+  "y": 685,
+  "en": "HUQIU"
+ },
+ {
+  "n": "江南公园",
+  "py": "jiangnangongyuan",
+  "ini": "jngy",
+  "x": 910,
+  "y": 1415,
+  "en": "JIANGNAN Park"
+ },
+ {
+  "n": "江南客运站",
+  "py": "jiangnankeyunzhan",
+  "ini": "jnkyz",
+  "x": 1245,
+  "y": 1530,
+  "en": "JIANGNAN Coach Station"
+ },
+ {
+  "n": "降桥",
+  "py": "jiangqiao",
+  "ini": "jq",
+  "x": 1905,
+  "y": 625,
+  "en": "JIANGQIAO"
+ },
+ {
+  "n": "建设路",
+  "py": "jianshelu",
+  "ini": "jsl",
+  "x": 1245,
+  "y": 1645,
+  "en": "JIANSHE LU"
+ },
+ {
+  "n": "金湖广场",
+  "py": "jinhuguangchang",
+  "ini": "jhgc",
+  "x": 1870,
+  "y": 1090,
+  "en": "JINHU Square"
+ },
+ {
+  "n": "金凯路",
+  "py": "jinkailu",
+  "ini": "jkl",
+  "x": 910,
+  "y": 1505,
+  "en": "JINKAI LU"
+ },
+ {
+  "n": "金桥客运站",
+  "py": "jinqiaokeyunzhan",
+  "ini": "jqkyz",
+  "x": 1995,
+  "y": 625,
+  "en": "JINQIAO Coach Station"
+ },
+ {
+  "n": "金象",
+  "py": "jinxiang",
+  "ini": "jx",
+  "x": 1245,
+  "y": 1795,
+  "en": "JINXIANG"
+ },
+ {
+  "n": "金象大道",
+  "py": "jinxiangdadao",
+  "ini": "jxdd",
+  "x": 1370,
+  "y": 1580,
+  "en": "JINXIANG DADAO"
+ },
+ {
+  "n": "金阳路",
+  "py": "jinyanglu",
+  "ini": "jyl",
+  "x": 1005,
+  "y": 1580,
+  "en": "JINYANG LU"
+ },
+ {
+  "n": "科园大道",
+  "py": "keyuandadao",
+  "ini": "kydd",
+  "x": 905,
+  "y": 470,
+  "en": "KEYUAN DADAO"
+ },
+ {
+  "n": "埌东客运站",
+  "py": "langdongkeyunzhan",
+  "ini": "ldkyz",
+  "x": 2322.5,
+  "y": 1045.0
+ },
+ {
+  "n": "埌西",
+  "py": "langxi",
+  "ini": "lx",
+  "x": 1870,
+  "y": 1190,
+  "en": "LANGXI"
+ },
+ {
+  "n": "楞塘村",
+  "py": "lengtangcun",
+  "ini": "ltc",
+  "x": 2500,
+  "y": 1580,
+  "en": "LENGTANGCUN"
+ },
+ {
+  "n": "良庆大桥南",
+  "py": "liangqingdaqiaonan",
+  "ini": "lqdqn",
+  "x": 2270,
+  "y": 1580,
+  "en": "Liangqing Bridge South"
+ },
+ {
+  "n": "良庆圩",
+  "py": "liangqingwei",
+  "ini": "lqw",
+  "x": 2375,
+  "y": 1580,
+  "en": "LIANGQINGXU"
+ },
+ {
+  "n": "龙岗",
+  "py": "longgang",
+  "ini": "lg",
+  "x": 2870,
+  "y": 1580,
+  "en": "LONGGANG"
+ },
+ {
+  "n": "鲁班路",
+  "py": "lubanlu",
+  "ini": "lbl",
+  "x": 800,
+  "y": 1000,
+  "en": "LUBAN LU"
+ },
+ {
+  "n": "麻村",
+  "py": "macun",
+  "ini": "mc",
+  "x": 1590,
+  "y": 1090,
+  "en": "MACUN"
+ },
+ {
+  "n": "明秀路",
+  "py": "mingxiulu",
+  "ini": "mxl",
+  "x": 1110,
+  "y": 890,
+  "en": "MINGXIU LU"
+ },
+ {
+  "n": "民族大学",
+  "py": "minzudaxue",
+  "ini": "mzdx",
+  "x": 510,
+  "y": 1000,
+  "en": "Guangxi University \nfor Nationalities"
+ },
+ {
+  "n": "民族广场",
+  "py": "minzuguangchang",
+  "ini": "mzgc",
+  "x": 1450,
+  "y": 1090,
+  "en": "MINZU Square"
+ },
+ {
+  "n": "那福路",
+  "py": "nafulu",
+  "ini": "nfl",
+  "x": 1725,
+  "y": 1945,
+  "en": "NAFU LU"
+ },
+ {
+  "n": "那洪立交",
+  "py": "nahonglijiao",
+  "ini": "nhlj",
+  "x": 910,
+  "y": 1580,
+  "en": "NAHONG Overpass"
+ },
+ {
+  "n": "那历村",
+  "py": "nalicun",
+  "ini": "nlc",
+  "x": 755,
+  "y": 1580,
+  "en": "NALICUN"
+ },
+ {
+  "n": "南湖",
+  "py": "nanhu",
+  "ini": "nh",
+  "x": 1730,
+  "y": 1090,
+  "en": "NANHU"
+ },
+ {
+  "n": "南宁剧场",
+  "py": "nanningjuchang",
+  "ini": "nnjc",
+  "x": 1245,
+  "y": 1295,
+  "en": "Nanning Theater"
+ },
+ {
+  "n": "南职院",
+  "py": "nanzhiyuan",
+  "ini": "nzy",
+  "x": 200,
+  "y": 1000,
+  "en": "Nanning College for \nVocational Technology"
+ },
+ {
+  "n": "鹏飞路",
+  "py": "pengfeilu",
+  "ini": "pfl",
+  "x": 310,
+  "y": 1000,
+  "en": "PENGFEI LU"
+ },
+ {
+  "n": "平良立交",
+  "py": "pinglianglijiao",
+  "ini": "pllj",
+  "x": 1870,
+  "y": 1945,
+  "en": "PINGLIANG Overpass"
+ },
+ {
+  "n": "清川",
+  "py": "qingchuan",
+  "ini": "qc",
+  "x": 610,
+  "y": 1000,
+  "en": "QINGCHUAN"
+ },
+ {
+  "n": "庆歌路",
+  "py": "qinggelu",
+  "ini": "qgl",
+  "x": 1870,
+  "y": 1725,
+  "en": "QINGGE LU"
+ },
+ {
+  "n": "清平坡",
+  "py": "qingpingpo",
+  "ini": "qpp",
+  "x": 2750,
+  "y": 1580,
+  "en": "QINGPINGPO"
+ },
+ {
+  "n": "青秀山",
+  "py": "qingxiushan",
+  "ini": "qxs",
+  "x": 1870,
+  "y": 1360,
+  "en": "QINGXIUSHAN"
+ },
+ {
+  "n": "青竹立交",
+  "py": "qingzhulijiao",
+  "ini": "qzlj",
+  "x": 1870,
+  "y": 1275,
+  "en": "QINGZHU Overpass"
+ },
+ {
+  "n": "三十三中",
+  "py": "sanshisanzhong",
+  "ini": "sssz",
+  "x": 1110,
+  "y": 680,
+  "en": "Nanning NO.33 High School"
+ },
+ {
+  "n": "市博物馆",
+  "py": "shibowuguan",
+  "ini": "sbwg",
+  "x": 1870,
+  "y": 1460,
+  "en": "NANNING Museum"
+ },
+ {
+  "n": "石埠",
+  "py": "shibu",
+  "ini": "sb",
+  "x": 100,
+  "y": 1000,
+  "en": "SHIBU"
+ },
+ {
+  "n": "狮山公园",
+  "py": "shishangongyuan",
+  "ini": "ssgy",
+  "x": 1580,
+  "y": 625,
+  "en": "SHISHAN Park"
+ },
+ {
+  "n": "石柱岭",
+  "py": "shizhuling",
+  "ini": "szl",
+  "x": 1245,
+  "y": 1470,
+  "en": "SHIZHULING"
+ },
+ {
+  "n": "石子塘",
+  "py": "shizitang",
+  "ini": "szt",
+  "x": 1245,
+  "y": 1725,
+  "en": "SHIZITANG"
+ },
+ {
+  "n": "苏卢",
+  "py": "sulu",
+  "ini": "sl",
+  "x": 1110,
+  "y": 595,
+  "en": "SULU"
+ },
+ {
+  "n": "坛泽",
+  "py": "tanze",
+  "ini": "tz",
+  "x": 1960,
+  "y": 1945,
+  "en": "TANZE"
+ },
+ {
+  "n": "亭洪路",
+  "py": "tinghonglu",
+  "ini": "thl",
+  "x": 1245,
+  "y": 1410,
+  "en": "TINGHONG LU"
+ },
+ {
+  "n": "体育中心东",
+  "py": "tiyuzhongxindong",
+  "ini": "tyzxd",
+  "x": 2170,
+  "y": 1580,
+  "en": "Guangxi Sports Center East"
+ },
+ {
+  "n": "体育中心西",
+  "py": "tiyuzhongxinxi",
+  "ini": "tyzxx",
+  "x": 2075,
+  "y": 1580,
+  "en": "Guangxi Sports Center West"
+ },
+ {
+  "n": "通源路",
+  "py": "tongyuanlu",
+  "ini": "tyl",
+  "x": 1120,
+  "y": 1580,
+  "en": "TONGYUAN LU"
+ },
+ {
+  "n": "万象城",
+  "py": "wanxiangcheng",
+  "ini": "wxc",
+  "x": 2050,
+  "y": 1090,
+  "en": "WANXIANGCHENG"
+ },
+ {
+  "n": "五象湖",
+  "py": "wuxianghu",
+  "ini": "wxh",
+  "x": 1870,
+  "y": 1805,
+  "en": "WUXIANGHU"
+ },
+ {
+  "n": "五象岭",
+  "py": "wuxiangling",
+  "ini": "wxl",
+  "x": 1540,
+  "y": 1580,
+  "en": "WUXIANGLING"
+ },
+ {
+  "n": "五一立交",
+  "py": "wuyilijiao",
+  "ini": "wylj",
+  "x": 910,
+  "y": 1245,
+  "en": "WUYI Overpass"
+ },
+ {
+  "n": "小鸡村",
+  "py": "xiaojicun",
+  "ini": "xjc",
+  "x": 1705,
+  "y": 625,
+  "en": "XIAOJICUN"
+ },
+ {
+  "n": "西津",
+  "py": "xijin",
+  "ini": "xj",
+  "x": 1110,
+  "y": 360,
+  "en": "XIJIN"
+ },
+ {
+  "n": "兴桂路",
+  "py": "xingguilu",
+  "ini": "xgl",
+  "x": 1705,
+  "y": 550,
+  "en": "XINGGUI LU"
+ },
+ {
+  "n": "新民路",
+  "py": "xinminlu",
+  "ini": "xml",
+  "x": 1310,
+  "y": 1090,
+  "en": "XINMIN LU"
+ },
+ {
+  "n": "新秀公园",
+  "py": "xinxiugongyuan",
+  "ini": "xxgy",
+  "x": 910,
+  "y": 1155,
+  "en": "XINXIU Park"
+ },
+ {
+  "n": "秀峰路",
+  "py": "xiufenglu",
+  "ini": "xfl",
+  "x": 1350,
+  "y": 470,
+  "en": "XIUFENG LU"
+ },
+ {
+  "n": "秀灵路",
+  "py": "xiulinglu",
+  "ini": "xll",
+  "x": 995,
+  "y": 890,
+  "en": "XIULING LU"
+ },
+ {
+  "n": "秀厢",
+  "py": "xiuxiang",
+  "ini": "xx",
+  "x": 1110,
+  "y": 765,
+  "en": "XIUXIANG"
+ },
+ {
+  "n": "西乡塘客运站",
+  "py": "xixiangtangkeyunzhan",
+  "ini": "xxtkyz",
+  "x": 410,
+  "y": 1000,
+  "en": "XIXIANGTANG Coach Station"
+ },
+ {
+  "n": "邕宾立交",
+  "py": "yongbinlijiao",
+  "ini": "yblj",
+  "x": 1810,
+  "y": 625,
+  "en": "YONGBIN Overpass"
+ },
+ {
+  "n": "邕武路",
+  "py": "yongwulu",
+  "ini": "ywl",
+  "x": 1450,
+  "y": 470,
+  "en": "YONGWU LU"
+ },
+ {
+  "n": "玉洞",
+  "py": "yudong",
+  "ini": "yd",
+  "x": 1245,
+  "y": 1870,
+  "en": "YUDONG"
+ },
+ {
+  "n": "玉岭路",
+  "py": "yulinglu",
+  "ini": "yll",
+  "x": 1520,
+  "y": 1945,
+  "en": "YULING LU"
+ },
+ {
+  "n": "玉象路",
+  "py": "yuxianglu",
+  "ini": "yxl",
+  "x": 1710,
+  "y": 1580,
+  "en": "YUXIANG LU"
+ },
+ {
+  "n": "长堽路",
+  "py": "zhangganglu",
+  "ini": "zgl",
+  "x": 1740,
+  "y": 850,
+  "en": "CHANGGANG LU"
+ },
+ {
+  "n": "朝阳广场",
+  "py": "zhaoyangguangchang",
+  "ini": "zygc",
+  "x": 1175,
+  "y": 1065,
+  "en": "CHAOYANG Square"
+ },
+ {
+  "n": "周家坡",
+  "py": "zhoujiapo",
+  "ini": "zjp",
+  "x": 910,
+  "y": 1335,
+  "en": "ZHOUJIAPO"
+ },
+ {
+  "n": "总部基地",
+  "py": "zongbujidi",
+  "ini": "zbjd",
+  "x": 1870,
+  "y": 1580,
+  "en": "Advanced Business Park"
+ }
+]

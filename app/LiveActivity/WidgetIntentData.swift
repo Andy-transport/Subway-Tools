@@ -16,7 +16,7 @@ import Foundation
 enum WidgetIntentData {
     // Same order as WidgetData.cityOrder /
     // SubwayTimetable.cityOrder.
-    static let cityOrder = ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx", "gz", "nj", "wh", "hz", "zz", "xa", "su", "hf", "jn", "cs", "fz", "km", "nc", "ly", "dg", "ty", "nt", "lz", "hhht", "tz"]
+    static let cityOrder = ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx", "gz", "nj", "wh", "hz", "zz", "xa", "su", "hf", "jn", "cs", "fz", "km", "nc", "ly", "dg", "ty", "nt", "lz", "hhht", "tz", "chuzhou", "fs", "gy", "nn", "nb", "sx", "wlmq", "wz", "wuhu", "xm", "xz", "hk"]
 
     private static let lock = NSLock()
     private static var loaded = false

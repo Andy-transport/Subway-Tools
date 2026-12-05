@@ -89,35 +89,21 @@ final class RealMapHostingController: UIViewController {
     }
 
     private func updateLayoutConstraints() {
-        guard let hc = hosting,
-              let parent = parent as? MapViewController else { return }
+        guard let hc = hosting else { return }
         NSLayoutConstraint.deactivate(activeConstraints)
-        var constraints: [NSLayoutConstraint] = [
+        // System containers (26A18): the page lives inside a
+        // UINavigationController in the system tab controller,
+        // so the safe area already accounts for the system tab
+        // bar (bottom iPhone / top iPad / side Duo) — no manual
+        // capsule clearance any more. Full-bleed to the view
+        // edges; leading/trailing follow the safe area.
+        let constraints: [NSLayoutConstraint] = [
             hc.view.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            hc.view.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
+            hc.view.topAnchor.constraint(equalTo: view.topAnchor),
+            hc.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
         ]
-        if UIDevice.current.userInterfaceIdiom == .pad {
-            if let tabBar = parent.tabBar {
-                constraints.append(hc.view.topAnchor.constraint(equalTo: parent.padBarBottomAnchor, constant: 8))
-            } else {
-                constraints.append(hc.view.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor))
-            }
-            constraints.append(hc.view.bottomAnchor.constraint(equalTo: view.bottomAnchor))
-        } else {
-            constraints.append(hc.view.topAnchor.constraint(equalTo: view.topAnchor))
-            constraints.append(hc.view.bottomAnchor.constraint(equalTo: view.bottomAnchor))
-        }
-        var bottomClearance: CGFloat = 0
-        if UIDevice.current.userInterfaceIdiom == .phone, !parent.sideBarActive,
-           let tabBar = parent.tabBar, !tabBar.isHidden, tabBar.frame.height > 0 {
-            bottomClearance = max(0, parent.view.bounds.height - tabBar.frame.minY)
-        }
-        hc.additionalSafeAreaInsets = UIEdgeInsets(top: 0, left: 0, bottom: bottomClearance, right: 0)
-        // Trailing = safe area (user 2026-12-05 "按Apple UI原生的
-        // 将那一侧设为安全区"): while the Duo sidebar owns the
-        // right edge, the parent's additionalSafeAreaInsets makes
-        // the safe area exclude the dock strip; a sub-page hides
-        // the bar, releases the edge, and content reclaims it.
-        constraints.append(hc.view.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor))
+        hc.additionalSafeAreaInsets = .zero
         activeConstraints = constraints
         NSLayoutConstraint.activate(constraints)
     }
@@ -180,21 +166,24 @@ extension MapViewController: RealMapBridge {
         guard let store = realMapStore else { return }
         store.bridge = self
         store.syncFromShell()
+        // System containers (26A18): the real map overlays the
+        // web map inside the map tab's container (the web view
+        // stays loaded underneath; the shell's city pill above
+        // the tab controller stays reachable).
+        guard let container = mapTabContainer else { return }
         let host = RealMapHostingController(store: store, settingsStore: settings)
         host.view.translatesAutoresizingMaskIntoConstraints = false
-        addChild(host)
-        view.addSubview(host.view)
+        container.addChild(host)
+        container.view.addSubview(host.view)
         NSLayoutConstraint.activate([
-            host.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            host.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            host.view.topAnchor.constraint(equalTo: view.topAnchor),
-            host.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            host.view.leadingAnchor.constraint(equalTo: container.view.leadingAnchor),
+            host.view.trailingAnchor.constraint(equalTo: container.view.trailingAnchor),
+            host.view.topAnchor.constraint(equalTo: container.view.topAnchor),
+            host.view.bottomAnchor.constraint(equalTo: container.view.bottomAnchor),
         ])
-        host.didMove(toParent: self)
+        host.didMove(toParent: container)
         realMapHosting = host
         realMapActive = true
-        webView.isHidden = true
-        bringTabBarToFront()
         // 2026-12-01: the map tab's city pill carries the
         // map-type menu （线路图 / 配线图 / 地图） — it must stay
         // reachable above the MapKit view so the user can
@@ -210,7 +199,6 @@ extension MapViewController: RealMapBridge {
         host.willMove(toParent: nil)
         host.view.removeFromSuperview()
         host.removeFromParent()
-        webView.isHidden = false
         updatePillVisibility()
     }
 

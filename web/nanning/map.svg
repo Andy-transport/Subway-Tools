@@ -1,0 +1,198 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="svg8" viewBox="30 290 2910 1725" width="2910" height="1725">
+<style>text{font-family:sans-serif}</style>
+<path d="M 100 1000 L 200 1000 L 310 1000 L 410 1000 L 510 1000 L 610 1000 L 700 1000 L 800 1000 L 910 1000 L 1010 1000 L 1120 1010 L 1175 1065 L 1310 1090 L 1450 1090 L 1590 1090 L 1730 1090 L 1870 1090 L 1960 1090 L 2050 1090 L 2140 1090 L 2230 1090 L 2322.5 1045 L 2415 1000 L 2415 890 L 2310 810" fill="none" stroke="#62BD6B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1110 360 L 1110 470 L 1110 595 L 1110 680 L 1110 765 L 1110 890 L 1120 1010 L 1175 1065 L 1245 1295 L 1245 1355 L 1245 1410 L 1245 1470 L 1245 1530 L 1245 1580 L 1245 1645 L 1245 1725 L 1245 1795 L 1245 1870 L 1305 1945 L 1520 1945 L 1725 1945 L 1870 1945 L 1960 1945" fill="none" stroke="#EE3D2D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 905 470 L 1020 470 L 1110 470 L 1250 470 L 1350 470 L 1450 470 L 1555 470 L 1705 550 L 1705 625 L 1705 685 L 1740 850 L 1790 900 L 1830 940 L 1870 1090 L 1870 1190 L 1870 1275 L 1870 1360 L 1870 1460 L 1870 1580 L 1870 1645 L 1870 1725 L 1870 1805 L 1870 1945" fill="none" stroke="#A81BA7" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 590 1580 L 755 1580 L 910 1580 L 1005 1580 L 1120 1580 L 1245 1580 L 1370 1580 L 1540 1580 L 1710 1580 L 1870 1580 L 1980 1580 L 2075 1580 L 2170 1580 L 2270 1580 L 2375 1580 L 2500 1580 L 2750 1580 L 2870 1580" fill="none" stroke="#CDD718" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 910 1685 L 910 1580 L 910 1505 L 910 1415 L 910 1335 L 910 1245 L 910 1155 L 910 1000 L 995 890 L 1110 890 L 1260 805 L 1380 685 L 1580 625 L 1705 625 L 1810 625 L 1905 625 L 1995 625" fill="none" stroke="#3A61A8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="100" cy="1000" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="200" cy="1000" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="310" cy="1000" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="410" cy="1000" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="510" cy="1000" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="610" cy="1000" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="700" cy="1000" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="800" cy="1000" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="910" cy="1000" r="7" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1010" cy="1000" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1120" cy="1010" r="7" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1175" cy="1065" r="7" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1310" cy="1090" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1450" cy="1090" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1590" cy="1090" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1730" cy="1090" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1870" cy="1090" r="7" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1960" cy="1090" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="2050" cy="1090" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="2140" cy="1090" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="2230" cy="1090" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="2415" cy="1000" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="2415" cy="890" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="2310" cy="810" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1110" cy="360" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1110" cy="470" r="7" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1110" cy="595" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1110" cy="680" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1110" cy="765" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1110" cy="890" r="7" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1245" cy="1295" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1245" cy="1355" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1245" cy="1410" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1245" cy="1470" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1245" cy="1530" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1245" cy="1580" r="7" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1245" cy="1645" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1245" cy="1725" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1245" cy="1795" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1245" cy="1870" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1305" cy="1945" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1520" cy="1945" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1725" cy="1945" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1870" cy="1945" r="7" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1960" cy="1945" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="905" cy="470" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1020" cy="470" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1250" cy="470" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1350" cy="470" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1450" cy="470" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1555" cy="470" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1705" cy="550" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1705" cy="625" r="7" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1705" cy="685" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1740" cy="850" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1790" cy="900" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1830" cy="940" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1870" cy="1190" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1870" cy="1275" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1870" cy="1360" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1870" cy="1460" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1870" cy="1580" r="7" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1870" cy="1645" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1870" cy="1725" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1870" cy="1805" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="590" cy="1580" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="755" cy="1580" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="910" cy="1580" r="7" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1005" cy="1580" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1120" cy="1580" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1370" cy="1580" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1540" cy="1580" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1710" cy="1580" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1980" cy="1580" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="2075" cy="1580" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="2170" cy="1580" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="2270" cy="1580" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="2375" cy="1580" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="2500" cy="1580" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="2750" cy="1580" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="2870" cy="1580" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="910" cy="1685" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="910" cy="1505" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="910" cy="1415" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="910" cy="1335" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="910" cy="1245" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="910" cy="1155" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="995" cy="890" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1260" cy="805" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1380" cy="685" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1580" cy="625" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1810" cy="625" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1905" cy="625" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1995" cy="625" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="2322.5" cy="1045" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<text x="100" y="1017" font-size="13" text-anchor="middle" fill="#000000">石埠</text>
+<text x="200" y="991" font-size="13" text-anchor="middle" fill="#000000">南职院</text>
+<text x="310" y="1017" font-size="13" text-anchor="middle" fill="#000000">鹏飞路</text>
+<text x="410" y="991" font-size="13" text-anchor="middle" fill="#000000">西乡塘客运站</text>
+<text x="510" y="1017" font-size="13" text-anchor="middle" fill="#000000">民族大学</text>
+<text x="610" y="991" font-size="13" text-anchor="middle" fill="#000000">清川</text>
+<text x="700" y="1017" font-size="13" text-anchor="middle" fill="#000000">动物园</text>
+<text x="800" y="991" font-size="13" text-anchor="middle" fill="#000000">鲁班路</text>
+<text x="901" y="1017" font-size="13" text-anchor="end" fill="#000000">广西大学</text>
+<text x="1010" y="1017" font-size="13" text-anchor="middle" fill="#000000">白苍岭</text>
+<text x="1129" y="1001" font-size="13" text-anchor="start" fill="#000000">火车站</text>
+<text x="1184" y="1056" font-size="13" text-anchor="start" fill="#000000">朝阳广场</text>
+<text x="1310" y="1107" font-size="13" text-anchor="middle" fill="#000000">新民路</text>
+<text x="1450" y="1081" font-size="13" text-anchor="middle" fill="#000000">民族广场</text>
+<text x="1590" y="1107" font-size="13" text-anchor="middle" fill="#000000">麻村</text>
+<text x="1730" y="1081" font-size="13" text-anchor="middle" fill="#000000">南湖</text>
+<text x="1879" y="1081" font-size="13" text-anchor="start" fill="#000000">金湖广场</text>
+<text x="1960" y="1107" font-size="13" text-anchor="middle" fill="#000000">会展中心</text>
+<text x="2050" y="1081" font-size="13" text-anchor="middle" fill="#000000">万象城</text>
+<text x="2140" y="1107" font-size="13" text-anchor="middle" fill="#000000">东盟商务区</text>
+<text x="2230" y="1081" font-size="13" text-anchor="middle" fill="#000000">凤岭</text>
+<text x="2424" y="1004" font-size="13" text-anchor="start" fill="#000000">百花岭</text>
+<text x="2424" y="894" font-size="13" text-anchor="start" fill="#000000">佛子岭</text>
+<text x="2310" y="801" font-size="13" text-anchor="middle" fill="#000000">火车东站</text>
+<text x="1101" y="364" font-size="13" text-anchor="end" fill="#000000">西津</text>
+<text x="1119" y="461" font-size="13" text-anchor="start" fill="#000000">安吉客运站</text>
+<text x="1101" y="599" font-size="13" text-anchor="end" fill="#000000">苏卢</text>
+<text x="1101" y="684" font-size="13" text-anchor="end" fill="#000000">三十三中</text>
+<text x="1101" y="769" font-size="13" text-anchor="end" fill="#000000">秀厢</text>
+<text x="1119" y="907" font-size="13" text-anchor="start" fill="#000000">明秀路</text>
+<text x="1254" y="1299" font-size="13" text-anchor="start" fill="#000000">南宁剧场</text>
+<text x="1254" y="1359" font-size="13" text-anchor="start" fill="#000000">福建园</text>
+<text x="1254" y="1414" font-size="13" text-anchor="start" fill="#000000">亭洪路</text>
+<text x="1254" y="1474" font-size="13" text-anchor="start" fill="#000000">石柱岭</text>
+<text x="1254" y="1534" font-size="13" text-anchor="start" fill="#000000">江南客运站</text>
+<text x="1236" y="1597" font-size="13" text-anchor="end" fill="#000000">大沙田</text>
+<text x="1254" y="1649" font-size="13" text-anchor="start" fill="#000000">建设路</text>
+<text x="1254" y="1729" font-size="13" text-anchor="start" fill="#000000">石子塘</text>
+<text x="1254" y="1799" font-size="13" text-anchor="start" fill="#000000">金象</text>
+<text x="1254" y="1874" font-size="13" text-anchor="start" fill="#000000">玉洞</text>
+<text x="1305" y="1962" font-size="13" text-anchor="middle" fill="#000000">东风路</text>
+<text x="1520" y="1936" font-size="13" text-anchor="middle" fill="#000000">玉岭路</text>
+<text x="1725" y="1962" font-size="13" text-anchor="middle" fill="#000000">那福路</text>
+<text x="1879" y="1936" font-size="13" text-anchor="start" fill="#000000">平良立交</text>
+<text x="1960" y="1962" font-size="13" text-anchor="middle" fill="#000000">坛泽</text>
+<text x="905" y="461" font-size="13" text-anchor="middle" fill="#000000">科园大道</text>
+<text x="1020" y="487" font-size="13" text-anchor="middle" fill="#000000">创业路</text>
+<text x="1250" y="487" font-size="13" text-anchor="middle" fill="#000000">北湖北路</text>
+<text x="1350" y="461" font-size="13" text-anchor="middle" fill="#000000">秀峰路</text>
+<text x="1450" y="487" font-size="13" text-anchor="middle" fill="#000000">邕武路</text>
+<text x="1555" y="461" font-size="13" text-anchor="middle" fill="#000000">大鸡村</text>
+<text x="1714" y="554" font-size="13" text-anchor="start" fill="#000000">兴桂路</text>
+<text x="1714" y="616" font-size="13" text-anchor="start" fill="#000000">小鸡村</text>
+<text x="1714" y="689" font-size="13" text-anchor="start" fill="#000000">东沟岭</text>
+<text x="1749" y="841" font-size="13" text-anchor="start" fill="#000000">长堽路</text>
+<text x="1799" y="891" font-size="13" text-anchor="start" fill="#000000">东葛路</text>
+<text x="1839" y="931" font-size="13" text-anchor="start" fill="#000000">滨湖路</text>
+<text x="1879" y="1194" font-size="13" text-anchor="start" fill="#000000">埌西</text>
+<text x="1879" y="1279" font-size="13" text-anchor="start" fill="#000000">青竹立交</text>
+<text x="1879" y="1364" font-size="13" text-anchor="start" fill="#000000">青秀山</text>
+<text x="1879" y="1464" font-size="13" text-anchor="start" fill="#000000">市博物馆</text>
+<text x="1879" y="1571" font-size="13" text-anchor="start" fill="#000000">总部基地</text>
+<text x="1879" y="1649" font-size="13" text-anchor="start" fill="#000000">广西规划馆</text>
+<text x="1879" y="1729" font-size="13" text-anchor="start" fill="#000000">庆歌路</text>
+<text x="1879" y="1809" font-size="13" text-anchor="start" fill="#000000">五象湖</text>
+<text x="590" y="1571" font-size="13" text-anchor="middle" fill="#000000">洪运路</text>
+<text x="755" y="1597" font-size="13" text-anchor="middle" fill="#000000">那历村</text>
+<text x="919" y="1571" font-size="13" text-anchor="start" fill="#000000">那洪立交</text>
+<text x="1005" y="1597" font-size="13" text-anchor="middle" fill="#000000">金阳路</text>
+<text x="1120" y="1571" font-size="13" text-anchor="middle" fill="#000000">通源路</text>
+<text x="1370" y="1597" font-size="13" text-anchor="middle" fill="#000000">金象大道</text>
+<text x="1540" y="1571" font-size="13" text-anchor="middle" fill="#000000">五象岭</text>
+<text x="1710" y="1597" font-size="13" text-anchor="middle" fill="#000000">玉象路</text>
+<text x="1980" y="1597" font-size="13" text-anchor="middle" fill="#000000">飞龙路</text>
+<text x="2075" y="1571" font-size="13" text-anchor="middle" fill="#000000">体育中心西</text>
+<text x="2170" y="1597" font-size="13" text-anchor="middle" fill="#000000">体育中心东</text>
+<text x="2270" y="1571" font-size="13" text-anchor="middle" fill="#000000">良庆大桥南</text>
+<text x="2375" y="1597" font-size="13" text-anchor="middle" fill="#000000">良庆圩</text>
+<text x="2500" y="1571" font-size="13" text-anchor="middle" fill="#000000">楞塘村</text>
+<text x="2750" y="1597" font-size="13" text-anchor="middle" fill="#000000">清平坡</text>
+<text x="2870" y="1571" font-size="13" text-anchor="middle" fill="#000000">龙岗</text>
+<text x="901" y="1689" font-size="13" text-anchor="end" fill="#000000">国凯大道</text>
+<text x="901" y="1509" font-size="13" text-anchor="end" fill="#000000">金凯路</text>
+<text x="901" y="1419" font-size="13" text-anchor="end" fill="#000000">江南公园</text>
+<text x="901" y="1339" font-size="13" text-anchor="end" fill="#000000">周家坡</text>
+<text x="901" y="1249" font-size="13" text-anchor="end" fill="#000000">五一立交</text>
+<text x="901" y="1159" font-size="13" text-anchor="end" fill="#000000">新秀公园</text>
+<text x="995" y="881" font-size="13" text-anchor="middle" fill="#000000">秀灵路</text>
+<text x="1251" y="796" font-size="13" text-anchor="end" fill="#000000">北湖南路</text>
+<text x="1371" y="676" font-size="13" text-anchor="end" fill="#000000">虎邱</text>
+<text x="1580" y="616" font-size="13" text-anchor="middle" fill="#000000">狮山公园</text>
+<text x="1810" y="642" font-size="13" text-anchor="middle" fill="#000000">邕宾立交</text>
+<text x="1905" y="616" font-size="13" text-anchor="middle" fill="#000000">降桥</text>
+<text x="1995" y="642" font-size="13" text-anchor="middle" fill="#000000">金桥客运站</text>
+<text x="2331.5" y="1049" font-size="13" text-anchor="start" fill="#000000">埌东客运站</text>
+</svg>

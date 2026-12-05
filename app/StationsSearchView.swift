@@ -387,20 +387,16 @@ struct StationsSearchHomeView: View {
         }
     }
 
-    // Search pill + 取消 button (restored 2026-12-02 at user
-    // request after its 2026-12-01 removal): plain mode shows
-    // 取消 at the field's right; since 2026-12-02 it only
-    // dismisses the keyboard (field loses focus, query text
-    // kept) and stays on the search page — no tab jump. The
-    // other exit paths added at removal time stay: field clear
-    // button, scroll-to-dismiss keyboard, the search key, the
-    // tab bar. Pick mode (opened from the transfer page) needs
-    // a way back WITHOUT picking — web setTab does not clear
+    // Search pill only. The 取消 button at the field's right
+    // (restored 2026-12-02) was removed again 2026-12-05 at
+    // user request; the field now takes the full width.
+    // Keyboard exits stay: field clear button,
+    // scroll-to-dismiss keyboard, the search key, the tab
+    // bar. Pick mode (opened from the transfer page) needs a
+    // way back WITHOUT picking — web setTab does not clear
     // pickFor, so leaving via the tab bar would strand it —
-    // and keeps the back chevron added at removal time (web
-    // closeStations: clears pickFor, returns to the transfer
-    // tab); 取消 is not shown while picking so the two exits
-    // don't compete.
+    // and keeps the back chevron (web closeStations: clears
+    // pickFor, returns to the transfer tab).
     private var header: some View {
         HStack(spacing: 10) {
             if store.pickFor != nil {
@@ -435,13 +431,6 @@ struct StationsSearchHomeView: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 8)
             .modifier(NativeGlassSearchFieldBackground())
-            if store.pickFor == nil {
-                Button(store.t("search.cancel")) {
-                    searchFocused = false
-                }
-                .modifier(NativeGlassCapsuleButtonStyle())
-                .foregroundColor(.accentColor)
-            }
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
@@ -515,7 +504,7 @@ struct StationsSearchHomeView: View {
             .padding(.bottom, 24)
         }
         // Dragging the list dismisses the keyboard (one of
-        // the search exit paths, alongside 取消).
+        // the search exit paths).
         .scrollDismissesKeyboard(.interactively)
     }
 
@@ -559,10 +548,17 @@ struct StationsSearchHomeView: View {
                         Button {
                             store.backToLines()
                         } label: {
+                            // Same size as the other back buttons
+                            // (user 2026-12-05: 按钮改成和其他返回
+                            // 按钮一样大小）: 40pt glass circle with
+                            // a 30pt icon frame, like the route-
+                            // detail and notes-editor back buttons.
                             Image(systemName: "chevron.left")
                                 .font(.body.weight(.semibold))
+                                .frame(width: 30, height: 30)
                         }
                         .modifier(NativeGlassCircleButtonStyle())
+                        .frame(width: 40, height: 40)
                         .foregroundColor(.accentColor)
                         Spacer()
                     }
@@ -605,7 +601,11 @@ struct StationsSearchHomeView: View {
                     .pickerStyle(.segmented)
                     .padding(.horizontal, 16)
                     .padding(.top, 2)
-                    .padding(.bottom, 10)
+                    // Hug the banner below (user 2026-12-05:
+                    // 这下面整体向上面移动 — the banner +
+                    // diagram block sat too low under the
+                    // direction bar).
+                    .padding(.bottom, 2)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)

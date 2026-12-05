@@ -103,11 +103,13 @@ final class TimetableHostingController: UIViewController {
             hc.view.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
         ]
         if UIDevice.current.userInterfaceIdiom == .pad {
-            if let tabBar = parent.tabBar {
-                constraints.append(hc.view.topAnchor.constraint(equalTo: parent.padBarBottomAnchor, constant: 8))
-            } else {
-                constraints.append(hc.view.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor))
-            }
+            // Floating top bar (26A18, user 2026-12-05
+            // 「不应该是悬浮吗」): the page is full-bleed to the
+            // view top and the capsule floats over it; the
+            // capsule clearance rides in as the top safe-area
+            // inset below, so content rests clear of the bar
+            // but scrolls under it.
+            constraints.append(hc.view.topAnchor.constraint(equalTo: view.topAnchor))
             constraints.append(hc.view.bottomAnchor.constraint(equalTo: view.bottomAnchor))
         } else {
             constraints.append(hc.view.topAnchor.constraint(equalTo: view.topAnchor))
@@ -118,7 +120,11 @@ final class TimetableHostingController: UIViewController {
            let tabBar = parent.tabBar, !tabBar.isHidden, tabBar.frame.height > 0 {
             bottomClearance = max(0, parent.view.bounds.height - tabBar.frame.minY)
         }
-        hc.additionalSafeAreaInsets = UIEdgeInsets(top: 0, left: 0, bottom: bottomClearance, right: 0)
+        // Floating top-bar clearance (26A18): on iPad the
+        // capsule's strip rides in as the top safe-area inset
+        // (0 while a sub-page hides the bar).
+        let topClearance: CGFloat = UIDevice.current.userInterfaceIdiom == .pad ? parent.padTopBarClearance : 0
+        hc.additionalSafeAreaInsets = UIEdgeInsets(top: topClearance, left: 0, bottom: bottomClearance, right: 0)
         // Trailing = safe area (user 2026-12-05 "按Apple UI原生的
         // 将那一侧设为安全区"): while the Duo sidebar owns the
         // right edge, the parent's additionalSafeAreaInsets makes

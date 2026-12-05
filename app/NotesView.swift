@@ -316,6 +316,9 @@ final class NotesStore: ObservableObject {
     // MARK: Editor text parsing (document-style input)
     //
     // User format (2026-12-04): segments separated by "-",
+    // displayed as "→" since 2026-12-05 (a typed "-" is
+    // converted in the editor; the parser keeps accepting
+    // "-" so old saved text still works),
     // each segment = line number + station name, e.g.
     // "3石佛营--14大望路-1-国贸-10金台夕照-17永安里". The
     // line number before a station is the line you ARRIVE
@@ -526,19 +529,19 @@ final class NotesStore: ObservableObject {
         }
         let segment = prefix + display
         if let idx = editorText.lastIndex(where: { Self.separators.contains($0) }) {
-            editorText = String(editorText[...idx]) + segment + "-"
+            editorText = String(editorText[...idx]) + segment + "→"
         } else {
-            editorText = segment + "-"
+            editorText = segment + "→"
         }
         textDidChange()
     }
 
-    /// The - chip: append a separator after the current segment.
+    /// The → chip: append a separator after the current segment.
     func appendSeparator() {
         let trimmed = editorText.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty,
               let last = trimmed.last, !Self.separators.contains(last) else { return }
-        editorText = trimmed + "-"
+        editorText = trimmed + "→"
         textDidChange()
     }
 
@@ -736,7 +739,7 @@ final class NotesStore: ObservableObject {
         slots = chain.stations.map { Optional($0) }
         editorText = chain.stations
             .map { engine?.stNameStr($0) ?? $0 }
-            .joined(separator: "-")
+            .joined(separator: "→")
         invalidTokens = []
         result = nil
         errorText = ""
@@ -782,9 +785,11 @@ private struct PressBounceModifier: ViewModifier {
 struct NotesRootView: View {
     @EnvironmentObject var store: NotesStore
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var searchActive = false
     @State private var backPressed = false
     @FocusState private var editorFocused: Bool
+    @FocusState private var historySearchFocused: Bool
     /// Measured gallery column width (drives the tall-card minimum height).
     @State private var galleryColumnWidth: CGFloat = 172
 
@@ -792,7 +797,96 @@ struct NotesRootView: View {
         colorScheme == .dark ? .black : .white
     }
 
+    /// Compact-width (iPhone portrait) column shown by the
+    /// split view: false = history sidebar, true = editor
+    /// detail. Mirrors store.editing in both directions (the
+    /// split view's own back / swipe-back in compact width
+    /// flips it back, which closes the editor). A Bool rather
+    /// than NavigationSplitViewColumn so the iOS 16 fallback
+    /// below still compiles (preferredCompactColumn is iOS 17+).
+    @State private var showDetailInCompact = false
+
     var body: some View {
+        Group {
+            if #available(iOS 17.0, *) {
+                splitViewBody
+            } else {
+                legacyBody
+            }
+        }
+        .background(pageBackground)
+    }
+
+    // Two-column layout (user 2026-12-05, Apple Notes iPad
+    // screenshot): left = saved-chain gallery/list, right =
+    // editor + result. iPad is always double-column; iPhone
+    // follows the system split-view behaviour (landscape
+    // regular width shows both columns, portrait compact
+    // pushes the editor over the history).
+    @available(iOS 17.0, *)
+    private var splitViewBody: some View {
+        NavigationSplitView(
+            columnVisibility: .constant(.doubleColumn),
+            preferredCompactColumn: Binding(
+                get: { showDetailInCompact ? .detail : .sidebar },
+                set: { showDetailInCompact = ($0 == .detail) }
+            )
+        ) {
+            sidebarColumn
+        } detail: {
+            detailColumn
+        }
+        .navigationSplitViewStyle(.balanced)
+        .onChange(of: store.editing) { editing in
+            showDetailInCompact = editing
+        }
+        .onChange(of: showDetailInCompact) { shown in
+            if !shown, store.editing {
+                store.closeEditor()
+            }
+        }
+    }
+
+    private var sidebarColumn: some View {
+        ZStack(alignment: .bottom) {
+            historyScreen
+            if !searchActive {
+                floatingButtons
+                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+            }
+        }
+        .background(pageBackground)
+        .toolbar(.hidden, for: .navigationBar)
+        .navigationSplitViewColumnWidth(min: 280, ideal: 320, max: 420)
+    }
+
+    private var detailColumn: some View {
+        Group {
+            if store.editing {
+                editorScreen
+            } else {
+                detailPlaceholder
+            }
+        }
+        .background(pageBackground)
+        .toolbar(.hidden, for: .navigationBar)
+    }
+
+    private var detailPlaceholder: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "note.text")
+                .font(.system(size: 44))
+                .foregroundColor(.secondary)
+            Text(store.t("notes.pickChain"))
+                .font(.headline)
+                .foregroundColor(.secondary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    // iOS 16 fallback: the previous single-column switch
+    // (preferredCompactColumn needs iOS 17).
+    private var legacyBody: some View {
         ZStack(alignment: .bottom) {
             if store.editing {
                 editorScreen
@@ -805,13 +899,12 @@ struct NotesRootView: View {
                         insertion: .move(edge: .leading).combined(with: .opacity),
                         removal: .move(edge: .leading).combined(with: .opacity)))
             }
-            if !store.editing {
+            if !store.editing && !searchActive {
                 floatingButtons
                     .transition(.opacity.combined(with: .move(edge: .bottom)))
             }
         }
         .animation(.spring(response: 0.38, dampingFraction: 0.86), value: store.editing)
-        .background(pageBackground)
     }
 
     // MARK: Editor screen
@@ -856,8 +949,9 @@ struct NotesRootView: View {
     // 2026-12-04): back circle + city name top-left.
     // Top-right while typing: yellow ✓ = finish (dismiss
     // keyboard + 搜索行程， same as the return key).
-    // Otherwise: a glass capsule holding 保存 (share icon)
-    // and a … menu （搜索行程 / 保存）.
+    // Otherwise: a glass capsule holding 保存为图片 (share
+    // icon; renders the result cards to an image and opens
+    // the system share sheet) and a … menu （搜索行程 / 保存）.
     private var editorHeader: some View {
         HStack(spacing: 10) {
             Button {
@@ -866,12 +960,15 @@ struct NotesRootView: View {
                     store.closeEditor()
                 }
             } label: {
+                // Same size as the route-detail back button
+                // (user 2026-12-05): 40pt glass circle with a
+                // body-size chevron, like the struct button.
                 Image(systemName: "chevron.left")
-                    .font(.title2.weight(.semibold))
-                    .frame(width: 34, height: 34)
+                    .font(.body.weight(.semibold))
+                    .frame(width: 30, height: 30)
             }
             .modifier(NativeGlassCircleButtonStyle())
-            .controlSize(.large)
+            .frame(width: 40, height: 40)
             .foregroundColor(.accentColor)
             .scaleEffect(backPressed ? 0.88 : 1.0)
             .opacity(backPressed ? 0.72 : 1.0)
@@ -902,7 +999,7 @@ struct NotesRootView: View {
             } else {
                 HStack(spacing: 2) {
                     Button {
-                        store.saveCurrentChain()
+                        shareResultAsImage()
                     } label: {
                         Image(systemName: "square.and.arrow.up")
                             .font(.body.weight(.semibold))
@@ -934,13 +1031,66 @@ struct NotesRootView: View {
         }
     }
 
+    /// 保存为图片 (user 2026-12-05): render the result cards
+    /// （合计 + 各段） to a PNG at their full intrinsic height
+    /// and open the system share sheet (save to Photos /
+    /// send). Appearance and text size follow the current
+    /// on-screen environment. With no result yet there is
+    /// nothing to render, so the button keeps its previous
+    /// behaviour (save the chain; also in the … menu).
+    @MainActor
+    private func shareResultAsImage() {
+        guard let result = store.result, let e = store.engine else {
+            store.saveCurrentChain()
+            return
+        }
+        let exportView = VStack(alignment: .leading, spacing: 14) {
+            resultSection(result, e)
+        }
+        .padding(16)
+        .frame(width: 390)
+        .background(pageBackground)
+        .environment(\.colorScheme, colorScheme)
+        .environment(\.dynamicTypeSize, dynamicTypeSize)
+        // Probe at scale 1 to learn the full height, then pick
+        // the largest scale that stays under the bitmap size
+        // limit so long results render whole, never clipped.
+        let probe = ImageRenderer(content: exportView)
+        probe.proposedSize = ProposedViewSize(width: 390, height: nil)
+        probe.scale = 1
+        guard let probeImage = probe.uiImage else { return }
+        let heightPt = max(probeImage.size.height, 1)
+        let scale = max(0.5, min(3, 12000 / heightPt))
+        let renderer = ImageRenderer(content: exportView)
+        renderer.proposedSize = ProposedViewSize(width: 390, height: nil)
+        renderer.scale = scale
+        guard let image = renderer.uiImage, let data = image.pngData() else { return }
+        let from = result.merged.segments.first?.from ?? ""
+        let to = result.merged.segments.last?.to ?? ""
+        let rawName = (from.isEmpty || to.isEmpty) ? "MetroRoute" : "\(from)-\(to)"
+        let safeName = rawName
+            .components(separatedBy: CharacterSet(charactersIn: "/\\:"))
+            .joined(separator: "-")
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent(safeName + ".png")
+        do {
+            try data.write(to: url)
+        } catch {
+            return
+        }
+        CGoExport.presentShare(url: url)
+    }
+
     // MARK: History screen (gallery / list)
 
     private var historyScreen: some View {
         VStack(spacing: 0) {
-            historyHeader
             if searchActive {
-                historySearchField
+                historySearchBar
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+            } else {
+                historyHeader
+                    .transition(.opacity.combined(with: .move(edge: .top)))
             }
             if store.filteredChains.isEmpty {
                 emptyHistoryText
@@ -1002,29 +1152,63 @@ struct NotesRootView: View {
         .padding(.bottom, 8)
     }
 
-    private var historySearchField: some View {
-        HStack(spacing: 6) {
-            Image(systemName: "magnifyingglass")
-                .foregroundColor(.secondary)
-            TextField(store.t("notes.searchPh"), text: $store.historyQuery)
-                .autocorrectionDisabled()
-                .textInputAutocapitalization(.never)
-                .submitLabel(.search)
-            if !store.historyQuery.isEmpty {
-                Button {
-                    store.historyQuery = ""
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundColor(.secondary)
+    // Apple Notes-style search (user 2026-12-05 「把弹出方式
+    // 改成第二张图那样的」): tapping the floating search
+    // button replaces the header with a top search capsule
+    // and pops the keyboard; typing filters the gallery live
+    // by station-chain text (store.filteredChains); the ✕
+    // circle at top-right closes back to the plain gallery.
+    private var historySearchBar: some View {
+        HStack(spacing: 10) {
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundColor(.secondary)
+                TextField(store.t("notes.searchPh"), text: $store.historyQuery)
+                    .focused($historySearchFocused)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+                    .submitLabel(.search)
+                    .onSubmit { historySearchFocused = false }
+                if !store.historyQuery.isEmpty {
+                    Button {
+                        store.historyQuery = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundColor(.secondary)
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
+            .padding(.horizontal, 12)
+            .frame(height: 44)
+            .modifier(NativeGlassSearchFieldBackground())
+            Button {
+                closeHistorySearch()
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.body.weight(.semibold))
+                    .frame(width: 30, height: 30)
+            }
+            .modifier(NativeGlassCircleButtonStyle())
+            .frame(width: 44, height: 44)
+            .foregroundColor(.primary)
+            .accessibilityLabel(store.t("native.cancel"))
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .modifier(NativeGlassSearchFieldBackground())
         .padding(.horizontal, 16)
+        .padding(.top, 12)
         .padding(.bottom, 8)
+        .onAppear {
+            DispatchQueue.main.async { historySearchFocused = true }
+        }
+    }
+
+    private func closeHistorySearch() {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        withAnimation(.spring(response: 0.38, dampingFraction: 0.86)) {
+            searchActive = false
+            store.historyQuery = ""
+            historySearchFocused = false
+        }
     }
 
     private var emptyHistoryText: some View {
@@ -1061,8 +1245,7 @@ struct NotesRootView: View {
                     Button {
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
                         withAnimation(.spring(response: 0.38, dampingFraction: 0.86)) {
-                            searchActive.toggle()
-                            if !searchActive { store.historyQuery = "" }
+                            searchActive = true
                         }
                     } label: {
                         Image(systemName: "magnifyingglass")
@@ -1311,6 +1494,22 @@ struct NotesRootView: View {
                 .focused($editorFocused)
                 .submitLabel(.search)
                 .onChange(of: store.editorText) { newValue in
+                    // A typed "-" (or its fullwidth / em-dash
+                    // variants) becomes "→" on the spot (user
+                    // 2026-12-05). Same character count, so
+                    // the cursor stays put; the parser still
+                    // accepts "-" for old saved text. Setting
+                    // the text re-runs this handler with the
+                    // converted value, which then falls
+                    // through to the checks below.
+                    let converted = newValue
+                        .replacingOccurrences(of: "-", with: "→")
+                        .replacingOccurrences(of: "－", with: "→")
+                        .replacingOccurrences(of: "—", with: "→")
+                    if converted != newValue {
+                        store.editorText = converted
+                        return
+                    }
                     // Return key = 搜索行程 (same as the ✓
                     // button): a trailing newline from the keyboard runs
                     // the search instead of adding a separator.
@@ -1378,7 +1577,10 @@ struct NotesRootView: View {
     // While the keyboard is up the bar rides above it
     // (safeAreaInset) at full width and gains a 搜索行程
     // button; otherwise a compose circle sits bottom-right
-    // (fresh chain), like the history screen.
+    // (fresh chain), like the history screen. Once route
+    // results are shown the compose circle is gone — the
+    // result screen carries no bottom-right button (user
+    // screenshot 2026-12-05).
     private var editorBottomBar: some View {
         HStack(alignment: .center, spacing: 10) {
             // One capsule identity in both states so its width
@@ -1386,7 +1588,7 @@ struct NotesRootView: View {
             // of crossfading between two branch instances.
             toolbarCapsule
                 .frame(maxWidth: editorFocused ? .infinity : nil)
-            if !editorFocused {
+            if !editorFocused, store.result == nil {
                 Spacer(minLength: 0)
                 Button {
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -1412,8 +1614,10 @@ struct NotesRootView: View {
         .padding(.bottom, 10)
         // Editing ↔ results: the compose circle slides/fades in
         // and the capsule resizes with a spring instead of the
-        // bar jump-cutting (user 2026-12-04).
+        // bar jump-cutting (user 2026-12-04). The circle also
+        // slides out when results land (user 2026-12-05).
         .animation(.spring(response: 0.38, dampingFraction: 0.86), value: editorFocused)
+        .animation(.spring(response: 0.38, dampingFraction: 0.86), value: store.result != nil)
     }
 
     private var toolbarCapsule: some View {
@@ -1581,9 +1785,19 @@ struct NotesRootView: View {
     /// 换乘{next line} + the next line's badge.
     private func transferMarker(_ seg: RouteSegment, _ e: TransferEngine) -> some View {
         HStack(spacing: 6) {
-            Image(systemName: "arrow.triangle.swap")
-                .font(.caption.weight(.semibold))
-                .foregroundColor(.secondary)
+            // User-supplied grey tile icon (white circular
+            // arrows, cut out locally; web/transfer-icon.b64),
+            // same inline slot/size as the SF symbol it
+            // replaces.
+            if let img = UIImage(named: "TransferIcon") {
+                Image(uiImage: img)
+                    .resizable().scaledToFit()
+                    .frame(width: 14, height: 14)
+            } else {
+                Image(systemName: "arrow.triangle.swap")
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(.secondary)
+            }
             Text(e.stNameStr(seg.from))
                 .font(.subheadline.weight(.semibold))
                 .foregroundColor(.primary)

@@ -69,7 +69,6 @@ import Combine
 /// The map tab's not-downloaded prompt seeds .city; every
 /// other case is pushed by its row's NavigationLink(value:).
 enum SettingsRoute: Hashable {
-    case profile
     case city
     case general
     case location
@@ -95,7 +94,6 @@ enum SettingsRoute: Hashable {
     case cgoDesigner(kind: CGoDesignerKind)
     case cgoDesignerDoc(id: String)
     case reserved
-    case commonCity
 }
 
 struct SettingsRootView: View {
@@ -124,7 +122,6 @@ struct SettingsRootView: View {
             SettingsHomeView()
                 .navigationDestination(for: SettingsRoute.self) { route in
                     switch route {
-                    case .profile: ProfileView()
                     case .city: CityView()
                     case .general: GeneralView()
                     case .location: LocView()
@@ -156,7 +153,6 @@ struct SettingsRootView: View {
                             CGoStudioHomeView()
                         }
                     case .reserved: ReservedView()
-                    case .commonCity: CommonCityView()
                     }
                 }
         }
@@ -203,7 +199,7 @@ final class SettingsHostingController: UIViewController {
         // SettingsHomeView inside it: pushed destinations inherit their
         // environment from the stack, so an injection scoped to the home
         // view leaves every sub-page without the object (26H08 tap-crash:
-        // EnvironmentObject.error() in ProfileView.avatarView).
+        // EnvironmentObject.error() in a pushed sub-page).
         let root = AnyView(SettingsRootView(onSubPageChanged: { [weak self] open in
             self?.onSubPageChanged?(open)
         }, initialRoute: initialRoute).environmentObject(store))
@@ -253,51 +249,21 @@ final class SettingsHostingController: UIViewController {
     }
 
     private func updateLayoutConstraints() {
-        guard let hc = hosting,
-              let parent = parent as? MapViewController else { return }
+        guard let hc = hosting else { return }
         NSLayoutConstraint.deactivate(activeConstraints)
-        var constraints: [NSLayoutConstraint] = [
+        // System containers (26A18): the page lives inside a
+        // UINavigationController in the system tab controller,
+        // so the safe area already accounts for the system tab
+        // bar (bottom iPhone / top iPad / side Duo) — no manual
+        // capsule clearance any more. Full-bleed to the view
+        // edges; leading/trailing follow the safe area.
+        let constraints: [NSLayoutConstraint] = [
             hc.view.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            hc.view.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
+            hc.view.topAnchor.constraint(equalTo: view.topAnchor),
+            hc.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
         ]
-        if UIDevice.current.userInterfaceIdiom == .pad {
-            // iPad custom top bar: page starts below it; on a
-            // sub-page the bar hides (iPhone rule, user 2026-12-05)
-            // and the page reclaims the strip up to the safe area.
-            if parent.settingsSubPageOpen {
-                constraints.append(hc.view.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor))
-            } else if let tabBar = parent.tabBar {
-                constraints.append(hc.view.topAnchor.constraint(equalTo: parent.padBarBottomAnchor, constant: 8))
-            } else {
-                constraints.append(hc.view.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor))
-            }
-            constraints.append(hc.view.bottomAnchor.constraint(equalTo: view.bottomAnchor))
-        } else {
-            // 26H08 floating bar: full-bleed under the status bar and
-            // the capsule (see the header note). The SwiftUI safe
-            // area keeps content clear of the status bar; the capsule
-            // clearance rides in as additionalSafeAreaInsets below.
-            constraints.append(hc.view.topAnchor.constraint(equalTo: view.topAnchor))
-            constraints.append(hc.view.bottomAnchor.constraint(equalTo: view.bottomAnchor))
-        }
-        // Capsule clearance (26H08): screen bottom -> tab bar top,
-        // the same value reportBarFrame posts to the web as
-        // --bar-clear. Zero on iPad (bar at the top), on the Duo
-        // sidebar layout, and whenever the bar is hidden.
-        var bottomClearance: CGFloat = 0
-        if UIDevice.current.userInterfaceIdiom == .phone, !parent.sideBarActive,
-           let tabBar = parent.tabBar, !tabBar.isHidden, tabBar.frame.height > 0 {
-            bottomClearance = max(0, parent.view.bounds.height - tabBar.frame.minY)
-        }
-        // Set on the hosting controller itself so the SwiftUI root
-        // definitely receives it (its lists then scroll under the
-        // capsule and rest clear of it).
-        hc.additionalSafeAreaInsets = UIEdgeInsets(top: 0, left: 0, bottom: bottomClearance, right: 0)
-        // Trailing = safe area (user 2026-12-05 "按Apple UI原生的
-        // 将那一侧设为安全区"): while the Duo sidebar owns the
-        // right edge, the parent's additionalSafeAreaInsets makes
-        // the safe area exclude the dock strip; a sub-page hides
-        // the bar, releases the edge, and content reclaims it.
-        constraints.append(hc.view.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor))
+        hc.additionalSafeAreaInsets = .zero
         activeConstraints = constraints
         NSLayoutConstraint.activate(constraints)
     }
@@ -364,7 +330,7 @@ extension MapViewController: SettingsBridge {
     /// Show the native Settings page for the 设置 tab. The web view is
     /// hidden (not destroyed) and its Settings overlays are parked.
     func presentNativeSettings() {
-        guard settingsHosting == nil, !splashShowing else { return }
+        guard !splashShowing else { return }
         if appearanceView != nil { dismissAppearance() }
         if languageView != nil { dismissLanguage() }
         hideNearbySmartSwitch()
@@ -387,40 +353,28 @@ extension MapViewController: SettingsBridge {
         // One-shot seeded sub-page (map-tab prompt's 去设置）.
         let route = pendingSettingsRoute
         pendingSettingsRoute = nil
-        let host = SettingsHostingController(store: store, initialRoute: route)
-        // 26H08: sub-page pushes hide the floating tab bar
+        // Permanent embedding (26A18 system containers): reuse
+        // the host unless a seeded sub-page route asks for a
+        // fresh stack. 26H08: sub-page pushes hide the tab bar
         // (Settings home keeps it) — see setSettingsSubPageOpen.
-        host.onSubPageChanged = { [weak self] open in
-            self?.setSettingsSubPageOpen(open)
+        if settingsHosting == nil || route != nil {
+            let host = SettingsHostingController(store: store, initialRoute: route)
+            host.onSubPageChanged = { [weak self] open in
+                self?.setSettingsSubPageOpen(open)
+            }
+            settingsHosting = host
+            embedNativeHost(host, tabKey: "more")
         }
-        host.view.translatesAutoresizingMaskIntoConstraints = false
-        addChild(host)
-        view.addSubview(host.view)
-        NSLayoutConstraint.activate([
-            host.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            host.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            host.view.topAnchor.constraint(equalTo: view.topAnchor),
-            host.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-        ])
-        host.didMove(toParent: self)
-        settingsHosting = host
         settingsActive = true
-        webView.isHidden = true
-        // The tab bar must stay on top of the hosted page.
-        bringTabBarToFront()
     }
 
     /// Remove the native Settings page and restore the web view.
     func dismissNativeSettings() {
-        guard let host = settingsHosting else { return }
-        settingsHosting = nil
+        guard settingsHosting != nil else { return }
         settingsActive = false
         // 26H08: a city switch can dismiss Settings from a
-        // pushed sub-page — never leave the bar hidden.
+        // pushed sub-page — never leave the bar hidden. The
+        // host itself stays embedded in its tab (26A18).
         setSettingsSubPageOpen(false)
-        host.willMove(toParent: nil)
-        host.view.removeFromSuperview()
-        host.removeFromParent()
-        webView.isHidden = false
     }
 }

@@ -257,7 +257,10 @@ struct LineDiagramContentView: View {
             Spacer()
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        // Tighter than the old 12 (user 2026-12-05: 横幅+
+        // 站点图整体偏下 — the whole block under the
+        // direction bar moves up).
+        .padding(.vertical, 9)
         .background(Color(red: 0.106, green: 0.165, blue: 0.357)) // signage navy #1B2A5B
     }
 
@@ -309,7 +312,11 @@ struct LineDiagramContentView: View {
                                 .id(name)
                         }
                     }
-                    .padding(.vertical, 8)
+                    // First station hugs the banner (user
+                    // 2026-12-05: 内容整体上移，顶部空太多);
+                    // bottom breathing room kept.
+                    .padding(.top, 2)
+                    .padding(.bottom, 8)
                 }
             }
             .coordinateSpace(name: LineStationsScrollSpace.name)

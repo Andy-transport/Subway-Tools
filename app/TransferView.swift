@@ -1149,7 +1149,13 @@ struct TransferHomeView: View {
                 hideSuggestToken += 1
                 let token = hideSuggestToken
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                    if hideSuggestToken == token { store.suggestFor = nil }
+                    if hideSuggestToken == token {
+                        // No-animation: this delayed hide escapes
+                        // the buttons' own transactions and must
+                        // not inherit the keyboard-dismissal
+                        // animation (user 2026-12-05 "取消跳").
+                        withTransaction(Transaction(animation: nil)) { store.suggestFor = nil }
+                    }
                 }
             }
         }
@@ -1440,7 +1446,11 @@ struct TransferHomeView: View {
     // button is disabled (grey) and a 不在运营时间 note shows below.
     private var searchButton: some View {
         VStack(spacing: 6) {
-            HStack(spacing: 8) {
+            // Fixed 48pt row, top-aligned (user 2026-12-05
+            // "取消跳" still in 26A17): both buttons are pinned
+            // to the same height/top so the cancel capsule can
+            // never sit lower than Search mid-animation.
+            HStack(alignment: .top, spacing: 8) {
                 Button {
                     // No-animation transaction: results/tabs
                     // appearing must apply instantly, not slide
@@ -1463,6 +1473,7 @@ struct TransferHomeView: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(store.noServiceBlocked)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 Button {
                     // No-animation transaction, same reason as the
                     // Search button above.
@@ -1483,7 +1494,9 @@ struct TransferHomeView: View {
                         }), in: Capsule())
                 }
                 .buttonStyle(.plain)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
+            .frame(height: 48)
             if store.noServiceBlocked {
                 Text(store.t("tr.op.noService"))
                     .font(.footnote)
@@ -1491,6 +1504,11 @@ struct TransferHomeView: View {
                     .frame(maxWidth: .infinity, alignment: .center)
             }
         }
+        // No implicit animation anywhere in this block (note
+        // show/hide, colour swaps): the keyboard-dismissal
+        // animation otherwise leaks into these layout changes
+        // and the buttons slide (user 2026-12-05 "取消跳").
+        .transaction { $0.animation = nil }
     }
 
     private var searchButtonTextColor: Color {

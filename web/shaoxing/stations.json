@@ -1,0 +1,322 @@
+[
+ {
+  "n": "奥体中心",
+  "py": "aotizhongxin",
+  "ini": "atzx",
+  "x": 1180.49,
+  "y": 470,
+  "en": "Olympic Sports Center"
+ },
+ {
+  "n": "城南大道",
+  "py": "chengnandadao",
+  "ini": "cndd",
+  "x": 1230.38,
+  "y": 900.69,
+  "en": "Chengnan Avenue"
+ },
+ {
+  "n": "城市广场",
+  "py": "chengshiguangchang",
+  "ini": "csgc",
+  "x": 1230.38,
+  "y": 787.47,
+  "en": "City Square"
+ },
+ {
+  "n": "大庆寺",
+  "py": "daqingsi",
+  "ini": "dqs",
+  "x": 970.49,
+  "y": 214.49,
+  "en": "Daqingsi"
+ },
+ {
+  "n": "大滩",
+  "py": "datan",
+  "ini": "dt",
+  "x": 1230.38,
+  "y": 674.25,
+  "en": "Datan"
+ },
+ {
+  "n": "豆姜",
+  "py": "doujiang",
+  "ini": "dj",
+  "x": 1644.08,
+  "y": 561.03,
+  "en": "Doujiang"
+ },
+ {
+  "n": "芳泉",
+  "py": "fangquan",
+  "ini": "fq",
+  "x": 1230.38,
+  "y": 1183.74,
+  "en": "Fangquan"
+ },
+ {
+  "n": "凤凰山",
+  "py": "fenghuangshan",
+  "ini": "fhs",
+  "x": 1230.38,
+  "y": 957.51,
+  "en": "Fenghuangshan"
+ },
+ {
+  "n": "凤林",
+  "py": "fenglin",
+  "ini": "fl",
+  "x": 1230.38,
+  "y": 617.64,
+  "en": "Fenglin"
+ },
+ {
+  "n": "瓜渚湖",
+  "py": "guazhuhu",
+  "ini": "gzh",
+  "x": 840.02,
+  "y": 347.91,
+  "en": "Guazhuhu"
+ },
+ {
+  "n": "姑娘桥",
+  "py": "guniangqiao",
+  "ini": "gnq",
+  "x": 100.0,
+  "y": 198.54,
+  "en": "Guniangqiao"
+ },
+ {
+  "n": "后墅路",
+  "py": "houshulu",
+  "ini": "hsl",
+  "x": 1299.33,
+  "y": 561.03,
+  "en": "Houshu Road"
+ },
+ {
+  "n": "黄酒小镇",
+  "py": "huangjiuxiaozhen",
+  "ini": "hjxz",
+  "x": 970.49,
+  "y": 398.36,
+  "en": "Huangjiu Town"
+ },
+ {
+  "n": "会展中心",
+  "py": "huizhanzhongxin",
+  "ini": "hzzx",
+  "x": 817.59,
+  "y": 172.78,
+  "en": "Exhibition and\nConvention Center"
+ },
+ {
+  "n": "火车站",
+  "py": "huochezhan",
+  "ini": "hcz",
+  "x": 1230.38,
+  "y": 730.86,
+  "en": "Railway Station"
+ },
+ {
+  "n": "湖西",
+  "py": "huxi",
+  "ini": "hx",
+  "x": 970.49,
+  "y": 275.78,
+  "en": "Huxi"
+ },
+ {
+  "n": "鉴水路",
+  "py": "jianshuilu",
+  "ini": "jsl",
+  "x": 578.14,
+  "y": 347.91,
+  "en": "Jianshui Road"
+ },
+ {
+  "n": "镜水路",
+  "py": "jingshuilu",
+  "ini": "jsl",
+  "x": 905.49,
+  "y": 347.91,
+  "en": "Jingshui Road"
+ },
+ {
+  "n": "劳家葑",
+  "py": "laojiafeng",
+  "ini": "ljf",
+  "x": 1230.38,
+  "y": 1014.33,
+  "en": "Laojiafeng"
+ },
+ {
+  "n": "临杭大道",
+  "py": "linhangdadao",
+  "ini": "lhdd",
+  "x": 512.67,
+  "y": 347.91,
+  "en": "Linhang Avenue"
+ },
+ {
+  "n": "鲁迅故里",
+  "py": "luxunguli",
+  "ini": "lxgl",
+  "x": 1230.38,
+  "y": 844.08,
+  "en": "Lu Xun Native Place"
+ },
+ {
+  "n": "梅山广场",
+  "py": "meishanguangchang",
+  "ini": "msgc",
+  "x": 1230.38,
+  "y": 561.16,
+  "en": "Meishan Square"
+ },
+ {
+  "n": "明珠广场",
+  "py": "mingzhuguangchang",
+  "ini": "mzgc",
+  "x": 774.55,
+  "y": 347.91,
+  "en": "Mingzhu Square"
+ },
+ {
+  "n": "南池",
+  "py": "nanchi",
+  "ini": "nc",
+  "x": 1230.38,
+  "y": 1071.15,
+  "en": "Nanchi"
+ },
+ {
+  "n": "袍谷",
+  "py": "paogu",
+  "ini": "pg",
+  "x": 1368.28,
+  "y": 561.03,
+  "en": "Paogu"
+ },
+ {
+  "n": "袍中路",
+  "py": "paozhonglu",
+  "ini": "pzl",
+  "x": 1437.23,
+  "y": 561.03,
+  "en": "Paozhong Road"
+ },
+ {
+  "n": "前梅",
+  "py": "qianmei",
+  "ini": "qm",
+  "x": 316.26,
+  "y": 347.91,
+  "en": "Qianmei"
+ },
+ {
+  "n": "钱清",
+  "py": "qianqing",
+  "ini": "qq",
+  "x": 381.81,
+  "y": 347.91,
+  "en": "Qianqing"
+ },
+ {
+  "n": "栖湖",
+  "py": "qihu",
+  "ini": "qh",
+  "x": 1230.38,
+  "y": 1127.97,
+  "en": "Qihu"
+ },
+ {
+  "n": "人民医院总院",
+  "py": "renminyiyuanzongyuan",
+  "ini": "rmyyzy",
+  "x": 1161.43,
+  "y": 561.03,
+  "en": "General People's Hospital"
+ },
+ {
+  "n": "绍兴北站",
+  "py": "shaoxingbeizhan",
+  "ini": "sxbz",
+  "x": 895.52,
+  "y": 172.78,
+  "en": "Shaoxing North\nRailway Station"
+ },
+ {
+  "n": "绍兴一中",
+  "py": "shaoxingyizhong",
+  "ini": "sxyz",
+  "x": 970.49,
+  "y": 337.07,
+  "en": "Shaoxing No.1 High School"
+ },
+ {
+  "n": "檀渎",
+  "py": "tandu",
+  "ini": "td",
+  "x": 1713.03,
+  "y": 561.03,
+  "en": "Tandu"
+ },
+ {
+  "n": "西沙路",
+  "py": "xishalu",
+  "ini": "xsl",
+  "x": 447.2,
+  "y": 347.91,
+  "en": "Xisha Road"
+ },
+ {
+  "n": "恂南",
+  "py": "xunnan",
+  "ini": "xn",
+  "x": 1575.13,
+  "y": 561.03,
+  "en": "Xunnan"
+ },
+ {
+  "n": "洋泾湖",
+  "py": "yangjinghu",
+  "ini": "yjh",
+  "x": 1506.18,
+  "y": 561.03,
+  "en": "Yangjinghu"
+ },
+ {
+  "n": "杨汛桥",
+  "py": "yangxunqiao",
+  "ini": "yxq",
+  "x": 230.24,
+  "y": 292.7,
+  "en": "Yangxunqiao"
+ },
+ {
+  "n": "衙前",
+  "py": "yaqian",
+  "ini": "yq",
+  "x": 169.39,
+  "y": 231.85,
+  "en": "Yaqian"
+ },
+ {
+  "n": "越州大道",
+  "py": "yuezhoudadao",
+  "ini": "yzdd",
+  "x": 643.61,
+  "y": 347.91,
+  "en": "Yuezhou Avenue"
+ },
+ {
+  "n": "中国轻纺城",
+  "py": "zhongguoqingfangcheng",
+  "ini": "zgqfc",
+  "x": 709.08,
+  "y": 347.91,
+  "en": "China Textile City"
+ }
+]

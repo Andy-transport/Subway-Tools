@@ -146,6 +146,49 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 }
 
 
+// System containers (26A18, user 2026-12-05 「全部换系统容器」,
+// per Apple "Raise the bar with iPhone Duo"): the five tabs live
+// in a real UITabBarController so the SYSTEM places the bar —
+// bottom on iPhone, top on iPad, side on iPhone Duo. A hand-built
+// standalone UITabBar is not recognised by that machinery, which
+// is why the old custom Duo sidebar / iPad top bar existed; both
+// are deleted. MapViewController stays the window root (splash,
+// What's New, privacy gate, pickers and every web-bridge overlay
+// keep living on its view, above the tab controller) and embeds
+// this controller full-bleed underneath them.
+final class RootTabBarController: UITabBarController {
+    var containers: [TabPageContainerViewController] = []
+}
+
+// One tab's page host: a plain container the shell embeds the
+// tab's real content into (a native hosting controller, or the
+// WKWebView for the map tab). Wrapped in a UINavigationController
+// per tab (bar hidden — pages carry their own chrome) so the tab
+// participates in the system container hierarchy the Duo bar
+// adaptation keys off.
+final class TabPageContainerViewController: UIViewController {
+    private(set) var embedded: UIViewController?
+    func embed(_ vc: UIViewController) {
+        if embedded === vc { return }
+        if let old = embedded {
+            old.willMove(toParent: nil)
+            old.view.removeFromSuperview()
+            old.removeFromParent()
+        }
+        embedded = vc
+        vc.view.translatesAutoresizingMaskIntoConstraints = false
+        addChild(vc)
+        view.addSubview(vc.view)
+        NSLayoutConstraint.activate([
+            vc.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            vc.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            vc.view.topAnchor.constraint(equalTo: view.topAnchor),
+            vc.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+        ])
+        vc.didMove(toParent: self)
+    }
+}
+
 // SDK 26+ Apple corners: UICornerConfiguration gives the system corner
 // curve and is the supported way to round glass effect views on
 // iOS 26+; older systems fall back to a continuous layer corner.
@@ -168,7 +211,7 @@ extension UIView {
     }
 }
 
-class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegate, WKScriptMessageHandler, UITextFieldDelegate, CLLocationManagerDelegate {
+class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControllerDelegate, WKScriptMessageHandler, UITextFieldDelegate, CLLocationManagerDelegate {
     var webView: WKWebView!
     var backButton: UIButton!
     // Native sub-view back button (user 2026-11-18: all sub-view back
@@ -325,18 +368,27 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // view is unhidden above the hosting until the panel closes.
     var structOverNative = false
     var tabBar: UITabBar!
-    // iPad custom text-only top bar (user 2026-12-05 "iPad 只保留
-    // 文字上面的图标不要 顶栏重新做"): on iPad this bar is the
-    // VISIBLE top capsule — five text labels, no icon slot. The
-    // system UITabBar above stays created (permanently hidden on
-    // iPad) so every existing reference keeps resolving; taps,
-    // selection and visibility live on this bar. nil on iPhone.
-    var padTopBar: PadTopBarView?
-    // Bottom edge / maxY of the visible iPad top bar (falls back to
-    // the system bar before the custom bar exists): anchors that
-    // sat below the old top capsule follow the new bar's geometry.
-    var padBarBottomAnchor: NSLayoutYAxisAnchor { padTopBar?.bottomAnchor ?? tabBar.bottomAnchor }
-    var padBarMaxY: CGFloat { padTopBar?.frame.maxY ?? tabBar.frame.maxY }
+    // System containers (26A18): the embedded UITabBarController
+    // and the map tab's container (holds the WKWebView + the
+    // real-map overlay). `tabBar` above points at the SYSTEM bar
+    // (rootTabBarController.tabBar) once setupRootTabBarController
+    // runs in viewDidLoad.
+    var rootTabBarController: RootTabBarController?
+    var mapTabContainer: TabPageContainerViewController?
+    // Bottom edge / maxY of the system bar (anchors that sat
+    // below the old iPad top capsule follow the system bar's
+    // geometry; on iPhone the bar is at the bottom and the
+    // iPad-only callers never read these).
+    var padBarBottomAnchor: NSLayoutYAxisAnchor { tabBar.bottomAnchor }
+    var padBarMaxY: CGFloat {
+        guard tabBar != nil, !tabBar.isHidden else { return view.safeAreaInsets.top }
+        let f = tabBar.convert(tabBar.bounds, to: view)
+        return f.minY < 100 ? f.maxY : view.safeAreaInsets.top
+    }
+    // Retired with the custom iPad top bar (26A18): the system
+    // bar's strip arrives through the safe area now. Kept at 0
+    // so the never-presented Timetable host still compiles.
+    var padTopBarClearance: CGFloat { 0 }
     // Last bottom-clearance value reported to the web (26E115,
     // reportBarFrame): the distance from the screen's bottom edge
     // to the system tab bar's top edge, in points. -1 = nothing
@@ -351,6 +403,11 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // segment tap; tapping it returns to the detail page.
     var mapExitButton: UIButton!
     var mapJumpMode = false
+    // 26A18: cancel-trip button (user 2026-12-05 "左上角加一个
+    // 取消行程按钮…按钮大小和右边保持一致", title just 「取消」):
+    // floating glass capsule under the city pill, shown only while
+    // a trip runs on the line-map tab; ends the trip.
+    var tripCancelButton: UIButton!
     // Map tools pill (top-right, build 74): a single Liquid Glass capsule
     // holding the my-location arrow + station search, matching the Apple
     // UI reference the user sent. The two icon buttons live inside it.
@@ -916,6 +973,54 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // is derived (x0.79), not an official published value.
     let taizhouPurple = UIColor(red: 99.0 / 255.0, green: 99.0 / 255.0, blue: 242.0 / 255.0, alpha: 1)
     let taizhouPurpleDark = UIColor(red: 78.0 / 255.0, green: 78.0 / 255.0, blue: 191.0 / 255.0, alpha: 1)
+    // Hong Kong Line 1 #0071CE (official line colour; also the city
+    // theme). Darker variant is derived (x0.79), not official.
+    let HongKongAccent = UIColor(red: 0.0 / 255.0, green: 113.0 / 255.0, blue: 206.0 / 255.0, alpha: 1)
+    let HongKongAccentDark = UIColor(red: 0.0 / 255.0, green: 89.0 / 255.0, blue: 163.0 / 255.0, alpha: 1)
+    // Xuzhou Line 1 #A23337 (official line colour; also the city
+    // theme). Darker variant is derived (x0.79), not official.
+    let XuzhouAccent = UIColor(red: 162.0 / 255.0, green: 51.0 / 255.0, blue: 55.0 / 255.0, alpha: 1)
+    let XuzhouAccentDark = UIColor(red: 128.0 / 255.0, green: 40.0 / 255.0, blue: 43.0 / 255.0, alpha: 1)
+    // Xiamen Line 1 #E56849 (official line colour; also the city
+    // theme). Darker variant is derived (x0.79), not official.
+    let XiamenAccent = UIColor(red: 229.0 / 255.0, green: 104.0 / 255.0, blue: 73.0 / 255.0, alpha: 1)
+    let XiamenAccentDark = UIColor(red: 181.0 / 255.0, green: 82.0 / 255.0, blue: 58.0 / 255.0, alpha: 1)
+    // Wuhu Line 1 #CC0605 (official line colour; also the city
+    // theme). Darker variant is derived (x0.79), not official.
+    let WuhuAccent = UIColor(red: 204.0 / 255.0, green: 6.0 / 255.0, blue: 5.0 / 255.0, alpha: 1)
+    let WuhuAccentDark = UIColor(red: 161.0 / 255.0, green: 5.0 / 255.0, blue: 4.0 / 255.0, alpha: 1)
+    // Wenzhou Line 1 #0061AE (official line colour; also the city
+    // theme). Darker variant is derived (x0.79), not official.
+    let WenzhouAccent = UIColor(red: 0.0 / 255.0, green: 97.0 / 255.0, blue: 174.0 / 255.0, alpha: 1)
+    let WenzhouAccentDark = UIColor(red: 0.0 / 255.0, green: 77.0 / 255.0, blue: 137.0 / 255.0, alpha: 1)
+    // Urumqi Line 1 #10069F (official line colour; also the city
+    // theme). Darker variant is derived (x0.79), not official.
+    let UrumqiAccent = UIColor(red: 16.0 / 255.0, green: 6.0 / 255.0, blue: 159.0 / 255.0, alpha: 1)
+    let UrumqiAccentDark = UIColor(red: 13.0 / 255.0, green: 5.0 / 255.0, blue: 126.0 / 255.0, alpha: 1)
+    // Shaoxing Line 1 #C5003E (official line colour; also the city
+    // theme). Darker variant is derived (x0.79), not official.
+    let ShaoxingAccent = UIColor(red: 197.0 / 255.0, green: 0.0 / 255.0, blue: 62.0 / 255.0, alpha: 1)
+    let ShaoxingAccentDark = UIColor(red: 156.0 / 255.0, green: 0.0 / 255.0, blue: 49.0 / 255.0, alpha: 1)
+    // Ningbo Line 1 #138FC9 (official line colour; also the city
+    // theme). Darker variant is derived (x0.79), not official.
+    let NingboAccent = UIColor(red: 19.0 / 255.0, green: 143.0 / 255.0, blue: 201.0 / 255.0, alpha: 1)
+    let NingboAccentDark = UIColor(red: 15.0 / 255.0, green: 113.0 / 255.0, blue: 159.0 / 255.0, alpha: 1)
+    // Nanning Line 1 #62BD6B (official line colour; also the city
+    // theme). Darker variant is derived (x0.79), not official.
+    let NanningAccent = UIColor(red: 98.0 / 255.0, green: 189.0 / 255.0, blue: 107.0 / 255.0, alpha: 1)
+    let NanningAccentDark = UIColor(red: 77.0 / 255.0, green: 149.0 / 255.0, blue: 85.0 / 255.0, alpha: 1)
+    // Guiyang Line 1 #61B32E (official line colour; also the city
+    // theme). Darker variant is derived (x0.79), not official.
+    let GuiyangAccent = UIColor(red: 97.0 / 255.0, green: 179.0 / 255.0, blue: 46.0 / 255.0, alpha: 1)
+    let GuiyangAccentDark = UIColor(red: 77.0 / 255.0, green: 141.0 / 255.0, blue: 36.0 / 255.0, alpha: 1)
+    // Foshan Line 1 #BBD80A (official line colour; also the city
+    // theme). Darker variant is derived (x0.79), not official.
+    let FoshanAccent = UIColor(red: 187.0 / 255.0, green: 216.0 / 255.0, blue: 10.0 / 255.0, alpha: 1)
+    let FoshanAccentDark = UIColor(red: 148.0 / 255.0, green: 171.0 / 255.0, blue: 8.0 / 255.0, alpha: 1)
+    // Chuzhou Line 1 #FF631B (official line colour; also the city
+    // theme). Darker variant is derived (x0.79), not official.
+    let ChuzhouAccent = UIColor(red: 255.0 / 255.0, green: 99.0 / 255.0, blue: 27.0 / 255.0, alpha: 1)
+    let ChuzhouAccentDark = UIColor(red: 201.0 / 255.0, green: 78.0 / 255.0, blue: 21.0 / 255.0, alpha: 1)
     let guangzhouYellow = UIColor(red: 237.0 / 255.0, green: 207.0 / 255.0, blue: 59.0 / 255.0, alpha: 1)
     let guangzhouYellowDark = UIColor(red: 187.0 / 255.0, green: 163.0 / 255.0, blue: 46.0 / 255.0, alpha: 1)
     let nanjingBlue = UIColor(red: 0.0 / 255.0, green: 154.0 / 255.0, blue: 206.0 / 255.0, alpha: 1)
@@ -1011,45 +1116,12 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // Location permission row (Settings): true while waiting for the
     // user to answer the permission prompt triggered from the row.
     var locPermPending = false
-    // iPhone Duo sidebar (build 63): on a Duo the bottom tab bar is
-    // replaced by a vertical floating glass sidebar on the right
-    // edge — unfolded AND folded (user 2026-12-05: the folded form
-    // uses the sidebar too, no bottom bar). Same 5 tabs, same order,
-    // icons only (user 2026-12-05 effect image; icon-above-label
-    // before). iPad keeps its custom top bar, a slab iPhone the
-    // bottom tab bar.
-    var sideBar: UIView!
-    var sideBarEffectView: UIVisualEffectView!
-    var sideBarButtons: [UIButton] = []
+    // Retired Duo sidebar state (26A18 system containers): the
+    // system places the tab bar on a Duo itself, so no custom
+    // sidebar exists any more. sideBarActive stays (always
+    // false) for the never-presented Timetable host's layout
+    // code; the sidebar views/buttons/latch are deleted.
     var sideBarActive = false
-    // Latched once this phone has been seen with an unfolded-size
-    // canvas (sideBarShouldShow): the device is a Duo, so the folded
-    // outer display — indistinguishable from a slab iPhone by size —
-    // uses the sidebar too (user 2026-12-05 "Duo 折叠形式也改成
-    // 这样"). Persisted so a cold start while folded keeps the
-    // sidebar; a slab iPhone never latches (it never reaches the
-    // unfolded canvas) and keeps the bottom tab bar forever.
-    var duoDeviceKnown: Bool {
-        get { UserDefaults.standard.bool(forKey: "metro-duo-device") }
-        set { UserDefaults.standard.set(newValue, forKey: "metro-duo-device") }
-    }
-    // True while the Duo sidebar owns the right edge: the wide-iPhone
-    // layout is active AND no sub-page is hiding the bar. While true
-    // the right edge is a native safe area (additionalSafeAreaInsets
-    // .right, see applySideBarSafeAreaInset): the web view and the
-    // native hosts anchor their trailing edge to the safe area, so
-    // no content or button ever goes under the dock (user
-    // 2026-12-05 "按Apple UI原生的将那一侧设为安全区"). A sub-page
-    // (Settings / Search / transfer city picker, route-detail map
-    // jump) hides the bar and releases the edge so content reclaims
-    // the strip — the iPhone bottom-bar rule, same as the iPad top
-    // bar (user 2026-12-05 "iPhone duo 适配有问题" + effect image).
-    // Splash / whatsnew hide the bar WITHOUT releasing the edge, so
-    // the page does not reflow when they dismiss.
-    var sideBarVisible = false
-    // Right-edge strip reserved as safe area while the sidebar owns
-    // the edge: 12pt screen margin + 60pt capsule + 8pt gap.
-    let sideBarSafeAreaStrip: CGFloat = 80
     // Web view trailing constraint: anchored to the safe area's
     // trailing edge, so the Duo sidebar's strip (and the landscape
     // Dynamic Island) never covers web content.
@@ -1097,6 +1169,18 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         "city.lz": ["兰州", "蘭州", "Lanzhou"],
         "city.hhht": ["呼和浩特", "呼和浩特", "Hohhot"],
         "city.tz": ["台州", "台州", "Taizhou"],
+        "city.hk": ["香港", "香港", "Hong Kong"],
+        "city.xz": ["徐州", "徐州", "Xuzhou"],
+        "city.xm": ["厦门", "廈門", "Xiamen"],
+        "city.wuhu": ["芜湖", "蕪湖", "Wuhu"],
+        "city.wz": ["温州", "溫州", "Wenzhou"],
+        "city.wlmq": ["乌鲁木齐", "烏魯木齊", "Urumqi"],
+        "city.sx": ["绍兴", "紹興", "Shaoxing"],
+        "city.nb": ["宁波", "寧波", "Ningbo"],
+        "city.nn": ["南宁", "南寧", "Nanning"],
+        "city.gy": ["贵阳", "貴陽", "Guiyang"],
+        "city.fs": ["佛山", "佛山", "Foshan"],
+        "city.chuzhou": ["滁州", "滁州", "Chuzhou"],
         "city.gz": ["广州", "廣州", "Guangzhou"],
         "city.nj": ["南京", "南京", "Nanjing"],
         "city.wh": ["武汉", "武漢", "Wuhan"],
@@ -1295,7 +1379,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         if let items = tabBar?.items {
             for (i, item) in items.enumerated() where i < titles.count { item.title = titles[i] }
         }
-        padTopBar?.reloadTitles(titles)
         updateCityPill()
         if sortTabs != nil {
             sortTabs.setTitle(L("tr.tab.rec"), forSegmentAt: 0)
@@ -1334,7 +1417,12 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
            ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx", "ly", "dg", "ty", "nt", "lz", "hhht", "tz", "gz", "nj", "wh", "hz", "zz", "xa", "su", "hf", "jn", "cs", "fz", "km", "nc"].contains(saved) {
             currentCity = saved
         }
-        view.backgroundColor = rootBackgroundColor() // Tab- and theme-matched page background: on the unfolded Duo the area beside the sidebar blends with the page instead of showing as an edge (users 2026-11-21, 2026-11-22).
+        view.backgroundColor = rootBackgroundColor() // Tab- and theme-matched page background.
+        // System containers (26A18): build the tab controller
+        // first — the WKWebView below lands in the map tab's
+        // container, and every overlay added later in this
+        // method stays on the shell view above it.
+        setupRootTabBarController()
 
         let config = WKWebViewConfiguration()
         // What's New seen-marker (user 2026-12-02 "每次更新都弹"):
@@ -1438,297 +1526,32 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // the page outside JS's control. The web-history back
         // button (canGoBack) is unaffected.
         webView.allowsBackForwardNavigationGestures = false
-        view.addSubview(webView)
+        mapTabContainer.view.addSubview(webView)
 
         // 26E127 fix 7: start the cellular path monitor before the page loads, so window._metroIsCellular is set before any download can ask the gate.
         startNetworkMonitor()
 
-        // Native tab bar (UITabBar). The web page hides its own
-        // tab bar; this bar is the only one the user sees.
-        tabBar = UITabBar()
-        tabBar.delegate = self
-        // Fully native bar (26A17, user 2026-12-05 「液态玻璃
-        // 底栏好像是自己写的没有走原生的液态玻璃」): no
-        // tintColor override — the selected item takes the
-        // system's own default tint and selection capsule,
-        // exactly like a stock iOS 26 tab bar. (The 26E112
-        // system-blue pin is gone; the system default selected
-        // tint is the same blue.)
-        let _titles = tabTitles()
-        let _images = tabImages()
-        // iPad top capsule shows TEXT ONLY (user 2026-12-03
-        // "iPad顶栏仅显示文字不显示图标"): the pad items carry
-        // no image. The selection capsule / tint colours are
-        // untouched. iPhone keeps icon + title. (The Duo sidebar
-        // builds its own buttons from tabImages() and is not
-        // affected.)
-        let _padTextOnly = UIDevice.current.userInterfaceIdiom == .pad
-        var items: [UITabBarItem] = []
-        for i in 0..<tabKeys.count {
-            let item = UITabBarItem(title: _titles[i], image: _padTextOnly ? nil : tabBarItemImage(_images[i]), tag: i)
-            // (The -13pt titlePositionAdjustment that centred the
-            // text-only titles inside the stacked layout's icon
-            // slot is gone: on iPad this system bar is never
-            // visible any more — the custom PadTopBarView below
-            // is the top bar, with no icon slot at all.)
-            items.append(item)
-        }
-        tabBar.items = items
-        tabBar.selectedItem = items[0] // default tab is transfer (26E126, user 2026-11-24), same as the web page
-        // Floating Liquid Glass capsule (iOS 26 / SDK 27.2, user 2026-11-15):
-        // the bar floats above the content with rounded ends. The glass is
-        // the UITabBar's OWN Apple glass (default appearance on iOS 26+)
-        // — a single layer. Build 50 added a UIVisualEffectView glass
-        // subview on top of the bar's own glass, so the glass showed
-        // TWICE (user 2026-11-15 "为啥有玻璃重复"). Do NOT add a glass
-        // view here.
-        // 26E119: the corner clip is iPad-only now. On iPhone the
-        // system's own background draws the capsule with its own
-        // fully rounded ends (the reference bar's look); the manual
-        // 25pt clip dates from the custom-appearance era and can
-        // only flatten the system's own rounding. The iPad top
-        // capsule still gets its rounded shape from this clip (its
-        // appearance is a transparent material over the bar bounds).
-        if UIDevice.current.userInterfaceIdiom == .pad {
-            tabBar.layer.cornerRadius = 25
-            tabBar.layer.masksToBounds = true
-        }
-        tabBar.isTranslucent = true
-        if #available(iOS 26.0, *) {
-            // Light-mode fix (user 2026-11-18, iPad branch only since
-            // 26E115): configureWithDefaultBackground() rendered as a
-            // flat medium-grey capsule in light mode, with white
-            // unselected icons. Use a transparent background with the
-            // adaptive system material instead: light mode is a light
-            // translucent glass, dark mode the dark glass. Unselected
-            // items use .secondaryLabel so they stay legible in both
-            // modes; the selected item is system blue via
-            // tabBar.tintColor (26E112: no longer the city accent).
-            let appearance = UITabBarAppearance()
-            tabAppearance = appearance // 26H05: kept so the Liquid Glass 底栏 slider can re-tint it live
-            if UIDevice.current.userInterfaceIdiom == .pad {
-                // iPad top capsule — UNCHANGED (26E115 does not touch
-                // the iPad bar): the transparent background with the
-                // adaptive system material from the light-mode fix
-                // below (user 2026-11-18).
-                appearance.configureWithTransparentBackground()
-                appearance.backgroundEffect = UIBlurEffect(style: .systemMaterial)
-                appearance.backgroundColor = .clear
-                appearance.shadowColor = .clear
-            } else {
-                // iPhone (26E115, user: the hand-drawn 26E113 bar
-                // "is not Apple UI Liquid Glass and cannot slide"):
-                // the visible bar is THIS system UITabBar again, with
-                // the system's OWN default background — on iOS 26
-                // that IS Liquid Glass, with the system selection
-                // capsule that slides between items on tap. Do NOT
-                // override backgroundEffect / backgroundColor here:
-                // the systemMaterial override is exactly what made
-                // the bar read as a flat fake. (Info.plist carries
-                // no UIDesignRequiresCompatibility opt-out, so a
-                // stock bar adopts the glass by itself.)
-                appearance.configureWithDefaultBackground()
-            }
-            // 26A17 (user 2026-12-05): fully native item
-            // appearance — the custom unselected colours
-            // (.secondaryLabel icon/title) and the pinned 11pt
-            // title fonts are gone; unselected items, selected
-            // items and label fonts all take the system defaults,
-            // so the bar is a stock iOS 26 Liquid Glass tab bar
-            // end to end (background, selection capsule, item
-            // colours, fonts). The bar's height is intrinsic and
-            // follows the system glyphs/titles on its own.
-            tabBar.standardAppearance = appearance
-            tabBar.scrollEdgeAppearance = appearance
-        }
-        tabBar.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(tabBar)
-        // Splash gate: hidden until the web splash finishes.
-        tabBar.isHidden = true
-        // Floating tab bar (build 74, user 2026-11-18 "将iPad底栏改成顶栏"):
-        // iPad floats it at the TOP as a compact capsule (not the big top
-        // strip removed in build 63); iPhone keeps it at the bottom.
-        // The web view is full-screen, so there is no white strip
-        // behind the bar.
-        let isPadBar = UIDevice.current.userInterfaceIdiom == .pad
-        // Side insets (test/structure, user 2026-11-22 "底栏不要那么
-        // 拥挤", reference shot is a near-full-width capsule): iPhone
-        // insets go 16 -> 8pt so the capsule nearly spans the screen
-        // and the items spread evenly with clear gaps. iPad keeps
-        // 16pt — its bar floats at the top as a compact capsule and
-        // the wider inset is part of that look; not changed.
-        // 26E119 (user: match the reference bar's margins): measured
-        // on the 26E117 device shot, the VISIBLE capsule sits ~24pt
-        // in from the screen edges — the 8pt frame inset plus ~16pt
-        // the system background keeps inside a standalone UITabBar
-        // frame (no public API moves that inner inset). The
-        // reference bar's visible inset measures ~17pt, so the
-        // frame now spans the full width (inset 0) and the visible
-        // capsule is expected at ~16pt, within ~1pt of the
-        // reference. iPad unchanged.
-        let barSideInset: CGFloat = isPadBar ? 16 : 0
-        var barConstraints = [
-            tabBar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: barSideInset),
-            tabBar.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -barSideInset),
-        ]
-        if isPadBar {
-            barConstraints.append(tabBar.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 10))
-        } else {
-            // Lowered (build 63, user 2026-11-16 "把这个底栏下移一点
-            // 按图二的高度"): the bar sits just above the home
-            // indicator with only a small gap, like Apple's floating
-            // tab bar in iOS 27.2 — anchored to the view bottom (not
-            // the safe area) so it is the same height on iPhone and
-            // iPad. Was safeArea.bottom - 4 (build 56), which left a
-            // large gap above the home indicator.
-            // Lowered again (26C101, user: the pill still floated too
-            // high with a large gap under it): -18 -> -10, so the
-            // pill's bottom edge sits ~10pt above the screen bottom,
-            // snug above the home indicator like Apple's own floating
-            // bars. iPhone portrait only — the iPad top bar and the
-            // Duo sidebar are separate layouts, untouched.
-            // Lowered to the reference (26E119, user: match the
-            // reference bar's margins/height): the -10 above was the
-            // FRAME's bottom edge, but the visible capsule does not
-            // reach it — measured on the 26E117 device shot, the
-            // capsule's bottom edge sits ~21pt above the frame's
-            // bottom edge inside a standalone UITabBar (frame bottom
-            // -10 -> capsule bottom 31pt above the screen bottom),
-            // which is why the bar still floated high. The frame now
-            // extends 8pt PAST the screen bottom (+8), so the
-            // capsule is expected to land ~13pt above the screen
-            // bottom, floating just over the home indicator like the
-            // reference. The off-screen frame strip draws nothing —
-            // the system background lives in the capsule region —
-            // and reportBarFrame derives the web clearance from the
-            // real frame, so page clearances follow automatically.
-            // Raised a touch (26E121, user: 底栏稍微抬高一点点，不要
-            // 碰到小白条）: at +8 the capsule's bottom edge sat ~13pt
-            // above the screen bottom, visually crowding the home
-            // indicator. The frame's bottom anchor goes +8 -> +3:
-            // the whole bar rises 5pt, the capsule lands ~18pt above
-            // the screen bottom with a clear gap over the indicator.
-            // Still NO height constraint (the 26E112 lesson stands);
-            // reportBarFrame reads the real frame, so --bar-clear
-            // follows the new geometry on its own.
-            // Raised to the system position (user 2026-12-02
-            // "比其他App低"): at +3 the capsule sat ~18pt above
-            // the screen bottom, lower than iOS 26 system apps,
-            // whose floating capsule bottom sits ~8pt above the
-            // safe area's bottom edge. The frame bottom now
-            // anchors to the SAFE AREA bottom +13: with the
-            // measured ~21pt frame-to-capsule offset (26E119
-            // above), the visible capsule lands ~8pt above the
-            // safe area line, level with the system floating bar.
-            // (Anchoring the frame itself above the safe area
-            // line would overshoot by that same 21pt.) Landscape
-            // follows automatically through the safe area;
-            // height still unpinned; reportBarFrame still reads
-            // the real frame, so --bar-clear follows.
-            // Back to the native position (user 2026-12-02 on
-            // #241: 底栏太高了，还是改为原生样式）: the +13
-            // raise above (frame bottom below the safe area
-            // line) proved too high on device. The frame's
-            // bottom edge anchored exactly to the safe area's
-            // bottom edge (constant 0) and the system UITabBar's
-            // own internal layout placed the floating capsule —
-            // the native look, no manual offset. Height still
-            // unpinned; reportBarFrame still reads the real
-            // frame, so --bar-clear follows the native geometry
-            // on its own.
-            // Lowered again (user 2026-12-02 on #245/26A03:
-            // 底栏高度不对、太高）: even the native safe-area
-            // position sat too high on device. Back to the
-            // original 26E121 anchor — the frame's bottom edge
-            // 3pt PAST the view's bottom edge (view.bottomAnchor
-            // +3), so the visible capsule lands ~18pt above the
-            // screen bottom with a clear gap over the home
-            // indicator. iPhone bottom bar only — the iPad top
-            // bar (isPadBar branch above) and the Duo sidebar
-            // are separate layouts, untouched. Landscape follows
-            // the view's bottom edge; height still unpinned;
-            // reportBarFrame still reads the real frame (and
-            // reports 0 when the bar is hidden / sidebar active /
-            // non-phone), so --bar-clear follows on its own.
-            // Reference-aligned (user 2026-12-02 22:07
-            // 「底栏高度参考这张图」, signing-app screenshot):
-            // measured on the 1206×2622 capture (≈440×956pt,
-            // 2.74 px/pt) the floating capsule's bottom edge
-            // sits ≈23pt above the screen bottom (edge at
-            // y≈2559px; home indicator ≈9–14pt from bottom).
-            // The +3 anchor put our capsule at ≈18pt, ~5pt too
-            // low vs the reference, so the frame anchor moves
-            // up 5pt to constant −2 (frame bottom edge 2pt
-            // ABOVE the view's bottom edge) — the capsule's
-            // in-frame position is system-set, only the frame
-            // anchor moves. reportBarFrame unchanged.
-            barConstraints.append(tabBar.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -2))
-            // 26E115: on iPhone THIS UITabBar is the visible bottom
-            // bar again — the system bar with its own Liquid Glass
-            // and sliding selection capsule (see the appearance
-            // branch above). The 26E113 hand-drawn replacement bar
-            // is retired (the user ruled it "not Apple UI Liquid
-            // Glass, cannot slide"). NO height constraint is set:
-            // the bar lays out at its own intrinsic height (the
-            // 26E112 experiment of pinning it to 62pt overflowed
-            // its internal item layout and clipped the titles).
-            // Its real frame is reported to the web (reportBarFrame)
-            // so page bottom clearances follow the true bar, in
-            // portrait and landscape alike.
-        }
-        NSLayoutConstraint.activate(barConstraints)
-        // iPad custom text-only top bar (user 2026-12-05): the
-        // visible top capsule on iPad — five text labels, no icon
-        // slot (the system bar's stacked layout kept reserving one,
-        // which is what pushed the titles off-centre). Compact
-        // capsule centred at the top (user 2026-12-05: the earlier
-        // full-width capsule was too wide — the bar pins its own
-        // width to the five labels with an explicit constraint,
-        // see PadTopBarView.widthConstraint; the required cap
-        // here at the view width minus 32pt still wins in narrow
-        // split-screen windows), 10pt below the safe-area top; the
-        // system UITabBar stays created but permanently hidden on
-        // iPad, so its many existing references keep resolving.
-        // Created here — before the sub-view chrome anchors below
-        // read padBarBottomAnchor.
-        if isPadBar {
-            let bar = PadTopBarView()
-            bar.configure(titles: _titles, selected: 0)
-            bar.onSelect = { [weak self] idx in self?.padTopBarTapped(idx) }
-            bar.translatesAutoresizingMaskIntoConstraints = false
-            bar.isHidden = true // splash gate, same as tabBar above
-            view.addSubview(bar)
-            NSLayoutConstraint.activate([
-                bar.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-                bar.widthAnchor.constraint(lessThanOrEqualTo: view.widthAnchor, constant: -32),
-                bar.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 10),
-                bar.heightAnchor.constraint(equalToConstant: PadTopBarView.barHeight),
-            ])
-            padTopBar = bar
-            tabBar.isHidden = true
-        }
-        // iPhone Duo sidebar (build 63): created here, before the
-        // web view constraints below (its strip becomes safe area
-        // via additionalSafeAreaInsets — see updateSideBarLayout).
-        setupSideBar()
-
-        // Web view is full-screen on every device (build 63): iPad no
-        // longer starts below a top tab bar (that strip is gone), and
-        // iPhone keeps the full-screen web view. The bottom clearance
-        // for the floating tab bar lives in the web CSS (panels:
-        // padding-bottom 57px + safe-area), so no content is hidden
-        // behind the floating bar. The trailing edge anchors to the
-        // safe area: while the Duo sidebar owns the right edge,
-        // additionalSafeAreaInsets.right reserves its strip as safe
-        // area (see applySideBarSafeAreaInset), so web content never
-        // goes under the dock.
+        // System containers (26A18, user 2026-12-05 「全部换系统
+        // 容器」): the five tabs live in the UITabBarController
+        // built above, so the system itself places the bar —
+        // bottom on iPhone, top on iPad, side on iPhone Duo
+        // (Apple: "Raise the bar with iPhone Duo"). The
+        // hand-built standalone UITabBar, the Duo sidebar and
+        // the iPad PadTopBarView are gone; `tabBar` points at
+        // the system bar. The web page hides its own tab bar;
+        // the system bar is the only one the user sees.
+        // Web view fills the map tab's container (full-screen
+        // in that tab on every device). Its trailing edge
+        // anchors to the safe area: on a Duo the system side
+        // bar contributes its strip to the safe area, so web
+        // content never goes under the bar.
         webView.translatesAutoresizingMaskIntoConstraints = false
-        webViewTrailingToView = webView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor)
+        webViewTrailingToView = webView.trailingAnchor.constraint(equalTo: mapTabContainer.view.safeAreaLayoutGuide.trailingAnchor)
         NSLayoutConstraint.activate([
-            webView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            webView.leadingAnchor.constraint(equalTo: mapTabContainer.view.leadingAnchor),
             webViewTrailingToView,
-            webView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            webView.topAnchor.constraint(equalTo: view.topAnchor),
+            webView.bottomAnchor.constraint(equalTo: mapTabContainer.view.bottomAnchor),
+            webView.topAnchor.constraint(equalTo: mapTabContainer.view.topAnchor),
         ])
 
         // Swipe left/right on the tab bar to switch tabs (keeps the web
@@ -1739,16 +1562,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         let swipeRight = UISwipeGestureRecognizer(target: self, action: #selector(handleTabSwipe(_:)))
         swipeRight.direction = .right
         tabBar.addGestureRecognizer(swipeRight)
-        // Same swipes on the iPad custom top bar (the system bar
-        // never receives touches there — it stays hidden).
-        if let bar = padTopBar {
-            let padSwipeLeft = UISwipeGestureRecognizer(target: self, action: #selector(handleTabSwipe(_:)))
-            padSwipeLeft.direction = .left
-            bar.addGestureRecognizer(padSwipeLeft)
-            let padSwipeRight = UISwipeGestureRecognizer(target: self, action: #selector(handleTabSwipe(_:)))
-            padSwipeRight.direction = .right
-            bar.addGestureRecognizer(padSwipeRight)
-        }
 
         // Left-edge swipe-back (26D104, restored): a screen-edge pan on
         // the root view. It is DISABLED by default and enabled only
@@ -1918,7 +1731,14 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         flowRefreshButton.isHidden = true
         view.addSubview(flowRefreshButton)
         NSLayoutConstraint.activate([
-            flowRefreshButton.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -22),
+            // Anchored to the webView's trailing edge (like the map
+            // tools pill), not this view's safe area: on a Duo the
+            // system side bar insets the tab container's safe area
+            // (so the webView ends left of the bar), while this
+            // shell view's own safe area does not include the bar —
+            // the button would sit on top of it (user 2026-12-05:
+            // Duo 时间/控制栏不要和按钮打架).
+            flowRefreshButton.trailingAnchor.constraint(equalTo: webView.trailingAnchor, constant: -22),
             // top tracks the back button exactly (its top constant
             // changes when docked), so the two circles always align
             flowRefreshButton.topAnchor.constraint(equalTo: subViewBackButton.topAnchor),
@@ -2088,7 +1908,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // the system bar's real frame (26E115). Self-guarded:
         // unchanged values are not re-posted.
         reportBarFrame()
-        updateTabBarShadow() // 26H08: capsule shadow path follows the real frame.
     }
 
     // Fold/unfold (and rotation) transitions: re-pick the bar
@@ -2114,35 +1933,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         webView.backgroundColor = c
         webView.scrollView.backgroundColor = c
         webView.underPageBackgroundColor = c
-    }
-
-    // 26H08 (user 2026-11-29 "能不能做成悬浮"): a native shadow
-    // under the floating capsule so it reads as floating over the
-    // content that now scrolls beneath it. A standalone UITabBar's
-    // layer has no alpha of its own (the glass is drawn by the
-    // system's background subview), so the shadow needs an
-    // explicit path: the visible capsule's rect inside the bar
-    // frame, from the 26E119/26E121 device measurements — ~16pt
-    // in from the frame's sides, its bottom edge ~21pt above the
-    // frame's bottom edge, ~64pt tall. iPhone + iOS 26 only (the
-    // iPad top capsule keeps its clipped material look; pre-26
-    // bars are full-width strips where a capsule shadow would be
-    // wrong). The glass itself is untouched — no tint change.
-    func updateTabBarShadow() {
-        guard tabBar != nil else { return }
-        guard #available(iOS 26.0, *), UIDevice.current.userInterfaceIdiom == .phone else { return }
-        let f = tabBar.bounds
-        guard f.width > 32 else { return }
-        // Clamp to the frame (keep at least an 8pt top inset) in
-        // case a future system bar lays out shorter than measured.
-        let capsuleH = min(64, f.height - 21 - 8)
-        guard capsuleH > 40 else { return }
-        let rect = CGRect(x: 16, y: f.height - 21 - capsuleH, width: f.width - 32, height: capsuleH)
-        tabBar.layer.shadowPath = UIBezierPath(roundedRect: rect, cornerRadius: capsuleH / 2).cgPath
-        tabBar.layer.shadowColor = UIColor.black.cgColor
-        tabBar.layer.shadowOpacity = 0.16
-        tabBar.layer.shadowRadius = 14
-        tabBar.layer.shadowOffset = CGSize(width: 0, height: 6)
     }
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
@@ -2728,24 +2518,10 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             if !hidden && subChromeOpen { applySubScrollState(animated: false) }
             return
         }
-        // The bar that scroll-hides on iPad is the custom text-only
-        // top bar now (the system bar stays hidden there).
-        guard let bar = padTopBar else { return }
-        if hidden {
-            UIView.animate(withDuration: 0.25, delay: 0, options: [.curveEaseOut], animations: {
-                bar.alpha = 0
-                bar.transform = CGAffineTransform(translationX: 0, y: -12)
-            }, completion: { _ in
-                bar.isHidden = true
-            })
-        } else {
-            bar.isHidden = false
-            if subChromeOpen { applySubScrollState(animated: false) } // 26F128 H: re-assert the scroll-aware backdrop on re-show.
-            UIView.animate(withDuration: 0.25, delay: 0, options: [.curveEaseOut], animations: {
-                bar.alpha = 1
-                bar.transform = .identity
-            })
-        }
+        // The bar that scroll-hides on iPad is the system top
+        // tab bar now (26A18 system containers); the flag folds
+        // into updateSideBarLayout's visibility math.
+        updateSideBarLayout()
     }
 
     // MARK: - Native Appearance picker (user 2026-11-19)
@@ -3155,6 +2931,12 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         mapExitButton.isHidden = true
         mapExitButton.addTarget(self, action: #selector(mapExitTapped), for: .touchUpInside)
         view.addSubview(mapExitButton)
+        // 26A18: cancel-trip button (hidden unless a trip runs).
+        tripCancelButton = UIButton(type: .system)
+        tripCancelButton.translatesAutoresizingMaskIntoConstraints = false
+        tripCancelButton.isHidden = true
+        tripCancelButton.addTarget(self, action: #selector(tripCancelTapped), for: .touchUpInside)
+        view.addSubview(tripCancelButton)
         // (The temporary map-tab diagnostic readout that lived
         // here was removed in 26G137 once the user confirmed
         // the exit button renders on device.)
@@ -3169,6 +2951,14 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             mapExitButton.topAnchor.constraint(equalTo: pillTopAnchor, constant: 10),
             mapExitButton.widthAnchor.constraint(equalToConstant: 36),
             mapExitButton.heightAnchor.constraint(equalToConstant: 36),
+            // 26A18: cancel-trip capsule sits under the city pill in
+            // the same column (leading follows the pill, incl. its
+            // jump-mode shift right), 36pt tall like the tools pill
+            // on the right; on a Duo it stays on the left, clear of
+            // the system side bar and below the status-bar time.
+            tripCancelButton.leadingAnchor.constraint(equalTo: cityPill.leadingAnchor),
+            tripCancelButton.topAnchor.constraint(equalTo: cityPill.bottomAnchor, constant: 8),
+            tripCancelButton.heightAnchor.constraint(equalToConstant: 36),
             mapToolsPill.trailingAnchor.constraint(equalTo: webView.trailingAnchor, constant: -12), // The content's right edge: with the Duo sidebar active this sits just left of the sidebar; otherwise it is the screen edge (the safe area inset left it floating mid-screen on the Duo).
             mapToolsPill.topAnchor.constraint(equalTo: pillTopAnchor, constant: 10),
             mapToolsPill.heightAnchor.constraint(equalToConstant: 36),
@@ -3203,6 +2993,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // 2026-11-28 showed show=true / btnHid=false with
         // nothing on screen).
         updateMapExitButton()
+        updateTripCancelButton()
         updatePillVisibility()
     }
 
@@ -3228,6 +3019,18 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         if currentCity == "lz" { return lanzhouBlue }
         if currentCity == "hhht" { return hohhotRed }
         if currentCity == "tz" { return taizhouPurple }
+        if currentCity == "hk" { return HongKongAccent }
+        if currentCity == "xz" { return XuzhouAccent }
+        if currentCity == "xm" { return XiamenAccent }
+        if currentCity == "wuhu" { return WuhuAccent }
+        if currentCity == "wz" { return WenzhouAccent }
+        if currentCity == "wlmq" { return UrumqiAccent }
+        if currentCity == "sx" { return ShaoxingAccent }
+        if currentCity == "nb" { return NingboAccent }
+        if currentCity == "nn" { return NanningAccent }
+        if currentCity == "gy" { return GuiyangAccent }
+        if currentCity == "fs" { return FoshanAccent }
+        if currentCity == "chuzhou" { return ChuzhouAccent }
         if currentCity == "gz" { return guangzhouYellow }
         if currentCity == "nj" { return nanjingBlue }
         if currentCity == "wh" { return wuhanBlue }
@@ -3268,6 +3071,18 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         if currentCity == "lz" { return lanzhouBlueDark }
         if currentCity == "hhht" { return hohhotRedDark }
         if currentCity == "tz" { return taizhouPurpleDark }
+        if currentCity == "hk" { return HongKongAccentDark }
+        if currentCity == "xz" { return XuzhouAccentDark }
+        if currentCity == "xm" { return XiamenAccentDark }
+        if currentCity == "wuhu" { return WuhuAccentDark }
+        if currentCity == "wz" { return WenzhouAccentDark }
+        if currentCity == "wlmq" { return UrumqiAccentDark }
+        if currentCity == "sx" { return ShaoxingAccentDark }
+        if currentCity == "nb" { return NingboAccentDark }
+        if currentCity == "nn" { return NanningAccentDark }
+        if currentCity == "gy" { return GuiyangAccentDark }
+        if currentCity == "fs" { return FoshanAccentDark }
+        if currentCity == "chuzhou" { return ChuzhouAccentDark }
         if currentCity == "gz" { return guangzhouYellowDark }
         if currentCity == "nj" { return nanjingBlueDark }
         if currentCity == "wh" { return wuhanBlueDark }
@@ -3311,6 +3126,18 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         if currentCity == "lz" { return lanzhouBlue }
         if currentCity == "hhht" { return hohhotRed }
         if currentCity == "tz" { return taizhouPurple }
+        if currentCity == "hk" { return HongKongAccent }
+        if currentCity == "xz" { return XuzhouAccent }
+        if currentCity == "xm" { return XiamenAccent }
+        if currentCity == "wuhu" { return WuhuAccent }
+        if currentCity == "wz" { return WenzhouAccent }
+        if currentCity == "wlmq" { return UrumqiAccent }
+        if currentCity == "sx" { return ShaoxingAccent }
+        if currentCity == "nb" { return NingboAccent }
+        if currentCity == "nn" { return NanningAccent }
+        if currentCity == "gy" { return GuiyangAccent }
+        if currentCity == "fs" { return FoshanAccent }
+        if currentCity == "chuzhou" { return ChuzhouAccent }
         if currentCity == "gz" { return guangzhouYellowDark }
         if currentCity == "nj" { return nanjingBlue }
         if currentCity == "wh" { return wuhanBlue }
@@ -3359,6 +3186,18 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         case "lz": name = "LanzhouLogo"
         case "hhht": name = "HohhotLogo"
         case "tz": name = "TaizhouLogo"
+        case "hk": name = "HongkongLogo"
+        case "xz": name = "XuzhouLogo"
+        case "xm": name = "XiamenLogo"
+        case "wuhu": name = "WuhuLogo"
+        case "wz": name = "WenzhouLogo"
+        case "wlmq": name = "UrumqiLogo"
+        case "sx": name = "ShaoxingLogo"
+        case "nb": name = "NingboLogo"
+        case "nn": name = "NanningLogo"
+        case "gy": name = "GuiyangLogo"
+        case "fs": name = "FoshanLogo"
+        case "chuzhou": name = "ChuzhouLogo"
         case "gz": name = "GuangzhouLogo"
         case "nj": name = "NanjingLogo"
         case "wh": name = "WuhanLogo"
@@ -4427,6 +4266,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         updateCityPill()
         updateSearchPill()
         updateMapExitButton() // 26G136: keep the exit button's tint on the city accent
+        updateTripCancelButton() // 26A18: same for the cancel-trip button
         updateSideBarSelection()
         clearTransferFields()
         updateTransferTint()
@@ -4702,11 +4542,13 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         let structWasOpen = structPanelOpen
         structPanelOpen = active
         // Native Transfer page (26H08): the structure panel was
-        // raised over the native page — when it closes, drop the
-        // web view back underneath the hosting.
+        // opened from the native detail — since 26A18 (system
+        // containers) that switches to the map tab to show the
+        // web panel, so when it closes, switch back to the
+        // transfer tab (its detail state survives in the store).
         if !active, structOverNative {
             structOverNative = false
-            if transferActive { webView.isHidden = true }
+            if let idx = tabKeys.firstIndex(of: "transfer") { setWebTab(index: idx) }
         }
         // 26H06: while the structure viewer is up, its own exit
         // chevron replaces the strip back button; restore the
@@ -5539,6 +5381,10 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             guard let self = self else { return }
             self.webView.evaluateJavaScript("window.__mapCardTap && window.__mapCardTap('pin', \(self.jsStringLiteral(key)))", completionHandler: nil)
         }
+        mapCardHost.model.onClose = { [weak self] in
+            guard let self = self else { return }
+            self.webView.evaluateJavaScript("window.__mapCardTap && window.__mapCardTap('close', null)", completionHandler: nil)
+        }
         let hostVC = mapCardHost.viewController
         hostVC.view.translatesAutoresizingMaskIntoConstraints = false
         addChild(hostVC)
@@ -5552,7 +5398,11 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             hostVC.view.topAnchor.constraint(equalTo: mapCardView.topAnchor),
             hostVC.view.bottomAnchor.constraint(equalTo: mapCardView.bottomAnchor),
             mapCardView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
-            mapCardView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
+            // Trailing follows the webView (container safe area), so
+            // on a Duo the card stops left of the system side bar
+            // instead of covering its lower end (user 2026-12-05:
+            // Duo 时间/控制栏不要和按钮打架).
+            mapCardView.trailingAnchor.constraint(equalTo: webView.trailingAnchor, constant: -16),
             mapCardView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -84),
         ])
     }
@@ -6118,6 +5968,17 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // Same clearance nudge as Search: the transfer host
         // derives its capsule clearance from tabBar.isHidden.
         transferHosting?.view.setNeedsLayout()
+    }
+    // Notes editor/result page open (user 2026-12-05: 二级页
+    // 不要底栏 — the 备忘录 editor and its result page hide
+    // the bar; the gallery root keeps it). Fed by
+    // NotesHostingController from NotesStore.editing;
+    // updateSideBarLayout folds it into the bar's visibility.
+    var notesSubPageOpen = false
+    func setNotesSubPageOpen(_ open: Bool) {
+        if open == notesSubPageOpen { return }
+        notesSubPageOpen = open
+        updateSideBarLayout()
     }
     func setRouteDetailOpenNative(_ open: Bool) {
         // 26H08 (native transfer): jump mode only exists because
@@ -6803,6 +6664,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // the WEB map — hidden while the 地图 (MapKit) view
         // mode is up; the city pill (map-type menu) stays.
         mapToolsPill.isHidden = !show || mapGeoMode
+        // 26A18: the cancel-trip button shares the pills'
+        // chrome gates (its own trip-active term inside).
+        refreshTripCancelButton()
         refreshMapTopChrome()
     }
 
@@ -6922,6 +6786,58 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             btn.backgroundColor = solidCardColor()
             btn.applyAppleCorner(radius: 18)
         }
+    }
+
+    // 26A18: cancel-trip button styling — native glass capsule
+    // (iOS 26+), solid capsule below; title is just 「取消」
+    // (user 2026-12-05). Refreshed with the rest of the map
+    // chrome so the tint follows the city accent and the
+    // title follows the language.
+    func updateTripCancelButton() {
+        guard let btn = tripCancelButton else { return }
+        let title = L("native.cancel")
+        if #available(iOS 26.0, *) {
+            var config = UIButton.Configuration.glass()
+            config.title = title
+            config.baseForegroundColor = accentColor()
+            config.cornerStyle = .capsule
+            config.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 14, bottom: 6, trailing: 14)
+            btn.configuration = config
+        } else {
+            btn.setTitle(title, for: .normal)
+            btn.setTitleColor(accentColor(), for: .normal)
+            btn.backgroundColor = solidCardColor()
+            btn.applyAppleCorner(radius: 18)
+            btn.contentEdgeInsets = UIEdgeInsets(top: 6, left: 14, bottom: 6, right: 14)
+        }
+    }
+
+    // 26A18: cancel-trip button visibility — only while a trip
+    // runs and only on the line-map tab, under the same chrome
+    // gates as the other top pills (splash / What's New /
+    // privacy). Driven by the trip start/end posts
+    // (syncTripRouteToWeb) and by updatePillVisibility.
+    func refreshTripCancelButton() {
+        guard let btn = tripCancelButton else { return }
+        let show = transferStore?.tripActive == true && currentTab == "map" && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing
+        btn.isHidden = !show
+        if show {
+            // Self-healing show path, like the exit button
+            // (26G136): re-apply content at show time.
+            updateTripCancelButton()
+            view.bringSubviewToFront(btn)
+        } else {
+            btn.alpha = 1
+            btn.transform = .identity
+        }
+    }
+
+    @objc func tripCancelTapped() {
+        // Same semantics as the route-detail 退出行程 button
+        // (TransferView trip.exit): ends the trip, which
+        // clears the line-map route trace and ends the Live
+        // Activity through the trip "end" post.
+        transferStore?.exitPageTrip()
     }
 
     // Called when the web splash finishes (or the fallback timer fires):
@@ -7491,42 +7407,87 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         webView.evaluateJavaScript("window.metroApp && window.metroApp.locPermStatus('\(status)')", completionHandler: nil)
     }
 
+    // MARK: - System tab containers (26A18)
+
+    // Build the UITabBarController (5 tabs, each a
+    // UINavigationController with its bar hidden over a
+    // TabPageContainerViewController) and embed it full-bleed
+    // under the shell's overlays. Called once from viewDidLoad,
+    // before the WKWebView is created. The system bar starts
+    // hidden (splash gate); updateSideBarLayout owns its
+    // visibility from then on.
+    func setupRootTabBarController() {
+        let tbc = RootTabBarController()
+        let titles = tabTitles()
+        let images = tabImages()
+        // iPad shows TEXT ONLY tab items (user 2026-12-03
+        // "iPad顶栏仅显示文字不显示图标"): the pad items carry
+        // no image, so the system top bar renders titles alone.
+        let padTextOnly = UIDevice.current.userInterfaceIdiom == .pad
+        var navs: [UINavigationController] = []
+        var containers: [TabPageContainerViewController] = []
+        for i in 0..<tabKeys.count {
+            let container = TabPageContainerViewController()
+            let nav = UINavigationController(rootViewController: container)
+            nav.setNavigationBarHidden(true, animated: false)
+            nav.tabBarItem = UITabBarItem(title: titles[i], image: padTextOnly ? nil : tabBarItemImage(images[i]), tag: i)
+            containers.append(container)
+            navs.append(nav)
+        }
+        tbc.viewControllers = navs
+        tbc.selectedIndex = 0 // default tab is transfer (26E126, user 2026-11-24)
+        tbc.delegate = self
+        tbc.containers = containers
+        addChild(tbc)
+        tbc.view.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(tbc.view)
+        NSLayoutConstraint.activate([
+            tbc.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            tbc.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            tbc.view.topAnchor.constraint(equalTo: view.topAnchor),
+            tbc.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+        ])
+        tbc.didMove(toParent: self)
+        rootTabBarController = tbc
+        mapTabContainer = containers[tabKeys.firstIndex(of: "map") ?? 1]
+        tabBar = tbc.tabBar
+        tabBar.isHidden = true // splash gate
+    }
+
+    // Embed a native tab page (hosting controller) into its
+    // tab's container. Pages stay embedded for the app's life
+    // (26A18 system containers) — tab switches show/hide them
+    // through the tab controller, not add/remove.
+    func embedNativeHost(_ host: UIViewController, tabKey: String) {
+        guard let idx = tabKeys.firstIndex(of: tabKey),
+              let tbc = rootTabBarController, idx < tbc.containers.count else { return }
+        tbc.containers[idx].embed(host)
+    }
+
     // MARK: - Native tab bar -> web page
 
-    func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) {
-        setWebTab(index: item.tag)
+    func tabBarController(_ tabBarController: UITabBarController, didSelect viewController: UIViewController) {
+        setWebTab(index: tabBarController.selectedIndex)
     }
 
-    // Keep every bar's selection in sync: the system UITabBar
-    // (visible on iPhone, hidden placeholder on iPad) and the iPad
-    // custom top bar. Every programmatic selection change goes
-    // through here.
+    // Keep the system bar's selection in sync with programmatic
+    // tab changes. (Setting selectedIndex does not fire the
+    // delegate, so callers still run setWebTab themselves —
+    // the same pattern the standalone bar used.)
     func syncTabSelection(_ idx: Int) {
-        tabBar.selectedItem = tabBar.items?[idx]
-        padTopBar?.setSelected(idx)
+        rootTabBarController?.selectedIndex = idx
     }
 
-    // Tapping the iPad custom top bar switches tabs exactly like
-    // tapping a system tab bar item (same setWebTab path).
-    func padTopBarTapped(_ idx: Int) {
-        guard idx >= 0 && idx < tabKeys.count else { return }
-        syncTabSelection(idx)
-        setWebTab(index: idx)
-    }
-
-    // Bring the visible bar(s) above freshly presented native
-    // pages: the system bar everywhere, plus the custom top bar
-    // on iPad and the Duo sidebar on a wide iPhone (the sidebar
-    // was missing here — a freshly presented native page could
-    // cover the dock, 2026-12-05).
+    // Retired with the standalone bar (26A18): native pages no
+    // longer stack over the bar — they live inside the tab
+    // controller, under it. Kept as a no-op for the many
+    // existing call sites.
     func bringTabBarToFront() {
-        view.bringSubviewToFront(tabBar)
-        if let bar = padTopBar { view.bringSubviewToFront(bar) }
-        if sideBar != nil { view.bringSubviewToFront(sideBar) }
     }
 
     func setWebTab(index: Int) {
         guard index >= 0 && index < tabKeys.count else { return }
+        rootTabBarController?.selectedIndex = index
         let key = tabKeys[index]
         // Leaving the Settings tab: take the native Settings page down
         // first so the web view is visible again before it switches.
@@ -7615,162 +7576,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             syncTabSelection(next)
             setWebTab(index: next)
         }
-    }
-
-    // MARK: - iPhone Duo sidebar (build 63)
-
-    // The sidebar is a vertical floating glass capsule on the right
-    // edge, ~half the screen tall and bottom-aligned per the effect
-    // image (user 2026-12-05 "按这个做原生的 高度不变"), with the
-    // same 5 tabs in the same order as the bottom tab bar
-    // (transfer, map, stations, notes, more), ICONS ONLY — no labels
-    // (user 2026-12-05 effect image: "侧边栏按这个效果做 一切原生";
-    // the build-63 icon-above-label version is replaced). The
-    // selected item is the native prominent-glass circle
-    // (26A17; below iOS 26, a system-blue icon on a grey
-    // circle); unselected icons are label-coloured (black in
-    // light mode, white in dark). It
-    // appears on a Duo unfolded AND folded (see sideBarShouldShow);
-    // iPad keeps its top bar and a slab iPhone the bottom floating
-    // tab bar. Content is never covered: while the sidebar
-    // owns the right edge (sideBarVisible) that side is a native
-    // safe area (additionalSafeAreaInsets.right, see
-    // applySideBarSafeAreaInset) and the web view / native hosts
-    // anchor their trailing edge to the safe area, so nothing
-    // shows under the dock; a sub-page hides the bar and releases
-    // the edge (updateSideBarLayout).
-    func setupSideBar() {
-        sideBar = UIView()
-        sideBar.translatesAutoresizingMaskIntoConstraints = false
-        sideBar.applyAppleCorner(radius: 30)
-        sideBar.clipsToBounds = true
-        sideBar.isHidden = true
-        view.addSubview(sideBar)
-
-        // Native glass capsule (26A17, user 2026-12-05 「Duo 的栏
-        // 也改成原生的」): on iOS 26+ the capsule is the system's
-        // own untinted UIGlassEffect shaped by cornerConfiguration
-        // (applyAppleCorner) — no slider tint, no hand-drawn
-        // material. Below iOS 26 it keeps the frosted material
-        // fallback. The buttons inside stay PLAIN — not glass() —
-        // or the glass would stack twice (the build-50
-        // double-glass bug the user rejected: "为啥有玻璃重复");
-        // the selected item takes the native prominent-glass
-        // circle instead of the hand-drawn grey circle (see
-        // sideBarButtonConfig).
-        if #available(iOS 26.0, *) {
-            sideBarEffectView = UIVisualEffectView(effect: UIGlassEffect(style: .regular))
-            sideBarEffectView.applyAppleCorner(radius: 30)
-        } else {
-            sideBarEffectView = makeGlassEffectView()
-        }
-        sideBarEffectView.translatesAutoresizingMaskIntoConstraints = false
-        sideBar.addSubview(sideBarEffectView)
-        NSLayoutConstraint.activate([
-            sideBarEffectView.leadingAnchor.constraint(equalTo: sideBar.leadingAnchor),
-            sideBarEffectView.trailingAnchor.constraint(equalTo: sideBar.trailingAnchor),
-            sideBarEffectView.topAnchor.constraint(equalTo: sideBar.topAnchor),
-            sideBarEffectView.bottomAnchor.constraint(equalTo: sideBar.bottomAnchor),
-        ])
-
-        let stack = UIStackView()
-        stack.axis = .vertical
-        stack.spacing = 4 // minimum gap; equalSpacing grows the gaps
-        stack.alignment = .fill
-        // The capsule is ~half the screen tall (effect image), taller
-        // than the 5 fixed 48pt buttons: equalSpacing keeps the
-        // buttons 48x48 (true-circle selected background) and spreads
-        // the extra height as even gaps between the icons.
-        stack.distribution = .equalSpacing
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        sideBarEffectView.contentView.addSubview(stack)
-        NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: sideBarEffectView.contentView.leadingAnchor, constant: 6),
-            stack.trailingAnchor.constraint(equalTo: sideBarEffectView.contentView.trailingAnchor, constant: -6),
-            stack.topAnchor.constraint(equalTo: sideBarEffectView.contentView.topAnchor, constant: 10),
-            stack.bottomAnchor.constraint(equalTo: sideBarEffectView.contentView.bottomAnchor, constant: -10),
-        ])
-
-        let images = tabImages()
-        for i in 0..<tabKeys.count {
-            let btn = UIButton(type: .system)
-            btn.tag = i
-            // Tints the selected item's prominent glass (26A17);
-            // plain unselected configs pin their own foreground.
-            btn.tintColor = .systemBlue
-            btn.configuration = sideBarButtonConfig(image: images[i], selected: i == 1)
-            btn.addTarget(self, action: #selector(sideBarButtonTapped(_:)), for: .touchUpInside)
-            btn.translatesAutoresizingMaskIntoConstraints = false
-            // 48x48: capsule 60 wide minus the 6pt side insets —
-            // square, so the selected background (cornerRadius 24)
-            // is a true circle.
-            btn.heightAnchor.constraint(equalToConstant: 48).isActive = true
-            stack.addArrangedSubview(btn)
-            sideBarButtons.append(btn)
-        }
-
-        // Height & position per the effect image (user 2026-12-05
-        // "按这个做原生的 高度不变", confirmed: ~half the screen
-        // tall, toward the bottom): the capsule's bottom sits 12pt
-        // above the safe area's bottom edge and its height is half
-        // the view's height. The half-height constraint is
-        // defaultHigh so the content minimum (5x48pt buttons + gaps
-        // + insets = 276pt) wins on short screens (landscape, where
-        // half the height is under 276pt) instead of squeezing the
-        // icons.
-        let halfHeight = sideBar.heightAnchor.constraint(equalTo: view.heightAnchor, multiplier: 0.5)
-        halfHeight.priority = .defaultHigh
-        NSLayoutConstraint.activate([
-            sideBar.widthAnchor.constraint(equalToConstant: 60),
-            sideBar.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -12), // Real screen edge, NOT the safe area: on the unfolded Duo the safe area's trailing inset is huge and left a ~20% black strip with the sidebar floating at its inner edge (user 2026-11-21).
-            sideBar.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -12),
-            halfHeight,
-        ])
-    }
-
-    // Sidebar button: icon only, no label (effect image, user
-    // 2026-12-05). Native selection (26A17, user 2026-12-05
-    // 「Duo 的栏也改成原生的」): on iOS 26+ the selected item is
-    // the system's prominent-glass circle (tinted by the button's
-    // system-blue tintColor, glyph in the prominent foreground),
-    // unselected items stay plain label-coloured glyphs on the
-    // capsule's glass — the same selected/unselected language as
-    // the stock tab bar. Below iOS 26 the previous look stays:
-    // system-blue icon on a hand-drawn grey circle.
-    func sideBarButtonConfig(image: UIImage?, selected: Bool) -> UIButton.Configuration {
-        // Semibold since 26E110 (medium before): the sidebar shares
-        // tabImages(), whose glyphs are now solid (.fill variants /
-        // solid PNG); semibold keeps the two stroke-based glyphs
-        // (transfer arrows, magnifier — no .fill variant exists) in
-        // the same solid family here too. 24pt (was 22 with the
-        // label under it): icon-only buttons read larger, matching
-        // the effect image.
-        let symbolCfg = UIImage.SymbolConfiguration(pointSize: 24, weight: .semibold)
-        if #available(iOS 26.0, *), selected {
-            var cfg = UIButton.Configuration.prominentGlass()
-            cfg.image = image
-            cfg.contentInsets = .zero
-            cfg.cornerStyle = .capsule // 48x48 button — a true circle
-            cfg.preferredSymbolConfigurationForImage = symbolCfg
-            return cfg
-        }
-        var cfg = UIButton.Configuration.plain()
-        cfg.image = image
-        cfg.contentInsets = .zero
-        cfg.preferredSymbolConfigurationForImage = symbolCfg
-        if #available(iOS 26.0, *) {
-            cfg.baseForegroundColor = .label
-            var bg = UIBackgroundConfiguration.clear()
-            bg.backgroundColor = .clear
-            cfg.background = bg
-        } else {
-            cfg.baseForegroundColor = selected ? .systemBlue : .label
-            var bg = UIBackgroundConfiguration.clear()
-            bg.backgroundColor = selected ? .systemGray5 : .clear
-            bg.cornerRadius = 24 // the button is 48x48 — a true circle
-            cfg.background = bg
-        }
-        return cfg
     }
 
     // Root background colour: matches the CURRENT TAB's web page
@@ -7895,227 +7700,50 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         }
     }
 
-    // Sidebar = iPhone Duo, unfolded AND folded (user 2026-12-05:
-    // "Duo 折叠形式也改成这样——折叠时同样显示右侧侧边栏、不要
-    // 底栏"; supersedes the 2026-11-22 unfolded-only ruling for the
-    // Duo itself — a slab iPhone still keeps the floating BOTTOM
-    // tab bar in both orientations). The unfolded canvas is the
-    // only size signal that separates a Duo from a slab phone: the
-    // 600pt threshold assumed a ~690pt-wide inner display; measured
-    // from the user's 2026-12-05 Duo screenshot (the 48pt search
-    // button spans 97px → ~2.02px/pt → the 1019x1448px shot is
-    // ~510x724pt) the unfolded inner display's smaller dimension is
-    // ~510pt, so >= 600 failed in BOTH orientations and fullscreen
-    // unfolded showed no dock (user 2026-12-05 "iPhone duo全屏没有
-    // dock栏"). 480pt sits between the Duo (~510pt) and every slab
-    // iPhone / the folded Duo's outer display (smaller dimension
-    // <= 440pt: portrait width, landscape height). A regular/
-    // regular size class on a phone idiom is the same tablet-like
-    // canvas signal (slab iPhones are never wR+hR: portrait wC,
-    // landscape wR+hC at most) and counts too. Seeing the unfolded
-    // canvas latches duoDeviceKnown (persisted): the folded outer
-    // display then uses the sidebar as well, while a slab iPhone —
-    // which never reaches the unfolded canvas — never latches and
-    // keeps the bottom bar. iPad never gets the sidebar — it keeps
-    // its top tab bar.
-    //
-    // Folded cold start (user 2026-12-05 16:59 screenshot): the
-    // latch above needs one unfolded sighting, so a fresh install
-    // (or cleared defaults) cold-started FOLDED showed the bottom
-    // bar. The folded form runs in a window that does NOT fill
-    // the screen — a system side strip (clock / battery) sits
-    // beside the app — and reserves a large trailing safe-area
-    // inset in portrait. Neither happens on a slab iPhone: its
-    // window always fills the screen (sorted-dimension compare,
-    // so rotation cannot false-fire) and its portrait side
-    // insets are 0. Either signal latches the device as a Duo,
-    // so the folded form shows the sidebar from the first
-    // launch; the unfolded sighting remains as the fallback.
-    // The window check needs the view in a window (bounds are
-    // placeholder-sized before that); the splash gate covers
-    // the first layout pass where the latch lands.
-    func sideBarShouldShow() -> Bool {
-        if UIDevice.current.userInterfaceIdiom != .phone { return false }
-        let unfolded = (traitCollection.horizontalSizeClass == .regular && traitCollection.verticalSizeClass == .regular)
-            || (view.bounds.width >= 480 && view.bounds.height >= 480)
-        if unfolded {
-            if !duoDeviceKnown { duoDeviceKnown = true }
-            return true
-        }
-        if duoDeviceKnown { return true }
-        if view.window != nil {
-            let screen = view.window?.windowScene?.screen ?? UIScreen.main
-            let w = view.bounds.size, s = screen.bounds.size
-            let wMin = min(w.width, w.height), wMax = max(w.width, w.height)
-            let sMin = min(s.width, s.height), sMax = max(s.width, s.height)
-            if sMin - wMin > 8 || sMax - wMax > 8 {
-                duoDeviceKnown = true
-                return true
-            }
-            if w.height > w.width {
-                let systemRight = view.safeAreaInsets.right - additionalSafeAreaInsets.right
-                if systemRight > 40 {
-                    duoDeviceKnown = true
-                    return true
-                }
-            }
-        }
-        return false
-    }
-
-    // Switch between sidebar (wide iPhone) and bottom tab bar
-    // (narrow / iPad). Idempotent: constraint toggling only runs when
-    // the sidebar's edge ownership actually changes; visibility is
-    // re-asserted every time (it also follows the splash gate, same
-    // as the tab bar).
+    // System tab bar visibility (26A18 system containers —
+    // replaces the Duo sidebar / iPad top bar / standalone bar
+    // switching this function used to do; the name stays for
+    // the many existing call sites). The system places the
+    // bar (bottom iPhone / top iPad / side Duo); this only
+    // decides hidden vs shown:
+    //  * splash / What's New gates hide it;
+    //  * secondary pages hide it (user 2026-12-05: 点进二级
+    //    页面都不要底栏) — Settings/Search sub-pages, the
+    //    transfer city picker, the Notes editor/result page;
+    //  * the route-detail page KEEPS it (user 2026-12-05:
+    //    唯独路线详情页保留底栏) — only the detail→map jump
+    //    mode hides it;
+    //  * iPad scroll-down chrome hide (setTopChromeHidden).
+    // A sub-page flag only hides the bar while its own tab is
+    // current, so leaving the tab always restores the bar.
     func updateSideBarLayout() {
-        guard sideBar != nil else { return }
-        let show = sideBarShouldShow()
-        sideBarActive = show
-        // One bar system on every device (26E115): the system
-        // UITabBar is the visible bar (bottom on iPhone, top
-        // capsule on iPad); the Duo sidebar replaces it on a wide
-        // iPhone, and the splash gate hides both.
-        // 26F131 E (user 2026-11-26 "这个界面不显示底栏") hid the
-        // iPhone bottom tab bar on the route-detail page.
-        // 26H08 REVERSED for the detail page itself (user
-        // 2026-11-29 "加入原生滑动底栏", clarified: the route-
-        // detail sub-page shows the same floating capsule bar as
-        // the home tabs — 5 tabs, current highlighted, tappable;
-        // reportBarFrame then posts the real clearance so the
-        // web's --bar-clear gives the detail scroll its capsule
-        // clearance). The back button + title strip are
-        // untouched (setSubChromeVisible owns them).
-        // 26G134 KEPT for jump mode (detail → map): the detail is
-        // still open underneath and the user ruled the missing
-        // bar in jump mode is correct — without the mapJumpMode
-        // term the bar's state was stale-true from the detail
-        // page and flipped visible on the next layout/trait pass
-        // (user: "截图之后出现底栏"). The iPad top capsule is
-        // untouched; the Duo sidebar follows the same hide rules
-        // since 2026-12-05 (see ownsEdge below).
-        let detailHidesBar = routeDetailOpenNative && mapJumpMode && UIDevice.current.userInterfaceIdiom == .phone
-        // 26H08 (user 2026-11-30): a pushed Settings sub-page
-        // hides the iPhone floating bar; the Settings home
-        // keeps it (see setSettingsSubPageOpen).
-        let settingsHidesBar = settingsSubPageOpen && UIDevice.current.userInterfaceIdiom == .phone
-        // Search sub-pages (line stations / station detail)
-        // hide the iPhone floating bar the same way; the
-        // search root keeps it (see setSearchSubPageOpen).
-        let searchHidesBar = searchSubPageOpen && UIDevice.current.userInterfaceIdiom == .phone
-        // The transfer city picker hides the iPhone floating
-        // bar the same way; the transfer root keeps it (see
-        // setTransferCityPickerOpen).
-        let transferPickerHidesBar = transferCityPickerOpen && UIDevice.current.userInterfaceIdiom == .phone
-        if UIDevice.current.userInterfaceIdiom == .pad {
-            // iPad: the visible bar is the custom text-only top bar;
-            // the system UITabBar stays hidden (geometry placeholder
-            // only). Sub-page hiding follows the iPhone rule (user
-            // 2026-12-05 "iPad 进入二级菜单同样不显示顶栏"): a
-            // pushed Settings/Search sub-page (and the transfer
-            // city picker) hides the top bar; route detail keeps
-            // it. (The scroll-down hide in setTopChromeHidden is a
-            // separate writer, same as before.)
-            tabBar.isHidden = true
-            padTopBar?.isHidden = show || splashShowing || whatsNewShowing || settingsSubPageOpen || searchSubPageOpen || transferCityPickerOpen
-        } else {
-            tabBar.isHidden = show || splashShowing || whatsNewShowing || detailHidesBar || settingsHidesBar || searchHidesBar || transferPickerHidesBar
-        }
-        // Duo sidebar (user 2026-12-05): the sidebar follows the
-        // iPhone bottom bar's hide rules — a pushed Settings/Search
-        // sub-page, the transfer city picker and route-detail map
-        // jump hide it; route detail itself keeps it. While it owns
-        // the edge, that side is a native safe area
-        // (applySideBarSafeAreaInset): the web view and the native
-        // hosts anchor their trailing edge to the safe area, so no
-        // content or button goes under the dock. While hidden by a
-        // sub-page the safe-area inset returns to the system's and
-        // content reclaims the strip (hosts rebuild constraints in
-        // viewDidLayoutSubviews; nudged here so the reclaim is
-        // immediate). Splash/whatsnew hide the bar without
-        // releasing the edge (no reflow on dismiss).
-        let ownsEdge = show && !detailHidesBar && !settingsHidesBar && !searchHidesBar && !transferPickerHidesBar
-        if ownsEdge != sideBarVisible {
-            sideBarVisible = ownsEdge
-            settingsHosting?.view.setNeedsLayout()
-            stationsSearchHosting?.view.setNeedsLayout()
-            transferHosting?.view.setNeedsLayout()
-            notesHosting?.view.setNeedsLayout()
-            realMapHosting?.view.setNeedsLayout()
-            timetableHosting?.view.setNeedsLayout()
-        }
-        applySideBarSafeAreaInset()
-        sideBar.isHidden = !ownsEdge || splashShowing || whatsNewShowing
-        // Never bar-less on a tab root (user 2026-12-05 17:00:
-        // after unfolding, NEITHER bar showed). The visibility
-        // math above already ties the two bars together, so a
-        // bar-less root can only come from the sidebar losing
-        // z-order to a hosting view added after the last
-        // bringTabBarToFront, or from a stale pass across a
-        // fold/unfold transition. Keep the chosen sidebar
-        // frontmost whenever it is on, and as a final
-        // consistency net force the chosen bar back on if both
-        // ended up hidden outside an intended sub-page hide.
-        if !sideBar.isHidden {
-            view.bringSubviewToFront(sideBar)
-        }
-        if UIDevice.current.userInterfaceIdiom == .phone && !splashShowing && !whatsNewShowing
-            && !detailHidesBar && !settingsHidesBar && !searchHidesBar && !transferPickerHidesBar
-            && tabBar.isHidden && sideBar.isHidden {
-            if show {
-                sideBar.isHidden = false
-                view.bringSubviewToFront(sideBar)
-            } else {
-                tabBar.isHidden = false
-            }
-        }
-        updateSideBarSelection()
+        guard tabBar != nil else { return }
+        let detailHidesBar = routeDetailOpenNative && mapJumpMode
+        let settingsHidesBar = settingsSubPageOpen && currentTab == "more"
+        let searchHidesBar = searchSubPageOpen && currentTab == "stations"
+        let transferPickerHidesBar = transferCityPickerOpen && currentTab == "transfer"
+        let notesHidesBar = notesSubPageOpen && currentTab == "notes"
+        let padChromeHidesBar = UIDevice.current.userInterfaceIdiom == .pad && topChromeHidden
+        tabBar.isHidden = splashShowing || whatsNewShowing || detailHidesBar || settingsHidesBar || searchHidesBar || transferPickerHidesBar || notesHidesBar || padChromeHidesBar
         reportBarFrame()
     }
 
-    // The Duo sidebar's right-edge strip as a native safe area
-    // (user 2026-12-05 "按Apple UI原生的将那一侧设为安全区不显示
-    // 内容"): while the sidebar owns the edge (sideBarVisible),
-    // additionalSafeAreaInsets.right makes the TOTAL right safe
-    // inset equal the strip (sideBarSafeAreaStrip), whatever the
-    // system's own inset is on this device — the unfolded Duo was
-    // seen reporting a large trailing inset (2026-11-21), and
-    // additional insets ADD to the system's, so the additional
-    // part is strip minus the system part (recovered as total
-    // minus the current additional). The web view and the native
-    // hosts anchor their trailing edge to the safe area, so no
-    // content or button ever goes under the dock; a sub-page
-    // releases the edge (sideBarVisible false) and the additional
-    // inset returns to zero. Guarded by value so layout passes
-    // that re-enter here (rotation, fold/unfold) cannot loop.
-    func applySideBarSafeAreaInset() {
-        let systemRight = view.safeAreaInsets.right - additionalSafeAreaInsets.right
-        let target: CGFloat = sideBarVisible ? max(0, sideBarSafeAreaStrip - systemRight) : 0
-        if abs(additionalSafeAreaInsets.right - target) > 0.5 {
-            additionalSafeAreaInsets.right = target
-        }
-    }
-
-    // Report the system tab bar's REAL frame to the web (26E115):
-    // the page's bottom clearances (the Settings home-lock bottom
-    // padding, the timetable panel's bottom inset and its
-    // background extension) are driven by a --bar-clear CSS
-    // variable, so they must follow the bar the system actually
-    // laid out — its height is intrinsic (never pinned) and
-    // differs between portrait and landscape. The reported value
-    // is the distance from the screen's bottom edge to the bar's
-    // top edge; it is 0 whenever no bottom bar is on screen (iPad
-    // top bar, Duo sidebar, splash), where the page's own iPad /
-    // sidebar rules own the clearances. Called from
-    // viewDidLayoutSubviews (every layout pass), updateSideBarLayout
-    // (visibility flips) and didFinish (fresh page); unchanged
-    // values are not re-posted.
+    // Report the system tab bar's REAL frame to the web
+    // (26E115): the page's bottom clearances are driven by a
+    // --bar-clear CSS variable, so they must follow the bar
+    // the system actually laid out. The reported value is the
+    // distance from the screen's bottom edge to the bar's top
+    // edge, and only for a horizontal bottom bar — 0 on iPad
+    // (top bar), on a Duo (side bar), while hidden, and during
+    // the splash. Called from viewDidLayoutSubviews,
+    // updateSideBarLayout and didFinish; unchanged values are
+    // not re-posted.
     func reportBarFrame() {
         guard tabBar != nil, webView != nil else { return }
         var clearance: CGFloat = 0
-        if UIDevice.current.userInterfaceIdiom == .phone && !sideBarActive && !tabBar.isHidden {
-            let f = tabBar.frame
-            if f.height > 0 && f.minY > 0 {
+        if !tabBar.isHidden {
+            let f = tabBar.convert(tabBar.bounds, to: view)
+            if f.width > f.height && f.minY > view.bounds.height / 2 {
                 clearance = max(0, view.bounds.height - f.minY)
             }
         }
@@ -8125,27 +7753,10 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         webView.evaluateJavaScript("window._metroBarClearance = \(v); if (window.metroApp && window.metroApp.setBarClearance) { window.metroApp.setBarClearance(\(v)); }", completionHandler: nil)
     }
 
-    // Keep the sidebar's selected highlight in sync with currentTab.
-    // Called by updateSideBarLayout, setWebTab, the tabChanged
-    // handler and refreshCityUI.
+    // Retired with the Duo sidebar (26A18): the system bar
+    // tracks selection itself. Kept as a no-op for existing
+    // call sites.
     func updateSideBarSelection() {
-        guard !sideBarButtons.isEmpty else { return }
-        let idx = tabKeys.firstIndex(of: currentTab) ?? 1
-        let images = tabImages()
-        for (i, btn) in sideBarButtons.enumerated() {
-            btn.configuration = sideBarButtonConfig(image: images[i], selected: i == idx)
-        }
-    }
-
-    // Tapping a sidebar item switches tabs exactly like tapping the
-    // bottom tab bar item (same setWebTab path); the hidden tab bar's
-    // selectedItem is kept in sync so folding back to narrow shows
-    // the right tab selected.
-    @objc func sideBarButtonTapped(_ sender: UIButton) {
-        let idx = sender.tag
-        guard idx >= 0 && idx < tabKeys.count else { return }
-        syncTabSelection(idx)
-        setWebTab(index: idx)
     }
 
     // MARK: - Live Activity (build 65)
@@ -8408,6 +8019,13 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
                 presentNativeTransfer(webInitiated: true)
             } else if tab == "stations" {
                 presentNativeStationsSearch()
+            } else if tab == "more" {
+                // System containers (26A18): the selection sync
+                // below now really switches pages, so a
+                // web-initiated entry must embed the page too.
+                presentNativeSettings()
+            } else if tab == "notes" {
+                presentNativeNotes()
             } else if tab == "map" && mapGeoMode && !mapJumpMode {
                 // Web-initiated entry to the map tab (e.g.
                 // closeStations) with 地图 mode remembered.
@@ -9239,195 +8857,6 @@ final class PhoneTabBarView: UIView {
             buttons[i].frame = CGRect(x: cellX, y: 0, width: cellW, height: bounds.height)
             iconViews[i].frame = CGRect(x: cellX + (cellW - iconSide) / 2, y: 10, width: iconSide, height: iconSide)
             titleLabels[i].frame = CGRect(x: cellX, y: 42, width: cellW, height: 14)
-        }
-    }
-}
-
-// MARK: - iPad text-only top bar (user 2026-12-05)
-//
-// Custom replacement for the iPad top UITabBar capsule: five text
-// labels （乘车/线路图/搜索/备忘录/设置， following the app language),
-// NO icon slot — the system bar's stacked layout kept reserving
-// one above the title, which is what pushed the titles off-centre
-// (user 2026-12-04 "iPad顶栏是什么bug", then "iPad 只保留文字上面
-// 的图标不要 顶栏重新做"). Every frame is computed from the 50pt
-// height in layoutSubviews: each label fills its cell's full
-// height, so the text is vertically centred by construction.
-// Selected: system-blue medium text over a sliding light-grey
-// pill (translucent white in dark mode) — the same selection look
-// the system capsule had. Unselected: .secondaryLabel grey.
-// Body: Liquid Glass (UIGlassEffect .regular) on iOS 26+, system
-// material blur below. iPad only — iPhone keeps the system bottom
-// UITabBar, untouched.
-final class PadTopBarView: UIView {
-    static let barHeight: CGFloat = 50
-    var onSelect: ((Int) -> Void)?
-    private(set) var selectedIndex: Int = 0
-
-    private var titles: [String] = []
-    private let glassView: UIVisualEffectView
-    private let pillView = UIView()
-    private var buttons: [UIButton] = []
-    private var titleLabels: [UILabel] = []
-    // Explicit width pin (see preferredBarWidth). .defaultHigh
-    // so the creation-site required cap (window width − 32pt)
-    // still wins in narrow split-screen windows.
-    private var widthConstraint: NSLayoutConstraint!
-
-    override init(frame: CGRect) {
-        if #available(iOS 26.0, *) {
-            glassView = UIVisualEffectView(effect: UIGlassEffect(style: .regular))
-        } else {
-            glassView = UIVisualEffectView(effect: UIBlurEffect(style: .systemMaterial))
-        }
-        super.init(frame: frame)
-        backgroundColor = .clear
-        // Native bar (26A17, user 2026-12-05 「iPad 顶栏也改成
-        // 原生的」): the glass is the system's own untinted
-        // UIGlassEffect shaped by cornerConfiguration
-        // (applyAppleCorner) — the hand-drawn shadow and border
-        // are gone; the system glass carries its own depth and
-        // edge. Form and width are unchanged (compact centred
-        // capsule, see preferredBarWidth).
-        glassView.applyAppleCorner(radius: Self.barHeight / 2)
-        glassView.clipsToBounds = true
-        addSubview(glassView)
-        // Selection pill: native glass capsule on iOS 26+ (the
-        // stock tab bar's sliding selection language); below
-        // iOS 26 the previous solid pill stays.
-        if #available(iOS 26.0, *) {
-            pillView.backgroundColor = .clear
-            let pillGlass = UIVisualEffectView(effect: UIGlassEffect(style: .regular))
-            pillGlass.applyAppleCorner(radius: (Self.barHeight - 12) / 2)
-            pillGlass.clipsToBounds = true
-            pillGlass.isUserInteractionEnabled = false
-            pillGlass.translatesAutoresizingMaskIntoConstraints = false
-            pillView.addSubview(pillGlass)
-            NSLayoutConstraint.activate([
-                pillGlass.leadingAnchor.constraint(equalTo: pillView.leadingAnchor),
-                pillGlass.trailingAnchor.constraint(equalTo: pillView.trailingAnchor),
-                pillGlass.topAnchor.constraint(equalTo: pillView.topAnchor),
-                pillGlass.bottomAnchor.constraint(equalTo: pillView.bottomAnchor),
-            ])
-        } else {
-            pillView.layer.cornerRadius = (Self.barHeight - 12) / 2
-            pillView.backgroundColor = UIColor(dynamicProvider: { traits in
-                traits.userInterfaceStyle == .dark
-                    ? UIColor(white: 1, alpha: 0.16)
-                    : UIColor.systemGray5
-            })
-        }
-        addSubview(pillView)
-        widthConstraint = widthAnchor.constraint(equalToConstant: 240)
-        widthConstraint.priority = .defaultHigh
-        widthConstraint.isActive = true
-    }
-
-    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-
-    // Compact width (user 2026-12-05): equal cells sized to the
-    // widest title (measured in the selected medium font, so
-    // selection changes never resize the bar) plus 28pt of cell
-    // padding. Applied through the explicit widthConstraint
-    // (.defaultHigh) rather than content hugging alone — the
-    // 26A14 device build still rendered the bar full-width, so
-    // the width is now pinned directly; the creation-site
-    // required cap (window width − 32pt) still wins in narrow
-    // split-screen windows.
-    private var preferredBarWidth: CGFloat {
-        guard !titles.isEmpty else { return 240 }
-        let font = UIFont.systemFont(ofSize: 14, weight: .medium)
-        let widest = titles.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
-        let cellW = ceil(widest) + 28
-        return cellW * CGFloat(titles.count)
-    }
-
-    override var intrinsicContentSize: CGSize {
-        CGSize(width: preferredBarWidth, height: Self.barHeight)
-    }
-
-    func configure(titles: [String], selected: Int) {
-        self.titles = titles
-        selectedIndex = selected
-        for b in buttons { b.removeFromSuperview() }
-        buttons = []
-        titleLabels = []
-        for i in titles.indices {
-            let btn = UIButton(type: .custom)
-            btn.tag = i
-            btn.addTarget(self, action: #selector(cellTapped(_:)), for: .touchUpInside)
-            addSubview(btn)
-            buttons.append(btn)
-            let lb = UILabel()
-            lb.textAlignment = .center
-            // Narrow split-screen windows cap the bar width below
-            // its intrinsic size; shrink the text a little instead
-            // of truncating it.
-            lb.adjustsFontSizeToFitWidth = true
-            lb.minimumScaleFactor = 0.8
-            lb.isUserInteractionEnabled = false
-            addSubview(lb)
-            titleLabels.append(lb)
-        }
-        applyContent()
-        widthConstraint.constant = preferredBarWidth
-        invalidateIntrinsicContentSize()
-        setNeedsLayout()
-    }
-
-    func reloadTitles(_ titles: [String]) {
-        self.titles = titles
-        applyContent()
-        widthConstraint.constant = preferredBarWidth
-        invalidateIntrinsicContentSize()
-    }
-
-    func setSelected(_ idx: Int) {
-        guard idx >= 0 && idx < titles.count else { return }
-        let changed = idx != selectedIndex
-        selectedIndex = idx
-        applyContent()
-        if changed && bounds.width > 0 {
-            UIView.animate(withDuration: 0.22) { self.layoutPill() }
-        } else {
-            layoutPill()
-        }
-    }
-
-    private func applyContent() {
-        for i in titles.indices {
-            let selected = i == selectedIndex
-            titleLabels[i].text = titles[i]
-            titleLabels[i].font = selected
-                ? .systemFont(ofSize: 14, weight: .medium)
-                : .systemFont(ofSize: 14)
-            titleLabels[i].textColor = selected ? .systemBlue : .secondaryLabel
-        }
-    }
-
-    @objc private func cellTapped(_ sender: UIButton) {
-        onSelect?(sender.tag)
-    }
-
-    private func layoutPill() {
-        guard !titles.isEmpty, bounds.width > 0 else { return }
-        let cellW = bounds.width / CGFloat(titles.count)
-        pillView.frame = CGRect(x: CGFloat(selectedIndex) * cellW + 4, y: 6, width: cellW - 8, height: bounds.height - 12)
-    }
-
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        glassView.frame = bounds
-        layoutPill()
-        guard !titles.isEmpty else { return }
-        let cellW = bounds.width / CGFloat(titles.count)
-        for i in titles.indices {
-            let cellX = CGFloat(i) * cellW
-            buttons[i].frame = CGRect(x: cellX, y: 0, width: cellW, height: bounds.height)
-            // Full-height label: UILabel centres its text vertically
-            // in its own bounds, so the title sits on the bar's
-            // centre line with no icon slot anywhere.
-            titleLabels[i].frame = CGRect(x: cellX, y: 0, width: cellW, height: bounds.height)
         }
     }
 }

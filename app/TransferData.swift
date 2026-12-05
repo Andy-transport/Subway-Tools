@@ -223,6 +223,9 @@ struct TransferLine {
     var color: String
     var stations: [String]
     var loop: Bool
+    /// 试乘中 (trial rides, not formally opened — Xiamen Lines 4/6,
+    /// user 2026-12-05): display-only tag appended by lineName.
+    var trial: Bool = false
 }
 
 /// transfers.json entry (virtual / out-of-gate transfer registry).
@@ -398,7 +401,8 @@ enum TransferDataLoader {
                     name: lv["name"]?.str ?? key,
                     color: lv["color"]?.str ?? "",
                     stations: (lv["stations"]?.arr ?? []).compactMap { $0.str },
-                    loop: lv["loop"]?.bool ?? false)
+                    loop: lv["loop"]?.bool ?? false,
+                    trial: lv["trial"]?.bool ?? false)
                 d.lines[key] = line
                 d.lineOrder.append(key)
             }

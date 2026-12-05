@@ -1,0 +1,250 @@
+[
+ {
+  "n": "八楼",
+  "py": "balou",
+  "ini": "bl",
+  "x": 550,
+  "y": 800,
+  "en": "Balou"
+ },
+ {
+  "n": "北门",
+  "py": "beimen",
+  "ini": "bm",
+  "x": 690,
+  "y": 1080,
+  "en": "Beimen"
+ },
+ {
+  "n": "大地窝堡",
+  "py": "dadiwobao",
+  "ini": "ddwb",
+  "x": 340,
+  "y": 170,
+  "en": "Dadiwopu"
+ },
+ {
+  "n": "二道桥",
+  "py": "erdaoqiao",
+  "ini": "edq",
+  "x": 650,
+  "y": 1250,
+  "en": "Erdaoqiao"
+ },
+ {
+  "n": "国际机场",
+  "py": "guojijichang",
+  "ini": "gjjc",
+  "x": 270,
+  "y": 170,
+  "en": "International Airport"
+ },
+ {
+  "n": "国际机场北",
+  "py": "guojijichangbei",
+  "ini": "gjjcb",
+  "x": 340,
+  "y": 100,
+  "en": "North International Airport"
+ },
+ {
+  "n": "华山街",
+  "py": "huashanjie",
+  "ini": "hsj",
+  "x": 100,
+  "y": 520,
+  "en": "Huashan Street"
+ },
+ {
+  "n": "九家湾",
+  "py": "jiujiawan",
+  "ini": "jjw",
+  "x": 150,
+  "y": 730,
+  "en": "Jiujiawan"
+ },
+ {
+  "n": "马料地",
+  "py": "maliaodi",
+  "ini": "mld",
+  "x": 290,
+  "y": 870,
+  "en": "Maliaodi"
+ },
+ {
+  "n": "南湖北路",
+  "py": "nanhubeilu",
+  "ini": "nhbl",
+  "x": 690,
+  "y": 870,
+  "en": "Nanhu North Road"
+ },
+ {
+  "n": "南湖广场",
+  "py": "nanhuguangchang",
+  "ini": "nhgc",
+  "x": 690,
+  "y": 940,
+  "en": "Nanhu Square"
+ },
+ {
+  "n": "南梁坡",
+  "py": "nanliangpo",
+  "ini": "nlp",
+  "x": 430,
+  "y": 1010,
+  "en": "Nanliangpo"
+ },
+ {
+  "n": "南门",
+  "py": "nanmen",
+  "ini": "nm",
+  "x": 690,
+  "y": 1150,
+  "en": "Nanmen"
+ },
+ {
+  "n": "碾子沟",
+  "py": "nianzigou",
+  "ini": "nzg",
+  "x": 500,
+  "y": 1080,
+  "en": "Nianzigou"
+ },
+ {
+  "n": "农业大学",
+  "py": "nongyedaxue",
+  "ini": "nydx",
+  "x": 360,
+  "y": 940,
+  "en": "Agricultural University"
+ },
+ {
+  "n": "平川路",
+  "py": "pingchuanlu",
+  "ini": "pcl",
+  "x": 220,
+  "y": 800,
+  "en": "Pingchuan Road"
+ },
+ {
+  "n": "三工",
+  "py": "sangong",
+  "ini": "sg",
+  "x": 480,
+  "y": 240,
+  "en": "Sangong"
+ },
+ {
+  "n": "三屯碑",
+  "py": "santunbei",
+  "ini": "stb",
+  "x": 550,
+  "y": 1350,
+  "en": "Santunbei"
+ },
+ {
+  "n": "铁路局",
+  "py": "tieluju",
+  "ini": "tlj",
+  "x": 480,
+  "y": 520,
+  "en": "Tieluju"
+ },
+ {
+  "n": "体育中心",
+  "py": "tiyuzhongxin",
+  "ini": "tyzx",
+  "x": 480,
+  "y": 450,
+  "en": "Sports Center"
+ },
+ {
+  "n": "王家梁",
+  "py": "wangjialiang",
+  "ini": "wjl",
+  "x": 620,
+  "y": 800,
+  "en": "Wangjialiang"
+ },
+ {
+  "n": "乌鲁木齐站",
+  "py": "wulumuqizhan",
+  "ini": "wlmqz",
+  "x": 100,
+  "y": 590,
+  "en": "Urumqi Railway Station"
+ },
+ {
+  "n": "小西沟",
+  "py": "xiaoxigou",
+  "ini": "xxg",
+  "x": 480,
+  "y": 590,
+  "en": "Xiaoxigou"
+ },
+ {
+  "n": "新疆大学",
+  "py": "xinjiangdaxue",
+  "ini": "xjdx",
+  "x": 600,
+  "y": 1300,
+  "en": "Xinjiang University"
+ },
+ {
+  "n": "新疆图书馆",
+  "py": "xinjiangtushuguan",
+  "ini": "xjtsg",
+  "x": 480,
+  "y": 730,
+  "en": "Xinjiang Library"
+ },
+ {
+  "n": "新兴街",
+  "py": "xinxingjie",
+  "ini": "xxj",
+  "x": 690,
+  "y": 1010,
+  "en": "Xinxing Street"
+ },
+ {
+  "n": "宣仁墩",
+  "py": "xuanrendun",
+  "ini": "xrd",
+  "x": 410,
+  "y": 170,
+  "en": "Xuanrendun"
+ },
+ {
+  "n": "迎宾路口",
+  "py": "yingbinlukou",
+  "ini": "yblk",
+  "x": 480,
+  "y": 310,
+  "en": "Yingbin Road Crossing"
+ },
+ {
+  "n": "植物园",
+  "py": "zhiwuyuan",
+  "ini": "zwy",
+  "x": 480,
+  "y": 380,
+  "en": "Botanical Garden"
+ },
+ {
+  "n": "中桥",
+  "py": "zhongqiao",
+  "ini": "zq",
+  "x": 620,
+  "y": 1150,
+  "en": "Zhongqiao"
+ },
+ {
+  "n": "中营工",
+  "py": "zhongyinggong",
+  "ini": "zyg",
+  "x": 480,
+  "y": 660,
+  "en": "Zhongyinggong"
+ }
+]

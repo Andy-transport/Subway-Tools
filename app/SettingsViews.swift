@@ -109,39 +109,7 @@ struct SettingsHomeView: View {
 
     var body: some View {
         List {
-            // 1. Account card (first on the home, web 26E117).
-            Section {
-                NavigationLink(value: SettingsRoute.profile) {
-                    HStack(spacing: 12) {
-                        if let p = store.profile {
-                            if let data = Data(base64Encoded: p.avatar.dataURIBody()),
-                               let img = UIImage(data: data) {
-                                Image(uiImage: img).resizable().scaledToFill()
-                                    .frame(width: 42, height: 42).clipShape(Circle())
-                            } else {
-                                Circle().fill(Color.accentColor).frame(width: 42, height: 42)
-                                    .overlay(Text(p.initial).font(.system(size: 18, weight: .semibold)).foregroundColor(.white))
-                            }
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(p.name).font(.headline)
-                                Text(store.t("profile.developer")).font(.subheadline).foregroundColor(.secondary)
-                                Text("ID: \(p.id) · \(store.t("profile.since")): \(p.since)")
-                                    .font(.subheadline).foregroundColor(.secondary)
-                            }
-                        } else {
-                            Circle().fill(Color.secondary.opacity(0.2)).frame(width: 42, height: 42)
-                                .overlay(Image(systemName: "person.fill").foregroundColor(.secondary))
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(store.t("profile.login")).font(.headline)
-                                Text(store.t("profile.tapLogin")).font(.subheadline).foregroundColor(.secondary)
-                            }
-                        }
-                    }
-                    .padding(.vertical, 4)
-                }
-            }
-
-            // 2. Fused card — row order identical to web 26H06.
+            // Fused card — row order identical to web 26H06.
             Section {
                 NavigationLink(value: SettingsRoute.city) {
                     HStack(spacing: 12) {
@@ -244,14 +212,6 @@ struct SettingsHomeView: View {
             store.refreshFromWeb()
             briefing.refresh()
         }
-    }
-}
-
-private extension String {
-    /// Body of a `data:image/...;base64,...` URI ("" when not a data URI).
-    func dataURIBody() -> String {
-        guard let comma = firstIndex(of: ",") else { return self }
-        return String(self[index(after: comma)...])
     }
 }
 
@@ -1050,9 +1010,9 @@ struct RankingView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(row.cityKey.isEmpty ? row.name : SettingsData.cityName(row.cityKey, lang: store.effectiveLanguage))
                             .font(.headline)
-                        Text(store.t("ranking.src", vars: ["s": row.source, "d": row.date])
-                             + (row.note.isEmpty ? "" : " · \(row.note)"))
-                            .font(.footnote).foregroundColor(.secondary)
+                        // 2026-12-05 user: ranking rows show rank + logo +
+                        // city + km only; the source line is not rendered
+                        // (row.source/date/note data kept in SettingsData).
                     }
                     Spacer()
                     Text(store.t("ranking.km", vars: ["n": row.km])).font(.headline)
@@ -1060,6 +1020,8 @@ struct RankingView: View {
                 .padding(.vertical, 2)
             }
             Section {
+                Text(store.t("ranking.cutoff", vars: ["d": SettingsData.rankingCutoff]))
+                    .font(.footnote).foregroundColor(.secondary)
                 Text(store.t("ranking.note")).font(.footnote).foregroundColor(.secondary)
             }
         }
@@ -1296,14 +1258,14 @@ struct SettingsSearchBar: View {
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 7)
-            .background(Color(.secondarySystemFill), in: RoundedRectangle(cornerRadius: 10))
+            .modifier(SearchBarGlassBackground(shape: RoundedRectangle(cornerRadius: 10, style: .continuous)))
             if focused {
                 Button { focused = false } label: {
                     Image(systemName: "xmark")
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundColor(.primary)
                         .frame(width: 30, height: 30)
-                        .background(Color(.secondarySystemFill), in: Circle())
+                        .modifier(SearchBarGlassBackground(shape: Circle()))
                 }
                 .buttonStyle(SearchCancelButtonStyle())
                 .transition(.scale(scale: 0.6).combined(with: .opacity))
@@ -1312,6 +1274,23 @@ struct SettingsSearchBar: View {
         .animation(.spring(response: 0.38, dampingFraction: 0.86), value: focused)
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
+    }
+}
+
+/// Native Liquid Glass background for the search bar (26A18,
+/// user 2026-12-05 「搜索栏改成原生液态玻璃」): the system's
+/// own .regular glassEffect on iOS 26+, untinted — no slider
+/// tint, matching the other native surfaces; older systems fall
+/// back to ultraThinMaterial.
+private struct SearchBarGlassBackground<S: Shape>: ViewModifier {
+    var shape: S
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.glassEffect(.regular, in: shape)
+        } else {
+            content.background(.ultraThinMaterial, in: shape)
+        }
     }
 }
 
@@ -2389,214 +2368,6 @@ struct SiriHelpView: View {
         }
         .navigationTitle(store.t("siri.help.title"))
         .navigationBarTitleDisplayMode(.inline)
-    }
-}
-
-// MARK: - Profile (local only) + Home City
-
-struct ProfileView: View {
-    @EnvironmentObject var store: SettingsStore
-    @State private var nameDraft: String = ""
-    @State private var avatarDraft: String = ""
-    @State private var showPicker = false
-    @State private var logoutArmed = false
-
-    var body: some View {
-        List {
-            Section {
-                HStack {
-                    Spacer()
-                    VStack(spacing: 8) {
-                        Button(action: { showPicker = true }) {
-                            avatarView(size: 88)
-                        }
-                        .buttonStyle(.plain)
-                        Text(store.t("profile.avatarHint")).font(.footnote).foregroundColor(.secondary)
-                    }
-                    Spacer()
-                }
-                .padding(.vertical, 8)
-            }
-            Section {
-                HStack {
-                    Text(store.t("profile.name"))
-                    TextField(store.t("profile.namePh"), text: $nameDraft)
-                        .multilineTextAlignment(.trailing)
-                        .onChange(of: nameDraft) { v in
-                            if v.count > 24 { nameDraft = String(v.prefix(24)) }
-                        }
-                }
-                HStack {
-                    Text("ID")
-                    Spacer()
-                    Text(store.profile?.id ?? store.t("profile.idAuto")).foregroundColor(.secondary)
-                }
-                if let p = store.profile {
-                    HStack {
-                        Text(store.t("profile.since"))
-                        Spacer()
-                        Text(p.since).foregroundColor(.secondary)
-                    }
-                }
-                NavigationLink(value: SettingsRoute.commonCity) {
-                    HStack {
-                        Text(store.t("profile.commonCity")).foregroundColor(.primary)
-                        Spacer()
-                        Text(commonCityName).foregroundColor(.secondary)
-                    }
-                }
-            }
-            Section {
-                Button(action: { store.saveProfile(name: nameDraft, avatarDataURI: avatarDraft) }) {
-                    HStack { Spacer(); Text(store.profile == nil ? store.t("profile.login") : store.t("profile.save")); Spacer() }
-                }
-            }
-            if store.profile != nil {
-                Section {
-                    Button(action: {
-                        if !logoutArmed {
-                            logoutArmed = true
-                            Task {
-                                try? await Task.sleep(nanoseconds: 3_000_000_000)
-                                logoutArmed = false
-                            }
-                        } else {
-                            logoutArmed = false
-                            store.logoutProfile()
-                            nameDraft = ""
-                            avatarDraft = ""
-                        }
-                    }) {
-                        HStack { Spacer(); Text(logoutArmed ? store.t("profile.logoutConfirm") : store.t("profile.logout")).foregroundColor(.red); Spacer() }
-                    }
-                }
-            }
-        }
-        .navigationTitle(store.t("profile.title"))
-        .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            nameDraft = store.profile?.name ?? ""
-            avatarDraft = store.profile?.avatar ?? ""
-            store.refreshFromWeb()
-        }
-        .sheet(isPresented: $showPicker) {
-            AvatarPicker { dataURI in avatarDraft = dataURI }
-        }
-    }
-
-    private var commonCityName: String {
-        guard let cc = store.profile?.commonCity,
-              SettingsData.cities.contains(where: { $0.key == cc }) else {
-            return store.t("profile.commonCityUnset")
-        }
-        return SettingsData.cityName(cc, lang: store.effectiveLanguage)
-    }
-
-    private func avatarView(size: CGFloat) -> some View {
-        Group {
-            if let data = Data(base64Encoded: avatarDraft.dataURIBody()), let img = UIImage(data: data) {
-                Image(uiImage: img).resizable().scaledToFill().frame(width: size, height: size).clipShape(Circle())
-            } else if let p = store.profile, !p.avatar.isEmpty,
-                      let data = Data(base64Encoded: p.avatar.dataURIBody()), let img = UIImage(data: data) {
-                Image(uiImage: img).resizable().scaledToFill().frame(width: size, height: size).clipShape(Circle())
-            } else if let name = nameDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? store.profile?.name : nameDraft,
-                      !name.isEmpty {
-                Circle().fill(Color.accentColor).frame(width: size, height: size)
-                    .overlay(Text(String(name.prefix(1))).font(.system(size: size * 0.4, weight: .semibold)).foregroundColor(.white))
-            } else {
-                Circle().fill(Color.secondary.opacity(0.2)).frame(width: size, height: size)
-                    .overlay(Image(systemName: "person.fill").font(.system(size: size * 0.45)).foregroundColor(.secondary))
-            }
-        }
-    }
-}
-
-struct CommonCityView: View {
-    @EnvironmentObject var store: SettingsStore
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        List {
-            Section {
-                Button(action: {
-                    store.recommendCommonCityByLoc()
-                    dismiss()
-                }) {
-                    HStack {
-                        Text(store.t("profile.commonCityLoc")).foregroundColor(.primary)
-                        Spacer()
-                        Image(systemName: "chevron.right").font(.footnote).foregroundColor(.secondary)
-                    }
-                }
-            }
-            Section {
-                ForEach(SettingsData.cities, id: \.key) { city in
-                    Button(action: {
-                        store.setCommonCity(city.key)
-                        dismiss()
-                    }) {
-                        HStack(spacing: 12) {
-                            CityLogoImage(imageName: city.logoImageName)
-                            Text(store.effectiveLanguage == .english ? city.nameEn :
-                                 (store.effectiveLanguage == .zhHant ? city.nameHant : city.nameHans))
-                                .foregroundColor(.primary)
-                            Spacer()
-                            if store.profile?.commonCity == city.key {
-                                Image(systemName: "checkmark").foregroundColor(.accentColor)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        .navigationTitle(store.t("profile.commonCity"))
-        .navigationBarTitleDisplayMode(.inline)
-    }
-}
-
-/// PHPicker (PhotosUI, no photo-library permission needed) — same
-/// downscale as the web's onAvatarFile: max 256px, JPEG 0.85, white
-/// background, returned as a data URI.
-struct AvatarPicker: UIViewControllerRepresentable {
-    var onPick: (String) -> Void
-
-    func makeUIViewController(context: Context) -> PHPickerViewController {
-        var config = PHPickerConfiguration(photoLibrary: .shared())
-        config.filter = .images
-        config.selectionLimit = 1
-        let picker = PHPickerViewController(configuration: config)
-        picker.delegate = context.coordinator
-        return picker
-    }
-    func updateUIViewController(_ uiViewController: PHPickerViewController, context: Context) {}
-
-    func makeCoordinator() -> Coordinator { Coordinator(onPick: onPick) }
-
-    final class Coordinator: NSObject, PHPickerViewControllerDelegate {
-        let onPick: (String) -> Void
-        init(onPick: @escaping (String) -> Void) { self.onPick = onPick }
-        func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
-            picker.dismiss(animated: true)
-            guard let provider = results.first?.itemProvider,
-                  provider.canLoadObject(ofClass: UIImage.self) else { return }
-            provider.loadObject(ofClass: UIImage.self) { [weak self] object, _ in
-                guard let image = object as? UIImage else { return }
-                // Downscale to <=256px on a white background, JPEG 0.85.
-                let maxSide: CGFloat = 256
-                let scale = min(1.0, maxSide / max(image.size.width, image.size.height))
-                let size = CGSize(width: max(1, image.size.width * scale), height: max(1, image.size.height * scale))
-                let renderer = UIGraphicsImageRenderer(size: size)
-                let resized = renderer.image { _ in
-                    UIColor.white.setFill()
-                    UIRectFill(CGRect(origin: .zero, size: size))
-                    image.draw(in: CGRect(origin: .zero, size: size))
-                }
-                guard let data = resized.jpegData(compressionQuality: 0.85) else { return }
-                DispatchQueue.main.async {
-                    self?.onPick("data:image/jpeg;base64," + data.base64EncodedString())
-                }
-            }
-        }
     }
 }
 

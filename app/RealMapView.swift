@@ -700,6 +700,7 @@ struct RealMap16View: UIViewRepresentable {
             let hexes = ann.pin.colorHexes.isEmpty ? [ann.pin.colorHex] : ann.pin.colorHexes
             ring.colors = hexes.map { UIColor(transferColor(fromHex: $0)) }
             ring.lineWidth = ann.pin.interchange ? 1.6 : 1.2
+            ring.isInterchange = ann.pin.interchange
             ring.setNeedsDisplay()
             // Station-name label under the dot, on a small
             // ultra-thin-material chip (the iOS 16 stand-in for
@@ -780,14 +781,18 @@ final class RealMapAnnotation: NSObject, MKAnnotation {
 /// two half rings, three = three thirds), each arc in that
 /// line's official colour. Fill follows the appearance (app
 /// theme via the hosting controller's
-/// overrideUserInterfaceStyle): white in light mode, black at
-/// night — redrawn on trait changes so reused views track
+/// overrideUserInterfaceStyle): white in light mode; at
+/// night ordinary stations are grey and interchanges stay
+/// black — redrawn on trait changes so reused views track
 /// theme switches without a reload.
 final class RealMapRingView: UIView {
     var colors: [UIColor] = []
     var lineWidth: CGFloat = 1.5
+    /// Interchange dots keep the black night fill; ordinary
+    /// stations go grey.
+    var isInterchange = false
     /// Fixed fill (route dots stay white in both modes);
-    /// nil = appearance fill (white light / black dark).
+    /// nil = appearance fill (white light / grey-or-black dark).
     var fillOverride: UIColor?
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
@@ -799,7 +804,8 @@ final class RealMapRingView: UIView {
         let d = min(rect.width, rect.height)
         let center = CGPoint(x: rect.midX, y: rect.midY)
         let fill: UIColor = fillOverride
-            ?? (traitCollection.userInterfaceStyle == .dark ? .black : .white)
+            ?? (traitCollection.userInterfaceStyle == .dark
+                ? (isInterchange ? .black : .gray) : .white)
         fill.setFill()
         UIBezierPath(ovalIn: CGRect(x: center.x - d / 2, y: center.y - d / 2,
                                     width: d, height: d)).fill()
@@ -850,10 +856,14 @@ struct RealMapPinView: View {
                 // Fill follows the appearance (app theme, via
                 // the hosting controller's
                 // overrideUserInterfaceStyle): white in light
-                // mode, black at night; the ring carries the
-                // line colour(s). The selected ring already
-                // uses Color.primary, so it adapts on its own.
-                .fill(colorScheme == .dark ? Color.black : Color.white)
+                // mode; at night ordinary stations are grey
+                // and interchanges stay black; the ring
+                // carries the line colour(s). The selected
+                // ring already uses Color.primary, so it
+                // adapts on its own.
+                .fill(colorScheme == .dark
+                      ? (pin.interchange ? Color.black : Color.gray)
+                      : Color.white)
                 .frame(width: d, height: d)
                 .overlay(ring)
                 .overlay(Circle().stroke(Color.primary.opacity(selected ? 0.55 : 0),

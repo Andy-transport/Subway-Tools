@@ -108,40 +108,21 @@ final class StationsSearchHostingController: UIViewController {
     }
 
     private func updateLayoutConstraints() {
-        guard let hc = hosting,
-              let parent = parent as? MapViewController else { return }
+        guard let hc = hosting else { return }
         NSLayoutConstraint.deactivate(activeConstraints)
-        var constraints: [NSLayoutConstraint] = [
+        // System containers (26A18): the page lives inside a
+        // UINavigationController in the system tab controller,
+        // so the safe area already accounts for the system tab
+        // bar (bottom iPhone / top iPad / side Duo) — no manual
+        // capsule clearance any more. Full-bleed to the view
+        // edges; leading/trailing follow the safe area.
+        let constraints: [NSLayoutConstraint] = [
             hc.view.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            hc.view.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
+            hc.view.topAnchor.constraint(equalTo: view.topAnchor),
+            hc.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
         ]
-        if UIDevice.current.userInterfaceIdiom == .pad {
-            // Below the custom top bar; on a sub-page the bar hides
-            // (iPhone rule, user 2026-12-05) and the page reclaims
-            // the strip up to the safe area.
-            if parent.searchSubPageOpen {
-                constraints.append(hc.view.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor))
-            } else if let tabBar = parent.tabBar {
-                constraints.append(hc.view.topAnchor.constraint(equalTo: parent.padBarBottomAnchor, constant: 8))
-            } else {
-                constraints.append(hc.view.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor))
-            }
-            constraints.append(hc.view.bottomAnchor.constraint(equalTo: view.bottomAnchor))
-        } else {
-            constraints.append(hc.view.topAnchor.constraint(equalTo: view.topAnchor))
-            constraints.append(hc.view.bottomAnchor.constraint(equalTo: view.bottomAnchor))
-        }
-        var bottomClearance: CGFloat = 0
-        if UIDevice.current.userInterfaceIdiom == .phone, !parent.sideBarActive,
-           let tabBar = parent.tabBar, !tabBar.isHidden, tabBar.frame.height > 0 {
-            bottomClearance = max(0, parent.view.bounds.height - tabBar.frame.minY)
-        }
-        hc.additionalSafeAreaInsets = UIEdgeInsets(top: 0, left: 0, bottom: bottomClearance, right: 0)
-        // Trailing = safe area (user 2026-12-05 "按Apple UI原生的
-        // 将那一侧设为安全区"): while the Duo sidebar owns the
-        // right edge, the parent's additionalSafeAreaInsets makes
-        // the safe area exclude the dock strip; a sub-page hides
-        // the bar, releases the edge, and content reclaims it.
-        constraints.append(hc.view.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor))
+        hc.additionalSafeAreaInsets = .zero
         activeConstraints = constraints
         NSLayoutConstraint.activate(constraints)
     }
@@ -177,7 +158,7 @@ extension MapViewController: StationsSearchBridge {
     // MARK: Present / dismiss the native Search page
 
     func presentNativeStationsSearch() {
-        guard stationsSearchHosting == nil, !splashShowing, !whatsNewShowing,
+        guard !splashShowing, !whatsNewShowing,
               !PrivacyGate.shared.isShowing else { return }
         if appearanceView != nil { dismissAppearance() }
         if languageView != nil { dismissLanguage() }
@@ -218,39 +199,27 @@ extension MapViewController: StationsSearchBridge {
         diagramStore.onOpenStation = { [weak store] name in
             store?.openStationDetail(name)
         }
-        let host = StationsSearchHostingController(store: store, settingsStore: settings, lineDiagramStore: diagramStore)
-        // Sub-page pushes hide the floating tab bar (the search
-        // root keeps it) — see setSearchSubPageOpen.
-        host.onSubPageChanged = { [weak self] open in
-            self?.setSearchSubPageOpen(open)
+        // Permanent embedding (26A18 system containers).
+        // Sub-page pushes hide the tab bar (the search root
+        // keeps it) — see setSearchSubPageOpen.
+        if stationsSearchHosting == nil {
+            let host = StationsSearchHostingController(store: store, settingsStore: settings, lineDiagramStore: diagramStore)
+            host.onSubPageChanged = { [weak self] open in
+                self?.setSearchSubPageOpen(open)
+            }
+            stationsSearchHosting = host
+            embedNativeHost(host, tabKey: "stations")
         }
-        host.view.translatesAutoresizingMaskIntoConstraints = false
-        addChild(host)
-        view.addSubview(host.view)
-        NSLayoutConstraint.activate([
-            host.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            host.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            host.view.topAnchor.constraint(equalTo: view.topAnchor),
-            host.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-        ])
-        host.didMove(toParent: self)
-        stationsSearchHosting = host
         stationsSearchActive = true
-        webView.isHidden = true
-        bringTabBarToFront()
     }
 
     func dismissNativeStationsSearch() {
-        guard let host = stationsSearchHosting else { return }
-        stationsSearchHosting = nil
+        guard stationsSearchHosting != nil else { return }
         stationsSearchActive = false
         // A goStation jump can dismiss the search page from a
-        // pushed sub-page — never leave the bar hidden.
+        // pushed sub-page — never leave the bar hidden. The
+        // host itself stays embedded in its tab (26A18).
         setSearchSubPageOpen(false)
-        host.willMove(toParent: nil)
-        host.view.removeFromSuperview()
-        host.removeFromParent()
-        webView.isHidden = false
     }
 
     /// Launch reveal counterpart of presentNativeTransferIfNeeded.

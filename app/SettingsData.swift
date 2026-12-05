@@ -43,6 +43,18 @@ enum SettingsData {
         City(key: "fz", nameHans: "福州", nameHant: "福州", nameEn: "Fuzhou", logoImageName: "FuzhouLogo"),
         City(key: "km", nameHans: "昆明", nameHant: "昆明", nameEn: "Kunming", logoImageName: "KunmingLogo"),
         City(key: "nc", nameHans: "南昌", nameHant: "南昌", nameEn: "Nanchang", logoImageName: "NanchangLogo"),
+        City(key: "hk", nameHans: "香港", nameHant: "香港", nameEn: "Hong Kong", logoImageName: "HongkongLogo"),
+        City(key: "xz", nameHans: "徐州", nameHant: "徐州", nameEn: "Xuzhou", logoImageName: "XuzhouLogo"),
+        City(key: "xm", nameHans: "厦门", nameHant: "廈門", nameEn: "Xiamen", logoImageName: "XiamenLogo"),
+        City(key: "wuhu", nameHans: "芜湖", nameHant: "蕪湖", nameEn: "Wuhu", logoImageName: "WuhuLogo"),
+        City(key: "wz", nameHans: "温州", nameHant: "溫州", nameEn: "Wenzhou", logoImageName: "WenzhouLogo"),
+        City(key: "wlmq", nameHans: "乌鲁木齐", nameHant: "烏魯木齊", nameEn: "Urumqi", logoImageName: "UrumqiLogo"),
+        City(key: "sx", nameHans: "绍兴", nameHant: "紹興", nameEn: "Shaoxing", logoImageName: "ShaoxingLogo"),
+        City(key: "nb", nameHans: "宁波", nameHant: "寧波", nameEn: "Ningbo", logoImageName: "NingboLogo"),
+        City(key: "nn", nameHans: "南宁", nameHant: "南寧", nameEn: "Nanning", logoImageName: "NanningLogo"),
+        City(key: "gy", nameHans: "贵阳", nameHant: "貴陽", nameEn: "Guiyang", logoImageName: "GuiyangLogo"),
+        City(key: "fs", nameHans: "佛山", nameHant: "佛山", nameEn: "Foshan", logoImageName: "FoshanLogo"),
+        City(key: "chuzhou", nameHans: "滁州", nameHant: "滁州", nameEn: "Chuzhou", logoImageName: "ChuzhouLogo"),
     ]
     static func cityName(_ key: String, lang: SettingsLanguage) -> String {
         guard let c = cities.first(where: { $0.key == key }) else { return key }
@@ -50,21 +62,10 @@ enum SettingsData {
     }
 
     /// More-cities directory: CAMET 2026-Q3 minus the supported cities, plus the
-    /// Xiong'an placeholder (13 entries). logoStem is the web/upcoming-logos/*.b64
+    /// Xiong'an placeholder (1 entry left; the other 12 became supported cities
+    /// in 2026-12, Xuchang dropped — no metro). logoStem is the web/upcoming-logos/*.b64
     /// stem when a verified logo exists on disk, else nil (grey M fallback, same as web).
     static let soonCities: [(name: String, logoStem: String?)] = [
-        ("佛山", "foshan"),
-        ("宁波", "ningbo"),
-        ("南宁", "nanning"),
-        ("乌鲁木齐", "wulumuqi"),
-        ("贵阳", "guiyang"),
-        ("厦门", "xiamen"),
-        ("温州", "wenzhou"),
-        ("徐州", "xuzhou"),
-        ("绍兴", "shaoxing"),
-        ("芜湖", nil),
-        ("滁州", nil),
-        ("许昌", nil),
         ("雄安", "xiongan"),
     ]
 
@@ -85,6 +86,10 @@ enum SettingsData {
     static func upcoming(for cityKey: String) -> [UpcomingLine] { upcomingLines.filter { $0.cityKey == cityKey } }
 
     struct RankingRow { let rank: Int; let name: String; let km: String; let cityKey: String; let colorHex: String; let source: String; let date: String; let note: String }
+    // Overall data cutoff for the ranking page footer (2026-12-05 user:
+    // per-row sources removed, one unified 截止时间 line at the bottom).
+    // Re-added 2026-12-05 after the new-cities wiring restore clobbered it.
+    static let rankingCutoff = "2026-11-19"
     static let ranking: [RankingRow] = [
         RankingRow(rank: 1, name: "北京", km: "909.0", cityKey: "bj", colorHex: "005ab4", source: "北京市交通委", date: "2025 年底", note: ""),
         RankingRow(rank: 2, name: "上海", km: "906.0", cityKey: "sh", colorHex: "e60012", source: "上海市交通委", date: "2025-12-27", note: "纯地铁 816.0 公里"),
@@ -133,6 +138,13 @@ enum SettingsData {
     struct ReleaseNote { let version: String; let date: String; let lines: [[String]] }
     /// Test-line release notes, verbatim from web/template.html (26H train).
     static let releaseNotes: [ReleaseNote] = [
+        ReleaseNote(version: "1.1.0 (26A18)", date: "2026-12-05", lines: [
+            ["系统容器：底栏、Duo 侧栏和 iPad 顶栏改由系统统一管理，Duo 折叠展开自动切换，侧栏悬浮不再占安全区；二级页隐藏底栏，路线详情保留", "系統容器：底欄、Duo 側欄和 iPad 頂欄改由系統統一管理，Duo 摺疊展開自動切換，側欄懸浮不再佔安全區；二級頁隱藏底欄，路線詳情保留", "System containers: the bottom bar, Duo sidebar and iPad top bar are now managed by the system — the Duo switches automatically between folded and unfolded, the sidebar floats without taking a safe-area strip; secondary pages hide the bar while route detail keeps it"],
+            ["新增 12 座城市与港铁：佛山、宁波、南宁、乌鲁木齐、贵阳、厦门、温州、徐州、绍兴、芜湖、滁州和香港开通查询，厦门 4/6 号线标注试乘中", "新增 12 座城市與港鐵：佛山、寧波、南寧、烏魯木齊、貴陽、廈門、溫州、徐州、紹興、蕪湖、滁州和香港開通查詢，廈門 4/6 號線標註試乘中", "12 new cities plus Hong Kong MTR: Foshan, Ningbo, Nanning, Urumqi, Guiyang, Xiamen, Wenzhou, Xuzhou, Shaoxing, Wuhu, Chuzhou and Hong Kong are now available; Xiamen Lines 4/6 are tagged as trial rides"],
+            ["备忘录双栏：备忘录改成左列表右内容双栏，搜索改顶部搜索框弹出，结果可保存为图片，站名链分隔符改用箭头", "備忘錄雙欄：備忘錄改成左列表右內容雙欄，搜索改頂部搜索框彈出，結果可保存為圖片，站名鏈分隔符改用箭頭", "Notes in two columns: Notes now uses a list-on-the-left, content-on-the-right layout; search opens as a top search field, results can be saved as an image, and station chains use an arrow separator"],
+            ["去掉登录：登录功能移除，设置页不再有账号卡，起始城市回到上次用的城市", "去掉登錄：登錄功能移除，設置頁不再有賬號卡，起始城市回到上次用的城市", "Login removed: the login feature is gone, Settings no longer shows an account card, and the start city is simply the last one used"],
+            ["小改合集：乘车页取消不再跳、线路图车站卡加关闭钮、行程中线路图加取消钮、真实地图黑点改灰、搜索页去掉取消钮、车站通长整体上移、搜索栏改原生玻璃、里程榜底部统一写截止时间", "小改合集：乘車頁取消不再跳、線路圖車站卡加關閉鈕、行程中線路圖加取消鈕、真實地圖黑點改灰、搜索頁去掉取消鈕、車站通長整體上移、搜索欄改原生玻璃、里程榜底部統一寫截止時間", "Small fixes: Cancel on the Ride page no longer jumps, the line-map station card gets a close button, a Cancel button appears on the line map during a trip, real-map dots turn grey, the Search page drops its Cancel button, the station diagram moves up, search bars use native glass, and the mileage ranking shows one cutoff date at the bottom"],
+        ]),
         ReleaseNote(version: "1.1.0 (26A17)", date: "2026-12-05", lines: [
             ["线路图和配线图车站卡加出入口和服务设施：在线路图和配线图里点车站，卡片里多了出入口和服务设施两节，点标题展开", "線路圖和配線圖車站卡加出入口和服務設施：在線路圖和配線圖裡點車站，卡片裡多了出入口和服務設施兩節，點標題展開", "Exits and facilities on the line-map station card: tapping a station on the line map or track map now shows Exits and Facilities sections in the card, expanded by tapping their headers"],
             ["乘车页取消按钮改灰色：乘车页的取消按钮从红色改成灰色胶囊", "乘車頁取消按鈕改灰色：乘車頁的取消按鈕從紅色改成灰色膠囊", "Grey Cancel button on the Ride page: the Cancel button on the Ride page is now a grey capsule instead of red"],

@@ -1,0 +1,561 @@
+[
+ {
+  "n": "奥体中心",
+  "py": "aotizhongxin",
+  "ini": "atzx",
+  "x": 875,
+  "y": 625,
+  "en": "Xuzhou Olympic Sports Center"
+ },
+ {
+  "n": "百果园",
+  "py": "baiguoyuan",
+  "ini": "bgy",
+  "x": 675,
+  "y": 725,
+  "en": "Baiguoyuan"
+ },
+ {
+  "n": "白云山",
+  "py": "baiyunshan",
+  "ini": "bys",
+  "x": 625,
+  "y": 350,
+  "en": "Baiyunshan"
+ },
+ {
+  "n": "奔腾大道",
+  "py": "bentengdadao",
+  "ini": "btdd",
+  "x": 500,
+  "y": 250,
+  "en": "Bentengdadao"
+ },
+ {
+  "n": "博览中心",
+  "py": "bolanzhongxin",
+  "ini": "blzx",
+  "x": 950,
+  "y": 625,
+  "en": "Huaihai International Expo Center"
+ },
+ {
+  "n": "大湖",
+  "py": "dahu",
+  "ini": "dh",
+  "x": 1000,
+  "y": 550,
+  "en": "Dahu"
+ },
+ {
+  "n": "大龙湖",
+  "py": "dalonghu",
+  "ini": "dlh",
+  "x": 775,
+  "y": 725,
+  "en": "Dalonghu"
+ },
+ {
+  "n": "翟山",
+  "py": "dishan",
+  "ini": "ds",
+  "x": 500,
+  "y": 750,
+  "en": "Zhaishan"
+ },
+ {
+  "n": "高家营",
+  "py": "gaojiaying",
+  "ini": "gjy",
+  "x": 550,
+  "y": 850,
+  "en": "Gaojiaying"
+ },
+ {
+  "n": "高新区南",
+  "py": "gaoxinqunan",
+  "ini": "gxqn",
+  "x": 270,
+  "y": 1100,
+  "en": "Gaoxinqu'nan"
+ },
+ {
+  "n": "工农路",
+  "py": "gongnonglu",
+  "ini": "gnl",
+  "x": 300,
+  "y": 400,
+  "en": "Gongnonglu"
+ },
+ {
+  "n": "韩山",
+  "py": "hanshan",
+  "ini": "hs",
+  "x": 275.0,
+  "y": 412.5
+ },
+ {
+  "n": "汉源大道",
+  "py": "hanyuandadao",
+  "ini": "hydd",
+  "x": 875,
+  "y": 725,
+  "en": "Hanyuandadao"
+ },
+ {
+  "n": "和平大桥",
+  "py": "hepingdaqiao",
+  "ini": "hpdq",
+  "x": 600,
+  "y": 500,
+  "en": "Hepingdaqiao"
+ },
+ {
+  "n": "淮塔",
+  "py": "huaita",
+  "ini": "ht",
+  "x": 525,
+  "y": 600,
+  "en": "Huaita"
+ },
+ {
+  "n": "黄山垅",
+  "py": "huangshanlong",
+  "ini": "hsl",
+  "x": 750,
+  "y": 500,
+  "en": "Huangshanlong"
+ },
+ {
+  "n": "户部山",
+  "py": "hubushan",
+  "ini": "hbs",
+  "x": 500,
+  "y": 450,
+  "en": "Hubushan"
+ },
+ {
+  "n": "检测园",
+  "py": "jianceyuan",
+  "ini": "jcy",
+  "x": 650,
+  "y": 850,
+  "en": "Jianceyuan"
+ },
+ {
+  "n": "焦山",
+  "py": "jiaoshan",
+  "ini": "js",
+  "x": 370,
+  "y": 1000,
+  "en": "Jiaoshan"
+ },
+ {
+  "n": "经贸学校",
+  "py": "jingmaoxuexiao",
+  "ini": "jmxx",
+  "x": 825,
+  "y": 175,
+  "en": "Jiangsu Xuzhou Higher Vocational\nSchool of Economics&Tranding"
+ },
+ {
+  "n": "金龙湖",
+  "py": "jinlonghu",
+  "ini": "jlh",
+  "x": 950,
+  "y": 500,
+  "en": "Jinlonghu"
+ },
+ {
+  "n": "金山桥",
+  "py": "jinshanqiao",
+  "ini": "jsq",
+  "x": 775,
+  "y": 200,
+  "en": "Jinshanqiao"
+ },
+ {
+  "n": "九里山",
+  "py": "jiulishan",
+  "ini": "jls",
+  "x": 500,
+  "y": 200,
+  "en": "Jiulishan"
+ },
+ {
+  "n": "九龙湖",
+  "py": "jiulonghu",
+  "ini": "jlh",
+  "x": 500,
+  "y": 300,
+  "en": "Jiulonghu"
+ },
+ {
+  "n": "科技城",
+  "py": "kejicheng",
+  "ini": "kjc",
+  "x": 575,
+  "y": 650,
+  "en": "Kejicheng"
+ },
+ {
+  "n": "客运北站",
+  "py": "keyunbeizhan",
+  "ini": "kybz",
+  "x": 500,
+  "y": 100,
+  "en": "Keyunbei Station"
+ },
+ {
+  "n": "矿大文昌校区",
+  "py": "kuangdawenchangxiaoqu",
+  "ini": "kdwcxq",
+  "x": 500,
+  "y": 650,
+  "en": "CUMT Wenchang Campus"
+ },
+ {
+  "n": "丽水路",
+  "py": "lishuilu",
+  "ini": "lsl",
+  "x": 825,
+  "y": 775,
+  "en": "Lishuilu"
+ },
+ {
+  "n": "李沃",
+  "py": "liwo",
+  "ini": "lw",
+  "x": 500,
+  "y": 150,
+  "en": "Liwo"
+ },
+ {
+  "n": "路窝",
+  "py": "luwo",
+  "ini": "lw",
+  "x": 200,
+  "y": 475,
+  "en": "Luwo"
+ },
+ {
+  "n": "民主北路",
+  "py": "minzhubeilu",
+  "ini": "mzbl",
+  "x": 550,
+  "y": 400,
+  "en": "Minzhubeilu"
+ },
+ {
+  "n": "南三环路",
+  "py": "nansanhuanlu",
+  "ini": "nshl",
+  "x": 500,
+  "y": 700,
+  "en": "Nansanguanlu"
+ },
+ {
+  "n": "蟠桃",
+  "py": "pantao",
+  "ini": "pt",
+  "x": 875,
+  "y": 175,
+  "en": "Pantao"
+ },
+ {
+  "n": "彭城广场",
+  "py": "pengchengguangchang",
+  "ini": "pcgc",
+  "x": 500,
+  "y": 400,
+  "en": "Pengchengguangchang"
+ },
+ {
+  "n": "浦江路",
+  "py": "pujianglu",
+  "ini": "pjl",
+  "x": 425,
+  "y": 950,
+  "en": "Pujianglu"
+ },
+ {
+  "n": "钱江路",
+  "py": "qianjianglu",
+  "ini": "qjl",
+  "x": 320,
+  "y": 1050,
+  "en": "Qianjianglu"
+ },
+ {
+  "n": "乔家湖",
+  "py": "qiaojiahu",
+  "ini": "qjh",
+  "x": 900,
+  "y": 500,
+  "en": "Qiaojiahu"
+ },
+ {
+  "n": "七里沟",
+  "py": "qiligou",
+  "ini": "qlg",
+  "x": 625,
+  "y": 700,
+  "en": "Qiligou"
+ },
+ {
+  "n": "庆丰路",
+  "py": "qingfenglu",
+  "ini": "qfl",
+  "x": 800,
+  "y": 500,
+  "en": "Qingfenglu"
+ },
+ {
+  "n": "庆云桥",
+  "py": "qingyunqiao",
+  "ini": "qyq",
+  "x": 500,
+  "y": 350,
+  "en": "Qingyunqiao"
+ },
+ {
+  "n": "人民广场",
+  "py": "renminguangchang",
+  "ini": "rmgc",
+  "x": 350,
+  "y": 400,
+  "en": "Renminguangchang"
+ },
+ {
+  "n": "师大云龙校区",
+  "py": "shidayunlongxiaoqu",
+  "ini": "sdylxq",
+  "x": 500,
+  "y": 500,
+  "en": "Jiangsu Normal University\nYunlong Campus"
+ },
+ {
+  "n": "师范大学",
+  "py": "shifandaxue",
+  "ini": "sfdx",
+  "x": 500,
+  "y": 800,
+  "en": "Jiangsu Normal University"
+ },
+ {
+  "n": "市行政中心",
+  "py": "shixingzhengzhongxin",
+  "ini": "sxzzx",
+  "x": 825,
+  "y": 725,
+  "en": "Municipal\nAdministrative Center"
+ },
+ {
+  "n": "市中医院",
+  "py": "shizhongyiyuan",
+  "ini": "szyy",
+  "x": 750,
+  "y": 850,
+  "en": "Xuzhou City Hospital of TCM"
+ },
+ {
+  "n": "苏堤路",
+  "py": "sudilu",
+  "ini": "sdl",
+  "x": 400,
+  "y": 400,
+  "en": "Sudilu"
+ },
+ {
+  "n": "塘坊",
+  "py": "tangfang",
+  "ini": "tf",
+  "x": 700,
+  "y": 850,
+  "en": "Tangfang"
+ },
+ {
+  "n": "天桥",
+  "py": "tianqiao",
+  "ini": "tq",
+  "x": 600,
+  "y": 450,
+  "en": "Tianqiao"
+ },
+ {
+  "n": "铜山路",
+  "py": "tongshanlu",
+  "ini": "tsl",
+  "x": 700,
+  "y": 450,
+  "en": "Tongshanlu"
+ },
+ {
+  "n": "铜山中医院",
+  "py": "tongshanzhongyiyuan",
+  "ini": "tszyy",
+  "x": 450,
+  "y": 850,
+  "en": "Xuzhou Tongshan\nDistrict Hospital of TCM"
+ },
+ {
+  "n": "拖龙山",
+  "py": "tuolongshan",
+  "ini": "tls",
+  "x": 725,
+  "y": 725,
+  "en": "Tuolongshan"
+ },
+ {
+  "n": "无名山公园",
+  "py": "wumingshangongyuan",
+  "ini": "wmsgy",
+  "x": 475,
+  "y": 900,
+  "en": "Wumingshan Park"
+ },
+ {
+  "n": "下淀",
+  "py": "xiadian",
+  "ini": "xd",
+  "x": 675,
+  "y": 300,
+  "en": "Xiadian"
+ },
+ {
+  "n": "新城区东",
+  "py": "xinchengqudong",
+  "ini": "xcqd",
+  "x": 975,
+  "y": 725,
+  "en": "Xinchengqudong"
+ },
+ {
+  "n": "杏山子",
+  "py": "xingshanzi",
+  "ini": "xsz",
+  "x": 250,
+  "y": 425,
+  "en": "Xingshanzi"
+ },
+ {
+  "n": "新元大道",
+  "py": "xinyuandadao",
+  "ini": "xydd",
+  "x": 925,
+  "y": 725,
+  "en": "Xinyuandadao"
+ },
+ {
+  "n": "徐医附院",
+  "py": "xuyifuyuan",
+  "ini": "xyfy",
+  "x": 450,
+  "y": 400,
+  "en": "The Affiliated Hospital of\nXuzhou Medical University"
+ },
+ {
+  "n": "徐州东站",
+  "py": "xuzhoudongzhan",
+  "ini": "xzdz",
+  "x": 1000,
+  "y": 500,
+  "en": "Xuzhoudong Railway Station"
+ },
+ {
+  "n": "徐州火车站",
+  "py": "xuzhouhuochezhan",
+  "ini": "xzhcz",
+  "x": 600,
+  "y": 400,
+  "en": "Xuzhou Railway Station"
+ },
+ {
+  "n": "杨庄",
+  "py": "yangzhuang",
+  "ini": "yz",
+  "x": 725,
+  "y": 250,
+  "en": "Yangzhuang"
+ },
+ {
+  "n": "驿城",
+  "py": "yicheng",
+  "ini": "yc",
+  "x": 600,
+  "y": 850,
+  "en": "Yicheng"
+ },
+ {
+  "n": "医科大学",
+  "py": "yikedaxue",
+  "ini": "ykdx",
+  "x": 850,
+  "y": 500,
+  "en": "Xuzhou Medical University"
+ },
+ {
+  "n": "迎宾大道",
+  "py": "yingbindadao",
+  "ini": "ybdd",
+  "x": 800,
+  "y": 825,
+  "en": "Yinbindadao"
+ },
+ {
+  "n": "银山",
+  "py": "yinshan",
+  "ini": "ys",
+  "x": 220,
+  "y": 1150,
+  "en": "Yinshan"
+ },
+ {
+  "n": "一中南",
+  "py": "yizhongnan",
+  "ini": "yzn",
+  "x": 825,
+  "y": 675,
+  "en": "Yizhongnan"
+ },
+ {
+  "n": "玉泉河",
+  "py": "yuquanhe",
+  "ini": "yqh",
+  "x": 500,
+  "y": 850,
+  "en": "Yuquanhe"
+ },
+ {
+  "n": "赵武",
+  "py": "zhaowu",
+  "ini": "zw",
+  "x": 1000,
+  "y": 600,
+  "en": "Zhaowu"
+ },
+ {
+  "n": "振兴大道",
+  "py": "zhenxingdadao",
+  "ini": "zxdd",
+  "x": 925,
+  "y": 175,
+  "en": "Zhenxingdadao"
+ },
+ {
+  "n": "中心医院",
+  "py": "zhongxinyiyuan",
+  "ini": "zxyy",
+  "x": 500,
+  "y": 550,
+  "en": "Xuzhou Central\nHospital"
+ },
+ {
+  "n": "子房山",
+  "py": "zifangshan",
+  "ini": "zfs",
+  "x": 650,
+  "y": 400,
+  "en": "Zifangshan"
+ }
+]

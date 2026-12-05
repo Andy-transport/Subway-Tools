@@ -131,40 +131,21 @@ final class TransferHostingController: UIViewController {
     }
 
     private func updateLayoutConstraints() {
-        guard let hc = hosting,
-              let parent = parent as? MapViewController else { return }
+        guard let hc = hosting else { return }
         NSLayoutConstraint.deactivate(activeConstraints)
-        var constraints: [NSLayoutConstraint] = [
+        // System containers (26A18): the page lives inside a
+        // UINavigationController in the system tab controller,
+        // so the safe area already accounts for the system tab
+        // bar (bottom iPhone / top iPad / side Duo) — no manual
+        // capsule clearance any more. Full-bleed to the view
+        // edges; leading/trailing follow the safe area.
+        let constraints: [NSLayoutConstraint] = [
             hc.view.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            hc.view.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
+            hc.view.topAnchor.constraint(equalTo: view.topAnchor),
+            hc.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
         ]
-        if UIDevice.current.userInterfaceIdiom == .pad {
-            // Below the custom top bar; with the city picker open
-            // the bar hides (iPhone rule, user 2026-12-05) and the
-            // page reclaims the strip up to the safe area.
-            if parent.transferCityPickerOpen {
-                constraints.append(hc.view.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor))
-            } else if let tabBar = parent.tabBar {
-                constraints.append(hc.view.topAnchor.constraint(equalTo: parent.padBarBottomAnchor, constant: 8))
-            } else {
-                constraints.append(hc.view.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor))
-            }
-            constraints.append(hc.view.bottomAnchor.constraint(equalTo: view.bottomAnchor))
-        } else {
-            constraints.append(hc.view.topAnchor.constraint(equalTo: view.topAnchor))
-            constraints.append(hc.view.bottomAnchor.constraint(equalTo: view.bottomAnchor))
-        }
-        var bottomClearance: CGFloat = 0
-        if UIDevice.current.userInterfaceIdiom == .phone, !parent.sideBarActive,
-           let tabBar = parent.tabBar, !tabBar.isHidden, tabBar.frame.height > 0 {
-            bottomClearance = max(0, parent.view.bounds.height - tabBar.frame.minY)
-        }
-        hc.additionalSafeAreaInsets = UIEdgeInsets(top: 0, left: 0, bottom: bottomClearance, right: 0)
-        // Trailing = safe area (user 2026-12-05 "按Apple UI原生的
-        // 将那一侧设为安全区"): while the Duo sidebar owns the
-        // right edge, the parent's additionalSafeAreaInsets makes
-        // the safe area exclude the dock strip; a sub-page hides
-        // the bar, releases the edge, and content reclaims it.
-        constraints.append(hc.view.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor))
+        hc.additionalSafeAreaInsets = .zero
         activeConstraints = constraints
         NSLayoutConstraint.activate(constraints)
     }
@@ -213,6 +194,9 @@ extension MapViewController: TransferBridge {
         }
         // The real map traces the same route (2026-12-04).
         realMapStore?.syncRoute()
+        // 26A18: the top-left cancel-trip button follows the
+        // trip start/end posts (shown while a trip runs).
+        refreshTripCancelButton()
     }
 
     /// Selected-route trace sync (user 2026-12-03: a picked
@@ -254,13 +238,12 @@ extension MapViewController: TransferBridge {
     /// the panel, and drop the web view back underneath when the
     /// panel closes (structFrame panel:false in placeStructChrome).
     func transferOpenStruct(_ name: String) {
+        // System containers (26A18): the web view lives in the
+        // map tab, so the structure panel shows by switching
+        // there; placeStructChrome switches back here when the
+        // panel closes (structOverNative).
+        if let idx = tabKeys.firstIndex(of: "map") { setWebTab(index: idx) }
         structOverNative = true
-        webView.isHidden = false
-        view.bringSubviewToFront(webView)
-        if let seg = structSeg { view.bringSubviewToFront(seg) }
-        if let btn = structSearchButton { view.bringSubviewToFront(btn) }
-        if let btn = structExitButton { view.bringSubviewToFront(btn) }
-        bringTabBarToFront()
         openStructFromRoute(name)
     }
 
@@ -359,7 +342,7 @@ extension MapViewController: TransferBridge {
     // MARK: Present / dismiss the native Transfer page
 
     func presentNativeTransfer(webInitiated: Bool) {
-        guard transferHosting == nil, !splashShowing, !whatsNewShowing,
+        guard !splashShowing, !whatsNewShowing,
               !PrivacyGate.shared.isShowing else { return }
         if appearanceView != nil { dismissAppearance() }
         if languageView != nil { dismissLanguage() }
@@ -402,36 +385,26 @@ extension MapViewController: TransferBridge {
         if routeDetailOpenNative, !store.detailOpen, store.routeResult != nil {
             store.detailOpen = true
         }
-        let host = TransferHostingController(store: store, settingsStore: settings)
-        host.view.translatesAutoresizingMaskIntoConstraints = false
-        addChild(host)
-        view.addSubview(host.view)
-        NSLayoutConstraint.activate([
-            host.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            host.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            host.view.topAnchor.constraint(equalTo: view.topAnchor),
-            host.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-        ])
-        host.didMove(toParent: self)
-        transferHosting = host
+        // Permanent embedding (26A18 system containers): the
+        // host lives in the transfer tab's container for the
+        // app's life; re-entry only re-syncs the store above.
+        if transferHosting == nil {
+            let host = TransferHostingController(store: store, settingsStore: settings)
+            transferHosting = host
+            embedNativeHost(host, tabKey: "transfer")
+        }
         transferActive = true
-        webView.isHidden = true
-        bringTabBarToFront()
     }
 
     func dismissNativeTransfer() {
-        guard let host = transferHosting else { return }
-        // The city picker may be up when the hosting goes away
-        // (deep link / web-initiated tab change) — restore the
-        // floating bar the same way the search host does.
+        guard transferHosting != nil else { return }
+        // The city picker may be up when the tab changes (deep
+        // link / web-initiated tab change) — restore the bar
+        // the same way the search host does. The host itself
+        // stays embedded in its tab (26A18).
         setTransferCityPickerOpen(false)
-        transferHosting = nil
         transferActive = false
         structOverNative = false
-        host.willMove(toParent: nil)
-        host.view.removeFromSuperview()
-        host.removeFromParent()
-        webView.isHidden = false
     }
 
     /// Launch reveal: the transfer tab is the default tab, so the

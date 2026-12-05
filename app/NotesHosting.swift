@@ -15,6 +15,11 @@ import Combine
 final class NotesHostingController: UIViewController {
     let store: NotesStore
     let settingsStore: SettingsStore
+    /// Fired when the editor opens/closes (true = editor or
+    /// its result page is up). Set by MapViewController on
+    /// present; the editor/result page hides the tab bar
+    /// (user 2026-12-05), the gallery root keeps it.
+    var onSubPageChanged: ((Bool) -> Void)?
     private var hosting: UIHostingController<AnyView>?
     private var activeConstraints: [NSLayoutConstraint] = []
     private var cancellables = Set<AnyCancellable>()
@@ -51,6 +56,10 @@ final class NotesHostingController: UIViewController {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.store.syncEngineLang() }
             .store(in: &cancellables)
+        store.$editing
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] editing in self?.reportSubPage(editing: editing) }
+            .store(in: &cancellables)
     }
 
     private var pageBackground: UIColor {
@@ -69,6 +78,19 @@ final class NotesHostingController: UIViewController {
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
         updateLayoutConstraints()
+        // Rotation can move the editor between pushed page
+        // and persistent column; re-report the bar state.
+        reportSubPage(editing: store.editing)
+    }
+
+    /// The editor hides the tab bar only when it is a pushed
+    /// secondary page (compact width, iPhone portrait). In
+    /// the two-column layout (regular width: iPad, iPhone
+    /// landscape) the editor is a persistent column, so the
+    /// bar stays (user 2026-12-05 two-column Notes).
+    private func reportSubPage(editing: Bool) {
+        let compact = traitCollection.horizontalSizeClass == .compact
+        onSubPageChanged?(editing && compact)
     }
 
     private func applyThemeOverride() {
@@ -90,35 +112,21 @@ final class NotesHostingController: UIViewController {
     }
 
     private func updateLayoutConstraints() {
-        guard let hc = hosting,
-              let parent = parent as? MapViewController else { return }
+        guard let hc = hosting else { return }
         NSLayoutConstraint.deactivate(activeConstraints)
-        var constraints: [NSLayoutConstraint] = [
+        // System containers (26A18): the page lives inside a
+        // UINavigationController in the system tab controller,
+        // so the safe area already accounts for the system tab
+        // bar (bottom iPhone / top iPad / side Duo) — no manual
+        // capsule clearance any more. Full-bleed to the view
+        // edges; leading/trailing follow the safe area.
+        let constraints: [NSLayoutConstraint] = [
             hc.view.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            hc.view.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
+            hc.view.topAnchor.constraint(equalTo: view.topAnchor),
+            hc.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
         ]
-        if UIDevice.current.userInterfaceIdiom == .pad {
-            if let tabBar = parent.tabBar {
-                constraints.append(hc.view.topAnchor.constraint(equalTo: parent.padBarBottomAnchor, constant: 8))
-            } else {
-                constraints.append(hc.view.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor))
-            }
-            constraints.append(hc.view.bottomAnchor.constraint(equalTo: view.bottomAnchor))
-        } else {
-            constraints.append(hc.view.topAnchor.constraint(equalTo: view.topAnchor))
-            constraints.append(hc.view.bottomAnchor.constraint(equalTo: view.bottomAnchor))
-        }
-        var bottomClearance: CGFloat = 0
-        if UIDevice.current.userInterfaceIdiom == .phone, !parent.sideBarActive,
-           let tabBar = parent.tabBar, !tabBar.isHidden, tabBar.frame.height > 0 {
-            bottomClearance = max(0, parent.view.bounds.height - tabBar.frame.minY)
-        }
-        hc.additionalSafeAreaInsets = UIEdgeInsets(top: 0, left: 0, bottom: bottomClearance, right: 0)
-        // Trailing = safe area (user 2026-12-05 "按Apple UI原生的
-        // 将那一侧设为安全区"): while the Duo sidebar owns the
-        // right edge, the parent's additionalSafeAreaInsets makes
-        // the safe area exclude the dock strip; a sub-page hides
-        // the bar, releases the edge, and content reclaims it.
-        constraints.append(hc.view.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor))
+        hc.additionalSafeAreaInsets = .zero
         activeConstraints = constraints
         NSLayoutConstraint.activate(constraints)
     }
@@ -159,7 +167,7 @@ extension MapViewController: NotesBridge {
     }
 
     func presentNativeNotes() {
-        guard notesHosting == nil, !splashShowing, !whatsNewShowing,
+        guard !splashShowing, !whatsNewShowing,
               !PrivacyGate.shared.isShowing else { return }
         if appearanceView != nil { dismissAppearance() }
         if languageView != nil { dismissLanguage() }
@@ -178,31 +186,24 @@ extension MapViewController: NotesBridge {
         guard let store = notesStore else { return }
         store.bridge = self
         store.syncFromShell()
-        let host = NotesHostingController(store: store, settingsStore: settings)
-        host.view.translatesAutoresizingMaskIntoConstraints = false
-        addChild(host)
-        view.addSubview(host.view)
-        NSLayoutConstraint.activate([
-            host.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            host.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            host.view.topAnchor.constraint(equalTo: view.topAnchor),
-            host.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-        ])
-        host.didMove(toParent: self)
-        notesHosting = host
+        // Permanent embedding (26A18 system containers).
+        if notesHosting == nil {
+            let host = NotesHostingController(store: store, settingsStore: settings)
+            host.onSubPageChanged = { [weak self] open in
+                self?.setNotesSubPageOpen(open)
+            }
+            notesHosting = host
+            embedNativeHost(host, tabKey: "notes")
+        }
         notesActive = true
-        webView.isHidden = true
-        bringTabBarToFront()
     }
 
     func dismissNativeNotes() {
-        guard let host = notesHosting else { return }
-        notesHosting = nil
+        guard notesHosting != nil else { return }
         notesActive = false
-        host.willMove(toParent: nil)
-        host.view.removeFromSuperview()
-        host.removeFromParent()
-        webView.isHidden = false
+        // Never leave the bar hidden by the editor flag. The
+        // host itself stays embedded in its tab (26A18).
+        setNotesSubPageOpen(false)
     }
 
     /// Launch reveal counterpart of presentNativeStationsSearchIfNeeded.

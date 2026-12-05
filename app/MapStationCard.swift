@@ -42,6 +42,10 @@ import SwiftUI
 // cities show 暂无数据. This one card serves both the
 // 线路图 and 配线图 modes of the line-map page, so both
 // get the sections.
+//
+// 26A18 (user 2026-12-05 「右上角的关闭按钮呢？」): title row
+// gains the real-map card's top-right ✕ (native glass circle),
+// closing through the bridge's existing 'close' action.
 
 struct MapStationCardLine: Identifiable {
     let key: String
@@ -73,6 +77,11 @@ final class MapStationCardModel: ObservableObject {
     var onFrom: (() -> Void)?
     var onTo: (() -> Void)?
     var onPin: ((String) -> Void)?
+    // 26A18 (user 2026-12-05 「右上角的关闭按钮呢？」): the
+    // top-right ✕ the card lost when the exits/facilities
+    // sections landed (26A17) — closes through the same
+    // __mapCardTap bridge ('close', already handled web-side).
+    var onClose: (() -> Void)?
 
     // station-info/<city>.json, shaped
     // { "<station>": { "exits": [...], "facilities": [...] } } —
@@ -267,10 +276,26 @@ struct MapStationCardView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(model.name)
-                .font(.title3.weight(.semibold))
-                .foregroundColor(.primary)
-                .lineLimit(1)
+            // Title row with the top-right ✕ (26A18, user
+            // 2026-12-05 「右上角的关闭按钮呢？」) — same native
+            // glass circle as the real-map card's close button;
+            // sits in the title row so the expanded sections
+            // below never cover it.
+            HStack(alignment: .top) {
+                Text(model.name)
+                    .font(.title3.weight(.semibold))
+                    .foregroundColor(.primary)
+                    .lineLimit(1)
+                Spacer()
+                Button { model.onClose?() } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundColor(.secondary)
+                        .frame(width: 36, height: 36)
+                }
+                .modifier(NativeGlassCircleButtonStyle())
+                .controlSize(.regular)
+            }
             if !model.lines.isEmpty {
                 MapBadgeFlowLayout(spacing: 6) {
                     ForEach(model.lines) { line in

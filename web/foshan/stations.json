@@ -1,0 +1,602 @@
+[
+ {
+  "n": "北滘公园",
+  "py": "beijiaogongyuan",
+  "ini": "bjgy",
+  "x": 895,
+  "y": 845,
+  "en": "Beijiao Park"
+ },
+ {
+  "n": "北滘西站",
+  "py": "beijiaoxizhan",
+  "ini": "bjxz",
+  "x": 775,
+  "y": 845,
+  "en": "Beijiao West\nRailway Station"
+ },
+ {
+  "n": "博爱中路",
+  "py": "boaizhonglu",
+  "ini": "bazl",
+  "x": 130,
+  "y": 140,
+  "en": "Bo'ai Zhonglu"
+ },
+ {
+  "n": "朝安",
+  "py": "chaoan",
+  "ini": "ca",
+  "x": 545,
+  "y": 450,
+  "en": "Chao'an"
+ },
+ {
+  "n": "大墩",
+  "py": "dadun",
+  "ini": "dd",
+  "x": 625,
+  "y": 845,
+  "en": "Dadun"
+ },
+ {
+  "n": "大良钟楼",
+  "py": "daliangzhonglou",
+  "ini": "dlzl",
+  "x": 1135,
+  "y": 1085,
+  "en": "Daliang Zhonglou"
+ },
+ {
+  "n": "登洲",
+  "py": "dengzhou",
+  "ini": "dz",
+  "x": 680,
+  "y": 650,
+  "en": "Dengzhou"
+ },
+ {
+  "n": "叠滘",
+  "py": "diejiao",
+  "ini": "dj",
+  "x": 560,
+  "y": 355,
+  "en": "Diejiao"
+ },
+ {
+  "n": "东乐路",
+  "py": "donglelu",
+  "ini": "dll",
+  "x": 1175,
+  "y": 1125,
+  "en": "Dongle Lu"
+ },
+ {
+  "n": "东平",
+  "py": "dongping",
+  "ini": "dp",
+  "x": 600,
+  "y": 780,
+  "en": "Dongping"
+ },
+ {
+  "n": "敦厚",
+  "py": "dunhou",
+  "ini": "dh",
+  "x": 420,
+  "y": 355,
+  "en": "Dunhou"
+ },
+ {
+  "n": "佛山大学",
+  "py": "foshandaxue",
+  "ini": "fsdx",
+  "x": 250,
+  "y": 100,
+  "en": "Foshan University"
+ },
+ {
+  "n": "佛山西站",
+  "py": "foshanxizhan",
+  "ini": "fsxz",
+  "x": 130,
+  "y": 300,
+  "en": "Foshan West\nRailway Station"
+ },
+ {
+  "n": "佛山站",
+  "py": "foshanzhan",
+  "ini": "fsz",
+  "x": 359.56,
+  "y": 355,
+  "en": "Foshan\nRailway Station"
+ },
+ {
+  "n": "高村",
+  "py": "gaocun",
+  "ini": "gc",
+  "x": 825,
+  "y": 845,
+  "en": "Gaocun"
+ },
+ {
+  "n": "广教",
+  "py": "guangjiao",
+  "ini": "gj",
+  "x": 940,
+  "y": 890,
+  "en": "Guangjiao"
+ },
+ {
+  "n": "广州南站",
+  "py": "guangzhounanzhan",
+  "ini": "gznz",
+  "x": 1142.5,
+  "y": 600,
+  "en": "Guangzhou South\nRailway Station"
+ },
+ {
+  "n": "桂城",
+  "py": "guicheng",
+  "ini": "gc",
+  "x": 600,
+  "y": 450,
+  "en": "Guicheng"
+ },
+ {
+  "n": "鹤洞",
+  "py": "hedong",
+  "ini": "hd",
+  "x": 960,
+  "y": 290,
+  "en": "Hedong"
+ },
+ {
+  "n": "花卉世界",
+  "py": "huahuishijie",
+  "ini": "hhsj",
+  "x": 750,
+  "y": 650,
+  "en": "Flower World"
+ },
+ {
+  "n": "环市北",
+  "py": "huanshibei",
+  "ini": "hsb",
+  "x": 1095,
+  "y": 1045,
+  "en": "Huanshi Bei"
+ },
+ {
+  "n": "湖涌",
+  "py": "huyong",
+  "ini": "hy",
+  "x": 100,
+  "y": 620,
+  "en": "Huchong"
+ },
+ {
+  "n": "季华六路",
+  "py": "jihualiulu",
+  "ini": "jhll",
+  "x": 600,
+  "y": 550,
+  "en": "Jihua Liulu"
+ },
+ {
+  "n": "季华园",
+  "py": "jihuayuan",
+  "ini": "jhy",
+  "x": 445,
+  "y": 585,
+  "en": "Jihua Park"
+ },
+ {
+  "n": "金融高新区",
+  "py": "jinronggaoxinqu",
+  "ini": "jrgxq",
+  "x": 740,
+  "y": 290,
+  "en": "Financial Hi-Tech Zone"
+ },
+ {
+  "n": "驹荣北路",
+  "py": "jurongbeilu",
+  "ini": "jrbl",
+  "x": 1210,
+  "y": 1160,
+  "en": "Jurong Beilu"
+ },
+ {
+  "n": "菊树",
+  "py": "jushu",
+  "ini": "js",
+  "x": 845,
+  "y": 290,
+  "en": "Jushu"
+ },
+ {
+  "n": "科盛路",
+  "py": "keshenglu",
+  "ini": "ksl",
+  "x": 130,
+  "y": 195,
+  "en": "Kesheng Lu"
+ },
+ {
+  "n": "魁奇路",
+  "py": "kuiqilu",
+  "ini": "kql",
+  "x": 445,
+  "y": 650,
+  "en": "Kuiqi Lu"
+ },
+ {
+  "n": "澜石",
+  "py": "lanshi",
+  "ini": "ls",
+  "x": 445,
+  "y": 705,
+  "en": "Lanshi"
+ },
+ {
+  "n": "礌岗",
+  "py": "leigang",
+  "ini": "lg",
+  "x": 695,
+  "y": 370,
+  "en": "Leigang"
+ },
+ {
+  "n": "联和",
+  "py": "lianhe",
+  "ini": "lh",
+  "x": 300,
+  "y": 355,
+  "en": "Lianhe"
+ },
+ {
+  "n": "荔村",
+  "py": "licun",
+  "ini": "lc",
+  "x": 1015,
+  "y": 965,
+  "en": "Licun"
+ },
+ {
+  "n": "沥滘",
+  "py": "lijiao",
+  "ini": "lj",
+  "x": 1400,
+  "y": 390,
+  "en": "Lijiao"
+ },
+ {
+  "n": "林岳东",
+  "py": "linyuedong",
+  "ini": "lyd",
+  "x": 1040,
+  "y": 600,
+  "en": "Linyue Dong"
+ },
+ {
+  "n": "林岳西",
+  "py": "linyuexi",
+  "ini": "lyx",
+  "x": 970,
+  "y": 600,
+  "en": "Linyue Xi"
+ },
+ {
+  "n": "龙溪",
+  "py": "longxi",
+  "ini": "lx",
+  "x": 790,
+  "y": 290,
+  "en": "Longxi"
+ },
+ {
+  "n": "伦教",
+  "py": "lunjiao",
+  "ini": "lj",
+  "x": 975,
+  "y": 925,
+  "en": "Lunjiao"
+ },
+ {
+  "n": "罗村",
+  "py": "luocun",
+  "ini": "lc",
+  "x": 160,
+  "y": 355,
+  "en": "Luocun"
+ },
+ {
+  "n": "绿岛湖",
+  "py": "lvdaohu",
+  "ini": "ldh",
+  "x": 160,
+  "y": 585,
+  "en": "Lvdao Lake"
+ },
+ {
+  "n": "南桂路",
+  "py": "nanguilu",
+  "ini": "ngl",
+  "x": 695,
+  "y": 420,
+  "en": "Nangui Lu"
+ },
+ {
+  "n": "南海大学城",
+  "py": "nanhaidaxuecheng",
+  "ini": "nhdxc",
+  "x": 180,
+  "y": 100,
+  "en": "Nanhai University Town"
+ },
+ {
+  "n": "南洲",
+  "py": "nanzhou",
+  "ini": "nz",
+  "x": 1220,
+  "y": 390,
+  "en": "Nanzhou"
+ },
+ {
+  "n": "南庄",
+  "py": "nanzhuang",
+  "ini": "nz",
+  "x": 100,
+  "y": 660,
+  "en": "Nanzhuang"
+ },
+ {
+  "n": "普君北路",
+  "py": "pujunbeilu",
+  "ini": "pjbl",
+  "x": 485,
+  "y": 450,
+  "en": "Pujun Beilu"
+ },
+ {
+  "n": "千灯湖",
+  "py": "qiandenghu",
+  "ini": "qdh",
+  "x": 695,
+  "y": 315,
+  "en": "Qiandeng Lake"
+ },
+ {
+  "n": "沙岗",
+  "py": "shagang",
+  "ini": "sg",
+  "x": 375,
+  "y": 650,
+  "en": "Shagang"
+ },
+ {
+  "n": "沙涌",
+  "py": "shayong",
+  "ini": "sy",
+  "x": 1015,
+  "y": 290,
+  "en": "Shachong"
+ },
+ {
+  "n": "沙园",
+  "py": "shayuan",
+  "ini": "sy",
+  "x": 1100,
+  "y": 290,
+  "en": "Shayuan"
+ },
+ {
+  "n": "世纪莲",
+  "py": "shijilian",
+  "ini": "sjl",
+  "x": 490,
+  "y": 780,
+  "en": "Shijilian"
+ },
+ {
+  "n": "石梁",
+  "py": "shiliang",
+  "ini": "sl",
+  "x": 515,
+  "y": 650,
+  "en": "Shiliang"
+ },
+ {
+  "n": "石湾",
+  "py": "shiwan",
+  "ini": "sw",
+  "x": 320,
+  "y": 650,
+  "en": "Shiwan"
+ },
+ {
+  "n": "石溪",
+  "py": "shixi",
+  "ini": "sx",
+  "x": 1140,
+  "y": 390,
+  "en": "Shixi"
+ },
+ {
+  "n": "石洲",
+  "py": "shizhou",
+  "ini": "sz",
+  "x": 890,
+  "y": 650,
+  "en": "Shizhou"
+ },
+ {
+  "n": "顺德欢乐海岸",
+  "py": "shundehuanlehaian",
+  "ini": "sdhlha",
+  "x": 1290,
+  "y": 1240,
+  "en": "Shunde OCT Harbour PLUS"
+ },
+ {
+  "n": "顺德人民医院",
+  "py": "shunderenminyiyuan",
+  "ini": "sdrmyy",
+  "x": 1055,
+  "y": 1005,
+  "en": "The First People's\nHospital of Shunde"
+ },
+ {
+  "n": "顺德学院站",
+  "py": "shundexueyuanzhan",
+  "ini": "sdxyz",
+  "x": 1345,
+  "y": 1275,
+  "en": "Shunde College\nRailway Station"
+ },
+ {
+  "n": "顺德一中",
+  "py": "shundeyizhong",
+  "ini": "sdyz",
+  "x": 1250,
+  "y": 1200,
+  "en": "Shunde No.1 High School"
+ },
+ {
+  "n": "潭洲会展",
+  "py": "tanzhouhuizhan",
+  "ini": "tzhz",
+  "x": 725,
+  "y": 845,
+  "en": "Tanzhou Convention &\nExhibition Center"
+ },
+ {
+  "n": "同济路",
+  "py": "tongjilu",
+  "ini": "tjl",
+  "x": 445,
+  "y": 535,
+  "en": "Tongji Lu"
+ },
+ {
+  "n": "湾华",
+  "py": "wanhua",
+  "ini": "wh",
+  "x": 600,
+  "y": 650,
+  "en": "Wanhua"
+ },
+ {
+  "n": "仙涌",
+  "py": "xianyong",
+  "ini": "xy",
+  "x": 820,
+  "y": 650,
+  "en": "Xianchong"
+ },
+ {
+  "n": "孝德东",
+  "py": "xiaodedong",
+  "ini": "xdd",
+  "x": 230,
+  "y": 355,
+  "en": "Xiaode Dong"
+ },
+ {
+  "n": "西塱",
+  "py": "xilang",
+  "ini": "xl",
+  "x": 905,
+  "y": 289.67,
+  "en": "Xilang"
+ },
+ {
+  "n": "新城东",
+  "py": "xinchengdong",
+  "ini": "xcd",
+  "x": 695,
+  "y": 780,
+  "en": "Xincheng Dong"
+ },
+ {
+  "n": "兴业东路",
+  "py": "xingyedonglu",
+  "ini": "xydl",
+  "x": 130,
+  "y": 250,
+  "en": "Xingye Donglu"
+ },
+ {
+  "n": "西约",
+  "py": "xiyue",
+  "ini": "xy",
+  "x": 600,
+  "y": 395,
+  "en": "Xiyue"
+ },
+ {
+  "n": "燕岗",
+  "py": "yangang",
+  "ini": "yg",
+  "x": 1100,
+  "y": 350,
+  "en": "Yangang"
+ },
+ {
+  "n": "亚艺公园",
+  "py": "yayigongyuan",
+  "ini": "yygy",
+  "x": 600,
+  "y": 595,
+  "en": "Yayi Park"
+ },
+ {
+  "n": "岳步",
+  "py": "yuebu",
+  "ini": "yb",
+  "x": 675,
+  "y": 845,
+  "en": "Yuebu"
+ },
+ {
+  "n": "张槎",
+  "py": "zhangcha",
+  "ini": "zc",
+  "x": 265,
+  "y": 585,
+  "en": "Zhangcha"
+ },
+ {
+  "n": "镇安",
+  "py": "zhenan",
+  "ini": "za",
+  "x": 600,
+  "y": 505,
+  "en": "Zhen'an"
+ },
+ {
+  "n": "智慧新城",
+  "py": "zhihuixincheng",
+  "ini": "zhxc",
+  "x": 215,
+  "y": 585,
+  "en": "Zhihui Xincheng"
+ },
+ {
+  "n": "中山公园",
+  "py": "zhongshangongyuan",
+  "ini": "zsgy",
+  "x": 490,
+  "y": 355,
+  "en": "Zhongshan Park"
+ },
+ {
+  "n": "祖庙",
+  "py": "zumiao",
+  "ini": "zm",
+  "x": 445,
+  "y": 485,
+  "en": "Zumiao"
+ }
+]
