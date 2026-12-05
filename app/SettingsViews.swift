@@ -1076,13 +1076,10 @@ struct FlowView: View {
                     }
                     if let d = flow.daily[f.key], let dlines = d.lines, !dlines.isEmpty {
                         Text(store.t("flow.yesterdayLines")).font(.subheadline).foregroundColor(.secondary)
+                        let dmax = dlines.compactMap(\.dailyWan).max() ?? 0
                         ForEach(dlines, id: \.line) { ln in
-                            HStack(spacing: 8) {
-                                lineBadge(ln.line)
-                                Text(ln.line)
-                                Spacer()
-                                Text(store.t("flow.wan", vars: ["n": flowNum(ln.dailyWan)])).foregroundColor(.secondary)
-                            }
+                            flowBarRow(name: ln.line, value: ln.dailyWan, max: dmax,
+                                       valueText: store.t("flow.wan", vars: ["n": flowNum(ln.dailyWan)]))
                         }
                     }
                     if let yi = f.annualYi {
@@ -1095,15 +1092,11 @@ struct FlowView: View {
                     }
                     if let lines = f.lines, !lines.isEmpty {
                         Text(store.t("flow.lines")).font(.subheadline).foregroundColor(.secondary)
+                        let lmax = lines.compactMap(\.dailyAvgWan).max() ?? 0
                         ForEach(lines, id: \.line) { ln in
-                            HStack {
-                                Text(ln.line)
-                                if let p = ln.period, !p.isEmpty {
-                                    Text(p).font(.footnote).foregroundColor(.secondary)
-                                }
-                                Spacer()
-                                Text(store.t("flow.wanDay", vars: ["n": flowNum(ln.dailyAvgWan)])).foregroundColor(.secondary)
-                            }
+                            flowBarRow(name: ln.line, value: ln.dailyAvgWan, max: lmax,
+                                       valueText: store.t("flow.wanDay", vars: ["n": flowNum(ln.dailyAvgWan)]),
+                                       sub: ln.period ?? "")
                         }
                     }
                     if let busy = f.busiestStations, !busy.isEmpty {
@@ -1166,6 +1159,37 @@ struct FlowView: View {
             LineBadgeView(parts: e.badgeParts(lineKey: chip.key,
                                               lineName: chip.key.isEmpty ? name : nil),
                           colorHex: chip.color, textHex: chip.text)
+        }
+    }
+
+    /// Bar-chart row for one line's flow (2026-12-05): badge +
+    /// name, a line-coloured bar whose length is proportional to
+    /// the value (max in the list = full width), value at the bar
+    /// end. Colour from the same flowLineChip lookup as the
+    /// badge; grey fallback for unknown lines. Only rendered for
+    /// cities that publish per-line data — total-only cities keep
+    /// the plain total row, no invented split.
+    private func flowBarRow(name: String, value: Double?, max: Double,
+                            valueText: String, sub: String = "") -> some View {
+        let colorHex = engine?.flowLineChip(name).color ?? ""
+        let ratio = (max > 0 && (value ?? 0) > 0) ? CGFloat((value ?? 0) / max) : 0
+        return HStack(spacing: 8) {
+            lineBadge(name)
+            Text(name).lineLimit(1).fixedSize(horizontal: true, vertical: false)
+            if !sub.isEmpty {
+                Text(sub).font(.footnote).foregroundColor(.secondary).lineLimit(1)
+            }
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    RoundedRectangle(cornerRadius: 3)
+                        .fill(Color.secondary.opacity(0.15))
+                    RoundedRectangle(cornerRadius: 3)
+                        .fill(colorHex.isEmpty ? Color.secondary : Color(hex: colorHex))
+                        .frame(width: max(2, geo.size.width * ratio))
+                }
+            }
+            .frame(height: 14)
+            Text(valueText).foregroundColor(.secondary).fixedSize(horizontal: true, vertical: false)
         }
     }
 

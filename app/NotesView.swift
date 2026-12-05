@@ -780,18 +780,73 @@ private struct PressBounceModifier: ViewModifier {
     }
 }
 
+// MARK: - Share sheet (save result as image)
+
+// Payload for the result-page share button. Identifiable so
+// SwiftUI's .sheet(item:) drives presentation from inside
+// the Notes hierarchy itself — the old path rendered to a
+// temp file and presented via a UIKit root-view-controller
+// walk (CGoExport.presentShare), which could fail silently
+// at several points (render nil, file write, key-window /
+// presented-chain lookup) leaving the button looking dead
+// (user 2026-12-05 「无法保存」).
+private struct NotesSharePayload: Identifiable {
+    let id = UUID()
+    let items: [Any]
+    let subject: String
+}
+
+/// System share sheet as SwiftUI content. Items are the
+/// rendered UIImage itself (not a file URL) so the sheet
+/// offers 保存图像 (Save Image) to Photos.
+private struct NotesActivityView: UIViewControllerRepresentable {
+    let items: [Any]
+    let subject: String
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        let vc = UIActivityViewController(activityItems: items, applicationActivities: nil)
+        vc.setValue(subject, forKey: "subject")
+        return vc
+    }
+
+    func updateUIViewController(_ vc: UIActivityViewController, context: Context) {
+        // iPad / Duo popover anchor (ignored when the sheet
+        // presents as a sheet, e.g. iPhone portrait).
+        if let pop = vc.popoverPresentationController, pop.sourceView == nil {
+            pop.sourceView = vc.view
+            pop.sourceRect = CGRect(x: vc.view.bounds.midX, y: vc.view.bounds.midY, width: 0, height: 0)
+            pop.permittedArrowDirections = []
+        }
+    }
+}
+
 // MARK: - Root view
 
 struct NotesRootView: View {
     @EnvironmentObject var store: NotesStore
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State private var searchActive = false
     @State private var backPressed = false
     @FocusState private var editorFocused: Bool
     @FocusState private var historySearchFocused: Bool
     /// Measured gallery column width (drives the tall-card minimum height).
     @State private var galleryColumnWidth: CGFloat = 172
+    /// Gallery column count, adaptive to the measured width
+    /// (2 in the sidebar / portrait, more in iPhone landscape).
+    @State private var galleryColumnCount: Int = 2
+
+    /// iPhone landscape (vertical size class is compact only
+    /// there; iPad is always regular): the gallery goes
+    /// full-width multi-column waterfall like Apple Notes
+    /// (user 2026-12-05) instead of the split view.
+    private var isPhoneLandscape: Bool {
+        verticalSizeClass == .compact
+    }
+    /// Result-page share sheet payload (保存为图片）; non-nil
+    /// presents the system share sheet via .sheet(item:).
+    @State private var sharePayload: NotesSharePayload?
 
     private var pageBackground: Color {
         colorScheme == .dark ? .black : .white
@@ -808,13 +863,22 @@ struct NotesRootView: View {
 
     var body: some View {
         Group {
-            if #available(iOS 17.0, *) {
+            if isPhoneLandscape {
+                // iPhone landscape: single full-width column —
+                // the gallery spreads into a multi-column
+                // waterfall, tapping a card swaps in the
+                // editor full-screen (back button returns).
+                legacyBody
+            } else if #available(iOS 17.0, *) {
                 splitViewBody
             } else {
                 legacyBody
             }
         }
         .background(pageBackground)
+        .sheet(item: $sharePayload) { payload in
+            NotesActivityView(items: payload.items, subject: payload.subject)
+        }
     }
 
     // Two-column layout (user 2026-12-05, Apple Notes iPad
@@ -837,6 +901,12 @@ struct NotesRootView: View {
             detailColumn
         }
         .navigationSplitViewStyle(.balanced)
+        .onAppear {
+            // Coming back from iPhone landscape (single
+            // column) while the editor is open: show the
+            // detail column, not the sidebar.
+            showDetailInCompact = store.editing
+        }
         .onChange(of: store.editing) { editing in
             showDetailInCompact = editing
         }
@@ -1004,6 +1074,7 @@ struct NotesRootView: View {
                         Image(systemName: "square.and.arrow.up")
                             .font(.body.weight(.semibold))
                             .frame(width: 36, height: 32)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(store.t("notes.save"))
@@ -1032,12 +1103,28 @@ struct NotesRootView: View {
     }
 
     /// 保存为图片 (user 2026-12-05): render the result cards
-    /// （合计 + 各段） to a PNG at their full intrinsic height
-    /// and open the system share sheet (save to Photos /
-    /// send). Appearance and text size follow the current
-    /// on-screen environment. With no result yet there is
-    /// nothing to render, so the button keeps its previous
-    /// behaviour (save the chain; also in the … menu).
+    /// （合计 + 各段） to an image at their full intrinsic
+    /// height and open the system share sheet (save to
+    /// Photos / send). Appearance and text size follow the
+    /// current on-screen environment. With no result yet
+    /// there is nothing to render, so the button keeps its
+    /// previous behaviour (save the chain; also in the …
+    /// menu).
+    ///
+    /// Fix (user 2026-12-05 「无法保存」): the old path had
+    /// five silent exits (probe render nil, render nil, PNG
+    /// encode nil, temp-file write throw, and the UIKit
+    /// key-window / presented-chain walk in
+    /// CGoExport.presentShare) — any one firing left the tap
+    /// with no visible response. Now: single render pass
+    /// (re-rendered smaller only if the bitmap would exceed
+    /// the size limit, retried at scale 1 if the first pass
+    /// fails), the store is injected into the render
+    /// environment, the UIImage is shared directly (no temp
+    /// file), and presentation is SwiftUI .sheet(item:)
+    /// from this hierarchy. If rendering still fails, the
+    /// chain text is shared instead so the button never
+    /// looks dead.
     @MainActor
     private func shareResultAsImage() {
         guard let result = store.result, let e = store.engine else {
@@ -1050,35 +1137,40 @@ struct NotesRootView: View {
         .padding(16)
         .frame(width: 390)
         .background(pageBackground)
+        .environmentObject(store)
         .environment(\.colorScheme, colorScheme)
         .environment(\.dynamicTypeSize, dynamicTypeSize)
-        // Probe at scale 1 to learn the full height, then pick
-        // the largest scale that stays under the bitmap size
-        // limit so long results render whole, never clipped.
-        let probe = ImageRenderer(content: exportView)
-        probe.proposedSize = ProposedViewSize(width: 390, height: nil)
-        probe.scale = 1
-        guard let probeImage = probe.uiImage else { return }
-        let heightPt = max(probeImage.size.height, 1)
-        let scale = max(0.5, min(3, 12000 / heightPt))
-        let renderer = ImageRenderer(content: exportView)
-        renderer.proposedSize = ProposedViewSize(width: 390, height: nil)
-        renderer.scale = scale
-        guard let image = renderer.uiImage, let data = image.pngData() else { return }
         let from = result.merged.segments.first?.from ?? ""
         let to = result.merged.segments.last?.to ?? ""
         let rawName = (from.isEmpty || to.isEmpty) ? "MetroRoute" : "\(from)-\(to)"
         let safeName = rawName
             .components(separatedBy: CharacterSet(charactersIn: "/\\:"))
             .joined(separator: "-")
-        let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent(safeName + ".png")
-        do {
-            try data.write(to: url)
-        } catch {
-            return
+        var image: UIImage?
+        let renderer = ImageRenderer(content: exportView)
+        renderer.proposedSize = ProposedViewSize(width: 390, height: nil)
+        renderer.scale = 2
+        image = renderer.uiImage
+        if let img = image, img.size.height * img.scale > 12000 {
+            // Very long result: re-render at the largest scale
+            // that stays under the bitmap size limit so the
+            // whole result renders, never clipped.
+            let retry = ImageRenderer(content: exportView)
+            retry.proposedSize = ProposedViewSize(width: 390, height: nil)
+            retry.scale = max(0.5, 12000 / max(img.size.height, 1))
+            image = retry.uiImage ?? img
         }
-        CGoExport.presentShare(url: url)
+        if image == nil {
+            let retry = ImageRenderer(content: exportView)
+            retry.proposedSize = ProposedViewSize(width: 390, height: nil)
+            retry.scale = 1
+            image = retry.uiImage
+        }
+        if let image {
+            sharePayload = NotesSharePayload(items: [image], subject: safeName + ".png")
+        } else {
+            sharePayload = NotesSharePayload(items: [store.editorText], subject: safeName)
+        }
     }
 
     // MARK: History screen (gallery / list)
@@ -1285,7 +1377,9 @@ struct NotesRootView: View {
             .foregroundColor(selected ? .accentColor : .secondary)
     }
 
-    // MARK: Gallery (two-column waterfall cards)
+    // MARK: Gallery (waterfall cards; 2 columns in the
+    // sidebar / portrait, adaptive multi-column in
+    // iPhone landscape)
 
     private var galleryView: some View {
         ScrollView {
@@ -1312,37 +1406,54 @@ struct NotesRootView: View {
         }
     }
 
-    /// Gallery column width from the measured row width (16pt side padding +
-    /// 14pt column spacing), used for the tall-card minimum height.
+    /// Gallery column count + width from the measured row
+    /// width (16pt side padding + 14pt column spacing).
+    /// Target column ≈180pt: the sidebar / portrait stays
+    /// at 2 columns, iPhone landscape full width gets 3–4.
     private func updateGalleryColumnWidth(_ totalWidth: CGFloat) {
-        let w = (totalWidth - 32 - 14) / 2
-        if w > 80, abs(w - galleryColumnWidth) > 0.5 {
-            galleryColumnWidth = w
+        let count = min(6, max(2, Int((totalWidth - 32 + 14) / 194)))
+        let w = (totalWidth - 32 - 14 * CGFloat(count - 1)) / CGFloat(count)
+        if w > 80 {
+            if count != galleryColumnCount {
+                galleryColumnCount = count
+            }
+            if abs(w - galleryColumnWidth) > 0.5 {
+                galleryColumnWidth = w
+            }
         }
     }
 
     private var waterfallColumns: [[NoteChain]] {
-        var cols: [[NoteChain]] = [[], []]
-        var heights: [CGFloat] = [0, 0]
+        var cols: [[NoteChain]] = Array(repeating: [], count: galleryColumnCount)
+        var heights: [CGFloat] = Array(repeating: 0, count: galleryColumnCount)
         for chain in store.filteredChains {
             let h = estimatedCardHeight(chain)
-            let idx = heights[0] <= heights[1] ? 0 : 1
+            let idx = heights.indices.min(by: { heights[$0] < heights[$1] }) ?? 0
             cols[idx].append(chain)
             heights[idx] += h
         }
         return cols
     }
 
+    /// Card minimum height: the two-column gallery keeps
+    /// the tall vertical cards (column width × 1.35); the
+    /// multi-column landscape waterfall lets cards size to
+    /// their content with only a small floor, like Apple
+    /// Notes in landscape (user 2026-12-05).
+    private var cardMinHeight: CGFloat {
+        galleryColumnCount > 2 ? 120 : galleryColumnWidth * 1.35
+    }
+
     // Apple Notes masonry with tall vertical cards: every card is at least
     // column width × 1.35 high (content top-aligned, empty space below like
     // Apple Notes), and longer previews grow the card past that minimum, so
-    // the two columns still stagger instead of aligning in rows.
+    // the columns still stagger instead of aligning in rows.
     // This estimate only balances the columns; the card sizes itself.
     private func estimatedCardHeight(_ chain: NoteChain) -> CGFloat {
         let titleLines = min(2, max(1, (cardTitle(chain).count + 9) / 10))
         let previewLines = min(14, max(1, (chainText(chain).count + 11) / 12))
         let content = 30 + CGFloat(titleLines) * 22 + CGFloat(previewLines) * 20 + 32
-        return max(galleryColumnWidth * 1.35, content) + 14
+        return max(cardMinHeight, content) + 14
     }
 
     @ViewBuilder
@@ -1370,7 +1481,7 @@ struct NotesRootView: View {
                     .multilineTextAlignment(.leading)
             }
             .padding(16)
-            .frame(maxWidth: .infinity, minHeight: galleryColumnWidth * 1.35, alignment: .topLeading)
+            .frame(maxWidth: .infinity, minHeight: cardMinHeight, alignment: .topLeading)
             .modifier(NativeGlassCardBackground(cornerRadius: 28))
             .overlay(alignment: .topTrailing) {
                 if store.selecting {

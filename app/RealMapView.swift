@@ -131,9 +131,30 @@ final class RealMapStore: ObservableObject {
     /// active trip > selected route; nil clears the trace.
     @Published var route: RouteOption?
     @Published var routeVersion = 0
+    /// The route the user cancelled on this map (top-right
+    /// 取消 button, user 2026-12-05): syncRoute keeps that
+    /// exact route hidden until the shell's route changes —
+    /// a newly planned route shows again. Display-only: the
+    /// trip / selected route itself is untouched (the shell's
+    /// trip cancel button ends a trip).
+    private var dismissedRoute: RouteOption?
+
+    func cancelRoute() {
+        guard let r = route else { return }
+        dismissedRoute = r
+        route = nil
+        routeVersion += 1
+    }
 
     func syncRoute() {
-        let r = bridge?.realMapRoute
+        var r = bridge?.realMapRoute
+        if let d = dismissedRoute {
+            if r == d {
+                r = nil
+            } else {
+                dismissedRoute = nil
+            }
+        }
         if r != route {
             route = r
             routeVersion += 1
@@ -409,7 +430,28 @@ struct RealMapHomeView: View {
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
+        // Route cancel button (user 2026-12-05: 「地图规划
+        // 路线之后，右上角加取消按钮」): shown only while a
+        // route is traced; tapping clears the trace on this
+        // map (store.cancelRoute). Top-trailing inside the
+        // hosting view, whose trailing edge is pinned to the
+        // safe area (RealMapHosting) — on Duo the safe area
+        // already stops before the system sidebar, the same
+        // right-edge rule the shell chrome follows.
+        .overlay(alignment: .topTrailing) {
+            if store.route != nil {
+                Button(store.t("native.cancel")) {
+                    store.cancelRoute()
+                }
+                .modifier(NativeGlassCapsuleButtonStyle())
+                .controlSize(.regular)
+                .padding(.top, 8)
+                .padding(.trailing, 16)
+                .transition(.opacity)
+            }
+        }
         .animation(.easeInOut(duration: 0.22), value: store.selected)
+        .animation(.easeInOut(duration: 0.22), value: store.route)
     }
 }
 
@@ -782,17 +824,17 @@ final class RealMapAnnotation: NSObject, MKAnnotation {
 /// line's official colour. Fill follows the appearance (app
 /// theme via the hosting controller's
 /// overrideUserInterfaceStyle): white in light mode; at
-/// night ordinary stations are grey and interchanges stay
-/// black — redrawn on trait changes so reused views track
+/// night every station (ordinary and interchange alike) is
+/// grey — redrawn on trait changes so reused views track
 /// theme switches without a reload.
 final class RealMapRingView: UIView {
     var colors: [UIColor] = []
     var lineWidth: CGFloat = 1.5
-    /// Interchange dots keep the black night fill; ordinary
-    /// stations go grey.
+    /// Kept for the ring split / sizes; the night fill no
+    /// longer differs by interchange (all stations grey).
     var isInterchange = false
     /// Fixed fill (route dots stay white in both modes);
-    /// nil = appearance fill (white light / grey-or-black dark).
+    /// nil = appearance fill (white light / grey dark).
     var fillOverride: UIColor?
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
@@ -804,8 +846,7 @@ final class RealMapRingView: UIView {
         let d = min(rect.width, rect.height)
         let center = CGPoint(x: rect.midX, y: rect.midY)
         let fill: UIColor = fillOverride
-            ?? (traitCollection.userInterfaceStyle == .dark
-                ? (isInterchange ? .black : .gray) : .white)
+            ?? (traitCollection.userInterfaceStyle == .dark ? .gray : .white)
         fill.setFill()
         UIBezierPath(ovalIn: CGRect(x: center.x - d / 2, y: center.y - d / 2,
                                     width: d, height: d)).fill()
@@ -856,14 +897,12 @@ struct RealMapPinView: View {
                 // Fill follows the appearance (app theme, via
                 // the hosting controller's
                 // overrideUserInterfaceStyle): white in light
-                // mode; at night ordinary stations are grey
-                // and interchanges stay black; the ring
+                // mode; at night every station (ordinary and
+                // interchange alike) is grey; the ring
                 // carries the line colour(s). The selected
                 // ring already uses Color.primary, so it
                 // adapts on its own.
-                .fill(colorScheme == .dark
-                      ? (pin.interchange ? Color.black : Color.gray)
-                      : Color.white)
+                .fill(colorScheme == .dark ? Color.gray : Color.white)
                 .frame(width: d, height: d)
                 .overlay(ring)
                 .overlay(Circle().stroke(Color.primary.opacity(selected ? 0.55 : 0),

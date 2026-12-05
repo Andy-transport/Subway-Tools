@@ -3308,7 +3308,7 @@
 						 tap-to-reveal-build behaviour. -->
 					<div class="more-card">
 						<div class="more-row"><span>{{ t('app.name') }}</span></div>
-						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.1.0 (26A18)' : '1.1.0'}) }}</span></div>
+						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.1.0 (26A19)' : '1.1.0'}) }}</span></div>
 					</div>
 					<div class="more-card">
 						<div class="more-row" @click="openAppearance"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_APPEARANCE__*/" alt=""><span>{{ t('more.appearance') }}</span><span class="more-chev">›</span></div>
@@ -3479,7 +3479,7 @@
 						<img class="more-about-icon" :src="appIconNow" alt="">
 						<div class="more-about-name">{{ t('app.name') }}</div>
 						<div class="more-about-tag">{{ t('more.about.desc') }}</div>
-						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.1.0 (26A18)' : '1.1.0'}) }}</div>
+						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.1.0 (26A19)' : '1.1.0'}) }}</div>
 					</div>
 					<div class="more-disclaimer">{{ t('more.about.disclaimer') }}</div>
 					<div class="more-card">
@@ -5613,6 +5613,13 @@ function titlePy(py) {
 						relSel: -1,
 						verFull: false,
 						releaseNotes: [
+							{ v: '1.1.0 (26A19)', date: '2026-12-06', lines: [
+								['客流条形图：客流页的分线列表加上线路色横条，条长按客流多少排，昨日各线和各线日均都一样', '客流條形圖：客流頁的分線列表加上線路色橫條，條長按客流多少排，昨日各線和各線日均都一樣', 'Passenger-flow bars: the per-line lists on the flow page now show line-coloured bars sized by ridership, for both yesterday and daily-average figures'],
+								['备忘录保存图片修复：备忘录结果页点分享能正常弹出系统分享面板保存为图片，不再点了没反应', '備忘錄保存圖片修復：備忘錄結果頁點分享能正常彈出系統分享面板保存為圖片，不再點了沒反應', 'Notes save-as-image fixed: tapping Share on a Notes result now opens the system share sheet to save it as an image, instead of doing nothing'],
+								['地图车站点改灰：真实地图深色模式下普通站和换乘站的点都改成灰色，不再有深灰黑点', '地圖車站點改灰：真實地圖深色模式下普通站和換乘站的點都改成灰色，不再有深灰黑點', 'Grey map dots: on the real map in dark mode, both ordinary and interchange station dots are now grey instead of dark grey or black'],
+								['地图路线取消钮：真实地图上显示规划路线时右上角多了一个取消钮，点了清掉路线显示', '地圖路線取消鈕：真實地圖上顯示規劃路線時右上角多了一個取消鈕，點了清掉路線顯示', 'Cancel button for map routes: when a planned route is shown on the real map, a Cancel button now appears at the top right to clear it'],
+								['横屏备忘录多列：iPhone 横屏时备忘录画廊改成多列瀑布卡片，高度随内容错落排布', '橫屏備忘錄多列：iPhone 橫屏時備忘錄畫廊改成多列瀑布卡片，高度隨內容錯落排布', 'Multi-column Notes in landscape: on iPhone in landscape, the Notes gallery now uses a multi-column masonry layout with content-sized cards'],
+							] },
 							{ v: '1.1.0 (26A18)', date: '2026-12-05', lines: [
 								['系统容器：底栏、Duo 侧栏和 iPad 顶栏改由系统统一管理，Duo 折叠展开自动切换，侧栏悬浮不再占安全区；二级页隐藏底栏，路线详情保留', '系統容器：底欄、Duo 側欄和 iPad 頂欄改由系統統一管理，Duo 摺疊展開自動切換，側欄懸浮不再佔安全區；二級頁隱藏底欄，路線詳情保留', 'System containers: the bottom bar, Duo sidebar and iPad top bar are now managed by the system — the Duo switches automatically between folded and unfolded, the sidebar floats without taking a safe-area strip; secondary pages hide the bar while route detail keeps it'],
 								['新增 12 座城市与港铁：佛山、宁波、南宁、乌鲁木齐、贵阳、厦门、温州、徐州、绍兴、芜湖、滁州和香港开通查询，厦门 4/6 号线标注试乘中', '新增 12 座城市與港鐵：佛山、寧波、南寧、烏魯木齊、貴陽、廈門、溫州、徐州、紹興、蕪湖、滁州和香港開通查詢，廈門 4/6 號線標註試乘中', '12 new cities plus Hong Kong MTR: Foshan, Ningbo, Nanning, Urumqi, Guiyang, Xiamen, Wenzhou, Xuzhou, Shaoxing, Wuhu, Chuzhou and Hong Kong are now available; Xiamen Lines 4/6 are tagged as trial rides'],
