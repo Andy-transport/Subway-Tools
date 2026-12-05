@@ -1126,6 +1126,21 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
     // trailing edge, so the Duo sidebar's strip (and the landscape
     // Dynamic Island) never covers web content.
     var webViewTrailingToView: NSLayoutConstraint!
+    // Shell chrome anchored to the webView's trailing edge (Duo
+    // sidebar avoidance): the webView lives in the map tab's
+    // container, which is outside this view's hierarchy until
+    // the map tab is first selected — activating a constraint
+    // across the two hierarchies throws NSException (26A18
+    // launch crash). Each control therefore starts on a
+    // safe-area fallback constraint; syncWebAnchoredChrome()
+    // swaps in the webView anchor once the webView is in a
+    // window, and back out when it leaves.
+    var flowRefreshWebTrailing: NSLayoutConstraint?
+    var flowRefreshFallbackTrailing: NSLayoutConstraint?
+    var mapToolsWebTrailing: NSLayoutConstraint?
+    var mapToolsFallbackTrailing: NSLayoutConstraint?
+    var mapCardWebTrailing: NSLayoutConstraint?
+    var mapCardFallbackTrailing: NSLayoutConstraint?
     private var lastSideBarLayoutSize: CGSize = .zero
 
     // ---- i18n (build 64) ----
@@ -1732,15 +1747,20 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         flowRefreshButton.addTarget(self, action: #selector(flowRefreshTapped), for: .touchUpInside)
         flowRefreshButton.isHidden = true
         view.addSubview(flowRefreshButton)
+        // Anchored to the webView's trailing edge (like the map
+        // tools pill), not this view's safe area: on a Duo the
+        // system side bar insets the tab container's safe area
+        // (so the webView ends left of the bar), while this
+        // shell view's own safe area does not include the bar —
+        // the button would sit on top of it (user 2026-12-05:
+        // Duo 时间/控制栏不要和按钮打架). The webView anchor
+        // activates lazily (see syncWebAnchoredChrome); until
+        // the map tab joins this hierarchy the safe-area
+        // fallback holds the same inset.
+        flowRefreshWebTrailing = flowRefreshButton.trailingAnchor.constraint(equalTo: webView.trailingAnchor, constant: -22)
+        flowRefreshFallbackTrailing = flowRefreshButton.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -22)
         NSLayoutConstraint.activate([
-            // Anchored to the webView's trailing edge (like the map
-            // tools pill), not this view's safe area: on a Duo the
-            // system side bar insets the tab container's safe area
-            // (so the webView ends left of the bar), while this
-            // shell view's own safe area does not include the bar —
-            // the button would sit on top of it (user 2026-12-05:
-            // Duo 时间/控制栏不要和按钮打架).
-            flowRefreshButton.trailingAnchor.constraint(equalTo: webView.trailingAnchor, constant: -22),
+            flowRefreshFallbackTrailing!,
             // top tracks the back button exactly (its top constant
             // changes when docked), so the two circles always align
             flowRefreshButton.topAnchor.constraint(equalTo: subViewBackButton.topAnchor),
@@ -1910,6 +1930,37 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         // the system bar's real frame (26E115). Self-guarded:
         // unchanged values are not re-posted.
         reportBarFrame()
+        // Swap the webView-anchored chrome trailing constraints
+        // in/out as the map tab's container joins/leaves this
+        // hierarchy (26A18 launch crash fix). Idempotent.
+        syncWebAnchoredChrome()
+    }
+
+    // Swap the shell chrome's trailing anchors between the
+    // safe-area fallback and the webView anchor (Duo sidebar
+    // avoidance). The webView sits in the map tab's container,
+    // outside this view's hierarchy until the map tab is first
+    // selected; a constraint across the two hierarchies throws
+    // on activation (26A18 launch crash), so the webView anchor
+    // only activates while the webView is in a window, and the
+    // fallback takes over again when it leaves (tab switch).
+    // Idempotent; called from every layout pass.
+    func syncWebAnchoredChrome() {
+        let webInHierarchy = webView != nil && webView.window != nil
+        func sync(web: NSLayoutConstraint?, fallback: NSLayoutConstraint?) {
+            if webInHierarchy {
+                if web?.isActive == false {
+                    fallback?.isActive = false
+                    web?.isActive = true
+                }
+            } else {
+                if web?.isActive == true { web?.isActive = false }
+                if fallback?.isActive == false { fallback?.isActive = true }
+            }
+        }
+        sync(web: flowRefreshWebTrailing, fallback: flowRefreshFallbackTrailing)
+        sync(web: mapToolsWebTrailing, fallback: mapToolsFallbackTrailing)
+        sync(web: mapCardWebTrailing, fallback: mapCardFallbackTrailing)
     }
 
     // Fold/unfold (and rotation) transitions: re-pick the bar
@@ -2945,6 +2996,12 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         // Pills sit at the top safe area on iPhone. On iPad the tab bar
         // floats at the top (build 74), so the pills sit below it.
         cityPillLeadingConstraint = cityPill.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 12)
+        // Trailing follows the webView (Duo sidebar avoidance);
+        // activates lazily via syncWebAnchoredChrome — the
+        // safe-area fallback holds the same inset until the map
+        // tab joins this hierarchy (26A18 launch crash fix).
+        mapToolsWebTrailing = mapToolsPill.trailingAnchor.constraint(equalTo: webView.trailingAnchor, constant: -12)
+        mapToolsFallbackTrailing = mapToolsPill.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -12)
         let pillTopAnchor: NSLayoutYAxisAnchor = (UIDevice.current.userInterfaceIdiom == .pad) ? padBarBottomAnchor : view.safeAreaLayoutGuide.topAnchor
         NSLayoutConstraint.activate([
             cityPillLeadingConstraint!,
@@ -2961,7 +3018,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
             tripCancelButton.leadingAnchor.constraint(equalTo: cityPill.leadingAnchor),
             tripCancelButton.topAnchor.constraint(equalTo: cityPill.bottomAnchor, constant: 8),
             tripCancelButton.heightAnchor.constraint(equalToConstant: 36),
-            mapToolsPill.trailingAnchor.constraint(equalTo: webView.trailingAnchor, constant: -12), // The content's right edge: with the Duo sidebar active this sits just left of the sidebar; otherwise it is the screen edge (the safe area inset left it floating mid-screen on the Duo).
+            mapToolsFallbackTrailing!, // The content's right edge: with the Duo sidebar active this sits just left of the sidebar; otherwise it is the screen edge (the safe area inset left it floating mid-screen on the Duo).
             mapToolsPill.topAnchor.constraint(equalTo: pillTopAnchor, constant: 10),
             mapToolsPill.heightAnchor.constraint(equalToConstant: 36),
             locateButton.leadingAnchor.constraint(equalTo: mapToolsPill.leadingAnchor, constant: 4),
@@ -5394,17 +5451,20 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         hostVC.didMove(toParent: self)
         mapCardView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(mapCardView)
+        // Trailing follows the webView (container safe area), so
+        // on a Duo the card stops left of the system side bar
+        // instead of covering its lower end (user 2026-12-05:
+        // Duo 时间/控制栏不要和按钮打架). Activates lazily via
+        // syncWebAnchoredChrome; safe-area fallback until then.
+        mapCardWebTrailing = mapCardView.trailingAnchor.constraint(equalTo: webView.trailingAnchor, constant: -16)
+        mapCardFallbackTrailing = mapCardView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -16)
         NSLayoutConstraint.activate([
             hostVC.view.leadingAnchor.constraint(equalTo: mapCardView.leadingAnchor),
             hostVC.view.trailingAnchor.constraint(equalTo: mapCardView.trailingAnchor),
             hostVC.view.topAnchor.constraint(equalTo: mapCardView.topAnchor),
             hostVC.view.bottomAnchor.constraint(equalTo: mapCardView.bottomAnchor),
             mapCardView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
-            // Trailing follows the webView (container safe area), so
-            // on a Duo the card stops left of the system side bar
-            // instead of covering its lower end (user 2026-12-05:
-            // Duo 时间/控制栏不要和按钮打架).
-            mapCardView.trailingAnchor.constraint(equalTo: webView.trailingAnchor, constant: -16),
+            mapCardFallbackTrailing!,
             mapCardView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -84),
         ])
     }
