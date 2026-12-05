@@ -1078,7 +1078,7 @@ struct FlowView: View {
                         Text(store.t("flow.yesterdayLines")).font(.subheadline).foregroundColor(.secondary)
                         let dmax = dlines.compactMap(\.dailyWan).max() ?? 0
                         ForEach(dlines, id: \.line) { ln in
-                            flowBarRow(name: ln.line, value: ln.dailyWan, max: dmax,
+                            flowBarRow(name: ln.line, value: ln.dailyWan, maxValue: dmax,
                                        valueText: store.t("flow.wan", vars: ["n": flowNum(ln.dailyWan)]))
                         }
                     }
@@ -1094,7 +1094,7 @@ struct FlowView: View {
                         Text(store.t("flow.lines")).font(.subheadline).foregroundColor(.secondary)
                         let lmax = lines.compactMap(\.dailyAvgWan).max() ?? 0
                         ForEach(lines, id: \.line) { ln in
-                            flowBarRow(name: ln.line, value: ln.dailyAvgWan, max: lmax,
+                            flowBarRow(name: ln.line, value: ln.dailyAvgWan, maxValue: lmax,
                                        valueText: store.t("flow.wanDay", vars: ["n": flowNum(ln.dailyAvgWan)]),
                                        sub: ln.period ?? "")
                         }
@@ -1169,10 +1169,10 @@ struct FlowView: View {
     /// badge; grey fallback for unknown lines. Only rendered for
     /// cities that publish per-line data — total-only cities keep
     /// the plain total row, no invented split.
-    private func flowBarRow(name: String, value: Double?, max: Double,
+    private func flowBarRow(name: String, value: Double?, maxValue: Double,
                             valueText: String, sub: String = "") -> some View {
         let colorHex = engine?.flowLineChip(name).color ?? ""
-        let ratio = (max > 0 && (value ?? 0) > 0) ? CGFloat((value ?? 0) / max) : 0
+        let ratio = (maxValue > 0 && (value ?? 0) > 0) ? CGFloat((value ?? 0) / maxValue) : 0
         return HStack(spacing: 8) {
             lineBadge(name)
             Text(name).lineLimit(1).fixedSize(horizontal: true, vertical: false)
