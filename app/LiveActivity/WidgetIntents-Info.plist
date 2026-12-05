@@ -23,19 +23,19 @@
 		<string>iPhoneOS</string>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>26A14</string>
+	<string>26A15</string>
 	<key>MinimumOSVersion</key>
 	<string>16.1</string>
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionAttributes</key>
 		<dict>
+			<key>IntentsRestrictedWhileLocked</key>
+			<array/>
 			<key>IntentsSupported</key>
 			<array>
 				<string>SelectWidgetStationIntent</string>
 			</array>
-			<key>IntentsRestrictedWhileLocked</key>
-			<array/>
 		</dict>
 		<key>NSExtensionPointIdentifier</key>
 		<string>com.apple.intents-service</string>

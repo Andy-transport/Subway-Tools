@@ -1684,10 +1684,11 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // slot (the system bar's stacked layout kept reserving one,
         // which is what pushed the titles off-centre). Compact
         // capsule centred at the top (user 2026-12-05: the earlier
-        // full-width capsule was too wide — width now hugs the
-        // five labels via intrinsicContentSize, capped at the
-        // view width minus 32pt so narrow split-screen windows
-        // can't overflow it), 10pt below the safe-area top; the
+        // full-width capsule was too wide — the bar pins its own
+        // width to the five labels with an explicit constraint,
+        // see PadTopBarView.widthConstraint; the required cap
+        // here at the view width minus 32pt still wins in narrow
+        // split-screen windows), 10pt below the safe-area top; the
         // system UITabBar stays created but permanently hidden on
         // iPad, so its many existing references keep resolving.
         // Created here — before the sub-view chrome anchors below
@@ -1698,7 +1699,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             bar.onSelect = { [weak self] idx in self?.padTopBarTapped(idx) }
             bar.translatesAutoresizingMaskIntoConstraints = false
             bar.isHidden = true // splash gate, same as tabBar above
-            bar.setContentHuggingPriority(.required, for: .horizontal)
             view.addSubview(bar)
             NSLayoutConstraint.activate([
                 bar.centerXAnchor.constraint(equalTo: view.centerXAnchor),
@@ -9156,6 +9156,10 @@ final class PadTopBarView: UIView {
     private let pillView = UIView()
     private var buttons: [UIButton] = []
     private var titleLabels: [UILabel] = []
+    // Explicit width pin (see preferredBarWidth). .defaultHigh
+    // so the creation-site required cap (window width − 32pt)
+    // still wins in narrow split-screen windows.
+    private var widthConstraint: NSLayoutConstraint!
 
     override init(frame: CGRect) {
         if #available(iOS 26.0, *) {
@@ -9181,23 +9185,32 @@ final class PadTopBarView: UIView {
                 : UIColor.systemGray5
         })
         addSubview(pillView)
+        widthConstraint = widthAnchor.constraint(equalToConstant: 240)
+        widthConstraint.priority = .defaultHigh
+        widthConstraint.isActive = true
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-    override var intrinsicContentSize: CGSize {
-        // Compact width (user 2026-12-05): equal cells sized to
-        // the widest title (measured in the selected medium font,
-        // so selection changes never resize the bar) plus 28pt of
-        // cell padding; the creation-site constraint caps this at
-        // the window width minus 32pt for narrow split screens.
-        guard !titles.isEmpty else {
-            return CGSize(width: 240, height: Self.barHeight)
-        }
+    // Compact width (user 2026-12-05): equal cells sized to the
+    // widest title (measured in the selected medium font, so
+    // selection changes never resize the bar) plus 28pt of cell
+    // padding. Applied through the explicit widthConstraint
+    // (.defaultHigh) rather than content hugging alone — the
+    // 26A14 device build still rendered the bar full-width, so
+    // the width is now pinned directly; the creation-site
+    // required cap (window width − 32pt) still wins in narrow
+    // split-screen windows.
+    private var preferredBarWidth: CGFloat {
+        guard !titles.isEmpty else { return 240 }
         let font = UIFont.systemFont(ofSize: 14, weight: .medium)
         let widest = titles.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
         let cellW = ceil(widest) + 28
-        return CGSize(width: cellW * CGFloat(titles.count), height: Self.barHeight)
+        return cellW * CGFloat(titles.count)
+    }
+
+    override var intrinsicContentSize: CGSize {
+        CGSize(width: preferredBarWidth, height: Self.barHeight)
     }
 
     func configure(titles: [String], selected: Int) {
@@ -9224,6 +9237,7 @@ final class PadTopBarView: UIView {
             titleLabels.append(lb)
         }
         applyContent()
+        widthConstraint.constant = preferredBarWidth
         invalidateIntrinsicContentSize()
         setNeedsLayout()
     }
@@ -9231,6 +9245,7 @@ final class PadTopBarView: UIView {
     func reloadTitles(_ titles: [String]) {
         self.titles = titles
         applyContent()
+        widthConstraint.constant = preferredBarWidth
         invalidateIntrinsicContentSize()
     }
 

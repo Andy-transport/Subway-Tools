@@ -133,6 +133,9 @@ enum SettingsData {
     struct ReleaseNote { let version: String; let date: String; let lines: [[String]] }
     /// Test-line release notes, verbatim from web/template.html (26H train).
     static let releaseNotes: [ReleaseNote] = [
+        ReleaseNote(version: "1.1.0 (26A15)", date: "2026-12-05", lines: [
+            ["iPad 顶栏改为紧凑居中短胶囊：iPad 顶栏改成顶部居中的短胶囊，紧贴内容宽度，不再整宽拉满", "iPad 頂欄改為緊湊居中短膠囊：iPad 頂欄改成頂部居中的短膠囊，緊貼內容寬度，不再整寬拉滿", "iPad top bar is now a compact centered capsule: the iPad top bar is now a short capsule centered at the top, hugging its content instead of stretching full width"],
+        ]),
         ReleaseNote(version: "1.1.0 (26A14)", date: "2026-12-05", lines: [
             ["Duo 侧边栏高度按效果图：Duo 侧边栏胶囊改成约半屏高、靠下，5 个图标在胶囊内均匀排布", "Duo 側邊欄高度按效果圖：Duo 側邊欄膠囊改成約半屏高、靠下，5 個圖標在膠囊內均勻排布", "Duo sidebar height per reference: the Duo sidebar capsule is now about half the screen height and sits at the bottom, with the 5 icons evenly spaced inside"],
             ["Duo 折叠也走侧边栏：Duo 折叠时也显示右侧侧边栏，不再显示底部栏", "Duo 摺疊也走側邊欄：Duo 摺疊時也顯示右側側邊欄，不再顯示底部欄", "Duo folded form uses the sidebar too: when folded, the Duo now shows the right-hand sidebar instead of the bottom bar"],
