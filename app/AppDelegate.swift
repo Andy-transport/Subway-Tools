@@ -1071,6 +1071,15 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
     // (x0.79), not an official published value.
     let nanchangRed = UIColor(red: 230.0 / 255.0, green: 0.0 / 255.0, blue: 57.0 / 255.0, alpha: 1)
     let nanchangRedDark = UIColor(red: 181.0 / 255.0, green: 0.0 / 255.0, blue: 45.0 / 255.0, alpha: 1)
+    // Canonical city keys (47): every city the app can switch to.
+    // All city-validity checks in this file must use this list.
+    // Five hand-copied 36-city whitelists missed the 12 cities
+    // added in 26A18 (hk/fs/nb/nn/gy/xm/wz/xz/sx/wuhu/chuzhou/
+    // wlmq), so switching to one of them never stuck: the launch
+    // restore, the splashState post and the cityChanged post all
+    // rejected the key and the app fell back to Beijing
+    // (user 2026-12-06 "切换哪个城市，进去就显示哪个城市").
+    static let allCityKeys = ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx", "ly", "dg", "ty", "nt", "lz", "hhht", "tz", "gz", "nj", "wh", "hz", "zz", "xa", "su", "hf", "jn", "cs", "fz", "km", "nc", "chuzhou", "fs", "gy", "nn", "nb", "sx", "wlmq", "wz", "wuhu", "xm", "xz", "hk"]
     var currentCity = "bj"
     var currentTab = "transfer"
     // Splash gate (user 2026-11-15): the native tab bar + top pills sit
@@ -1451,7 +1460,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         // and by the web's cityChanged post; default Beijing).
         // Must run before any accentColor()/pill setup below.
         if let saved = UserDefaults.standard.string(forKey: "metro-city"),
-           ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx", "ly", "dg", "ty", "nt", "lz", "hhht", "tz", "gz", "nj", "wh", "hz", "zz", "xa", "su", "hf", "jn", "cs", "fz", "km", "nc"].contains(saved) {
+           Self.allCityKeys.contains(saved) {
             currentCity = saved
         }
         view.backgroundColor = rootBackgroundColor() // Tab- and theme-matched page background.
@@ -4407,7 +4416,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
             return a
         }
         // 26E127 fix 6: same rule as cityMenu — downloaded cities only (bj always counts), so the popover never offers a city whose map is not on the device.
-        for city in ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx", "ly", "dg", "ty", "nt", "lz", "hhht", "tz", "gz", "nj", "wh", "hz", "zz", "xa", "su", "hf", "jn", "cs", "fz", "km", "nc"] where city == "bj" || downloadedMapCities.contains(city) {
+        for city in Self.allCityKeys where city == "bj" || downloadedMapCities.contains(city) {
             sheet.addAction(cityAction(city))
         }
         sheet.addAction(UIAlertAction(title: L("native.cancel"), style: .cancel))
@@ -6989,7 +6998,15 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
     // (syncTripRouteToWeb) and by updatePillVisibility.
     func refreshTripCancelButton() {
         guard let btn = tripCancelButton else { return }
-        let show = transferStore?.tripActive == true && currentTab == "map" && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing
+        // Dedupe (user 2026-12-06: 「按钮重复了」): while the
+        // real map page traces a route, its own top-right 取消
+        // button is up — the shell's trip-cancel button hides
+        // on that page only. With no route traced (or on the
+        // web line map) it shows as before, so a running trip
+        // can still be cancelled. Driven by the store's route
+        // didSet via realMapRouteDidChange.
+        let mapRouteShown = realMapActive && realMapStore?.route != nil
+        let show = transferStore?.tripActive == true && currentTab == "map" && !mapRouteShown && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing
         btn.isHidden = !show
         if show {
             // Self-healing show path, like the exit button
@@ -8240,7 +8257,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
             // write; the poster re-picks immediately.
             if let dict = message.body as? [String: Any] {
                 if let city = dict["city"] as? String,
-                   ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx", "ly", "dg", "ty", "nt", "lz", "hhht", "tz", "gz", "nj", "wh", "hz", "zz", "xa", "su", "hf", "jn", "cs", "fz", "km", "nc"].contains(city) {
+                   Self.allCityKeys.contains(city) {
                     UserDefaults.standard.set(city, forKey: "metro-city")
                     // 26G137 (user 2026-11-28: map tools-pill icons
                     // beige on the Beijing map): this post resolves
@@ -8289,7 +8306,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         } else if message.name == "cityChanged",
                   let dict = message.body as? [String: Any],
                   let city = dict["city"] as? String,
-                  ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx", "ly", "dg", "ty", "nt", "lz", "hhht", "tz", "gz", "nj", "wh", "hz", "zz", "xa", "su", "hf", "jn", "cs", "fz", "km", "nc"].contains(city) {
+                  Self.allCityKeys.contains(city) {
             // The web switched cities (user switch or the startup
             // restore). Mirror it natively; the web already switched,
             // so do NOT call switchCity here (that would loop).
@@ -8741,7 +8758,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         // 26H08 (user Siri spec): optional city parameter. Switch
         // city first, then let the web settle before any station
         // name is resolved against the new city's data.
-        let validCities = ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx", "ly", "dg", "ty", "nt", "lz", "hhht", "tz", "gz", "nj", "wh", "hz", "zz", "xa", "su", "hf", "jn", "cs", "fz", "km", "nc"]
+        let validCities = Self.allCityKeys
         if let cityParam = q("city"), validCities.contains(cityParam), cityParam != currentCity {
             pickCity(cityParam)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in

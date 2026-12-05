@@ -739,6 +739,9 @@ python3 -c "import base64; open('build/Payload/Subway Tools.app/ViewRouteIcon.pn
 # with white circular arrows, cut out locally; master
 # ~/workspace/settings-icons/transfer.png).
 python3 -c "import base64; open('build/Payload/Subway Tools.app/TransferIcon.png','wb').write(base64.b64decode(open('web/transfer-icon.b64').read()))"
+# 26A21: white circular-arrows glyph extracted from the TransferIcon
+# artwork, drawn inside the Notes small grey tile (fare-icon grey).
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TransferGlyph.png','wb').write(base64.b64decode(open('web/transfer-glyph.b64').read()))"
 # 26H08: per-city transit-app icons for the native transfer page's
 # 一卡通 buttons — the same App Store artwork the web inlines as
 # transitIcon (web/*-icon.b64), decoded to TransitIcon<CITY>.png.

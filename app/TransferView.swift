@@ -1101,30 +1101,50 @@ struct TransferHomeView: View {
     @State private var suggestContentHeight: CGFloat = 0
 
     var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    header
-                    fieldsCardWithSuggest
-                        .zIndex(1)
-                    searchButton
-                    actionsRow
-                    scrollContent
-                }
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
-                .padding(.bottom, 24)
-                .id("transferTop")
+        // Fixed top block + scrolling results (user 2026-12-06
+        // "点取消按钮还是跳一下", after two earlier attempts):
+        // the header, fields card, search/cancel row and the
+        // 一卡通 row used to live INSIDE the page ScrollView, so
+        // tapping Search/Cancel (which dismisses the keyboard
+        // and swaps the results) made the ScrollView animate
+        // its content offset for the keyboard-inset change —
+        // the whole page, buttons included, slid and jumped.
+        // No-animation transactions cannot stop that offset
+        // adjustment. The button rows are now pinned in a
+        // fixed block above the ScrollView; only the results
+        // area scrolls, so results appearing/disappearing and
+        // keyboard show/hide can never move them.
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 12) {
+                header
+                fieldsCardWithSuggest
+                searchButton
+                actionsRow
             }
-            .background(transferPageBackground)
-            .onChange(of: store.detailOpen) { open in
-                // 26G140: the results list returns to the top when
-                // the detail closes.
-                if !open {
-                    withAnimation { proxy.scrollTo("transferTop", anchor: .top) }
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            .padding(.bottom, 12)
+            // Above the results ScrollView so the suggestion
+            // overlay (anchored to the fields card) draws over
+            // the results, as before.
+            .zIndex(1)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    scrollContent
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 24)
+                        .id("transferTop")
+                }
+                .onChange(of: store.detailOpen) { open in
+                    // 26G140: the results list returns to the top when
+                    // the detail closes.
+                    if !open {
+                        withAnimation { proxy.scrollTo("transferTop", anchor: .top) }
+                    }
                 }
             }
         }
+        .background(transferPageBackground)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(isPresented: $store.detailOpen) {

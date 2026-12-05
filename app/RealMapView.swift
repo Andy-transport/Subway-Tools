@@ -112,6 +112,11 @@ protocol RealMapBridge: AnyObject {
     /// Set one transfer endpoint (web state, like the map card)
     /// and switch to the transfer tab.
     func realMapSetEndpoint(isFrom: Bool, stationName: String)
+    /// The traced route appeared / disappeared on the real map
+    /// (syncRoute / cancelRoute). The shell uses this to dedupe
+    /// its trip-cancel button against the map's own top-right
+    /// 取消 button (user 2026-12-06: 「按钮重复了」).
+    func realMapRouteDidChange()
 }
 
 final class RealMapStore: ObservableObject {
@@ -129,7 +134,9 @@ final class RealMapStore: ObservableObject {
     /// the real map traces it too (user 2026-12-04: 「地图
     /// 也能显示路线」). Same state as the web trace:
     /// active trip > selected route; nil clears the trace.
-    @Published var route: RouteOption?
+    @Published var route: RouteOption? {
+        didSet { bridge?.realMapRouteDidChange() }
+    }
     @Published var routeVersion = 0
     /// The route the user cancelled on this map (top-right
     /// 取消 button, user 2026-12-05): syncRoute keeps that
@@ -852,6 +859,23 @@ final class RealMapRingView: UIView {
                                     width: d, height: d)).fill()
         let n = max(colors.count, 1)
         let radius = d / 2 - lineWidth / 2
+        // Station pins (no fill override) get a bold outer
+        // border so the dot stands out on the basemap
+        // (user 2026-12-06 「不够明显边框用黑色标注」):
+        // black in light mode, white at night (a black rim
+        // would vanish on the dark basemap). Drawn wider
+        // than the line-colour arcs and underneath them, so
+        // a black/white rim hugs the ring on both sides.
+        // Route dots (fillOverride set) keep their old look.
+        if fillOverride == nil {
+            let border = UIBezierPath(arcCenter: center, radius: radius,
+                                      startAngle: 0, endAngle: 2 * .pi,
+                                      clockwise: true)
+            border.lineWidth = lineWidth + 1.6
+            (traitCollection.userInterfaceStyle == .dark
+                ? UIColor.white : UIColor.black).setStroke()
+            border.stroke()
+        }
         for i in 0..<n {
             let start = -CGFloat.pi / 2 + CGFloat(i) * 2 * .pi / CGFloat(n)
             let end = start + 2 * .pi / CGFloat(n)
@@ -904,6 +928,16 @@ struct RealMapPinView: View {
                 // adapts on its own.
                 .fill(colorScheme == .dark ? Color.gray : Color.white)
                 .frame(width: d, height: d)
+                // Bold outer border under the line-colour ring
+                // so the dot stands out on the basemap (user
+                // 2026-12-06 「不够明显边框用黑色标注」): black
+                // in light mode, white at night (a black rim
+                // would vanish on the dark basemap). Wider
+                // than the ring arcs, so a rim shows on both
+                // sides of them.
+                .overlay(Circle().stroke(colorScheme == .dark
+                                         ? Color.white : Color.black,
+                                         lineWidth: 3))
                 .overlay(ring)
                 .overlay(Circle().stroke(Color.primary.opacity(selected ? 0.55 : 0),
                                          lineWidth: 2)

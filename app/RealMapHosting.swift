@@ -131,6 +131,15 @@ extension MapViewController: RealMapBridge {
     /// Transfer store pulls the web endpoints back on present
     /// (presentNativeTransfer webInitiated). The other endpoint is
     /// left untouched in the web state.
+    /// Cancel-button dedupe (user 2026-12-06: 「按钮重复了」):
+    /// while the real map traces a route its own top-right
+    /// 取消 button is up, so the shell's trip-cancel button
+    /// hides on this page; when the trace clears (map 取消
+    /// tapped / trip ended) the shell button comes back.
+    func realMapRouteDidChange() {
+        refreshTripCancelButton()
+    }
+
     func realMapSetEndpoint(isFrom: Bool, stationName: String) {
         let which = isFrom ? "from" : "to"
         let js = "(function(){var a=window.metroApp;if(!a)return;"

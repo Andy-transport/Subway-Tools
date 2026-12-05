@@ -876,6 +876,76 @@ private struct NotesActivityView: UIViewControllerRepresentable {
     }
 }
 
+/// Left-edge swipe-back for the editor (user 2026-12-06:
+/// 「这个页面无法右滑返回」). The editor is not pushed on
+/// a navigation stack — it is internal state inside the
+/// split view / single-column switch — so the system
+/// interactive pop gesture has nothing to pop. Mirror the
+/// SearchConditions pattern: a UIScreenEdgePan on the
+/// window that fires the same action as the back button.
+/// Installed only while the editor spans (nearly) the full
+/// window width (iPhone portrait compact push, iPhone
+/// landscape full-width); in the iPad two-column layout
+/// the editor is a persistent column, so no recognizer.
+private struct NotesEdgeSwipeBack: UIViewRepresentable {
+    var onSwipeBack: () -> Void
+
+    func makeUIView(context: Context) -> NotesEdgeSwipeHostView {
+        let v = NotesEdgeSwipeHostView()
+        v.onSwipeBack = onSwipeBack
+        v.isUserInteractionEnabled = false
+        return v
+    }
+
+    func updateUIView(_ uiView: NotesEdgeSwipeHostView, context: Context) {
+        uiView.onSwipeBack = onSwipeBack
+    }
+
+    static func dismantleUIView(_ uiView: NotesEdgeSwipeHostView, coordinator: ()) {
+        uiView.detach()
+    }
+}
+
+private final class NotesEdgeSwipeHostView: UIView {
+    var onSwipeBack: (() -> Void)?
+    private var recognizer: UIScreenEdgePanGestureRecognizer?
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        if window == nil { detach() }
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        // Attach only when the editor covers the window
+        // width (pushed-page forms); detach in the iPad
+        // two-column form where the editor is a column.
+        guard let window else { return }
+        if bounds.width >= window.bounds.width * 0.9 {
+            attach(to: window)
+        } else {
+            detach()
+        }
+    }
+
+    private func attach(to window: UIWindow) {
+        guard recognizer == nil else { return }
+        let r = UIScreenEdgePanGestureRecognizer(target: self, action: #selector(handleEdgePan(_:)))
+        r.edges = .left
+        window.addGestureRecognizer(r)
+        recognizer = r
+    }
+
+    func detach() {
+        if let r = recognizer { r.view?.removeGestureRecognizer(r) }
+        recognizer = nil
+    }
+
+    @objc private func handleEdgePan(_ r: UIScreenEdgePanGestureRecognizer) {
+        if r.state == .began { onSwipeBack?() }
+    }
+}
+
 // MARK: - Root view
 
 struct NotesRootView: View {
@@ -1066,6 +1136,16 @@ struct NotesRootView: View {
         .safeAreaInset(edge: .bottom) {
             editorBottomBar
         }
+        // Edge swipe-back = the back button's action
+        // (user 2026-12-06); see NotesEdgeSwipeBack.
+        .background(
+            NotesEdgeSwipeBack {
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                withAnimation(.spring(response: 0.38, dampingFraction: 0.86)) {
+                    store.closeEditor()
+                }
+            }
+        )
         .onAppear {
             if store.editorText.isEmpty { editorFocused = true }
         }
@@ -1803,6 +1883,13 @@ struct NotesRootView: View {
     // result screen carries no bottom-right button (user
     // screenshot 2026-12-05).
     private var editorBottomBar: some View {
+        // On the result screen (results shown, keyboard
+        // down) the bar is gone entirely — the capsule
+        // would hold just the → separator button, which
+        // the user asked to hide on this screen only
+        // (2026-12-06). It comes back as soon as the
+        // editor is focused again.
+        if editorFocused || store.result == nil {
         HStack(alignment: .center, spacing: 10) {
             // One capsule identity in both states so its width
             // change (full width while typing) animates instead
@@ -1839,6 +1926,8 @@ struct NotesRootView: View {
         // slides out when results land (user 2026-12-05).
         .animation(.spring(response: 0.38, dampingFraction: 0.86), value: editorFocused)
         .animation(.spring(response: 0.38, dampingFraction: 0.86), value: store.result != nil)
+        .transition(.move(edge: .bottom).combined(with: .opacity))
+        }
     }
 
     private var toolbarCapsule: some View {
@@ -2006,18 +2095,26 @@ struct NotesRootView: View {
     /// 换乘{next line} + the next line's badge.
     private func transferMarker(_ seg: RouteSegment, _ e: TransferEngine) -> some View {
         HStack(spacing: 6) {
-            // User-supplied grey tile icon (white circular
-            // arrows, cut out locally; web/transfer-icon.b64),
-            // same inline slot/size as the SF symbol it
-            // replaces.
-            if let img = UIImage(named: "TransferIcon") {
-                Image(uiImage: img)
-                    .resizable().scaledToFit()
-                    .frame(width: 14, height: 14)
-            } else {
-                Image(systemName: "arrow.triangle.swap")
-                    .font(.caption.weight(.semibold))
-                    .foregroundColor(.secondary)
+            // Small grey rounded tile like the route-detail
+            // fare-note icon (user 2026-12-06 「类似于这种的小灰块」):
+            // same 18pt slot and same grey (#8E8D92, sampled from
+            // the FareIcon artwork) as FareNoteIcon, with the
+            // white circular-arrows glyph (extracted from the
+            // user-supplied transfer artwork; web/transfer-glyph.b64)
+            // inside — readable on the grey in both modes.
+            ZStack {
+                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    .fill(Color(red: 142 / 255, green: 141 / 255, blue: 146 / 255))
+                    .frame(width: 18, height: 18)
+                if let img = UIImage(named: "TransferGlyph") {
+                    Image(uiImage: img)
+                        .resizable().scaledToFit()
+                        .frame(width: 12, height: 12)
+                } else {
+                    Image(systemName: "arrow.triangle.swap")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundColor(.white)
+                }
             }
             Text(e.stNameStr(seg.from))
                 .font(.subheadline.weight(.semibold))

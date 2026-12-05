@@ -138,6 +138,13 @@ enum SettingsData {
     struct ReleaseNote { let version: String; let date: String; let lines: [[String]] }
     /// Test-line release notes, verbatim from web/template.html (26H train).
     static let releaseNotes: [ReleaseNote] = [
+        ReleaseNote(version: "1.1.0 (26A21)", date: "2026-12-06", lines: [
+            ["备忘录结果页整理：备忘录结果页去掉底部的箭头钮，换乘图标改成小灰块，编辑页可以从左边缘右滑返回画廊", "備忘錄結果頁整理：備忘錄結果頁去掉底部的箭頭鈕，換乘圖標改成小灰塊，編輯頁可以從左邊緣右滑返回畫廊", "Notes result page tidied: the Notes result page drops its bottom arrow button, the transfer icon becomes a small grey block, and the editor can now swipe back from the left edge"],
+            ["地图点加黑边：真实地图和线路图的车站点、路线标记圆点都加了黑色边框，在浅色底图上更明显；真实地图的两个取消钮合并成一个", "地圖點加黑邊：真實地圖和線路圖的車站點、路線標記圓點都加了黑色邊框，在淺色底圖上更明顯；真實地圖的兩個取消鈕合併成一個", "Black-edged map dots: station dots and route-marking dots on the real map and line map now have black borders so they stand out on light maps; the real map's two Cancel buttons are merged into one"],
+            ["乘车页取消不再跳：点搜索和取消时按钮行钉死不动，结果显隐不再带动整页滑动", "乘車頁取消不再跳：點搜索和取消時按鈕行釘死不動，結果顯隱不再帶動整頁滑動", "Cancel no longer jumps on the Ride page: the button row is pinned in place, so showing or hiding results no longer shifts the whole page"],
+            ["线路图提示与配线图标记：没下载线路图的城市提示文字不再被遮罩盖住；配线图上的路线标记改成贴着轨道轮廓走", "線路圖提示與配線圖標記：沒下載線路圖的城市提示文字不再被遮罩蓋住；配線圖上的路線標記改成貼著軌道輪廓走", "Map prompt and track-map marking: the not-downloaded prompt is no longer hidden under the loading overlay, and route marking on the track map now follows the track outline"],
+            ["新增城市图包补齐：香港、徐州、厦门等 12 座新城市的线路图可以正常下载了；大连线路图的 logo 补回", "新增城市圖包補齊：香港、徐州、廈門等 12 座新城市的線路圖可以正常下載了；大連線路圖的 logo 補回", "New-city map packs completed: the 12 new cities including Hong Kong, Xuzhou and Xiamen can now download their line maps, and the Dalian map logo is restored"],
+        ]),
         ReleaseNote(version: "1.1.0 (26A20)", date: "2026-12-06", lines: [
             ["备忘录运营时间：备忘录规划路线时按运营时间走，不在运营时间内显示不在运营时间，不再硬算出凌晨出发的路线", "備忘錄運營時間：備忘錄規劃路線時按運營時間走，不在運營時間內顯示不在運營時間，不再硬算出凌晨出發的路線", "Notes respect operating hours: Notes route planning now follows operating hours — outside them it says so instead of inventing a 1 a.m. departure"],
             ["分享面板修复：备忘录保存图片的分享面板预览显示路线图本身，并出现「保存图像」可以直接存进相册", "分享面板修復：備忘錄保存圖片的分享面板預覽顯示路線圖本身，並出現「保存圖像」可以直接存進相冊", "Share sheet fixed: the share sheet for saving a Notes result now previews the route image itself and offers Save Image to save straight to Photos"],
