@@ -197,15 +197,13 @@ struct NativeGlassSearchFieldBackground: ViewModifier {
 struct NativeGlassCapsuleButtonStyle: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
-            // .glass button style can't take the slider tint,
-            // so: plain style + interactive adjustable glass.
-            // Padding replaces the glass style's own insets.
+            // Native glass (26A17, user 2026-12-05 「走原生的
+            // 液态玻璃」): the system's own .glass button style
+            // with a capsule border — no slider tint, no
+            // hand-padded adjustable glass.
             content
-                .buttonStyle(.plain)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 7)
-                .adjustableGlass(in: Capsule(), interactive: true)
-                .contentShape(Capsule())
+                .buttonStyle(.glass)
+                .buttonBorderShape(.capsule)
         } else if #available(iOS 17.0, *) {
             content
                 .buttonStyle(.bordered)
@@ -221,11 +219,14 @@ struct NativeGlassCapsuleButtonStyle: ViewModifier {
 struct NativeGlassCircleButtonStyle: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
+            // Native glass (26A17, user 2026-12-05 「返回键
+            // 适配的应用应该也是在侧面的」+「走原生的液态
+            // 玻璃」): the system's own .glass button style in
+            // a circle — the iOS 26 floating back-button look,
+            // no slider tint, no hand-padded adjustable glass.
             content
-                .buttonStyle(.plain)
-                .padding(7)
-                .adjustableGlass(in: Circle(), interactive: true)
-                .contentShape(Circle())
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
         } else if #available(iOS 17.0, *) {
             content
                 .buttonStyle(.bordered)

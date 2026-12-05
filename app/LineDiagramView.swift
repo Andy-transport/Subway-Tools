@@ -282,23 +282,35 @@ struct LineDiagramContentView: View {
         let display = Array(store.travelStations(line).reversed())
         return ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(spacing: 0) {
-                    ForEach(Array(display.enumerated()), id: \.offset) { idx, name in
-                        stationRow(line: line, name: name,
-                                   isDestination: idx == 0,
-                                   isOrigin: idx == display.count - 1)
-                            .id(name)
+                VStack(spacing: 0) {
+                    // Scroll-offset reporter as a real content
+                    // view at the top of the scroll content
+                    // (not in .overlay): like the ring
+                    // diagram's reporter, an indirect
+                    // GeometryReader does not reliably
+                    // re-report while scrolling, so the Search
+                    // page's header never collapsed on the
+                    // vertical diagram (user 2026-12-05). The
+                    // outer VStack is non-lazy, so this
+                    // reporter always exists; its minY in the
+                    // scroll space is -offset on every scroll.
+                    GeometryReader { g in
+                        Color.clear.preference(
+                            key: LineStationsScrollOffsetKey.self,
+                            value: g.frame(in: .named(LineStationsScrollSpace.name)).minY)
                     }
+                    .frame(height: 1)
+                    .allowsHitTesting(false)
+                    LazyVStack(spacing: 0) {
+                        ForEach(Array(display.enumerated()), id: \.offset) { idx, name in
+                            stationRow(line: line, name: name,
+                                       isDestination: idx == 0,
+                                       isOrigin: idx == display.count - 1)
+                                .id(name)
+                        }
+                    }
+                    .padding(.vertical, 8)
                 }
-                .padding(.vertical, 8)
-                // Report the scroll offset so the Search
-                // page's header collapses as the diagram
-                // scrolls (user 2026-12-04).
-                .overlay(GeometryReader { g in
-                    Color.clear.preference(
-                        key: LineStationsScrollOffsetKey.self,
-                        value: g.frame(in: .named(LineStationsScrollSpace.name)).minY)
-                }.allowsHitTesting(false))
             }
             .coordinateSpace(name: LineStationsScrollSpace.name)
             .onAppear {

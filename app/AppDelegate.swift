@@ -176,8 +176,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // with a "‹" glyph): a 34pt circular glass button with an SF Symbol
     // chevron.backward, shown only while a Settings sub-view or a
     // timetable line detail is open (web posts "subView" {open: Bool}).
-    // Distinct from backButton above, which is the bottom-anchored
-    // "‹ 返回" web-history button driven by webView.canGoBack.
+    // Distinct from backButton above, which is the web-history
+    // button driven by webView.canGoBack (also a native glass
+    // circle at the same top-left spot since 26A17).
     var subViewBackButton: UIButton!
     // 26H04: 客流数据 page refresh button — a 40pt glass circle with
     // an arrow.clockwise symbol at the strip's trailing edge, shown
@@ -1128,6 +1129,12 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         "more.glass.restorePhoto": ["恢复默认", "恢復預設", "Restore Default"],
         "more.glass.history": ["预览图历史", "預覽圖歷史", "Preview History"],
         "more.glass.history.default": ["默认列车图", "預設列車圖", "Default Train Photo"],
+        // 26A17: line-map / track-map station card 出入口 +
+        // 服务设施 sections (same copy as the real-map card;
+        // values mirror SettingsStrings / template I18N).
+        "map.exits": ["出入口", "出入口", "Entrances & Exits"],
+        "map.facilities": ["服务设施", "服務設施", "Facilities"],
+        "tt.nodata": ["暂无数据", "暫無數據", "No data"],
         "more.theme.options": ["选项", "選項", "Options"],
         "more.theme.timed": ["定时切换外观", "定時切換外觀", "Appearance Schedule"],
         "more.theme.sunset": ["日落到日出", "日落到日出", "Sunset to Sunrise"],
@@ -1440,11 +1447,13 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // tab bar; this bar is the only one the user sees.
         tabBar = UITabBar()
         tabBar.delegate = self
-        // Selected tab = system blue (26E112, user with reference
-        // shot: blue icon + blue title on the grey selection
-        // capsule), NOT the city accent — the bar no longer turns
-        // red/blue with the city's theme colour.
-        tabBar.tintColor = .systemBlue
+        // Fully native bar (26A17, user 2026-12-05 「液态玻璃
+        // 底栏好像是自己写的没有走原生的液态玻璃」): no
+        // tintColor override — the selected item takes the
+        // system's own default tint and selection capsule,
+        // exactly like a stock iOS 26 tab bar. (The 26E112
+        // system-blue pin is gone; the system default selected
+        // tint is the same blue.)
         let _titles = tabTitles()
         let _images = tabImages()
         // iPad top capsule shows TEXT ONLY (user 2026-12-03
@@ -1520,26 +1529,15 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
                 // stock bar adopts the glass by itself.)
                 appearance.configureWithDefaultBackground()
             }
-            appearance.stackedLayoutAppearance.normal.iconColor = .secondaryLabel
-            appearance.stackedLayoutAppearance.normal.titleTextAttributes = [.foregroundColor: UIColor.secondaryLabel]
-            // Roomier tab layout (test/structure, user 2026-11-22,
-            // aligned to the user's reference shot — near-full-width
-            // capsule, items spread evenly): pin the title font
-            // in both states on every layout appearance, so the
-            // labels keep even breathing room instead of the system
-            // default. 11pt since 26E109 (10pt until 26E108),
-            // matching the 26pt icons (tabBarItemImage) the user
-            // asked for against the iOS 26 reference bar. Selected
-            // keeps the system-blue tint colour (no foreground
-            // override, tint still drives it; 26E112). The bar's
-            // height is intrinsic and grows with the larger
-            // glyphs/titles on its own.
-            let tabTitleFont = UIFont.systemFont(ofSize: 11)
-            let tabTitleFontSelected = UIFont.systemFont(ofSize: 11, weight: .medium)
-            for layout in [appearance.stackedLayoutAppearance, appearance.inlineLayoutAppearance, appearance.compactInlineLayoutAppearance] {
-                layout.normal.titleTextAttributes[.font] = tabTitleFont
-                layout.selected.titleTextAttributes = [.font: tabTitleFontSelected]
-            }
+            // 26A17 (user 2026-12-05): fully native item
+            // appearance — the custom unselected colours
+            // (.secondaryLabel icon/title) and the pinned 11pt
+            // title fonts are gone; unselected items, selected
+            // items and label fonts all take the system defaults,
+            // so the bar is a stock iOS 26 Liquid Glass tab bar
+            // end to end (background, selection capsule, item
+            // colours, fonts). The bar's height is intrinsic and
+            // follows the system glyphs/titles on its own.
             tabBar.standardAppearance = appearance
             tabBar.scrollEdgeAppearance = appearance
         }
@@ -1769,25 +1767,53 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         view.addGestureRecognizer(edgePan)
         subViewEdgePan = edgePan
 
+        // Web-history back button (shown while webView.canGoBack):
+        // native side glass circle (26A17, user 2026-12-05
+        // 「返回键适配的应用应该也是在侧面的」) — the same
+        // floating glass circle as subViewBackButton below,
+        // replacing the old bottom-left "‹ 返回" text pill with
+        // its hand-drawn white fill and accent border. Same
+        // top-left spot as the sub-view back button (the two
+        // states don't overlap in practice: this one follows web
+        // history, that one web sub-views).
         backButton = UIButton(type: .system)
-        backButton.setTitle("‹ 返回", for: .normal)
-        backButton.titleLabel?.font = .boldSystemFont(ofSize: 17)
-        backButton.backgroundColor = UIColor(white: 1, alpha: 0.92)
-        backButton.layer.cornerRadius = 18
-        backButton.layer.borderWidth = 1
-        backButton.layer.borderColor = accentDark().cgColor
-        backButton.setTitleColor(accentDark(), for: .normal)
-        backButton.contentEdgeInsets = UIEdgeInsets(top: 6, left: 14, bottom: 6, right: 14)
-        backButton.addTarget(self, action: #selector(goBack), for: .touchUpInside)
         backButton.translatesAutoresizingMaskIntoConstraints = false
+        backButton.tintColor = .label
+        let backChevron = UIImage(systemName: "chevron.left")
+        if #available(iOS 26.0, *) {
+            var backConfig = UIButton.Configuration.glass()
+            backConfig.image = backChevron
+            backConfig.cornerStyle = .capsule
+            backConfig.baseForegroundColor = .label
+            backButton.configuration = backConfig
+        } else {
+            backButton.backgroundColor = .clear
+            backButton.layer.cornerRadius = 20
+            backButton.clipsToBounds = true
+            let backGlass = makeGlassEffectView()
+            backGlass.translatesAutoresizingMaskIntoConstraints = false
+            backGlass.layer.cornerRadius = 20
+            backGlass.clipsToBounds = true
+            backGlass.isUserInteractionEnabled = false
+            backButton.insertSubview(backGlass, at: 0)
+            NSLayoutConstraint.activate([
+                backGlass.leadingAnchor.constraint(equalTo: backButton.leadingAnchor),
+                backGlass.trailingAnchor.constraint(equalTo: backButton.trailingAnchor),
+                backGlass.topAnchor.constraint(equalTo: backButton.topAnchor),
+                backGlass.bottomAnchor.constraint(equalTo: backButton.bottomAnchor),
+            ])
+            backButton.setImage(backChevron, for: .normal)
+        }
+        backButton.addTarget(self, action: #selector(goBack), for: .touchUpInside)
         backButton.isHidden = true
         view.addSubview(backButton)
-        // Above the floating tab bar (the system UITabBar on every
-        // device since 26E115).
-        let backButtonBarAnchor: NSLayoutYAxisAnchor = tabBar.topAnchor
+        let backButtonTopAnchor: NSLayoutYAxisAnchor = (UIDevice.current.userInterfaceIdiom == .pad) ? padBarBottomAnchor : view.safeAreaLayoutGuide.topAnchor
+        let backButtonTopConstant: CGFloat = (UIDevice.current.userInterfaceIdiom == .pad) ? 10 : 8
         NSLayoutConstraint.activate([
-            backButton.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 16),
-            backButton.bottomAnchor.constraint(equalTo: backButtonBarAnchor, constant: -16),
+            backButton.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 22),
+            backButton.topAnchor.constraint(equalTo: backButtonTopAnchor, constant: backButtonTopConstant),
+            backButton.widthAnchor.constraint(equalToConstant: 40),
+            backButton.heightAnchor.constraint(equalToConstant: 40),
         ])
 
         // Native sub-view back button (user 2026-11-19): a real Apple UI
@@ -4395,8 +4421,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // is NOT refreshed here any more: 26E112 pins it to system blue,
     // independent of the city.)
     func refreshCityUI() {
-        backButton.layer.borderColor = accentDark().cgColor
-        backButton.setTitleColor(accentDark(), for: .normal)
+        // (The back button no longer takes city-accent colours:
+        // since 26A17 it is a native glass circle with the
+        // adaptive label tint.)
         updateCityPill()
         updateSearchPill()
         updateMapExitButton() // 26G136: keep the exit button's tint on the city accent
@@ -5465,40 +5492,19 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         mapCardView.layer.cornerRadius = 20
         mapCardView.clipsToBounds = true
         mapCardView.isHidden = true
-        // 26F132 (user 2026-11-27 "改成Apple UI SDK27.2 液态玻璃"):
-        // the station tap card is Liquid Glass on iOS 26+
-        // (reversing 26F129 B's solid card); below 26 it keeps
-        // solidCardColor(). The glass view is inserted first so
-        // the content stack (added below) rides above it; the
-        // card's own corner radius + clipsToBounds shape it.
-        // 26G134 (user 2026-11-27 "通透度太低"): .regular glass
-        // read as solid white over the map — switch to the
-        // clear glass (makeClearGlassEffectView, same helper the
-        // transfer card uses) so the map shows through; the
-        // bold station name + filled buttons stay legible over
-        // the blurred map.
-        // 1.1.1 (26A01) device report: in dark mode the clear
-        // glass + clear container left the card nearly
-        // transparent — the map's bright lines bled through the
-        // station name, badges and buttons. The glass stays,
-        // but a semi-opaque plate now sits UNDER it (added
-        // first, so the effect view blurs plate-over-map): the
-        // map still tints the card, just dimmed enough for the
-        // content to read in both appearances. The plate
-        // colour follows the app theme via refreshSolidChrome.
+        // Native glass card (26A17, user 2026-12-05 「车站卡片
+        // 也用原生液态玻璃优化」): on iOS 26+ the backplate is
+        // the system's own untinted UIGlassEffect (.regular) —
+        // the slider-tinted clear glass and the semi-opaque
+        // plate under it (26G134/26A01 readability workarounds
+        // for the clear material) are gone; the regular system
+        // glass frosts enough on its own for the content to
+        // read over the map in both appearances. The glass view
+        // is inserted first so the content (added below) rides
+        // above it; the card's own corner radius + clipsToBounds
+        // shape it. Below iOS 26 it keeps solidCardColor().
         if #available(iOS 26.0, *) {
-            let base = UIView()
-            base.backgroundColor = mapCardBaseColor()
-            base.translatesAutoresizingMaskIntoConstraints = false
-            mapCardView.addSubview(base)
-            NSLayoutConstraint.activate([
-                base.leadingAnchor.constraint(equalTo: mapCardView.leadingAnchor),
-                base.trailingAnchor.constraint(equalTo: mapCardView.trailingAnchor),
-                base.topAnchor.constraint(equalTo: mapCardView.topAnchor),
-                base.bottomAnchor.constraint(equalTo: mapCardView.bottomAnchor),
-            ])
-            mapCardBaseView = base
-            let glass = makeClearGlassEffectView()
+            let glass = UIVisualEffectView(effect: UIGlassEffect(style: .regular))
             glass.translatesAutoresizingMaskIntoConstraints = false
             mapCardView.addSubview(glass)
             NSLayoutConstraint.activate([
@@ -5563,9 +5569,13 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             return
         }
         mapCardHost.update(name: name,
+                           city: currentCity,
                            rawLines: lines,
                            fromLabel: dict["fromLabel"] as? String ?? "",
-                           toLabel: dict["toLabel"] as? String ?? "")
+                           toLabel: dict["toLabel"] as? String ?? "",
+                           exitsTitle: L("map.exits"),
+                           facilitiesTitle: L("map.facilities"),
+                           noDataText: L("tt.nodata"))
         mapCardView.isHidden = false
         view.bringSubviewToFront(mapCardView)
     }
@@ -7616,9 +7626,10 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // (transfer, map, stations, notes, more), ICONS ONLY — no labels
     // (user 2026-12-05 effect image: "侧边栏按这个效果做 一切原生";
     // the build-63 icon-above-label version is replaced). The
-    // selected item is a system-blue icon on a grey circle (the
-    // bottom bar's selected tint since 26E112); unselected icons are
-    // label-coloured (black in light mode, white in dark). It
+    // selected item is the native prominent-glass circle
+    // (26A17; below iOS 26, a system-blue icon on a grey
+    // circle); unselected icons are label-coloured (black in
+    // light mode, white in dark). It
     // appears on a Duo unfolded AND folded (see sideBarShouldShow);
     // iPad keeps its top bar and a slab iPhone the bottom floating
     // tab bar. Content is never covered: while the sidebar
@@ -7631,18 +7642,28 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     func setupSideBar() {
         sideBar = UIView()
         sideBar.translatesAutoresizingMaskIntoConstraints = false
-        sideBar.layer.cornerRadius = 30
+        sideBar.applyAppleCorner(radius: 30)
         sideBar.clipsToBounds = true
         sideBar.isHidden = true
         view.addSubview(sideBar)
 
-        // Single glass layer: the capsule's own Liquid Glass
-        // (UIGlassEffect on iOS 26+, frosted material below). The
-        // buttons inside are PLAIN — not glass() — or the glass would
-        // stack twice (the build-50 double-glass bug the user
-        // rejected: "为啥有玻璃重复"). The selected item is a grey
-        // circle with a system-blue icon instead (effect image).
-        sideBarEffectView = makeGlassEffectView()
+        // Native glass capsule (26A17, user 2026-12-05 「Duo 的栏
+        // 也改成原生的」): on iOS 26+ the capsule is the system's
+        // own untinted UIGlassEffect shaped by cornerConfiguration
+        // (applyAppleCorner) — no slider tint, no hand-drawn
+        // material. Below iOS 26 it keeps the frosted material
+        // fallback. The buttons inside stay PLAIN — not glass() —
+        // or the glass would stack twice (the build-50
+        // double-glass bug the user rejected: "为啥有玻璃重复");
+        // the selected item takes the native prominent-glass
+        // circle instead of the hand-drawn grey circle (see
+        // sideBarButtonConfig).
+        if #available(iOS 26.0, *) {
+            sideBarEffectView = UIVisualEffectView(effect: UIGlassEffect(style: .regular))
+            sideBarEffectView.applyAppleCorner(radius: 30)
+        } else {
+            sideBarEffectView = makeGlassEffectView()
+        }
         sideBarEffectView.translatesAutoresizingMaskIntoConstraints = false
         sideBar.addSubview(sideBarEffectView)
         NSLayoutConstraint.activate([
@@ -7674,6 +7695,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         for i in 0..<tabKeys.count {
             let btn = UIButton(type: .system)
             btn.tag = i
+            // Tints the selected item's prominent glass (26A17);
+            // plain unselected configs pin their own foreground.
+            btn.tintColor = .systemBlue
             btn.configuration = sideBarButtonConfig(image: images[i], selected: i == 1)
             btn.addTarget(self, action: #selector(sideBarButtonTapped(_:)), for: .touchUpInside)
             btn.translatesAutoresizingMaskIntoConstraints = false
@@ -7704,16 +7728,16 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         ])
     }
 
-    // Sidebar button: plain configuration (see setupSideBar — the
-    // glass lives in the container, not in the buttons). Icon only,
-    // no label (effect image, user 2026-12-05); selected = system-
-    // blue icon on a grey circle (the bottom bar's selected tint
-    // since 26E112 — no longer the city accent), unselected = label
-    // colour (black in light mode, white in dark) on clear.
+    // Sidebar button: icon only, no label (effect image, user
+    // 2026-12-05). Native selection (26A17, user 2026-12-05
+    // 「Duo 的栏也改成原生的」): on iOS 26+ the selected item is
+    // the system's prominent-glass circle (tinted by the button's
+    // system-blue tintColor, glyph in the prominent foreground),
+    // unselected items stay plain label-coloured glyphs on the
+    // capsule's glass — the same selected/unselected language as
+    // the stock tab bar. Below iOS 26 the previous look stays:
+    // system-blue icon on a hand-drawn grey circle.
     func sideBarButtonConfig(image: UIImage?, selected: Bool) -> UIButton.Configuration {
-        var cfg = UIButton.Configuration.plain()
-        cfg.image = image
-        cfg.contentInsets = .zero
         // Semibold since 26E110 (medium before): the sidebar shares
         // tabImages(), whose glyphs are now solid (.fill variants /
         // solid PNG); semibold keeps the two stroke-based glyphs
@@ -7721,12 +7745,31 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         // the same solid family here too. 24pt (was 22 with the
         // label under it): icon-only buttons read larger, matching
         // the effect image.
-        cfg.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 24, weight: .semibold)
-        cfg.baseForegroundColor = selected ? .systemBlue : .label
-        var bg = UIBackgroundConfiguration.clear()
-        bg.backgroundColor = selected ? .systemGray5 : .clear
-        bg.cornerRadius = 24 // the button is 48x48 — a true circle
-        cfg.background = bg
+        let symbolCfg = UIImage.SymbolConfiguration(pointSize: 24, weight: .semibold)
+        if #available(iOS 26.0, *), selected {
+            var cfg = UIButton.Configuration.prominentGlass()
+            cfg.image = image
+            cfg.contentInsets = .zero
+            cfg.cornerStyle = .capsule // 48x48 button — a true circle
+            cfg.preferredSymbolConfigurationForImage = symbolCfg
+            return cfg
+        }
+        var cfg = UIButton.Configuration.plain()
+        cfg.image = image
+        cfg.contentInsets = .zero
+        cfg.preferredSymbolConfigurationForImage = symbolCfg
+        if #available(iOS 26.0, *) {
+            cfg.baseForegroundColor = .label
+            var bg = UIBackgroundConfiguration.clear()
+            bg.backgroundColor = .clear
+            cfg.background = bg
+        } else {
+            cfg.baseForegroundColor = selected ? .systemBlue : .label
+            var bg = UIBackgroundConfiguration.clear()
+            bg.backgroundColor = selected ? .systemGray5 : .clear
+            bg.cornerRadius = 24 // the button is 48x48 — a true circle
+            cfg.background = bg
+        }
         return cfg
     }
 
@@ -9239,21 +9282,41 @@ final class PadTopBarView: UIView {
         }
         super.init(frame: frame)
         backgroundColor = .clear
-        layer.shadowColor = UIColor.black.cgColor
-        layer.shadowOpacity = 0.16
-        layer.shadowRadius = 14
-        layer.shadowOffset = CGSize(width: 0, height: 6)
-        glassView.layer.cornerRadius = Self.barHeight / 2
+        // Native bar (26A17, user 2026-12-05 「iPad 顶栏也改成
+        // 原生的」): the glass is the system's own untinted
+        // UIGlassEffect shaped by cornerConfiguration
+        // (applyAppleCorner) — the hand-drawn shadow and border
+        // are gone; the system glass carries its own depth and
+        // edge. Form and width are unchanged (compact centred
+        // capsule, see preferredBarWidth).
+        glassView.applyAppleCorner(radius: Self.barHeight / 2)
         glassView.clipsToBounds = true
-        glassView.layer.borderWidth = 0.5
-        glassView.layer.borderColor = UIColor.separator.withAlphaComponent(0.35).cgColor
         addSubview(glassView)
-        pillView.layer.cornerRadius = (Self.barHeight - 12) / 2
-        pillView.backgroundColor = UIColor(dynamicProvider: { traits in
-            traits.userInterfaceStyle == .dark
-                ? UIColor(white: 1, alpha: 0.16)
-                : UIColor.systemGray5
-        })
+        // Selection pill: native glass capsule on iOS 26+ (the
+        // stock tab bar's sliding selection language); below
+        // iOS 26 the previous solid pill stays.
+        if #available(iOS 26.0, *) {
+            pillView.backgroundColor = .clear
+            let pillGlass = UIVisualEffectView(effect: UIGlassEffect(style: .regular))
+            pillGlass.applyAppleCorner(radius: (Self.barHeight - 12) / 2)
+            pillGlass.clipsToBounds = true
+            pillGlass.isUserInteractionEnabled = false
+            pillGlass.translatesAutoresizingMaskIntoConstraints = false
+            pillView.addSubview(pillGlass)
+            NSLayoutConstraint.activate([
+                pillGlass.leadingAnchor.constraint(equalTo: pillView.leadingAnchor),
+                pillGlass.trailingAnchor.constraint(equalTo: pillView.trailingAnchor),
+                pillGlass.topAnchor.constraint(equalTo: pillView.topAnchor),
+                pillGlass.bottomAnchor.constraint(equalTo: pillView.bottomAnchor),
+            ])
+        } else {
+            pillView.layer.cornerRadius = (Self.barHeight - 12) / 2
+            pillView.backgroundColor = UIColor(dynamicProvider: { traits in
+                traits.userInterfaceStyle == .dark
+                    ? UIColor(white: 1, alpha: 0.16)
+                    : UIColor.systemGray5
+            })
+        }
         addSubview(pillView)
         widthConstraint = widthAnchor.constraint(equalToConstant: 240)
         widthConstraint.priority = .defaultHigh

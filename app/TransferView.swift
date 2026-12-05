@@ -1107,9 +1107,6 @@ struct TransferHomeView: View {
                     header
                     fieldsCardWithSuggest
                         .zIndex(1)
-                    if !store.routeList.isEmpty, !store.noOperable {
-                        routeTabs
-                    }
                     searchButton
                     actionsRow
                     scrollContent
@@ -1437,16 +1434,23 @@ struct TransferHomeView: View {
 
     // Search + Cancel row (user 2026-12-05): left = Search (web
     // .tr-search, city accent capsule, original behaviour), right =
-    // Cancel (red capsule; clears both endpoints and the picked
-    // route results). When the picked route has no service at the
-    // chosen departure time the Search button is disabled (grey)
-    // and a 不在运营时间 note shows below.
+    // Cancel (grey capsule, same grey as the solid cards; clears
+    // both endpoints and the picked route results). When the picked
+    // route has no service at the chosen departure time the Search
+    // button is disabled (grey) and a 不在运营时间 note shows below.
     private var searchButton: some View {
         VStack(spacing: 6) {
             HStack(spacing: 8) {
                 Button {
-                    focused = nil
-                    store.doSearch()
+                    // No-animation transaction: results/tabs
+                    // appearing must apply instantly, not slide
+                    // (the keyboard-dismissal transaction otherwise
+                    // animates the layout change — user 2026-12-05
+                    // "点这个搜索和取消都会跳一下").
+                    withTransaction(Transaction(animation: nil)) {
+                        focused = nil
+                        store.doSearch()
+                    }
                 } label: {
                     Text(store.t("tr.search"))
                         .font(.headline)
@@ -1460,15 +1464,23 @@ struct TransferHomeView: View {
                 .buttonStyle(.plain)
                 .disabled(store.noServiceBlocked)
                 Button {
-                    focused = nil
-                    store.clearInputsAndResults()
+                    // No-animation transaction, same reason as the
+                    // Search button above.
+                    withTransaction(Transaction(animation: nil)) {
+                        focused = nil
+                        store.clearInputsAndResults()
+                    }
                 } label: {
                     Text(store.t("search.cancel"))
                         .font(.headline)
-                        .foregroundColor(.white)
+                        .foregroundColor(.primary)
                         .frame(maxWidth: .infinity)
                         .frame(height: 48)
-                        .background(Color.red, in: Capsule())
+                        .background(Color(uiColor: UIColor { trait in
+                            trait.userInterfaceStyle == .dark
+                                ? UIColor(red: 28.0 / 255.0, green: 28.0 / 255.0, blue: 30.0 / 255.0, alpha: 1)
+                                : UIColor(red: 233.0 / 255.0, green: 233.0 / 255.0, blue: 234.0 / 255.0, alpha: 1)
+                        }), in: Capsule())
                 }
                 .buttonStyle(.plain)
             }
@@ -1575,6 +1587,12 @@ struct TransferHomeView: View {
                     .foregroundColor(.secondary)
             }
             if !store.routeList.isEmpty, !store.noOperable {
+                // Sort tabs live with the results (moved here
+                // 2026-12-05): above the search row they shoved
+                // the search/cancel buttons down on every search
+                // and back up on cancel (user: "点这个搜索和取消
+                // 都会跳一下"). Here the button rows never move.
+                routeTabs
                 ForEach(Array(store.sortedRoutes.enumerated()), id: \.offset) { idx, r in
                     RouteCardView(route: r, number: idx + 1,
                                   selected: store.routeResult == r)

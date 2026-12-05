@@ -26,16 +26,22 @@ import SwiftUI
 // the hand-drawn 12%-grey plates. The station name uses the native
 // title3 text style so it follows Dynamic Type like system UI.
 //
-// The card's glass backplate stays UIKit (makeClearGlassEffectView
-// on iOS 26+, solidCardColor() below) so the Liquid Glass slider
-// keeps driving it through queryGlassViews exactly as before; the
-// SwiftUI content rides transparent above it. 1.1.1 (26A01): a
-// semi-opaque plate (mapCardBaseColor) now sits under the clear
-// glass on iOS 26+ — without it the dark-mode map showed straight
-// through the card text. The container is
+// The card's glass backplate stays UIKit (native untinted
+// UIGlassEffect .regular on iOS 26+ since 26A17,
+// solidCardColor() below); the SwiftUI content rides
+// transparent above it. The container is
 // pinned 16pt from both edges and 84pt above the safe-area bottom
 // — above the native tab bar, never under it
 // (native_fullscreen_gating_pages skill).
+//
+// 26A17 (user 2026-12-05 「线路图和配线图也加上出入口和
+// 服务设施」): the card gains the real-map card's two
+// collapsible sections (RealMapInfoSection, collapsed by
+// default), fed natively from station-info/<city>.json via
+// TransferDataLoader — Beijing + Shenyang bundled, other
+// cities show 暂无数据. This one card serves both the
+// 线路图 and 配线图 modes of the line-map page, so both
+// get the sections.
 
 struct MapStationCardLine: Identifiable {
     let key: String
@@ -53,15 +59,56 @@ final class MapStationCardModel: ObservableObject {
     @Published var lines: [MapStationCardLine] = []
     @Published var fromLabel: String = ""
     @Published var toLabel: String = ""
+    // 26A17 (user 2026-12-05 「线路图和配线图也加上出入口和
+    // 服务设施」): the two collapsible sections the real-map
+    // card already has, fed from the same station-info data.
+    // Titles/no-data copy arrive localized from AppDelegate's
+    // L() table, like fromLabel/toLabel arrive from the web.
+    @Published var exits: [String] = []
+    @Published var facilities: [String] = []
+    @Published var exitsTitle: String = ""
+    @Published var facilitiesTitle: String = ""
+    @Published var noDataText: String = ""
 
     var onFrom: (() -> Void)?
     var onTo: (() -> Void)?
     var onPin: ((String) -> Void)?
 
-    func update(name: String, rawLines: [[String: Any]], fromLabel: String, toLabel: String) {
+    // station-info/<city>.json, shaped
+    // { "<station>": { "exits": [...], "facilities": [...] } } —
+    // same source as RealMapStore.stationInfo (Beijing +
+    // Shenyang bundled; cities without the file stay empty and
+    // the sections show 暂无数据 — nothing invented). Cached
+    // per city so a city switch reloads instead of serving the
+    // previous city's data.
+    private var infoCity: String?
+    private var infoByStation: [String: TransferJSON] = [:]
+
+    private func stationInfo(city: String, name: String) -> TransferJSON? {
+        if infoCity != city {
+            infoCity = city
+            infoByStation = [:]
+            if let url = TransferDataLoader.urlForPath("station-info/\(city).json"),
+               let data = try? Data(contentsOf: url),
+               let root = TransferJSON.parse(data), let pairs = root.obj {
+                for (k, v) in pairs { infoByStation[k] = v }
+            }
+        }
+        return infoByStation[name]
+    }
+
+    func update(name: String, city: String, rawLines: [[String: Any]],
+                fromLabel: String, toLabel: String,
+                exitsTitle: String, facilitiesTitle: String, noDataText: String) {
         self.name = name
         self.fromLabel = fromLabel
         self.toLabel = toLabel
+        self.exitsTitle = exitsTitle
+        self.facilitiesTitle = facilitiesTitle
+        self.noDataText = noDataText
+        let info = stationInfo(city: city, name: name)
+        exits = (info?["exits"]?.arr ?? []).compactMap { $0.str }
+        facilities = (info?["facilities"]?.arr ?? []).compactMap { $0.str }
         lines = rawLines.map { line in
             MapStationCardLine(
                 key: line["key"] as? String ?? "",
@@ -236,6 +283,18 @@ struct MapStationCardView: View {
                     }
                 }
             }
+            // 出入口 / 服务设施（26A17): the real-map card's
+            // collapsible sections, reused as-is (collapsed by
+            // default, 暂无数据 when the city/station has no
+            // station-info data). .id 带站名，换站后回到收起。
+            RealMapInfoSection(title: model.exitsTitle,
+                               items: model.exits,
+                               noDataText: model.noDataText)
+                .id(model.name + "|exits")
+            RealMapInfoSection(title: model.facilitiesTitle,
+                               items: model.facilities,
+                               noDataText: model.noDataText)
+                .id(model.name + "|facilities")
             HStack(spacing: 10) {
                 cardButton(title: model.fromLabel,
                            tint: Color(uiColor: .systemBlue)) { model.onFrom?() }
@@ -283,7 +342,12 @@ final class MapStationCardHost {
         viewController.sizingOptions = [.intrinsicContentSize]
     }
 
-    func update(name: String, rawLines: [[String: Any]], fromLabel: String, toLabel: String) {
-        model.update(name: name, rawLines: rawLines, fromLabel: fromLabel, toLabel: toLabel)
+    func update(name: String, city: String, rawLines: [[String: Any]],
+                fromLabel: String, toLabel: String,
+                exitsTitle: String, facilitiesTitle: String, noDataText: String) {
+        model.update(name: name, city: city, rawLines: rawLines,
+                     fromLabel: fromLabel, toLabel: toLabel,
+                     exitsTitle: exitsTitle, facilitiesTitle: facilitiesTitle,
+                     noDataText: noDataText)
     }
 }

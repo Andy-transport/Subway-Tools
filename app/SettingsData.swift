@@ -133,6 +133,13 @@ enum SettingsData {
     struct ReleaseNote { let version: String; let date: String; let lines: [[String]] }
     /// Test-line release notes, verbatim from web/template.html (26H train).
     static let releaseNotes: [ReleaseNote] = [
+        ReleaseNote(version: "1.1.0 (26A17)", date: "2026-12-05", lines: [
+            ["线路图和配线图车站卡加出入口和服务设施：在线路图和配线图里点车站，卡片里多了出入口和服务设施两节，点标题展开", "線路圖和配線圖車站卡加出入口和服務設施：在線路圖和配線圖裡點車站，卡片裡多了出入口和服務設施兩節，點標題展開", "Exits and facilities on the line-map station card: tapping a station on the line map or track map now shows Exits and Facilities sections in the card, expanded by tapping their headers"],
+            ["乘车页取消按钮改灰色：乘车页的取消按钮从红色改成灰色胶囊", "乘車頁取消按鈕改灰色：乘車頁的取消按鈕從紅色改成灰色膠囊", "Grey Cancel button on the Ride page: the Cancel button on the Ride page is now a grey capsule instead of red"],
+            ["搜索取消点击不再跳动：点搜索和取消时按钮行不再跳动错位，排序分段改到结果列表上方", "搜索取消點擊不再跳動：點搜索和取消時按鈕行不再跳動錯位，排序分段改到結果列表上方", "Search and Cancel no longer jump: tapping Search or Cancel no longer makes the button row jump or overlap, and the sort control now sits above the results list"],
+            ["车站通长顶栏上滑收起：车站通长往上滑时返回键、标题、徽章和分段整个顶栏一起上滑收起，通长图占满屏幕", "車站通長頂欄上滑收起：車站通長往上滑時返回鍵、標題、徽章和分段整個頂欄一起上滑收起，通長圖佔滿屏幕", "Line-diagram header slides away on scroll: scrolling up in the station diagram now slides the whole header — back button, title, badge and segmented controls — away so the diagram fills the screen"],
+            ["原生液态玻璃：底栏、Duo 侧边栏、iPad 顶栏、返回键和车站卡片改用系统原生液态玻璃，不再是自绘样式", "原生液態玻璃：底欄、Duo 側邊欄、iPad 頂欄、返回鍵和車站卡片改用系統原生液態玻璃，不再是自繪樣式", "Native Liquid Glass: the bottom bar, Duo sidebar, iPad top bar, back buttons and station cards now use the system’s native Liquid Glass instead of custom-drawn styling"],
+        ]),
         ReleaseNote(version: "1.1.0 (26A16)", date: "2026-12-05", lines: [
             ["Duo 折叠与展开都显示侧边栏：Duo 折叠时也直接显示右侧侧边栏，展开后不再出现没有栏的情况", "Duo 摺疊與展開都顯示側邊欄：Duo 摺疊時也直接顯示右側側邊欄，展開後不再出現沒有欄的情況", "Duo shows the sidebar folded and unfolded: the Duo now shows the right-hand sidebar in folded form too, and no longer ends up with no bar at all after unfolding"],
             ["乘车页搜索/取消双钮：乘车页的搜索按钮改成左右两个，左边搜索、右边红色的取消，点取消清空出发和到达", "乘車頁搜索/取消雙鈕：乘車頁的搜索按鈕改成左右兩個，左邊搜索、右邊紅色的取消，點取消清空出發和到達", "Search and Cancel buttons on the Ride page: the search button is now split into two — Search on the left and a red Cancel on the right that clears the origin and destination"],

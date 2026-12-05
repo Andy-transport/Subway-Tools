@@ -917,9 +917,11 @@ struct NativeGlassCardBackground: ViewModifier {
 
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
-            // AdjustableGlass (user file 2026-12-04): .clear
-            // glass + slider tint (GlassSettings.tint).
-            content.adjustableGlass(in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            // Native glass (26A17, user 2026-12-05 「车站卡片
+            // 也用原生液态玻璃优化」): the system's own
+            // .regular glassEffect, untinted — no slider tint,
+            // no custom blur.
+            content.glassEffect(.regular, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
         } else {
             content.background(.ultraThinMaterial,
                                in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
@@ -1003,7 +1005,8 @@ struct RealMapStationCard: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
         .modifier(NativeGlassCardBackground(cornerRadius: 20))
-        .shadow(color: .black.opacity(0.18), radius: 12, y: 4)
+        // No custom shadow (26A17): the system glass carries
+        // its own depth, like stock iOS 26 floating cards.
     }
 
     // 出入口 / 服务设施折叠节：独立子 View 以便自带展开状态，

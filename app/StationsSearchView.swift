@@ -540,11 +540,37 @@ struct StationsSearchHomeView: View {
             // diagram/list the full height; scrolling back to
             // the top brings it back. The navy banner stays
             // pinned inside LineDiagramContentView.
+            // Since 2026-12-05 the back button + title are
+            // part of this block too (user: 往上滑动的时候应该
+            // 是这个地方往上滑 — the whole top area, back and
+            // title included, slides up), so the system nav
+            // bar is hidden on this page and the row below
+            // replaces it; an edge-swipe fallback on the page
+            // keeps swipe-back working.
             VStack(spacing: 0) {
+                ZStack {
+                    Text(info.map { e.lineName($0.name, $0.key) } ?? "")
+                        .font(.headline)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .padding(.horizontal, 56)
+                        .frame(maxWidth: .infinity)
+                    HStack(spacing: 0) {
+                        Button {
+                            store.backToLines()
+                        } label: {
+                            Image(systemName: "chevron.left")
+                                .font(.body.weight(.semibold))
+                        }
+                        .modifier(NativeGlassCircleButtonStyle())
+                        .foregroundColor(.accentColor)
+                        Spacer()
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 2)
                 HStack(spacing: 8) {
-                    // System back button + swipe-back (pushed page);
-                    // no custom chevron — hiding the system back
-                    // button would kill the interactive pop gesture.
                     if let info = info {
                         LineBadgeView(parts: e.badgeParts(lineKey: info.key, lineName: info.name),
                                       colorHex: info.color, textHex: info.text)
@@ -612,8 +638,21 @@ struct StationsSearchHomeView: View {
             }
         }
         .background(pageBackground)
-        .navigationTitle(info.map { e.lineName($0.name, $0.key) } ?? "")
-        .navigationBarTitleDisplayMode(.inline)
+        // Back button + title live in the collapsing header
+        // (user 2026-12-05), so the system nav bar is hidden
+        // on this page. The edge-swipe fallback below keeps
+        // swipe-back working even if hiding the bar disables
+        // the system interactive pop gesture; if both fire,
+        // the second backToLines() is a no-op.
+        .toolbar(.hidden, for: .navigationBar)
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 24, coordinateSpace: .local)
+                .onEnded { v in
+                    if v.startLocation.x <= 16, v.translation.width >= 80,
+                       abs(v.translation.height) <= 60 {
+                        store.backToLines()
+                    }
+                })
         .onPreferenceChange(LineStationsScrollOffsetKey.self) { minY in
             let offset = -minY
             if abs(offset - lineScrollOffset) >= 1 {
