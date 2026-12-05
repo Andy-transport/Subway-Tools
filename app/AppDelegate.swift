@@ -1526,7 +1526,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         // the page outside JS's control. The web-history back
         // button (canGoBack) is unaffected.
         webView.allowsBackForwardNavigationGestures = false
-        mapTabContainer.view.addSubview(webView)
+        mapTabContainer?.view.addSubview(webView)
 
         // 26E127 fix 7: start the cellular path monitor before the page loads, so window._metroIsCellular is set before any download can ask the gate.
         startNetworkMonitor()
@@ -1546,13 +1546,15 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         // bar contributes its strip to the safe area, so web
         // content never goes under the bar.
         webView.translatesAutoresizingMaskIntoConstraints = false
-        webViewTrailingToView = webView.trailingAnchor.constraint(equalTo: mapTabContainer.view.safeAreaLayoutGuide.trailingAnchor)
-        NSLayoutConstraint.activate([
-            webView.leadingAnchor.constraint(equalTo: mapTabContainer.view.leadingAnchor),
-            webViewTrailingToView,
-            webView.bottomAnchor.constraint(equalTo: mapTabContainer.view.bottomAnchor),
-            webView.topAnchor.constraint(equalTo: mapTabContainer.view.topAnchor),
-        ])
+        if let mapTabContainer {
+            webViewTrailingToView = webView.trailingAnchor.constraint(equalTo: mapTabContainer.view.safeAreaLayoutGuide.trailingAnchor)
+            NSLayoutConstraint.activate([
+                webView.leadingAnchor.constraint(equalTo: mapTabContainer.view.leadingAnchor),
+                webViewTrailingToView,
+                webView.bottomAnchor.constraint(equalTo: mapTabContainer.view.bottomAnchor),
+                webView.topAnchor.constraint(equalTo: mapTabContainer.view.topAnchor),
+            ])
+        }
 
         // Swipe left/right on the tab bar to switch tabs (keeps the web
         // tab bar's swipe feature, now on the native bar).
