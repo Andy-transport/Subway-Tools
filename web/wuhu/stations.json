@@ -1,0 +1,282 @@
+[
+ {
+  "n": "鞍山路",
+  "py": "anshanlu",
+  "ini": "asl",
+  "x": 200,
+  "y": 300,
+  "en": "ANSHANLU"
+ },
+ {
+  "n": "奥体中心",
+  "py": "aotizhongxin",
+  "ini": "atzx",
+  "x": 200,
+  "y": 825,
+  "en": "AOTIZHONGXIN"
+ },
+ {
+  "n": "白马山",
+  "py": "baimashan",
+  "ini": "bms",
+  "x": 200,
+  "y": 1060,
+  "en": "BAIMASHAN"
+ },
+ {
+  "n": "保顺路",
+  "py": "baoshunlu",
+  "ini": "bsl",
+  "x": 200,
+  "y": 100,
+  "en": "BAOSHUNLU"
+ },
+ {
+  "n": "博览中心",
+  "py": "bolanzhongxin",
+  "ini": "blzx",
+  "x": 200,
+  "y": 905,
+  "en": "BOLANZHONGXIN"
+ },
+ {
+  "n": "赤铸山路",
+  "py": "chizhushanlu",
+  "ini": "czsl",
+  "x": 200,
+  "y": 585,
+  "en": "CHIZHUSHANLU"
+ },
+ {
+  "n": "方特·徽州路",
+  "py": "fangte·huizhoulu",
+  "ini": "ft·hzl",
+  "x": 510,
+  "y": 595,
+  "en": "FANTAWILD·HUIZHOULU"
+ },
+ {
+  "n": "港湾路",
+  "py": "gangwanlu",
+  "ini": "gwl",
+  "x": 200,
+  "y": 340,
+  "en": "GANGWANLU"
+ },
+ {
+  "n": "港一路",
+  "py": "gangyilu",
+  "ini": "gyl",
+  "x": 200,
+  "y": 460,
+  "en": "GANGYILU"
+ },
+ {
+  "n": "海晏路",
+  "py": "haiyanlu",
+  "ini": "hyl",
+  "x": 465,
+  "y": 595,
+  "en": "HAIYANLU"
+ },
+ {
+  "n": "珩琅山路",
+  "py": "hanglangshanlu",
+  "ini": "hlsl",
+  "x": 200,
+  "y": 985,
+  "en": "HENGLANGSHANLU"
+ },
+ {
+  "n": "衡山路",
+  "py": "hengshanlu",
+  "ini": "hsl",
+  "x": 200,
+  "y": 220,
+  "en": "HENGSHANLU"
+ },
+ {
+  "n": "红花山路",
+  "py": "honghuashanlu",
+  "ini": "hhsl",
+  "x": 200,
+  "y": 865,
+  "en": "HONGHUASHANLU"
+ },
+ {
+  "n": "环城北路",
+  "py": "huanchengbeilu",
+  "ini": "hcbl",
+  "x": 200,
+  "y": 785,
+  "en": "HUANCHENGBEILU"
+ },
+ {
+  "n": "华山路",
+  "py": "huashanlu",
+  "ini": "hsl",
+  "x": 200,
+  "y": 140,
+  "en": "HUASHANLU"
+ },
+ {
+  "n": "鸠兹广场",
+  "py": "jiuziguangchang",
+  "ini": "jzgc",
+  "x": 200,
+  "y": 745,
+  "en": "JIUZIGUANGCHANG"
+ },
+ {
+  "n": "龙山路",
+  "py": "longshanlu",
+  "ini": "lsl",
+  "x": 200,
+  "y": 260,
+  "en": "LONGSHANLU"
+ },
+ {
+  "n": "梦溪路",
+  "py": "mengxilu",
+  "ini": "mxl",
+  "x": 555,
+  "y": 595,
+  "en": "MENGXILU"
+ },
+ {
+  "n": "神山公园",
+  "py": "shenshangongyuan",
+  "ini": "ssgy",
+  "x": 330,
+  "y": 595,
+  "en": "SHENSHANGONGYUAN"
+ },
+ {
+  "n": "神山口",
+  "py": "shenshankou",
+  "ini": "ssk",
+  "x": 305,
+  "y": 700,
+  "en": "SHENSHANKOU"
+ },
+ {
+  "n": "泰山路",
+  "py": "taishanlu",
+  "ini": "tsl",
+  "x": 200,
+  "y": 180,
+  "en": "TAISHANLU"
+ },
+ {
+  "n": "天门山路",
+  "py": "tianmenshanlu",
+  "ini": "tmsl",
+  "x": 200,
+  "y": 540,
+  "en": "TIANMENSHANLU"
+ },
+ {
+  "n": "天柱山路",
+  "py": "tianzhushanlu",
+  "ini": "tzsl",
+  "x": 200,
+  "y": 500,
+  "en": "TIANZHUSHANLU"
+ },
+ {
+  "n": "万春湖路",
+  "py": "wanchunhulu",
+  "ini": "wchl",
+  "x": 600,
+  "y": 595,
+  "en": "WANCHUNHULU"
+ },
+ {
+  "n": "文化路",
+  "py": "wenhualu",
+  "ini": "whl",
+  "x": 260,
+  "y": 745,
+  "en": "WENHUALU"
+ },
+ {
+  "n": "文津东路",
+  "py": "wenjindonglu",
+  "ini": "wjdl",
+  "x": 200,
+  "y": 945,
+  "en": "WENJINDONGLU"
+ },
+ {
+  "n": "芜湖火车站",
+  "py": "wuhuhuochezhan",
+  "ini": "whhcz",
+  "x": 305,
+  "y": 655,
+  "en": "Wuhu Railway Station"
+ },
+ {
+  "n": "芜湖南站",
+  "py": "wuhunanzhan",
+  "ini": "whnz",
+  "x": 200,
+  "y": 1025,
+  "en": "Wuhunan Railway Station"
+ },
+ {
+  "n": "武夷山路",
+  "py": "wuyishanlu",
+  "ini": "wysl",
+  "x": 200,
+  "y": 420,
+  "en": "WUYISHANLU"
+ },
+ {
+  "n": "裕安路",
+  "py": "yuanlu",
+  "ini": "yal",
+  "x": 200,
+  "y": 380,
+  "en": "YU'ANLU"
+ },
+ {
+  "n": "云从路",
+  "py": "yunconglu",
+  "ini": "ycl",
+  "x": 375,
+  "y": 595,
+  "en": "YUNCONGLU"
+ },
+ {
+  "n": "政务中心",
+  "py": "zhengwuzhongxin",
+  "ini": "zwzx",
+  "x": 420,
+  "y": 595,
+  "en": "ZHENGWUZHONGXIN"
+ },
+ {
+  "n": "赭山公园",
+  "py": "zheshangongyuan",
+  "ini": "zsgy",
+  "x": 200,
+  "y": 665,
+  "en": "ZHESHANGONGYUAN"
+ },
+ {
+  "n": "赭山路",
+  "py": "zheshanlu",
+  "ini": "zsl",
+  "x": 200,
+  "y": 625,
+  "en": "ZHESHANLU"
+ },
+ {
+  "n": "中山北路",
+  "py": "zhongshanbeilu",
+  "ini": "zsbl",
+  "x": 200,
+  "y": 705,
+  "en": "ZHONGSHANBEILU"
+ }
+]

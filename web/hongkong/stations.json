@@ -1,0 +1,775 @@
+[
+ {
+  "n": "奧運",
+  "py": "aoyun",
+  "ini": "ay",
+  "x": 415,
+  "y": 620.62,
+  "en": "Olympic"
+ },
+ {
+  "n": "寶琳",
+  "py": "baolin",
+  "ini": "bl",
+  "x": 1225,
+  "y": 560.62,
+  "en": "Po Lam"
+ },
+ {
+  "n": "北角",
+  "py": "beijiao",
+  "ini": "bj",
+  "x": 930,
+  "y": 820.62,
+  "en": "North Point"
+ },
+ {
+  "n": "博覽館",
+  "py": "bolanguan",
+  "ini": "blg",
+  "x": 155,
+  "y": 590.62,
+  "en": "AsiaWorld-Expo"
+ },
+ {
+  "n": "彩虹",
+  "py": "caihong",
+  "ini": "ch",
+  "x": 1000,
+  "y": 485.62,
+  "en": "Choi Hung"
+ },
+ {
+  "n": "柴灣",
+  "py": "chaiwan",
+  "ini": "cw",
+  "x": 1230,
+  "y": 965.62,
+  "en": "Chai Wan"
+ },
+ {
+  "n": "車公廟",
+  "py": "chegongmiao",
+  "ini": "cgm",
+  "x": 860,
+  "y": 365.62,
+  "en": "Che Kung Temple"
+ },
+ {
+  "n": "大埔墟",
+  "py": "dabuxu",
+  "ini": "dbx",
+  "x": 655,
+  "y": 245.62,
+  "en": "Tai Po Market"
+ },
+ {
+  "n": "大水坑",
+  "py": "dashuikeng",
+  "ini": "dsk",
+  "x": 1010,
+  "y": 245.62,
+  "en": "Tai Shui Hang"
+ },
+ {
+  "n": "大圍",
+  "py": "dawei",
+  "ini": "dw",
+  "x": 760,
+  "y": 420.62,
+  "en": "Tai Wai"
+ },
+ {
+  "n": "大窩口",
+  "py": "dawokou",
+  "ini": "dwk",
+  "x": 190,
+  "y": 485.62,
+  "en": "Tai Wo Hau"
+ },
+ {
+  "n": "大學",
+  "py": "daxue",
+  "ini": "dx",
+  "x": 730,
+  "y": 245.62,
+  "en": "University"
+ },
+ {
+  "n": "調景嶺",
+  "py": "diaojingling",
+  "ini": "djl",
+  "x": 1135,
+  "y": 690.62,
+  "en": "Tiu Keng Leng"
+ },
+ {
+  "n": "迪士尼",
+  "py": "dishini",
+  "ini": "dsn",
+  "x": 275,
+  "y": 665.62,
+  "en": "Disneyland Resort"
+ },
+ {
+  "n": "第一城",
+  "py": "diyicheng",
+  "ini": "dyc",
+  "x": 890,
+  "y": 245.62,
+  "en": "City One"
+ },
+ {
+  "n": "東涌",
+  "py": "dongyong",
+  "ini": "dy",
+  "x": 133,
+  "y": 695.62,
+  "en": "Tung Chung"
+ },
+ {
+  "n": "粉嶺",
+  "py": "fenling",
+  "ini": "fl",
+  "x": 525,
+  "y": 245.62,
+  "en": "Fanling"
+ },
+ {
+  "n": "觀塘",
+  "py": "guantang",
+  "ini": "gt",
+  "x": 1050,
+  "y": 585.62,
+  "en": "Kwun Tong"
+ },
+ {
+  "n": "海洋公園",
+  "py": "haiyanggongyuan",
+  "ini": "hygy",
+  "x": 620,
+  "y": 890.62,
+  "en": "Ocean Park"
+ },
+ {
+  "n": "海怡半島",
+  "py": "haiyibandao",
+  "ini": "hybd",
+  "x": 375.04,
+  "y": 978.11
+ },
+ {
+  "n": "恆安",
+  "py": "hengan",
+  "ini": "ha",
+  "x": 1070,
+  "y": 245.62,
+  "en": "Heng On"
+ },
+ {
+  "n": "何文田",
+  "py": "hewentian",
+  "ini": "hwt",
+  "x": 790,
+  "y": 645.62,
+  "en": "Ho Man Tin"
+ },
+ {
+  "n": "紅磡",
+  "py": "hongkan",
+  "ini": "hk",
+  "x": 738,
+  "y": 695.62,
+  "en": "Hung Hom"
+ },
+ {
+  "n": "黃大仙",
+  "py": "huangdaxian",
+  "ini": "hdx",
+  "x": 860,
+  "y": 485.62,
+  "en": "Wong Tai Sin"
+ },
+ {
+  "n": "黃埔",
+  "py": "huangpu",
+  "ini": "hp",
+  "x": 835,
+  "y": 670.62,
+  "en": "Whampoa"
+ },
+ {
+  "n": "黃竹坑",
+  "py": "huangzhukeng",
+  "ini": "hzk",
+  "x": 550,
+  "y": 925.62,
+  "en": "Wong Chuk Hang"
+ },
+ {
+  "n": "會展",
+  "py": "huizhan",
+  "ini": "hz",
+  "x": 640,
+  "y": 800.62,
+  "en": "Exhibition Centre"
+ },
+ {
+  "n": "火炭",
+  "py": "huotan",
+  "ini": "ht",
+  "x": 760,
+  "y": 310.62,
+  "en": "Fo Tan"
+ },
+ {
+  "n": "尖東",
+  "py": "jiandong",
+  "ini": "jd",
+  "x": 645,
+  "y": 755.62,
+  "en": "East Tsim Sha Tsui"
+ },
+ {
+  "n": "將軍澳",
+  "py": "jiangjunao",
+  "ini": "jja",
+  "x": 1180.0,
+  "y": 650.62
+ },
+ {
+  "n": "堅尼地城",
+  "py": "jiannidicheng",
+  "ini": "jndc",
+  "x": 265,
+  "y": 820.62,
+  "en": "Kennedy Town"
+ },
+ {
+  "n": "尖沙咀",
+  "py": "jianshaju",
+  "ini": "jsj",
+  "x": 625,
+  "y": 735.62,
+  "en": "Tsim Sha Tsui"
+ },
+ {
+  "n": "機場",
+  "py": "jichang",
+  "ini": "jc",
+  "x": 115,
+  "y": 645.62,
+  "en": "Airport"
+ },
+ {
+  "n": "錦上路",
+  "py": "jinshanglu",
+  "ini": "jsl",
+  "x": 100,
+  "y": 385.62,
+  "en": "Kam Sheung Road"
+ },
+ {
+  "n": "金鐘",
+  "py": "jinzhong",
+  "ini": "jz",
+  "x": 575,
+  "y": 830.62,
+  "en": "Admiralty"
+ },
+ {
+  "n": "九龍",
+  "py": "jiulong",
+  "ini": "jl",
+  "x": 410,
+  "y": 725.62,
+  "en": "Kowloon"
+ },
+ {
+  "n": "九龍塘",
+  "py": "jiulongtang",
+  "ini": "jlt",
+  "x": 760,
+  "y": 485.62,
+  "en": "Kowloon Tong"
+ },
+ {
+  "n": "九龍灣",
+  "py": "jiulongwan",
+  "ini": "jlw",
+  "x": 1040,
+  "y": 495.62,
+  "en": "Kowloon Bay"
+ },
+ {
+  "n": "康城",
+  "py": "kangcheng",
+  "ini": "kc",
+  "x": 1225,
+  "y": 740.62,
+  "en": "LOHAS Park"
+ },
+ {
+  "n": "坑口",
+  "py": "kengkou",
+  "ini": "kk",
+  "x": 1225,
+  "y": 610.62,
+  "en": "Hang Hau"
+ },
+ {
+  "n": "柯士甸",
+  "py": "keshidian",
+  "ini": "ksd",
+  "x": 550,
+  "y": 725.62,
+  "en": "Austin"
+ },
+ {
+  "n": "葵芳",
+  "py": "kuifang",
+  "ini": "kf",
+  "x": 310,
+  "y": 485.62,
+  "en": "Kwai Fong"
+ },
+ {
+  "n": "葵興",
+  "py": "kuixing",
+  "ini": "kx",
+  "x": 250,
+  "y": 485.62,
+  "en": "Kwai Hing"
+ },
+ {
+  "n": "朗屏",
+  "py": "langping",
+  "ini": "lp",
+  "x": 100,
+  "y": 280.62,
+  "en": "Long Ping"
+ },
+ {
+  "n": "藍田",
+  "py": "lantian",
+  "ini": "lt",
+  "x": 1050,
+  "y": 635.62,
+  "en": "Lam Tin"
+ },
+ {
+  "n": "樂富",
+  "py": "lefu",
+  "ini": "lf",
+  "x": 805,
+  "y": 485.62,
+  "en": "Lok Fu"
+ },
+ {
+  "n": "利東",
+  "py": "lidong",
+  "ini": "ld",
+  "x": 450,
+  "y": 955.62,
+  "en": "Lei Tung"
+ },
+ {
+  "n": "茘景",
+  "py": "lijing",
+  "ini": "lj",
+  "x": 365,
+  "y": 485.62,
+  "en": "Lai King"
+ },
+ {
+  "n": "茘枝角",
+  "py": "lizhijiao",
+  "ini": "lzj",
+  "x": 475.0,
+  "y": 485.62
+ },
+ {
+  "n": "羅湖",
+  "py": "luohu",
+  "ini": "lh",
+  "x": 400.0,
+  "y": 245.62
+ },
+ {
+  "n": "落馬洲",
+  "py": "luomazhou",
+  "ini": "lmz",
+  "x": 505.0,
+  "y": 245.62
+ },
+ {
+  "n": "馬鞍山",
+  "py": "maanshan",
+  "ini": "mas",
+  "x": 1130,
+  "y": 245.62,
+  "en": "Ma On Shan"
+ },
+ {
+  "n": "馬場",
+  "py": "machang",
+  "ini": "mc",
+  "x": 785,
+  "y": 310.62,
+  "en": "Racecourse"
+ },
+ {
+  "n": "美孚",
+  "py": "meifu",
+  "ini": "mf",
+  "x": 420,
+  "y": 485.62,
+  "en": "Mei Foo"
+ },
+ {
+  "n": "南昌",
+  "py": "nanchang",
+  "ini": "nc",
+  "x": 420,
+  "y": 540.62,
+  "en": "Nam Cheong"
+ },
+ {
+  "n": "牛頭角",
+  "py": "niutoujiao",
+  "ini": "ntj",
+  "x": 1050,
+  "y": 535.62,
+  "en": "Ngau Tau Kok"
+ },
+ {
+  "n": "炮台山",
+  "py": "paotaishan",
+  "ini": "pts",
+  "x": 860,
+  "y": 820.62,
+  "en": "Fortress Hill"
+ },
+ {
+  "n": "啟德",
+  "py": "qide",
+  "ini": "qd",
+  "x": 950,
+  "y": 525.62,
+  "en": "Kai Tak"
+ },
+ {
+  "n": "青衣",
+  "py": "qingyi",
+  "ini": "qy",
+  "x": 285,
+  "y": 535.62,
+  "en": "Tsing Yi"
+ },
+ {
+  "n": "荃灣",
+  "py": "quanwan",
+  "ini": "qw",
+  "x": 132.5,
+  "y": 485.62
+ },
+ {
+  "n": "荃灣西",
+  "py": "quanwanxi",
+  "ini": "qwx",
+  "x": 260.0,
+  "y": 435.62
+ },
+ {
+  "n": "上環",
+  "py": "shanghuan",
+  "ini": "sh",
+  "x": 445,
+  "y": 820.62,
+  "en": "Sheung Wan"
+ },
+ {
+  "n": "上水",
+  "py": "shangshui",
+  "ini": "ss",
+  "x": 465,
+  "y": 245.62,
+  "en": "Sheung Shui"
+ },
+ {
+  "n": "筲箕灣",
+  "py": "shaojiwan",
+  "ini": "sjw",
+  "x": 1200,
+  "y": 865.62,
+  "en": "Shau Kei Wan"
+ },
+ {
+  "n": "沙田",
+  "py": "shatian",
+  "ini": "st",
+  "x": 760,
+  "y": 365.62,
+  "en": "Sha Tin"
+ },
+ {
+  "n": "沙田圍",
+  "py": "shatianwei",
+  "ini": "stw",
+  "x": 860,
+  "y": 310.62,
+  "en": "Sha Tin Wai"
+ },
+ {
+  "n": "深水埗",
+  "py": "shenshuibu",
+  "ini": "ssb",
+  "x": 577.5,
+  "y": 505.62
+ },
+ {
+  "n": "石門",
+  "py": "shimen",
+  "ini": "sm",
+  "x": 950,
+  "y": 245.62,
+  "en": "Shek Mun"
+ },
+ {
+  "n": "石硤尾",
+  "py": "shixiawei",
+  "ini": "sxw",
+  "x": 670,
+  "y": 485.62,
+  "en": "Shek Kip Mei"
+ },
+ {
+  "n": "宋皇臺",
+  "py": "songhuangtai",
+  "ini": "sht",
+  "x": 920,
+  "y": 580.62,
+  "en": "Sung Wong Toi"
+ },
+ {
+  "n": "太古",
+  "py": "taigu",
+  "ini": "tg",
+  "x": 1065,
+  "y": 820.62,
+  "en": "Tai Koo"
+ },
+ {
+  "n": "太和",
+  "py": "taihe",
+  "ini": "th",
+  "x": 590,
+  "y": 245.62,
+  "en": "Tai Wo"
+ },
+ {
+  "n": "太子",
+  "py": "taizi",
+  "ini": "tz",
+  "x": 625,
+  "y": 525.62,
+  "en": "Prince Edward"
+ },
+ {
+  "n": "天后",
+  "py": "tianhou",
+  "ini": "th",
+  "x": 790,
+  "y": 820.62,
+  "en": "Tin Hau"
+ },
+ {
+  "n": "天水圍",
+  "py": "tianshuiwei",
+  "ini": "tsw",
+  "x": 100.0,
+  "y": 220.42
+ },
+ {
+  "n": "銅鑼灣",
+  "py": "tongluowan",
+  "ini": "tlw",
+  "x": 720,
+  "y": 820.62,
+  "en": "Causeway Bay"
+ },
+ {
+  "n": "土瓜灣",
+  "py": "tuguawan",
+  "ini": "tgw",
+  "x": 880,
+  "y": 625.62,
+  "en": "To Kwa Wan"
+ },
+ {
+  "n": "屯門",
+  "py": "tunmen",
+  "ini": "tm",
+  "x": 100.0,
+  "y": 100.0
+ },
+ {
+  "n": "旺角",
+  "py": "wangjiao",
+  "ini": "wj",
+  "x": 625,
+  "y": 565.62,
+  "en": "Mong Kok"
+ },
+ {
+  "n": "旺角東",
+  "py": "wangjiaodong",
+  "ini": "wjd",
+  "x": 760,
+  "y": 565.62,
+  "en": "Mong Kok East"
+ },
+ {
+  "n": "灣仔",
+  "py": "wanzai",
+  "ini": "wz",
+  "x": 650,
+  "y": 820.62,
+  "en": "Wan Chai"
+ },
+ {
+  "n": "烏溪沙",
+  "py": "wuxisha",
+  "ini": "wxs",
+  "x": 1190,
+  "y": 245.62,
+  "en": "Wu Kai Sha"
+ },
+ {
+  "n": "香港",
+  "py": "xianggang",
+  "ini": "xg",
+  "x": 510,
+  "y": 795.62,
+  "en": "Hong Kong"
+ },
+ {
+  "n": "香港大學",
+  "py": "xianggangdaxue",
+  "ini": "xgdx",
+  "x": 325,
+  "y": 820.62,
+  "en": "HKU"
+ },
+ {
+  "n": "顯徑",
+  "py": "xianjing",
+  "ini": "xj",
+  "x": 845,
+  "y": 445.62,
+  "en": "Hin Keng"
+ },
+ {
+  "n": "欣澳",
+  "py": "xinao",
+  "ini": "xa",
+  "x": 225,
+  "y": 609.62,
+  "en": "Sunny Bay"
+ },
+ {
+  "n": "杏花邨",
+  "py": "xinghuacun",
+  "ini": "xhc",
+  "x": 1230,
+  "y": 920.62,
+  "en": "Heng Fa Chuen"
+ },
+ {
+  "n": "西灣河",
+  "py": "xiwanhe",
+  "ini": "xwh",
+  "x": 1130,
+  "y": 820.62,
+  "en": "Sai Wan Ho"
+ },
+ {
+  "n": "西營盤",
+  "py": "xiyingpan",
+  "ini": "xyp",
+  "x": 385,
+  "y": 820.62,
+  "en": "Sai Ying Pun"
+ },
+ {
+  "n": "油麻地",
+  "py": "youmadi",
+  "ini": "ymd",
+  "x": 625,
+  "y": 605.62,
+  "en": "Yau Ma Tei"
+ },
+ {
+  "n": "油塘",
+  "py": "youtang",
+  "ini": "yt",
+  "x": 1080,
+  "y": 690.62,
+  "en": "Yau Tong"
+ },
+ {
+  "n": "元朗",
+  "py": "yuanlang",
+  "ini": "yl",
+  "x": 100,
+  "y": 335.62,
+  "en": "Yuen Long"
+ },
+ {
+  "n": "鰂魚涌",
+  "py": "zeiyuyong",
+  "ini": "zyy",
+  "x": 1000,
+  "y": 820.62,
+  "en": "Quarry Bay"
+ },
+ {
+  "n": "長沙灣",
+  "py": "zhangshawan",
+  "ini": "zsw",
+  "x": 530,
+  "y": 485.62,
+  "en": "Cheung Sha Wan"
+ },
+ {
+  "n": "兆康",
+  "py": "zhaokang",
+  "ini": "zk",
+  "x": 100.0,
+  "y": 160.21
+ },
+ {
+  "n": "中環",
+  "py": "zhonghuan",
+  "ini": "zh",
+  "x": 510,
+  "y": 820.62,
+  "en": "Central"
+ },
+ {
+  "n": "鑽石山",
+  "py": "zuanshishan",
+  "ini": "zss",
+  "x": 950,
+  "y": 485.62,
+  "en": "Diamond Hill"
+ },
+ {
+  "n": "佐敦",
+  "py": "zuodun",
+  "ini": "zd",
+  "x": 625,
+  "y": 650.62,
+  "en": "Jordan"
+ }
+]

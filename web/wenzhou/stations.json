@@ -1,0 +1,290 @@
+[
+ {
+  "n": "奥体中心",
+  "py": "aotizhongxin",
+  "ini": "atzx",
+  "x": 595,
+  "y": 515,
+  "en": "Olympic Center"
+ },
+ {
+  "n": "鲍田",
+  "py": "baotian",
+  "ini": "bt",
+  "x": 545,
+  "y": 650,
+  "en": "Baotian"
+ },
+ {
+  "n": "大典下",
+  "py": "dadianxia",
+  "ini": "ddx",
+  "x": 515,
+  "y": 680,
+  "en": "Dadianxia"
+ },
+ {
+  "n": "德政",
+  "py": "dezheng",
+  "ini": "dz",
+  "x": 275,
+  "y": 435,
+  "en": "Dezheng"
+ },
+ {
+  "n": "动车南",
+  "py": "dongchenan",
+  "ini": "dcn",
+  "x": 160,
+  "y": 470,
+  "en": "South Railway Station"
+ },
+ {
+  "n": "东山",
+  "py": "dongshan",
+  "ini": "ds",
+  "x": 355,
+  "y": 840,
+  "en": "Dongshan"
+ },
+ {
+  "n": "海城",
+  "py": "haicheng",
+  "ini": "hc",
+  "x": 575,
+  "y": 620,
+  "en": "Haicheng"
+ },
+ {
+  "n": "惠民路",
+  "py": "huiminlu",
+  "ini": "hml",
+  "x": 395,
+  "y": 435,
+  "en": "Huimin Road"
+ },
+ {
+  "n": "机场",
+  "py": "jichang",
+  "ini": "jc",
+  "x": 677.5,
+  "y": 490,
+  "en": "Airport"
+ },
+ {
+  "n": "科技城",
+  "py": "kejicheng",
+  "ini": "kjc",
+  "x": 555,
+  "y": 450,
+  "en": "Kejicheng"
+ },
+ {
+  "n": "灵昆",
+  "py": "lingkun",
+  "ini": "lk",
+  "x": 677.5,
+  "y": 415,
+  "en": "Lingkun"
+ },
+ {
+  "n": "柳市东",
+  "py": "liushidong",
+  "ini": "lsd",
+  "x": 680,
+  "y": 335,
+  "en": "East Liushi"
+ },
+ {
+  "n": "龙腾路",
+  "py": "longtenglu",
+  "ini": "ltl",
+  "x": 515,
+  "y": 435,
+  "en": "Longteng Road"
+ },
+ {
+  "n": "龙霞路",
+  "py": "longxialu",
+  "ini": "lxl",
+  "x": 315,
+  "y": 435,
+  "en": "Longxia Road"
+ },
+ {
+  "n": "瓯华",
+  "py": "ouhua",
+  "ini": "oh",
+  "x": 760,
+  "y": 400,
+  "en": "Ouhua"
+ },
+ {
+  "n": "瓯江口",
+  "py": "oujiangkou",
+  "ini": "ojk",
+  "x": 720,
+  "y": 400,
+  "en": "Oujiangkou"
+ },
+ {
+  "n": "潘桥",
+  "py": "panqiao",
+  "ini": "pq",
+  "x": 160,
+  "y": 510,
+  "en": "Panqiao"
+ },
+ {
+  "n": "清东路",
+  "py": "qingdonglu",
+  "ini": "qdl",
+  "x": 680,
+  "y": 100,
+  "en": "Qingdong Road"
+ },
+ {
+  "n": "三垟湿地",
+  "py": "sanyangshidi",
+  "ini": "sysd",
+  "x": 435,
+  "y": 435,
+  "en": "Sanyang Wetland"
+ },
+ {
+  "n": "沙城",
+  "py": "shacheng",
+  "ini": "sc",
+  "x": 635,
+  "y": 560,
+  "en": "Shacheng"
+ },
+ {
+  "n": "上东路",
+  "py": "shangdonglu",
+  "ini": "sdl",
+  "x": 390,
+  "y": 805,
+  "en": "Shangdong Road"
+ },
+ {
+  "n": "上望",
+  "py": "shangwang",
+  "ini": "sw",
+  "x": 425,
+  "y": 770,
+  "en": "Shangwang"
+ },
+ {
+  "n": "莘塍",
+  "py": "shencheng",
+  "ini": "sc",
+  "x": 455,
+  "y": 740,
+  "en": "Xincheng"
+ },
+ {
+  "n": "双瓯大道",
+  "py": "shuangoudadao",
+  "ini": "sodd",
+  "x": 800,
+  "y": 400,
+  "en": "Shaung'ou Avenue"
+ },
+ {
+  "n": "天河",
+  "py": "tianhe",
+  "ini": "th",
+  "x": 605,
+  "y": 590,
+  "en": "Tianhe"
+ },
+ {
+  "n": "汀田",
+  "py": "tingtian",
+  "ini": "tt",
+  "x": 485,
+  "y": 710,
+  "en": "Tingtian"
+ },
+ {
+  "n": "桐岭",
+  "py": "tongling",
+  "ini": "tl",
+  "x": 160,
+  "y": 550,
+  "en": "Tongling"
+ },
+ {
+  "n": "万岙",
+  "py": "wanao",
+  "ini": "wa",
+  "x": 680,
+  "y": 180,
+  "en": "Wan'ao"
+ },
+ {
+  "n": "翁垟",
+  "py": "wengyang",
+  "ini": "wy",
+  "x": 680,
+  "y": 300,
+  "en": "Wengyang"
+ },
+ {
+  "n": "新桥",
+  "py": "xinqiao",
+  "ini": "xq",
+  "x": 235,
+  "y": 435,
+  "en": "Xinqiao"
+ },
+ {
+  "n": "新望",
+  "py": "xinwang",
+  "ini": "xw",
+  "x": 680,
+  "y": 260,
+  "en": "Xinwang"
+ },
+ {
+  "n": "旭阳路",
+  "py": "xuyanglu",
+  "ini": "xyl",
+  "x": 680,
+  "y": 140,
+  "en": "Xuyang Road"
+ },
+ {
+  "n": "盐盆",
+  "py": "yanpen",
+  "ini": "yp",
+  "x": 680,
+  "y": 220,
+  "en": "Yanpen"
+ },
+ {
+  "n": "瑶溪",
+  "py": "yaoxi",
+  "ini": "yx",
+  "x": 555,
+  "y": 490,
+  "en": "Yaoxi"
+ },
+ {
+  "n": "永兴",
+  "py": "yongxing",
+  "ini": "yx",
+  "x": 665,
+  "y": 530,
+  "en": "Yongxing"
+ },
+ {
+  "n": "永中",
+  "py": "yongzhong",
+  "ini": "yz",
+  "x": 635,
+  "y": 515,
+  "en": "Yongzhong"
+ }
+]

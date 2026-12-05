@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="svg8" viewBox="30 30 450 670" width="450" height="670">
+<style>text{font-family:sans-serif}</style>
+<path d="M 100 630 L 100 510 L 100 450 L 100 390 L 100 270 L 100 210 L 100 150 L 220 100 L 340 100 L 410 150" fill="none" stroke="#FF631B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="100" cy="630" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="100" cy="510" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="100" cy="450" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="100" cy="390" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="100" cy="270" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="100" cy="210" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="100" cy="150" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="220" cy="100" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="340" cy="100" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="410" cy="150" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<text x="109" y="634" font-size="13" text-anchor="start" fill="#000000">滁州高铁站</text>
+<text x="109" y="514" font-size="13" text-anchor="start" fill="#000000">花博园</text>
+<text x="109" y="454" font-size="13" text-anchor="start" fill="#000000">琅琊山</text>
+<text x="109" y="394" font-size="13" text-anchor="start" fill="#000000">滁州政务中心</text>
+<text x="109" y="274" font-size="13" text-anchor="start" fill="#000000">苏滁商务中心</text>
+<text x="109" y="214" font-size="13" text-anchor="start" fill="#000000">大王郢</text>
+<text x="109" y="154" font-size="13" text-anchor="start" fill="#000000">林楼</text>
+<text x="220" y="117" font-size="13" text-anchor="middle" fill="#000000">十二里半</text>
+<text x="340" y="117" font-size="13" text-anchor="middle" fill="#000000">汊河新城</text>
+<text x="419" y="154" font-size="13" text-anchor="start" fill="#000000">汊河</text>
+</svg>

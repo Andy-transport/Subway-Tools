@@ -1,0 +1,82 @@
+[
+ {
+  "n": "汊河",
+  "py": "chahe",
+  "ini": "ch",
+  "x": 410,
+  "y": 150,
+  "en": "CHAHE"
+ },
+ {
+  "n": "汊河新城",
+  "py": "chahexincheng",
+  "ini": "chxc",
+  "x": 340,
+  "y": 100,
+  "en": "CHAHEXINCHENG"
+ },
+ {
+  "n": "滁州高铁站",
+  "py": "chuzhougaotiezhan",
+  "ini": "czgtz",
+  "x": 100,
+  "y": 630,
+  "en": "Chuzhou Railway Station"
+ },
+ {
+  "n": "滁州政务中心",
+  "py": "chuzhouzhengwuzhongxin",
+  "ini": "czzwzx",
+  "x": 100,
+  "y": 390,
+  "en": "Chuzhou Government Affairs Center"
+ },
+ {
+  "n": "大王郢",
+  "py": "dawangying",
+  "ini": "dwy",
+  "x": 100,
+  "y": 210,
+  "en": "DAWANGYING"
+ },
+ {
+  "n": "花博园",
+  "py": "huaboyuan",
+  "ini": "hby",
+  "x": 100,
+  "y": 510,
+  "en": "HUABOYUAN"
+ },
+ {
+  "n": "琅琊山",
+  "py": "langyashan",
+  "ini": "lys",
+  "x": 100,
+  "y": 450,
+  "en": "LANGYASHAN"
+ },
+ {
+  "n": "林楼",
+  "py": "linlou",
+  "ini": "ll",
+  "x": 100,
+  "y": 150,
+  "en": "LINLOU"
+ },
+ {
+  "n": "十二里半",
+  "py": "shierliban",
+  "ini": "selb",
+  "x": 220,
+  "y": 100,
+  "en": "SHIERLIBAN"
+ },
+ {
+  "n": "苏滁商务中心",
+  "py": "suchushangwuzhongxin",
+  "ini": "scswzx",
+  "x": 100,
+  "y": 270,
+  "en": "SUCHU Business Center"
+ }
+]

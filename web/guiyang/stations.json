@@ -1,0 +1,746 @@
+[
+ {
+  "n": "八鸽岩",
+  "py": "bageyan",
+  "ini": "bgy",
+  "x": 735,
+  "y": 405,
+  "en": "Bageyan"
+ },
+ {
+  "n": "百花大道",
+  "py": "baihuadadao",
+  "ini": "bhdd",
+  "x": 470,
+  "y": 480,
+  "en": "Baihua Avenue"
+ },
+ {
+  "n": "白鹭湖",
+  "py": "bailuhu",
+  "ini": "blh",
+  "x": 645,
+  "y": 315,
+  "en": "Bailuhu"
+ },
+ {
+  "n": "白云北路",
+  "py": "baiyunbeilu",
+  "ini": "bybl",
+  "x": 430,
+  "y": 100,
+  "en": "North Baiyun Road"
+ },
+ {
+  "n": "白云中路",
+  "py": "baiyunzhonglu",
+  "ini": "byzl",
+  "x": 430,
+  "y": 125,
+  "en": "Middle Baiyun Road"
+ },
+ {
+  "n": "宝山南路",
+  "py": "baoshannanlu",
+  "ini": "bsnl",
+  "x": 870,
+  "y": 480,
+  "en": "South Baoshan Road"
+ },
+ {
+  "n": "北京路",
+  "py": "beijinglu",
+  "ini": "bjl",
+  "x": 735,
+  "y": 435,
+  "en": "Beijing Road"
+ },
+ {
+  "n": "北京西路",
+  "py": "beijingxilu",
+  "ini": "bjxl",
+  "x": 530,
+  "y": 480,
+  "en": "West Beijing Road"
+ },
+ {
+  "n": "茶店",
+  "py": "chadian",
+  "ini": "cd",
+  "x": 845,
+  "y": 375,
+  "en": "Chadian"
+ },
+ {
+  "n": "长江路",
+  "py": "changjianglu",
+  "ini": "cjl",
+  "x": 735,
+  "y": 670,
+  "en": "Changjiang Road"
+ },
+ {
+  "n": "茶园",
+  "py": "chayuan",
+  "ini": "cy",
+  "x": 435,
+  "y": 475,
+  "en": "Chayuan"
+ },
+ {
+  "n": "诚信路",
+  "py": "chengxinlu",
+  "ini": "cxl",
+  "x": 430,
+  "y": 225,
+  "en": "Chengxin Road"
+ },
+ {
+  "n": "大科城",
+  "py": "dakecheng",
+  "ini": "dkc",
+  "x": 370,
+  "y": 810,
+  "en": "Dakecheng"
+ },
+ {
+  "n": "大龙井",
+  "py": "dalongjing",
+  "ini": "dlj",
+  "x": 490,
+  "y": 810,
+  "en": "Dalongjing"
+ },
+ {
+  "n": "大营坡",
+  "py": "dayingpo",
+  "ini": "dyp",
+  "x": 815,
+  "y": 405,
+  "en": "Dayingpo"
+ },
+ {
+  "n": "东风（贵黔医院）",
+  "py": "dongfeng（guiqianyiyuan）",
+  "ini": "df（gqyy）",
+  "x": 995,
+  "y": 225,
+  "en": "Dongfeng(Guiqian International\\General Hospital)"
+ },
+ {
+  "n": "窦官",
+  "py": "douguan",
+  "ini": "dg",
+  "x": 260,
+  "y": 250,
+  "en": "Douguan"
+ },
+ {
+  "n": "枫林路",
+  "py": "fenglinlu",
+  "ini": "fll",
+  "x": 430,
+  "y": 200,
+  "en": "Fenglin Road"
+ },
+ {
+  "n": "富源北路",
+  "py": "fuyuanbeilu",
+  "ini": "fybl",
+  "x": 975,
+  "y": 505,
+  "en": "North Fuyuan Road"
+ },
+ {
+  "n": "改茶路",
+  "py": "gaichalu",
+  "ini": "gcl",
+  "x": 560,
+  "y": 480,
+  "en": "Gaicha Road"
+ },
+ {
+  "n": "甘荫塘",
+  "py": "ganyintang",
+  "ini": "gyt",
+  "x": 635,
+  "y": 685,
+  "en": "Ganyintang"
+ },
+ {
+  "n": "高新路",
+  "py": "gaoxinlu",
+  "ini": "gxl",
+  "x": 935,
+  "y": 285,
+  "en": "Gaoxin Road"
+ },
+ {
+  "n": "观山湖公园",
+  "py": "guanshanhugongyuan",
+  "ini": "gshgy",
+  "x": 505,
+  "y": 250,
+  "en": "Guanshanhu Park"
+ },
+ {
+  "n": "观山西路",
+  "py": "guanshanxilu",
+  "ini": "gsxl",
+  "x": 430,
+  "y": 295,
+  "en": "West Guanshan Road"
+ },
+ {
+  "n": "贵安",
+  "py": "guian",
+  "ini": "ga",
+  "x": 330,
+  "y": 810,
+  "en": "Gui'an"
+ },
+ {
+  "n": "贵钢",
+  "py": "guigang",
+  "ini": "gg",
+  "x": 950,
+  "y": 480,
+  "en": "Guigang"
+ },
+ {
+  "n": "贵阳北站",
+  "py": "guiyangbeizhan",
+  "ini": "gybz",
+  "x": 685,
+  "y": 330,
+  "en": "Guiyangbei Railway Station"
+ },
+ {
+  "n": "贵阳火车站",
+  "py": "guiyanghuochezhan",
+  "ini": "gyhcz",
+  "x": 735,
+  "y": 570,
+  "en": "Guiyang Railway Station"
+ },
+ {
+  "n": "贵医",
+  "py": "guiyi",
+  "ini": "gy",
+  "x": 780,
+  "y": 435,
+  "en": "Guizhou Medical University"
+ },
+ {
+  "n": "贵州大学",
+  "py": "guizhoudaxue",
+  "ini": "gzdx",
+  "x": 635,
+  "y": 795,
+  "en": "Guizhou University"
+ },
+ {
+  "n": "国际生态会议中心",
+  "py": "guojishengtaihuiyizhongxin",
+  "ini": "gjsthyzx",
+  "x": 590,
+  "y": 250,
+  "en": "International Eco-Conference Center"
+ },
+ {
+  "n": "河滨公园",
+  "py": "hebingongyuan",
+  "ini": "hbgy",
+  "x": 735,
+  "y": 545,
+  "en": "Hebin Park"
+ },
+ {
+  "n": "花果园",
+  "py": "huaguoyuan",
+  "ini": "hgy",
+  "x": 635,
+  "y": 545,
+  "en": "Huaguoyuan"
+ },
+ {
+  "n": "花溪公园",
+  "py": "huaxigongyuan",
+  "ini": "hxgy",
+  "x": 635,
+  "y": 820,
+  "en": "Huaxi Park"
+ },
+ {
+  "n": "花溪南站",
+  "py": "huaxinanzhan",
+  "ini": "hxnz",
+  "x": 635,
+  "y": 895,
+  "en": "Huaxinan Railway Station"
+ },
+ {
+  "n": "见龙洞",
+  "py": "jianlongdong",
+  "ini": "jld",
+  "x": 975,
+  "y": 565,
+  "en": "Jianlongdong"
+ },
+ {
+  "n": "锦江路",
+  "py": "jinjianglu",
+  "ini": "jjl",
+  "x": 675,
+  "y": 680,
+  "en": "Jinjiang Road"
+ },
+ {
+  "n": "金阳南路",
+  "py": "jinyangnanlu",
+  "ini": "jynl",
+  "x": 430,
+  "y": 430,
+  "en": "South Jinyang Road"
+ },
+ {
+  "n": "金阳医院",
+  "py": "jinyangyiyuan",
+  "ini": "jyyy",
+  "x": 430,
+  "y": 385,
+  "en": "Jinyang Hospital"
+ },
+ {
+  "n": "金竹",
+  "py": "jinzhu",
+  "ini": "jz",
+  "x": 600,
+  "y": 755,
+  "en": "Jinzhu"
+ },
+ {
+  "n": "孔学堂",
+  "py": "kongxuetang",
+  "ini": "kxt",
+  "x": 635,
+  "y": 770,
+  "en": "Confucius Academy"
+ },
+ {
+  "n": "浪风关",
+  "py": "langfengguan",
+  "ini": "lfg",
+  "x": 635,
+  "y": 920,
+  "en": "Langfengguan"
+ },
+ {
+  "n": "老湾塘",
+  "py": "laowantang",
+  "ini": "lwt",
+  "x": 340,
+  "y": 250,
+  "en": "Laowantang"
+ },
+ {
+  "n": "林城西路",
+  "py": "linchengxilu",
+  "ini": "lcxl",
+  "x": 430,
+  "y": 250,
+  "en": "West Lincheng Road"
+ },
+ {
+  "n": "龙洞堡机场",
+  "py": "longdongbaojichang",
+  "ini": "ldbjc",
+  "x": 975,
+  "y": 595,
+  "en": "Longdongbao International Airport"
+ },
+ {
+  "n": "洛湾",
+  "py": "luowan",
+  "ini": "lw",
+  "x": 1025,
+  "y": 195,
+  "en": "Luowan"
+ },
+ {
+  "n": "马王庙",
+  "py": "mawangmiao",
+  "ini": "mwm",
+  "x": 500,
+  "y": 480,
+  "en": "Mawangmiao"
+ },
+ {
+  "n": "明珠大道",
+  "py": "mingzhudadao",
+  "ini": "mzdd",
+  "x": 635,
+  "y": 870,
+  "en": "Mingzhu Avenue"
+ },
+ {
+  "n": "南垭路",
+  "py": "nanyalu",
+  "ini": "nyl",
+  "x": 735,
+  "y": 375,
+  "en": "Nanya Road"
+ },
+ {
+  "n": "喷水池",
+  "py": "penshuichi",
+  "ini": "psc",
+  "x": 735,
+  "y": 480,
+  "en": "Penshuichi"
+ },
+ {
+  "n": "黔春路",
+  "py": "qianchunlu",
+  "ini": "qcl",
+  "x": 590,
+  "y": 480,
+  "en": "Qianchun Road"
+ },
+ {
+  "n": "黔灵山公园",
+  "py": "qianlingshangongyuan",
+  "ini": "qlsgy",
+  "x": 640,
+  "y": 440,
+  "en": "Qianlingshan Park"
+ },
+ {
+  "n": "清水江路",
+  "py": "qingshuijianglu",
+  "ini": "qsjl",
+  "x": 735,
+  "y": 695,
+  "en": "Qingshuijiang Road"
+ },
+ {
+  "n": "泉湖公园",
+  "py": "quanhugongyuan",
+  "ini": "qhgy",
+  "x": 430,
+  "y": 175,
+  "en": "Quanhu Park"
+ },
+ {
+  "n": "森林公园",
+  "py": "senlingongyuan",
+  "ini": "slgy",
+  "x": 975,
+  "y": 535,
+  "en": "Forest Park"
+ },
+ {
+  "n": "沙冲路",
+  "py": "shachonglu",
+  "ini": "scl",
+  "x": 735,
+  "y": 595,
+  "en": "Shachong Road"
+ },
+ {
+  "n": "省人民医院",
+  "py": "shengrenminyiyuan",
+  "ini": "srmyy",
+  "x": 830,
+  "y": 480,
+  "en": "Provincial People's Hospital"
+ },
+ {
+  "n": "石板哨",
+  "py": "shibanshao",
+  "ini": "sbs",
+  "x": 570,
+  "y": 785,
+  "en": "Shibanshao"
+ },
+ {
+  "n": "师范学院",
+  "py": "shifanxueyuan",
+  "ini": "sfxy",
+  "x": 965,
+  "y": 255,
+  "en": "Guizhou Education University"
+ },
+ {
+  "n": "十里河滩",
+  "py": "shilihetan",
+  "ini": "slht",
+  "x": 635,
+  "y": 745,
+  "en": "Shilihetan"
+ },
+ {
+  "n": "数谷大道",
+  "py": "shugudadao",
+  "ini": "sgdd",
+  "x": 410,
+  "y": 810,
+  "en": "Shugu Avenue"
+ },
+ {
+  "n": "顺海",
+  "py": "shunhai",
+  "ini": "sh",
+  "x": 875,
+  "y": 345,
+  "en": "Shunhai"
+ },
+ {
+  "n": "四方河（省中医院）",
+  "py": "sifanghe（shengzhongyiyuan）",
+  "ini": "sfh（szyy）",
+  "x": 635,
+  "y": 645,
+  "en": "Sifanghe (Guizhou Branch Hospital of\\Guangdong Provincial Hospital of\\Traditional Chinese Medicine)"
+ },
+ {
+  "n": "松花路",
+  "py": "songhualu",
+  "ini": "shl",
+  "x": 635,
+  "y": 520,
+  "en": "Songhua Road"
+ },
+ {
+  "n": "太慈桥",
+  "py": "taiciqiao",
+  "ini": "tcq",
+  "x": 635,
+  "y": 595,
+  "en": "Taiciqiao"
+ },
+ {
+  "n": "天河潭",
+  "py": "tianhetan",
+  "ini": "tht",
+  "x": 530,
+  "y": 810,
+  "en": "Tianhetan"
+ },
+ {
+  "n": "桐木岭（省委党校）",
+  "py": "tongmuling（shengweidangxiao）",
+  "ini": "tml（swdx）",
+  "x": 635,
+  "y": 945,
+  "en": "Tongmuling(Party School of the CPC\\Guizhou Provincial Committee)"
+ },
+ {
+  "n": "望城坡",
+  "py": "wangchengpo",
+  "ini": "wcp",
+  "x": 735,
+  "y": 620,
+  "en": "Wangchengpo"
+ },
+ {
+  "n": "五里冲",
+  "py": "wulichong",
+  "ini": "wlc",
+  "x": 635,
+  "y": 570,
+  "en": "Wulichong"
+ },
+ {
+  "n": "下麦西",
+  "py": "xiamaixi",
+  "ini": "xmx",
+  "x": 300,
+  "y": 250,
+  "en": "Xiamaixi"
+ },
+ {
+  "n": "小碧",
+  "py": "xiaobi",
+  "ini": "xb",
+  "x": 975,
+  "y": 625,
+  "en": "Xiaobi"
+ },
+ {
+  "n": "小河",
+  "py": "xiaohe",
+  "ini": "xh",
+  "x": 705,
+  "y": 650,
+  "en": "Xiaohe"
+ },
+ {
+  "n": "小孟工业园",
+  "py": "xiaomenggongyeyuan",
+  "ini": "xmgyy",
+  "x": 735,
+  "y": 720,
+  "en": "Xiaomeng Industrial Park"
+ },
+ {
+  "n": "星月湖",
+  "py": "xingyuehu",
+  "ini": "xyh",
+  "x": 450,
+  "y": 810,
+  "en": "Xingyuehu"
+ },
+ {
+  "n": "兴筑路",
+  "py": "xingzhulu",
+  "ini": "xzl",
+  "x": 430,
+  "y": 340,
+  "en": "Xingzhu Road"
+ },
+ {
+  "n": "新添",
+  "py": "xintian",
+  "ini": "xt",
+  "x": 905,
+  "y": 315,
+  "en": "Xintian"
+ },
+ {
+  "n": "新寨",
+  "py": "xinzhai",
+  "ini": "xz",
+  "x": 645,
+  "y": 290,
+  "en": "Xinzhai"
+ },
+ {
+  "n": "学士路",
+  "py": "xueshilu",
+  "ini": "xsl",
+  "x": 635,
+  "y": 845,
+  "en": "Xueshi Road"
+ },
+ {
+  "n": "雅关",
+  "py": "yaguan",
+  "ini": "yg",
+  "x": 735,
+  "y": 345,
+  "en": "Yaguan"
+ },
+ {
+  "n": "延安西路",
+  "py": "yananxilu",
+  "ini": "yaxl",
+  "x": 635,
+  "y": 480,
+  "en": "West Yan'an Road"
+ },
+ {
+  "n": "阳关",
+  "py": "yangguan",
+  "ini": "yg",
+  "x": 645,
+  "y": 265,
+  "en": "Yangguan"
+ },
+ {
+  "n": "阳明祠",
+  "py": "yangmingci",
+  "ini": "ymc",
+  "x": 790,
+  "y": 480,
+  "en": "Yangming Ancestral Temple"
+ },
+ {
+  "n": "油榨街",
+  "py": "youzhajie",
+  "ini": "yzj",
+  "x": 910,
+  "y": 480,
+  "en": "Youzha Street"
+ },
+ {
+  "n": "阅山湖公园",
+  "py": "yueshanhugongyuan",
+  "ini": "yshgy",
+  "x": 380,
+  "y": 250,
+  "en": "Yueshanhu Park"
+ },
+ {
+  "n": "云峰大道",
+  "py": "yunfengdadao",
+  "ini": "yfdd",
+  "x": 430,
+  "y": 150,
+  "en": "Yunfeng Avenue"
+ },
+ {
+  "n": "云盘",
+  "py": "yunpan",
+  "ini": "yp",
+  "x": 975,
+  "y": 655,
+  "en": "Yunpan"
+ },
+ {
+  "n": "皂角坝",
+  "py": "zaojiaoba",
+  "ini": "zjb",
+  "x": 290,
+  "y": 810,
+  "en": "Zaojiaoba"
+ },
+ {
+  "n": "皂角井",
+  "py": "zaojiaojing",
+  "ini": "zjj",
+  "x": 635,
+  "y": 620,
+  "en": "Zaojiaojing"
+ },
+ {
+  "n": "中曹司",
+  "py": "zhongcaosi",
+  "ini": "zcs",
+  "x": 635,
+  "y": 720,
+  "en": "Zhongcaosi"
+ },
+ {
+  "n": "中山西路",
+  "py": "zhongshanxilu",
+  "ini": "zsxl",
+  "x": 735,
+  "y": 520,
+  "en": "West Zhongshan Road"
+ },
+ {
+  "n": "中兴路",
+  "py": "zhongxinglu",
+  "ini": "zxl",
+  "x": 975,
+  "y": 685,
+  "en": "Zhongxing Road"
+ },
+ {
+  "n": "珠江路",
+  "py": "zhujianglu",
+  "ini": "zjl",
+  "x": 735,
+  "y": 645,
+  "en": "Zhujiang Road"
+ },
+ {
+  "n": "紫林庵",
+  "py": "zilinan",
+  "ini": "zla",
+  "x": 705,
+  "y": 480,
+  "en": "Zilin'an"
+ }
+]

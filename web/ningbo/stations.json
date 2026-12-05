@@ -1,0 +1,1434 @@
+[
+ {
+  "n": "矮柳",
+  "py": "ailiu",
+  "ini": "al",
+  "x": 944.75,
+  "y": 680,
+  "en": "Ailiu"
+ },
+ {
+  "n": "盎孟港",
+  "py": "angmenggang",
+  "ini": "amg",
+  "x": 1039.75,
+  "y": 380,
+  "en": "Angmenggang"
+ },
+ {
+  "n": "安石路",
+  "py": "anshilu",
+  "ini": "asl",
+  "x": 1174.75,
+  "y": 835,
+  "en": "Anshi Rd"
+ },
+ {
+  "n": "奥体中心",
+  "py": "aotizhongxin",
+  "ini": "atzx",
+  "x": 364.75,
+  "y": 295,
+  "en": "Olympic Sports Center"
+ },
+ {
+  "n": "白鹤",
+  "py": "baihe",
+  "ini": "bh",
+  "x": 809.75,
+  "y": 655,
+  "en": "Baihe"
+ },
+ {
+  "n": "宝幢",
+  "py": "baochuang",
+  "ini": "bc",
+  "x": 1319.75,
+  "y": 575,
+  "en": "Baozhuang"
+ },
+ {
+  "n": "北明程路",
+  "py": "beimingchenglu",
+  "ini": "bmcl",
+  "x": 1174.75,
+  "y": 525,
+  "en": "Beimingcheng Rd"
+ },
+ {
+  "n": "滨海大道",
+  "py": "binhaidadao",
+  "ini": "bhdd",
+  "x": 1510.06,
+  "y": 1220.46,
+  "en": "Binhai Ave"
+ },
+ {
+  "n": "布政",
+  "py": "buzheng",
+  "ini": "bz",
+  "x": 339.75,
+  "y": 820,
+  "en": "Buzheng"
+ },
+ {
+  "n": "沧海北路",
+  "py": "canghaibeilu",
+  "ini": "chbl",
+  "x": 974.75,
+  "y": 420,
+  "en": "Canghai North Rd"
+ },
+ {
+  "n": "曹隘",
+  "py": "caoai",
+  "ini": "ca",
+  "x": 1039.75,
+  "y": 660,
+  "en": "Caoga"
+ },
+ {
+  "n": "长江路",
+  "py": "changjianglu",
+  "ini": "cjl",
+  "x": 1482.3,
+  "y": 575,
+  "en": "Changjiang Rd"
+ },
+ {
+  "n": "长兴路",
+  "py": "changxinglu",
+  "ini": "cxl",
+  "x": 264.75,
+  "y": 295,
+  "en": "Changxing Rd"
+ },
+ {
+  "n": "城隍庙",
+  "py": "chenghuangmiao",
+  "ini": "chm",
+  "x": 689.75,
+  "y": 615,
+  "en": "Chenghuangmiao"
+ },
+ {
+  "n": "仇毕",
+  "py": "choubi",
+  "ini": "cb",
+  "x": 849.75,
+  "y": 690,
+  "en": "Qiubi"
+ },
+ {
+  "n": "慈城",
+  "py": "cicheng",
+  "ini": "cc",
+  "x": 164.75,
+  "y": 295,
+  "en": "Cicheng"
+ },
+ {
+  "n": "慈城西",
+  "py": "cichengxi",
+  "ini": "ccx",
+  "x": 114.75,
+  "y": 295,
+  "en": "Cicheng West"
+ },
+ {
+  "n": "聪园路",
+  "py": "congyuanlu",
+  "ini": "cyl",
+  "x": 1371.8,
+  "y": 340,
+  "en": "Congyuan Rd"
+ },
+ {
+  "n": "翠柏里",
+  "py": "cuibaili",
+  "ini": "cbl",
+  "x": 539.75,
+  "y": 500,
+  "en": "Cuibaili"
+ },
+ {
+  "n": "大成东路",
+  "py": "dachengdonglu",
+  "ini": "dcdl",
+  "x": 350.1,
+  "y": 1232.82,
+  "en": "Dacheng East Rd"
+ },
+ {
+  "n": "大目湾",
+  "py": "damuwan",
+  "ini": "dmw",
+  "x": 1573.36,
+  "y": 1220.46,
+  "en": "Damuwan"
+ },
+ {
+  "n": "丹城",
+  "py": "dancheng",
+  "ini": "dc",
+  "x": 1447.28,
+  "y": 1220.46,
+  "en": "Dancheng"
+ },
+ {
+  "n": "大碶",
+  "py": "daqi",
+  "ini": "dq",
+  "x": 1375.77,
+  "y": 575,
+  "en": "Daqi"
+ },
+ {
+  "n": "大卿桥",
+  "py": "daqingqiao",
+  "ini": "dqq",
+  "x": 539.75,
+  "y": 575,
+  "en": "Daqing Bridge"
+ },
+ {
+  "n": "大通桥",
+  "py": "datongqiao",
+  "ini": "dtq",
+  "x": 849.75,
+  "y": 340,
+  "en": "Datong Bridge"
+ },
+ {
+  "n": "大徐",
+  "py": "daxu",
+  "ini": "dx",
+  "x": 1384.24,
+  "y": 1220.46,
+  "en": "Daxu"
+ },
+ {
+  "n": "大洋江",
+  "py": "dayangjiang",
+  "ini": "dyj",
+  "x": 1039.75,
+  "y": 740,
+  "en": "Dayangjiang"
+ },
+ {
+  "n": "东环南路",
+  "py": "donghuannanlu",
+  "ini": "dhnl",
+  "x": 1214.75,
+  "y": 575,
+  "en": "Donghuan South Rd"
+ },
+ {
+  "n": "东门口",
+  "py": "dongmenkou",
+  "ini": "dmk",
+  "x": 729.75,
+  "y": 575,
+  "en": "Dongmenkou"
+ },
+ {
+  "n": "东钱湖",
+  "py": "dongqianhu",
+  "ini": "dqh",
+  "x": 1289.75,
+  "y": 900,
+  "en": "Dongqian Lake"
+ },
+ {
+  "n": "段塘",
+  "py": "duantang",
+  "ini": "dt",
+  "x": 749.75,
+  "y": 755,
+  "en": "Duantang"
+ },
+ {
+  "n": "儿童公园",
+  "py": "ertonggongyuan",
+  "ini": "etgy",
+  "x": 849.75,
+  "y": 655,
+  "en": "Children's Park"
+ },
+ {
+  "n": "方桥",
+  "py": "fangqiao",
+  "ini": "fq",
+  "x": 576.6,
+  "y": 1232.82,
+  "en": "Fangqiao"
+ },
+ {
+  "n": "枫园",
+  "py": "fengyuan",
+  "ini": "fy",
+  "x": 1313.9,
+  "y": 340,
+  "en": "Fengyuan"
+ },
+ {
+  "n": "福明路",
+  "py": "fuminglu",
+  "ini": "fml",
+  "x": 914.75,
+  "y": 575,
+  "en": "Fuming Rd"
+ },
+ {
+  "n": "福民公园",
+  "py": "fumingongyuan",
+  "ini": "fmgy",
+  "x": 914.75,
+  "y": 500,
+  "en": "Fumin Park"
+ },
+ {
+  "n": "福庆北路",
+  "py": "fuqingbeilu",
+  "ini": "fqbl",
+  "x": 1109.75,
+  "y": 575,
+  "en": "Fuqing North Rd"
+ },
+ {
+  "n": "高桥",
+  "py": "gaoqiao",
+  "ini": "gq",
+  "x": 154.75,
+  "y": 575,
+  "en": "Gaoqiao"
+ },
+ {
+  "n": "高桥西",
+  "py": "gaoqiaoxi",
+  "ini": "gqx",
+  "x": 100.0,
+  "y": 575,
+  "en": "Gaoqiao West"
+ },
+ {
+  "n": "高塘桥",
+  "py": "gaotangqiao",
+  "ini": "gtq",
+  "x": 849.75,
+  "y": 1125,
+  "en": "Gaotang Bridge"
+ },
+ {
+  "n": "官山河",
+  "py": "guanshanhe",
+  "ini": "gsh",
+  "x": 214.75,
+  "y": 295,
+  "en": "Guanshanhe"
+ },
+ {
+  "n": "贵驷",
+  "py": "guisi",
+  "ini": "gs",
+  "x": 1044.75,
+  "y": 170,
+  "en": "Guisi"
+ },
+ {
+  "n": "古林",
+  "py": "gulin",
+  "ini": "gl",
+  "x": 224.75,
+  "y": 905,
+  "en": "Gulin"
+ },
+ {
+  "n": "鼓楼",
+  "py": "gulou",
+  "ini": "gl",
+  "x": 689.75,
+  "y": 575,
+  "en": "Gulou"
+ },
+ {
+  "n": "国际会议中心",
+  "py": "guojihuiyizhongxin",
+  "ini": "gjhyzx",
+  "x": 1384.75,
+  "y": 900,
+  "en": "International Conference Center"
+ },
+ {
+  "n": "海晏北路",
+  "py": "haiyanbeilu",
+  "ini": "hybl",
+  "x": 1039.75,
+  "y": 575,
+  "en": "Haiyan North Rd"
+ },
+ {
+  "n": "寒松路",
+  "py": "hansonglu",
+  "ini": "hsl",
+  "x": 964.75,
+  "y": 945,
+  "en": "Hansong Rd"
+ },
+ {
+  "n": "横溪",
+  "py": "hengxi",
+  "ini": "hx",
+  "x": 1194.75,
+  "y": 1040,
+  "en": "Hengxi"
+ },
+ {
+  "n": "洪大路",
+  "py": "hongdalu",
+  "ini": "hdl",
+  "x": 464.75,
+  "y": 295,
+  "en": "Hongda Rd"
+ },
+ {
+  "n": "红联",
+  "py": "honglian",
+  "ini": "hl",
+  "x": 1465.64,
+  "y": 420,
+  "en": "Honglian"
+ },
+ {
+  "n": "洪盛路",
+  "py": "hongshenglu",
+  "ini": "hsl",
+  "x": 408.7,
+  "y": 218.66,
+  "en": "Hongsheng Rd"
+ },
+ {
+  "n": "洪塘",
+  "py": "hongtang",
+  "ini": "ht",
+  "x": 364.75,
+  "y": 218.66,
+  "en": "Hongtang"
+ },
+ {
+  "n": "洪塘中路",
+  "py": "hongtangzhonglu",
+  "ini": "htzl",
+  "x": 414.75,
+  "y": 295,
+  "en": "Hongtang Middle Rd"
+ },
+ {
+  "n": "回龙",
+  "py": "huilong",
+  "ini": "hl",
+  "x": 1174.75,
+  "y": 770,
+  "en": "Huilong"
+ },
+ {
+  "n": "汇士路",
+  "py": "huishilu",
+  "ini": "hsl",
+  "x": 224.75,
+  "y": 740,
+  "en": "Huishi Rd"
+ },
+ {
+  "n": "会展中心",
+  "py": "huizhanzhongxin",
+  "ini": "hzzx",
+  "x": 1039.75,
+  "y": 460,
+  "en": "International Convention and Exhibition Center"
+ },
+ {
+  "n": "姜山",
+  "py": "jiangshan",
+  "ini": "js",
+  "x": 849.75,
+  "y": 1190,
+  "en": "Jiangshan"
+ },
+ {
+  "n": "江厦桥东",
+  "py": "jiangshaqiaodong",
+  "ini": "jsqd",
+  "x": 769.75,
+  "y": 575,
+  "en": "Jiangxia Bridge East"
+ },
+ {
+  "n": "金达南路",
+  "py": "jindananlu",
+  "ini": "jdnl",
+  "x": 1064.75,
+  "y": 900,
+  "en": "Jinda South Rd"
+ },
+ {
+  "n": "金海路",
+  "py": "jinhailu",
+  "ini": "jhl",
+  "x": 274.6,
+  "y": 1232.82,
+  "en": "Jinhai Rd"
+ },
+ {
+  "n": "琎琳",
+  "py": "jinlin",
+  "ini": "jl",
+  "x": 501.1,
+  "y": 1232.82,
+  "en": "Jinlin"
+ },
+ {
+  "n": "金山路",
+  "py": "jinshanlu",
+  "ini": "jsl",
+  "x": 314.75,
+  "y": 295,
+  "en": "Jinshan Rd"
+ },
+ {
+  "n": "堇山西路",
+  "py": "jinshanxilu",
+  "ini": "jsxl",
+  "x": 749.75,
+  "y": 785,
+  "en": "Jinshan West Rd"
+ },
+ {
+  "n": "锦寓路",
+  "py": "jinyulu",
+  "ini": "jyl",
+  "x": 849.75,
+  "y": 750,
+  "en": "Jinyu Rd"
+ },
+ {
+  "n": "集士港",
+  "py": "jishigang",
+  "ini": "jsg",
+  "x": 224.75,
+  "y": 795,
+  "en": "Jishigang"
+ },
+ {
+  "n": "聚贤路",
+  "py": "juxianlu",
+  "ini": "jxl",
+  "x": 1122.25,
+  "y": 420,
+  "en": "Juxian Rd"
+ },
+ {
+  "n": "句章路",
+  "py": "juzhanglu",
+  "ini": "jzl",
+  "x": 849.75,
+  "y": 1065,
+  "en": "Gouzhang Rd"
+ },
+ {
+  "n": "开元路",
+  "py": "kaiyuanlu",
+  "ini": "kyl",
+  "x": 320.68,
+  "y": 218.66,
+  "en": "Kaiyuan Rd"
+ },
+ {
+  "n": "客运中心",
+  "py": "keyunzhongxin",
+  "ini": "kyzx",
+  "x": 654.75,
+  "y": 770,
+  "en": "Coach Terminal"
+ },
+ {
+  "n": "孔浦",
+  "py": "kongpu",
+  "ini": "kp",
+  "x": 914.75,
+  "y": 340,
+  "en": "Kongpu"
+ },
+ {
+  "n": "联丰",
+  "py": "lianfeng",
+  "ini": "lf",
+  "x": 464.75,
+  "y": 650,
+  "en": "Lianfeng"
+ },
+ {
+  "n": "梁祝",
+  "py": "liangzhu",
+  "ini": "lz",
+  "x": 209.75,
+  "y": 575,
+  "en": "Liangzhu"
+ },
+ {
+  "n": "丽江路",
+  "py": "lijianglu",
+  "ini": "ljl",
+  "x": 539.75,
+  "y": 340,
+  "en": "Lijiang Rd"
+ },
+ {
+  "n": "栎社",
+  "py": "lishe",
+  "ini": "ls",
+  "x": 449.75,
+  "y": 945,
+  "en": "Lishe"
+ },
+ {
+  "n": "栎社国际机场",
+  "py": "lisheguojijichang",
+  "ini": "lsgjjc",
+  "x": 339.75,
+  "y": 945,
+  "en": "Lishe International Airport"
+ },
+ {
+  "n": "柳隘",
+  "py": "liuai",
+  "ini": "la",
+  "x": 1039.75,
+  "y": 620,
+  "en": "Liuga"
+ },
+ {
+  "n": "柳西",
+  "py": "liuxi",
+  "ini": "lx",
+  "x": 539.75,
+  "y": 625,
+  "en": "Liuxi"
+ },
+ {
+  "n": "丽园南路",
+  "py": "liyuannanlu",
+  "ini": "lynl",
+  "x": 689.75,
+  "y": 725,
+  "en": "Liyuan South Rd"
+ },
+ {
+  "n": "芦港",
+  "py": "lugang",
+  "ini": "lg",
+  "x": 264.75,
+  "y": 575,
+  "en": "Lugang"
+ },
+ {
+  "n": "路林",
+  "py": "lulin",
+  "ini": "ll",
+  "x": 974.75,
+  "y": 340,
+  "en": "Lulin"
+ },
+ {
+  "n": "骆驼桥",
+  "py": "luotuoqiao",
+  "ini": "ltq",
+  "x": 849.75,
+  "y": 100,
+  "en": "Luotuo Bridge"
+ },
+ {
+  "n": "骆兴",
+  "py": "luoxing",
+  "ini": "lx",
+  "x": 714.75,
+  "y": 170,
+  "en": "Luoxing"
+ },
+ {
+  "n": "卖面桥",
+  "py": "maimianqiao",
+  "ini": "mmq",
+  "x": 224.75,
+  "y": 685,
+  "en": "Maimianqiao"
+ },
+ {
+  "n": "梅墟",
+  "py": "meixu",
+  "ini": "mx",
+  "x": 1204.75,
+  "y": 420,
+  "en": "Meixu"
+ },
+ {
+  "n": "梅堰",
+  "py": "meiyan",
+  "ini": "my",
+  "x": 914.75,
+  "y": 280,
+  "en": "Meiyan"
+ },
+ {
+  "n": "庙堰",
+  "py": "miaoyan",
+  "ini": "my",
+  "x": 749.75,
+  "y": 820,
+  "en": "Miaoyan"
+ },
+ {
+  "n": "民安东路",
+  "py": "minandonglu",
+  "ini": "madl",
+  "x": 1039.75,
+  "y": 500,
+  "en": "Min' an East Rd"
+ },
+ {
+  "n": "明海北路",
+  "py": "minghaibeilu",
+  "ini": "mhbl",
+  "x": 1144.75,
+  "y": 170,
+  "en": "Minghai North Rd"
+ },
+ {
+  "n": "明辉路",
+  "py": "minghuilu",
+  "ini": "mhl",
+  "x": 727.6,
+  "y": 1232.82,
+  "en": "Minghui Rd"
+ },
+ {
+  "n": "明楼",
+  "py": "minglou",
+  "ini": "ml",
+  "x": 849.75,
+  "y": 420,
+  "en": "Minglou"
+ },
+ {
+  "n": "明珠路",
+  "py": "mingzhulu",
+  "ini": "mzl",
+  "x": 914.75,
+  "y": 420,
+  "en": "Mingzhu Rd"
+ },
+ {
+  "n": "南部商务区",
+  "py": "nanbushangwuqu",
+  "ini": "nbswq",
+  "x": 849.75,
+  "y": 945,
+  "en": "Southern Business District"
+ },
+ {
+  "n": "南渡",
+  "py": "nandu",
+  "ini": "nd",
+  "x": 425.6,
+  "y": 1232.82,
+  "en": "Nandu"
+ },
+ {
+  "n": "南高教园区",
+  "py": "nangaojiaoyuanqu",
+  "ini": "ngjyq",
+  "x": 944.75,
+  "y": 820,
+  "en": "South Higher Education Park"
+ },
+ {
+  "n": "南苑",
+  "py": "nanyuan",
+  "ini": "ny",
+  "x": 729.75,
+  "y": 725,
+  "en": "Nanyuan"
+ },
+ {
+  "n": "倪家堰",
+  "py": "nijiayan",
+  "ini": "njy",
+  "x": 729.75,
+  "y": 340,
+  "en": "Nijiayan"
+ },
+ {
+  "n": "宁波大剧院",
+  "py": "ningbodajuyuan",
+  "ini": "nbdjy",
+  "x": 624.75,
+  "y": 420,
+  "en": "Ningbo\nGrand Theater"
+ },
+ {
+  "n": "宁波大学",
+  "py": "ningbodaxue",
+  "ini": "nbdx",
+  "x": 1127.25,
+  "y": 340,
+  "en": "Ningbo University"
+ },
+ {
+  "n": "宁波火车站",
+  "py": "ningbohuochezhan",
+  "ini": "nbhcz",
+  "x": 689.75,
+  "y": 655,
+  "en": "Ningbo Railway Station"
+ },
+ {
+  "n": "宁慈东路",
+  "py": "ningcidonglu",
+  "ini": "ncdl",
+  "x": 624.75,
+  "y": 220,
+  "en": "Ningci East Rd"
+ },
+ {
+  "n": "藕池",
+  "py": "ouchi",
+  "ini": "oc",
+  "x": 589.75,
+  "y": 770,
+  "en": "Ouchi"
+ },
+ {
+  "n": "潘火路",
+  "py": "panhuolu",
+  "ini": "phl",
+  "x": 944.75,
+  "y": 725,
+  "en": "Panhuo Rd"
+ },
+ {
+  "n": "钱湖北路",
+  "py": "qianhubeilu",
+  "ini": "qhbl",
+  "x": 849.75,
+  "y": 720,
+  "en": "Qianhu North Rd"
+ },
+ {
+  "n": "钱湖南路",
+  "py": "qianhunanlu",
+  "ini": "qhnl",
+  "x": 899.75,
+  "y": 820,
+  "en": "Qianhu South Rd"
+ },
+ {
+  "n": "轻纺城",
+  "py": "qingfangcheng",
+  "ini": "qfc",
+  "x": 519.75,
+  "y": 785,
+  "en": "Qingfangcheng"
+ },
+ {
+  "n": "庆丰桥东",
+  "py": "qingfengqiaodong",
+  "ini": "qfqd",
+  "x": 769.75,
+  "y": 420,
+  "en": "Qingfeng Bridge East"
+ },
+ {
+  "n": "青林湾",
+  "py": "qinglinwan",
+  "ini": "qlw",
+  "x": 464.75,
+  "y": 435,
+  "en": "Qinglinwan"
+ },
+ {
+  "n": "清水浦",
+  "py": "qingshuipu",
+  "ini": "qsp",
+  "x": 1194.75,
+  "y": 340,
+  "en": "Qingshuipu"
+ },
+ {
+  "n": "邱隘",
+  "py": "qiuai",
+  "ini": "qa",
+  "x": 1174.75,
+  "y": 640,
+  "en": "Qiuga"
+ },
+ {
+  "n": "邱隘东",
+  "py": "qiuaidong",
+  "ini": "qad",
+  "x": 1259.75,
+  "y": 575,
+  "en": "Qiuga East"
+ },
+ {
+  "n": "三官堂",
+  "py": "sanguantang",
+  "ini": "sgt",
+  "x": 1039.75,
+  "y": 340,
+  "en": "Sanguantang"
+ },
+ {
+  "n": "尚德路",
+  "py": "shangdelu",
+  "ini": "sdl",
+  "x": 1174.75,
+  "y": 705,
+  "en": "Shangde Rd"
+ },
+ {
+  "n": "盛莫路",
+  "py": "shengmolu",
+  "ini": "sml",
+  "x": 1174.75,
+  "y": 575,
+  "en": "Shengmo Rd"
+ },
+ {
+  "n": "世纪大道",
+  "py": "shijidadao",
+  "ini": "sjdd",
+  "x": 974.75,
+  "y": 575,
+  "en": "Shiji Ave"
+ },
+ {
+  "n": "石碶",
+  "py": "shiqi",
+  "ini": "sq",
+  "x": 519.75,
+  "y": 820,
+  "en": "Shiqi"
+ },
+ {
+  "n": "狮山",
+  "py": "shishan",
+  "ini": "ss",
+  "x": 803.11,
+  "y": 1232.82,
+  "en": "Shishan"
+ },
+ {
+  "n": "市中医院",
+  "py": "shizhongyiyuan",
+  "ini": "szyy",
+  "x": 464.75,
+  "y": 500,
+  "en": "Ningbo Traditional Chinese Medicine Hospital"
+ },
+ {
+  "n": "双东路",
+  "py": "shuangdonglu",
+  "ini": "sdl",
+  "x": 539.75,
+  "y": 410,
+  "en": "Shuangdong Rd"
+ },
+ {
+  "n": "曙光",
+  "py": "shuguang",
+  "ini": "sg",
+  "x": 769.75,
+  "y": 500,
+  "en": "Shuguang"
+ },
+ {
+  "n": "泗港",
+  "py": "sigang",
+  "ini": "sg",
+  "x": 1039.75,
+  "y": 700,
+  "en": "Sigang"
+ },
+ {
+  "n": "四明中路",
+  "py": "simingzhonglu",
+  "ini": "smzl",
+  "x": 849.75,
+  "y": 780,
+  "en": "Siming Middle Rd"
+ },
+ {
+  "n": "松花江路",
+  "py": "songhuajianglu",
+  "ini": "shjl",
+  "x": 1411.28,
+  "y": 575,
+  "en": "Songhuajiang Rd"
+ },
+ {
+  "n": "宋家漕",
+  "py": "songjiacao",
+  "ini": "sjc",
+  "x": 319.75,
+  "y": 650.12,
+  "en": "Songjiacao"
+ },
+ {
+  "n": "嵩江东路",
+  "py": "songjiangdonglu",
+  "ini": "sjdl",
+  "x": 944.75,
+  "y": 770,
+  "en": "Songjiang East Rd"
+ },
+ {
+  "n": "塘溪",
+  "py": "tangxi",
+  "ini": "tx",
+  "x": 1194.75,
+  "y": 1105,
+  "en": "Tangxi"
+ },
+ {
+  "n": "体育馆",
+  "py": "tiyuguan",
+  "ini": "tyg",
+  "x": 849.75,
+  "y": 500,
+  "en": "Sports Center"
+ },
+ {
+  "n": "同德路",
+  "py": "tongdelu",
+  "ini": "tdl",
+  "x": 449.75,
+  "y": 820,
+  "en": "Tongde Rd"
+ },
+ {
+  "n": "外滩大桥",
+  "py": "waitandaqiao",
+  "ini": "wtdq",
+  "x": 689.75,
+  "y": 500,
+  "en": "Waitan Bridge"
+ },
+ {
+  "n": "望春桥",
+  "py": "wangchunqiao",
+  "ini": "wcq",
+  "x": 389.75,
+  "y": 575,
+  "en": "Wangchun Bridge"
+ },
+ {
+  "n": "湾头",
+  "py": "wantou",
+  "ini": "wt",
+  "x": 624.75,
+  "y": 350,
+  "en": "Wantou"
+ },
+ {
+  "n": "邬隘",
+  "py": "wuai",
+  "ini": "wa",
+  "x": 1347.76,
+  "y": 575,
+  "en": "Wuga"
+ },
+ {
+  "n": "五里牌",
+  "py": "wulipai",
+  "ini": "wlp",
+  "x": 1256.0,
+  "y": 340,
+  "en": "Wulipai"
+ },
+ {
+  "n": "五乡",
+  "py": "wuxiang",
+  "ini": "wx",
+  "x": 1289.75,
+  "y": 575,
+  "en": "Wuxiang"
+ },
+ {
+  "n": "象山贤庠",
+  "py": "xiangshanxianxiang",
+  "ini": "xsxx",
+  "x": 1321.2,
+  "y": 1220.46,
+  "en": "Xiangshan Xianxiang"
+ },
+ {
+  "n": "小港西",
+  "py": "xiaogangxi",
+  "ini": "xgx",
+  "x": 1349.44,
+  "y": 420,
+  "en": "Xiaogang West"
+ },
+ {
+  "n": "小洋江",
+  "py": "xiaoyangjiang",
+  "ini": "xyj",
+  "x": 1184.75,
+  "y": 900,
+  "en": "Xiaoyangjiang"
+ },
+ {
+  "n": "霞浦",
+  "py": "xiapu",
+  "ini": "xp",
+  "x": 1517.81,
+  "y": 575,
+  "en": "Xiapu"
+ },
+ {
+  "n": "下应路",
+  "py": "xiayinglu",
+  "ini": "xyl",
+  "x": 1039.75,
+  "y": 780,
+  "en": "Xiaying Rd"
+ },
+ {
+  "n": "榭嘉",
+  "py": "xiejia",
+  "ini": "xj",
+  "x": 464.75,
+  "y": 360,
+  "en": "Xiejia"
+ },
+ {
+  "n": "谢墅",
+  "py": "xieshu",
+  "ini": "xs",
+  "x": 1274.75,
+  "y": 420,
+  "en": "Xieshu"
+ },
+ {
+  "n": "西门口",
+  "py": "ximenkou",
+  "ini": "xmk",
+  "x": 614.75,
+  "y": 575,
+  "en": "Ximenkou"
+ },
+ {
+  "n": "兴海南路",
+  "py": "xinghainanlu",
+  "ini": "xhnl",
+  "x": 949.75,
+  "y": 280,
+  "en": "Xinghai South Rd"
+ },
+ {
+  "n": "兴宁桥东",
+  "py": "xingningqiaodong",
+  "ini": "xnqd",
+  "x": 769.75,
+  "y": 655,
+  "en": "Xingning Bridge East"
+ },
+ {
+  "n": "兴宁桥西",
+  "py": "xingningqiaoxi",
+  "ini": "xnqx",
+  "x": 729.75,
+  "y": 655,
+  "en": "Xingning Bridge West"
+ },
+ {
+  "n": "兴庄路",
+  "py": "xingzhuanglu",
+  "ini": "xzl",
+  "x": 1004.75,
+  "y": 280,
+  "en": "Xingzhuang Rd"
+ },
+ {
+  "n": "新天路",
+  "py": "xintianlu",
+  "ini": "xtl",
+  "x": 974.75,
+  "y": 500,
+  "en": "Xintian Rd"
+ },
+ {
+  "n": "新芝路",
+  "py": "xinzhilu",
+  "ini": "xzl",
+  "x": 589.75,
+  "y": 460,
+  "en": "Xinzhi Rd"
+ },
+ {
+  "n": "学府路",
+  "py": "xuefulu",
+  "ini": "xfl",
+  "x": 899.75,
+  "y": 945,
+  "en": "Xuefu Rd"
+ },
+ {
+  "n": "徐家漕长乐",
+  "py": "xujiacaochangle",
+  "ini": "xjccl",
+  "x": 319.75,
+  "y": 575,
+  "en": "Xujiacao Changle"
+ },
+ {
+  "n": "雅渡",
+  "py": "yadu",
+  "ini": "yd",
+  "x": 639.75,
+  "y": 820,
+  "en": "Yadu"
+ },
+ {
+  "n": "衙前",
+  "py": "yaqian",
+  "ini": "yq",
+  "x": 1404.75,
+  "y": 420,
+  "en": "Yaqian"
+ },
+ {
+  "n": "压赛堰",
+  "py": "yasaiyan",
+  "ini": "ysy",
+  "x": 784.75,
+  "y": 340,
+  "en": "Yasaiyan"
+ },
+ {
+  "n": "樱花公园",
+  "py": "yinghuagongyuan",
+  "ini": "yhgy",
+  "x": 849.75,
+  "y": 575,
+  "en": "Sakura Park"
+ },
+ {
+  "n": "应嘉路",
+  "py": "yingjialu",
+  "ini": "yjl",
+  "x": 664.75,
+  "y": 170,
+  "en": "Yingjia Rd"
+ },
+ {
+  "n": "鄞州大道",
+  "py": "yinzhoudadao",
+  "ini": "yzdd",
+  "x": 519.75,
+  "y": 885,
+  "en": "Yinzhou Ave"
+ },
+ {
+  "n": "鄞州公园南",
+  "py": "yinzhougongyuannan",
+  "ini": "yzgyn",
+  "x": 749.75,
+  "y": 890,
+  "en": "Yinzhou Park South"
+ },
+ {
+  "n": "鄞州客运总站",
+  "py": "yinzhoukeyunzongzhan",
+  "ini": "yzkyzz",
+  "x": 849.75,
+  "y": 1010,
+  "en": "Yinzhou Coach Terminal"
+ },
+ {
+  "n": "鄞州区政府",
+  "py": "yinzhouquzhengfu",
+  "ini": "yzqzf",
+  "x": 849.75,
+  "y": 820,
+  "en": "Yinzhou Government"
+ },
+ {
+  "n": "鄞州咸祥",
+  "py": "yinzhouxianxiang",
+  "ini": "yzxx",
+  "x": 1194.75,
+  "y": 1170,
+  "en": "Yinzhou Xianxiang"
+ },
+ {
+  "n": "永茂路",
+  "py": "yongmaolu",
+  "ini": "yml",
+  "x": 849.75,
+  "y": 225,
+  "en": "Yongmao Rd"
+ },
+ {
+  "n": "院士路",
+  "py": "yuanshilu",
+  "ini": "ysl",
+  "x": 1039.75,
+  "y": 420,
+  "en": "Yuanshi Rd"
+ },
+ {
+  "n": "俞范",
+  "py": "yufan",
+  "ini": "yf",
+  "x": 1244.75,
+  "y": 170,
+  "en": "Yufan"
+ },
+ {
+  "n": "云飞路",
+  "py": "yunfeilu",
+  "ini": "yfl",
+  "x": 624.75,
+  "y": 285,
+  "en": "Yunfei Rd"
+ },
+ {
+  "n": "云林西路",
+  "py": "yunlinxilu",
+  "ini": "ylxl",
+  "x": 224.75,
+  "y": 850,
+  "en": "Yunlin West Rd"
+ },
+ {
+  "n": "云龙",
+  "py": "yunlong",
+  "ini": "yl",
+  "x": 1099.75,
+  "y": 960,
+  "en": "Yunlong"
+ },
+ {
+  "n": "云龙火车站",
+  "py": "yunlonghuochezhan",
+  "ini": "ylhcz",
+  "x": 1194.75,
+  "y": 975,
+  "en": "Yunlong Railway Station"
+ },
+ {
+  "n": "云霞路",
+  "py": "yunxialu",
+  "ini": "yxl",
+  "x": 689.75,
+  "y": 690,
+  "en": "Yunxia Rd"
+ },
+ {
+  "n": "泽民",
+  "py": "zemin",
+  "ini": "zm",
+  "x": 464.75,
+  "y": 575,
+  "en": "Zemin"
+ },
+ {
+  "n": "张家潭",
+  "py": "zhangjiatan",
+  "ini": "zjt",
+  "x": 394.75,
+  "y": 820,
+  "en": "Zhangjiatan"
+ },
+ {
+  "n": "招宝山",
+  "py": "zhaobaoshan",
+  "ini": "zbs",
+  "x": 1429.7,
+  "y": 340,
+  "en": "Zhaobaoshan"
+ },
+ {
+  "n": "朝阳",
+  "py": "zhaoyang",
+  "ini": "zy",
+  "x": 652.1,
+  "y": 1232.82,
+  "en": "Chaoyang"
+ },
+ {
+  "n": "正大路",
+  "py": "zhengdalu",
+  "ini": "zdl",
+  "x": 689.75,
+  "y": 420,
+  "en": "Zhengda Rd"
+ },
+ {
+  "n": "镇海大道",
+  "py": "zhenhaidadao",
+  "ini": "zhdd",
+  "x": 849.75,
+  "y": 170,
+  "en": "Zhenhai Ave"
+ },
+ {
+  "n": "镇海市民广场",
+  "py": "zhenhaishiminguangchang",
+  "ini": "zhsmgc",
+  "x": 944.75,
+  "y": 170,
+  "en": "Zhenhai Citizen Square"
+ },
+ {
+  "n": "钟公庙",
+  "py": "zhonggongmiao",
+  "ini": "zgm",
+  "x": 799.75,
+  "y": 820,
+  "en": "Zhonggongmiao"
+ },
+ {
+  "n": "中河路",
+  "py": "zhonghelu",
+  "ini": "zhl",
+  "x": 1446.79,
+  "y": 575,
+  "en": "Zhonghe Rd"
+ },
+ {
+  "n": "中兴大桥南",
+  "py": "zhongxingdaqiaonan",
+  "ini": "zxdqn",
+  "x": 849.75,
+  "y": 380,
+  "en": "Zhongxing Bridge South"
+ },
+ {
+  "n": "舟孟北路",
+  "py": "zhoumengbeilu",
+  "ini": "zmbl",
+  "x": 809.75,
+  "y": 575,
+  "en": "Zhoumeng North Rd"
+ },
+ {
+  "n": "庄桥火车站",
+  "py": "zhuangqiaohuochezhan",
+  "ini": "zqhcz",
+  "x": 514.75,
+  "y": 295,
+  "en": "Zhuangqiao Railway Station"
+ }
+]

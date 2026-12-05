@@ -1,0 +1,738 @@
+[
+ {
+  "n": "安兜",
+  "py": "andou",
+  "ini": "ad",
+  "x": 790,
+  "y": 680,
+  "en": "Andou"
+ },
+ {
+  "n": "坂尚",
+  "py": "banshang",
+  "ini": "bs",
+  "x": 830,
+  "y": 680,
+  "en": "Banshang"
+ },
+ {
+  "n": "碑头",
+  "py": "beitou",
+  "ini": "bt",
+  "x": 400,
+  "y": 510,
+  "en": "Beitou"
+ },
+ {
+  "n": "丙洲",
+  "py": "bingzhou",
+  "ini": "bz",
+  "x": 835,
+  "y": 280,
+  "en": "Bingzhou"
+ },
+ {
+  "n": "蔡厝",
+  "py": "caicuo",
+  "ini": "cc",
+  "x": 1250,
+  "y": 535,
+  "en": "Caicuo"
+ },
+ {
+  "n": "蔡塘",
+  "py": "caitang",
+  "ini": "ct",
+  "x": 855,
+  "y": 845,
+  "en": "Caitang"
+ },
+ {
+  "n": "城场",
+  "py": "chengchang",
+  "ini": "cc",
+  "x": 965,
+  "y": 280,
+  "en": "Chengchang"
+ },
+ {
+  "n": "诚毅广场",
+  "py": "chengyiguangchang",
+  "ini": "cygc",
+  "x": 505,
+  "y": 370,
+  "en": "Chengyi Plaza"
+ },
+ {
+  "n": "殿前",
+  "py": "dianqian",
+  "ini": "dq",
+  "x": 705,
+  "y": 635,
+  "en": "Dianqian"
+ },
+ {
+  "n": "鼎美",
+  "py": "dingmei",
+  "ini": "dm",
+  "x": 193.5,
+  "y": 550,
+  "en": "Dingmei"
+ },
+ {
+  "n": "东孚",
+  "py": "dongfu",
+  "ini": "df",
+  "x": 190,
+  "y": 445,
+  "en": "Dongfu"
+ },
+ {
+  "n": "东界",
+  "py": "dongjie",
+  "ini": "dj",
+  "x": 1050,
+  "y": 490,
+  "en": "Dongjie"
+ },
+ {
+  "n": "董任",
+  "py": "dongren",
+  "ini": "dr",
+  "x": 475,
+  "y": 435,
+  "en": "Dongren"
+ },
+ {
+  "n": "东瑶",
+  "py": "dongyao",
+  "ini": "dy",
+  "x": 190,
+  "y": 490,
+  "en": "Dongyao"
+ },
+ {
+  "n": "东宅",
+  "py": "dongzhai",
+  "ini": "dz",
+  "x": 1005,
+  "y": 770,
+  "en": "Dongzhai"
+ },
+ {
+  "n": "高崎",
+  "py": "gaoqi",
+  "ini": "gq",
+  "x": 680,
+  "y": 610,
+  "en": "Gaoqi"
+ },
+ {
+  "n": "官任",
+  "py": "guanren",
+  "ini": "gr",
+  "x": 505,
+  "y": 405,
+  "en": "Guanren"
+ },
+ {
+  "n": "官浔",
+  "py": "guanxun",
+  "ini": "gx",
+  "x": 755,
+  "y": 255,
+  "en": "Guanxun"
+ },
+ {
+  "n": "观音山",
+  "py": "guanyinshan",
+  "ini": "gys",
+  "x": 1005,
+  "y": 800,
+  "en": "Guanyinshan"
+ },
+ {
+  "n": "古地石",
+  "py": "gudishi",
+  "ini": "gds",
+  "x": 905,
+  "y": 845,
+  "en": "Gudishi"
+ },
+ {
+  "n": "鼓锣",
+  "py": "guluo",
+  "ini": "gl",
+  "x": 1155,
+  "y": 425,
+  "en": "Guluo"
+ },
+ {
+  "n": "国际博览中心",
+  "py": "guojibolanzhongxin",
+  "ini": "gjblzx",
+  "x": 1025,
+  "y": 515,
+  "en": "International Expo Center"
+ },
+ {
+  "n": "海沧商务中心",
+  "py": "haicangshangwuzhongxin",
+  "ini": "hcswzx",
+  "x": 320,
+  "y": 835,
+  "en": "Haicang Business Center"
+ },
+ {
+  "n": "海沧湾公园",
+  "py": "haicangwangongyuan",
+  "ini": "hcwgy",
+  "x": 400,
+  "y": 845,
+  "en": "Haicang Bay Park"
+ },
+ {
+  "n": "海沧行政中心",
+  "py": "haicangxingzhengzhongxin",
+  "ini": "hcxzzx",
+  "x": 290,
+  "y": 805,
+  "en": "Haicang Administrative Center"
+ },
+ {
+  "n": "何厝",
+  "py": "hecuo",
+  "ini": "hc",
+  "x": 1005,
+  "y": 830,
+  "en": "Hecuo"
+ },
+ {
+  "n": "洪坑",
+  "py": "hongkeng",
+  "ini": "hk",
+  "x": 1075,
+  "y": 465,
+  "en": "Hongkeng"
+ },
+ {
+  "n": "后村",
+  "py": "houcun",
+  "ini": "hc",
+  "x": 1250,
+  "y": 495,
+  "en": "Houcun"
+ },
+ {
+  "n": "后埔",
+  "py": "houpu",
+  "ini": "hp",
+  "x": 800,
+  "y": 825,
+  "en": "Houpu"
+ },
+ {
+  "n": "后溪",
+  "py": "houxi",
+  "ini": "hx",
+  "x": 415,
+  "y": 250,
+  "en": "Houxi"
+ },
+ {
+  "n": "华侨大学",
+  "py": "huaqiaodaxue",
+  "ini": "hqdx",
+  "x": 635,
+  "y": 370,
+  "en": "Huaqiao University"
+ },
+ {
+  "n": "华荣路",
+  "py": "huaronglu",
+  "ini": "hrl",
+  "x": 645,
+  "y": 690,
+  "en": "Huarong Rd"
+ },
+ {
+  "n": "湖滨东路",
+  "py": "hubindonglu",
+  "ini": "hbdl",
+  "x": 665,
+  "y": 915,
+  "en": "Hubin East Rd"
+ },
+ {
+  "n": "湖滨中路",
+  "py": "hubinzhonglu",
+  "ini": "hbzl",
+  "x": 575,
+  "y": 845,
+  "en": "Hubin Middle Rd"
+ },
+ {
+  "n": "湖里创新园",
+  "py": "hulichuangxinyuan",
+  "ini": "hlcxy",
+  "x": 880,
+  "y": 660,
+  "en": "Huli Innovation Park"
+ },
+ {
+  "n": "湖里公园",
+  "py": "huligongyuan",
+  "ini": "hlgy",
+  "x": 620,
+  "y": 735,
+  "en": "Huli Park"
+ },
+ {
+  "n": "火炬园",
+  "py": "huojuyuan",
+  "ini": "hjy",
+  "x": 710,
+  "y": 680,
+  "en": "Torch Hi-tech Park"
+ },
+ {
+  "n": "将军祠",
+  "py": "jiangjunci",
+  "ini": "jjc",
+  "x": 590,
+  "y": 985,
+  "en": "Jiangjunci"
+ },
+ {
+  "n": "江头",
+  "py": "jiangtou",
+  "ini": "jt",
+  "x": 765,
+  "y": 810,
+  "en": "Jiangtou"
+ },
+ {
+  "n": "建业路",
+  "py": "jianyelu",
+  "ini": "jyl",
+  "x": 530,
+  "y": 845,
+  "en": "Jianye Rd"
+ },
+ {
+  "n": "角海路",
+  "py": "jiaohailu",
+  "ini": "jhl",
+  "x": 100,
+  "y": 685,
+  "en": "Jiaohai Rd"
+ },
+ {
+  "n": "角江路",
+  "py": "jiaojianglu",
+  "ini": "jjl",
+  "x": 100,
+  "y": 820,
+  "en": "Jiaojiang Rd"
+ },
+ {
+  "n": "角美东",
+  "py": "jiaomeidong",
+  "ini": "jmd",
+  "x": 100,
+  "y": 640,
+  "en": "Jiaomei East"
+ },
+ {
+  "n": "角美中心",
+  "py": "jiaomeizhongxin",
+  "ini": "jmzx",
+  "x": 100,
+  "y": 775,
+  "en": "Jiaomei Center"
+ },
+ {
+  "n": "集美大道",
+  "py": "jimeidadao",
+  "ini": "jmdd",
+  "x": 505,
+  "y": 300,
+  "en": "Jimei Blvd"
+ },
+ {
+  "n": "集美软件园",
+  "py": "jimeiruanjianyuan",
+  "ini": "jmrjy",
+  "x": 505,
+  "y": 335,
+  "en": "Jimei Software Park"
+ },
+ {
+  "n": "集美软件园北",
+  "py": "jimeiruanjianyuanbei",
+  "ini": "jmrjyb",
+  "x": 360,
+  "y": 305,
+  "en": "Jimei Software Park North"
+ },
+ {
+  "n": "集美学村",
+  "py": "jimeixuecun",
+  "ini": "jmxc",
+  "x": 580,
+  "y": 510,
+  "en": "Jimei School Village"
+ },
+ {
+  "n": "莲坂",
+  "py": "lianban",
+  "ini": "lb",
+  "x": 710,
+  "y": 865,
+  "en": "Lianban"
+ },
+ {
+  "n": "两岸金融中心",
+  "py": "lianganjinrongzhongxin",
+  "ini": "lajrzx",
+  "x": 1005,
+  "y": 740,
+  "en": "Cros-Strait Financial Center"
+ },
+ {
+  "n": "莲花路口",
+  "py": "lianhualukou",
+  "ini": "lhlk",
+  "x": 710,
+  "y": 835,
+  "en": "Lianhua Intersection"
+ },
+ {
+  "n": "林埭",
+  "py": "lindai",
+  "ini": "ld",
+  "x": 100,
+  "y": 550,
+  "en": "Lindai"
+ },
+ {
+  "n": "岭兜",
+  "py": "lingdou",
+  "ini": "ld",
+  "x": 940,
+  "y": 845,
+  "en": "Lingdou"
+ },
+ {
+  "n": "林前",
+  "py": "linqian",
+  "ini": "lq",
+  "x": 1105,
+  "y": 435,
+  "en": "Linqian"
+ },
+ {
+  "n": "吕厝",
+  "py": "lvcuo",
+  "ini": "lc",
+  "x": 710,
+  "y": 810,
+  "en": "Lücuo"
+ },
+ {
+  "n": "马銮中心",
+  "py": "maluanzhongxin",
+  "ini": "mlzx",
+  "x": 193.5,
+  "y": 615,
+  "en": "Maluan Center"
+ },
+ {
+  "n": "马青路",
+  "py": "maqinglu",
+  "ini": "mql",
+  "x": 260,
+  "y": 775,
+  "en": "Maqing Rd"
+ },
+ {
+  "n": "内茂",
+  "py": "neimao",
+  "ini": "nm",
+  "x": 450,
+  "y": 460,
+  "en": "Neimao"
+ },
+ {
+  "n": "浦边",
+  "py": "pubian",
+  "ini": "pb",
+  "x": 1250,
+  "y": 455,
+  "en": "Pubian"
+ },
+ {
+  "n": "前浯",
+  "py": "qianwu",
+  "ini": "qw",
+  "x": 1180,
+  "y": 505,
+  "en": "Qianwu"
+ },
+ {
+  "n": "人才中心",
+  "py": "rencaizhongxin",
+  "ini": "rczx",
+  "x": 620,
+  "y": 780,
+  "en": "HR Service Center"
+ },
+ {
+  "n": "软件园二期",
+  "py": "ruanjianyuanerqi",
+  "ini": "rjyeq",
+  "x": 975,
+  "y": 845,
+  "en": "Software Park Phase II"
+ },
+ {
+  "n": "湿地公园",
+  "py": "shidigongyuan",
+  "ini": "sdgy",
+  "x": 970,
+  "y": 680,
+  "en": "Wetland Park"
+ },
+ {
+  "n": "塘边",
+  "py": "tangbian",
+  "ini": "tb",
+  "x": 710,
+  "y": 725,
+  "en": "Tangbian"
+ },
+ {
+  "n": "天水路",
+  "py": "tianshuilu",
+  "ini": "tsl",
+  "x": 505,
+  "y": 265,
+  "en": "Tianshui Rd"
+ },
+ {
+  "n": "天竺山",
+  "py": "tianzhushan",
+  "ini": "tzs",
+  "x": 190,
+  "y": 400,
+  "en": "Tianzhushan"
+ },
+ {
+  "n": "体育中心",
+  "py": "tiyuzhongxin",
+  "ini": "tyzx",
+  "x": 620,
+  "y": 845,
+  "en": "Sports Center"
+ },
+ {
+  "n": "翁角路",
+  "py": "wengjiaolu",
+  "ini": "wjl",
+  "x": 230,
+  "y": 745,
+  "en": "Wengjiao Rd"
+ },
+ {
+  "n": "文圃路",
+  "py": "wenpulu",
+  "ini": "wpl",
+  "x": 100,
+  "y": 730,
+  "en": "Wenpu Rd"
+ },
+ {
+  "n": "文灶",
+  "py": "wenzao",
+  "ini": "wz",
+  "x": 615,
+  "y": 960,
+  "en": "Wenzao"
+ },
+ {
+  "n": "乌石浦",
+  "py": "wushipu",
+  "ini": "wsp",
+  "x": 710,
+  "y": 765,
+  "en": "Wushipu"
+ },
+ {
+  "n": "五通",
+  "py": "wutong",
+  "ini": "wt",
+  "x": 1000,
+  "y": 710,
+  "en": "Wutong"
+ },
+ {
+  "n": "五缘湾",
+  "py": "wuyuanwan",
+  "ini": "wyw",
+  "x": 915,
+  "y": 625,
+  "en": "Wuyuanwan"
+ },
+ {
+  "n": "厦门北站",
+  "py": "xiamenbeizhan",
+  "ini": "xmbz",
+  "x": 505,
+  "y": 235,
+  "en": "Xiamen North Railway Station"
+ },
+ {
+  "n": "厦门火车站",
+  "py": "xiamenhuochezhan",
+  "ini": "xmhcz",
+  "x": 700,
+  "y": 950,
+  "en": "Xiamen Railway Station"
+ },
+ {
+  "n": "翔安市民公园",
+  "py": "xianganshimingongyuan",
+  "ini": "xasmgy",
+  "x": 1200,
+  "y": 425,
+  "en": "Xiang'an Public Park"
+ },
+ {
+  "n": "小东山",
+  "py": "xiaodongshan",
+  "ini": "xds",
+  "x": 750,
+  "y": 680,
+  "en": "Xiaodongshan"
+ },
+ {
+  "n": "西滨",
+  "py": "xibin",
+  "ini": "xb",
+  "x": 375,
+  "y": 535,
+  "en": "Xibin"
+ },
+ {
+  "n": "新垵",
+  "py": "xinan",
+  "ini": "xa",
+  "x": 200,
+  "y": 715,
+  "en": "Xin'an"
+ },
+ {
+  "n": "杏滨",
+  "py": "xingbin",
+  "ini": "xb",
+  "x": 425,
+  "y": 485,
+  "en": "Xingbin"
+ },
+ {
+  "n": "杏锦路",
+  "py": "xingjinlu",
+  "ini": "xjl",
+  "x": 505,
+  "y": 445,
+  "en": "Xingjin Rd"
+ },
+ {
+  "n": "杏林村",
+  "py": "xinglincun",
+  "ini": "xlc",
+  "x": 505,
+  "y": 475,
+  "en": "Xinglin Village"
+ },
+ {
+  "n": "杏林湾",
+  "py": "xinglinwan",
+  "ini": "xlw",
+  "x": 575,
+  "y": 355,
+  "en": "Xinglinwan"
+ },
+ {
+  "n": "新阳大道",
+  "py": "xinyangdadao",
+  "ini": "xydd",
+  "x": 190,
+  "y": 680,
+  "en": "Xinyang Ave"
+ },
+ {
+  "n": "岩内",
+  "py": "yannei",
+  "ini": "yn",
+  "x": 505,
+  "y": 200,
+  "en": "Yannei"
+ },
+ {
+  "n": "一农",
+  "py": "yinong",
+  "ini": "yn",
+  "x": 100,
+  "y": 595,
+  "en": "Yinong"
+ },
+ {
+  "n": "邮轮中心",
+  "py": "youlunzhongxin",
+  "ini": "ylzx",
+  "x": 485,
+  "y": 845,
+  "en": "Cruise Center"
+ },
+ {
+  "n": "园博苑",
+  "py": "yuanboyuan",
+  "ini": "yby",
+  "x": 540,
+  "y": 505,
+  "en": "Horticulture Expo Garden"
+ },
+ {
+  "n": "育秀东路",
+  "py": "yuxiudonglu",
+  "ini": "yxdl",
+  "x": 670,
+  "y": 825,
+  "en": "Yuxiu East Rd"
+ },
+ {
+  "n": "镇海路",
+  "py": "zhenhailu",
+  "ini": "zhl",
+  "x": 530,
+  "y": 1045,
+  "en": "Zhenhai Rd"
+ },
+ {
+  "n": "中山公园",
+  "py": "zhongshangongyuan",
+  "ini": "zsgy",
+  "x": 560,
+  "y": 1015,
+  "en": "Zhongshan Park"
+ },
+ {
+  "n": "钟宅",
+  "py": "zhongzhai",
+  "ini": "zz",
+  "x": 945,
+  "y": 655,
+  "en": "Zhongzhai"
+ }
+]
