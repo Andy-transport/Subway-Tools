@@ -198,6 +198,19 @@
     {
       "city": "cn",
       "color": "#888888",
+      "date": "2026年12月3日",
+      "date_en": "3 December 2026",
+      "id": "cngoauto",
+      "source": "新华社 / 中国城市轨道交通协会",
+      "source_en": "Xinhua / China Association of Metros (CAMET)",
+      "summary": "12月3日，新华社报道称，随着天津地铁8号线及延伸线于11月28日正式开通初期运营，天津首条GoA4级全自动无人驾驶地铁线路投入使用，我国全自动运行地铁覆盖范围进一步扩大。中国城市轨道交通协会数据显示，截至2026年6月30日，中国内地已有北京、上海、深圳等25个城市累计开通全自动运行城轨交通线路71条，运营总里程达到2073.80公里，占全国已投运城轨交通线路总里程的15.63%，其中采用GoA4级运行的线路长度达到1925.20公里、占全自动运行线路总长度的92.83%，即超过九成已达最高自动化等级。2026年上半年，中国内地新开通全自动运行线路89.95公里，占同期新开通城轨交通运营线路总里程的44.88%，全自动运行系统正成为新建地铁线路的重要技术选择。",
+      "summary_en": "On 3 December, Xinhua reported that with Tianjin Metro Line 8 and its extension opening for initial operation on 28 November, Tianjin's first GoA4 fully automatic metro line has entered service, further widening the coverage of fully automatic metros in China. China Association of Metros (CAMET) data show that as of 30 June 2026, 25 cities in mainland China including Beijing, Shanghai and Shenzhen have opened a cumulative 71 fully automatic urban rail lines totalling 2,073.80 km, or 15.63% of all urban rail route length in operation nationwide, of which GoA4 lines account for 1,925.20 km, or 92.83% of fully automatic route length — meaning more than nine in ten have reached the highest automation grade. In the first half of 2026, mainland China opened 89.95 km of new fully automatic lines, 44.88% of all newly opened urban rail route length in the period, as fully automatic operation becomes a key technology choice for new metro lines.",
+      "title": "全国全自动运行城轨线路达71条、总里程突破2000公里，超九成达最高等级",
+      "title_en": "Fully automatic urban rail lines in China reach 71 totalling over 2,000 km, over 90% at highest grade"
+    },
+    {
+      "city": "cn",
+      "color": "#888888",
       "date": "2026年11月30日",
       "date_en": "30 November 2026",
       "id": "cnreg",
@@ -300,5 +313,5 @@
       "title_en": "Changchun Line 1 south extension enters trial operation; first section expected by year-end"
     }
   ],
-  "updated": "2026-12-05"
+  "updated": "2026-12-06"
 }
