@@ -52,7 +52,7 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>26A19</string>
+	<string>26A20</string>
 	<key>INAlternativeAppNames</key>
 	<array>
 		<dict>
@@ -72,6 +72,8 @@
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>用于查找离你最近的地铁站，并将其设为出发站。</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>用于将路线图片保存到相册。</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

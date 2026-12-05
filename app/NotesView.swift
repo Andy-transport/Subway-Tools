@@ -1,6 +1,7 @@
 import UIKit
 import SwiftUI
 import Combine
+import LinkPresentation
 
 // MARK: - Notes （备忘录）: saved via-station trip chains
 //
@@ -618,7 +619,11 @@ final class NotesStore: ObservableObject {
     /// leg-card picker like the Transfer page's locked line)
     /// takes the nearest route matching them. On leg 0, if
     /// the departure and arrival pins conflict, the arrival
-    /// line wins.
+    /// line wins. Only routes rideable at the leg's departure
+    /// time count (routeOperableStrict — the Transfer page's
+    /// operating-hours口径）; when none is running the plan
+    /// fails with 不在运营时间 instead of showing times for
+    /// trains that are not running.
     func searchTrip(syncToMap: Bool = false) {
         guard let e = engine, dataReady else { return }
         errorText = ""
@@ -640,24 +645,39 @@ final class NotesStore: ObservableObject {
             e.fromLineKey = fromPin
             e.toLineKey = toPin
             var list = e.findRoutes(fromName: names[i], toName: names[i + 1])
+            // Operating-hours gate (same strict口径 as the
+            // Transfer page's pre-search gate): only routes
+            // rideable at this leg's departure time may be
+            // picked, so the plan never shows times for
+            // trains that are not running.
             var picked: RouteOption?
             if fromPin != nil || toPin != nil {
-                picked = list.filter { $0.pinMatch }.min(by: nearer)
+                picked = list.filter { $0.pinMatch && e.routeOperableStrict($0) }.min(by: nearer)
                 if picked == nil, fromPin != nil, toPin != nil {
-                    // Departure and arrival pins conflict:
-                    // the arrival line wins.
+                    // Departure and arrival pins conflict (or
+                    // the departure-pinned ride is over): the
+                    // arrival line wins.
                     e.fromLineKey = nil
                     list = e.findRoutes(fromName: names[i], toName: names[i + 1])
-                    picked = list.filter { $0.pinMatch }.min(by: nearer)
+                    picked = list.filter { $0.pinMatch && e.routeOperableStrict($0) }.min(by: nearer)
                 }
             } else {
-                picked = list.min(by: nearer)
+                picked = list.filter { e.routeOperableStrict($0) }.min(by: nearer)
             }
             guard let leg = picked else {
                 e.departTime = nil
                 e.fromLineKey = nil
                 e.toLineKey = nil
-                if let pin = toPin ?? fromPin {
+                // Routes exist but none is running at this
+                // leg's departure time → 不在运营时间 (the
+                // search page's message); no route at all
+                // keeps the existing errors.
+                let candidates = (fromPin != nil || toPin != nil)
+                    ? list.filter { $0.pinMatch } : list
+                if !candidates.isEmpty,
+                   candidates.allSatisfy({ !e.routeOperableStrict($0) }) {
+                    errorText = t("tr.op.noService")
+                } else if let pin = toPin ?? fromPin {
                     errorText = t("notes.errPinNoRoute",
                                   ["line": e.lineName(e.lineNameByKey(pin), pin)])
                 } else {
@@ -794,6 +814,42 @@ private struct NotesSharePayload: Identifiable {
     let id = UUID()
     let items: [Any]
     let subject: String
+}
+
+/// Wraps the rendered result image as an activity item
+/// source so the share-sheet header previews the image
+/// itself — a bare UIImage item showed the generic grid
+/// placeholder (user 2026-12-06 「图标显示错误」). The
+/// item stays a UIImage for every activity type, so with
+/// NSPhotoLibraryAddUsageDescription declared in
+/// Info.plist the sheet offers 保存图像 (Save Image)
+/// directly (it was missing before: no photo-library
+/// add usage description, so the system hid the
+/// activity).
+private final class NotesImageItemSource: NSObject, UIActivityItemSource {
+    private let image: UIImage
+    private let title: String
+
+    init(image: UIImage, title: String) {
+        self.image = image
+        self.title = title
+        super.init()
+    }
+
+    func activityViewControllerPlaceholderItem(_ activityViewController: UIActivityViewController) -> Any {
+        image
+    }
+
+    func activityViewController(_ activityViewController: UIActivityViewController, itemForActivityType activityType: UIActivity.ActivityType?) -> Any? {
+        image
+    }
+
+    func activityViewControllerLinkMetadata(_ activityViewController: UIActivityViewController) -> LPLinkMetadata? {
+        let metadata = LPLinkMetadata()
+        metadata.title = title
+        metadata.imageProvider = NSItemProvider(object: image)
+        return metadata
+    }
 }
 
 /// System share sheet as SwiftUI content. Items are the
@@ -1116,10 +1172,12 @@ struct NotesRootView: View {
     /// encode nil, temp-file write throw, and the UIKit
     /// key-window / presented-chain walk in
     /// CGoExport.presentShare) — any one firing left the tap
-    /// with no visible response. Now: single render pass
-    /// (re-rendered smaller only if the bitmap would exceed
-    /// the size limit, retried at scale 1 if the first pass
-    /// fails), the store is injected into the render
+    /// with no visible response. Now: the result renders as
+    /// one long image at its full content height
+    /// (renderLongResultImage — measured offscreen, sliced +
+    /// stitched when tall, scale dropped only if the bitmap
+    /// would exceed the size limit), the store is injected
+    /// into the render
     /// environment, the UIImage is shared directly (no temp
     /// file), and presentation is SwiftUI .sheet(item:)
     /// from this hierarchy. If rendering still fails, the
@@ -1146,30 +1204,82 @@ struct NotesRootView: View {
         let safeName = rawName
             .components(separatedBy: CharacterSet(charactersIn: "/\\:"))
             .joined(separator: "-")
-        var image: UIImage?
-        let renderer = ImageRenderer(content: exportView)
-        renderer.proposedSize = ProposedViewSize(width: 390, height: nil)
-        renderer.scale = 2
-        image = renderer.uiImage
-        if let img = image, img.size.height * img.scale > 12000 {
-            // Very long result: re-render at the largest scale
-            // that stays under the bitmap size limit so the
-            // whole result renders, never clipped.
-            let retry = ImageRenderer(content: exportView)
-            retry.proposedSize = ProposedViewSize(width: 390, height: nil)
-            retry.scale = max(0.5, 12000 / max(img.size.height, 1))
-            image = retry.uiImage ?? img
-        }
-        if image == nil {
-            let retry = ImageRenderer(content: exportView)
-            retry.proposedSize = ProposedViewSize(width: 390, height: nil)
-            retry.scale = 1
-            image = retry.uiImage
-        }
+        let image = renderLongResultImage(exportView, width: 390)
         if let image {
-            sharePayload = NotesSharePayload(items: [image], subject: safeName + ".png")
+            sharePayload = NotesSharePayload(items: [NotesImageItemSource(image: image, title: safeName)], subject: safeName + ".png")
         } else {
             sharePayload = NotesSharePayload(items: [store.editorText], subject: safeName)
+        }
+    }
+
+    /// Render the export view as ONE long image at its full
+    /// content height （合计 + all leg cards, never clipped to
+    /// the visible screenful — user 2026-12-06 「能截长图」).
+    ///
+    /// The old single-pass ImageRenderer render of a multi-leg
+    /// result (several screens tall) came back nil on device,
+    /// so the share silently fell back to plain text (no
+    /// 保存图像， no preview). Now the full height is measured
+    /// offscreen with a hosting controller first; short
+    /// results render in one pass at the measured height,
+    /// tall ones render in horizontal slices (each well
+    /// inside bitmap limits) and are stitched into a single
+    /// tall image. The scale still drops when the pixel
+    /// height would pass the 12000px cap, so the whole
+    /// result always fits in one image.
+    @MainActor
+    private func renderLongResultImage(_ exportView: some View, width: CGFloat) -> UIImage? {
+        let host = UIHostingController(rootView: exportView)
+        let fitting = host.sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude))
+        let totalHeight = ceil(fitting.height)
+        guard totalHeight > 0, totalHeight.isFinite else {
+            // Measurement failed: old single-pass behaviour.
+            let r = ImageRenderer(content: exportView)
+            r.proposedSize = ProposedViewSize(width: width, height: nil)
+            r.scale = 2
+            if let img = r.uiImage { return img }
+            let r1 = ImageRenderer(content: exportView)
+            r1.proposedSize = ProposedViewSize(width: width, height: nil)
+            r1.scale = 1
+            return r1.uiImage
+        }
+        // Full scale 2 unless the pixel height would pass the
+        // 12000px bitmap cap (existing strategy).
+        let renderScale = max(min(2.0, 12000.0 / totalHeight), 0.25)
+        // Short result: single pass at the measured height.
+        if totalHeight <= 1200 {
+            let r = ImageRenderer(content: exportView)
+            r.proposedSize = ProposedViewSize(width: width, height: totalHeight)
+            r.scale = renderScale
+            if let img = r.uiImage { return img }
+        }
+        // Tall result (or single pass failed): slice + stitch.
+        let sliceHeight: CGFloat = 1000
+        var slices: [(y: CGFloat, image: UIImage)] = []
+        var y: CGFloat = 0
+        while y < totalHeight {
+            let h = min(sliceHeight, totalHeight - y)
+            let sliceView = exportView
+                .frame(width: width, height: totalHeight, alignment: .top)
+                .offset(y: -y)
+                .frame(width: width, height: h, alignment: .top)
+                .clipped()
+            let r = ImageRenderer(content: sliceView)
+            r.proposedSize = ProposedViewSize(width: width, height: h)
+            r.scale = renderScale
+            guard let img = r.uiImage else { return nil }
+            slices.append((y, img))
+            y += h
+        }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = renderScale
+        format.opaque = true
+        let canvas = UIGraphicsImageRenderer(
+            size: CGSize(width: width, height: totalHeight), format: format)
+        return canvas.image { _ in
+            for s in slices {
+                s.image.draw(at: CGPoint(x: 0, y: s.y))
+            }
         }
     }
 

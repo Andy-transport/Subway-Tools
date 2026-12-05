@@ -138,6 +138,11 @@ enum SettingsData {
     struct ReleaseNote { let version: String; let date: String; let lines: [[String]] }
     /// Test-line release notes, verbatim from web/template.html (26H train).
     static let releaseNotes: [ReleaseNote] = [
+        ReleaseNote(version: "1.1.0 (26A20)", date: "2026-12-06", lines: [
+            ["备忘录运营时间：备忘录规划路线时按运营时间走，不在运营时间内显示不在运营时间，不再硬算出凌晨出发的路线", "備忘錄運營時間：備忘錄規劃路線時按運營時間走，不在運營時間內顯示不在運營時間，不再硬算出凌晨出發的路線", "Notes respect operating hours: Notes route planning now follows operating hours — outside them it says so instead of inventing a 1 a.m. departure"],
+            ["分享面板修复：备忘录保存图片的分享面板预览显示路线图本身，并出现「保存图像」可以直接存进相册", "分享面板修復：備忘錄保存圖片的分享面板預覽顯示路線圖本身，並出現「保存圖像」可以直接存進相冊", "Share sheet fixed: the share sheet for saving a Notes result now previews the route image itself and offers Save Image to save straight to Photos"],
+            ["长图保存：备忘录结果保存为图片时整页截成长图，合计和每段卡片都在一张图里", "長圖保存：備忘錄結果保存為圖片時整頁截成長圖，合計和每段卡片都在一張圖裡", "Long-image saving: saving a Notes result now captures the whole page as one long image with the summary and every segment card"],
+        ]),
         ReleaseNote(version: "1.1.0 (26A19)", date: "2026-12-06", lines: [
             ["客流条形图：客流页的分线列表加上线路色横条，条长按客流多少排，昨日各线和各线日均都一样", "客流條形圖：客流頁的分線列表加上線路色橫條，條長按客流多少排，昨日各線和各線日均都一樣", "Passenger-flow bars: the per-line lists on the flow page now show line-coloured bars sized by ridership, for both yesterday and daily-average figures"],
             ["备忘录保存图片修复：备忘录结果页点分享能正常弹出系统分享面板保存为图片，不再点了没反应", "備忘錄保存圖片修復：備忘錄結果頁點分享能正常彈出系統分享面板保存為圖片，不再點了沒反應", "Notes save-as-image fixed: tapping Share on a Notes result now opens the system share sheet to save it as an image, instead of doing nothing"],
