@@ -1141,6 +1141,28 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
     var mapToolsFallbackTrailing: NSLayoutConstraint?
     var mapCardWebTrailing: NSLayoutConstraint?
     var mapCardFallbackTrailing: NSLayoutConstraint?
+    // iPad top anchors to the system tab bar's bottom edge
+    // (padBarBottomAnchor): UITabBarController puts its tab bar
+    // into the view hierarchy only during its first layout, so
+    // at viewDidLoad the tab bar has no superview and activating
+    // a constraint to it throws NSException (26A18 iPad launch
+    // crash — the iPhone build never touches these anchors).
+    // Each control starts on a safe-area fallback;
+    // syncPadBarAnchoredChrome() swaps in the pad anchor once
+    // the tab bar is a descendant of this view, and back out if
+    // it ever leaves. On iPhone the pad constraints stay nil
+    // and the fallbacks are the real anchors.
+    var backButtonPadTop: NSLayoutConstraint?
+    var backButtonFallbackTop: NSLayoutConstraint?
+    var subBackTopFallbackConstraint: NSLayoutConstraint?
+    var subHeaderPadTop: NSLayoutConstraint?
+    var subHeaderFallbackTop: NSLayoutConstraint?
+    var cityPillPadTop: NSLayoutConstraint?
+    var cityPillFallbackTop: NSLayoutConstraint?
+    var mapExitPadTop: NSLayoutConstraint?
+    var mapExitFallbackTop: NSLayoutConstraint?
+    var mapToolsPadTop: NSLayoutConstraint?
+    var mapToolsFallbackTop: NSLayoutConstraint?
     private var lastSideBarLayoutSize: CGSize = .zero
 
     // ---- i18n (build 64) ----
@@ -1637,11 +1659,23 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         backButton.addTarget(self, action: #selector(goBack), for: .touchUpInside)
         backButton.isHidden = true
         view.addSubview(backButton)
-        let backButtonTopAnchor: NSLayoutYAxisAnchor = (UIDevice.current.userInterfaceIdiom == .pad) ? padBarBottomAnchor : view.safeAreaLayoutGuide.topAnchor
-        let backButtonTopConstant: CGFloat = (UIDevice.current.userInterfaceIdiom == .pad) ? 10 : 8
+        // Top sits below the system bar on iPad (padBarBottomAnchor),
+        // at the safe area on iPhone. The pad anchor is the tab
+        // bar's bottom edge — but UITabBarController only puts its
+        // tab bar into the view hierarchy during its first layout,
+        // so at viewDidLoad the tab bar has no superview and
+        // activating a constraint to it throws (26A18 iPad launch
+        // crash). Start on the safe-area fallback;
+        // syncPadBarAnchoredChrome() swaps in the pad anchor once
+        // the tab bar is in this hierarchy.
+        let backIsPad = UIDevice.current.userInterfaceIdiom == .pad
+        backButtonFallbackTop = backButton.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: backIsPad ? 10 : 8)
+        if backIsPad {
+            backButtonPadTop = backButton.topAnchor.constraint(equalTo: padBarBottomAnchor, constant: 10)
+        }
         NSLayoutConstraint.activate([
             backButton.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 22),
-            backButton.topAnchor.constraint(equalTo: backButtonTopAnchor, constant: backButtonTopConstant),
+            backButtonFallbackTop!,
             backButton.widthAnchor.constraint(equalToConstant: 40),
             backButton.heightAnchor.constraint(equalToConstant: 40),
         ])
@@ -1698,13 +1732,24 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         // area; on iPad the tab bar floats at the top, so sit below it
         // (same anchor as the native top pills) — otherwise the button
         // would land on top of the tab bar.
-        let subViewBackTopAnchor: NSLayoutYAxisAnchor = (UIDevice.current.userInterfaceIdiom == .pad) ? padBarBottomAnchor : view.safeAreaLayoutGuide.topAnchor
-        let subViewBackTopConstant: CGFloat = (UIDevice.current.userInterfaceIdiom == .pad) ? 10 : 8
+        // Same pad-anchor deferral as backButton above: on iPad
+        // subBackTopConstraint is the tab-bar-anchored (real)
+        // constraint the dock/position code mutates, but it only
+        // activates once the tab bar joins this hierarchy
+        // (syncPadBarAnchoredChrome); the safe-area fallback
+        // holds the button until then. On iPhone subBackTopConstraint
+        // is the safe-area constraint itself, active from the start.
+        let subBackIsPad = UIDevice.current.userInterfaceIdiom == .pad
         subBackLeadingConstraint = subViewBackButton.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 22)
-        subBackTopConstraint = subViewBackButton.topAnchor.constraint(equalTo: subViewBackTopAnchor, constant: subViewBackTopConstant)
+        if subBackIsPad {
+            subBackTopConstraint = subViewBackButton.topAnchor.constraint(equalTo: padBarBottomAnchor, constant: 10)
+            subBackTopFallbackConstraint = subViewBackButton.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 10)
+        } else {
+            subBackTopConstraint = subViewBackButton.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 8)
+        }
         NSLayoutConstraint.activate([
             subBackLeadingConstraint!,
-            subBackTopConstraint!,
+            (subBackTopFallbackConstraint ?? subBackTopConstraint)!,
             subViewBackButton.widthAnchor.constraint(equalToConstant: 40),
             subViewBackButton.heightAnchor.constraint(equalToConstant: 40),
         ])
@@ -1793,12 +1838,20 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         subHeaderTitle.textAlignment = .center
         subHeaderTitle.translatesAutoresizingMaskIntoConstraints = false
         subHeaderGlass.contentView.addSubview(subHeaderTitle)
-        let subHeaderTopAnchor: NSLayoutYAxisAnchor = (UIDevice.current.userInterfaceIdiom == .pad) ? padBarBottomAnchor : view.topAnchor
+        // Pad-anchor deferral as above: on iPad the strip's top
+        // follows the tab bar's bottom edge, activated lazily by
+        // syncPadBarAnchoredChrome; the safe-area fallback (view
+        // top on iPhone, unchanged) holds it until then.
+        let subHeaderIsPad = UIDevice.current.userInterfaceIdiom == .pad
+        subHeaderFallbackTop = subHeaderGlass.topAnchor.constraint(equalTo: subHeaderIsPad ? view.safeAreaLayoutGuide.topAnchor : view.topAnchor)
+        if subHeaderIsPad {
+            subHeaderPadTop = subHeaderGlass.topAnchor.constraint(equalTo: padBarBottomAnchor)
+        }
         subHeaderHeightConstraint = subHeaderGlass.heightAnchor.constraint(equalToConstant: 44)
         NSLayoutConstraint.activate([
             subHeaderGlass.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             subHeaderGlass.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            subHeaderGlass.topAnchor.constraint(equalTo: subHeaderTopAnchor),
+            subHeaderFallbackTop!,
             subHeaderHeightConstraint!,
             subHeaderSep.leadingAnchor.constraint(equalTo: subHeaderGlass.leadingAnchor),
             subHeaderSep.trailingAnchor.constraint(equalTo: subHeaderGlass.trailingAnchor),
@@ -1934,6 +1987,10 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         // in/out as the map tab's container joins/leaves this
         // hierarchy (26A18 launch crash fix). Idempotent.
         syncWebAnchoredChrome()
+        // Same for the iPad tab-bar-anchored tops, as the system
+        // tab bar joins/leaves this hierarchy (26A18 iPad launch
+        // crash fix). Idempotent.
+        syncPadBarAnchoredChrome()
     }
 
     // Swap the shell chrome's trailing anchors between the
@@ -1961,6 +2018,38 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         sync(web: flowRefreshWebTrailing, fallback: flowRefreshFallbackTrailing)
         sync(web: mapToolsWebTrailing, fallback: mapToolsFallbackTrailing)
         sync(web: mapCardWebTrailing, fallback: mapCardFallbackTrailing)
+    }
+
+    // Swap the iPad chrome's top anchors between the safe-area
+    // fallback and the tab bar's bottom edge (padBarBottomAnchor).
+    // The tab bar joins this view's hierarchy only at the tab
+    // bar controller's first layout; activating a constraint to
+    // it before that throws (26A18 iPad launch crash). The pad
+    // anchor therefore only activates while the tab bar is a
+    // descendant of this view (the exact common-ancestor
+    // condition), and the fallback takes over again if it
+    // leaves. Idempotent; called from every layout pass.
+    // Pairs with a nil pad or fallback (iPhone) are left alone.
+    func syncPadBarAnchoredChrome() {
+        let padInHierarchy = tabBar != nil && tabBar.isDescendant(of: view)
+        func sync(pad: NSLayoutConstraint?, fallback: NSLayoutConstraint?) {
+            guard pad != nil, fallback != nil else { return }
+            if padInHierarchy {
+                if pad?.isActive == false {
+                    fallback?.isActive = false
+                    pad?.isActive = true
+                }
+            } else {
+                if pad?.isActive == true { pad?.isActive = false }
+                if fallback?.isActive == false { fallback?.isActive = true }
+            }
+        }
+        sync(pad: backButtonPadTop, fallback: backButtonFallbackTop)
+        sync(pad: subBackTopConstraint, fallback: subBackTopFallbackConstraint)
+        sync(pad: subHeaderPadTop, fallback: subHeaderFallbackTop)
+        sync(pad: cityPillPadTop, fallback: cityPillFallbackTop)
+        sync(pad: mapExitPadTop, fallback: mapExitFallbackTop)
+        sync(pad: mapToolsPadTop, fallback: mapToolsFallbackTop)
     }
 
     // Fold/unfold (and rotation) transitions: re-pick the bar
@@ -2168,6 +2257,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         let topBase: CGFloat = (UIDevice.current.userInterfaceIdiom == .pad) ? padBarMaxY : view.safeAreaInsets.top
         leading.constant = (centerX - 20) - view.safeAreaInsets.left
         top.constant = (centerY - 20) - topBase
+        // Keep the iPad safe-area fallback (active only until the
+        // tab bar joins the hierarchy) producing the same frame.
+        subBackTopFallbackConstraint?.constant = (centerY - 20) - view.safeAreaInsets.top
         updateCityPillLeading()
     }
 
@@ -2183,6 +2275,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         // margin instead of hugging the safe-area edge at 16.
         subBackLeadingConstraint?.constant = 22
         subBackTopConstraint?.constant = 2
+        // Fallback mirror (see positionSubViewBackButton): same
+        // frame from the safe-area anchor while it is active.
+        subBackTopFallbackConstraint?.constant = 2 + (padBarMaxY - view.safeAreaInsets.top)
         updateCityPillLeading()
     }
 
@@ -3002,12 +3097,25 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         // tab joins this hierarchy (26A18 launch crash fix).
         mapToolsWebTrailing = mapToolsPill.trailingAnchor.constraint(equalTo: webView.trailingAnchor, constant: -12)
         mapToolsFallbackTrailing = mapToolsPill.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -12)
-        let pillTopAnchor: NSLayoutYAxisAnchor = (UIDevice.current.userInterfaceIdiom == .pad) ? padBarBottomAnchor : view.safeAreaLayoutGuide.topAnchor
+        // Pad-anchor deferral (see backButton in viewDidLoad):
+        // the pills' tops follow the tab bar's bottom edge on
+        // iPad, but that anchor only activates once the tab bar
+        // is in this hierarchy; safe-area fallbacks hold them
+        // until syncPadBarAnchoredChrome swaps.
+        let pillsIsPad = UIDevice.current.userInterfaceIdiom == .pad
+        cityPillFallbackTop = cityPill.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 10)
+        mapExitFallbackTop = mapExitButton.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 10)
+        mapToolsFallbackTop = mapToolsPill.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 10)
+        if pillsIsPad {
+            cityPillPadTop = cityPill.topAnchor.constraint(equalTo: padBarBottomAnchor, constant: 10)
+            mapExitPadTop = mapExitButton.topAnchor.constraint(equalTo: padBarBottomAnchor, constant: 10)
+            mapToolsPadTop = mapToolsPill.topAnchor.constraint(equalTo: padBarBottomAnchor, constant: 10)
+        }
         NSLayoutConstraint.activate([
             cityPillLeadingConstraint!,
-            cityPill.topAnchor.constraint(equalTo: pillTopAnchor, constant: 10),
+            cityPillFallbackTop!,
             mapExitButton.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 12),
-            mapExitButton.topAnchor.constraint(equalTo: pillTopAnchor, constant: 10),
+            mapExitFallbackTop!,
             mapExitButton.widthAnchor.constraint(equalToConstant: 36),
             mapExitButton.heightAnchor.constraint(equalToConstant: 36),
             // 26A18: cancel-trip capsule sits under the city pill in
@@ -3019,7 +3127,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
             tripCancelButton.topAnchor.constraint(equalTo: cityPill.bottomAnchor, constant: 8),
             tripCancelButton.heightAnchor.constraint(equalToConstant: 36),
             mapToolsFallbackTrailing!, // The content's right edge: with the Duo sidebar active this sits just left of the sidebar; otherwise it is the screen edge (the safe area inset left it floating mid-screen on the Duo).
-            mapToolsPill.topAnchor.constraint(equalTo: pillTopAnchor, constant: 10),
+            mapToolsFallbackTop!,
             mapToolsPill.heightAnchor.constraint(equalToConstant: 36),
             locateButton.leadingAnchor.constraint(equalTo: mapToolsPill.leadingAnchor, constant: 4),
             locateButton.topAnchor.constraint(equalTo: mapToolsPill.topAnchor),
