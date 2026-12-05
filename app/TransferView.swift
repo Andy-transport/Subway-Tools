@@ -318,6 +318,19 @@ final class TransferStore: ObservableObject {
         pushEndpointsToWeb()
     }
 
+    /// Cancel button next to Search (user 2026-12-05): clear both
+    /// endpoints and any picked route results, back to the
+    /// untouched state. routeResult=nil also clears the line-map
+    /// selected-route marking via its didSet.
+    func clearInputsAndResults() {
+        fromStation = nil; toStation = nil
+        fromQuery = ""; toQuery = ""
+        fromLineKey = nil; toLineKey = nil
+        routeResult = nil; routeResultIdx = -1; routeList = []; routeError = ""
+        suggestFor = nil
+        pushEndpointsToWeb()
+    }
+
     func clearLine(_ which: TransferField) {
         switch which {
         case .from: fromLineKey = nil
@@ -1422,26 +1435,43 @@ struct TransferHomeView: View {
         .pickerStyle(.segmented)
     }
 
-    // Search button (web .tr-search, city accent capsule). When the
-    // picked route has no service at the chosen departure time the
-    // button is disabled (grey) and a 不在运营时间 note shows below.
+    // Search + Cancel row (user 2026-12-05): left = Search (web
+    // .tr-search, city accent capsule, original behaviour), right =
+    // Cancel (red capsule; clears both endpoints and the picked
+    // route results). When the picked route has no service at the
+    // chosen departure time the Search button is disabled (grey)
+    // and a 不在运营时间 note shows below.
     private var searchButton: some View {
         VStack(spacing: 6) {
-            Button {
-                focused = nil
-                store.doSearch()
-            } label: {
-                Text(store.t("tr.search"))
-                    .font(.headline)
-                    .foregroundColor(store.noServiceBlocked ? Color.secondary : searchButtonTextColor)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 48)
-                    .background(store.noServiceBlocked ? Color.secondary.opacity(0.25)
-                                                        : Color(uiColor: store.accentColor),
-                                in: Capsule())
+            HStack(spacing: 8) {
+                Button {
+                    focused = nil
+                    store.doSearch()
+                } label: {
+                    Text(store.t("tr.search"))
+                        .font(.headline)
+                        .foregroundColor(store.noServiceBlocked ? Color.secondary : searchButtonTextColor)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 48)
+                        .background(store.noServiceBlocked ? Color.secondary.opacity(0.25)
+                                                            : Color(uiColor: store.accentColor),
+                                    in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .disabled(store.noServiceBlocked)
+                Button {
+                    focused = nil
+                    store.clearInputsAndResults()
+                } label: {
+                    Text(store.t("search.cancel"))
+                        .font(.headline)
+                        .foregroundColor(.white)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 48)
+                        .background(Color.red, in: Capsule())
+                }
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
-            .disabled(store.noServiceBlocked)
             if store.noServiceBlocked {
                 Text(store.t("tr.op.noService"))
                     .font(.footnote)

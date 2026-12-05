@@ -133,6 +133,11 @@ enum SettingsData {
     struct ReleaseNote { let version: String; let date: String; let lines: [[String]] }
     /// Test-line release notes, verbatim from web/template.html (26H train).
     static let releaseNotes: [ReleaseNote] = [
+        ReleaseNote(version: "1.1.0 (26A16)", date: "2026-12-05", lines: [
+            ["Duo 折叠与展开都显示侧边栏：Duo 折叠时也直接显示右侧侧边栏，展开后不再出现没有栏的情况", "Duo 摺疊與展開都顯示側邊欄：Duo 摺疊時也直接顯示右側側邊欄，展開後不再出現沒有欄的情況", "Duo shows the sidebar folded and unfolded: the Duo now shows the right-hand sidebar in folded form too, and no longer ends up with no bar at all after unfolding"],
+            ["乘车页搜索/取消双钮：乘车页的搜索按钮改成左右两个，左边搜索、右边红色的取消，点取消清空出发和到达", "乘車頁搜索/取消雙鈕：乘車頁的搜索按鈕改成左右兩個，左邊搜索、右邊紅色的取消，點取消清空出發和到達", "Search and Cancel buttons on the Ride page: the search button is now split into two — Search on the left and a red Cancel on the right that clears the origin and destination"],
+            ["线路图路线标记贴轨道走：线路图上的路线标记改成贴着轨道弯曲走，不再抄近道，换乘站的圆点也和外圈贴合", "線路圖路線標記貼軌道走：線路圖上的路線標記改成貼著軌道彎曲走，不再抄近道，換乘站的圓點也和外圈貼合", "Route marking follows the track: the route marking on the line map now follows the track's curves instead of cutting corners, and interchange dots sit flush with their outer ring"],
+        ]),
         ReleaseNote(version: "1.1.0 (26A15)", date: "2026-12-05", lines: [
             ["iPad 顶栏改为紧凑居中短胶囊：iPad 顶栏改成顶部居中的短胶囊，紧贴内容宽度，不再整宽拉满", "iPad 頂欄改為緊湊居中短膠囊：iPad 頂欄改成頂部居中的短膠囊，緊貼內容寬度，不再整寬拉滿", "iPad top bar is now a compact centered capsule: the iPad top bar is now a short capsule centered at the top, hugging its content instead of stretching full width"],
         ]),

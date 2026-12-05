@@ -2065,6 +2065,19 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         updateTabBarShadow() // 26H08: capsule shadow path follows the real frame.
     }
 
+    // Fold/unfold (and rotation) transitions: re-pick the bar
+    // when the transition completes. In the Duo's windowed mode
+    // the window size can stay put across a fold, so the
+    // size-change check in viewDidLayoutSubviews alone can
+    // leave a stale bar state (user 2026-12-05: unfolded
+    // showed no bar at all).
+    override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
+        super.viewWillTransition(to: size, with: coordinator)
+        coordinator.animate(alongsideTransition: nil) { [weak self] _ in
+            self?.updateSideBarLayout()
+        }
+    }
+
     // 26H08: page-matched backgrounds for the web view itself
     // (load + rubber-band overscroll at both ends). See the call
     // in viewDidLoad. underPageBackgroundColor is iOS 15+; the
@@ -7862,6 +7875,22 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
     // which never reaches the unfolded canvas — never latches and
     // keeps the bottom bar. iPad never gets the sidebar — it keeps
     // its top tab bar.
+    //
+    // Folded cold start (user 2026-12-05 16:59 screenshot): the
+    // latch above needs one unfolded sighting, so a fresh install
+    // (or cleared defaults) cold-started FOLDED showed the bottom
+    // bar. The folded form runs in a window that does NOT fill
+    // the screen — a system side strip (clock / battery) sits
+    // beside the app — and reserves a large trailing safe-area
+    // inset in portrait. Neither happens on a slab iPhone: its
+    // window always fills the screen (sorted-dimension compare,
+    // so rotation cannot false-fire) and its portrait side
+    // insets are 0. Either signal latches the device as a Duo,
+    // so the folded form shows the sidebar from the first
+    // launch; the unfolded sighting remains as the fallback.
+    // The window check needs the view in a window (bounds are
+    // placeholder-sized before that); the splash gate covers
+    // the first layout pass where the latch lands.
     func sideBarShouldShow() -> Bool {
         if UIDevice.current.userInterfaceIdiom != .phone { return false }
         let unfolded = (traitCollection.horizontalSizeClass == .regular && traitCollection.verticalSizeClass == .regular)
@@ -7870,7 +7899,25 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
             if !duoDeviceKnown { duoDeviceKnown = true }
             return true
         }
-        return duoDeviceKnown
+        if duoDeviceKnown { return true }
+        if view.window != nil {
+            let screen = view.window?.windowScene?.screen ?? UIScreen.main
+            let w = view.bounds.size, s = screen.bounds.size
+            let wMin = min(w.width, w.height), wMax = max(w.width, w.height)
+            let sMin = min(s.width, s.height), sMax = max(s.width, s.height)
+            if sMin - wMin > 8 || sMax - wMax > 8 {
+                duoDeviceKnown = true
+                return true
+            }
+            if w.height > w.width {
+                let systemRight = view.safeAreaInsets.right - additionalSafeAreaInsets.right
+                if systemRight > 40 {
+                    duoDeviceKnown = true
+                    return true
+                }
+            }
+        }
+        return false
     }
 
     // Switch between sidebar (wide iPhone) and bottom tab bar
@@ -7956,6 +8003,29 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarDelegat
         }
         applySideBarSafeAreaInset()
         sideBar.isHidden = !ownsEdge || splashShowing || whatsNewShowing
+        // Never bar-less on a tab root (user 2026-12-05 17:00:
+        // after unfolding, NEITHER bar showed). The visibility
+        // math above already ties the two bars together, so a
+        // bar-less root can only come from the sidebar losing
+        // z-order to a hosting view added after the last
+        // bringTabBarToFront, or from a stale pass across a
+        // fold/unfold transition. Keep the chosen sidebar
+        // frontmost whenever it is on, and as a final
+        // consistency net force the chosen bar back on if both
+        // ended up hidden outside an intended sub-page hide.
+        if !sideBar.isHidden {
+            view.bringSubviewToFront(sideBar)
+        }
+        if UIDevice.current.userInterfaceIdiom == .phone && !splashShowing && !whatsNewShowing
+            && !detailHidesBar && !settingsHidesBar && !searchHidesBar && !transferPickerHidesBar
+            && tabBar.isHidden && sideBar.isHidden {
+            if show {
+                sideBar.isHidden = false
+                view.bringSubviewToFront(sideBar)
+            } else {
+                tabBar.isHidden = false
+            }
+        }
         updateSideBarSelection()
         reportBarFrame()
     }

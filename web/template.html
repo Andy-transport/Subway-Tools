@@ -3238,7 +3238,7 @@
 						 tap-to-reveal-build behaviour. -->
 					<div class="more-card">
 						<div class="more-row"><span>{{ t('app.name') }}</span></div>
-						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.1.0 (26A15)' : '1.1.0'}) }}</span></div>
+						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.1.0 (26A16)' : '1.1.0'}) }}</span></div>
 					</div>
 					<div class="more-card">
 						<div class="more-row" @click="openAppearance"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_APPEARANCE__*/" alt=""><span>{{ t('more.appearance') }}</span><span class="more-chev">›</span></div>
@@ -3409,7 +3409,7 @@
 						<img class="more-about-icon" :src="appIconNow" alt="">
 						<div class="more-about-name">{{ t('app.name') }}</div>
 						<div class="more-about-tag">{{ t('more.about.desc') }}</div>
-						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.1.0 (26A15)' : '1.1.0'}) }}</div>
+						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.1.0 (26A16)' : '1.1.0'}) }}</div>
 					</div>
 					<div class="more-disclaimer">{{ t('more.about.disclaimer') }}</div>
 					<div class="more-card">
@@ -5419,6 +5419,11 @@ function titlePy(py) {
 						relSel: -1,
 						verFull: false,
 						releaseNotes: [
+							{ v: '1.1.0 (26A16)', date: '2026-12-05', lines: [
+							['Duo 折叠与展开都显示侧边栏：Duo 折叠时也直接显示右侧侧边栏，展开后不再出现没有栏的情况', 'Duo 摺疊與展開都顯示側邊欄：Duo 摺疊時也直接顯示右側側邊欄，展開後不再出現沒有欄的情況', 'Duo shows the sidebar folded and unfolded: the Duo now shows the right-hand sidebar in folded form too, and no longer ends up with no bar at all after unfolding'],
+							['乘车页搜索/取消双钮：乘车页的搜索按钮改成左右两个，左边搜索、右边红色的取消，点取消清空出发和到达', '乘車頁搜索/取消雙鈕：乘車頁的搜索按鈕改成左右兩個，左邊搜索、右邊紅色的取消，點取消清空出發和到達', 'Search and Cancel buttons on the Ride page: the search button is now split into two — Search on the left and a red Cancel on the right that clears the origin and destination'],
+							['线路图路线标记贴轨道走：线路图上的路线标记改成贴着轨道弯曲走，不再抄近道，换乘站的圆点也和外圈贴合', '線路圖路線標記貼軌道走：線路圖上的路線標記改成貼著軌道彎曲走，不再抄近道，換乘站的圓點也和外圈貼合', 'Route marking follows the track: the route marking on the line map now follows the track\'s curves instead of cutting corners, and interchange dots sit flush with their outer ring'],
+							] },
 							{ v: '1.1.0 (26A15)', date: '2026-12-05', lines: [
 							['iPad 顶栏改为紧凑居中短胶囊：iPad 顶栏改成顶部居中的短胶囊，紧贴内容宽度，不再整宽拉满', 'iPad 頂欄改為緊湊居中短膠囊：iPad 頂欄改成頂部居中的短膠囊，緊貼內容寬度，不再整寬拉滿', 'iPad top bar is now a compact centered capsule: the iPad top bar is now a short capsule centered at the top, hugging its content instead of stretching full width'],
 							] },
@@ -7816,13 +7821,241 @@ function titlePy(py) {
 						this.postMapJumpMode();
 						this.setTab('transfer');
 					},
+					// Track-geometry index for the route trace
+					// (user 2026-12-05: the trace cut straight
+					// station-to-station chords across bends —
+					// 雍和宫→东直门). Lazily built from the
+					// current #svg8 and cached per SVG node
+					// (same pattern as _nameBoxIndex). Every
+					// single-subpath <path> without arcs/close
+					// gets its absolute endpoints parsed
+					// (ancestor transforms accumulated; only
+					// identity / pure-translation transforms
+					// are accepted so the path's own `d` can
+					// be re-stroked verbatim, with a translate
+					// when needed). Paths landing on two
+					// stations index by station pair; all
+					// endpoints also form a point graph so a
+					// pair drawn as two paths meeting at a
+					// junction can be chained (<=3 edges,
+					// never through another station).
+					// Station marker circles are indexed too
+					// so route dots can cover the map's own
+					// marker (user 2026-12-05: the larger
+					// interchange marker ring showed around
+					// the route dot with a gap — 「圆点与边
+					// 框脱离」). Line maps only: the Beijing
+					// track map (MTR2) is transform-heavy
+					// fragments, so it keeps straight chords.
+					_trackGeomIndex() {
+						var svg = document.getElementById('svg8');
+						if (!svg) return null;
+						if (this._tgCache && this._tgCache.svg === svg) return this._tgCache;
+						var byName = {}, stList = [];
+						for (var i = 0; i < this.stations.length; i++) {
+							var st0 = this.stations[i];
+							if (st0 && st0.n && st0.x != null && st0.y != null) { byName[st0.n] = st0; stList.push(st0); }
+						}
+						var vbW = 1664;
+						try { var vb = svg.viewBox && svg.viewBox.baseVal; if (vb && vb.width) vbW = vb.width; } catch (e) {}
+						var tol = Math.max(2.5, Math.min(4, vbW * 0.002));
+						var ident = function() { return [1, 0, 0, 1, 0, 0]; };
+						var compose = function(B, A) {
+							return [
+								B[0] * A[0] + B[2] * A[1],
+								B[1] * A[0] + B[3] * A[1],
+								B[0] * A[2] + B[2] * A[3],
+								B[1] * A[2] + B[3] * A[3],
+								B[0] * A[4] + B[2] * A[5] + B[4],
+								B[1] * A[4] + B[3] * A[5] + B[5]
+							];
+						};
+						var parseTr = function(tr) {
+							var m = ident();
+							var re = /(translate|scale|rotate|matrix)\s*\(([^)]*)\)/g, mm;
+							while ((mm = re.exec(tr))) {
+								var args = mm[2].split(/[\s,]+/).filter(function(s) { return s !== ''; }).map(parseFloat);
+								var f = ident();
+								if (mm[1] === 'translate') { f[4] = args[0] || 0; f[5] = args[1] || 0; }
+								else if (mm[1] === 'scale') { f[0] = args[0] || 1; f[3] = (args.length > 1 ? args[1] : args[0]) || 1; }
+								else if (mm[1] === 'rotate') {
+									var rad = (args[0] || 0) * Math.PI / 180, co = Math.cos(rad), si = Math.sin(rad);
+									f = [co, si, -si, co, 0, 0];
+									if (args.length > 2) { var cx = args[1] || 0, cy = args[2] || 0; f[4] = cx - co * cx + si * cy; f[5] = cy - si * cx - co * cy; }
+								} else if (mm[1] === 'matrix' && args.length >= 6) { f = args.slice(0, 6); }
+								m = compose(m, f);
+							}
+							return m;
+						};
+						var accTr = function(el) {
+							var m = ident();
+							var own = el.getAttribute && el.getAttribute('transform');
+							if (own) m = parseTr(own);
+							var n = el.parentNode;
+							while (n && n !== svg) {
+								var cls = (n.getAttribute && n.getAttribute('class')) || '';
+								if (cls.indexOf('svg-pan-zoom_viewport') >= 0) break;
+								var tr2 = n.getAttribute && n.getAttribute('transform');
+								if (tr2) m = compose(parseTr(tr2), m);
+								n = n.parentNode;
+							}
+							return m;
+						};
+						var inOverlay = function(el) {
+							var n = el.parentNode;
+							while (n && n !== svg) {
+								if (n.id === 'metroRouteHl') return true;
+								n = n.parentNode;
+							}
+							return false;
+						};
+						var nearestSt = function(px, py) {
+							var best = null, bd = Infinity;
+							for (var j = 0; j < stList.length; j++) {
+								var dx = px - stList[j].x, dy = py - stList[j].y;
+								var dd = dx * dx + dy * dy;
+								if (dd < bd) { bd = dd; best = stList[j]; }
+							}
+							return (best && Math.sqrt(bd) <= tol) ? best : null;
+						};
+						var qk = function(px, py) { return Math.round(px * 2) / 2 + ',' + Math.round(py * 2) / 2; };
+						var parseEnds = function(d) {
+							var toks = d.match(/[A-Za-z]|-?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g);
+							if (!toks) return null;
+							var ti = 0, cmd = null, x = 0, y = 0, sx = 0, sy = 0, start = null, end = null, subs = 0;
+							var num = function() { return parseFloat(toks[ti++]); };
+							try {
+								while (ti < toks.length) {
+									if (/[A-Za-z]/.test(toks[ti])) {
+										cmd = toks[ti++];
+										if (cmd === 'Z' || cmd === 'z') { x = sx; y = sy; end = [x, y]; continue; }
+									}
+									if (!cmd) return null;
+									var rel = cmd === cmd.toLowerCase(), C = cmd.toUpperCase(), nx, ny;
+									if (C === 'M') {
+										nx = num(); ny = num();
+										if (rel) { nx += x; ny += y; }
+										x = nx; y = ny; sx = x; sy = y; subs++;
+										if (!start) start = [x, y];
+										end = [x, y];
+										cmd = rel ? 'l' : 'L';
+									} else if (C === 'L') {
+										nx = num(); ny = num();
+										if (rel) { nx += x; ny += y; }
+										x = nx; y = ny; end = [x, y];
+									} else if (C === 'H') {
+										nx = num(); x = rel ? x + nx : nx; end = [x, y];
+									} else if (C === 'V') {
+										ny = num(); y = rel ? y + ny : ny; end = [x, y];
+									} else if (C === 'C') {
+										num(); num(); num(); num(); nx = num(); ny = num();
+										if (rel) { nx += x; ny += y; }
+										x = nx; y = ny; end = [x, y];
+									} else if (C === 'S' || C === 'Q') {
+										num(); num(); nx = num(); ny = num();
+										if (rel) { nx += x; ny += y; }
+										x = nx; y = ny; end = [x, y];
+									} else if (C === 'T') {
+										nx = num(); ny = num();
+										if (rel) { nx += x; ny += y; }
+										x = nx; y = ny; end = [x, y];
+									} else {
+										return null;
+									}
+								}
+							} catch (e) { return null; }
+							if (!start || subs !== 1) return null;
+							if (!isFinite(start[0]) || !isFinite(start[1]) || !isFinite(end[0]) || !isFinite(end[1])) return null;
+							return [start[0], start[1], end[0], end[1]];
+						};
+						var pair = {}, graph = {}, marker = {}, seenD = {};
+						var paths = svg.querySelectorAll('path');
+						for (var pi = 0; pi < paths.length; pi++) {
+							var pel = paths[pi];
+							if (inOverlay(pel)) continue;
+							var d = pel.getAttribute && pel.getAttribute('d');
+							if (!d || seenD[d]) continue;
+							seenD[d] = true;
+							if (/[AaZz]/.test(d)) continue;
+							var ends = parseEnds(d);
+							if (!ends) continue;
+							var m = accTr(pel);
+							if (Math.abs(m[0] - 1) > 1e-9 || Math.abs(m[1]) > 1e-9 || Math.abs(m[2]) > 1e-9 || Math.abs(m[3] - 1) > 1e-9) continue;
+							var p0x = ends[0] + m[4], p0y = ends[1] + m[5], p1x = ends[2] + m[4], p1y = ends[3] + m[5];
+							if (p0x === p1x && p0y === p1y) continue;
+							var tr = (m[4] || m[5]) ? ('translate(' + m[4] + ' ' + m[5] + ')') : null;
+							var s0 = nearestSt(p0x, p0y), s1 = nearestSt(p1x, p1y);
+							if (s0 && s1 && s0.n !== s1.n) {
+								var key = s0.n < s1.n ? (s0.n + '|' + s1.n) : (s1.n + '|' + s0.n);
+								if (!pair[key]) pair[key] = { d: d, tr: tr };
+							}
+							var n0 = s0 ? qk(s0.x, s0.y) : qk(p0x, p0y);
+							var n1 = s1 ? qk(s1.x, s1.y) : qk(p1x, p1y);
+							if (n0 === n1) continue;
+							var edge = { d: d, tr: tr };
+							(graph[n0] = graph[n0] || []).push({ to: n1, e: edge });
+							(graph[n1] = graph[n1] || []).push({ to: n0, e: edge });
+						}
+						var circles = svg.querySelectorAll('circle');
+						for (var ci = 0; ci < circles.length; ci++) {
+							var cel = circles[ci];
+							if (inOverlay(cel)) continue;
+							var cm = accTr(cel);
+							if (Math.abs(cm[0] - 1) > 1e-9 || Math.abs(cm[1]) > 1e-9 || Math.abs(cm[2]) > 1e-9 || Math.abs(cm[3] - 1) > 1e-9) continue;
+							var cr = parseFloat(cel.getAttribute('r'));
+							if (!(cr > 0)) continue;
+							var csw = parseFloat(cel.getAttribute('stroke-width'));
+							if (!(csw > 0)) csw = 1;
+							var cstroke = cel.getAttribute('stroke');
+							var outer = cr + ((cstroke && cstroke !== 'none') ? csw / 2 : 0);
+							var ccx = (parseFloat(cel.getAttribute('cx')) || 0) + cm[4];
+							var ccy = (parseFloat(cel.getAttribute('cy')) || 0) + cm[5];
+							var cst = nearestSt(ccx, ccy);
+							if (cst && (!marker[cst.n] || outer > marker[cst.n])) marker[cst.n] = outer;
+						}
+						var stPts = {};
+						for (var sn in byName) stPts[qk(byName[sn].x, byName[sn].y)] = true;
+						this._tgCache = { svg: svg, pair: pair, graph: graph, marker: marker, stPts: stPts, byName: byName, qk: qk };
+						return this._tgCache;
+					},
+					// Track geometry for one adjacent station
+					// pair: the direct path, or a <=3-edge chain
+					// through junction points (never through
+					// another station). Null → straight chord.
+					_trackPathFor(idx, aName, bName) {
+						if (!idx) return null;
+						var key = aName < bName ? (aName + '|' + bName) : (bName + '|' + aName);
+						if (idx.pair[key]) return [idx.pair[key]];
+						var A = idx.byName[aName], B = idx.byName[bName];
+						if (!A || !B) return null;
+						var start = idx.qk(A.x, A.y), goal = idx.qk(B.x, B.y);
+						var queue = [{ node: start, path: [] }];
+						var visited = {};
+						visited[start] = true;
+						while (queue.length) {
+							var cur = queue.shift();
+							if (cur.path.length >= 3) continue;
+							var adj = idx.graph[cur.node] || [];
+							for (var i = 0; i < adj.length; i++) {
+								var nx = adj[i].to;
+								var np = cur.path.concat([adj[i].e]);
+								if (nx === goal) return np;
+								if (visited[nx] || idx.stPts[nx]) continue;
+								visited[nx] = true;
+								queue.push({ node: nx, path: np });
+							}
+						}
+						return null;
+					},
 					// Route trace for the detail→map jump (user
 					// 2026-12-02), extended the same day to the
 					// active trip: while in jump mode OR while a
 					// trip is running, mark the whole current
 					// route on the line-map SVG —
-					// per-segment official-colour polyline over a
-					// white halo, route stations as ringed dots
+					// per-segment official-colour stroke over a
+					// white halo (following the map's own track
+					// geometry where available, user 2026-12-05),
+					// route stations as ringed dots
 					// (origin/destination larger), walk segments
 					// dashed. The SVG has no per-station elements,
 					// so the trace is an overlay <g> built from
@@ -7882,6 +8115,33 @@ function titlePy(py) {
 							var g = document.createElementNS(NS, 'g');
 							g.setAttribute('id', 'metroRouteHl');
 							g.setAttribute('pointer-events', 'none');
+							// Track geometry (line maps only): each
+							// adjacent pair re-strokes the map's own
+							// track path; pairs without one fall
+							// back to a straight chord (user
+							// 2026-12-05). Virtual (walk) segments
+							// stay dashed chords.
+							var tg = isTrack ? null : this._trackGeomIndex();
+							var haloCol = this.darkNow ? '#ffffff' : '#888888';
+							var mkStroke = function(e, stroke, w, opacity, dash) {
+								var el;
+								if (e.line) {
+									el = document.createElementNS(NS, 'polyline');
+									el.setAttribute('points', e.line);
+								} else {
+									el = document.createElementNS(NS, 'path');
+									el.setAttribute('d', e.d);
+									if (e.tr) el.setAttribute('transform', e.tr);
+								}
+								el.setAttribute('fill', 'none');
+								el.setAttribute('stroke', stroke);
+								if (opacity) el.setAttribute('stroke-opacity', opacity);
+								el.setAttribute('stroke-width', w);
+								el.setAttribute('stroke-linecap', 'round');
+								el.setAttribute('stroke-linejoin', 'round');
+								if (dash) el.setAttribute('stroke-dasharray', dash);
+								return el;
+							};
 							var names = R.stations;
 							var idx = 0;
 							var dots = [];
@@ -7898,28 +8158,26 @@ function titlePy(py) {
 								idx = Math.max(idx, j - 1);
 								var col = '#' + (seg.color || '888888');
 								if (pts.length >= 2) {
-									var d = pts.map(function(p) { return p.x + ',' + p.y; }).join(' ');
-									var halo = document.createElementNS(NS, 'polyline');
-									halo.setAttribute('points', d);
-									halo.setAttribute('fill', 'none');
-									// Halo frame: grey in light mode (same
-									// grey as the dot rings), white in dark
-									// mode (user 2026-12-04).
-									halo.setAttribute('stroke', this.darkNow ? '#ffffff' : '#888888');
-									halo.setAttribute('stroke-opacity', '0.9');
-									halo.setAttribute('stroke-width', haloW);
-									halo.setAttribute('stroke-linecap', 'round');
-									halo.setAttribute('stroke-linejoin', 'round');
-									g.appendChild(halo);
-									var pl = document.createElementNS(NS, 'polyline');
-									pl.setAttribute('points', d);
-									pl.setAttribute('fill', 'none');
-									pl.setAttribute('stroke', col);
-									pl.setAttribute('stroke-width', lineW);
-									pl.setAttribute('stroke-linecap', 'round');
-									pl.setAttribute('stroke-linejoin', 'round');
-									if (seg.virtual) pl.setAttribute('stroke-dasharray', (lineW * 1.6) + ' ' + (lineW * 1.2));
-									g.appendChild(pl);
+									var edges = [];
+									if (seg.virtual) {
+										edges.push({ line: pts.map(function(p) { return p.x + ',' + p.y; }).join(' ') });
+									} else {
+										for (var pi2 = 0; pi2 + 1 < pts.length; pi2++) {
+											var found = this._trackPathFor(tg, pts[pi2].n, pts[pi2 + 1].n);
+											if (found) { for (var fi = 0; fi < found.length; fi++) edges.push(found[fi]); }
+											else edges.push({ line: pts[pi2].x + ',' + pts[pi2].y + ' ' + pts[pi2 + 1].x + ',' + pts[pi2 + 1].y });
+										}
+									}
+									// All halos first, then all coloured
+									// strokes, so a later edge's halo
+									// can't paint over an earlier
+									// edge's colour at the joints.
+									// Halo frame: grey in light mode
+									// (same grey as the dot rings),
+									// white in dark mode (user
+									// 2026-12-04).
+									for (var ei = 0; ei < edges.length; ei++) g.appendChild(mkStroke(edges[ei], haloCol, haloW, '0.9', null));
+									for (var ej = 0; ej < edges.length; ej++) g.appendChild(mkStroke(edges[ej], col, lineW, null, seg.virtual ? (lineW * 1.6) + ' ' + (lineW * 1.2) : null));
 								}
 								for (var k = 0; k < pts.length; k++) dots.push({ st: pts[k], color: col });
 							}
@@ -7940,13 +8198,28 @@ function titlePy(py) {
 							var lightRing = '#888888';
 							for (var ui = 0; ui < uniq.length; ui++) {
 								var isEnd = (ui === 0 || ui === uniq.length - 1);
+								var dsw = isEnd ? dotSW * 1.5 : dotSW;
+								var dr = isEnd ? endR : dotR;
+								// Cover the map's own station marker
+								// (user 2026-12-05): interchange
+								// markers are bigger than the route
+								// dot, so their ring showed around
+								// it with a gap. Grow the dot so
+								// its outer edge just covers the
+								// marker — same centre (station
+								// x/y), no detached ring.
+								var mk = tg && tg.marker[uniq[ui].st.n];
+								if (mk) {
+									var need = mk + Math.max(0.3, dotSW * 0.2);
+									if (need > dr + dsw / 2) dr = need - dsw / 2;
+								}
 								var c = document.createElementNS(NS, 'circle');
 								c.setAttribute('cx', uniq[ui].st.x);
 								c.setAttribute('cy', uniq[ui].st.y);
-								c.setAttribute('r', isEnd ? endR : dotR);
+								c.setAttribute('r', dr);
 								c.setAttribute('fill', dotFill);
 								c.setAttribute('stroke', this.darkNow ? uniq[ui].color : lightRing);
-								c.setAttribute('stroke-width', isEnd ? dotSW * 1.5 : dotSW);
+								c.setAttribute('stroke-width', dsw);
 								g.appendChild(c);
 							}
 							var vp = svg.querySelector('.svg-pan-zoom_viewport') || svg;
