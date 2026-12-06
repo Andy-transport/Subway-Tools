@@ -1939,12 +1939,12 @@ struct SubwayToolsShortcuts: AppShortcutsProvider {
             shortTitle: "查询末班车",
             systemImageName: "clock.fill"
         )
-        AppShortcut(
-            intent: LastTrainAlertIntent(),
-            phrases: ["用城轨通末班车通知", "城轨通末班车通知", "\(.applicationName)末班车通知", "用城轨通为\(\.$station)开启末班车通知", "为\(\.$station)开启末班车通知", "\(.applicationName)为\(\.$station)末班车通知", "末班车通知"],
-            shortTitle: "末班车通知",
-            systemImageName: "bell"
-        )
+        // 末班车通知 (LastTrainAlertIntent) deliberately has NO
+        // AppShortcut entry: the system caps App Shortcuts at 10
+        // and the user picked this one to drop (2026-12-06,
+        // build #272 failed with 11). The intent itself stays —
+        // the in-app 末班车通知 switch and shortcuts built by
+        // hand in the Shortcuts app keep working.
         AppShortcut(
             intent: NextTrainArrivalIntent(),
             phrases: ["城轨通列车还有多久到站", "用城轨通查列车还有多久到站", "\(.applicationName)列车还有多久到站", "列车还有多久到站"],

@@ -2196,7 +2196,7 @@ struct SiriView: View {
     /// City engine for the armed-alert line badge (same
     /// NativeCityDataCache load as FlowView); nil until loaded.
     @State private var engine: TransferEngine?
-    private let shortcutIDs = ["openApp", "firstTrain", "lastTrain", "lastTrainAlert", "nextTrainArrival", "planRoute",
+    private let shortcutIDs = ["openApp", "firstTrain", "lastTrain", "nextTrainArrival", "planRoute",
                                "planViaRoute", "nearestStation", "timetable", "lineMap", "diagram"]
     // iCloud shortcut links (user-provided 2026-11-29). Rows listed here open
     // the link in the Shortcuts app; the rest keep the donate/editor flow.
@@ -2206,7 +2206,6 @@ struct SiriView: View {
         "openApp": "https://www.icloud.com/shortcuts/75791ed0b4d3496f864643527cbb98fe",
         "firstTrain": "https://www.icloud.com/shortcuts/44042f220c974388b3e8220d9c18c13f",
         "lastTrain": "https://www.icloud.com/shortcuts/b80d284f6a6a45868b500a2f9c0e1ac4",
-        "lastTrainAlert": "https://www.icloud.com/shortcuts/eb763857e6e440c6815e7cfedbca9530",
         "nextTrainArrival": "https://www.icloud.com/shortcuts/2f53116bd0504aca81122396b94c8350",
         "planRoute": "https://www.icloud.com/shortcuts/14f826c227b849a8bcb20e2369b064f0",
         "timetable": "https://www.icloud.com/shortcuts/6dd132381c5c4a1d8b4d60896b7fd89e",
@@ -2328,7 +2327,7 @@ struct SiriView: View {
 struct SiriHelpView: View {
     @EnvironmentObject var store: SettingsStore
     // Same order as the shortcut list on SiriView.
-    private let shortcutIDs = ["openApp", "firstTrain", "lastTrain", "lastTrainAlert", "nextTrainArrival", "planRoute",
+    private let shortcutIDs = ["openApp", "firstTrain", "lastTrain", "nextTrainArrival", "planRoute",
                                "planViaRoute", "nearestStation", "timetable", "lineMap", "diagram"]
 
     var body: some View {
