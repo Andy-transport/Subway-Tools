@@ -3069,10 +3069,12 @@ struct RouteDetailView: View {
                                 i: Int, leg: AnchoredLeg) -> some View {
         let seg = r.segments[i]
         let legs = store.anchoredLegsFor(r)
-        var ready = Int(e.svcContext(for: e.departBase()).svcMin)
-        if let prev = legs.last(where: { $0.segIndex < i }), let pt = prev.train {
-            ready = pt.arriveMin + leg.walkMin
-        }
+        let ready: Int = {
+            if let prev = legs.last(where: { $0.segIndex < i }), let pt = prev.train {
+                return pt.arriveMin + leg.walkMin
+            }
+            return Int(e.svcContext(for: e.departBase()).svcMin)
+        }()
         if let got = e.anchoredDeps(seg, nextStation: nextStationOf(r, segIndex: i),
                                      now: e.departBase()) {
             let byHour = Dictionary(grouping: got.deps, by: { ($0.min % 1440) / 60 })
