@@ -1588,6 +1588,16 @@ struct TransferHomeView: View {
                 }
                 .frame(minHeight: 32, alignment: .topLeading)
             }
+            // Finite width for the name+badge column so the badge
+            // flow layout measures at the width it will actually
+            // be placed at (2026-12-06: with an unspecified
+            // proposal from the HStack ideal pass, three badges
+            // measured as one row but placed wrapped into two,
+            // and the second row — 首都机场线 at 东直门 — drew
+            // outside the card onto the search button). The
+            // Spacer below still keeps its 44pt minimum for the
+            // swap button clearance.
+            .frame(maxWidth: .infinity, alignment: .leading)
             Spacer(minLength: 44)
         }
         .padding(.horizontal, 14)

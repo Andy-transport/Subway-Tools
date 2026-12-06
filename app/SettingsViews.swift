@@ -3,6 +3,7 @@ import PhotosUI
 import UIKit
 import WebKit
 import SafariServices
+import LinkPresentation
 
 // MARK: - Native Settings pages (SDK 27.2 Apple UI, SwiftUI) — 26H08 sync
 //
@@ -1012,7 +1013,14 @@ struct RankingView: View {
 
 struct FlowView: View {
     @EnvironmentObject var store: SettingsStore
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @StateObject private var flow = FlowStore()
+    /// 截长图 (2026-12-06): rendered long image awaiting the
+    /// share sheet; failure surfaces as an alert, never silent.
+    @State private var flowSharePayload: FlowLongSharePayload?
+    @State private var flowShareFailed = false
+    @State private var flowRendering = false
     // Line badges in the 昨日各线客流 list need the city's line
     // colours/names — same TransferEngine the timetable/search
     // tabs build from NativeCityDataCache.
@@ -1021,8 +1029,72 @@ struct FlowView: View {
     var body: some View {
         List {
             if let entry = flow.city(for: store.city) {
-                let f = entry.city
-                Section {
+                flowSections(entry)
+            }
+            Section {
+                Text(store.t("flow.note")).font(.footnote).foregroundColor(.secondary)
+            }
+        }
+        .navigationTitle(store.t("more.flow"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                // 截长图 (2026-12-06): same icon-only glass circle
+                // as the refresh button beside it.
+                Button(action: { shareFlowLongImage() }) {
+                    if flowRendering {
+                        ProgressView()
+                    } else {
+                        Image(systemName: "square.and.arrow.up")
+                            .font(.body.weight(.semibold))
+                    }
+                }
+                .disabled(flowRendering || flow.city(for: store.city) == nil)
+                .accessibilityLabel(store.t("flow.shareLong"))
+            }
+            ToolbarItem(placement: .navigationBarTrailing) {
+                // Icon-only (2026-12-01 fix): the text label rendered
+                // as an oversized glass capsule sitting above the
+                // back button and clipped by the status bar. An
+                // icon item gets the same glass circle as the back
+                // button, at the same nav-bar height (same pattern
+                // as the route-detail walk button).
+                Button(action: { flow.refreshDaily() }) {
+                    if flow.refreshing {
+                        ProgressView()
+                    } else {
+                        Image(systemName: "arrow.clockwise")
+                            .font(.body.weight(.semibold))
+                    }
+                }
+                .disabled(flow.refreshing)
+                .accessibilityLabel(store.t("flow.refresh"))
+            }
+        }
+        .sheet(item: $flowSharePayload) { payload in
+            FlowLongActivityView(items: payload.items, subject: payload.subject)
+        }
+        .alert(store.t("flow.shareFailed"), isPresented: $flowShareFailed) {
+            Button(store.t("native.done")) {}
+        }
+        .onAppear {
+            flow.refreshDaily()
+            NativeCityDataCache.shared.load(store.city) { data in
+                if let data = data {
+                    engine = TransferEngine(data: data, lang: store.effectiveLanguage)
+                }
+            }
+        }
+    }
+
+    /// All flow sections for one city — shared verbatim between
+    /// the on-screen List and the 截长图 export render, so the
+    /// long image always carries exactly what the page shows
+    /// （昨日客流/昨日各线/日均/本周平均/本周各线/走势图/全年/
+    /// 单日最高/各线日均/最繁忙车站）.
+    @ViewBuilder private func flowSections(_ entry: (city: FlowCity, rank: Int)) -> some View {
+        let f = entry.city
+        Section {
                     HStack(spacing: 12) {
                         CityLogoImage(imageName: SettingsData.cities.first(where: { $0.key == f.key })?.logoImageName ?? "BeijingLogo")
                         VStack(alignment: .leading, spacing: 2) {
@@ -1046,12 +1118,23 @@ struct FlowView: View {
                     .padding(.vertical, 2)
                 }
                 Section {
-                    flowKV(store.t("flow.daily"), store.t("flow.wanDay", vars: ["n": flowNum(f.dailyAvgWan)]),
-                           sub: f.dailyAvgPeriod ?? "", derived: f.dailyAvgDerived == true)
+                    // 昨日线网客流在最前 (2026-12-06): yesterday's
+                    // network total first, then its per-line bars,
+                    // then the daily average and week average.
                     if let d = flow.daily[f.key] {
                         flowKV(store.t("flow.yesterday"), store.t("flow.wanDay", vars: ["n": flowNum(d.dailyWan)]),
                                sub: d.date ?? "")
                     }
+                    if let d = flow.daily[f.key], let dlines = d.lines, !dlines.isEmpty {
+                        Text(store.t("flow.yesterdayLines")).font(.subheadline).foregroundColor(.secondary)
+                        let dmax = dlines.compactMap(\.dailyWan).max() ?? 0
+                        ForEach(dlines, id: \.line) { ln in
+                            flowBarRow(name: ln.line, value: ln.dailyWan, maxValue: dmax,
+                                       valueText: store.t("flow.wan", vars: ["n": flowNum(ln.dailyWan)]))
+                        }
+                    }
+                    flowKV(store.t("flow.daily"), store.t("flow.wanDay", vars: ["n": flowNum(f.dailyAvgWan)]),
+                           sub: f.dailyAvgPeriod ?? "", derived: f.dailyAvgDerived == true)
                     // 本周平均客流 (2026-12-06): average of this
                     // week's history entries (Monday → latest data
                     // day). History is appended daily by the
@@ -1094,14 +1177,6 @@ struct FlowView: View {
                             Text(store.t("flow.weekAvgPending")).font(.footnote).foregroundColor(.secondary)
                         }
                     }
-                    if let d = flow.daily[f.key], let dlines = d.lines, !dlines.isEmpty {
-                        Text(store.t("flow.yesterdayLines")).font(.subheadline).foregroundColor(.secondary)
-                        let dmax = dlines.compactMap(\.dailyWan).max() ?? 0
-                        ForEach(dlines, id: \.line) { ln in
-                            flowBarRow(name: ln.line, value: ln.dailyWan, maxValue: dmax,
-                                       valueText: store.t("flow.wan", vars: ["n": flowNum(ln.dailyWan)]))
-                        }
-                    }
                     if let yi = f.annualYi {
                         flowKV(store.t("flow.annual"), store.t("flow.yi", vars: ["n": flowNum(yi)]),
                                sub: f.annualYear.map(String.init) ?? "")
@@ -1134,38 +1209,92 @@ struct FlowView: View {
                     }
                 }
             }
-            Section {
-                Text(store.t("flow.note")).font(.footnote).foregroundColor(.secondary)
-            }
+
+    /// 截长图 (user 2026-12-06): render every flow section at
+    /// full height into one long image and open the system
+    /// share sheet （保存图像 to Photos included). Same
+    /// mechanism as the Notes result share: measured offscreen,
+    /// sliced + stitched when tall, scale 3 unless the pixel
+    /// caps pull it down. Failure shows an alert — never a
+    /// silent dead tap.
+    @MainActor
+    private func shareFlowLongImage() {
+        guard let entry = flow.city(for: store.city) else { return }
+        flowRendering = true
+        defer { flowRendering = false }
+        let exportView = VStack(alignment: .leading, spacing: 14) {
+            flowSections(entry)
+            Text(store.t("flow.note")).font(.footnote).foregroundColor(.secondary)
         }
-        .navigationTitle(store.t("more.flow"))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
-                // Icon-only (2026-12-01 fix): the text label rendered
-                // as an oversized glass capsule sitting above the
-                // back button and clipped by the status bar. An
-                // icon item gets the same glass circle as the back
-                // button, at the same nav-bar height (same pattern
-                // as the route-detail walk button).
-                Button(action: { flow.refreshDaily() }) {
-                    if flow.refreshing {
-                        ProgressView()
-                    } else {
-                        Image(systemName: "arrow.clockwise")
-                            .font(.body.weight(.semibold))
-                    }
-                }
-                .disabled(flow.refreshing)
-                .accessibilityLabel(store.t("flow.refresh"))
-            }
+        .padding(16)
+        .frame(width: 390)
+        .background(Color(.systemBackground))
+        .environmentObject(store)
+        .environment(\.colorScheme, colorScheme)
+        .environment(\.dynamicTypeSize, dynamicTypeSize)
+        let cityName = SettingsData.cityName(entry.city.key, lang: store.effectiveLanguage)
+        let title = cityName + " " + store.t("more.flow")
+        if let image = renderFlowLongImage(exportView, width: 390) {
+            flowSharePayload = FlowLongSharePayload(
+                items: [FlowLongImageItemSource(image: image, title: title)],
+                subject: title + ".png")
+        } else {
+            flowShareFailed = true
         }
-        .onAppear {
-            flow.refreshDaily()
-            NativeCityDataCache.shared.load(store.city) { data in
-                if let data = data {
-                    engine = TransferEngine(data: data, lang: store.effectiveLanguage)
-                }
+    }
+
+    /// Long-image renderer copied from NotesView's
+    /// renderLongResultImage (measured height, slice + stitch
+    /// over 1200pt, scale 3 capped by 16000px height / 16MP).
+    @MainActor
+    private func renderFlowLongImage(_ exportView: some View, width: CGFloat) -> UIImage? {
+        let host = UIHostingController(rootView: exportView)
+        let fitting = host.sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude))
+        let totalHeight = ceil(fitting.height)
+        guard totalHeight > 0, totalHeight.isFinite else {
+            let r = ImageRenderer(content: exportView)
+            r.proposedSize = ProposedViewSize(width: width, height: nil)
+            r.scale = 3
+            if let img = r.uiImage { return img }
+            let r1 = ImageRenderer(content: exportView)
+            r1.proposedSize = ProposedViewSize(width: width, height: nil)
+            r1.scale = 2
+            return r1.uiImage
+        }
+        let byHeight = 16000.0 / totalHeight
+        let byPixels = (16_000_000.0 / (width * totalHeight)).squareRoot()
+        let renderScale = max(min(3.0, byHeight, byPixels), 0.25)
+        if totalHeight <= 1200 {
+            let r = ImageRenderer(content: exportView)
+            r.proposedSize = ProposedViewSize(width: width, height: totalHeight)
+            r.scale = renderScale
+            if let img = r.uiImage { return img }
+        }
+        let sliceHeight: CGFloat = 1000
+        var slices: [(y: CGFloat, image: UIImage)] = []
+        var y: CGFloat = 0
+        while y < totalHeight {
+            let h = min(sliceHeight, totalHeight - y)
+            let sliceView = exportView
+                .frame(width: width, height: totalHeight, alignment: .top)
+                .offset(y: -y)
+                .frame(width: width, height: h, alignment: .top)
+                .clipped()
+            let r = ImageRenderer(content: sliceView)
+            r.proposedSize = ProposedViewSize(width: width, height: h)
+            r.scale = renderScale
+            guard let img = r.uiImage else { return nil }
+            slices.append((y, img))
+            y += h
+        }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = renderScale
+        format.opaque = true
+        let canvas = UIGraphicsImageRenderer(
+            size: CGSize(width: width, height: totalHeight), format: format)
+        return canvas.image { _ in
+            for s in slices {
+                s.image.draw(at: CGPoint(x: 0, y: s.y))
             }
         }
     }
@@ -3024,3 +3153,60 @@ struct WechatGroupShareSheet: UIViewControllerRepresentable {
 
     func updateUIViewController(_ vc: UIActivityViewController, context: Context) {}
 }
+/// 截长图 share payload (客流 page, 2026-12-06) — mirrors
+/// NotesView's NotesSharePayload/NotesImageItemSource (those
+/// are private to NotesView.swift): the image rides as an
+/// activity item source so the sheet previews the image
+/// itself and offers 保存图像 (NSPhotoLibraryAddUsageDescription
+/// already in Info.plist).
+private struct FlowLongSharePayload: Identifiable {
+    let id = UUID()
+    let items: [Any]
+    let subject: String
+}
+
+private final class FlowLongImageItemSource: NSObject, UIActivityItemSource {
+    private let image: UIImage
+    private let title: String
+
+    init(image: UIImage, title: String) {
+        self.image = image
+        self.title = title
+        super.init()
+    }
+
+    func activityViewControllerPlaceholderItem(_ activityViewController: UIActivityViewController) -> Any {
+        image
+    }
+
+    func activityViewController(_ activityViewController: UIActivityViewController, itemForActivityType activityType: UIActivity.ActivityType?) -> Any? {
+        image
+    }
+
+    func activityViewControllerLinkMetadata(_ activityViewController: UIActivityViewController) -> LPLinkMetadata? {
+        let metadata = LPLinkMetadata()
+        metadata.title = title
+        metadata.imageProvider = NSItemProvider(object: image)
+        return metadata
+    }
+}
+
+private struct FlowLongActivityView: UIViewControllerRepresentable {
+    let items: [Any]
+    let subject: String
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        let vc = UIActivityViewController(activityItems: items, applicationActivities: nil)
+        vc.setValue(subject, forKey: "subject")
+        return vc
+    }
+
+    func updateUIViewController(_ vc: UIActivityViewController, context: Context) {
+        if let pop = vc.popoverPresentationController, pop.sourceView == nil {
+            pop.sourceView = vc.view
+            pop.sourceRect = CGRect(x: vc.view.bounds.midX, y: vc.view.bounds.midY, width: 0, height: 0)
+            pop.permittedArrowDirections = []
+        }
+    }
+}
+

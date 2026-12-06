@@ -76,6 +76,8 @@ enum SettingsStrings {
         "flow.peak": ["单日最高", "單日最高", "Single-day record"],
         "flow.refresh": ["刷新", "刷新", "Refresh"],
         "flow.refreshing": ["刷新中…", "刷新中…", "Refreshing…"],
+        "flow.shareFailed": ["生成长图失败，请重试", "生成長圖失敗，請重試", "Failed to create the long image. Please try again."],
+        "flow.shareLong": ["截长图", "截長圖", "Long screenshot"],
         "flow.stations": ["客流较大车站", "客流較大車站", "Busiest stations"],
         "flow.wan": ["{n} 万人次", "{n} 萬人次", "{n}×10k rides"],
         "flow.wanDay": ["{n} 万人次/日", "{n} 萬人次/日", "{n}×10k rides/day"],
