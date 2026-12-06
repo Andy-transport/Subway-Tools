@@ -50,6 +50,12 @@ final class TransferStore: ObservableObject {
     @Published var fromLineKey: String? { didSet { engine?.fromLineKey = fromLineKey; refreshServiceGate() } }
     @Published var toLineKey: String? { didSet { engine?.toLineKey = toLineKey; refreshServiceGate() } }
     @Published var suggestFor: TransferField?
+    // Via stations for the 规划途径车站 deep link (2026-12-06):
+    // ordered station names the route must pass through between
+    // from and to (Notes chain semantics). Set only by
+    // applyDeepLinkRoute; any manual endpoint edit clears it, so
+    // a hand-typed search is always point-to-point.
+    @Published var viaStations: [String] = []
 
     // Search conditions (web departTime/searchDate/arriveTarget/pendingCond/payMethod)
     @Published var departTime: String? { didSet { engine?.departTime = departTime; refreshServiceGate() } }
@@ -175,6 +181,7 @@ final class TransferStore: ObservableObject {
         fromStation = nil; toStation = nil
         fromQuery = ""; toQuery = ""
         fromLineKey = nil; toLineKey = nil
+        viaStations = []
         routeList = []; routeResult = nil; routeResultIdx = -1; routeError = ""
         detailOpen = false
         cityPickerOpen = false
@@ -294,6 +301,7 @@ final class TransferStore: ObservableObject {
     // MARK: Field actions (web onQueryInput/clearStation/clearLine/pinLine/swapStations)
 
     func onQueryInput(_ which: TransferField) {
+        viaStations = []
         switch which {
         case .from:
             if fromQuery.isEmpty || (fromStation != nil && fromQuery != fromStation!.n) {
@@ -310,6 +318,7 @@ final class TransferStore: ObservableObject {
     }
 
     func clearStation(_ which: TransferField) {
+        viaStations = []
         switch which {
         case .from: fromStation = nil; fromQuery = ""; fromLineKey = nil
         case .to: toStation = nil; toQuery = ""; toLineKey = nil
@@ -323,6 +332,7 @@ final class TransferStore: ObservableObject {
     /// untouched state. routeResult=nil also clears the line-map
     /// selected-route marking via its didSet.
     func clearInputsAndResults() {
+        viaStations = []
         fromStation = nil; toStation = nil
         fromQuery = ""; toQuery = ""
         fromLineKey = nil; toLineKey = nil
@@ -366,6 +376,7 @@ final class TransferStore: ObservableObject {
     }
 
     func swapStations() {
+        viaStations = []
         let st = fromStation; fromStation = toStation; toStation = st
         let q = fromQuery; fromQuery = toQuery; toQuery = q
         let ln = fromLineKey; fromLineKey = toLineKey; toLineKey = ln
@@ -396,6 +407,7 @@ final class TransferStore: ObservableObject {
     }
 
     func pickSuggest(_ sug: TransferEngine.Suggestion, lineKey: String?) {
+        viaStations = []
         guard let e = engine else { return }
         let which = suggestFor == .from ? TransferField.from : .to
         if which == .from {
@@ -416,6 +428,7 @@ final class TransferStore: ObservableObject {
     }
 
     func pickNearby(_ item: TransferEngine.NearbyItem) {
+        viaStations = []
         fromStation = item.st
         fromQuery = item.st.n
         fromLineKey = nil
@@ -439,6 +452,14 @@ final class TransferStore: ObservableObject {
     func refreshServiceGate() {
         guard let e = engine, dataReady,
               let fs = fromStation, let ts = toStation, fs.n != ts.n else {
+            if noServiceBlocked { noServiceBlocked = false }
+            serviceGateKey = ""
+            return
+        }
+        // Via chains (规划途径车站 deep link) run their own
+        // per-leg operating-hours check in doViaSearch; the
+        // direct-route gate must not block them.
+        if !viaStations.isEmpty {
             if noServiceBlocked { noServiceBlocked = false }
             serviceGateKey = ""
             return
@@ -474,6 +495,14 @@ final class TransferStore: ObservableObject {
             routeError = t("tr.err.same")
             return
         }
+        // 规划途径车站 deep link: plan leg by leg through the
+        // via stations (Notes chain semantics) and show the
+        // merged route as the single result.
+        if !viaStations.isEmpty {
+            saveSearchHistory()
+            doViaSearch(e, chain: [fs.n] + viaStations + [ts.n])
+            return
+        }
         if noServiceBlocked {
             routeError = t("tr.op.noService")
             return
@@ -490,6 +519,93 @@ final class TransferStore: ObservableObject {
         pushEndpointsToWeb()
         if arriveTarget != nil, applyArriveTarget() { doSearch(); return }
         if pendingCond != nil, applyFirstLast() { doSearch(); return }
+    }
+
+    /// Via-chain search (规划途径车站， 2026-12-06): plan leg by
+    /// leg in chain order — each leg departs when the previous
+    /// arrives and takes the NEAREST rideable route (fewest
+    /// minutes, then fewest transfers, then shortest km), the
+    /// same picking as NotesStore.searchTrip — then merge into
+    /// one RouteOption shown as the single result. A leg with
+    /// no route at all fails with tr.err.noroute; routes exist
+    /// but none is running at that leg's departure time fails
+    /// with 不在运营时间 (the strict gate), never invented times.
+    private func doViaSearch(_ e: TransferEngine, chain rawChain: [String]) {
+        var chain: [String] = []
+        for n in rawChain where chain.last != n { chain.append(n) }
+        guard chain.count >= 2 else {
+            routeError = t("tr.err.same")
+            return
+        }
+        // Every via must resolve in this city; an unresolvable
+        // name fails the whole chain instead of being silently
+        // dropped (the route MUST pass through each named
+        // station).
+        for n in chain where e.resolveStation(n) == nil {
+            routeError = t("tr.err.noroute")
+            return
+        }
+        func nearer(_ a: RouteOption, _ b: RouteOption) -> Bool {
+            if a.minutes != b.minutes { return a.minutes < b.minutes }
+            if a.transfers != b.transfers { return a.transfers < b.transfers }
+            return (a.km ?? .greatestFiniteMagnitude) < (b.km ?? .greatestFiniteMagnitude)
+        }
+        let savedDepart = e.departTime
+        var legs: [RouteOption] = []
+        var depart: String? = savedDepart
+        for i in 0..<(chain.count - 1) {
+            e.departTime = depart
+            let list = e.findRoutes(fromName: chain[i], toName: chain[i + 1])
+            guard let leg = list.filter({ e.routeOperableStrict($0) }).min(by: nearer) else {
+                e.departTime = savedDepart
+                routeError = list.isEmpty ? t("tr.err.noroute") : t("tr.op.noService")
+                return
+            }
+            legs.append(leg)
+            depart = leg.arrive
+        }
+        e.departTime = savedDepart
+        let merged = Self.mergeLegs(legs)
+        routeList = [merged]
+        routeResult = merged
+        routeResultIdx = 0
+        pushEndpointsToWeb()
+    }
+
+    /// Merge leg routes into one (mirrors NotesStore.merge):
+    /// segments concatenated, minutes/stops summed, a via where
+    /// the line changes counts as a transfer, fare/km summed
+    /// only when every leg has one.
+    private static func mergeLegs(_ legs: [RouteOption]) -> RouteOption {
+        var m = RouteOption()
+        m.segments = legs.flatMap { $0.segments }
+        m.minutes = legs.reduce(0) { $0 + $1.minutes }
+        m.stops = legs.reduce(0) { $0 + $1.stops }
+        var transfers = legs.reduce(0) { $0 + $1.transfers }
+        for i in 1..<legs.count {
+            if let a = legs[i - 1].segments.last, let b = legs[i].segments.first,
+               a.line != b.line {
+                transfers += 1
+            }
+        }
+        m.transfers = transfers
+        if legs.allSatisfy({ $0.fare != nil }) {
+            m.fare = legs.reduce(0) { $0 + ($1.fare ?? 0) }
+        }
+        if legs.allSatisfy({ $0.km != nil }) {
+            m.km = legs.reduce(0.0) { $0 + ($1.km ?? 0) }
+        }
+        m.depart = legs.first?.depart ?? ""
+        m.arrive = legs.last?.arrive ?? ""
+        var stations: [String] = []
+        for leg in legs {
+            for s in leg.stations where stations.last != s {
+                stations.append(s)
+            }
+        }
+        m.stations = stations
+        m.hasVirtual = legs.contains { $0.hasVirtual }
+        return m
     }
 
     func applySearchConditions(_ c: [String: Any]) {
@@ -829,7 +945,7 @@ final class TransferStore: ObservableObject {
 
     // MARK: Deep link (subwaymotion://route)
 
-    func applyDeepLinkRoute(from: String, to: String) {
+    func applyDeepLinkRoute(from: String, to: String, vias: [String] = []) {
         if !from.isEmpty {
             fromQuery = from
             onQueryInput(.from)
@@ -838,6 +954,9 @@ final class TransferStore: ObservableObject {
             toQuery = to
             onQueryInput(.to)
         }
+        // Set AFTER onQueryInput (which clears vias on manual
+        // edits) so the deep link's chain survives into doSearch.
+        viaStations = vias
         guard !from.isEmpty, !to.isEmpty, let e = engine else { return }
         if e.resolveStation(from) != nil, e.resolveStation(to) != nil {
             doSearch()

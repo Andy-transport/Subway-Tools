@@ -73,6 +73,7 @@ enum SubwayShortcutID: String, CaseIterable {
     case lastTrainAlert
     case nextTrainArrival
     case planRoute
+    case planViaRoute
     case nearestStation
     case timetable
     case lineMap
@@ -88,6 +89,7 @@ enum SubwayShortcutID: String, CaseIterable {
         case .lastTrainAlert: return LastTrainAlertIntent()
         case .nextTrainArrival: return NextTrainArrivalIntent()
         case .planRoute: return PlanRouteIntent()
+        case .planViaRoute: return PlanViaRouteIntent()
         case .nearestStation: return NearestStationIntent()
         case .timetable: return TimetableIntent()
         case .lineMap: return OpenLineMapIntent()
@@ -105,6 +107,7 @@ enum SubwayShortcutID: String, CaseIterable {
         case .lastTrainAlert: return "末班车通知"
         case .nextTrainArrival: return "列车还有多久到站"
         case .planRoute: return "规划路线"
+        case .planViaRoute: return "规划途径车站"
         case .nearestStation: return "最近的车站"
         case .timetable: return "查看时刻表"
         case .lineMap: return "打开线路图"
@@ -1744,6 +1747,48 @@ struct PlanRouteIntent: AppIntent {
     }
 }
 
+// 规划途径车站 (user 2026-12-06): plan a route that passes
+// through the named stations in order — 起始站 → 途径站… →
+// 终到站， same station-chain semantics as the Notes editor.
+// The user names all three in ONE utterance ("从A途径B到C");
+// Siri does not proactively ask for the destination — a
+// missing parameter falls back to the requestValueDialog
+// questions, same as the other intents. The deep link reuses
+// host "route" with a "via" query item (station names joined
+// by →, the Notes chain separator); the transfer store plans
+// leg by leg and merges, exactly like Notes.
+struct PlanViaRouteIntent: AppIntent {
+    static var title: LocalizedStringResource = "规划途径车站"
+    static var description = IntentDescription("规划一条依次经过指定车站的地铁路线")
+
+    @available(iOS 26.0, *)
+    static let supportedModes: IntentModes = .foreground
+    static var openAppWhenRun: Bool = true
+
+    @Parameter(title: "出发站", requestValueDialog: "从哪个站出发？")
+    var from: StationEntity
+
+    @Parameter(title: "途径站", requestValueDialog: "途径哪个站？")
+    var vias: [StationEntity]
+
+    @Parameter(title: "到达站", requestValueDialog: "到达哪个站？")
+    var to: StationEntity
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("从\(\.$from)途径\(\.$vias)到\(\.$to)规划路线")
+    }
+
+    func perform() async throws -> some IntentResult {
+        var query = ["from": from.name, "to": to.name]
+        let viaNames = vias.map { $0.name }.filter { !$0.isEmpty }
+        if !viaNames.isEmpty {
+            query["via"] = viaNames.joined(separator: "→")
+        }
+        SubwayDeepLink.open(SubwayDeepLink.url(host: "route", query: query))
+        return .result()
+    }
+}
+
 struct NearestStationIntent: AppIntent {
     static var title: LocalizedStringResource = "最近的车站"
     static var description = IntentDescription("用定位和城轨通内置的车站坐标，直接报出离你最近的车站和距离")
@@ -1918,6 +1963,18 @@ struct SubwayToolsShortcuts: AppShortcutsProvider {
             phrases: ["用城轨通从\(\.$from)出发到达\(\.$to)", "城轨通从\(\.$from)出发到达\(\.$to)", "\(.applicationName)从\(\.$from)出发到达\(\.$to)", "从\(\.$from)出发到达\(\.$to)", "\(.applicationName)从\(\.$from)到\(\.$to)", "从\(\.$from)到\(\.$to)怎么走", "用 \(.applicationName) 规划路线", "用城轨通规划路线", "规划路线"],
             shortTitle: "规划路线",
             systemImageName: "arrow.triangle.2.circlepath"
+        )
+        AppShortcut(
+            intent: PlanViaRouteIntent(),
+            // One-utterance forms first (user 2026-12-06 "应该是我
+            // 问Siri"): the user names 起始站、途径站、终到站 in a
+            // single ask ("从A途径B到C") and all three parameters
+            // fill at once — Siri does not proactively ask for
+            // the destination. The bare trigger forms fall back
+            // to the requestValueDialog questions.
+            phrases: ["用城轨通从\(\.$from)途径\(\.$vias)到\(\.$to)", "城轨通从\(\.$from)途径\(\.$vias)到\(\.$to)", "\(.applicationName)从\(\.$from)途径\(\.$vias)到\(\.$to)", "从\(\.$from)途径\(\.$vias)到\(\.$to)怎么走", "用城轨通规划途径车站", "城轨通规划途径车站", "\(.applicationName)规划途径车站", "规划途径车站"],
+            shortTitle: "规划途径车站",
+            systemImageName: "arrow.triangle.branch"
         )
         AppShortcut(
             intent: NearestStationIntent(),

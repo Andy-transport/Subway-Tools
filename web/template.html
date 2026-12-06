@@ -3315,7 +3315,6 @@
 					<div class="more-section">{{ t('more.general') }}</div>
 					<div class="more-card">
 						<div class="more-row" @click="clearCache"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_CLEARCACHE__*/" alt=""><span>{{ t('more.cache') }}</span><span class="more-row-value" v-if="cacheCleared">{{ t('more.cache.cleared') }}</span><span class="more-chev">›</span></div>
-						<div class="more-row" @click="openTest"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_MORETOOLS__*/" alt=""><span>{{ t('more.moreTools') }}<span class="beta-badge">BETA</span></span><span class="more-chev">›</span></div>
 					</div>
 					<div class="more-up-note">{{ t('more.cache.note') }}</div>
 					<div class="more-card">
@@ -4056,6 +4055,8 @@ var I18N = {
   'siri.lastTrain.p': ['城轨通查询东四十条末班车', '城軌通查詢東四十條末班車', '城轨通, last train at Dongsi Shitiao'],
   'siri.planRoute': ['规划路线', '規劃路線', 'Plan Route'],
   'siri.planRoute.p': ['城轨通从西直门到东直门', '城軌通從西直門到東直門', '城轨通, from Xizhimen to Dongzhimen'],
+  'siri.planViaRoute': ['规划途径车站', '規劃途經車站', 'Plan Via Stations'],
+  'siri.planViaRoute.p': ['城轨通从西直门途径东四十条到国贸', '城軌通從西直門途經東四十條到國貿', '城轨通, from Xizhimen via Dongsishitiao to Guomao'],
   'siri.nearestStation': ['最近的车站', '最近的車站', 'Nearest Station'],
   'siri.nearestStation.p': ['最近的地铁站', '最近的地鐵站', 'Nearest metro station'],
   'siri.timetable': ['查看时刻表', '查看時刻表', 'Timetable'],
@@ -6124,7 +6125,7 @@ function titlePy(py) {
 					profileNameDraft: '', profileAvatarDraft: '', logoutArm: false,
 					showTrainSub: false, trainQuery: '', trainItems: [],
 					showAppearanceSub: false,
-					showGeneralSub: false, showTestSub: false, testTool: '', showReservedSub: false, reservedQuery: '', showCommonCitySub: false, showSiriSub: false, showPrivacySub: false, showAgreementSub: false, showSdkSub: false, showDataSourcesSub: false, showCopyrightSub: false, nowTs: Date.now(), siriShortcuts: [{id: 'openApp'}, {id: 'firstTrain'}, {id: 'lastTrain'}, {id: 'planRoute'}, {id: 'nearestStation'}, {id: 'timetable'}, {id: 'lineMap'}, {id: 'diagram'}], cacheCleared: false,
+					showGeneralSub: false, showTestSub: false, testTool: '', showReservedSub: false, reservedQuery: '', showCommonCitySub: false, showSiriSub: false, showPrivacySub: false, showAgreementSub: false, showSdkSub: false, showDataSourcesSub: false, showCopyrightSub: false, nowTs: Date.now(), siriShortcuts: [{id: 'openApp'}, {id: 'firstTrain'}, {id: 'lastTrain'}, {id: 'planRoute'}, {id: 'planViaRoute'}, {id: 'nearestStation'}, {id: 'timetable'}, {id: 'lineMap'}, {id: 'diagram'}], cacheCleared: false,
 						lastTab: 'transfer',
 
 						sideMenu: [{

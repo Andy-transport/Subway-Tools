@@ -525,13 +525,6 @@ struct GeneralView: View {
                         Image(systemName: "chevron.right").font(.footnote).foregroundColor(.secondary)
                     }
                 }
-                NavigationLink(value: SettingsRoute.toolbox) {
-                    HStack(spacing: 12) {
-                        SetIcon(name: "SetIconMoreTools")
-                        Text(store.t("more.moreTools")).foregroundColor(.primary)
-                        BetaBadge()
-                    }
-                }
             } footer: {
                 Text(store.t("more.cache.note")).font(.footnote)
             }
@@ -2204,7 +2197,7 @@ struct SiriView: View {
     /// NativeCityDataCache load as FlowView); nil until loaded.
     @State private var engine: TransferEngine?
     private let shortcutIDs = ["openApp", "firstTrain", "lastTrain", "lastTrainAlert", "nextTrainArrival", "planRoute",
-                               "nearestStation", "timetable", "lineMap", "diagram"]
+                               "planViaRoute", "nearestStation", "timetable", "lineMap", "diagram"]
     // iCloud shortcut links (user-provided 2026-11-29). Rows listed here open
     // the link in the Shortcuts app; the rest keep the donate/editor flow.
     // Note: firstTrain intentionally shares openApp's link and lineMap shares
@@ -2336,7 +2329,7 @@ struct SiriHelpView: View {
     @EnvironmentObject var store: SettingsStore
     // Same order as the shortcut list on SiriView.
     private let shortcutIDs = ["openApp", "firstTrain", "lastTrain", "lastTrainAlert", "nextTrainArrival", "planRoute",
-                               "nearestStation", "timetable", "lineMap", "diagram"]
+                               "planViaRoute", "nearestStation", "timetable", "lineMap", "diagram"]
 
     var body: some View {
         List {
