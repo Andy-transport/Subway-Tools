@@ -725,6 +725,7 @@ struct BriefingSeed: Decodable { let items: [BriefingItem]; let updated: String?
 final class BriefingStore: ObservableObject {
     @Published var items: [BriefingItem] = []
     @Published var updated: String = ""
+    @Published var refreshing: Bool = false
     private let refreshURL = URL(string: "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@main/web/briefing.json")!
 
     init() {
@@ -748,9 +749,19 @@ final class BriefingStore: ObservableObject {
     }
 
     /// Same refresh as the web (template.html refreshBriefing): fetch,
-    /// replace, cache. Offline keeps the seed/cached copy.
+    /// replace, cache. Offline keeps the seed/cached copy. Cache bypass
+    /// + in-flight flag mirror FlowStore.refreshDaily (web uses
+    /// cache:'no-cache'), so the briefing page's refresh button always
+    /// pulls the live file and can't be double-tapped; on failure the
+    /// old content stays and the button re-enables (no error UI, same
+    /// as before).
     func refresh() {
-        URLSession.shared.dataTask(with: refreshURL) { [weak self] data, response, _ in
+        guard !refreshing else { return }
+        refreshing = true
+        var req = URLRequest(url: refreshURL)
+        req.cachePolicy = .reloadIgnoringLocalCacheData
+        URLSession.shared.dataTask(with: req) { [weak self] data, response, _ in
+            DispatchQueue.main.async { self?.refreshing = false }
             guard let data = data, (response as? HTTPURLResponse)?.statusCode == 200,
                   let seed = try? JSONDecoder().decode(BriefingSeed.self, from: data), !seed.items.isEmpty else { return }
             DispatchQueue.main.async {

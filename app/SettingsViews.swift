@@ -1206,6 +1206,24 @@ struct BriefingView: View {
         }
         .navigationTitle(store.t("more.briefing"))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                // Same icon-only glass circle as FlowView's refresh
+                // button (and the back button): re-pull briefing.json
+                // bypassing cache; spins + disables while in flight.
+                // Reuses the existing flow.refresh label — no new key.
+                Button(action: { briefing.refresh() }) {
+                    if briefing.refreshing {
+                        ProgressView()
+                    } else {
+                        Image(systemName: "arrow.clockwise")
+                            .font(.body.weight(.semibold))
+                    }
+                }
+                .disabled(briefing.refreshing)
+                .accessibilityLabel(store.t("flow.refresh"))
+            }
+        }
         .onAppear { briefing.refresh() }
     }
 }

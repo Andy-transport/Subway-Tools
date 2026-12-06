@@ -26,6 +26,17 @@ protocol NotesBridge: AnyObject {
     /// the user stays on the Notes page and sees the trace
     /// when they go to the map themselves).
     func notesSyncRouteToMap(_ route: RouteOption)
+    /// Tap on the 合计 card (user 2026-12-06 「点合计卡片跳
+    /// 地图看全程」): sync the merged route to the map
+    /// trace and switch to the map tab, so the whole
+    /// planned route shows there （线路图/配线图 via the
+    /// web selected trace, 地图 via the real-map route
+    /// fallback — the same selected channel as
+    /// notesSyncRouteToMap, no jump mode).
+    func notesOpenRouteOnMap(_ route: RouteOption)
+    /// Clear the Notes route from the map trace (a synced
+    /// re-plan came back with no result).
+    func notesClearRouteOnMap()
 }
 
 struct NoteChain: Codable, Identifiable, Equatable {
@@ -629,6 +640,7 @@ final class NotesStore: ObservableObject {
         errorText = ""
         guard let names = validatedNames() else {
             result = nil
+            if syncToMap { bridge?.notesClearRouteOnMap() }
             return
         }
         func nearer(_ a: RouteOption, _ b: RouteOption) -> Bool {
@@ -685,6 +697,7 @@ final class NotesStore: ObservableObject {
                                   ["a": e.stNameStr(names[i]), "b": e.stNameStr(names[i + 1])])
                 }
                 result = nil
+                if syncToMap { bridge?.notesClearRouteOnMap() }
                 return
             }
             legs.append(leg)
@@ -778,7 +791,19 @@ final class NotesStore: ObservableObject {
         } else {
             legPins[leg] = lineKey
         }
-        searchTrip()
+        // Re-plan synced: the map trace follows the leg's
+        // newly picked line (user 2026-12-06: after
+        // jumping to the map from the 合计 card, changing
+        // a leg's line updates the trace).
+        searchTrip(syncToMap: true)
+    }
+
+    /// 合计 card tap (user 2026-12-06): show the whole
+    /// planned route on the map pages. No result → no
+    /// jump.
+    func openResultOnMap() {
+        guard let r = result else { return }
+        bridge?.notesOpenRouteOnMap(r.merged)
     }
 }
 
@@ -1118,7 +1143,8 @@ struct NotesRootView: View {
                             .foregroundColor(.red)
                     }
                     if let result = store.result, let e = store.engine {
-                        resultSection(result, e)
+                        resultSection(result, e,
+                                      onTotalTap: { store.openResultOnMap() })
                     }
                 } else {
                     HStack {
@@ -1304,28 +1330,43 @@ struct NotesRootView: View {
     /// results render in one pass at the measured height,
     /// tall ones render in horizontal slices (each well
     /// inside bitmap limits) and are stitched into a single
-    /// tall image. The scale still drops when the pixel
-    /// height would pass the 12000px cap, so the whole
+    /// tall image. The scale still drops when the bitmap
+    /// would pass the pixel caps below, so the whole
     /// result always fits in one image.
+    ///
+    /// Sharpness (user 2026-12-06 「保存图片怎么这么糊」):
+    /// the render scale used to cap at 2 (780px wide on the
+    /// 390pt export width) and dropped further on tall
+    /// results, so text looked soft on 3x screens. The
+    /// desired scale is now 3 (1170px wide); the caps only
+    /// pull it down for very tall chains: pixel height
+    /// ≤ 16000px and total pixels ≤ 16MP (≈64MB RGBA for
+    /// the stitched canvas, slices of similar total size
+    /// held alongside — kept well inside foreground memory
+    /// limits so rendering can't fail from memory pressure).
     @MainActor
     private func renderLongResultImage(_ exportView: some View, width: CGFloat) -> UIImage? {
         let host = UIHostingController(rootView: exportView)
         let fitting = host.sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude))
         let totalHeight = ceil(fitting.height)
         guard totalHeight > 0, totalHeight.isFinite else {
-            // Measurement failed: old single-pass behaviour.
+            // Measurement failed: old single-pass behaviour,
+            // sharpest first (3, then 2 as the safe retry).
             let r = ImageRenderer(content: exportView)
             r.proposedSize = ProposedViewSize(width: width, height: nil)
-            r.scale = 2
+            r.scale = 3
             if let img = r.uiImage { return img }
             let r1 = ImageRenderer(content: exportView)
             r1.proposedSize = ProposedViewSize(width: width, height: nil)
-            r1.scale = 1
+            r1.scale = 2
             return r1.uiImage
         }
-        // Full scale 2 unless the pixel height would pass the
-        // 12000px bitmap cap (existing strategy).
-        let renderScale = max(min(2.0, 12000.0 / totalHeight), 0.25)
+        // Desired scale 3, pulled down only by the pixel caps
+        // (height ≤ 16000px, total ≤ 16MP — see doc comment),
+        // floor 0.25 so an extreme chain still renders.
+        let byHeight = 16000.0 / totalHeight
+        let byPixels = (16_000_000.0 / (width * totalHeight)).squareRoot()
+        let renderScale = max(min(3.0, byHeight, byPixels), 0.25)
         // Short result: single pass at the measured height.
         if totalHeight <= 1200 {
             let r = ImageRenderer(content: exportView)
@@ -2008,8 +2049,13 @@ struct NotesRootView: View {
         return s
     }
 
+    /// onTotalTap: tap on the 合计 card → map pages with
+    /// the whole route traced (user 2026-12-06). Nil in
+    /// the offscreen image export, where the card is
+    /// render-only.
     @ViewBuilder
-    private func resultSection(_ result: NotePlanResult, _ e: TransferEngine) -> some View {
+    private func resultSection(_ result: NotePlanResult, _ e: TransferEngine,
+                               onTotalTap: (() -> Void)? = nil) -> some View {
         let m = result.merged
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
@@ -2030,6 +2076,8 @@ struct NotesRootView: View {
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .modifier(TransferSolidCard())
+        .contentShape(Rectangle())
+        .onTapGesture { onTotalTap?() }
 
         ForEach(Array(result.legs.enumerated()), id: \.offset) { i, leg in
             legCard(index: i, leg: leg,

@@ -154,6 +154,34 @@ extension MapViewController: NotesBridge {
         realMapStore?.syncRoute()
     }
 
+    /// 合计 card tap (user 2026-12-06 「点合计卡片跳地图
+    /// 看全程」): sync the merged route on the selected
+    /// channel, then switch to the map tab. The web
+    /// setTab('map') redraws the selected trace on
+    /// 线路图/配线图 (track-contour marking included);
+    /// with 地图 mode remembered, setWebTab raises the
+    /// real map, whose route fallback is this same
+    /// merged route. No jump mode — the trace keeps the
+    /// selected channel's existing cancel/clear rules.
+    func notesOpenRouteOnMap(_ route: RouteOption) {
+        notesSyncRouteToMap(route)
+        if let idx = tabKeys.firstIndex(of: "map") {
+            syncTabSelection(idx)
+            setWebTab(index: idx)
+        }
+    }
+
+    /// A synced re-plan came back empty: drop the Notes
+    /// route from the trace (same null the Transfer
+    /// selected sync sends when it has no route). The
+    /// real map re-reads its fallback chain, so a trip /
+    /// transfer route still outranks the cleared Notes
+    /// route there.
+    func notesClearRouteOnMap() {
+        webView.evaluateJavaScript("window.metroApp && window.metroApp.setSelectedRoute(null)", completionHandler: nil)
+        realMapStore?.syncRoute()
+    }
+
     /// Route → web trace JSON (station sequence + segments,
     /// same shape as the web routeResult; mirrors the
     /// Transfer hosting helper).

@@ -146,6 +146,9 @@ enum SettingsData {
             ["十城出入口：上海、广州、深圳、成都、重庆、南京、武汉、杭州、西安、天津十座城市的车站卡加上出入口和服务设施", "十城出入口：上海、廣州、深圳、成都、重慶、南京、武漢、杭州、西安、天津十座城市的車站卡加上出入口和服務設施", "Exits in ten more cities: station cards in Shanghai, Guangzhou, Shenzhen, Chengdu, Chongqing, Nanjing, Wuhan, Hangzhou, Xi’an and Tianjin now show exits and facilities"],
             ["关于页入口：关于页加上 QQ 群、小红书、抖音和微信公众号入口，点了跳对应 App 或复制号码", "關於頁入口：關於頁加上 QQ 群、小紅書、抖音和微信公眾號入口，點了跳對應 App 或複製號碼", "About-page links: the About page adds QQ group, Xiaohongshu, Douyin and WeChat Official Account entries — tap to open the app or copy the ID"],
             ["快捷指令：规划途径车站改名规划完整行程，途径站可以连着说多个、到达站最后说；末班车通知快捷指令链接补回 Siri 页", "快捷指令：規劃途徑車站改名規劃完整行程，途徑站可以連著說多個、到達站最後說；末班車通知快捷指令鏈接補回 Siri 頁", "Shortcuts: Plan Via Stations is renamed Plan Full Trip — name several via stations in a row and the destination last; the last-train notification shortcut link is back on the Siri page"],
+            ["备忘录地图看全程：备忘录结果页点合计卡片，直接跳到地图页面把全程规划路线标出来", "備忘錄地圖看全程：備忘錄結果頁點合計卡片，直接跳到地圖頁面把全程規劃路線標出來", "Notes route on the map: tap the summary card on a Notes result to jump to the map pages with the whole planned route marked"],
+            ["保存图片更清晰：备忘录保存图片的分辨率提高，放大看文字和徽章不再糊", "保存圖片更清晰：備忘錄保存圖片的解像度提高，放大看文字和徽章不再糊", "Sharper saved images: Notes results saved as images now render at higher resolution, so text and badges stay crisp when zoomed in"],
+            ["轨道视野：信息简报改名轨道视野，右上角加刷新按钮，点了重新拉最新简报", "軌道視野：資訊簡報改名軌道視野，右上角加刷新按鈕，點了重新拉最新簡報", "Rail Vision: the information briefing is renamed Rail Vision and gains a refresh button at the top right to fetch the latest briefing"],
         ]),
         ReleaseNote(version: "1.0.0 (26A21)", date: "2026-12-06", lines: [
             ["备忘录结果页整理：备忘录结果页去掉底部的箭头钮，换乘图标改成小灰块，编辑页可以从左边缘右滑返回画廊", "備忘錄結果頁整理：備忘錄結果頁去掉底部的箭頭鈕，換乘圖標改成小灰塊，編輯頁可以從左邊緣右滑返回畫廊", "Notes result page tidied: the Notes result page drops its bottom arrow button, the transfer icon becomes a small grey block, and the editor can now swipe back from the left edge"],
