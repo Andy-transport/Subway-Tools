@@ -97,6 +97,8 @@ enum SettingsRoute: Hashable {
     case cgoDesigner(kind: CGoDesignerKind)
     case cgoDesignerDoc(id: String)
     case reserved
+    case notice
+    case fareTip
 }
 
 struct SettingsRootView: View {
@@ -159,6 +161,8 @@ struct SettingsRootView: View {
                             CGoStudioHomeView()
                         }
                     case .reserved: ReservedView()
+                    case .notice: NoticeView()
+                    case .fareTip: FareTipView()
                     }
                 }
         }

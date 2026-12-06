@@ -410,7 +410,7 @@ final class SettingsStore: ObservableObject {
     }
 
     func setBjMapType(_ type: String) {
-        let t = (type == "line") ? "line" : "track"
+        let t = (type == "line" || type == "plan") ? type : "track"
         bjMapType = t
         UserDefaults.standard.set(t, forKey: "metro-bj-maptype")
         // Write the web's localStorage too, then run its picker so an
@@ -419,6 +419,18 @@ final class SettingsStore: ObservableObject {
             "try{window.localStorage.setItem('metro-bj-maptype','\(t)')}catch(e){};" +
             "window.metroApp && window.metroApp.pickBjMapType && window.metroApp.pickBjMapType('\(t)')",
             completion: nil)
+    }
+
+    /// 规划线网图 (2026-12-06, user): switch Beijing to the
+    /// 'plan' map type (web downloads beijing/map-plan.svg on
+    /// first use and caches it), land on the map tab, close
+    /// Settings. View-only in the web (no station layer).
+    func openPlanMap() {
+        setBjMapType("plan")
+        bridge?.settingsEvaluateJS(
+            "window.metroApp && window.metroApp.setTab && window.metroApp.setTab('map')",
+            completion: nil)
+        bridge?.settingsCitySwitched() // dismisses Settings
     }
 
     func setShowRouteStructButton(_ on: Bool) {

@@ -1,3 +1,13 @@
+/*
+ * Modified file notice (Apache License 2.0, Section 4b):
+ * This file was modified from the original @centralgo/cgo-ui dist/cgo-ui.js:
+ * the trailing ES-module `export{...}` statement was removed so the file can
+ * run as a classic script in an offline WKWebView. No other changes were made.
+ * Original work: CGoUI (@centralgo/cgo-ui), Copyright (c) 2026 Central Go Team,
+ * licensed under the Apache License, Version 2.0 (see LICENSE in this folder).
+ * This file also contains Lit (Copyright Google LLC, BSD-3-Clause);
+ * its license notices are retained in the file below.
+ */
 var s2=Object.defineProperty;var c2=(o,e,t)=>e in o?s2(o,e,{enumerable:!0,configurable:!0,writable:!0,value:t}):o[e]=t;var f=(o,e,t)=>c2(o,typeof e!="symbol"?e+"":e,t);/**
  * @license
  * Copyright 2019 Google LLC

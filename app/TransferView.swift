@@ -1584,6 +1584,13 @@ struct TransferHomeView: View {
                         // wrapped 大兴机场线 badge drew outside the
                         // card onto the search button).
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        // Still overflowed on device (2026-12-06
+                        // evening, 东直门 首都机场线）: force the
+                        // ideal height for the proposed width so
+                        // the stack's first (unspecified-width)
+                        // measure pass cannot lock in a one-row
+                        // height while placement wraps to two.
+                        .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .frame(minHeight: 32, alignment: .topLeading)

@@ -411,6 +411,24 @@ struct GeneralView: View {
 
     var body: some View {
         List {
+            // Download switches first (user 2026-12-06:
+            // 这两个放最上面）.
+            Section {
+                HStack(spacing: 12) {
+                    SetIcon(name: "SetIconCellular")
+                    Toggle(store.t("more.cellularDl"), isOn: Binding(
+                        get: { store.allowCellular },
+                        set: { store.setAllowCellular($0) }
+                    ))
+                }
+                HStack(spacing: 12) {
+                    SetIcon(name: "SetIconWifi")
+                    Toggle(store.t("more.wifiDl"), isOn: Binding(
+                        get: { store.allowWifi },
+                        set: { store.setAllowWifi($0) }
+                    ))
+                }
+            }
             Section {
                 HStack { Text(store.t("app.name")) }
                 HStack {
@@ -457,6 +475,50 @@ struct GeneralView: View {
                     HStack(spacing: 12) {
                         SetIcon(name: "SetIconSpeedometer")
                         Text(store.t("speed.title")).foregroundColor(.primary)
+                    }
+                }
+                // 设计工具 (2026-12-06, user): offline MainSign
+                // package entry moved out of the Toolbox to here
+                // (Settings home stays one screen); BETA badge
+                // kept. Icon is the user's blue wrench/train
+                // artwork (seticon-test, cut out 2026-12-06).
+                NavigationLink(value: SettingsRoute.tool(tool: .vitool)) {
+                    HStack(spacing: 12) {
+                        SetIcon(name: "SetIconTest")
+                        Text(store.t("more.test")).foregroundColor(.primary)
+                        BetaBadge()
+                    }
+                }
+                // 规划线网图 (2026-12-06, user): Beijing 2026-end
+                // planning map (RMP export incl. Line 22 etc.).
+                // Tap downloads the SVG (web 'plan' map type,
+                // cached) and previews it on the line-map page —
+                // view only: unopened stations never enter the
+                // system (no search/routing/memo). BETA badge.
+                Button(action: { store.openPlanMap() }) {
+                    HStack(spacing: 12) {
+                        SetIcon(name: "SetIconPlanMap")
+                        Text(store.t("more.planmap")).foregroundColor(.primary)
+                        BetaBadge()
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.footnote).foregroundColor(.secondary)
+                    }
+                }
+                // 信息通知 (2026-12-06, user): service notices
+                // list (same service-alerts.json as the timetable
+                // cards), pull-to-refresh.
+                NavigationLink(value: SettingsRoute.notice) {
+                    HStack(spacing: 12) {
+                        SetIcon(name: "SetIconNotice")
+                        Text(store.t("more.notice")).foregroundColor(.primary)
+                    }
+                }
+                // 票价提示 (2026-12-06, user): per-city fare
+                // rules; follows the current city.
+                NavigationLink(value: SettingsRoute.fareTip) {
+                    HStack(spacing: 12) {
+                        SetIcon(name: "SetIconFareTip")
+                        Text(store.t("more.faretip")).foregroundColor(.primary)
                     }
                 }
                 // Last-train notification switch: on = an alert is
@@ -545,22 +607,6 @@ struct GeneralView: View {
                 }
             } footer: {
                 Text(store.t("more.cache.note")).font(.footnote)
-            }
-            Section {
-                HStack(spacing: 12) {
-                    SetIcon(name: "SetIconCellular")
-                    Toggle(store.t("more.cellularDl"), isOn: Binding(
-                        get: { store.allowCellular },
-                        set: { store.setAllowCellular($0) }
-                    ))
-                }
-                HStack(spacing: 12) {
-                    SetIcon(name: "SetIconWifi")
-                    Toggle(store.t("more.wifiDl"), isOn: Binding(
-                        get: { store.allowWifi },
-                        set: { store.setAllowWifi($0) }
-                    ))
-                }
             }
         }
         .navigationTitle(store.t("more.general"))
@@ -1915,13 +1961,8 @@ struct ToolboxView: View {
         // Entry password gate removed (user 2026-12-03): tapping
         // 工具箱 opens the tool list directly.
         List {
-            NavigationLink(value: SettingsRoute.tool(tool: .vitool)) {
-                HStack(spacing: 12) {
-                    SetIcon(name: "SetIconTest")
-                    Text(store.t("more.test")).foregroundColor(.primary)
-                    BetaBadge()
-                }
-            }
+            // 设计工具 moved to the General page (user
+            // 2026-12-06: 不放工具箱了，直接放通用）.
             NavigationLink(value: SettingsRoute.tool(tool: .rmp)) {
                 HStack(spacing: 12) {
                     SetIcon(name: "SetIconRmp")
@@ -2862,7 +2903,10 @@ struct AboutView: View {
     /// 「都放到这个里面」) — About keeps only these three rows.
     private var secondaryRows: some View {
         VStack(spacing: 0) {
-            hairline
+            // No leading hairline here (2026-12-06, user bug
+            // report): the last main row already ends with one,
+            // so hairline + 28pt gap + hairline read as a blank
+            // row between 版本更新 and 第三方 SDK 与服务清单.
             navRow(store.t("more.sdkList"), route: .sdkList)
             navRow(store.t("more.dataSources"), route: .dataSources)
             navRow(store.t("more.copyright"), route: .copyright)
@@ -3210,3 +3254,125 @@ private struct FlowLongActivityView: UIViewControllerRepresentable {
     }
 }
 
+
+// MARK: - 信息通知 / 票价提示 (2026-12-06, user)
+
+/// One service-alert entry (web/service-alerts.json schema —
+/// same file the web timetable cards read).
+struct ServiceAlertItem: Decodable, Identifiable {
+    var id: String { city + "|" + title + "|" + from }
+    let city: String
+    let type: String
+    let title: String
+    let body: String
+    let from: String
+    let to: String?
+    let source: String?
+}
+
+/// 信息通知： the current city's service notices, fetched from
+/// the same jsDelivr file as the web cards. Pull-to-refresh
+/// (user: 通知加刷新) plus a toolbar refresh button.
+struct NoticeView: View {
+    @EnvironmentObject var store: SettingsStore
+    @State private var alerts: [ServiceAlertItem] = []
+    @State private var loaded = false
+
+    private var visible: [ServiceAlertItem] {
+        let today = Self.todayString()
+        return alerts.filter { a in
+            a.city == store.city && (a.to == nil || a.to! >= today)
+        }
+    }
+
+    static func todayString() -> String {
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM-dd"
+        f.locale = Locale(identifier: "en_US_POSIX")
+        return f.string(from: Date())
+    }
+
+    func load() async {
+        guard let url = URL(string: "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@test/structure/web/service-alerts.json") else { return }
+        var req = URLRequest(url: url)
+        req.cachePolicy = .reloadIgnoringLocalCacheData
+        if let (data, _) = try? await URLSession.shared.data(for: req),
+           let decoded = try? JSONDecoder().decode([ServiceAlertItem].self, from: data) {
+            alerts = decoded
+        }
+        loaded = true
+    }
+
+    var body: some View {
+        List {
+            if visible.isEmpty {
+                Text(store.t(loaded ? "notice.empty" : "map.downloadingShort"))
+                    .foregroundColor(.secondary)
+            }
+            ForEach(visible) { a in
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 6) {
+                        Text(store.t("alerts.type." + a.type))
+                            .font(.caption).bold()
+                            .foregroundColor(.accentColor)
+                        Spacer()
+                        Text(a.to == nil ? a.from : a.from + " – " + a.to!)
+                            .font(.caption).foregroundColor(.secondary)
+                    }
+                    Text(a.title).font(.headline)
+                    Text(a.body).font(.subheadline).foregroundColor(.secondary)
+                    if let s = a.source {
+                        Text(store.t("alerts.source", vars: ["s": s]))
+                            .font(.caption).foregroundColor(.secondary)
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+        }
+        .navigationTitle(store.t("more.notice"))
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button(action: { Task { await load() } }) {
+                    Image(systemName: "arrow.clockwise")
+                }
+            }
+        }
+        .refreshable { await load() }
+        .task { await load() }
+    }
+}
+
+/// 票价提示： per-city fare rules (web/fare-info.json), shown
+/// for the current city and following city switches.
+struct FareTipView: View {
+    @EnvironmentObject var store: SettingsStore
+    @State private var fares: [String: String] = [:]
+    @State private var loaded = false
+
+    func load() async {
+        guard let url = URL(string: "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@test/structure/web/fare-info.json") else { return }
+        var req = URLRequest(url: url)
+        req.cachePolicy = .reloadIgnoringLocalCacheData
+        if let (data, _) = try? await URLSession.shared.data(for: req),
+           let decoded = try? JSONDecoder().decode([String: String].self, from: data) {
+            fares = decoded
+        }
+        loaded = true
+    }
+
+    var body: some View {
+        List {
+            Section(header: Text(store.t("city." + store.city))) {
+                if let text = fares[store.city] {
+                    Text(text).font(.body)
+                } else {
+                    Text(store.t(loaded ? "faretip.empty" : "map.downloadingShort"))
+                        .foregroundColor(.secondary)
+                }
+            }
+        }
+        .navigationTitle(store.t("more.faretip"))
+        .refreshable { await load() }
+        .task { await load() }
+    }
+}

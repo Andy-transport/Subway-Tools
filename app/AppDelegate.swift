@@ -1186,6 +1186,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         "tab.linediagram": ["车站通长", "車站通長", "Line Diagram"],
         "map.type.line": ["线路图", "線路圖", "Line Map"],
         "map.type.track": ["配线图", "配線圖", "Track Layout"],
+        "map.type.plan": ["规划图", "規劃圖", "Planned Map"],
         "map.type.geo": ["地图", "地圖", "Map"],
         "tab.timetable": ["时刻表", "時刻表", "Timetable"],
         "tab.structure": ["结构", "結構", "Structure"],
@@ -3500,9 +3501,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
     func currentMapType() -> String {
         if mapGeoMode { return "geo" }
         if currentCity != "bj" { return "line" }
-        if let t = settingsStore?.bjMapType { return t == "line" ? "line" : "track" }
+        if let t = settingsStore?.bjMapType { return (t == "line" || t == "plan") ? t : "track" }
         let t = UserDefaults.standard.string(forKey: "metro-bj-maptype")
-        return t == "line" ? "line" : "track"
+        return (t == "line" || t == "plan") ? t! : "track"
     }
 
     func pickMapType(_ type: String) {
@@ -3524,7 +3525,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         // 线路图 / 配线图 only differ on Beijing; elsewhere the
         // line map is already showing.
         if currentCity == "bj" {
-            let t = (type == "line") ? "line" : "track"
+            let t = (type == "line" || type == "plan") ? type : "track"
             if let store = settingsStore {
                 store.setBjMapType(t)
             } else {
@@ -3554,6 +3555,14 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
                 self?.pickMapType("track")
             }
             actions.append(track)
+            // 规划图 (2026-12-06, user): Beijing planning map,
+            // view-only preview on this same map page.
+            let plan = UIAction(title: L("map.type.plan"),
+                                image: UIImage(systemName: "map"),
+                                state: type == "plan" ? .on : .off) { [weak self] _ in
+                self?.pickMapType("plan")
+            }
+            actions.append(plan)
         }
         let geo = UIAction(title: L("map.type.geo"),
                            image: UIImage(named: "NavArrowIcon")?.withRenderingMode(.alwaysTemplate) ?? UIImage(systemName: "location.fill"),
