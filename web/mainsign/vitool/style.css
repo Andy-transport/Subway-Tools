@@ -157,6 +157,7 @@ html {
     max-width: 100%;
     height: 100%;
     overflow: hidden;
+    background-color: var(--bg-color, #f0f4f8);
 }
 
 body {
@@ -1722,9 +1723,17 @@ html[data-embedded='1'] .tool-header {
     .status-left {
         flex: 1;
         min-width: 0;
+        overflow: hidden;
+        gap: 4px;
         display: flex;
         justify-content: space-between;
         align-items: center;
+    }
+
+    .status-left .status-item {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     .zoom-divider {
@@ -2619,6 +2628,8 @@ html[data-embedded='1'] .tool-header {
     cursor: pointer;
     border: 2px solid transparent;
     transition: transform 0.2s;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
 }
 
 /* 浅色模式下，为编辑对话框里的色板部分，白色加上一个深灰色外框，透明加上一个浅灰色外框 */
@@ -2635,8 +2646,10 @@ html[data-embedded='1'] .tool-header {
     /* 深色模式下给色块加个淡边框 */
 }
 
-.color-btn:hover {
-    transform: scale(1.1);
+@media (hover: hover) and (pointer: fine) {
+    .color-btn:hover {
+        transform: scale(1.1);
+    }
 }
 
 .color-btn.selected {
@@ -2715,19 +2728,19 @@ html[data-embedded='1'] .tool-header {
     }
 
     #global-search-input {
-        height: 30px;
+        height: 38px;
+        min-height: 38px;
         box-sizing: border-box;
     }
 
     .global-search-btn {
-        height: 30px;
-        width: 30px;
+        height: 38px;
+        width: 38px;
         box-sizing: border-box;
     }
 
     /* 防止移动端聚焦输入框时自动放大屏幕 */
-    input[type='text'],
-    input[type='number'],
+    input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='button']):not([type='submit']):not([type='reset']):not([type='file']):not([type='hidden']):not([type='image']),
     select:not(#canvas-size-btn),
     textarea {
         font-size: 16px !important;
@@ -2807,7 +2820,71 @@ html[data-embedded='1'] .tool-header {
 
     #global-search-input,
     .global-search-btn {
-        height: 32px;
+        height: 38px;
+    }
+
+    .vitool-search-panel-body,
+    .vitool-tool-panel-body {
+        scroll-padding-top: 14px;
+        scroll-padding-bottom: 24px;
+    }
+
+    /* 移动端软键盘输入态：收起占位的底栏/二行顶栏/浮动栏，按 visualViewport 压缩壳层 */
+    html[data-mobile-keyboard='open'] body:not(.scrollable):not(.studio-page) {
+        height: var(--vitool-vv-height, 100dvh);
+    }
+
+    html[data-mobile-keyboard='open'] .status-bar,
+    html[data-mobile-keyboard='open'] .tool-header .header-toolbar-leading,
+    html[data-mobile-keyboard='open'] .ws-subbar,
+    html[data-mobile-keyboard='open'] .canvas-top-bar,
+    html[data-mobile-keyboard='open'] .float-action-bar {
+        display: none !important;
+    }
+
+    html[data-mobile-keyboard='open'] .tool-header.vitool-header {
+        padding: 4px 12px !important;
+    }
+
+    html[data-mobile-keyboard='open'] .db-station-modal {
+        height: auto;
+        max-height: calc(var(--vitool-vv-height, 100dvh) - env(safe-area-inset-top, 0px) - 20px);
+    }
+
+    /* 文本框与色带等非模态子任务弹窗在移动端默认以居中模态对话框弹出，不再塞进一级底栏抽屉 */
+    .cgowm-window.text-dialog[data-mode='modal']:not([hidden]) {
+        width: min(92vw, var(--cwm-modal-width, 440px)) !important;
+        max-width: calc(100vw - 20px) !important;
+        max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+        border-radius: 14px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .cgowm-window.text-dialog[data-mode='modal'] > .cgowm-content {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        padding: 12px 14px;
+    }
+
+    .cgowm-window.text-dialog[data-mode='modal'] .dialog-buttons {
+        margin-top: 12px;
+        padding: 12px 0 0;
+    }
+
+    .cgowm-window.text-dialog[data-mode='modal'] .dialog-buttons button {
+        min-height: 38px;
+        padding: 8px 16px;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .cgowm-window.text-dialog[data-mode='modal'] .dialog-buttons button:active {
+        transform: scale(0.97);
     }
 }
 
@@ -3014,8 +3091,8 @@ html[data-embedded='1'] .tool-header {
 :is(.cgowm-window.project-panel-window,
     .cgowm-window.staline-panel-window,
     .cgowm-window.trainlcd-panel-window,
-    .cgowm-window.stasign-workflow-cgowm-panel)>.cgowm-content,
-.cgowm-mobile-dock-body>.cgowm-content:has(> :is(.prj-panel-shell, .sl-panel-shell, .stasign-workflow-shell)) {
+    .cgowm-window.stasign-workflow-cgowm-panel)>.cgowm-content:not([hidden]),
+.cgowm-mobile-dock-body>.cgowm-content:not([hidden]):has(> :is(.prj-panel-shell, .sl-panel-shell, .stasign-workflow-shell)) {
     padding: 0 !important;
     overflow: hidden !important;
     display: flex !important;
@@ -3026,9 +3103,9 @@ html[data-embedded='1'] .tool-header {
     .cgowm-window.staline-panel-window,
     .cgowm-window.trainlcd-panel-window,
     .cgowm-window.stasign-workflow-cgowm-panel)[data-mode='sidebar']:not(.cgowm-minimized):not(.cgowm-has-dock-height) {
-    flex: 1 1 auto;
+    flex: 1 1 0%;
     max-height: none;
-    min-height: var(--vitool-panel-min-h, 180px);
+    min-height: var(--vitool-panel-min-h, 200px);
 }
 
 .canvas:is(.prj-tree-host, .staline-canvas-host, .trainlcd-canvas-host) {

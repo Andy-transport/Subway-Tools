@@ -53,6 +53,23 @@ body.studio-page {
     letter-spacing: 0.02em;
 }
 
+.studio-header .header-tool-btn,
+.studio-header .dropdown-content a {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.studio-header .studio-mobile-file-dropdown {
+    display: none;
+    align-items: center;
+}
+
+.studio-header .dropdown-content a:active:not(.permission-disabled) {
+    background-color: var(--studio-active-bg);
+}
+
 .studio-search-box {
     position: relative;
     display: flex;
@@ -1994,6 +2011,31 @@ body.studio-page {
 @media (max-width: 640px) {
     .studio-search-box {
         display: none;
+    }
+
+    .studio-header .studio-header-desktop-action {
+        display: none !important;
+    }
+
+    .studio-header .studio-mobile-file-dropdown {
+        display: inline-flex;
+    }
+
+    .studio-header .studio-mobile-file-dropdown:has(.dropdown-content.show) > .dropbtn.btn-primary,
+    .studio-header .studio-mobile-file-dropdown.is-open > .dropbtn.btn-primary {
+        background: var(--primary-hover, #003b5c) !important;
+        color: #ffffff !important;
+    }
+
+    .studio-header .header-brand {
+        gap: 6px;
+    }
+
+    .studio-header .app-title {
+        display: block;
+        font-size: clamp(0.84rem, 3.8vw, 0.98rem);
+        line-height: 1.25;
+        min-width: 0;
     }
 
     .studio-main {

@@ -1,0 +1,101 @@
+/* ============================================================================
+ * CGoPush 通用通知弹窗 & 通知中心样式
+ * 遵循 CGoUI 2.2 标准设计规范（Web Components 驱动）
+ * ============================================================================ */
+
+/* 1. 分类颜色 Token（支持 CGoUI 2.2 亮/暗模式自适应） */
+:root {
+    --cgopush-cat-software: #0085c4;
+    --cgopush-cat-operation: #d29700;
+    --cgopush-cat-promotion: #009655;
+    --cgopush-cat-system: #6b7280;
+}
+
+[data-theme='dark'] {
+    --cgopush-cat-software: #38bdf8;
+    --cgopush-cat-operation: #ffca28;
+    --cgopush-cat-promotion: #4ade80;
+    --cgopush-cat-system: #a0b0b9;
+}
+
+/* 2. Web Components 防闪烁 */
+cgo-notice-center:not(:defined),
+cgo-notice-popup:not(:defined),
+cgo-notice-card:not(:defined) {
+    display: block;
+    visibility: visible;
+    opacity: 0.8;
+}
+
+/* 3. 通知中心容器尺寸与下拉菜单整合 */
+.dropdown-notice-center {
+    width: 320px;
+    max-width: 85vw;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    overflow: visible;
+}
+
+.dropdown-notice-center cgo-notice-center {
+    width: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    flex: 0 1 auto;
+    min-height: 0;
+}
+
+/* 当通知中心内嵌于下拉菜单时，避免双重边框与多余内边距 */
+.dropdown-notice-center .center-panel {
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* 4. 未读角标：.cgopush-badge 为数字角标，.options-btn-badge 统一为 8px 简约红点 */
+.cgopush-badge {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: var(--radius-full, 9999px);
+    background: var(--danger-color, #dc3545);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+    box-sizing: border-box;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    pointer-events: none;
+    z-index: 10;
+}
+
+.options-btn-badge {
+    position: absolute !important;
+    display: block !important;
+    top: 3px;
+    right: 3px;
+    width: 8px !important;
+    height: 8px !important;
+    min-width: 8px !important;
+    max-width: 8px !important;
+    min-height: 8px !important;
+    max-height: 8px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 50% !important;
+    background-color: #ff3b30 !important;
+    box-shadow: 0 0 0 2px var(--bg-body, var(--bg-color, #ffffff));
+    box-sizing: border-box !important;
+    pointer-events: none;
+    z-index: 20 !important;
+}
+
+[data-theme='dark'] .options-btn-badge {
+    box-shadow: 0 0 0 2px var(--bg-body, var(--bg-color, #1f2020));
+}
