@@ -5727,7 +5727,11 @@ function titlePy(py) {
 					showWhatsNewSub: false,
 						relSel: -1,
 							releaseNotes: [
-							{ v: '1.0.0 (26A25)', date: '2026-12-06', lines: [
+							{ v: '1.0.0 (26A26)', date: '2026-12-06', lines: [
+							['规划图可拖动缩放：规划线网图修好了，现在能拖动和缩放，不再卡住', '規劃圖可拖動縮放：規劃線網圖修好了，現在能拖動和縮放，不再卡住', 'Planning map fixed: the planning network map can now be panned and zoomed instead of freezing'],
+							['联系我们图标：联系我们图标重新抠图，背景干净了', '聯繫我們圖標：聯繫我們圖標重新摳圖，背景乾淨了', 'Contact icon: the Contact Us icon is re-cut with a clean background'],
+						] },
+						{ v: '1.0.0 (26A25)', date: '2026-12-06', lines: [
 								['搜索框移至顶部：线路车站页的搜索框挪到页面最上面，不再压住通长环图顶部的站名', '搜索框移至頂部：線路車站頁的搜索框挪到頁面最上面，不再壓住通長環圖頂部的站名', 'Search at the top: the line station page search field moves to the very top of the page and no longer covers the top station names on the ring diagram'],
 								['小组件首末班统一：小组件首班和末班的时间改成一样大', '小組件首末班統一：小組件首班和末班的時間改成一樣大', 'Widget first/last unified: first-train and last-train times in the widget are now the same size'],
 								['集结点折中站：集结点改成选两个人时间差不多的折中站，不再偏向一个人', '集結點折中站：集結點改成選兩個人時間差不多的折中站，不再偏向一個人', 'Balanced meeting point: Meeting Point now picks a station where both people\'s travel times are close, instead of favouring one person'],
@@ -6859,8 +6863,27 @@ function titlePy(py) {
 						var self = this;
 						if (this.bjPlanMap) return Promise.resolve(this.bjPlanMap);
 						if (this._planInflight) return this._planInflight;
+						// RMP exports name the root <svg id="canvas">;
+						// every other map in the app uses id="svg8" —
+						// the pan/zoom init (updated hook), the #svg8
+						// full-screen CSS and the dark-mode recolour
+						// all key off that id. Without it the plan map
+						// rendered at natural size (only a corner
+						// visible), never got pan/zoom, and the loading
+						// cover only cleared via the 8s fallback — the
+						// user read that as 点不动/整个 App 卡住
+						// (2026-12-06). Normalise the root id on every
+						// load so already-cached copies are fixed too.
+						function planSvgFixId(svg) {
+							var end = svg.indexOf('>');
+							if (end < 0) return svg;
+							var head = svg.slice(0, end);
+							if (/id\s*=\s*("[^"]*"|'[^']*')/.test(head)) head = head.replace(/id\s*=\s*("[^"]*"|'[^']*')/, 'id="svg8"');
+							else head = head.replace(/<svg/, '<svg id="svg8"');
+							return head + svg.slice(end);
+						}
 						var p = mapIdbGet('map:bjplan').then(function(cached) {
-							if (cached) { self.bjPlanMap = cached; return cached; }
+							if (cached) { var fixed = planSvgFixId(cached); self.bjPlanMap = fixed; return fixed; }
 							return self.cellularGate().then(function(ok) {
 								if (!ok) { if (window._metroIsCellular) self.cellularBlocked = true; else self.wifiBlocked = true; throw new Error('download off'); }
 								var url = 'https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@test/structure/web/beijing/map-plan.svg';
@@ -6874,6 +6897,7 @@ function titlePy(py) {
 								}).then(function(svg) {
 									var dom = svg.slice(svg.indexOf('<svg'));
 									if (dom.indexOf('<svg') !== 0) throw new Error('no svg');
+									dom = planSvgFixId(dom);
 									self.bjPlanMap = dom;
 									mapIdbPut('map:bjplan', dom);
 									return dom;

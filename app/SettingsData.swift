@@ -138,6 +138,10 @@ enum SettingsData {
     struct ReleaseNote { let version: String; let date: String; let lines: [[String]] }
     /// Test-line release notes, verbatim from web/template.html (26H train).
     static let releaseNotes: [ReleaseNote] = [
+        ReleaseNote(version: "1.0.0 (26A26)", date: "2026-12-06", lines: [
+            ["规划图可拖动缩放：规划线网图修好了，现在能拖动和缩放，不再卡住", "規劃圖可拖動縮放：規劃線網圖修好了，現在能拖動和縮放，不再卡住", "Planning map fixed: the planning network map can now be panned and zoomed instead of freezing"],
+            ["联系我们图标：联系我们图标重新抠图，背景干净了", "聯繫我們圖標：聯繫我們圖標重新摳圖，背景乾淨了", "Contact icon: the Contact Us icon is re-cut with a clean background"],
+        ]),
         ReleaseNote(version: "1.0.0 (26A25)", date: "2026-12-06", lines: [
             ["搜索框移至顶部：线路车站页的搜索框挪到页面最上面，不再压住通长环图顶部的站名", "搜索框移至頂部：線路車站頁的搜索框挪到頁面最上面，不再壓住通長環圖頂部的站名", "Search at the top: the line station page search field moves to the very top of the page and no longer covers the top station names on the ring diagram"],
             ["小组件首末班统一：小组件首班和末班的时间改成一样大", "小組件首末班統一：小組件首班和末班的時間改成一樣大", "Widget first/last unified: first-train and last-train times in the widget are now the same size"],
