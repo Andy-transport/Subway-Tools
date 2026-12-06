@@ -84,12 +84,15 @@ enum SettingsRoute: Hashable {
     case flow
     case briefing
     case trains
+    case contact
     case about
+    case wechatGroup
     case language
     case siri
     case siriHelp
     case toolbox
     case tool(tool: ToolboxTool)
+    case speedometer
     case cgoStudio
     case cgoDesigner(kind: CGoDesignerKind)
     case cgoDesignerDoc(id: String)
@@ -138,12 +141,15 @@ struct SettingsRootView: View {
                     case .flow: FlowView()
                     case .briefing: BriefingView()
                     case .trains: TrainsView()
+                    case .contact: ContactView()
                     case .about: AboutView()
+                    case .wechatGroup: WechatGroupQRView()
                     case .language: LanguagePickerView()
                     case .siri: SiriView()
                     case .siriHelp: SiriHelpView()
                     case .toolbox: ToolboxView()
                     case .tool(let tool): ToolPageView(tool: tool)
+                    case .speedometer: SpeedometerView()
                     case .cgoStudio: CGoStudioHomeView()
                     case .cgoDesigner(let kind): CGoDesignerView(kind: kind)
                     case .cgoDesignerDoc(let id):

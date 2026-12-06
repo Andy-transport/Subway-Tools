@@ -37,15 +37,18 @@ final class SearchConditionsViewController: UIViewController {
     var initialMode: String = "depart"   // depart | arrive | first | last
     var initialDate: Date = Date()
     var initialPayment: String = "cash"  // card | cash
+    var initialAvoidOut: Bool = false    // 避开出站换乘 (2026-12-06)
     var localeIdentifier: String = "zh_CN"
     var onDone: (([String: Any]) -> Void)?
 
     private var mode: String = "depart"
     private var payment: String = "cash"
+    private var avoidOut: Bool = false
     private var picker: UIDatePicker!
     private var modeControl: UISegmentedControl!
     private var payControl: UISegmentedControl!
     private var payLabel: UILabel!
+    private var avoidOutSwitch: UISwitch!
 
     private let modeKeys = ["depart", "arrive", "first", "last"]
     private let payKeys = ["card", "cash"]
@@ -104,6 +107,7 @@ final class SearchConditionsViewController: UIViewController {
         view.addGestureRecognizer(edgePan)
         mode = modeKeys.contains(initialMode) ? initialMode : "depart"
         payment = payKeys.contains(initialPayment) ? initialPayment : "cash"
+        avoidOut = initialAvoidOut
 
         // Standard navigation bar: title + the standard back chevron
         // (a plain bar button item — no custom circle, no custom
@@ -164,6 +168,34 @@ final class SearchConditionsViewController: UIViewController {
         payControl.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(payControl)
 
+        // 避开出站换乘 (2026-12-06): standard switch row —
+        // demotes out-of-station routes in the results, never
+        // deletes them. Default off.
+        let avoidRow = UIStackView()
+        avoidRow.axis = .horizontal
+        avoidRow.alignment = .center
+        avoidRow.spacing = 10
+        avoidRow.translatesAutoresizingMaskIntoConstraints = false
+        let avoidIcon = UIImageView(image: UIImage(systemName: "figure.walk"))
+        avoidIcon.tintColor = adaptiveAccentTint()
+        avoidIcon.contentMode = .scaleAspectFit
+        avoidIcon.translatesAutoresizingMaskIntoConstraints = false
+        avoidIcon.widthAnchor.constraint(equalToConstant: 26).isActive = true
+        avoidIcon.heightAnchor.constraint(equalToConstant: 26).isActive = true
+        avoidRow.addArrangedSubview(avoidIcon)
+        let avoidLabel = UILabel()
+        avoidLabel.font = UIFont.systemFont(ofSize: 17, weight: .semibold)
+        avoidLabel.textColor = .label
+        avoidLabel.text = L("search.avoidOut")
+        avoidRow.addArrangedSubview(avoidLabel)
+        let avoidSpacer = UIView()
+        avoidRow.addArrangedSubview(avoidSpacer)
+        avoidOutSwitch = UISwitch()
+        avoidOutSwitch.isOn = avoidOut
+        avoidOutSwitch.addTarget(self, action: #selector(avoidOutChanged(_:)), for: .valueChanged)
+        avoidRow.addArrangedSubview(avoidOutSwitch)
+        view.addSubview(avoidRow)
+
         // Bottom: 现在出发 (standard system-grey button) + 完成
         // (standard filled button in the city accent — the primary action).
         let bottomStack = UIStackView()
@@ -217,6 +249,9 @@ final class SearchConditionsViewController: UIViewController {
             payControl.leadingAnchor.constraint(equalTo: g.leadingAnchor, constant: 16),
             payControl.trailingAnchor.constraint(equalTo: g.trailingAnchor, constant: -16),
             payControl.topAnchor.constraint(equalTo: payHeader.bottomAnchor, constant: 10),
+            avoidRow.leadingAnchor.constraint(equalTo: g.leadingAnchor, constant: 16),
+            avoidRow.trailingAnchor.constraint(equalTo: g.trailingAnchor, constant: -16),
+            avoidRow.topAnchor.constraint(equalTo: payControl.bottomAnchor, constant: 20),
             bottomStack.leadingAnchor.constraint(equalTo: g.leadingAnchor, constant: 16),
             bottomStack.trailingAnchor.constraint(equalTo: g.trailingAnchor, constant: -16),
             bottomStack.bottomAnchor.constraint(equalTo: g.bottomAnchor, constant: -12),
@@ -244,6 +279,10 @@ final class SearchConditionsViewController: UIViewController {
         guard sender.selectedSegmentIndex >= 0 && sender.selectedSegmentIndex < payKeys.count else { return }
         payment = payKeys[sender.selectedSegmentIndex]
         refreshSelection()
+    }
+
+    @objc private func avoidOutChanged(_ sender: UISwitch) {
+        avoidOut = sender.isOn
     }
 
     // Dismiss the presented navigation controller (this VC is its
@@ -276,7 +315,8 @@ final class SearchConditionsViewController: UIViewController {
         let dateStr = df.string(from: date)
         df.dateFormat = "HH:mm"
         let timeStr = df.string(from: time)
-        return ["mode": mode, "date": dateStr, "time": timeStr, "payment": payment, "now": now]
+        return ["mode": mode, "date": dateStr, "time": timeStr, "payment": payment, "now": now,
+                "avoidOut": avoidOut]
     }
 
     @objc private func nowTapped() {

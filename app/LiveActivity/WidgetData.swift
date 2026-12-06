@@ -560,6 +560,8 @@ enum WidgetData {
         "widget.title": ["首末班车", "首末班車", "First & Last Trains"],
         "widget.first": ["首", "首", "First"],
         "widget.last": ["末", "末", "Last"],
+        "widget.firstCol": ["首班", "首班", "First"],
+        "widget.lastCol": ["末班", "末班", "Last"],
         "widget.toward": ["开往", "開往", "To "],
         "widget.noData": ["暂无时刻表数据", "暫無時刻表資料", "No timetable data yet"],
         "widget.notFound": ["未找到该车站", "未找到該車站", "Station not found"],

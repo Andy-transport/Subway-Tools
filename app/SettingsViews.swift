@@ -50,6 +50,7 @@ func flowNum(_ v: Double?) -> String {
 struct CityLogoImage: View {
     let imageName: String
     var size: CGFloat = 28
+
     var body: some View {
         if let img = UIImage(named: imageName) {
             Image(uiImage: img)
@@ -186,6 +187,15 @@ struct SettingsHomeView: View {
                     HStack(spacing: 12) {
                         SetIcon(name: "SetIconReserved", darkName: "SetIconReservedDark")
                         Text(store.t("more.reserved")).foregroundColor(.primary)
+                    }
+                }
+                // 2026-12-06 (user): 联系我们 right above 关于; all
+                // contact channels live on its page (moved out of
+                // About's second group the same day).
+                NavigationLink(value: SettingsRoute.contact) {
+                    HStack(spacing: 12) {
+                        SetIcon(name: "SetIconContact")
+                        Text(store.t("more.contact"))
                     }
                 }
                 NavigationLink(value: SettingsRoute.about) {
@@ -402,14 +412,10 @@ struct GeneralView: View {
         List {
             Section {
                 HStack { Text(store.t("app.name")) }
-                Button(action: { store.showFullVersion.toggle() }) {
-                    HStack {
-                        Text(store.t("more.version", vars: ["v": store.showFullVersion
-                            ? "v\(store.shortVersion) (\(store.buildVersion))"
-                            : store.shortVersion]))
-                            .foregroundColor(.primary)
-                        Spacer()
-                    }
+                HStack {
+                    Text(store.t("more.version", vars: ["v": store.shortVersion]))
+                        .foregroundColor(.primary)
+                    Spacer()
                 }
             }
             Section {
@@ -439,6 +445,17 @@ struct GeneralView: View {
                     HStack(spacing: 12) {
                         SetIcon(name: "SetIconSiri", darkName: "SetIconSiriDark")
                         Text(store.t("more.siri")).foregroundColor(.primary)
+                    }
+                }
+                // 实时测速 (2026-12-06): native GPS speedometer.
+                // Entry lives on this secondary page — the
+                // Settings home must stay one screen (user
+                // rule), and the old toolbox entry was removed
+                // in 26A21.
+                NavigationLink(value: SettingsRoute.speedometer) {
+                    HStack(spacing: 12) {
+                        SetIcon(name: "SetIconSpeedometer")
+                        Text(store.t("speed.title")).foregroundColor(.primary)
                     }
                 }
                 // Last-train notification switch: on = an alert is
@@ -1165,26 +1182,32 @@ struct FlowView: View {
         }
     }
 
-    /// Bar-chart row for one line's flow (2026-12-05): badge +
-    /// name, a line-coloured bar whose length is proportional to
-    /// the value (max in the list = full width), value at the bar
-    /// end. Colour from the same flowLineChip lookup as the
-    /// badge; grey fallback for unknown lines. Only rendered for
-    /// cities that publish per-line data — total-only cities keep
-    /// the plain total row, no invented split.
+    /// Bar-chart row for one line's flow (2026-12-05): badge, a
+    /// line-coloured bar whose length is proportional to the
+    /// value (max in the list = full width). Colour from the
+    /// same flowLineChip lookup as the badge; grey fallback for
+    /// unknown lines. Only rendered for cities that publish
+    /// per-line data — total-only cities keep the plain total
+    /// row, no invented split.
     ///
-    /// Two-row layout (2026-12-06): badge/name/period/value on
-    /// the first row, bar full-width on the second. The old
-    /// single HStack squeezed the period text (the only
-    /// non-fixedSize label) between fixed-size name/value and
-    /// the greedy GeometryReader bar, truncating e.g. 「2024年」
-    /// to 「202…」. Periods are not just a year — some cities
-    /// carry long source notes (「2025全年日均（上海市交通委
+    /// Two-row layout (2026-12-06): badge/value/period on the
+    /// first row, bar full-width on the second. The old single
+    /// HStack squeezed the period text (the only non-fixedSize
+    /// label) between fixed-size labels and the greedy
+    /// GeometryReader bar, truncating e.g. 「2024年」 to
+    /// 「202…」. Periods are not just a year — some cities carry
+    /// long source notes (「2025全年日均（上海市交通委
     /// 《…》）」) — so a fixed width for the period would either
     /// still truncate those or crush the bar; giving the period
     /// the first row (wrapping to 2 lines) and the bar its own
     /// full-width row keeps every period complete and makes bar
     /// lengths directly comparable across rows.
+    ///
+    /// Value next to the badge, no line-name text (2026-12-06,
+    /// user: 「客流显示放到图标的右侧」「不显示线名称」): the
+    /// badge already carries the line number/name, so the row
+    /// shows badge + value tight together, period (year) kept at
+    /// the right end of the first row.
     private func flowBarRow(name: String, value: Double?, maxValue: Double,
                             valueText: String, sub: String = "") -> some View {
         let colorHex = engine?.flowLineChip(name).color ?? ""
@@ -1192,13 +1215,12 @@ struct FlowView: View {
         return VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
                 lineBadge(name)
-                Text(name).lineLimit(1).fixedSize(horizontal: true, vertical: false)
+                Text(valueText).foregroundColor(.secondary).fixedSize(horizontal: true, vertical: false)
+                Spacer(minLength: 8)
                 if !sub.isEmpty {
                     Text(sub).font(.footnote).foregroundColor(.secondary)
                         .lineLimit(2).fixedSize(horizontal: false, vertical: true)
                 }
-                Spacer(minLength: 8)
-                Text(valueText).foregroundColor(.secondary).fixedSize(horizontal: true, vertical: false)
             }
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
@@ -2433,6 +2455,7 @@ struct SiriView: View {
         "lastTrainAlert": "https://www.icloud.com/shortcuts/e38f6c1efb764b23ae0b2c5662590f2f",
         "nextTrainArrival": "https://www.icloud.com/shortcuts/2f53116bd0504aca81122396b94c8350",
         "planRoute": "https://www.icloud.com/shortcuts/14f826c227b849a8bcb20e2369b064f0",
+        "planViaRoute": "https://www.icloud.com/shortcuts/3b395e3a55474f988b3e32464d7e43f0",
         "timetable": "https://www.icloud.com/shortcuts/6dd132381c5c4a1d8b4d60896b7fd89e",
         "lineMap": "https://www.icloud.com/shortcuts/9e6dbbbb5c3e4972bd00a417f4d53ecf",
         "diagram": "https://www.icloud.com/shortcuts/e348dc689d8947d5901e5662c23710de",
@@ -2593,10 +2616,8 @@ struct AboutView: View {
     @EnvironmentObject var store: SettingsStore
     @Environment(\.colorScheme) private var scheme
     @State private var showRateAlert = false
-    @State private var showUpdateAlert = false
-    @State private var showQQCopied = false
-    @State private var showXhsCopied = false
-    @State private var showWechatCopied = false
+    @State private var showUpdateResult = false
+    @State private var showAppStoreNotListed = false
 
     private var appIcon: UIImage? {
         // Loose bundle files (decoded by build.sh from app/icons.json).
@@ -2605,12 +2626,27 @@ struct AboutView: View {
         return UIImage(named: "AppIcon60x60@3x")
     }
 
-    /// "Version 1.0.0" normally; tapping the line toggles to the
-    /// full "v1.0.0 (26A21)" form (pre-existing behaviour).
+    /// "Version 1.0.0" only (user 2026-12-06: the tap-to-reveal
+    /// build number is removed; the whatsnew marker still keys
+    /// off CFBundleVersion in AppDelegate, untouched).
     private var versionText: String {
-        store.showFullVersion
-            ? "v\(store.shortVersion) (\(store.buildVersion))"
-            : store.t("more.about.versionLine", vars: ["v": store.shortVersion])
+        store.t("more.about.versionLine", vars: ["v": store.shortVersion])
+    }
+
+    /// Message for the 版本更新 result alert (user 2026-12-06):
+    /// new version (with release notes when the cloud file carries
+    /// them), up to date (naming the current build), or failed.
+    private var updateResultMessage: String {
+        switch store.updateCheckResult {
+        case .newVersion(let v, let b, let notes):
+            let head = store.t("more.about.update.new", vars: ["v": v, "b": b])
+            return notes.isEmpty ? head : head + "\n" + notes
+        case .upToDate:
+            return store.t("more.about.update.latest",
+                           vars: ["v": store.shortVersion, "b": store.buildVersion])
+        case .failed, nil:
+            return store.t("more.about.update.failed")
+        }
     }
 
     var body: some View {
@@ -2633,37 +2669,34 @@ struct AboutView: View {
         } message: {
             Text(store.t("more.about.rate.msg"))
         }
-        // 加入QQ群 fallback: QQ not installed / scheme cannot open,
-        // the group number was copied instead (SettingsStore).
-        .alert(store.t("more.about.qq"), isPresented: $showQQCopied) {
-            Button(store.t("native.done"), role: .cancel) {}
-        } message: {
-            Text(store.t("more.about.qq.copied"))
+        // 版本更新 (user 2026-12-06): tapping the row runs a real
+        // check against the cloud version.json (SettingsStore
+        // .checkForUpdate); this alert presents the result. A new
+        // version offers the App Store button (pre-buried: falls
+        // through to the not-listed alert below until appStoreID is
+        // filled in) and the GitHub Releases page; up-to-date and
+        // failed keep the Releases exit.
+        .onChange(of: store.updateCheckResult) { result in
+            if result != nil { showUpdateResult = true }
         }
-        // 小红书 fallback: Xiaohongshu not installed / scheme cannot
-        // open, the ID was copied instead (SettingsStore).
-        .alert(store.t("more.about.xhs"), isPresented: $showXhsCopied) {
-            Button(store.t("native.done"), role: .cancel) {}
-        } message: {
-            Text(store.t("more.about.xhs.copied"))
-        }
-        // 微信公众号： no reliable WeChat scheme for a specific
-        // official account, the WeChat ID was copied instead
-        // (SettingsStore).
-        .alert(store.t("more.about.wechat"), isPresented: $showWechatCopied) {
-            Button(store.t("native.done"), role: .cancel) {}
-        } message: {
-            Text(store.t("more.about.wechat.copied"))
-        }
-        // 版本更新： there is no in-app update check; the alert shows
-        // the current version and links to the GitHub Releases page
-        // where new builds are published.
-        .alert(store.t("more.about.update"), isPresented: $showUpdateAlert) {
+        .alert(store.t("more.about.update"), isPresented: $showUpdateResult) {
+            if case .newVersion = store.updateCheckResult {
+                Button(store.t("more.about.update.appstore")) {
+                    if !store.openAppStoreUpdate() { showAppStoreNotListed = true }
+                }
+            }
             Button(store.t("more.about.update.go")) { store.openReleases() }
             Button(store.t("native.done"), role: .cancel) {}
         } message: {
-            Text(store.t("more.about.update.msg",
-                         vars: ["v": "v\(store.shortVersion) (\(store.buildVersion))"]))
+            Text(updateResultMessage)
+        }
+        // App Store not listed yet (pre-buried button, empty
+        // appStoreID): explain and keep the GitHub Releases exit.
+        .alert(store.t("more.about.update.appstore"), isPresented: $showAppStoreNotListed) {
+            Button(store.t("more.about.update.go")) { store.openReleases() }
+            Button(store.t("native.done"), role: .cancel) {}
+        } message: {
+            Text(store.t("more.about.update.notListed"))
         }
     }
 
@@ -2674,10 +2707,7 @@ struct AboutView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 16))
             }
             Text(store.t("app.name")).font(.title3.weight(.semibold))
-            Button(action: { store.showFullVersion.toggle() }) {
-                Text(versionText).font(.body).foregroundColor(.primary)
-            }
-            .buttonStyle(.plain)
+            Text(versionText).font(.body).foregroundColor(.primary)
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 48)
@@ -2690,31 +2720,20 @@ struct AboutView: View {
             actionRow(store.t("more.about.rate")) { showRateAlert = true }
             navRow(store.t("more.whatsnew.title"), route: .whatsNew)
             actionRow(store.t("more.about.feedback")) { store.openIssues() }
-            actionRow(store.t("more.about.update")) { showUpdateAlert = true }
+            actionRow(store.t("more.about.update"),
+                      value: store.updateChecking ? store.t("more.about.update.checking") : nil) {
+                store.checkForUpdate()
+            }
         }
     }
 
-    /// Pre-existing About entries, kept below the WeChat rows:
-    /// project home / author GitHub / the three Douyin author rows /
-    /// the three legal documents that are not bottom links.
+    /// Legal documents that are not bottom links. The contact
+    /// channels （QQ交流群/小红书/抖音/抖音交流群/微信公众号/
+    /// 微信交流群） moved to the 联系我们 page (user 2026-12-06
+    /// 「都放到这个里面」) — About keeps only these three rows.
     private var secondaryRows: some View {
         VStack(spacing: 0) {
             hairline
-            actionRow(store.t("more.repo")) { store.openRepo() }
-            actionRow(store.t("more.about.github"), value: "Andy-transport") { store.openRepo() }
-            actionRow(store.t("more.about.qq"), value: "619939041") {
-                if !store.joinQQGroup() { showQQCopied = true }
-            }
-            actionRow(store.t("more.about.xhs"), value: "5950270134") {
-                if !store.openXiaohongshu() { showXhsCopied = true }
-            }
-            actionRow(store.t("more.about.douyinOfficial"), value: "34505309448") { store.openDouyin(userID: "34505309448") }
-            actionRow(store.t("more.about.wechat"), value: "Subway-tools-2026") {
-                if !store.openWeChatOfficial() { showWechatCopied = true }
-            }
-            actionRow(store.t("more.about.compile"), value: "351453703") { store.openDouyin(userID: "351453703") }
-            actionRow(store.t("more.about.test"), value: "xlcty199") { store.openDouyin(userID: "xlcty199") }
-            actionRow(store.t("more.about.debug"), value: "75387112248") { store.openDouyin(userID: "75387112248") }
             navRow(store.t("more.sdkList"), route: .sdkList)
             navRow(store.t("more.dataSources"), route: .dataSources)
             navRow(store.t("more.copyright"), route: .copyright)
@@ -2741,6 +2760,13 @@ struct AboutView: View {
             .foregroundColor(Color(red: 0.341, green: 0.420, blue: 0.584))
             Text(store.t("more.about.rights"))
                 .font(.footnote).foregroundColor(.secondary)
+            // Fixed English copyright line below the localized one
+            // (user 2026-12-06). Hidden in English UI, where the
+            // localized line already reads exactly this.
+            if store.effectiveLanguage != .english {
+                Text("© Chengguaitong Team. All Rights Reserved.")
+                    .font(.footnote).foregroundColor(.secondary)
+            }
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 44)
@@ -2782,4 +2808,219 @@ struct AboutView: View {
             hairline
         }
     }
+}
+
+// MARK: - 联系我们 (user 2026-12-06)
+
+/// All contact channels in one place (user 2026-12-06「都放到这个
+/// 里面」): moved out of About's second group, same rows, same
+/// store actions (joinQQGroup / openXiaohongshu / openDouyin /
+/// joinDouyinGroup / openWeChatOfficial), same copy-fallback
+/// alerts. 微信交流群 pushes the cloud-QR page.
+struct ContactView: View {
+    @EnvironmentObject var store: SettingsStore
+    @State private var showQQCopied = false
+    @State private var showXhsCopied = false
+    @State private var showWechatCopied = false
+    @State private var showDouyinGroupCopied = false
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                hairline
+                actionRow(store.t("more.about.qq"), value: "619939041") {
+                    if !store.joinQQGroup() { showQQCopied = true }
+                }
+                actionRow(store.t("more.about.xhs"), value: "5950270134") {
+                    if !store.openXiaohongshu() { showXhsCopied = true }
+                }
+                actionRow(store.t("more.about.douyinOfficial"), value: "34505309448") { store.openDouyin(userID: "34505309448") }
+                actionRow(store.t("more.about.douyinGroup"), value: "730396422283") {
+                    if !store.joinDouyinGroup() { showDouyinGroupCopied = true }
+                }
+                actionRow(store.t("more.about.wechat"), value: "Subway-tools-2026") {
+                    if !store.openWeChatOfficial() { showWechatCopied = true }
+                }
+                navRow(store.t("more.about.wechatGroup"), route: .wechatGroup)
+            }
+            .padding(.top, 28)
+            .padding(.bottom, 36)
+        }
+        .navigationTitle(store.t("more.contact"))
+        .navigationBarTitleDisplayMode(.inline)
+        // QQ交流群 fallback: QQ not installed / scheme cannot open,
+        // the group number was copied instead (SettingsStore).
+        .alert(store.t("more.about.qq"), isPresented: $showQQCopied) {
+            Button(store.t("native.done"), role: .cancel) {}
+        } message: {
+            Text(store.t("more.about.qq.copied"))
+        }
+        // 小红书 fallback: Xiaohongshu not installed / scheme cannot
+        // open, the ID was copied instead (SettingsStore).
+        .alert(store.t("more.about.xhs"), isPresented: $showXhsCopied) {
+            Button(store.t("native.done"), role: .cancel) {}
+        } message: {
+            Text(store.t("more.about.xhs.copied"))
+        }
+        // 微信公众号： no reliable WeChat scheme for a specific
+        // official account, the WeChat ID was copied instead
+        // (SettingsStore).
+        .alert(store.t("more.about.wechat"), isPresented: $showWechatCopied) {
+            Button(store.t("native.done"), role: .cancel) {}
+        } message: {
+            Text(store.t("more.about.wechat.copied"))
+        }
+        // 抖音交流群： no reliable Douyin scheme to open a specific
+        // group by number, the group number was copied instead
+        // (SettingsStore).
+        .alert(store.t("more.about.douyinGroup"), isPresented: $showDouyinGroupCopied) {
+            Button(store.t("native.done"), role: .cancel) {}
+        } message: {
+            Text(store.t("more.about.douyinGroup.copied"))
+        }
+    }
+
+    // MARK: Row pieces (same style as AboutView)
+
+    private var hairline: some View {
+        Divider().padding(.leading, 20)
+    }
+
+    private func rowLabel(_ title: String, value: String? = nil) -> some View {
+        HStack(spacing: 8) {
+            Text(title).foregroundColor(.primary)
+            Spacer()
+            if let value = value {
+                Text(value).foregroundColor(.secondary)
+            }
+            Image(systemName: "chevron.right").font(.footnote).foregroundColor(.secondary)
+        }
+        .padding(.horizontal, 20)
+        .frame(minHeight: 52)
+        .contentShape(Rectangle())
+    }
+
+    private func actionRow(_ title: String, value: String? = nil, action: @escaping () -> Void) -> some View {
+        VStack(spacing: 0) {
+            Button(action: action) { rowLabel(title, value: value) }
+                .buttonStyle(.plain)
+            hairline
+        }
+    }
+
+    private func navRow(_ title: String, route: SettingsRoute) -> some View {
+        VStack(spacing: 0) {
+            NavigationLink(value: route) { rowLabel(title) }
+                .buttonStyle(.plain)
+            hairline
+        }
+    }
+}
+
+// MARK: - 微信交流群 (cloud QR, user 2026-12-06)
+
+/// 微信群只能扫码进群、二码 7 天过期（当前码 2026-12-13 前有效），
+/// 所以二维码图不打包进 App：固定从 jsDelivr 拉取
+/// (web/wechat-group-qr.png on test/structure)，每次打开都绕缓存
+/// 拉最新图；维护方每周换图后需对该 URL 做 jsDelivr purge。
+/// 加载失败显示占位文案 + 重试，不白屏。
+struct WechatGroupQRView: View {
+    @EnvironmentObject var store: SettingsStore
+    @State private var image: UIImage?
+    @State private var failed = false
+    @State private var showShare = false
+
+    private static let qrURLString =
+        "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@test/structure/web/wechat-group-qr.png"
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 20) {
+                if let image {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(maxWidth: 320)
+                        .contextMenu {
+                            Button { showShare = true } label: {
+                                Label(store.t("more.about.wechatGroup.save"),
+                                      systemImage: "square.and.arrow.down")
+                            }
+                        }
+                    Button(store.t("more.about.wechatGroup.save")) { showShare = true }
+                        .buttonStyle(.borderedProminent)
+                } else if failed {
+                    VStack(spacing: 12) {
+                        Image(systemName: "qrcode")
+                            .font(.system(size: 44))
+                            .foregroundColor(.secondary)
+                        Text(store.t("more.about.wechatGroup.failed"))
+                            .foregroundColor(.secondary)
+                            .multilineTextAlignment(.center)
+                        Button(store.t("map.retry")) { load() }
+                            .buttonStyle(.bordered)
+                    }
+                    .frame(minHeight: 320)
+                } else {
+                    ProgressView()
+                        .frame(minHeight: 320)
+                }
+                Text(store.t("more.about.wechatGroup.hint"))
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 24)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.top, 32)
+            .padding(.bottom, 36)
+        }
+        .navigationTitle(store.t("more.about.wechatGroup"))
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear { if image == nil && !failed { load() } }
+        .sheet(isPresented: $showShare) {
+            if let image {
+                WechatGroupShareSheet(image: image)
+            }
+        }
+    }
+
+    private func load() {
+        failed = false
+        // Cache-busting: jsDelivr edge cache + local cache both
+        // bypassed so a weekly QR swap shows up on next open.
+        let bust = Int(Date().timeIntervalSince1970)
+        guard let url = URL(string: "\(Self.qrURLString)?t=\(bust)") else {
+            failed = true
+            return
+        }
+        var req = URLRequest(url: url)
+        req.cachePolicy = .reloadIgnoringLocalCacheData
+        req.timeoutInterval = 20
+        URLSession.shared.dataTask(with: req) { data, response, _ in
+            let ok = (response as? HTTPURLResponse).map { (200..<300).contains($0.statusCode) } ?? false
+            let img = (ok ? data : nil).flatMap { UIImage(data: $0) }
+            DispatchQueue.main.async {
+                if let img { image = img } else { failed = true }
+            }
+        }.resume()
+    }
+}
+
+/// Share sheet for the QR image: sharing as UIImage offers
+/// 「保存图像」 (Save Image) straight to Photos — same mechanism
+/// as the Notes result share (NSPhotoLibraryAddUsageDescription
+/// already in Info.plist).
+struct WechatGroupShareSheet: UIViewControllerRepresentable {
+    let image: UIImage
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        let vc = UIActivityViewController(activityItems: [image], applicationActivities: nil)
+        if let pop = vc.popoverPresentationController {
+            pop.permittedArrowDirections = []
+        }
+        return vc
+    }
+
+    func updateUIViewController(_ vc: UIActivityViewController, context: Context) {}
 }

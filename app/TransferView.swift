@@ -113,6 +113,22 @@ final class TransferStore: ObservableObject {
     @Published var editAltFor: Int = -1
     @Published var editMsg: String = ""
     @Published var showAirMenu: Bool = false
+    // Anchored trains （确定的班次/灵活班次， 2026-12-06):
+    // user-picked departure minute per segment index;
+    // expandedTrains = segment whose 其他班次 list is open;
+    // fullTrainsFor = segment whose 更多班次 full-day list
+    // is open. latestBoarding = arrive-mode note
+    // （最晚 HH:mm 上车） shown on the detail summary.
+    @Published var pickedTrains: [Int: Int] = [:]
+    @Published var expandedTrains: Int = -1
+    @Published var fullTrainsFor: Int = -1
+    @Published var latestBoarding: String = ""
+    // 「避开出站换乘」 switch (search conditions; persisted
+    // by AppDelegate under metro-avoid-out, mirrored here
+    // for card greying + engine sorting).
+    @Published var avoidOut: Bool = UserDefaults.standard.bool(forKey: "metro-avoid-out") {
+        didSet { engine?.avoidOutTransfers = avoidOut }
+    }
 
     // Trip (web pageTrip/tripActive/tripRoute/tripStartMs/tripEtaMs/…)
     @Published var pageTripIdx: Int?
@@ -232,6 +248,7 @@ final class TransferStore: ObservableObject {
         e.toLineKey = toLineKey
         e.departTime = departTime
         e.searchDate = searchDate
+        e.avoidOutTransfers = avoidOut
         engine = e
         dataReady = true
         dataVersion += 1
@@ -485,6 +502,10 @@ final class TransferStore: ObservableObject {
         guard let e = engine else { return }
         endTrip()
         pageTripIdx = nil
+        pickedTrains = [:]
+        expandedTrains = -1
+        fullTrainsFor = -1
+        latestBoarding = ""
         routeError = ""
         routeResult = nil; routeResultIdx = -1
         routeList = []
@@ -628,6 +649,9 @@ final class TransferStore: ObservableObject {
         if let p = c["payment"] as? String, ["card", "cash", "applepay"].contains(p) {
             payMethod = p
         }
+        if let av = c["avoidOut"] as? Bool {
+            avoidOut = av
+        }
         if okDate(c["date"]) { searchDate = c["date"] as? String }
         if (c["now"] as? Bool) == true {
             departTime = nil; searchDate = nil; arriveTarget = nil; pendingCond = nil
@@ -650,15 +674,62 @@ final class TransferStore: ObservableObject {
         }
     }
 
+    /// 到达倒推 (2026-12-06): anchor backwards from the
+    /// target arrival on real trains — the latest usable
+    /// train per segment — and re-search from the resulting
+    /// latest boarding time. Replaces the old fake
+    /// target-minus-estimated-minutes arithmetic. When no
+    /// train can make the target (it precedes first service),
+    /// fall back to the first train and say so.
     private func applyArriveTarget() -> Bool {
         guard let e = engine, let at = arriveTarget, !at.time.isEmpty else { return false }
         guard let r = routeResult else { return false }
         guard let d = e.parseDateTime(at.date, at.time) else { return false }
-        let dep = d.addingTimeInterval(-Double(r.minutes) * 60)
-        searchDate = e.fmtDate(dep)
-        departTime = e.fmtTime(dep)
+        let legs = e.anchoredLegs(route: r, anchor: .arrive(d))
         arriveTarget = nil
-        return true
+        if let first = legs.first?.train, let last = legs.last?.train {
+            let dep = e.dateFromSvcMin(first.departMin, serviceDayOf: d)
+            searchDate = e.fmtDate(dep)
+            departTime = e.fmtTime(dep)
+            latestBoarding = t("tr.latestBoard", [
+                "t": e.fmtSvcMin(first.departMin),
+                "a": e.fmtSvcMin(last.arriveMin),
+            ])
+            return true
+        }
+        // No train arrives by the target: ride the first
+        // train instead and report the actual arrival.
+        if let seg = r.segments.first(where: { !$0.virtual }) {
+            let ft = e.firstLastAt(from: seg.from, line: seg.line, to: seg.to, mode: "first")
+            if !ft.isEmpty {
+                if let dd = at.date { searchDate = dd }
+                departTime = ft
+                let fwd = e.anchoredLegs(route: r, anchor: .depart(e.departBase()))
+                if let arr = fwd.last?.train {
+                    latestBoarding = t("tr.arriveTooEarly", [
+                        "a": e.fmtSvcMin(arr.arriveMin),
+                    ])
+                }
+                return true
+            }
+        }
+        return false
+    }
+
+    /// Anchored legs for display (cards + detail), honouring
+    /// the user's per-segment train picks.
+    func anchoredLegsFor(_ r: RouteOption) -> [AnchoredLeg] {
+        guard let e = engine else { return [] }
+        return e.anchoredLegs(route: r, anchor: .depart(e.departBase()),
+                              picks: pickedTrains)
+    }
+
+    /// 灵活班次 pick: choose another train on segment `i`;
+    /// later segments re-anchor from its arrival (their own
+    /// picks are dropped so nothing goes stale).
+    func pickTrain(segIndex i: Int, departMin: Int) {
+        pickedTrains = pickedTrains.filter { $0.key < i }
+        pickedTrains[i] = departMin
     }
 
     private func applyFirstLast() -> Bool {
@@ -694,6 +765,9 @@ final class TransferStore: ObservableObject {
         editAltFor = -1
         editMsg = ""
         showAirMenu = false
+        pickedTrains = [:]
+        expandedTrains = -1
+        fullTrainsFor = -1
     }
 
     /// Sorted-list index -> routeList index (sortedRoutes reorders).
@@ -742,6 +816,9 @@ final class TransferStore: ObservableObject {
         editAltFor = -1
         editMsg = ""
         pageTripIdx = nil
+        pickedTrains = [:]
+        expandedTrains = -1
+        fullTrainsFor = -1
         endTrip()
         e.refreshRouteBadges(&routeList)
         if routeResultIdx >= 0, routeResultIdx < routeList.count {
@@ -2044,10 +2121,10 @@ struct RouteCardView: View {
                     .frame(width: 22)
                 VStack(alignment: .leading, spacing: 5) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text("\(route.depart) → \(route.arrive)")
+                        Text(timeText)
                             .font(.headline)
                             .foregroundColor(.primary)
-                        Text(store.t("tr.minutes", ["n": String(route.minutes)]))
+                        Text(store.t("tr.minutes", ["n": String(displayMinutes)]))
                             .font(.subheadline)
                             .foregroundColor(.secondary)
                     }
@@ -2060,6 +2137,18 @@ struct RouteCardView: View {
                             Text("⚠ \(warn)")
                                 .font(.caption.weight(.semibold))
                                 .foregroundColor(.orange)
+                        }
+                        let tradeoff = e.walkTradeoffText(route, in: store.routeList)
+                        if !tradeoff.isEmpty {
+                            Text(tradeoff)
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+                        let indoor = e.indoorTradeoffText(route, in: store.routeList)
+                        if !indoor.isEmpty {
+                            Text(indoor)
+                                .font(.caption)
+                                .foregroundColor(.secondary)
                         }
                         RouteChainView(route: route)
                     }
@@ -2077,10 +2166,33 @@ struct RouteCardView: View {
             .contentShape(Rectangle())
             .onTapGesture { store.pickSortedRoute(route) }
         .modifier(TransferSolidCard())
+        // 「避开出站换乘」 demoted routes stay visible but grey.
+        .opacity(store.avoidOut && route.hasVirtual ? 0.55 : 1)
         .overlay(
             RoundedRectangle(cornerRadius: 16)
                 .stroke(selected ? Color.accentColor.opacity(0.6) : Color.clear, lineWidth: 1.5)
         )
+    }
+
+    /// Anchored first/last trains for the card times
+    /// （确定的班次）; nil when any leg has no usable train —
+    /// the card then keeps the model times.
+    private var anchoredSpan: (depart: Int, arrive: Int)? {
+        let legs = store.anchoredLegsFor(route)
+        guard let f = legs.first?.train, let l = legs.last?.train else { return nil }
+        return (f.departMin, l.arriveMin)
+    }
+
+    private var timeText: String {
+        if let s = anchoredSpan, let e = store.engine {
+            return "\(e.fmtSvcMin(s.depart)) → \(e.fmtSvcMin(s.arrive))"
+        }
+        return "\(route.depart) → \(route.arrive)"
+    }
+
+    private var displayMinutes: Int {
+        if let s = anchoredSpan { return max(0, s.arrive - s.depart) }
+        return route.minutes
     }
 
     private var metaText: String {
@@ -2091,6 +2203,16 @@ struct RouteCardView: View {
         s += store.t("tr.transfers", ["n": String(route.transfers)])
         if let km = route.km {
             s += " · " + store.t("tr.km", ["n": TransferEngine.kmText(km)])
+        }
+        if let e = store.engine {
+            // Total walking metres (2026-12-06 步行距离） and
+            // out-of-station transfer station names.
+            let walk = e.walkTotalText(route)
+            if !walk.isEmpty { s += " · " + walk }
+            let outs = e.outStations(route)
+            if !outs.isEmpty {
+                s += " · " + store.t("tr.outAt", ["st": outs.map { e.stNameStr($0) }.joined(separator: "、")])
+            }
         }
         return s
     }
@@ -2120,6 +2242,9 @@ struct RouteChainView: View {
 
     var body: some View {
         if let e = store.engine {
+            // Segments that miss their last usable train are
+            // marked red on the chain (2026-12-06 末班逐段）.
+            let missed = Set(e.routeMissedSegs(route, anchor: .depart(e.departBase())))
             MapBadgeFlowLayout(spacing: 5) {
                 ForEach(Array(route.segments.enumerated()), id: \.offset) { si, seg in
                     if seg.virtual {
@@ -2134,8 +2259,14 @@ struct RouteChainView: View {
                     } else {
                         LineBadgeView(parts: e.segBadgeParts(seg),
                                       colorHex: seg.color, textHex: seg.text, large: true)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 5)
+                                    .stroke(missed.contains(si) ? Color.red : Color.clear,
+                                            lineWidth: 2)
+                            )
                     }
                     if si < route.segments.count - 1 {
+                        let nextSeg = route.segments[si + 1]
                         HStack(spacing: 3) {
                             Text("▸")
                                 .font(.caption)
@@ -2145,27 +2276,33 @@ struct RouteChainView: View {
                             } label: {
                                 Text(e.stNameStr(seg.to))
                                     .font(.subheadline.weight(.semibold))
-                                    .foregroundColor(.primary)
+                                    .foregroundColor(missed.contains(si + 1) ? .red : .primary)
                             }
                             .buttonStyle(.plain)
-                            if e.isVirtualAt(route, si + 1) {
-                                tag(store.t("tr.virtualTag"), kind: .virtual)
-                            }
-                            if e.isNcAt(route, si + 1) {
-                                tag(store.t("tr.ncTag"), kind: .virtual)
-                            }
-                            if e.fastTransferAt(route, si + 1) {
-                                Button {
-                                    store.showFastTransfer(route, si + 1)
-                                } label: {
-                                    tag(store.t("tr.fastTag"), kind: .fast)
+                            if nextSeg.through {
+                                // Cross-line through running:
+                                // no transfer at this station.
+                                tag(store.t("tr.throughTag"), kind: .fast)
+                            } else {
+                                if e.isVirtualAt(route, si + 1) {
+                                    tag(store.t("tr.virtualTag"), kind: .virtual)
                                 }
-                                .buttonStyle(.plain)
+                                if e.isNcAt(route, si + 1) {
+                                    tag(store.t("tr.ncTag"), kind: .virtual)
+                                }
+                                if e.fastTransferAt(route, si + 1) {
+                                    Button {
+                                        store.showFastTransfer(route, si + 1)
+                                    } label: {
+                                        tag(store.t("tr.fastTag"), kind: .fast)
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                                if e.tidalBlockedAtRoute(route, si + 1) {
+                                    tag(store.t("tr.tidalBan"), kind: .tidal)
+                                }
+                                walkTag(e, si + 1)
                             }
-                            if e.tidalBlockedAtRoute(route, si + 1) {
-                                tag(store.t("tr.tidalBan"), kind: .tidal)
-                            }
-                            walkTag(e, si + 1)
                         }
                     }
                 }
@@ -2239,6 +2376,8 @@ struct RouteDetailView: View {
     @EnvironmentObject var store: TransferStore
     @EnvironmentObject var settings: SettingsStore
     @State private var structPickerShown = false
+    @State private var feedbackShown = false
+    @State private var feedbackText = ""
 
     var body: some View {
         ScrollView {
@@ -2294,6 +2433,14 @@ struct RouteDetailView: View {
                 store.editAltFor = -1
             }
         }
+        .alert(store.t("trd.inaccurate"), isPresented: $feedbackShown) {
+            Button(store.t("trd.feedbackCopy")) {
+                UIPasteboard.general.string = feedbackText
+            }
+            Button(store.t("search.cancel"), role: .cancel) {}
+        } message: {
+            Text(store.t("trd.feedbackNote") + "\n\n" + feedbackText)
+        }
     }
 
     // Summary card (web .trd-summary).
@@ -2304,11 +2451,16 @@ struct RouteDetailView: View {
         return ZStack(alignment: .trailing) {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text("\(r.depart) → \(r.arrive)")
+                    Text(summaryTimeText(r, e))
                         .font(.headline)
-                    Text(store.t("tr.minutes", ["n": String(r.minutes)]))
+                    Text(store.t("tr.minutes", ["n": String(summaryMinutes(r, e))]))
                         .font(.subheadline)
                         .foregroundColor(.secondary)
+                }
+                if !store.latestBoarding.isEmpty {
+                    Text(store.latestBoarding)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(.accentColor)
                 }
                 Text(metaText(r, e))
                     .font(.subheadline)
@@ -2506,6 +2658,24 @@ struct RouteDetailView: View {
         return s
     }
 
+    /// Anchored summary times （确定的班次）: first leg's train
+    /// departure → last leg's train arrival, honouring picks.
+    private func summaryTimeText(_ r: RouteOption, _ e: TransferEngine) -> String {
+        let legs = store.anchoredLegsFor(r)
+        if let f = legs.first?.train, let l = legs.last?.train {
+            return "\(e.fmtSvcMin(f.departMin)) → \(e.fmtSvcMin(l.arriveMin))"
+        }
+        return "\(r.depart) → \(r.arrive)"
+    }
+
+    private func summaryMinutes(_ r: RouteOption, _ e: TransferEngine) -> Int {
+        let legs = store.anchoredLegsFor(r)
+        if let f = legs.first?.train, let l = legs.last?.train {
+            return max(0, l.arriveMin - f.departMin)
+        }
+        return r.minutes
+    }
+
     private func badgePill(_ text: String, bg: Color, fg: Color) -> some View {
         Text(text)
             .font(.system(size: 12, weight: .bold))
@@ -2645,9 +2815,17 @@ struct RouteDetailView: View {
     }
 
     private func sumText(_ r: RouteOption, _ e: TransferEngine) -> String {
-        var s = store.t("tr.minutes", ["n": String(r.minutes)])
-        let walk = e.walkDistTotal(r)
-        if !walk.isEmpty { s += " · " + store.t("trd.walk", ["dist": walk]) }
+        var s = store.t("tr.minutes", ["n": String(summaryMinutes(r, e))])
+        // Total walking metres across every boundary
+        // (2026-12-06); falls back to the old virtual-only
+        // total when no boundary has data.
+        let walk = e.walkTotalText(r)
+        if !walk.isEmpty {
+            s += " · " + walk
+        } else {
+            let old = e.walkDistTotal(r)
+            if !old.isEmpty { s += " · " + store.t("trd.walk", ["dist": old]) }
+        }
         if let f = r.fare { s += " · " + e.fareRangeText(f) }
         s += " · " + store.t("tr.stops", ["n": String(r.stops)])
         return s
@@ -2660,7 +2838,9 @@ struct RouteDetailView: View {
                 stationNode(name: first.from, kind: .origin(color: first.virtual ? nil : first.color), e: e)
             }
             ForEach(Array(r.segments.enumerated()), id: \.offset) { i, seg in
-                if i > 0, !seg.virtual, !r.segments[i - 1].virtual {
+                // Through-running segments board without a
+                // transfer — no transfer node between them.
+                if i > 0, !seg.virtual, !r.segments[i - 1].virtual, !seg.through {
                     transferNode(r, e, i: i)
                 }
                 if seg.virtual {
@@ -2671,6 +2851,15 @@ struct RouteDetailView: View {
             }
             if let last = r.segments.last {
                 stationNode(name: last.to, kind: .dest(color: last.virtual ? nil : last.color), e: e)
+                if !last.virtual {
+                    let rest = e.restroomDoorText(station: last.to, seg: last)
+                    if !rest.isEmpty {
+                        Text(rest)
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                            .padding(.leading, 26)
+                    }
+                }
             }
         }
         .padding(14)
@@ -2711,28 +2900,221 @@ struct RouteDetailView: View {
         let seg = r.segments[i]
         let isNow = store.pageTripIdx != nil && e.tripSegIndex(route: r, pageTripIdx: store.pageTripIdx!) == i
         let isDone = store.pageTripIdx != nil && e.tripSegIndex(route: r, pageTripIdx: store.pageTripIdx!) > i
-        return HStack(spacing: 10) {
-            RoundedRectangle(cornerRadius: 2)
-                .fill(transferColor(fromHex: seg.color))
-                .frame(width: 4, height: 30)
-            LineBadgeView(parts: e.segBadgeParts(seg),
-                          colorHex: seg.color, textHex: seg.text, large: true)
-            let dir = e.segDirection(seg)
-            if !dir.isEmpty {
-                Text(store.t("trd.toward", ["st": e.stNameStr(dir)]))
+        let leg = store.anchoredLegsFor(r).first(where: { $0.segIndex == i })
+        return VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 10) {
+                RoundedRectangle(cornerRadius: 2)
+                    .fill(transferColor(fromHex: seg.color))
+                    .frame(width: 4, height: 30)
+                LineBadgeView(parts: e.segBadgeParts(seg),
+                              colorHex: seg.color, textHex: seg.text, large: true)
+                let dir = e.segDirection(seg)
+                if !dir.isEmpty {
+                    Text(store.t("trd.toward", ["st": e.stNameStr(dir)]))
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                }
+                if seg.through {
+                    Text(store.t("tr.throughTag"))
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundColor(Color(red: 0x17 / 255, green: 0x72 / 255, blue: 0x45 / 255))
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 1)
+                        .background(Color(red: 0x17 / 255, green: 0x72 / 255, blue: 0x45 / 255).opacity(0.13),
+                                    in: RoundedRectangle(cornerRadius: 4))
+                }
+                Spacer()
+                Text(store.t("trd.ride", ["n": String(seg.stops), "min": String(seg.stops * 2)]))
                     .font(.subheadline)
                     .foregroundColor(.secondary)
             }
-            Spacer()
-            Text(store.t("trd.ride", ["n": String(seg.stops), "min": String(seg.stops * 2)]))
-                .font(.subheadline)
-                .foregroundColor(.secondary)
+            anchoredTrainBlock(r, e, i: i, leg: leg)
         }
         .padding(.vertical, 8)
         .padding(.horizontal, 6)
         .background(isNow ? Color.accentColor.opacity(0.10) : Color.clear,
                     in: RoundedRectangle(cornerRadius: 10))
         .opacity(isDone ? 0.4 : 1)
+    }
+
+    /// The anchored train for one segment （确定的班次）:
+    /// 发车 → 到达 · 开往方向（当前） · 本车终点， with the
+    /// expandable 其他班次 list （灵活班次 picks) and the
+    /// 更多班次 full-day entry. Grid (non-Beijing) trains are
+    /// labelled 预估； unreachable short trains are greyed
+    /// with their terminus; trains earlier than the reachable
+    /// time are marked 早于可到达时间.
+    @ViewBuilder
+    private func anchoredTrainBlock(_ r: RouteOption, _ e: TransferEngine,
+                                    i: Int, leg: AnchoredLeg?) -> some View {
+        if let leg = leg, leg.hasData {
+            if let tr = leg.train {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 6) {
+                        Text(trainLineText(tr, seg: r.segments[i], e: e, current: true))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundColor(tr.through ? Color(red: 0x17 / 255, green: 0x72 / 255, blue: 0x45 / 255) : .primary)
+                        Spacer()
+                        Button(store.t("trd.otherTrains")) {
+                            store.expandedTrains = store.expandedTrains == i ? -1 : i
+                        }
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(.accentColor)
+                    }
+                    if store.expandedTrains == i {
+                        ForEach(leg.alternatives, id: \.departMin) { alt in
+                            trainAltRow(r, e, i: i, leg: leg, alt: alt, current: tr)
+                        }
+                        Button(store.t("trd.moreTrains")) {
+                            store.fullTrainsFor = store.fullTrainsFor == i ? -1 : i
+                        }
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(.accentColor)
+                        if store.fullTrainsFor == i {
+                            fullTrainsList(r, e, i: i, leg: leg)
+                        }
+                    }
+                }
+                .padding(.leading, 14)
+            } else if leg.missed {
+                Text(store.t("trd.segMissed", [
+                    "t": leg.lastTrainMin.map { e.fmtSvcMin($0) } ?? "",
+                ]))
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(.red)
+                .padding(.leading, 14)
+            }
+        }
+    }
+
+    private func trainLineText(_ tr: AnchoredTrain, seg: RouteSegment,
+                               e: TransferEngine, current: Bool) -> String {
+        var s = "\(e.fmtSvcMin(tr.departMin)) → \(e.fmtSvcMin(tr.arriveMin))"
+        s += " · " + store.t("trd.toward", ["st": e.stNameStr(tr.direction)])
+        if current { s += store.t("trd.currentTrain") }
+        if let term = tr.terminus, term != tr.direction, term != "始发空车" {
+            s += " · " + store.t("trd.trainTerminus", ["st": e.stNameStr(term)])
+        }
+        if tr.isShort { s += " · " + store.t("trd.shortTrain") }
+        if tr.through { s += " · " + store.t("tr.throughTag") }
+        if tr.estimated { s += " · " + store.t("trd.estimated") }
+        return s
+    }
+
+    private func trainAltRow(_ r: RouteOption, _ e: TransferEngine, i: Int,
+                             leg: AnchoredLeg, alt: AnchoredTrain,
+                             current: AnchoredTrain) -> some View {
+        let seg = r.segments[i]
+        let isCurrent = alt.departMin == current.departMin
+        // Reachable time for this leg = current train's
+        // departure minus any wait is unknowable here; the
+        // anchored leg's ready time is departMin - wait, so
+        // approximate with: earlier than the current train
+        // AND not pickable because the previous leg arrives
+        // later. The engine re-anchors on pick anyway; the
+        // label uses the previous leg's arrival + walk.
+        let legs = store.anchoredLegsFor(r)
+        var ready = Int(e.svcContext(for: e.departBase()).svcMin)
+        if let prev = legs.last(where: { $0.segIndex < i }), let pt = prev.train {
+            ready = pt.arriveMin + leg.walkMin
+        }
+        let tooEarly = !isCurrent && alt.departMin < ready
+        let unusable = !alt.reachable || tooEarly
+        return Button {
+            if !unusable && !isCurrent {
+                store.pickTrain(segIndex: i, departMin: alt.departMin)
+            }
+        } label: {
+            HStack(spacing: 6) {
+                Text(trainLineText(alt, seg: seg, e: e, current: isCurrent))
+                    .font(.subheadline)
+                    .foregroundColor(unusable ? .secondary : .primary)
+                if !alt.reachable, let term = alt.terminus {
+                    Text(store.t("trd.notReach", ["st": e.stNameStr(term), "to": e.stNameStr(seg.to)]))
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                } else if tooEarly {
+                    Text(store.t("trd.tooEarly"))
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+                Spacer()
+                if isCurrent {
+                    Image(systemName: "checkmark")
+                        .font(.caption.weight(.bold))
+                        .foregroundColor(.accentColor)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .opacity(unusable ? 0.55 : 1)
+    }
+
+    /// 更多班次： the whole day's departures for this segment
+    /// (Beijing real table; grid cities show the estimate
+    /// grid, labelled). Tapping a usable one picks it.
+    @ViewBuilder
+    private func fullTrainsList(_ r: RouteOption, _ e: TransferEngine,
+                                i: Int, leg: AnchoredLeg) -> some View {
+        let seg = r.segments[i]
+        let legs = store.anchoredLegsFor(r)
+        var ready = Int(e.svcContext(for: e.departBase()).svcMin)
+        if let prev = legs.last(where: { $0.segIndex < i }), let pt = prev.train {
+            ready = pt.arriveMin + leg.walkMin
+        }
+        if let got = e.anchoredDeps(seg, nextStation: nextStationOf(r, segIndex: i),
+                                     now: e.departBase()) {
+            let byHour = Dictionary(grouping: got.deps, by: { ($0.min % 1440) / 60 })
+            VStack(alignment: .leading, spacing: 3) {
+                ForEach(byHour.keys.sorted(), id: \.self) { h in
+                    HStack(alignment: .top, spacing: 6) {
+                        Text(String(format: "%02d", h))
+                            .font(.caption.weight(.semibold).monospacedDigit())
+                            .frame(width: 22, alignment: .leading)
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 52), spacing: 4)],
+                                  alignment: .leading, spacing: 4) {
+                            ForEach(byHour[h] ?? [], id: \.min) { c in
+                                let covers = e.trainCovers(seg, terminus: c.terminus)
+                                let usable = covers && c.min >= ready
+                                Button {
+                                    if usable { store.pickTrain(segIndex: i, departMin: c.min) }
+                                } label: {
+                                    Text(e.fmtSvcMin(c.min).suffix(2))
+                                        .font(.caption.monospacedDigit())
+                                        .foregroundColor(usable ? .primary : .secondary)
+                                        .padding(.horizontal, 4)
+                                        .padding(.vertical, 2)
+                                        .background(
+                                            leg.train?.departMin == c.min
+                                                ? Color.accentColor.opacity(0.18) : Color.clear,
+                                            in: RoundedRectangle(cornerRadius: 4))
+                                }
+                                .buttonStyle(.plain)
+                                .opacity(usable ? 1 : 0.5)
+                            }
+                        }
+                    }
+                }
+                if got.deps.first?.estimated == true {
+                    Text(store.t("trd.estimated"))
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                }
+            }
+            .padding(.top, 2)
+        }
+    }
+
+    private func nextStationOf(_ r: RouteOption, segIndex i: Int) -> String? {
+        var stIdx = 0
+        for (k, seg) in r.segments.enumerated() {
+            if k == i {
+                return stIdx + 1 < r.stations.count ? r.stations[stIdx + 1] : nil
+            }
+            stIdx += seg.virtual ? 1 : seg.stops
+        }
+        return nil
     }
 
     private func transferNode(_ r: RouteOption, _ e: TransferEngine, i: Int) -> some View {
@@ -2781,6 +3163,10 @@ struct RouteDetailView: View {
                     guideLines(e.carriageLines(r, i))
                     guideLines(e.doorLines(r, i))
                     guideLines(e.tipLines(r, i))
+                    // Restroom nearest door for the alighting
+                    // leg (high-confidence data only).
+                    let rest = e.restroomDoorText(station: seg.from, seg: prev)
+                    if !rest.isEmpty { guideLines([rest]) }
                 }
                 Spacer()
                 Image(systemName: store.transferFocus == i ? "chevron.up" : "chevron.down")
@@ -2919,6 +3305,20 @@ struct RouteDetailView: View {
                     .font(.subheadline)
                     .foregroundColor(.secondary)
             }
+            // 「不准确？」 (2026-12-06 车门提示 batch): local
+            // feedback text the user can copy and send through
+            // the app's own channels — no network reporting.
+            Button(store.t("trd.inaccurate")) {
+                let a = i > 0 ? r.segments[i - 1] : seg
+                feedbackText = store.t("trd.feedbackText", [
+                    "st": e.stNameStr(seg.from),
+                    "a": e.lineNameByKey(a.line),
+                    "b": e.lineNameByKey(seg.line),
+                ])
+                feedbackShown = true
+            }
+            .font(.caption)
+            .foregroundColor(.secondary)
             if !seg.virtual {
                 Button(store.t("tr.editTransfer")) {
                     store.toggleEditTransfer(i)

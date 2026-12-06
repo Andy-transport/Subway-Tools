@@ -375,6 +375,11 @@ struct StationsSearchHomeView: View {
     @EnvironmentObject var lineDiagramStore: LineDiagramStore
     @Environment(\.colorScheme) private var colorScheme
     @FocusState private var searchFocused: Bool
+    /// Line-page station search (user 2026-12-06): filters
+    /// the current line's stations by name / pinyin /
+    /// English on the line-stations page.
+    @State private var lineQuery = ""
+    @FocusState private var lineSearchFocused: Bool
     /// Line-stations header collapse (user 2026-12-04):
     /// natural header height (measured) and the page
     /// scroll offset driving the 1:1 shrink.
@@ -403,6 +408,10 @@ struct StationsSearchHomeView: View {
         .background(pageBackground)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .navigationBar)
+        // A different line (or back to the line list) starts
+        // with a clean line-page search; pushing a station
+        // detail keeps the query for the return.
+        .onChange(of: store.lineKey) { _ in lineQuery = "" }
         .navigationDestination(for: SearchRoute.self) { route in
             if let e = store.engine {
                 switch route {
@@ -544,6 +553,8 @@ struct StationsSearchHomeView: View {
     private func lineStations(engine e: TransferEngine, lineKey: String) -> some View {
         let info = e.ttLineList().first(where: { $0.key == lineKey })
         let stations = (info?.stations ?? []).compactMap { e.data.stationByName[$0] }
+        let lineSearching = !lineQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let shownStations = lineFilteredStations(stations)
         // Direction picker data (diagram mode only; the picker
         // moved here from LineDiagramContentView 2026-12-04 so
         // it collapses with the rest of the header).
@@ -557,8 +568,9 @@ struct StationsSearchHomeView: View {
             // the scroll (bottom-aligned in a shrinking frame,
             // so the block reads as pushed up), giving the
             // diagram/list the full height; scrolling back to
-            // the top brings it back. The navy banner stays
-            // pinned inside LineDiagramContentView.
+            // the top brings it back. The navy banner is
+            // part of this block since 2026-12-06 (it used
+            // to stay pinned inside LineDiagramContentView).
             // Since 2026-12-05 the back button + title are
             // part of this block too (user: 往上滑动的时候应该
             // 是这个地方往上滑 — the whole top area, back and
@@ -638,7 +650,46 @@ struct StationsSearchHomeView: View {
                     // banner; supersedes the 2026-12-05
                     // hug-the-banner 2pt).
                     .padding(.bottom, 8)
+                    // Navy banner inside the collapsing block
+                    // (user 2026-12-06: 为什么不能整条通长往
+                    // 上滑 — the banner was pinned inside
+                    // LineDiagramContentView, so the top never
+                    // fully cleared; now the whole block,
+                    // banner included, slides up 1:1 with the
+                    // scroll and the diagram fills the screen).
+                    diagramBanner(engine: e, line: dline)
                 }
+                // Line-page station search (user 2026-12-06):
+                // same glass field as the home search pill;
+                // filters this line's stations by name /
+                // pinyin / English. Shown in both modes — in
+                // diagram mode the filtered list replaces
+                // the diagram while searching (the diagram
+                // itself is not redrawn filtered).
+                HStack(spacing: 6) {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundColor(.secondary)
+                    TextField(store.t("search.ph"), text: $lineQuery)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
+                        .submitLabel(.search)
+                        .focused($lineSearchFocused)
+                        .onSubmit { lineSearchFocused = false }
+                    if !lineQuery.isEmpty {
+                        Button {
+                            lineQuery = ""
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundColor(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .modifier(NativeGlassSearchFieldBackground())
+                .padding(.horizontal, 16)
+                .padding(.bottom, 8)
             }
             .fixedSize(horizontal: false, vertical: true)
             .overlay(GeometryReader { geo in
@@ -649,13 +700,20 @@ struct StationsSearchHomeView: View {
                    ? max(lineHeaderHeight - lineHeaderCollapse, 0) : nil,
                    alignment: .bottom)
             .clipped()
-            if store.lineViewMode == .diagram {
+            if store.lineViewMode == .diagram && !lineSearching {
                 LineDiagramContentView(lineKey: lineKey)
             } else {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
-                        ForEach(stations, id: \.n) { st in
+                        ForEach(shownStations, id: \.n) { st in
                             stationRow(engine: e, st: st, lineKey: lineKey)
+                        }
+                        if lineSearching && shownStations.isEmpty {
+                            Text(store.t("search.empty"))
+                                .font(.subheadline)
+                                .foregroundColor(.secondary)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 24)
                         }
                     }
                     .padding(.bottom, 24)
@@ -696,6 +754,54 @@ struct StationsSearchHomeView: View {
                 lineHeaderHeight = h
             }
         }
+    }
+
+    /// Navy banner （开往X → / To X), moved here from
+    /// LineDiagramContentView (2026-12-06) so it sits inside
+    /// the collapsing header block and slides up with it.
+    private func diagramBanner(engine e: TransferEngine,
+                               line: TransferEngine.TtLineInfo) -> some View {
+        let dest = lineDiagramStore.destination(line)
+        let destLabels = lineDiagramStore.stationLabels(dest)
+        return HStack(spacing: 14) {
+            LineBadgeView(
+                parts: e.badgeParts(lineKey: line.key, lineName: line.name),
+                colorHex: line.color,
+                textHex: line.text,
+                large: true
+            )
+            VStack(alignment: .leading, spacing: 2) {
+                if line.loop {
+                    Text(lineDiagramStore.t(lineDiagramStore.reversed ? "ld.outer" : "ld.inner"))
+                        .font(.title2.weight(.bold))
+                        .foregroundColor(.white)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                } else {
+                    HStack(spacing: 8) {
+                        Text(lineDiagramStore.t("ld.to", ["name": destLabels.primary]))
+                            .font(.title2.weight(.bold))
+                            .foregroundColor(.white)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                        Image(systemName: "arrow.right")
+                            .font(.title3.weight(.bold))
+                            .foregroundColor(.white)
+                    }
+                    if !destLabels.secondary.isEmpty {
+                        Text("To \(destLabels.secondary)")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundColor(.white.opacity(0.85))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                }
+            }
+            Spacer()
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 9)
+        .background(Color(red: 0.106, green: 0.165, blue: 0.357)) // signage navy #1B2A5B
     }
 
     // MARK: Cross-line station search (query non-empty)
@@ -762,6 +868,20 @@ struct StationsSearchHomeView: View {
         }
         .buttonStyle(.plain)
         Divider().padding(.leading, 16)
+    }
+
+    /// Line-page search filter: same matching fields as the
+    /// cross-line search (name / traditional / pinyin /
+    /// initials) plus the English name, scoped to this
+    /// line's stations and keeping line order.
+    private func lineFilteredStations(_ stations: [TransferStation]) -> [TransferStation] {
+        let q = lineQuery.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if q.isEmpty { return stations }
+        return stations.filter {
+            $0.n.contains(q) || transferToHant($0.n).contains(q)
+                || $0.py.contains(q) || $0.ini.contains(q)
+                || $0.en.lowercased().contains(q)
+        }
     }
 
     /// Compact "往X 首05:35 末23:25 · 往Y 首.. 末.." for one line

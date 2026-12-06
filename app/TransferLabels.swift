@@ -18,10 +18,14 @@ extension TransferEngine {
         if i >= segs.count { return "" }
         if segs[i].virtual {
             if let vinfo = data.transfers[segs[i].from], vinfo.other == segs[i].to {
-                return vinfo.corridor ? t("tr.corridor") : t("tr.virtual", ["dist": vinfo.dist ?? ""])
+                if vinfo.corridor { return t("tr.corridor") }
+                // Unknown walking distance says so — never a
+                // blank that reads like zero (2026-12-06).
+                return vinfo.dist.map { t("tr.virtual", ["dist": $0]) } ?? t("tr.virtualUnknownDist")
             }
             if let vrev = data.transfers[segs[i].to], vrev.other == segs[i].from {
-                return vrev.corridor ? t("tr.corridor") : t("tr.virtual", ["dist": vrev.dist ?? ""])
+                if vrev.corridor { return t("tr.corridor") }
+                return vrev.dist.map { t("tr.virtual", ["dist": $0]) } ?? t("tr.virtualUnknownDist")
             }
             return t("tr.virtualTag")
         }
@@ -38,7 +42,7 @@ extension TransferEngine {
             if !info.lines.contains(prev) || !info.lines.contains(cur) { return "" }
         }
         if let dist = info.dist { return t("tr.virtual", ["dist": dist]) }
-        return t("tr.virtualOut")
+        return t("tr.virtualUnknownDist")
     }
 
     func virtualDistFor(_ r: RouteOption, _ i: Int) -> String {
@@ -74,6 +78,12 @@ extension TransferEngine {
         let segs = r.segments
         if i >= segs.count { return nil }
         if segs[i].virtual || segs[i - 1].virtual { return nil }
+        // 复兴门 1→2: user tidal table supersedes both
+        // harvested tables for this pair (2026-12-06).
+        if segs[i].from == "复兴门", segs[i - 1].line == "1", segs[i].line == "2" {
+            let ctx = svcContext(for: departBase())
+            return fuxingmenTidal(atSvc: ctx.svcMin, weekend: ctx.weekend).metres
+        }
         guard let info = data.bjTransferDist?[segs[i].from] else { return nil }
         return info[segs[i - 1].line + ">" + segs[i].line]
     }
@@ -95,6 +105,13 @@ extension TransferEngine {
         if i == 0 { return nil }
         let segs = r.segments
         if i >= segs.count { return nil }
+        // 复兴门 1→2: user tidal table supersedes (2026-12-06).
+        if segs[i].from == "复兴门", segs[i - 1].line == "1", segs[i].line == "2",
+           !segs[i].virtual, !segs[i - 1].virtual {
+            let ctx = svcContext(for: departBase())
+            let info = fuxingmenTidal(atSvc: ctx.svcMin, weekend: ctx.weekend)
+            return TransferEst(min: info.minutes, dist: info.metres)
+        }
         guard let info = data.bjTransferTimes?[segs[i].from] else { return nil }
         return info[segs[i - 1].line + ">" + segs[i].line]
     }
@@ -179,6 +196,121 @@ extension TransferEngine {
         }
         if count == 0 { return "" }
         return count == 1 ? single : "约" + String(total) + "米"
+    }
+
+    // MARK: Total walking distance (2026-12-06 步行距离 batch)
+    //
+    // Route-card walking total across ALL transfer boundaries:
+    // measured metres (transfer-dist) win over estimated ones
+    // (transfer-times dist, banded); a boundary with no data
+    // stays blank — metres are never reverse-derived from
+    // minutes. `complete` false = at least one boundary has
+    // no figure, so the total is a lower bound and is marked
+    // （部分）; `hasEstimate` marks （含预估）. Through-running
+    // boundaries walk 0 and count as complete.
+
+    struct WalkTotal {
+        var metres: Int
+        var hasEstimate: Bool
+        var complete: Bool
+    }
+
+    /// "NNN米" inside a dist string (the walkDistTotal scan).
+    func parseMetres(_ d: String) -> Int? {
+        var digits = ""
+        var prevWasDigit = false
+        for ch in d {
+            if ch.isNumber {
+                digits.append(ch)
+                prevWasDigit = true
+            } else if ch == "米", prevWasDigit {
+                return Int(digits)
+            } else if ch != " " {
+                digits = ""
+                prevWasDigit = false
+            }
+        }
+        return nil
+    }
+
+    func walkTotalMeters(_ r: RouteOption) -> WalkTotal? {
+        if r.segments.count < 2 { return nil }
+        var total = 0, hasEst = false, complete = true, any = false
+        for i in 1..<r.segments.count {
+            if r.segments[i].through { continue }
+            if r.segments[i].virtual {
+                if let m = parseMetres(virtualDistFor(r, i)) {
+                    total += m; any = true
+                } else { complete = false }
+                continue
+            }
+            if r.segments[i - 1].virtual { continue }  // counted above
+            if let gd = transferDistFor(r, i) { total += gd; any = true; continue }
+            if let est = transferEstFor(r, i), let d = est.dist {
+                total += d; hasEst = true; any = true; continue
+            }
+            complete = false
+        }
+        guard any else { return nil }
+        return WalkTotal(metres: total, hasEstimate: hasEst, complete: complete)
+    }
+
+    func walkTotalText(_ r: RouteOption) -> String {
+        guard let w = walkTotalMeters(r) else { return "" }
+        var s = t("tr.walkTotal", ["m": String(w.metres)])
+        if w.hasEstimate { s += t("tr.walkEst") }
+        if !w.complete { s += t("tr.walkPartial") }
+        return s
+    }
+
+    /// Tradeoff copy （步行取舍）: this route is at most 2 min
+    /// slower than the fastest listed route but walks at
+    /// least 100 m less — "只晚X分钟，步行少走Y米". Figures
+    /// come from our own tables, never from poster copy.
+    func walkTradeoffText(_ r: RouteOption, in list: [RouteOption]) -> String {
+        guard let w = walkTotalMeters(r) else { return "" }
+        var best: (RouteOption, WalkTotal)? = nil
+        for o in list where o != r {
+            if let ow = walkTotalMeters(o),
+               best == nil || o.minutes < best!.0.minutes {
+                best = (o, ow)
+            }
+        }
+        guard let b = best else { return "" }
+        let slower = r.minutes - b.0.minutes
+        let lessWalk = b.1.metres - w.metres
+        if slower >= 0, slower <= 2, lessWalk >= 100 {
+            return t("tr.walkTradeoff", ["min": String(slower), "m": String(lessWalk)])
+        }
+        return ""
+    }
+
+    /// Indoor-preference copy （出站换乘 batch): this route is
+    /// fully in-station and at most 3 min slower than the
+    /// fastest out-of-station route listed.
+    func indoorTradeoffText(_ r: RouteOption, in list: [RouteOption]) -> String {
+        if r.hasVirtual { return "" }
+        var fastestOut: RouteOption? = nil
+        for o in list where o != r && o.hasVirtual {
+            if fastestOut == nil || o.minutes < fastestOut!.minutes { fastestOut = o }
+        }
+        guard let f = fastestOut else { return "" }
+        let slower = r.minutes - f.minutes
+        if slower >= 0, slower <= 3 {
+            return t("tr.indoorTradeoff", ["min": String(slower)])
+        }
+        return ""
+    }
+
+    /// Out-of-station transfer station names on this route
+    /// (card annotation, 2026-12-06).
+    func outStations(_ r: RouteOption) -> [String] {
+        var out: [String] = []
+        for i in 1..<r.segments.count where isVirtualAt(r, i) {
+            let st = r.segments[i].virtual ? r.segments[i].from : r.segments[i].from
+            if !out.contains(st) { out.append(st) }
+        }
+        return out
     }
 
     // MARK: Fast / tidal transfer tables (user-named only)
@@ -294,6 +426,53 @@ extension TransferEngine {
         tidalTransferEntry(r, i) != nil && tidalBlockedAt(when)
     }
 
+    // MARK: 复兴门 1→2 tidal door/walk (user data 2026-12-06)
+    //
+    // Weekday peaks 07:20–09:00 / 17:00–19:30 → door 2,
+    // 4 min, 178 m (long corridor under tidal one-way flow);
+    // all other times + weekends → door 21, 1 min, 13 m.
+    // TODO(user decision pending, asked 2026-12-06): these
+    // door-data windows differ from the tidal WARNING windows
+    // in tidalBlockedAt above (7:20–09:20 / 16:30–20:00). The
+    // warning口径 is intentionally NOT changed here — only
+    // the door/walk data follows the new windows.
+
+    struct TidalDoorInfo {
+        var door: Int
+        var minutes: Int
+        var metres: Int
+    }
+
+    func fuxingmenTidal(atSvc: Double, weekend: Bool) -> TidalDoorInfo {
+        let m = ((Int(atSvc) % 1440) + 1440) % 1440
+        let peak = !weekend && ((m >= 440 && m < 540) || (m >= 1020 && m < 1170))
+        return peak ? TidalDoorInfo(door: 2, minutes: 4, metres: 178)
+                    : TidalDoorInfo(door: 21, minutes: 1, metres: 13)
+    }
+
+    /// Walk-minutes override for the 复兴门 1→2 boundary
+    /// (used by anchoredLegs' transferWalkMinutes).
+    func tidalWalkOverride(_ r: RouteOption, _ i: Int, atSvc: Double,
+                           weekend: Bool) -> Int? {
+        guard city == "bj", i > 0, i < r.segments.count else { return nil }
+        guard r.segments[i].from == "复兴门",
+              r.segments[i - 1].line == "1", r.segments[i].line == "2" else { return nil }
+        return fuxingmenTidal(atSvc: atSvc, weekend: weekend).minutes
+    }
+
+    /// Door-guide line for 复兴门 1→2 at the search base time;
+    /// supersedes the generic doors table for this pair.
+    func tidalDoorLine(_ r: RouteOption, _ i: Int) -> String? {
+        guard city == "bj", i > 0, i < r.segments.count else { return nil }
+        guard r.segments[i].from == "复兴门",
+              r.segments[i - 1].line == "1", r.segments[i].line == "2" else { return nil }
+        let ctx = svcContext(for: departBase())
+        let info = fuxingmenTidal(atSvc: ctx.svcMin, weekend: ctx.weekend)
+        return t("tr.tidalDoor", ["door": String(info.door),
+                                  "min": String(info.minutes),
+                                  "m": String(info.metres)])
+    }
+
     // MARK: Carriage / door / tip guides (Beijing)
 
     struct TransferNodeSegs {
@@ -394,7 +573,58 @@ extension TransferEngine {
     }
 
     func doorLines(_ r: RouteOption, _ i: Int) -> [String] {
-        transferGuideLines(r, i, kind: "doors")
+        // 复兴门 1→2: the user's tidal door table supersedes
+        // the generic doors entry for this pair.
+        if let tidal = tidalDoorLine(r, i) { return [tidal] }
+        var lines = transferGuideLines(r, i, kind: "doors")
+        // Out-of-station boundaries say so on the door line
+        // too (2026-12-06 出站换乘 batch).
+        if isVirtualAt(r, i) {
+            lines = lines.map { $0 + t("tr.outSuffix") }
+        }
+        return lines
+    }
+
+    /// Restroom nearest-door line for alighting at `station`
+    /// riding `seg` (web/restroom-doors-bj.json, harvested
+    /// 2026-12-06). Only "high" confidence (directly sourced
+    /// positions) is shown; "medium" mirror derivations stay
+    /// hidden until the user spot-checks the口径. Direction
+    /// keys in the data are the travel-direction terminus,
+    /// the ring name, or the next station — tried in that
+    /// order (loops: ring, then next station).
+    func restroomDoorText(station: String, seg: RouteSegment) -> String {
+        guard city == "bj", let root = data.bjRestroom,
+              let dirs = root["stations"]?[station]?[seg.line]?["directions"]
+        else { return "" }
+        var keys: [String] = []
+        if let line = data.lines[seg.line] {
+            let sts = line.stations
+            if line.loop {
+                if let ring = segRingDirection(seg, line) {
+                    keys.append(ring)
+                    if let ti = sts.firstIndex(of: station) {
+                        let n = sts.count
+                        keys.append(ring == "内环" ? sts[(ti + 1) % n] : sts[(ti - 1 + n) % n])
+                    }
+                }
+            } else {
+                let d = segDirection(seg)
+                if !d.isEmpty { keys.append(d) }
+                if let fi = sts.firstIndex(of: seg.from),
+                   let ti = sts.firstIndex(of: station), fi != ti {
+                    let nxt = ti > fi ? ti + 1 : ti - 1
+                    if sts.indices.contains(nxt) { keys.append(sts[nxt]) }
+                }
+            }
+        }
+        for k in keys {
+            if let e = dirs[k], e["confidence"]?.str == "high",
+               let door = e["door"]?.int {
+                return t("tr.restroomDoor", ["door": String(door)])
+            }
+        }
+        return ""
     }
 
     func tipLines(_ r: RouteOption, _ i: Int) -> [String] {
@@ -432,7 +662,14 @@ extension TransferEngine {
                 }
                 if !guideDirMatches(en, n) { continue }
             }
-            out.append(kind == "doors" ? t("tr.doors", ["line": n.next.line, "doors": val]) : val)
+            var line = kind == "doors" ? t("tr.doors", ["line": n.next.line, "doors": val]) : val
+            // Door-opening side （开门侧）: no harvested data
+            // carries it yet — shown only when an entry gains
+            // a "side" field, never guessed.
+            if kind == "doors", let side = en["side"]?.str, !side.isEmpty {
+                line += t("tr.doorSide", ["side": side])
+            }
+            out.append(line)
         }
         return out
     }
@@ -503,22 +740,30 @@ extension TransferEngine {
         return true
     }
 
+    /// Per-segment last-train warning (2026-12-06 末班逐段）:
+    /// every ride segment is anchored to a real train from
+    /// the search base time; the first segment that cannot
+    /// be ridden is named. Replaces the old check that only
+    /// looked at segments[0] — catching the first last train
+    /// never implied the post-transfer legs were catchable.
+    /// Legs without timetable data never warn.
     func routeOpWarning(_ r: RouteOption) -> String {
         if r.segments.isEmpty || r.depart.isEmpty { return "" }
-        let seg = r.segments[0]
-        guard let line = data.lines[seg.line] else { return "" }
-        let sts = line.stations
-        guard let fi = sts.firstIndex(of: seg.from), let ti = sts.firstIndex(of: seg.to), fi != ti else { return "" }
-        let dirName = ti > fi ? sts[sts.count - 1] : sts[0]
-        guard let dirs = data.timetable[seg.from]?[seg.line] else { return "" }
-        guard let d = dirs.first(where: { $0.dir == dirName }) else { return "" }
-        guard let f = toMin(d.first), let l = toMin(d.last) else { return "" }
-        guard let dep = toMin(r.depart) else { return "" }
-        let running = (l < f) ? (dep >= f || dep <= l) : (dep >= f && dep <= l)
-        if running { return "" }
-        if l < f { return t("tr.op.notyet", ["t": d.first ?? ""]) }
-        if dep < f { return t("tr.op.notyet", ["t": d.first ?? ""]) }
-        return t("tr.op.over")
+        let legs = anchoredLegs(route: r, anchor: .depart(departBase()))
+        guard let first = legs.first else { return "" }
+        if first.hasData, first.beforeFirst, let tr = first.train {
+            return t("tr.op.notyet", ["t": fmtSvcMin(tr.departMin)])
+        }
+        for leg in legs where leg.missed && leg.hasData {
+            if leg.segIndex == first.segIndex { return t("tr.op.over") }
+            let seg = r.segments[leg.segIndex]
+            return t("tr.op.segOver", [
+                "line": lineNameByKey(seg.line),
+                "st": stNameStr(seg.from),
+                "t": leg.lastTrainMin.map { fmtSvcMin($0) } ?? "",
+            ])
+        }
+        return ""
     }
 
     func noOperableRoute(_ list: [RouteOption]) -> Bool {
@@ -1105,6 +1350,14 @@ extension TransferEngine {
         default:
             var minMin = Int.max
             for r in list { minMin = min(minMin, r.minutes) }
+            // Indoor preference （出站换乘 batch): an all-in-
+            // station route within 3 min of an out-of-station
+            // one ranks first. Expressed as a penalised
+            // minutes key (virtual +3.5 min) so the comparator
+            // stays transitive.
+            func minKey(_ r: RouteOption) -> Int {
+                r.minutes * 2 + (r.hasVirtual ? 7 : 0)
+            }
             list.sort { a, b in
                 let p = pinFirst(a, b)
                 if p != 0 { return p < 0 }
@@ -1112,6 +1365,7 @@ extension TransferEngine {
                 let gb = Double(b.minutes) <= Double(minMin) * 2 ? 0 : 1
                 if ga != gb { return ga < gb }
                 if a.transfers != b.transfers { return a.transfers < b.transfers }
+                if minKey(a) != minKey(b) { return minKey(a) < minKey(b) }
                 if a.minutes != b.minutes { return a.minutes < b.minutes }
                 return a.stops < b.stops
             }
@@ -1119,6 +1373,26 @@ extension TransferEngine {
             // TransferEngine.dominanceCorrected) — Recommended
             // only; the other tabs keep their own keys.
             list = TransferEngine.dominanceCorrected(list)
+        }
+        // Demotions (2026-12-06), stable partition applied to
+        // every tab: routes that miss a segment's last train
+        // sink last (末班逐段）; with 「避开出站换乘」 on,
+        // out-of-station routes sink just above them. Routes
+        // are demoted, never deleted.
+        let anchor = AnchorMode.depart(departBase())
+        func rank(_ r: RouteOption) -> Int {
+            if !routeMissedSegs(r, anchor: anchor).isEmpty { return 2 }
+            if avoidOutTransfers && r.hasVirtual { return 1 }
+            return 0
+        }
+        let ranks = list.map(rank)
+        if ranks.contains(where: { $0 > 0 }) {
+            list = zip(list, ranks).enumerated()
+                .sorted { a, b in
+                    if a.element.1 != b.element.1 { return a.element.1 < b.element.1 }
+                    return a.offset < b.offset
+                }
+                .map { $0.element.0 }
         }
         return list
     }

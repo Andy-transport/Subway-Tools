@@ -46,7 +46,8 @@ struct FirstLastConfigurableProvider: IntentTimelineProvider {
         return FirstLastEntry(date: Date(), configured: true,
                               stationName: StaticWidgetStationStore.defaultStationName,
                               cityName: WidgetData.cityName(StaticWidgetStationStore.defaultCityKey),
-                              lines: [])
+                              lines: [],
+                              columnLayout: true)
     }
 
     func getSnapshot(for configuration: SelectWidgetStationIntent, in context: Context,
@@ -85,7 +86,8 @@ struct FirstLastConfigurableProvider: IntentTimelineProvider {
                               cityName: WidgetData.cityName(city),
                               cityKey: city,
                               lines: WidgetData.lines(city: city, station: name),
-                              stationSwitcher: false)
+                              stationSwitcher: false,
+                              columnLayout: true)
     }
 }
 

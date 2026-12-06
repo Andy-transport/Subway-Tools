@@ -1332,6 +1332,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         "search.last": ["末班车", "末班車", "Last train"],
         "search.card": ["交通卡", "交通卡", "Transit card"],
         "search.cash": ["现金", "現金", "Cash"],
+        "search.avoidOut": ["避开出站换乘", "避開出站換乘", "Avoid out-of-station transfers"],
         "search.applepay": ["Apple Pay", "Apple Pay", "Apple Pay"],
         "search.applepay.unavailable.title": ["无法打开钱包", "無法打開錢包", "Wallet unavailable"],
         "search.applepay.unavailable.message": ["无法打开 Apple Pay / 钱包，请确认钱包应用已安装。", "無法打開 Apple Pay / 錢包，請確認錢包應用已安裝。", "Apple Pay / Wallet could not be opened. Please make sure the Wallet app is installed."],
@@ -7333,6 +7334,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
             "search.last": L("search.last"),
             "search.card": L("search.card"),
             "search.cash": L("search.cash"),
+            "search.avoidOut": L("search.avoidOut"),
             "search.applepay": L("search.applepay"),
             "search.applepay.unavailable.title": L("search.applepay.unavailable.title"),
             "search.applepay.unavailable.message": L("search.applepay.unavailable.message"),
@@ -7349,6 +7351,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
            ["card", "cash", "applepay"].contains(savedPay) {
             vc.initialPayment = savedPay
         }
+        vc.initialAvoidOut = UserDefaults.standard.bool(forKey: "metro-avoid-out")
         vc.localeIdentifier = currentLang == "en" ? "en_US" : (currentLang == "zh-Hant" ? "zh_TW" : "zh_CN")
         vc.onDone = { [weak self] dict in
             guard let self = self else { return }
@@ -7357,6 +7360,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
             }
             if let payment = dict["payment"] as? String {
                 UserDefaults.standard.set(payment, forKey: "metro-payment")
+            }
+            if let avoidOut = dict["avoidOut"] as? Bool {
+                UserDefaults.standard.set(avoidOut, forKey: "metro-avoid-out")
             }
             // Forward the full conditions (incl. payment) to the web
             // through applySearchConditions, guarded so this is a

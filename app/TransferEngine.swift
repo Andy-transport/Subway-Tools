@@ -21,6 +21,12 @@ struct RouteSegment: Equatable {
     var to: String
     var stops: Int
     var virtual: Bool
+    /// Cross-line through running (2026-12-06): this segment
+    /// continues from the previous one on the same train —
+    /// no transfer, no walk. Set by findRoute for the all-day
+    /// pairs and by the FS-9 decoration pass when the anchored
+    /// train is a published through departure.
+    var through: Bool = false
 }
 
 struct RouteOption: Equatable {
@@ -64,6 +70,14 @@ final class TransferEngine {
     var searchDate: String?   // "yyyy-MM-dd"
     var fromLineKey: String?
     var toLineKey: String?
+    /// Ring-direction pins (line key → 内环/外环） from the
+    /// Notes chain syntax 10内环/10外环 (user-confirmed
+    /// 2026-12-06). Applied by findRoute.
+    var ringPin: [String: String]?
+    /// 「避开出站换乘」 (2026-12-06): demotes out-of-station
+    /// routes in sorting (never deletes them). Set by
+    /// TransferStore from the search-conditions switch.
+    var avoidOutTransfers: Bool = false
 
     private var odFareCache: (key: String, fare: Int?)?
     var lineRankCache: (rank: [String: Int], pos: [String: Int])?
@@ -434,7 +448,8 @@ final class TransferEngine {
 
     func findRoute(fromName: String, toName: String, mode: RouteMode = .time,
                    banned: [String]? = nil, fromLine: String? = nil,
-                   toLine: String? = nil, passThrough: Bool = false) -> RouteOption? {
+                   toLine: String? = nil, passThrough: Bool = false,
+                   ringPin: [String: String]? = nil) -> RouteOption? {
         let bannedSet = Set(banned ?? [])
         var adj: [String: [(String, String)]] = [:]
         for e in data.edges {
@@ -485,14 +500,33 @@ final class TransferEngine {
                         segs[segs.count - 1].stops += 1
                     } else {
                         let hex = data.lines[l]?.color ?? ""
-                        segs.append(RouteSegment(line: l, name: data.lines[l]?.name ?? "",
-                                                 color: hex, text: lineTextColor(hex, l),
-                                                 from: cur.path[i - 1].0, to: s, stops: 1,
-                                                 virtual: false))
+                        var seg = RouteSegment(line: l, name: data.lines[l]?.name ?? "",
+                                               color: hex, text: lineTextColor(hex, l),
+                                               from: cur.path[i - 1].0, to: s, stops: 1,
+                                               virtual: false)
+                        // Cross-line through running: the line
+                        // switch at the shared station rides the
+                        // same train — not a transfer.
+                        if let prev = segs.last, !prev.virtual,
+                           let pair = throughPairAt(lineA: prev.line, lineB: l,
+                                                    station: seg.from) {
+                            var ok = true
+                            if let w = pair.window {
+                                let elapsed = segs.reduce(0) { $0 + $1.stops } * 2
+                                    + (segs.count - 1) * 5 + cur.extra
+                                let m = Int(svcContext(for: departBase()).svcMin) + elapsed
+                                ok = (m % 1440) >= w.0 && (m % 1440) <= w.1
+                            }
+                            seg.through = ok
+                        }
+                        segs.append(seg)
                     }
                 }
                 var nTransfers = segs.count - 1
                 for wi in 0..<segs.count where segs[wi].virtual && wi > 0 && wi < segs.count - 1 {
+                    nTransfers -= 1
+                }
+                for wi in 1..<segs.count where segs[wi].through {
                     nTransfers -= 1
                 }
                 if segs.count == 1, segs[0].virtual { nTransfers = 1 }
@@ -504,12 +538,59 @@ final class TransferEngine {
             for nb in adj[cur.st] ?? [] {
                 if bannedSet.contains(nb.0) { continue }
                 if cur.ln == nil, let fl = fromLine, nb.1 != fl { continue }
+                // Ring-direction pin （备忘录 10内环/10外环）: on a
+                // pinned loop line only edges running in the
+                // pinned ring may be taken. Stations-array
+                // forward = 内环 (segRingDirection's rule).
+                if let pin = ringPin?[nb.1], let ln = data.lines[nb.1], ln.loop {
+                    let sts = ln.stations, n = sts.count
+                    if let fi = sts.firstIndex(of: cur.st),
+                       let ti = sts.firstIndex(of: nb.0) {
+                        let fwd = ti == (fi + 1) % n
+                        let bwd = ti == (fi - 1 + n) % n
+                        if pin == "内环", !fwd { continue }
+                        if pin == "外环", !bwd { continue }
+                    }
+                }
                 let isWalk = walkKeys.contains(cur.st + "|" + nb.0 + "|" + nb.1)
-                let isTransfer = isWalk || (cur.ln != nil && nb.1 != cur.ln)
+                var isTransfer = isWalk || (cur.ln != nil && nb.1 != cur.ln)
+                // Cross-line through running: switching lines
+                // at the pair's shared station is not a
+                // transfer (no +5, no count). Jinan's pair is
+                // windowed (06:00–20:00) — judged on the
+                // estimated boundary minute; anchoredLegs
+                // re-checks precisely.
+                if isTransfer, !isWalk, let cl = cur.ln,
+                   let pair = throughPairAt(lineA: cl, lineB: nb.1, station: cur.st) {
+                    var ok = true
+                    if let w = pair.window {
+                        let elapsed = cur.stops * 2 + cur.transfers * 5 + cur.extra
+                        let m = Int(svcContext(for: departBase()).svcMin) + elapsed
+                        ok = (m % 1440) >= w.0 && (m % 1440) <= w.1
+                    }
+                    if ok { isTransfer = false }
+                }
                 let nStops = cur.stops + (isWalk ? 0 : 1)
                 let nTransfers = cur.transfers + (isTransfer ? 1 : 0)
                 let wm = isWalk ? walkMinutesFor(cur.st, nb.0) : 0
-                let nExtra = cur.extra + (wm > 5 ? wm - 5 : 0)
+                var nExtra = cur.extra + (wm > 5 ? wm - 5 : 0)
+                // Same-name out-of-gate transfer: cost the real
+                // walk (transfer-times out.min / transfers.json
+                // walkMin), not the flat 5 — the old flat cost
+                // underestimated 木樨地/大钟寺-style routes and
+                // let them outrank in-station ones.
+                if isTransfer, !isWalk, let cl = cur.ln {
+                    var outMin: Int? = nil
+                    if let est = data.bjTransferTimes?[cur.st]?[cl + ">" + nb.1],
+                       est.out, let m = est.min {
+                        outMin = m
+                    } else if let info = data.transfers[cur.st], info.other == nil,
+                              let w = info.walkMin,
+                              info.lines.contains(cl), info.lines.contains(nb.1) {
+                        outMin = w
+                    }
+                    if let om = outMin, om > 5 { nExtra += om - 5 }
+                }
                 let nCost = costOf(nStops, nTransfers) + (mode == .time ? nExtra : 0)
                 queue.append(State(cost: nCost, stops: nStops, transfers: nTransfers,
                                    st: nb.0, ln: nb.1, path: cur.path + [(nb.0, nb.1)],
@@ -520,7 +601,7 @@ final class TransferEngine {
         if !passThrough, toLine != nil {
             return findRoute(fromName: fromName, toName: toName, mode: mode,
                              banned: banned, fromLine: fromLine, toLine: toLine,
-                             passThrough: true)
+                             passThrough: true, ringPin: ringPin)
         }
         return nil
     }
@@ -580,15 +661,15 @@ final class TransferEngine {
         }
         let fl = fromLineKey
         let tl = toLineKey
-        add(findRoute(fromName: fromName, toName: toName, mode: .time))
-        add(findRoute(fromName: fromName, toName: toName, mode: .fewest))
-        add(findRoute(fromName: fromName, toName: toName, mode: .shortest))
+        add(findRoute(fromName: fromName, toName: toName, mode: .time, ringPin: ringPin))
+        add(findRoute(fromName: fromName, toName: toName, mode: .fewest, ringPin: ringPin))
+        add(findRoute(fromName: fromName, toName: toName, mode: .shortest, ringPin: ringPin))
         let fromLineKeys = stationLines(fromName).map { $0.key }
         let toLineKeys = stationLines(toName).map { $0.key }
         for a in fromLineKeys {
             for b in toLineKeys {
-                add(findRoute(fromName: fromName, toName: toName, mode: .time, fromLine: a, toLine: b))
-                add(findRoute(fromName: fromName, toName: toName, mode: .fewest, fromLine: a, toLine: b))
+                add(findRoute(fromName: fromName, toName: toName, mode: .time, fromLine: a, toLine: b, ringPin: ringPin))
+                add(findRoute(fromName: fromName, toName: toName, mode: .fewest, fromLine: a, toLine: b, ringPin: ringPin))
             }
         }
         var tried = Set<String>()
@@ -600,13 +681,14 @@ final class TransferEngine {
             for j in 0..<trs.count where list.count < 6 {
                 if tried.contains(trs[j]) { continue }
                 tried.insert(trs[j])
-                add(findRoute(fromName: fromName, toName: toName, mode: .time, banned: [trs[j]]))
+                add(findRoute(fromName: fromName, toName: toName, mode: .time, banned: [trs[j]], ringPin: ringPin))
             }
         }
         let now = departBase()
         let odf = odFare(fromName, toName)
         for i in list.indices {
             var r = list[i]
+            applyThroughDecoration(&r)
             r.pinMatch = (fl == nil || (!r.segments.isEmpty && r.segments[0].line == fl))
                 && (tl == nil || (!r.segments.isEmpty && r.segments[r.segments.count - 1].line == tl))
             r.depart = fmtTime(now)
@@ -726,6 +808,7 @@ final class TransferEngine {
     }
 
     func decorateRoute(_ r: inout RouteOption, fromName: String, toName: String) {
+        applyThroughDecoration(&r)
         let now = departBase()
         r.depart = fmtTime(now)
         r.arrive = fmtTime(now.addingTimeInterval(Double(r.minutes) * 60))

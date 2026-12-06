@@ -1,5 +1,6 @@
 import AppIntents
 import SwiftUI
+import UIKit
 import WidgetKit
 import os
 
@@ -60,6 +61,13 @@ struct FirstLastEntry: TimelineEntry {
     /// itself is availability-gated, so iOS 16 stays
     /// read-only).
     var stationSwitcher: Bool = false
+    /// Column layout (2026-12-06, user reference mockup):
+    /// the configurable widget renders the medium view as
+    /// aligned columns — 首班/末班 titles over the time
+    /// columns, a fixed-width badge column, grey first-train
+    /// times and primary last-train times. The static widget
+    /// keeps the legacy inline layout.
+    var columnLayout: Bool = false
 }
 
 /// "05:35" -> 335. Nil for missing/malformed times.
@@ -163,6 +171,11 @@ func nextTrainEstimate(first: String?, last: String?, at date: Date,
 struct FirstLastTrainView: View {
     let entry: FirstLastEntry
     @Environment(\.widgetFamily) private var family
+    /// Badge font sizes for the column layout, scaled with
+    /// Dynamic Type so the UIFont-measured badge column width
+    /// stays exact (see badgeColumnWidth).
+    @ScaledMetric(relativeTo: .caption) private var badgeFontSizeNormal: CGFloat = 12
+    @ScaledMetric(relativeTo: .caption2) private var badgeFontSizeDense: CGFloat = 11
 
     private var lang: WidgetData.WidgetLanguage { WidgetData.currentLanguage() }
 
@@ -315,6 +328,12 @@ struct FirstLastTrainView: View {
         // (4+-line stations, or 3-dir branch lines stacking
         // past the cap). 5-6 rows run dense so three lines
         // still fit without clipping the header.
+        //
+        // The configurable widget (entry.columnLayout,
+        // 2026-12-06 user mockup) renders the same
+        // shown/dense selection through columnMediumView
+        // below; the legacy inline layout described above
+        // remains the static widget's.
         var shown: [WidgetData.LineTimes] = []
         var rowBudget = 0
         for line in entry.lines.prefix(3) {
@@ -324,7 +343,17 @@ struct FirstLastTrainView: View {
         }
         let totalRows = shown.reduce(0) { $0 + $1.dirs.count }
         let dense = totalRows > 4
-        return VStack(alignment: .leading, spacing: dense ? 3 : 6) {
+        if entry.columnLayout {
+            return AnyView(columnMediumView(shown: shown, dense: dense))
+        }
+        return AnyView(legacyMediumView(shown: shown, dense: dense))
+    }
+
+    /// Legacy medium layout (static widget): badge inline on
+    /// the first direction row, 首/末-prefixed times with the
+    /// next-train accent highlight.
+    private func legacyMediumView(shown: [WidgetData.LineTimes], dense: Bool) -> some View {
+        VStack(alignment: .leading, spacing: dense ? 3 : 6) {
             stationHeader(font: dense ? .subheadline : .headline)
             ForEach(Array(shown.enumerated()), id: \.offset) { _, line in
                 mediumLineBlock(line, dense: dense)
@@ -355,6 +384,144 @@ struct FirstLastTrainView: View {
                        badge: idx == 0 ? line.name : nil, dense: dense)
             }
         }
+    }
+
+    // MARK: - Column layout (configurable widget, 2026-12-06
+    // user reference mockup)
+    //
+    // The station header shares its row with the 首班/末班
+    // column titles (grey, small), which sit over the two
+    // time columns. Each line takes one row per direction:
+    // a fixed-width badge column (badge on the first row,
+    // the slot left empty below so both direction labels
+    // align in one column), the 开往X label, then the
+    // first-train time in grey and the last-train time in
+    // primary at medium weight. Times carry no 首/末
+    // prefix — the column titles carry the meaning — and
+    // there is no next-train accent highlight (the mockup
+    // is plain grey/black; dark mode follows via
+    // .secondary/.primary). Same shown/dense selection and
+    // height budget as the legacy layout: header ~22pt +
+    // 6 dense rows ~96pt + spacings/padding ~24pt ≈ 142pt,
+    // inside the ~155pt medium height.
+
+    private func columnMediumView(shown: [WidgetData.LineTimes], dense: Bool) -> some View {
+        let badgeFontSize = dense ? badgeFontSizeDense : badgeFontSizeNormal
+        let badgeWidth = badgeColumnWidth(for: shown, fontSize: badgeFontSize)
+        let timeWidth: CGFloat = dense ? 46 : 54
+        let rowFont: Font = dense ? .caption : .subheadline
+        let titleFont: Font = dense ? .caption2 : .caption
+        let colSpacing: CGFloat = 10
+        return VStack(alignment: .leading, spacing: dense ? 3 : 6) {
+            HStack(alignment: .firstTextBaseline, spacing: colSpacing) {
+                stationHeader(font: dense ? .subheadline : .headline)
+                Spacer(minLength: 4)
+                Text(WidgetData.t("widget.firstCol", lang: lang))
+                    .font(titleFont)
+                    .foregroundColor(.secondary)
+                    .lineLimit(1)
+                    .frame(width: timeWidth, alignment: .trailing)
+                Text(WidgetData.t("widget.lastCol", lang: lang))
+                    .font(titleFont)
+                    .foregroundColor(.secondary)
+                    .lineLimit(1)
+                    .frame(width: timeWidth, alignment: .trailing)
+            }
+            ForEach(Array(shown.enumerated()), id: \.offset) { _, line in
+                columnLineBlock(line, dense: dense, badgeWidth: badgeWidth,
+                                timeWidth: timeWidth, rowFont: rowFont,
+                                badgeFontSize: badgeFontSize, colSpacing: colSpacing)
+            }
+            if entry.lines.count > shown.count {
+                Text(WidgetData.t("widget.moreLines", lang: lang, vars: ["n": "\(entry.lines.count - shown.count)"]))
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+            }
+            Spacer(minLength: 0)
+            stationSwitcherRow
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, dense ? 4 : 10)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private func columnLineBlock(_ line: WidgetData.LineTimes, dense: Bool, badgeWidth: CGFloat,
+                                 timeWidth: CGFloat, rowFont: Font, badgeFontSize: CGFloat,
+                                 colSpacing: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: dense ? 2 : 4) {
+            ForEach(Array(line.dirs.enumerated()), id: \.offset) { idx, d in
+                columnDirRow(d, line: line, showBadge: idx == 0, dense: dense,
+                             badgeWidth: badgeWidth, timeWidth: timeWidth,
+                             rowFont: rowFont, badgeFontSize: badgeFontSize,
+                             colSpacing: colSpacing)
+            }
+        }
+    }
+
+    private func columnDirRow(_ d: WidgetData.DirEntry, line: WidgetData.LineTimes, showBadge: Bool,
+                              dense: Bool, badgeWidth: CGFloat, timeWidth: CGFloat,
+                              rowFont: Font, badgeFontSize: CGFloat, colSpacing: CGFloat) -> some View {
+        // Fri/Sat extended last where one applies (Shanghai
+        // lastExt), judged at this entry's date.
+        let effLast = WidgetData.effectiveLast(city: entry.cityKey, line: line.key,
+                                               station: entry.stationName, dir: d.dir,
+                                               standard: d.last, at: entry.date)
+        let badgeFont = Font.system(size: badgeFontSize, weight: .bold)
+        return HStack(alignment: .firstTextBaseline, spacing: colSpacing) {
+            // Badge slot: the badge on the line's first row;
+            // below it an invisible copy of the same text (same
+            // metrics and baseline) keeps the slot's width and
+            // the row's baseline, so the direction labels form
+            // one column.
+            Group {
+                if showBadge {
+                    Text(line.name)
+                        .font(badgeFont)
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 6).padding(.vertical, dense ? 0.5 : 1)
+                        .background(line.colorHex.isEmpty ? Color.secondary : colorFromHex(line.colorHex))
+                        .clipShape(Capsule())
+                } else {
+                    Text(line.name)
+                        .font(badgeFont)
+                        .padding(.horizontal, 6).padding(.vertical, dense ? 0.5 : 1)
+                        .hidden()
+                }
+            }
+            .lineLimit(1)
+            .fixedSize()
+            .frame(width: badgeWidth, alignment: .leading)
+            Text(WidgetData.t("widget.toward", lang: lang) + d.dir)
+                .font(rowFont)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Spacer(minLength: 4)
+            Text(d.first ?? "—")
+                .font(rowFont)
+                .foregroundColor(.secondary)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(width: timeWidth, alignment: .trailing)
+            Text(effLast ?? "—")
+                .font(rowFont.weight(.medium))
+                .foregroundColor(.primary)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(width: timeWidth, alignment: .trailing)
+        }
+    }
+
+    /// Width of the badge column: the widest shown badge's
+    /// text at the badge font plus its horizontal padding
+    /// (6 + 6), so every line's badge slot is the same width.
+    /// The badge font size comes from @ScaledMetric, so the
+    /// measurement tracks Dynamic Type exactly.
+    private func badgeColumnWidth(for lines: [WidgetData.LineTimes], fontSize: CGFloat) -> CGFloat {
+        let font = UIFont.systemFont(ofSize: fontSize, weight: .bold)
+        let widest = lines.map { ($0.name as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
+        return ceil(widest) + 12
     }
 
     /// Next-train estimate line (2026-12-01): the soonest
@@ -554,7 +721,8 @@ func firstLastTimelineEntries(base: FirstLastEntry, now: Date) -> [FirstLastEntr
                        cityName: base.cityName,
                        cityKey: base.cityKey,
                        lines: base.lines,
-                       stationSwitcher: base.stationSwitcher)
+                       stationSwitcher: base.stationSwitcher,
+                       columnLayout: base.columnLayout)
     }
 }
 

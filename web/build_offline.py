@@ -2067,12 +2067,6 @@ flow = (BASE / "flow.json").read_text(encoding="utf-8")
 assert "</script" not in flow, "flow json must not contain </script"
 html = sub_once(r'/\*__FLOW_SEED__\*/\{\}', lambda _: flow, html, "flow seed json")
 
-# T4. inline the featured-stations seed (web/featured/bj.json):
-# Beijing 特色站 list for the line-map star marks (user
-# 2026-12-06). Same offline pattern as the seeds above.
-featured = (BASE / "featured" / "bj.json").read_text(encoding="utf-8")
-assert "</script" not in featured, "featured json must not contain </script"
-html = sub_once(r'/\*__FEATURED_SEED__\*/\{\}', lambda _: featured, html, "featured seed json")
 
 out = OUT / "index.html"
 out.write_text(html, encoding="utf-8")

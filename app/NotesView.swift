@@ -110,6 +110,11 @@ final class NotesStore: ObservableObject {
     /// so it pins the leg that ends there. The leg-card
     /// picker (legPins) overrides the text pins.
     @Published var textToPins: [Int: String] = [:]
+    /// Ring-direction pins parsed from the editor text
+    /// (leg index → line key → 内环/外环）: same landing rule
+    /// as the line pins (first station → leg 0, later
+    /// stations → the leg arriving there).
+    @Published var textRingPins: [Int: [String: String]] = [:]
 
     /// Effective boarding-line pin for a leg: explicit
     /// picker choice first ("" = forced none), then the
@@ -356,6 +361,10 @@ final class NotesStore: ObservableObject {
     struct ParsedEntry {
         var name: String
         var lineKey: String?
+        /// Ring direction （内环/外环） typed after the line
+        /// number (10内环/10外环， user-confirmed 2026-12-06;
+        /// 10内/10外/10环内/10环外 kept as aliases).
+        var ring: String? = nil
     }
 
     /// Resolve a typed line identifier ("3", "14号线", "S1",
@@ -405,6 +414,26 @@ final class NotesStore: ObservableObject {
         return nil
     }
 
+    /// Ring-aware line resolution: a trailing 内环/外环 after
+    /// the line identifier pins the ring direction —
+    /// "10内环", "10外环" (user-confirmed syntax 2026-12-06;
+    /// "10内"/"10外"/"10环内"/"10环外" kept as aliases so
+    /// saved chains keep working). The ring is only accepted
+    /// when the resolved line is a loop line; plain
+    /// identifiers resolve exactly as before.
+    func resolveLineKeyRing(_ typed: String) -> (key: String, ring: String?)? {
+        if let k = resolveLineKey(typed) { return (k, nil) }
+        guard let e = engine else { return nil }
+        for (suffix, ring) in [("内环", "内环"), ("外环", "外环"), ("环内", "内环"), ("环外", "外环"), ("内", "内环"), ("外", "外环")] {
+            guard typed.hasSuffix(suffix), typed.count > suffix.count else { continue }
+            let base = String(typed.dropLast(suffix.count))
+            if let k = resolveLineKey(base), e.data.lines[k]?.loop == true {
+                return (k, ring)
+            }
+        }
+        return nil
+    }
+
     /// Short label typed before a station name ("3", "S1",
     /// "亦庄T1", "首都机场").
     func lineShortLabel(_ key: String) -> String {
@@ -427,10 +456,12 @@ final class NotesStore: ObservableObject {
         var entries: [ParsedEntry] = []
         var invalid: [String] = []
         var pendingLine: String? = nil
+        var pendingRing: String? = nil
         for tok in toks {
             if let st = resolveStation(tok) {
-                entries.append(ParsedEntry(name: st, lineKey: pendingLine))
+                entries.append(ParsedEntry(name: st, lineKey: pendingLine, ring: pendingRing))
                 pendingLine = nil
+                pendingRing = nil
                 continue
             }
             var matched = false
@@ -439,17 +470,19 @@ final class NotesStore: ObservableObject {
                 for i in 1..<chars.count {
                     let prefix = String(chars[0..<i])
                     let rest = String(chars[i...])
-                    if let lk = resolveLineKey(prefix), let st = resolveStation(rest) {
-                        entries.append(ParsedEntry(name: st, lineKey: lk))
+                    if let lr = resolveLineKeyRing(prefix), let st = resolveStation(rest) {
+                        entries.append(ParsedEntry(name: st, lineKey: lr.key, ring: lr.ring))
                         pendingLine = nil
+                        pendingRing = nil
                         matched = true
                         break
                     }
                 }
             }
             if matched { continue }
-            if let lk = resolveLineKey(tok) {
-                pendingLine = lk
+            if let lr = resolveLineKeyRing(tok) {
+                pendingLine = lr.key
+                pendingRing = lr.ring
                 continue
             }
             invalid.append(tok)
@@ -611,12 +644,17 @@ final class NotesStore: ObservableObject {
         slots = names.map { Optional($0) }
         textFromPins = [:]
         textToPins = [:]
+        textRingPins = [:]
         for (i, entry) in parsed.entries.enumerated() {
             guard let lk = entry.lineKey else { continue }
             if i == 0 {
                 textFromPins[0] = lk
             } else {
                 textToPins[i - 1] = lk
+            }
+            if let ring = entry.ring {
+                let leg = i == 0 ? 0 : i - 1
+                textRingPins[leg, default: [:]][lk] = ring
             }
         }
         return names
@@ -656,6 +694,7 @@ final class NotesStore: ObservableObject {
             let toPin = effectiveToPin(leg: i)
             e.fromLineKey = fromPin
             e.toLineKey = toPin
+            e.ringPin = textRingPins[i]
             var list = e.findRoutes(fromName: names[i], toName: names[i + 1])
             // Operating-hours gate (same strict口径 as the
             // Transfer page's pre-search gate): only routes
@@ -680,6 +719,7 @@ final class NotesStore: ObservableObject {
                 e.departTime = nil
                 e.fromLineKey = nil
                 e.toLineKey = nil
+                e.ringPin = nil
                 // Routes exist but none is running at this
                 // leg's departure time → 不在运营时间 (the
                 // search page's message); no route at all
@@ -706,7 +746,8 @@ final class NotesStore: ObservableObject {
         e.departTime = nil
         e.fromLineKey = nil
         e.toLineKey = nil
-        let merged = Self.merge(legs)
+        e.ringPin = nil
+        let merged = Self.merge(legs, engine: e)
         result = NotePlanResult(legs: legs, merged: merged)
         // User flow (2026-12-04, revised same day): type the
         // chain, tap 搜索行程 — the segment result shows
@@ -719,7 +760,7 @@ final class NotesStore: ObservableObject {
         }
     }
 
-    private static func merge(_ legs: [RouteOption]) -> RouteOption {
+    private static func merge(_ legs: [RouteOption], engine: TransferEngine) -> RouteOption {
         var m = RouteOption()
         m.segments = legs.flatMap { $0.segments }
         m.minutes = legs.reduce(0) { $0 + $1.minutes }
@@ -733,9 +774,14 @@ final class NotesStore: ObservableObject {
             }
         }
         m.transfers = transfers
-        if legs.allSatisfy({ $0.fare != nil }) {
-            m.fare = legs.reduce(0) { $0 + ($1.fare ?? 0) }
-        }
+        // 合计票价按起始站到终点站整程计价 (user 2026-12-06):
+        // run the Transfer page's whole-route fare function over
+        // the merged segments — ordinary km merge into one leg,
+        // special-fare segments (airport flat fares, tram lines,
+        // out-of-gate virtual splits) keep the engine's existing
+        // rules. Summing per-leg fares overcharged (each leg
+        // re-billed the base band).
+        m.fare = engine.routeFare(m)
         if legs.allSatisfy({ $0.km != nil }) {
             m.km = legs.reduce(0.0) { $0 + ($1.km ?? 0) }
         }

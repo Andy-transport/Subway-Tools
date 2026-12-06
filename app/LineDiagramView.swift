@@ -195,12 +195,11 @@ struct LineDiagramContentView: View {
             if let line = line, store.dataReady {
                 // The direction picker lives in the Search
                 // page's collapsing header since 2026-12-04
-                // (user: 顶栏随滚动收起）; the banner stays
-                // pinned here above the diagram.
-                VStack(spacing: 0) {
-                    banner(line)
-                    diagram(line)
-                }
+                // (user: 顶栏随滚动收起）; the navy banner
+                // moved into that same collapsing block on
+                // 2026-12-06 (user: 为什么不能整条通长往上
+                // 滑 — pinned here, it never cleared).
+                diagram(line)
             } else {
                 VStack {
                     Spacer()
@@ -212,56 +211,6 @@ struct LineDiagramContentView: View {
         .background(colorScheme == .dark ? Color.black : Color.white)
         .onAppear { store.showLine(lineKey) }
         .onChange(of: lineKey) { store.showLine($0) }
-    }
-
-    // MARK: Banner （开往X → / To X on navy)
-
-    private func banner(_ line: TransferEngine.TtLineInfo) -> some View {
-        let dest = store.destination(line)
-        let destLabels = store.stationLabels(dest)
-        return HStack(spacing: 14) {
-            LineBadgeView(
-                parts: store.engine?.badgeParts(lineKey: line.key, lineName: line.name)
-                    ?? BadgeParts(left: "", top: line.name, bottom: "", named: true),
-                colorHex: line.color,
-                textHex: line.text,
-                large: true
-            )
-            VStack(alignment: .leading, spacing: 2) {
-                if line.loop {
-                    Text(store.t(store.reversed ? "ld.outer" : "ld.inner"))
-                        .font(.title2.weight(.bold))
-                        .foregroundColor(.white)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                } else {
-                    HStack(spacing: 8) {
-                        Text(store.t("ld.to", ["name": destLabels.primary]))
-                            .font(.title2.weight(.bold))
-                            .foregroundColor(.white)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                        Image(systemName: "arrow.right")
-                            .font(.title3.weight(.bold))
-                            .foregroundColor(.white)
-                    }
-                    if !destLabels.secondary.isEmpty {
-                        Text("To \(destLabels.secondary)")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundColor(.white.opacity(0.85))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                    }
-                }
-            }
-            Spacer()
-        }
-        .padding(.horizontal, 16)
-        // Tighter than the old 12 (user 2026-12-05: 横幅+
-        // 站点图整体偏下 — the whole block under the
-        // direction bar moves up).
-        .padding(.vertical, 9)
-        .background(Color(red: 0.106, green: 0.165, blue: 0.357)) // signage navy #1B2A5B
     }
 
     // MARK: Diagram dispatch
@@ -287,40 +236,36 @@ struct LineDiagramContentView: View {
         let display = store.travelStations(line)
         return ScrollViewReader { proxy in
             ScrollView {
-                VStack(spacing: 0) {
-                    LazyVStack(spacing: 0) {
-                        ForEach(Array(display.enumerated()), id: \.offset) { idx, name in
-                            stationRow(line: line, name: name,
-                                       isDestination: idx == display.count - 1,
-                                       isOrigin: idx == 0)
-                                .id(name)
-                        }
+                LazyVStack(spacing: 0) {
+                    ForEach(Array(display.enumerated()), id: \.offset) { idx, name in
+                        stationRow(line: line, name: name,
+                                   isDestination: idx == display.count - 1,
+                                   isOrigin: idx == 0)
+                            .id(name)
                     }
-                    // First station hugs the banner (user
-                    // 2026-12-05: 内容整体上移，顶部空太多);
-                    // generous bottom room so the last
-                    // station clears the home indicator and
-                    // is never flush with the screen edge
-                    // (user 2026-12-06: 滑动时通长没有完整
-                    // 显示 — the end must scroll fully into
-                    // view with space to spare).
-                    .padding(.top, 2)
-                    .padding(.bottom, 32)
                 }
-                // Scroll-offset reporter as a full-height
-                // overlay on the content (same pattern as
-                // the list mode and the ring canvas): it is
-                // always partly on screen, so its minY in
-                // the scroll space (-offset) keeps updating
-                // for the whole scroll. The previous 1pt
-                // reporter at the content top scrolled off
-                // screen after the first point of travel
-                // and SwiftUI stopped re-reporting its
-                // frame, so the offset froze near 0 and
-                // the Search page's header never collapsed
-                // on the vertical diagram (user 2026-12-06:
-                // 滑动时通长没有完整显示 — mid-scroll the
-                // header was still fully expanded).
+                // First station hugs the banner (user
+                // 2026-12-05: 内容整体上移，顶部空太多);
+                // generous bottom room so the last
+                // station clears the home indicator and
+                // is never flush with the screen edge
+                // (user 2026-12-06: 滑动时通长没有完整
+                // 显示 — the end must scroll fully into
+                // view with space to spare).
+                .padding(.top, 2)
+                .padding(.bottom, 32)
+                // Scroll-offset reporter: full-height overlay
+                // directly on the LazyVStack — byte-for-byte
+                // the list mode's structure in
+                // StationsSearchView (the proven one). The
+                // 2026-12-06 first fix put this overlay on a
+                // VStack wrapping the LazyVStack; on device
+                // (26A23) the header still never collapsed
+                // on the vertical diagram, so the wrapper is
+                // gone and the reporter now sits exactly
+                // where the list mode's does. (Before that,
+                // a 1pt reporter at the content top scrolled
+                // off screen and its frame froze near 0.)
                 .overlay(GeometryReader { g in
                     Color.clear.preference(
                         key: LineStationsScrollOffsetKey.self,

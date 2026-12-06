@@ -61,7 +61,7 @@ mkdir -p build/obj
 # harvest below emits NO .swiftconstvalues at all (experiments 1-3,
 # 2026-11-21); with it plus the plain-AppIntent declarations the
 # harvest produces the real 57 KB file the metadata step consumes.
-SWIFT_SOURCES="app/AppDelegate.swift app/AppIntents.swift app/SearchConditionsViewController.swift app/AppearanceView.swift app/LanguageView.swift app/LiveActivity/TripAttributes.swift app/SettingsStore.swift app/SettingsStrings.swift app/SettingsData.swift app/SettingsSeedData.swift app/SettingsViews.swift app/SettingsHosting.swift app/MapStationCard.swift app/PrivacyGate.swift app/TransferData.swift app/TransferTables.swift app/TransferEngine.swift app/TransferFare.swift app/TransferLabels.swift app/TransferSearch.swift app/TransferView.swift app/TransferHosting.swift app/MeetingPoint.swift app/NativeTabData.swift app/TimetableView.swift app/TimetableHosting.swift app/StationsSearchView.swift app/StationsSearchHosting.swift app/LineDiagramView.swift app/LineDiagramHosting.swift app/NotesView.swift app/NotesHosting.swift app/RealMapView.swift app/RealMapHosting.swift app/CGoStudioViews.swift app/CGoDesigners.swift app/CGoPictograms.swift app/CGoMainSignView.swift app/CGoWallStaViews.swift app/LiquidGlassSettings.swift app/AdjustableGlass.swift"
+SWIFT_SOURCES="app/AppDelegate.swift app/AppIntents.swift app/SearchConditionsViewController.swift app/AppearanceView.swift app/LanguageView.swift app/LiveActivity/TripAttributes.swift app/SettingsStore.swift app/SettingsStrings.swift app/SettingsData.swift app/SettingsSeedData.swift app/SettingsViews.swift app/SettingsHosting.swift app/MapStationCard.swift app/PrivacyGate.swift app/TransferData.swift app/TransferTables.swift app/TransferEngine.swift app/TransferFare.swift app/TransferLabels.swift app/TransferAnchored.swift app/TransferSearch.swift app/TransferView.swift app/TransferHosting.swift app/MeetingPoint.swift app/NativeTabData.swift app/TimetableView.swift app/TimetableHosting.swift app/StationsSearchView.swift app/StationsSearchHosting.swift app/LineDiagramView.swift app/LineDiagramHosting.swift app/NotesView.swift app/NotesHosting.swift app/RealMapView.swift app/RealMapHosting.swift app/CGoStudioViews.swift app/CGoDesigners.swift app/CGoPictograms.swift app/CGoMainSignView.swift app/CGoWallStaViews.swift app/LiquidGlassSettings.swift app/AdjustableGlass.swift app/SpeedometerView.swift"
 xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.0 -O -parse-as-library -emit-const-values \
   -const-gather-protocols-list Metro_const_extract_protocols.json \
   -module-name Metro -c \
@@ -711,6 +711,7 @@ BJ_EXTRA = [
     ("web/transfer-carriage-bj.json", "transfer-carriage.json"),
     ("web/transfer-doors-bj.json", "transfer-doors.json"),
     ("web/vt-exits-bj.json", "vt-exits.json"),
+    ("web/restroom-doors-bj.json", "restroom-doors.json"),
 ]
 for src, name in BJ_EXTRA:
     if not os.path.exists(src):
@@ -833,6 +834,7 @@ python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconAbout.png
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconAppearance.png','wb').write(base64.b64decode(open('web/seticon-appearance.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconBriefing.png','wb').write(base64.b64decode(open('web/seticon-briefing.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconCellular.png','wb').write(base64.b64decode(open('web/seticon-cellular.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconContact.png','wb').write(base64.b64decode(open('web/seticon-contact.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconClearCache.png','wb').write(base64.b64decode(open('web/seticon-clearcache.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconFeatures.png','wb').write(base64.b64decode(open('web/seticon-features.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconFlow.png','wb').write(base64.b64decode(open('web/seticon-flow.b64').read()))"
@@ -852,6 +854,7 @@ python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconSiriHeade
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconSiriHeaderDark.png','wb').write(base64.b64decode(open('app/seticon-siriheader-dark.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconTest.png','wb').write(base64.b64decode(open('web/seticon-test.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconCGoStudio.png','wb').write(base64.b64decode(open('web/seticon-cgostudio.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconSpeedometer.png','wb').write(base64.b64decode(open('web/seticon-speedometer.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconTrains.png','wb').write(base64.b64decode(open('web/seticon-trains.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconUpcoming.png','wb').write(base64.b64decode(open('web/seticon-upcoming.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconWifi.png','wb').write(base64.b64decode(open('web/seticon-wifi.b64').read()))"

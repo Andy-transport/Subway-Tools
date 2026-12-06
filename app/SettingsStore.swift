@@ -121,7 +121,12 @@ final class SettingsStore: ObservableObject {
     /// SubwayNotify stores in AppIntents.swift. Shown on the Siri
     /// page's 「开启末班车通知」 card with a 关闭 button.
     @Published var lastTrainAlert: LastTrainAlertState? = nil
-    @Published var showFullVersion: Bool = false
+    /// About page 版本更新 check (user 2026-12-06): true while the
+    /// cloud version.json fetch is in flight; the row shows
+    /// 「正在检查…」 and re-taps are ignored.
+    @Published var updateChecking: Bool = false
+    /// Result of the last update check; AboutView presents it.
+    @Published var updateCheckResult: UpdateCheckResult? = nil
     // 26H06 additions: timed theme + Liquid Glass sliders (percent).
     @Published var themeLightAt: String = "07:00"
     @Published var themeDarkAt: String = "19:00"
@@ -618,6 +623,124 @@ final class SettingsStore: ObservableObject {
         bridge?.settingsOpenExternal(URL(string: "https://github.com/Andy-transport/Subway-Tools/releases")!, fallback: nil)
     }
 
+    /// Numeric App Store ID for the future App Store listing
+    /// (预埋，user 2026-12-06): EMPTY until the app is listed.
+    /// To enable the App Store update button after listing, fill
+    /// in the numeric ID from App Store Connect (the digits after
+    /// "id" in https://apps.apple.com/app/id<APPID>) — nothing
+    /// else needs changing.
+    static let appStoreID = ""
+
+    /// About page 版本更新 alert「去 App Store 更新」button
+    /// (pre-buried 2026-12-06): while `appStoreID` is empty the
+    /// app is not listed yet, so return false and let the view
+    /// show the not-listed alert (GitHub Releases stays the exit).
+    /// Once the ID is filled in, open the App Store product page
+    /// in the App Store app, falling back to the web page.
+    @discardableResult
+    func openAppStoreUpdate() -> Bool {
+        guard !Self.appStoreID.isEmpty else { return false }
+        let appURL = URL(string: "itms-apps://apps.apple.com/app/id\(Self.appStoreID)")
+        let webURL = URL(string: "https://apps.apple.com/app/id\(Self.appStoreID)")
+        if let appURL = appURL, UIApplication.shared.canOpenURL(appURL) {
+            bridge?.settingsOpenExternal(appURL, fallback: webURL)
+        } else if let webURL = webURL {
+            bridge?.settingsOpenExternal(webURL, fallback: nil)
+        }
+        return true
+    }
+
+    /// Cloud version file for the About page 检查更新 (user
+    /// 2026-12-06): {"version":"1.0.0","build":"26A24",
+    /// "notes":"..."} on test/structure, updated by the maintainer
+    /// at each release. Fetched cache-bypassed, like the briefing
+    /// and flow-daily refreshes.
+    static let versionCheckURL = URL(string: "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@test/structure/web/version.json")!
+
+    /// Outcome of one update check, published for AboutView.
+    enum UpdateCheckResult: Equatable {
+        case newVersion(version: String, build: String, notes: String)
+        case upToDate
+        case failed
+    }
+
+    private struct CloudVersion: Decodable {
+        let version: String
+        let build: String?
+        let notes: String?
+    }
+
+    /// About page 版本更新 row: fetch the cloud version file and
+    /// compare it with this build. Any fetch/parse failure reports
+    /// .failed (never a false "new version").
+    func checkForUpdate() {
+        guard !updateChecking else { return }
+        updateChecking = true
+        updateCheckResult = nil
+        let localVersion = shortVersion
+        let localBuild = buildVersion
+        var req = URLRequest(url: Self.versionCheckURL)
+        req.cachePolicy = .reloadIgnoringLocalCacheData
+        req.timeoutInterval = 20
+        URLSession.shared.dataTask(with: req) { [weak self] data, response, _ in
+            let result: UpdateCheckResult
+            if let data = data, (response as? HTTPURLResponse)?.statusCode == 200,
+               let cloud = try? JSONDecoder().decode(CloudVersion.self, from: data),
+               !cloud.version.isEmpty {
+                result = Self.isNewer(cloudVersion: cloud.version, cloudBuild: cloud.build ?? "",
+                                      localVersion: localVersion, localBuild: localBuild)
+                    ? .newVersion(version: cloud.version, build: cloud.build ?? "", notes: cloud.notes ?? "")
+                    : .upToDate
+            } else {
+                result = .failed
+            }
+            DispatchQueue.main.async {
+                self?.updateChecking = false
+                self?.updateCheckResult = result
+            }
+        }.resume()
+    }
+
+    /// Cloud wins when its marketing version is higher, or the
+    /// versions tie and its build is higher.
+    static func isNewer(cloudVersion: String, cloudBuild: String,
+                        localVersion: String, localBuild: String) -> Bool {
+        let v = compareVersions(cloudVersion, localVersion)
+        if v != .orderedSame { return v == .orderedDescending }
+        return compareBuilds(cloudBuild, localBuild) == .orderedDescending
+    }
+
+    /// Dotted version compare, numeric per segment ("1.9.0" <
+    /// "1.10.0"); missing segments count as 0.
+    static func compareVersions(_ a: String, _ b: String) -> ComparisonResult {
+        let pa = a.split(separator: ".").map { Int($0) ?? 0 }
+        let pb = b.split(separator: ".").map { Int($0) ?? 0 }
+        for i in 0..<max(pa.count, pb.count) {
+            let x = i < pa.count ? pa[i] : 0
+            let y = i < pb.count ? pb[i] : 0
+            if x != y { return x < y ? .orderedAscending : .orderedDescending }
+        }
+        return .orderedSame
+    }
+
+    /// Apple-train build compare ("26A24"): leading year digits,
+    /// then the train letter(s), then the trailing number —
+    /// compared in that order (26A9 < 26A24 < 26B01 < 27A01).
+    static func compareBuilds(_ a: String, _ b: String) -> ComparisonResult {
+        func parts(_ s: String) -> (Int, String, Int) {
+            let year = Int(s.prefix(while: { $0.isNumber })) ?? 0
+            let rest = s.drop(while: { $0.isNumber })
+            let letters = String(rest.prefix(while: { $0.isLetter }))
+            let num = Int(rest.drop(while: { $0.isLetter })) ?? 0
+            return (year, letters, num)
+        }
+        let x = parts(a), y = parts(b)
+        if x.0 != y.0 { return x.0 < y.0 ? .orderedAscending : .orderedDescending }
+        if x.1 != y.1 { return x.1 < y.1 ? .orderedAscending : .orderedDescending }
+        if x.2 != y.2 { return x.2 < y.2 ? .orderedAscending : .orderedDescending }
+        return .orderedSame
+    }
+
     /// About page 加入QQ群 row (user 2026-12-06, group 619939041):
     /// try the QQ group-card scheme; when QQ is not installed (or
     /// the scheme cannot open), copy the group number instead and
@@ -658,6 +781,18 @@ final class SettingsStore: ObservableObject {
     @discardableResult
     func openWeChatOfficial() -> Bool {
         UIPasteboard.general.string = "Subway-tools-2026"
+        return false
+    }
+
+    /// About page 抖音交流群 row (user 2026-12-06, group chat
+    /// 城轨通 Subway Tools, group number 730396422283): Douyin has
+    /// no reliable scheme to open a specific group by number (groups
+    /// are joined by searching the number in-app or scanning the
+    /// group QR code), so copy the number instead and return false
+    /// so the view shows the copied alert.
+    @discardableResult
+    func joinDouyinGroup() -> Bool {
+        UIPasteboard.general.string = "730396422283"
         return false
     }
 
