@@ -469,22 +469,14 @@ xcrun ibtool --compile "build/Payload/Subway Tools.app/LaunchScreen.storyboardc"
 cp web/offline/index.html "build/Payload/Subway Tools.app/web/index.html"
 cp web/offline/vue.global.prod.js web/offline/hammer.min.js web/offline/svg-pan-zoom.js "build/Payload/Subway Tools.app/web/"
 cp web/offline/MTR2.8.0.pdf "build/Payload/Subway Tools.app/web/MTR2.8.0.pdf"
-# MainSign offline designer package (toolbox 设计工具, user 2026-12-03):
-# web/mainsign/ is the MainSign repo's offline web/ copied verbatim
-# (vitool/mainsign.html + assets, served in-app under mainsign://local/).
-# Binary PNGs travel through the connector as base64 text (*.png.b64);
-# decode them back to real PNGs here and drop the .b64 copies.
+# Open-source component library only (user 2026-12-07): the
+# Central Go designer package was removed for copyright reasons;
+# web/mainsign/ now contains only cgoui/ (@centralgo/cgo-ui,
+# Apache-2.0, LICENSE + modification notice retained), explained
+# on the 组件库 page in Settings > General.
 cp -R web/mainsign "build/Payload/Subway Tools.app/web/mainsign"
-python3 - << 'PYEOF'
-import base64, pathlib
-root = pathlib.Path("build/Payload/Subway Tools.app/web/mainsign")
-for b64 in sorted(root.rglob("*.b64")):
-    dest = pathlib.Path(str(b64)[:-4])  # strip .b64
-    dest.write_bytes(base64.b64decode(b64.read_text(encoding="utf-8")))
-    b64.unlink()
-    print("decoded", dest, dest.stat().st_size)
-PYEOF
-test -f "build/Payload/Subway Tools.app/web/mainsign/vitool/mainsign.html" || { echo "ERROR: web/mainsign/vitool/mainsign.html missing - toolbox designer would open blank" >&2; exit 1; }
+test -f "build/Payload/Subway Tools.app/web/mainsign/cgoui/cgo-ui.classic.js" || { echo "ERROR: web/mainsign/cgoui/cgo-ui.classic.js missing" >&2; exit 1; }
+test -f "build/Payload/Subway Tools.app/web/mainsign/cgoui/LICENSE" || { echo "ERROR: web/mainsign/cgoui/LICENSE missing" >&2; exit 1; }
 python3 app/decode_icons.py "build/Payload/Subway Tools.app"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/Splash.png','wb').write(base64.b64decode(open('app/splash.b64').read()))"
 # 26H06: Liquid Glass settings preview photo (user's train photo).

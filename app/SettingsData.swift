@@ -138,6 +138,12 @@ enum SettingsData {
     struct ReleaseNote { let version: String; let date: String; let lines: [[String]] }
     /// Test-line release notes, verbatim from web/template.html (26H train).
     static let releaseNotes: [ReleaseNote] = [
+        ReleaseNote(version: "1.0.0 (26A28)", date: "2026-12-07", lines: [
+            ["测速更准：实时测速换了平滑算法，低速不再偏高、静止归零、跟手不滞后；右上角加了刷新按钮", "測速更準：實時測速換了平滑算法，低速不再偏高、靜止歸零、跟手不滯後；右上角加了刷新按鈕", "Speedometer more accurate: the live speedometer gets a new smoothing algorithm — no more over-reading at low speed, zero when still, and less lag; a refresh button is added at the top right"],
+            ["设计工具改组件库：设计工具入口改叫组件库，点开看开源组件库说明；包体积明显变小", "設計工具改組件庫：設計工具入口改叫組件庫，點開看開源組件庫說明；包體積明顯變小", "Design tools become Component Library: the Design Tools entry is renamed Component Library and opens the open-source component library notes; the app size shrinks noticeably"],
+            ["建设图不再跳反：北京建设图和配线图来回跳的问题修好了，切换后稳稳停在选的那张图", "建設圖不再跳反：北京建設圖和配線圖來回跳的問題修好了，切換後穩穩停在選的那張圖", "Construction map stops flipping back: the Beijing construction map and track diagram no longer jump back and forth — the map you pick is the map that stays"],
+            ["通用页顺序：通用页城轨通/版本卡移到最上面", "通用頁順序：通用頁城軌通/版本卡移到最上面", "General page order: the app/version card on the General page moves to the very top"],
+        ]),
         ReleaseNote(version: "1.0.0 (26A27)", date: "2026-12-06", lines: [
             ["徽章溢出修复：乘车页出发到达栏的线路徽章换行高度算对了，第三个徽章不再溢出卡片压到搜索按钮上", "徽章溢出修復：乘車頁出發到達欄的線路徽章換行高度算對了，第三個徽章不再溢出卡片壓到搜索按鈕上", "Badge overflow fixed: line badges in the from/to fields now wrap with the right height, so the third badge no longer spills out of the card onto the Search button"],
             ["3D 按钮不重叠：路线详情的 3D 按钮挪到卡片第一行右端，不再压住中国铁路按钮", "3D 按鈕不重疊：路線詳情的 3D 按鈕挪到卡片第一行右端，不再壓住中國鐵路按鈕", "3D button no longer overlaps: the 3D button on route details moves to the right end of the card first row and no longer covers the China Railway button"],

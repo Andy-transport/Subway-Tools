@@ -99,6 +99,7 @@ enum SettingsRoute: Hashable {
     case reserved
     case notice
     case fareTip
+    case componentLibrary
 }
 
 struct SettingsRootView: View {
@@ -163,6 +164,8 @@ struct SettingsRootView: View {
                     case .reserved: ReservedView()
                     case .notice: NoticeView()
                     case .fareTip: FareTipView()
+                    case .componentLibrary:
+                        LegalDocView(bodyKey: "cgoui.body", titleKey: "more.test")
                     }
                 }
         }

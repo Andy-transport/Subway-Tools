@@ -223,7 +223,7 @@ final class SettingsStore: ObservableObject {
         } else {
             langPref = "system"
         }
-        if let m = d.string(forKey: "metro-bj-maptype"), ["track", "line"].contains(m) {
+        if let m = d.string(forKey: "metro-bj-maptype"), ["track", "line", "plan"].contains(m) {
             bjMapType = m
         }
         // Route-detail struct button switch: absent key = on.
@@ -243,7 +243,7 @@ final class SettingsStore: ObservableObject {
             if let v = result as? Bool { DispatchQueue.main.async { self?.nearbySmart = v } }
         }
         bridge?.settingsEvaluateJS("window.metroApp ? window.metroApp.bjMapType : null") { [weak self] result in
-            if let v = result as? String, ["track", "line"].contains(v) {
+            if let v = result as? String, ["track", "line", "plan"].contains(v) {
                 DispatchQueue.main.async {
                     self?.bjMapType = v
                     UserDefaults.standard.set(v, forKey: "metro-bj-maptype")
