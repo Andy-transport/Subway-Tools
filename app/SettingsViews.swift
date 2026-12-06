@@ -1035,6 +1035,48 @@ struct FlowView: View {
                         flowKV(store.t("flow.yesterday"), store.t("flow.wanDay", vars: ["n": flowNum(d.dailyWan)]),
                                sub: d.date ?? "")
                     }
+                    // 本周平均客流 (2026-12-06): average of this
+                    // week's history entries (Monday → latest data
+                    // day). History is appended daily by the
+                    // daily-flow-sync cron (last 30 days kept);
+                    // until 2 days of this week exist, show
+                    // 数据积累中 instead of a one-day "average".
+                    if let d = flow.daily[f.key] {
+                        if let wa = weekAverage(d), wa.days >= 2 {
+                            flowKV(store.t("flow.weekAvg"), store.t("flow.wanDay", vars: ["n": flowNum(wa.avg)]),
+                                   sub: store.t("flow.weekAvgDays", vars: ["n": String(wa.days)]))
+                            if !wa.lineAvgs.isEmpty {
+                                Text(store.t("flow.weekAvgLines")).font(.subheadline).foregroundColor(.secondary)
+                                let wmax = wa.lineAvgs.map(\.avg).max() ?? 0
+                                ForEach(wa.lineAvgs, id: \.line) { la in
+                                    flowBarRow(name: la.line, value: la.avg, maxValue: wmax,
+                                               valueText: store.t("flow.wanDay", vars: ["n": flowNum(la.avg)]))
+                                }
+                            }
+                        } else {
+                            flowKV(store.t("flow.weekAvg"), store.t("flow.weekAvgPending"), sub: "")
+                        }
+                    }
+                    // 客流走势折线图 (2026-12-06): daily totals
+                    // from history (last 30 days, appended by
+                    // the daily-flow-sync cron). Hand-drawn
+                    // Path, not Swift Charts — build.sh links an
+                    // explicit framework list (adding Charts
+                    // would need a build.sh change) and it
+                    // matches flowBarRow's hand-drawn bars. Total
+                    // only, even where history carries per-line
+                    // values (Beijing). Under 2 points there is
+                    // no line to draw — same 数据积累中 placeholder
+                    // as the week average.
+                    if let d = flow.daily[f.key] {
+                        let pts = trendPoints(d)
+                        Text(store.t("flow.trend")).font(.subheadline).foregroundColor(.secondary)
+                        if pts.count >= 2 {
+                            FlowTrendChart(points: pts)
+                        } else {
+                            Text(store.t("flow.weekAvgPending")).font(.footnote).foregroundColor(.secondary)
+                        }
+                    }
                     if let d = flow.daily[f.key], let dlines = d.lines, !dlines.isEmpty {
                         Text(store.t("flow.yesterdayLines")).font(.subheadline).foregroundColor(.secondary)
                         let dmax = dlines.compactMap(\.dailyWan).max() ?? 0
@@ -1130,15 +1172,33 @@ struct FlowView: View {
     /// badge; grey fallback for unknown lines. Only rendered for
     /// cities that publish per-line data — total-only cities keep
     /// the plain total row, no invented split.
+    ///
+    /// Two-row layout (2026-12-06): badge/name/period/value on
+    /// the first row, bar full-width on the second. The old
+    /// single HStack squeezed the period text (the only
+    /// non-fixedSize label) between fixed-size name/value and
+    /// the greedy GeometryReader bar, truncating e.g. 「2024年」
+    /// to 「202…」. Periods are not just a year — some cities
+    /// carry long source notes (「2025全年日均（上海市交通委
+    /// 《…》）」) — so a fixed width for the period would either
+    /// still truncate those or crush the bar; giving the period
+    /// the first row (wrapping to 2 lines) and the bar its own
+    /// full-width row keeps every period complete and makes bar
+    /// lengths directly comparable across rows.
     private func flowBarRow(name: String, value: Double?, maxValue: Double,
                             valueText: String, sub: String = "") -> some View {
         let colorHex = engine?.flowLineChip(name).color ?? ""
         let ratio = (maxValue > 0 && (value ?? 0) > 0) ? CGFloat((value ?? 0) / maxValue) : 0
-        return HStack(spacing: 8) {
-            lineBadge(name)
-            Text(name).lineLimit(1).fixedSize(horizontal: true, vertical: false)
-            if !sub.isEmpty {
-                Text(sub).font(.footnote).foregroundColor(.secondary).lineLimit(1)
+        return VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+                lineBadge(name)
+                Text(name).lineLimit(1).fixedSize(horizontal: true, vertical: false)
+                if !sub.isEmpty {
+                    Text(sub).font(.footnote).foregroundColor(.secondary)
+                        .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+                Text(valueText).foregroundColor(.secondary).fixedSize(horizontal: true, vertical: false)
             }
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
@@ -1150,7 +1210,6 @@ struct FlowView: View {
                 }
             }
             .frame(height: 14)
-            Text(valueText).foregroundColor(.secondary).fixedSize(horizontal: true, vertical: false)
         }
     }
 
@@ -1166,6 +1225,153 @@ struct FlowView: View {
                 Text(sub).font(.footnote).foregroundColor(.secondary)
             }
         }
+    }
+
+    /// This week's average ridership from a city's flow history:
+    /// entries from the Monday of the latest data day's week up
+    /// to that day. Returns the total average, how many days of
+    /// this week have data, and per-line averages for lines the
+    /// history carries (Beijing). nil when there is no usable
+    /// history at all. Dates are plain yyyy-MM-dd calendar
+    /// dates — parsed/compared in UTC so the device timezone
+    /// can't shift a day boundary.
+    private func weekAverage(_ d: FlowDailyEntry) -> (avg: Double, days: Int, lineAvgs: [(line: String, avg: Double)])? {
+        guard let history = d.history, !history.isEmpty else { return nil }
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "UTC")!
+        let fmt = DateFormatter()
+        fmt.locale = Locale(identifier: "en_US_POSIX")
+        fmt.timeZone = TimeZone(identifier: "UTC")
+        fmt.dateFormat = "yyyy-MM-dd"
+        let dated: [(date: Date, entry: FlowDailyHistory)] = history.compactMap { h in
+            fmt.date(from: h.date).map { ($0, h) }
+        }
+        guard let latest = dated.map(\.date).max() else { return nil }
+        // Monday of latest's week (weekday: 1 = Sunday … 7 = Saturday).
+        let weekday = cal.component(.weekday, from: latest)
+        let daysSinceMonday = (weekday + 5) % 7
+        guard let monday = cal.date(byAdding: .day, value: -daysSinceMonday, to: cal.startOfDay(for: latest)) else { return nil }
+        let week = dated.filter { $0.date >= monday && $0.date <= latest }
+        let totals = week.compactMap(\.entry.dailyWan)
+        guard !totals.isEmpty else { return nil }
+        let avg = totals.reduce(0, +) / Double(totals.count)
+        // Per-line averages over the same days, in the order the
+        // lines first appear in the week's history.
+        var order: [String] = []
+        var sums: [String: (sum: Double, n: Int)] = [:]
+        for item in week.sorted(by: { $0.date < $1.date }) {
+            for ln in item.entry.lines ?? [] {
+                guard let v = ln.dailyWan else { continue }
+                if sums[ln.line] == nil { order.append(ln.line) }
+                let cur = sums[ln.line] ?? (0, 0)
+                sums[ln.line] = (cur.sum + v, cur.n + 1)
+            }
+        }
+        let lineAvgs = order.map { (line: $0, avg: sums[$0]!.sum / Double(sums[$0]!.n)) }
+        return (avg, totals.count, lineAvgs)
+    }
+
+    /// Daily-total trend points from a city's flow history,
+    /// oldest → newest, only days that carry a total. Same
+    /// UTC yyyy-MM-dd parsing as weekAverage.
+    private func trendPoints(_ d: FlowDailyEntry) -> [(date: Date, value: Double)] {
+        guard let history = d.history else { return [] }
+        let fmt = DateFormatter()
+        fmt.locale = Locale(identifier: "en_US_POSIX")
+        fmt.timeZone = TimeZone(identifier: "UTC")
+        fmt.dateFormat = "yyyy-MM-dd"
+        return history.compactMap { h in
+            guard let v = h.dailyWan, let date = fmt.date(from: h.date) else { return nil }
+            return (date, v)
+        }.sorted { $0.date < $1.date }
+    }
+}
+
+/// Hand-drawn daily-ridership line chart (2026-12-06) for
+/// the flow page: X = day, Y = daily total in 万人次.
+/// Points are spaced evenly by entry (history is daily; a
+/// missing day just shortens the run), Y is padded so the
+/// line never touches the frame. Accent line + soft area
+/// fill, a dot per day, max/min value labels, and
+/// first/middle/last date labels (MM-dd). Pure SwiftUI
+/// Path — no Charts framework (build.sh links an explicit
+/// framework list). Caller guarantees ≥ 2 points.
+struct FlowTrendChart: View {
+    let points: [(date: Date, value: Double)]
+
+    var body: some View {
+        let values = points.map(\.value)
+        let lo = values.min() ?? 0
+        let hi = values.max() ?? 0
+        let span = max(hi - lo, hi * 0.05, 1)
+        let yMin = lo - span * 0.15
+        let yMax = hi + span * 0.15
+        VStack(spacing: 2) {
+            HStack {
+                Text(flowNum(hi)).font(.caption2).foregroundColor(.secondary)
+                Spacer()
+            }
+            GeometryReader { geo in
+                let w = geo.size.width
+                let h = geo.size.height
+                let xy: [CGPoint] = points.enumerated().map { i, p in
+                    CGPoint(x: points.count > 1 ? w * CGFloat(i) / CGFloat(points.count - 1) : w / 2,
+                            y: h - h * CGFloat((p.value - yMin) / (yMax - yMin)))
+                }
+                ZStack {
+                    ForEach(0..<3, id: \.self) { g in
+                        Path { path in
+                            let y = h * CGFloat(g) / 2
+                            path.move(to: CGPoint(x: 0, y: y))
+                            path.addLine(to: CGPoint(x: w, y: y))
+                        }
+                        .stroke(Color.secondary.opacity(0.15),
+                                style: StrokeStyle(lineWidth: 0.5, dash: [3, 3]))
+                    }
+                    Path { path in
+                        path.move(to: CGPoint(x: xy[0].x, y: h))
+                        for pt in xy { path.addLine(to: pt) }
+                        path.addLine(to: CGPoint(x: xy[xy.count - 1].x, y: h))
+                        path.closeSubpath()
+                    }
+                    .fill(Color.accentColor.opacity(0.12))
+                    Path { path in
+                        path.move(to: xy[0])
+                        for pt in xy.dropFirst() { path.addLine(to: pt) }
+                    }
+                    .stroke(Color.accentColor,
+                            style: StrokeStyle(lineWidth: 2, lineJoin: .round))
+                    ForEach(Array(xy.enumerated()), id: \.offset) { _, pt in
+                        Circle().fill(Color.accentColor)
+                            .frame(width: 5, height: 5)
+                            .position(pt)
+                    }
+                }
+            }
+            .frame(height: 120)
+            HStack {
+                Text(flowNum(lo)).font(.caption2).foregroundColor(.secondary)
+                Spacer()
+            }
+            HStack {
+                Text(dayLabel(points.first!.date)).font(.caption2).foregroundColor(.secondary)
+                Spacer()
+                if points.count > 2 {
+                    Text(dayLabel(points[points.count / 2].date)).font(.caption2).foregroundColor(.secondary)
+                    Spacer()
+                }
+                Text(dayLabel(points.last!.date)).font(.caption2).foregroundColor(.secondary)
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func dayLabel(_ d: Date) -> String {
+        let fmt = DateFormatter()
+        fmt.locale = Locale(identifier: "en_US_POSIX")
+        fmt.timeZone = TimeZone(identifier: "UTC")
+        fmt.dateFormat = "MM-dd"
+        return fmt.string(from: d)
     }
 }
 

@@ -1188,6 +1188,13 @@ private struct CircleButtonShape: ViewModifier {
 }
 
 struct TransferActionButtonStyle: ViewModifier {
+    // 2026-12-06: 乘车页动作行四钮（一卡通/附近车站/Apple
+    // Pay/集结点）用户反馈玻璃「不太透明」——白底上 .regular
+    // 玻璃 + 白染色偏实。clearGlass 时染色强度 ×0.35、滑杆
+    // 过 60% 才切 .regular（仍跟随液态玻璃滑杆）；其余调用点
+    // （路线详情/行程按钮）保持原样。
+    var clearGlass: Bool = false
+
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
             // AdjustableGlass (user file 2026-12-04): plain
@@ -1197,7 +1204,9 @@ struct TransferActionButtonStyle: ViewModifier {
             content
                 .buttonStyle(.plain)
                 .padding(7)
-                .adjustableGlass(in: Capsule(), interactive: true)
+                .adjustableGlass(in: Capsule(), interactive: true,
+                                 tintScale: clearGlass ? 0.35 : 1,
+                                 clearUntil: clearGlass ? 0.6 : 0.001)
                 .contentShape(Capsule())
         } else {
             content.buttonStyle(.bordered)
@@ -1244,7 +1253,16 @@ struct TransferHomeView: View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 12) {
                 header
+                // zIndex: the suggestion panel overlays BELOW the
+                // fields card, over the search/actions/meeting
+                // rows. Later VStack siblings draw on top by
+                // default, so without this the (glass) button
+                // rows painted over the panel and its badges
+                // showed through them (user 2026-12-06 "css"
+                // screenshot). Raise the card + its overlay
+                // above the rows below; layout is unaffected.
                 fieldsCardWithSuggest
+                    .zIndex(1)
                 searchButton
                 actionsRow
                 meetingEntryRow
@@ -1484,6 +1502,11 @@ struct TransferHomeView: View {
                                 .buttonStyle(.plain)
                             }
                         }
+                        // Finite width proposal so wrapped badge rows
+                        // count into the card height (2026-12-06: the
+                        // wrapped 大兴机场线 badge drew outside the
+                        // card onto the search button).
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
                 .frame(minHeight: 32, alignment: .topLeading)
@@ -1538,6 +1561,7 @@ struct TransferHomeView: View {
                                     .buttonStyle(.plain)
                                 }
                             }
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         Spacer()
                         Text(store.engine?.stSub(sug.st) ?? "")
@@ -1689,7 +1713,7 @@ struct TransferHomeView: View {
                 .frame(maxWidth: .infinity)
                 .frame(height: 36)
             }
-            .modifier(TransferActionButtonStyle())
+            .modifier(TransferActionButtonStyle(clearGlass: true))
             Button {
                 store.requestNearby()
             } label: {
@@ -1707,7 +1731,7 @@ struct TransferHomeView: View {
                 .frame(maxWidth: .infinity)
                 .frame(height: 36)
             }
-            .modifier(TransferActionButtonStyle())
+            .modifier(TransferActionButtonStyle(clearGlass: true))
             Button {
                 store.bridge?.transferOpenExternal(url: "wallet://", fallback: nil)
             } label: {
@@ -1717,7 +1741,7 @@ struct TransferHomeView: View {
                     .frame(maxWidth: .infinity)
                     .frame(height: 36)
             }
-            .modifier(TransferActionButtonStyle())
+            .modifier(TransferActionButtonStyle(clearGlass: true))
         }
     }
 
@@ -1737,7 +1761,7 @@ struct TransferHomeView: View {
             .frame(maxWidth: .infinity)
             .frame(height: 36)
         }
-        .modifier(TransferActionButtonStyle())
+        .modifier(TransferActionButtonStyle(clearGlass: true))
     }
 
     // Scroll content (web .tr-scroll).
@@ -2146,6 +2170,9 @@ struct RouteChainView: View {
                     }
                 }
             }
+            // Finite width proposal so the flow layout measures the
+            // same wrapped rows it places (2026-12-06 overflow fix).
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -2594,6 +2621,7 @@ struct RouteDetailView: View {
                     }
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             Text(sumText(r, e))
                 .font(.subheadline.weight(.semibold))
             let warn = e.routeOpWarning(r)
@@ -2911,6 +2939,7 @@ struct RouteDetailView: View {
                                 .modifier(TransferSolidButtonStyle())
                             }
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     if !store.editMsg.isEmpty {
                         Text(store.editMsg)

@@ -950,19 +950,22 @@ final class RealMapRingView: UIView {
         let radius = d / 2 - lineWidth / 2
         // Station pins (no fill override) get a bold outer
         // border so the dot stands out on the basemap
-        // (user 2026-12-06 「不够明显边框用黑色标注」):
-        // black in light mode, white at night (a black rim
-        // would vanish on the dark basemap). Drawn wider
-        // than the line-colour arcs and underneath them, so
-        // a black/white rim hugs the ring on both sides.
-        // Route dots (fillOverride set) keep their old look.
+        // (user 2026-12-06 「不够明显边框用黑色标注」, then
+        // 「变成灰色」): mid grey in light mode, white at
+        // night (a dark rim would vanish on the dark
+        // basemap). Drawn wider than the line-colour arcs
+        // and underneath them, so a grey/white rim hugs the
+        // ring on both sides. Route dots (fillOverride set)
+        // keep their old look.
         if fillOverride == nil {
             let border = UIBezierPath(arcCenter: center, radius: radius,
                                       startAngle: 0, endAngle: 2 * .pi,
                                       clockwise: true)
             border.lineWidth = lineWidth + 1.6
             (traitCollection.userInterfaceStyle == .dark
-                ? UIColor.white : UIColor.black).setStroke()
+                ? UIColor.white
+                : UIColor(red: 136.0 / 255.0, green: 136.0 / 255.0,
+                          blue: 136.0 / 255.0, alpha: 1)).setStroke()
             border.stroke()
         }
         for i in 0..<n {
@@ -1019,13 +1022,16 @@ struct RealMapPinView: View {
                 .frame(width: d, height: d)
                 // Bold outer border under the line-colour ring
                 // so the dot stands out on the basemap (user
-                // 2026-12-06 「不够明显边框用黑色标注」): black
-                // in light mode, white at night (a black rim
-                // would vanish on the dark basemap). Wider
-                // than the ring arcs, so a rim shows on both
-                // sides of them.
+                // 2026-12-06 「不够明显边框用黑色标注」, then
+                // 「变成灰色」): mid grey in light mode, white
+                // at night (a dark rim would vanish on the
+                // dark basemap). Wider than the ring arcs, so
+                // a rim shows on both sides of them.
                 .overlay(Circle().stroke(colorScheme == .dark
-                                         ? Color.white : Color.black,
+                                         ? Color.white
+                                         : Color(red: 136.0 / 255.0,
+                                                 green: 136.0 / 255.0,
+                                                 blue: 136.0 / 255.0),
                                          lineWidth: 3))
                 .overlay(ring)
                 .overlay(Circle().stroke(Color.primary.opacity(selected ? 0.55 : 0),

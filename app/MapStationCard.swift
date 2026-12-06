@@ -227,37 +227,29 @@ struct MapStationBadgeView: View {
 struct MapBadgeFlowLayout: Layout {
     var spacing: CGFloat = 6
 
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let maxWidth = proposal.width ?? .infinity
-        var x: CGFloat = 0, y: CGFloat = 0, rowH: CGFloat = 0
-        for sub in subviews {
-            let size = sub.sizeThatFits(.unspecified)
-            if x > 0 && x + size.width > maxWidth {
-                x = 0
-                y += rowH + spacing
-                rowH = 0
-            }
-            x += size.width + spacing
-            rowH = max(rowH, size.height)
-        }
-        return CGSize(width: maxWidth == .infinity ? x : maxWidth, height: y + rowH)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        // Two passes: pack rows first, then place each item vertically
-        // centered in its row (the transfer station names in the route
-        // chain used to stick to the row top, user 2026-12-02).
+    // One row-packing pass shared by measuring and placing, so the
+    // reported height always matches the rows actually placed
+    // (2026-12-06: the two passes used different widths — measured
+    // with an unspecified proposal as one row, placed wrapped into
+    // two — and the second badge row drew outside the fields card
+    // onto the search button). Callers inside stacks should give
+    // this layout a finite width (e.g. .frame(maxWidth: .infinity))
+    // so the measure pass sees the same width as placement.
+    private func pack(subviews: Subviews, maxWidth: CGFloat)
+        -> (rows: [[(sub: LayoutSubview, size: CGSize, x: CGFloat)]],
+            rowHeights: [CGFloat], height: CGFloat, width: CGFloat) {
         var rows: [[(sub: LayoutSubview, size: CGSize, x: CGFloat)]] = []
         var rowHeights: [CGFloat] = []
         var row: [(sub: LayoutSubview, size: CGSize, x: CGFloat)] = []
-        var x = bounds.minX, rowH: CGFloat = 0
+        var x: CGFloat = 0, rowH: CGFloat = 0, contentW: CGFloat = 0
         for sub in subviews {
             let size = sub.sizeThatFits(.unspecified)
-            if x > bounds.minX && x + size.width > bounds.maxX {
+            if x > 0 && x + size.width > maxWidth {
                 rows.append(row)
                 rowHeights.append(rowH)
+                contentW = max(contentW, x - spacing)
                 row = []
-                x = bounds.minX
+                x = 0
                 rowH = 0
             }
             row.append((sub, size, x))
@@ -267,14 +259,32 @@ struct MapBadgeFlowLayout: Layout {
         if !row.isEmpty {
             rows.append(row)
             rowHeights.append(rowH)
+            contentW = max(contentW, x - spacing)
         }
+        let height = rowHeights.reduce(0, +) + spacing * CGFloat(max(0, rowHeights.count - 1))
+        return (rows, rowHeights, height, contentW)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let maxWidth = proposal.width ?? .infinity
+        let packed = pack(subviews: subviews, maxWidth: maxWidth)
+        return CGSize(width: maxWidth == .infinity ? packed.width : maxWidth,
+                      height: packed.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        // Pack rows first, then place each item vertically centered
+        // in its row (the transfer station names in the route chain
+        // used to stick to the row top, user 2026-12-02).
+        let packed = pack(subviews: subviews, maxWidth: bounds.width)
         var y = bounds.minY
-        for (i, r) in rows.enumerated() {
+        for (i, r) in packed.rows.enumerated() {
             for item in r {
-                item.sub.place(at: CGPoint(x: item.x, y: y + (rowHeights[i] - item.size.height) / 2),
+                item.sub.place(at: CGPoint(x: bounds.minX + item.x,
+                                           y: y + (packed.rowHeights[i] - item.size.height) / 2),
                                proposal: ProposedViewSize(item.size))
             }
-            y += rowHeights[i] + spacing
+            y += packed.rowHeights[i] + spacing
         }
     }
 }

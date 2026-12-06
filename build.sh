@@ -573,6 +573,13 @@ test -f "$APP_ROOT/timetable/bj-full.json" || { echo "ERROR: timetable/bj-full.j
 mkdir -p "$APP_ROOT/station-info"
 for f in web/station-info/*.json; do cp "$f" "$APP_ROOT/station-info/"; done
 test -f "$APP_ROOT/station-info/bj.json" || { echo "ERROR: station-info/bj.json missing - map card would show 暂无数据" >&2; exit 1; }
+# Featured stations (user 2026-12-06 「都加」): station-page
+# 「特色站」 label + description and line-map star marks.
+# Native reads featured/<city>.json; the web build inlines
+# the same file as FEATURED_SEED (build_offline.py T4).
+mkdir -p "$APP_ROOT/featured"
+for f in web/featured/*.json; do cp "$f" "$APP_ROOT/featured/"; done
+test -f "$APP_ROOT/featured/bj.json" || { echo "ERROR: featured/bj.json missing - featured-station marks would be absent" >&2; exit 1; }
 # Beijing official inter-station distances (bjmoa.cn, harvested
 # 2026-12-02; TransferData loads distances/bj.json for segKm).
 mkdir -p "$APP_ROOT/distances"

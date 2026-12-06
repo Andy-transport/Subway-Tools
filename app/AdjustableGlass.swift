@@ -28,18 +28,26 @@ struct AdjustableGlass<S: Shape>: ViewModifier {
 
     let shape: S
     let interactive: Bool
+    // 2026-12-06 乘车页动作行四钮（一卡通/附近车站/Apple Pay/
+    // 集结点）用户反馈「不太透明」：.regular 玻璃材质本身偏
+    // 磨砂，浅色再叠白染色，白底上显得像实色。这两个参数让
+    // 单个控件把染色强度打折（tintScale）、并把 .clear 玻璃
+    // 的滑杆阈值抬高（clearUntil，滑杆过此值才切 .regular），
+    // 仍跟随全局滑杆。默认值 = 原行为，其他控件不受影响。
+    var tintScale: CGFloat = 1
+    var clearUntil: CGFloat = 0.001
 
     func body(content: Content) -> some View {
         // 中性磨砂方向（2026-12-04 用户：「推动拉杆是深色
         // 不应该是加透明度的模糊吗？」）：深色模式用中性灰
         // 不是黑，推高更磨砂/更不透明，不变深。
         let base: Color = scheme == .dark ? Color(white: 0.5) : .white
-        let color = base.opacity(Double(GlassSettings.maxTintAlpha * model.tint))
+        let color = base.opacity(Double(GlassSettings.maxTintAlpha * model.tint * tintScale))
         // 0% 时 .clear 全透明；推高切 .regular，用材质本身
         // 的磨砂/不透明度呈现（与 AppDelegate 通用面一致）。
         // Glass 类型 iOS 26+ 才有，样式选择必须留在可用性块内。
         if #available(iOS 26.0, *) {
-            if model.tint <= 0.001 {
+            if model.tint <= clearUntil {
                 if interactive {
                     content
                         .glassEffect(.clear.tint(color).interactive(), in: shape)
@@ -70,8 +78,11 @@ struct AdjustableGlass<S: Shape>: ViewModifier {
 
 extension View {
     /// 用法：把 .glassEffect(.regular, in: X) 换成 .adjustableGlass(in: X)
-    func adjustableGlass<S: Shape>(in shape: S, interactive: Bool = false) -> some View {
-        modifier(AdjustableGlass(shape: shape, interactive: interactive))
+    /// tintScale/clearUntil 见 AdjustableGlass 注释，默认原行为。
+    func adjustableGlass<S: Shape>(in shape: S, interactive: Bool = false,
+                                   tintScale: CGFloat = 1, clearUntil: CGFloat = 0.001) -> some View {
+        modifier(AdjustableGlass(shape: shape, interactive: interactive,
+                                 tintScale: tintScale, clearUntil: clearUntil))
     }
 
     /// 默认胶囊形

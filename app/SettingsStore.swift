@@ -926,7 +926,11 @@ struct FlowCity: Decodable, Hashable {
 }
 struct FlowSeed: Decodable { let cities: [FlowCity] }
 struct FlowDailyLine: Decodable, Hashable { let line: String; let dailyWan: Double? }
-struct FlowDailyEntry: Decodable, Hashable { let date: String?; let dailyWan: Double?; let source: String?; let lines: [FlowDailyLine]? }
+/// One day of a city's flow history (flow-daily.json `history`,
+/// appended daily by the daily-flow-sync cron, last 30 days;
+/// 2026-12-06). Feeds the 本周平均客流 row.
+struct FlowDailyHistory: Decodable, Hashable { let date: String; let dailyWan: Double?; let lines: [FlowDailyLine]? }
+struct FlowDailyEntry: Decodable, Hashable { let date: String?; let dailyWan: Double?; let source: String?; let lines: [FlowDailyLine]?; let history: [FlowDailyHistory]? }
 struct FlowDailySeed: Decodable { let updated: String?; let cities: [String: FlowDailyEntry] }
 
 final class FlowStore: ObservableObject {

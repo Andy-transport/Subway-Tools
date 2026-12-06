@@ -243,6 +243,14 @@ enum SubwayTimetable {
     /// app direction -> station -> ["HH:mm", ...].
     private static var shExpress16: [String: [String: [String: [String]]]] = [:]
     private static var coords: [(city: String, station: String, lat: Double, lng: Double)] = []
+    /// Station pinyin + initials (transfer/<city>/stations.json
+    /// n/py/ini — the same bundled files the native transfer
+    /// page searches by): city -> station -> (py, ini), both
+    /// normalized to [a-z0-9]. Used only by the Siri matching
+    /// fallback tiers in matchStations (homophone slips and
+    /// typed initials); a city whose file is absent simply has
+    /// no pinyin tier.
+    private static var stationPinyin: [String: [String: (py: String, ini: String)]] = [:]
 
     static func load() {
         loadLock.lock()
@@ -374,6 +382,18 @@ enum SubwayTimetable {
                     }
                 }
             }
+            if let url = Bundle.main.url(forResource: "stations", withExtension: "json", subdirectory: "transfer/\(city)"),
+               let data = try? Data(contentsOf: url),
+               let arr = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]] {
+                var m: [String: (py: String, ini: String)] = [:]
+                for e in arr {
+                    if let n = e["n"] as? String {
+                        m[n] = (py: normalizedPinyin(e["py"] as? String ?? ""),
+                                ini: normalizedPinyin(e["ini"] as? String ?? ""))
+                    }
+                }
+                if !m.isEmpty { stationPinyin[city] = m }
+            }
         }
     }
 
@@ -425,6 +445,11 @@ enum SubwayTimetable {
         "siri.diagram.caption": ["{name}站 · {kind}", "{name}站 · {kind}", "{name} · {kind}"],
         "siri.diagram.none": ["「{name}」暂时没有结构图。", "「{name}」暫時沒有結構圖。", "No station diagram for “{name}” yet."],
         "siri.nearestStation.none15": ["当前1.5公里之内没有车站", "當前1.5公里之內沒有車站", "No station within 1.5 km"],
+        "siri.planVia.addAsk": ["要加途径站吗？", "要加途經站嗎？", "Add a via station?"],
+        "siri.planVia.ask": ["途径哪个站？", "途經哪個站？", "Which via station?"],
+        "siri.planVia.askNext": ["下一个途径哪个站？", "下一個途經哪個站？", "Which via station next?"],
+        "siri.planVia.moreAsk": ["还要加途径站吗？", "還要加途經站嗎？", "Add another via station?"],
+        "siri.planVia.toAsk": ["到达哪个站？", "到達哪個站？", "Which destination station?"],
         "struct.loadFailed": ["图片下载失败，请检查网络后重试", "圖片下載失敗，請檢查網路後重試", "Image download failed. Check your connection and try again."],
         "struct.plan": ["平面示意", "平面示意", "Plan Diagram"],
         "struct.spatial": ["空间结构", "空間結構", "Spatial Layout"],
@@ -495,46 +520,155 @@ enum SubwayTimetable {
         return stationEntity(city: parts[0], station: parts[1])
     }
 
+    /// Match normalization for spoken/typed station names:
+    /// drop whitespace (incl. full-width), zero-width chars and
+    /// sentence punctuation. Dictation turns a mid-name pause
+    /// into a space ("石佛 营" for 石佛营， user 2026-12-06) and
+    /// adds trailing 。， — none of that is part of a station
+    /// name. A few names do carry （）· qualifiers （东风（贵黔医
+    /// 院）); stripping the punctuation characters (not their
+    /// content) on BOTH sides keeps those names exact-matching.
+    static func normalizedForMatch(_ s: String) -> String {
+        let strip = CharacterSet.whitespacesAndNewlines
+            .union(CharacterSet(charactersIn: "，。！？；：、·…—「」『』《》〈〉\"'“”‘’（）()【】[]{}<>"))
+            .union(CharacterSet(charactersIn: "\u{200B}\u{200C}\u{200D}\u{FEFF}"))
+        return s.components(separatedBy: strip).joined()
+    }
+
+    /// Pinyin strings from stations.json, reduced to [a-z0-9]
+    /// (a few carry （）· qualifiers, mirroring the names).
+    static func normalizedPinyin(_ s: String) -> String {
+        s.lowercased().filter { $0.isLetter || $0.isNumber }
+    }
+
+    /// Homophone aliases for Siri mistranscriptions of
+    /// polyphonic station names. Only user-confirmed readings
+    /// are listed (2026-12-06: 十里堡/马家堡 read pù, Siri often
+    /// writes the homophone 铺； 长椿街/长阳 read cháng, Siri
+    /// writes 常； 朝阳门/朝阳公园/朝阳站 read cháo, Siri
+    /// writes 潮）; the pinyin tier in matchStations covers
+    /// other homophone slips generically wherever the bundled
+    /// py data carries the spoken reading — these entries exist
+    /// because the bundled py for the targets carries the other
+    /// reading (majiabao / zhang… / zhao…).
+    private static let stationAliases: [String: String] = [
+        "十里铺": "十里堡",
+        "马家铺": "马家堡",
+        "常椿街": "长椿街",
+        "常阳": "长阳",
+        "潮阳门": "朝阳门",
+        "潮阳公园": "朝阳公园",
+        "潮阳站": "朝阳站",
+    ]
+
+    /// Toneless pinyin + syllable initials for a Chinese
+    /// string, via the system Mandarin-Latin transliteration
+    /// (no hand-built character table). Nil when the string
+    /// has no Han characters or transliteration fails.
+    static func pinyinForms(_ s: String) -> (py: String, ini: String)? {
+        guard s.range(of: "\\p{Han}", options: .regularExpression) != nil,
+              let latin = s.applyingTransform(.mandarinLatin, reverse: false) else { return nil }
+        let plain = latin.applyingTransform(.stripDiacritics, reverse: false) ?? latin
+        let syllables = plain.lowercased()
+            .components(separatedBy: CharacterSet.whitespacesAndNewlines)
+            .filter { !$0.isEmpty }
+        guard !syllables.isEmpty else { return nil }
+        let py = syllables.joined().filter { $0.isLetter || $0.isNumber }
+        let ini = syllables.compactMap { $0.first }.map(String.init).joined()
+        return (py, ini)
+    }
+
+    /// Pinyin fallback tier: full-pinyin equality first (a
+    /// homophone mistranscription like 十里铺 transliterates to
+    /// the same toneless pinyin as 十里堡's bundled py), then
+    /// initials equality; typed-ASCII queries additionally get
+    /// initials/pinyin prefix matches (sfy -> 石佛营）. Chinese
+    /// queries get no prefix tier here — matchStations' own
+    /// name prefix tier already ran.
+    private static func pinyinMatches(_ q: String, city: String, names: [String]) -> [StationEntity] {
+        guard let table = stationPinyin[city], !table.isEmpty else { return [] }
+        let asciiOnly = q.unicodeScalars.allSatisfy { $0.isASCII }
+        var queryPy = ""
+        var queryIni = ""
+        if asciiOnly {
+            let t = normalizedPinyin(q)
+            guard t.count >= 2 else { return [] }
+            queryPy = t
+            queryIni = t
+        } else if let forms = pinyinForms(q) {
+            queryPy = forms.py
+            queryIni = forms.ini
+        }
+        guard !queryPy.isEmpty else { return [] }
+        var pyExact: [StationEntity] = []
+        var iniExact: [StationEntity] = []
+        var iniPrefix: [StationEntity] = []
+        var pyPrefix: [StationEntity] = []
+        for st in names {
+            guard let p = table[st], !p.py.isEmpty else { continue }
+            let e = stationEntity(city: city, station: st)
+            if p.py == queryPy {
+                pyExact.append(e)
+            } else if !queryIni.isEmpty, p.ini == queryIni {
+                iniExact.append(e)
+            } else if asciiOnly, queryIni.count >= 2, p.ini.hasPrefix(queryIni) {
+                iniPrefix.append(e)
+            } else if asciiOnly, p.py.hasPrefix(queryPy) {
+                pyPrefix.append(e)
+            }
+        }
+        if !pyExact.isEmpty { return Array(pyExact.prefix(10)) }
+        if !iniExact.isEmpty { return Array(iniExact.prefix(10)) }
+        if !iniPrefix.isEmpty { return Array(iniPrefix.prefix(10)) }
+        return Array(pyPrefix.prefix(10))
+    }
+
     static func entities(matching raw: String) -> [StationEntity] {
-        // Normalize: Siri/Shortcuts may pass spaces inside the name
-        // or trailing sentence punctuation (station names have
-        // neither, so stripping them is safe).
-        let stripped = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-            .components(separatedBy: CharacterSet.whitespacesAndNewlines
-                .union(CharacterSet(charactersIn: "，。！？；：")))
-            .joined()
         // Dictation may hand back Traditional characters; the
         // station data is Simplified. Unknown transform -> nil ->
-        // fall back to the stripped string.
-        let q = stripped.applyingTransform(StringTransform(rawValue: "Traditional-Simplified"), reverse: false) ?? stripped
+        // fall back to the raw string. Space/punctuation
+        // normalization happens inside matchStations.
+        let q = raw.applyingTransform(StringTransform(rawValue: "Traditional-Simplified"), reverse: false) ?? raw
         let result = matchStations(q)
         recordSiriQuery(raw: raw, count: result.count)
         return result
     }
 
-    private static func matchStations(_ q: String) -> [StationEntity] {
+    private static func matchStations(_ rawQ: String) -> [StationEntity] {
+        let q = normalizedForMatch(rawQ)
         guard !q.isEmpty else { return [] }
-        let variants = candidates(q)
+        var variants = candidates(q)
+        for v in variants {
+            if let alias = stationAliases[v] {
+                variants.append(normalizedForMatch(alias))
+            }
+        }
         // Current city ONLY (user 2026-12-03): same-name stations
         // in other cities must never surface — asking Siri for
         // 「奥体中心」used to resolve against every city's
         // 奥体中心. Same scope as suggestedEntities (current
         // city's stations), so the two paths agree.
         let cur = currentCity()
+        let names = cityStations[cur] ?? []
         var exact: [StationEntity] = []
         var prefix: [StationEntity] = []
         var contains: [StationEntity] = []
         var contained: [(pos: Int, len: Int, e: StationEntity)] = []
-        for st in cityStations[cur] ?? [] {
+        for st in names {
             let e = stationEntity(city: cur, station: st)
-            if variants.contains(st) {
+            // Compare normalized forms on both sides so a query
+            // with dictation spaces/punctuation ("石佛 营。")
+            // still exact-matches, and names carrying （）·
+            // qualifiers match their punctuation-free typing.
+            let nst = normalizedForMatch(st)
+            if variants.contains(nst) {
                 exact.append(e)
-            } else if st.hasPrefix(q) {
+            } else if nst.hasPrefix(q) {
                 prefix.append(e)
-            } else if st.contains(q) {
+            } else if nst.contains(q) {
                 contains.append(e)
-            } else if st.count >= 2, let r = q.range(of: st) {
-                contained.append((q.distance(from: q.startIndex, to: r.lowerBound), st.count, e))
+            } else if nst.count >= 2, let r = q.range(of: nst) {
+                contained.append((q.distance(from: q.startIndex, to: r.lowerBound), nst.count, e))
             }
         }
         // Exact name (incl. dropped 站 suffix) wins ALONE: mixing
@@ -553,11 +687,15 @@ enum SubwayTimetable {
             let sorted = contained.sorted { ($0.pos, -$0.len) < ($1.pos, -$1.len) }
             return Array(sorted.prefix(10).map { $0.e })
         }
-        // No exact/contained hit: prefix matches first （东 -> 东直门、
-        // 东单…), then substring — only a few closest candidates,
-        // never the whole table; an empty result lets Siri run its
-        // not-found flow instead of listing stations.
+        // Prefix matches next （东 -> 东直门、东单…), then the
+        // pinyin tier (homophone slips like 十里铺 -> 十里堡，
+        // typed initials like sfy), then substring — only a few
+        // closest candidates, never the whole table; an empty
+        // result lets Siri run its not-found flow instead of
+        // listing stations.
         if !prefix.isEmpty { return Array(prefix.prefix(10)) }
+        let pinyinHits = pinyinMatches(q, city: cur, names: names)
+        if !pinyinHits.isEmpty { return pinyinHits }
         return Array(contains.prefix(10))
     }
 
@@ -1110,6 +1248,16 @@ enum SubwayTimetable {
             for cand in candidates(name) where tt[cand] != nil {
                 return sectionText(city: city, station: cand, noteCity: city != cur, mode: mode)
             }
+        }
+        // Fuzzy fallback (2026-12-06): dictation spaces ("石佛
+        // 营") and homophone slips （十里铺 for 十里堡） miss the
+        // exact lookup above — resolve through the same
+        // tiered matcher the entity query uses. Current-city
+        // scoped, like matchStations; only when the answer's
+        // city IS the current city (entity intents pass a
+        // canonical name and never reach here).
+        if city == cur, let hit = matchStations(name).first {
+            return sectionText(city: city, station: hit.name, noteCity: false, mode: mode)
         }
         // A real station of this city, but with no timetable
         // rows (its city has no data yet, or the station itself
@@ -1893,13 +2041,22 @@ struct PlanRouteIntent: AppIntent {
 // 规划完整行程 (user 2026-12-06): plan a route that passes
 // through the named stations in order — 起始站 → 途径站… →
 // 终到站， same station-chain semantics as the Notes editor.
-// The user names all three in ONE utterance ("从A途径B到C");
-// Siri does not proactively ask for the destination — a
-// missing parameter falls back to the requestValueDialog
-// questions, same as the other intents. The deep link reuses
-// host "route" with a "via" query item (station names joined
-// by →, the Notes chain separator); the transfer store plans
-// leg by leg and merges, exactly like Notes.
+// Two ways in:
+//  - One utterance ("从A途径B到C"): the phrase fills from /
+//    vias / to at once and perform() opens the route directly.
+//  - Bare trigger ("规划完整行程"): the system asks 出发站
+//    (the only required parameter), then perform() asks for
+//    via stations ONE AT A TIME (user 2026-12-06 "途径站一
+//    个一个问"): confirm whether to add vias, ask one station,
+//    confirm whether to add another, … up to 6, and ask the
+//    destination LAST — the route only shows once the
+//    destination is named. vias carries a default and to is
+//    optional so the system does not pre-ask them out of
+//    order; the perform() dialog requests drive the questions.
+// The deep link reuses host "route" with a "via" query item
+// (station names joined by →, the Notes chain separator);
+// the transfer store plans leg by leg and merges, exactly
+// like Notes.
 struct PlanViaRouteIntent: AppIntent {
     static var title: LocalizedStringResource = "规划完整行程"
     static var description = IntentDescription("规划一条依次经过指定车站的地铁路线")
@@ -1912,18 +2069,77 @@ struct PlanViaRouteIntent: AppIntent {
     var from: StationEntity
 
     @Parameter(title: "途径站", requestValueDialog: "途径哪个站？可以连着说多个")
-    var vias: [StationEntity]
+    var vias: [StationEntity] = []
+
+    // Loop slot for the one-by-one via questions. Not in the
+    // parameter summary, so it stays out of the Shortcuts
+    // editor; perform() requests it once per via station.
+    @Parameter(title: "途径站（逐个）", requestValueDialog: "途径哪个站？")
+    var via: StationEntity?
 
     @Parameter(title: "到达站", requestValueDialog: "到达哪个站？")
-    var to: StationEntity
+    var to: StationEntity?
 
     static var parameterSummary: some ParameterSummary {
         Summary("从\(\.$from)途径\(\.$vias)到\(\.$to)规划路线")
     }
 
     func perform() async throws -> some IntentResult {
-        var query = ["from": from.name, "to": to.name]
-        let viaNames = vias.map { $0.name }.filter { !$0.isEmpty }
+        let lang = SubwayTimetable.currentLanguage()
+        var collected = vias
+        if let via { collected.append(via) }
+        var destination = to
+        if #available(iOS 26.0, *) {
+            if collected.isEmpty {
+                // Ask via stations one at a time. The first
+                // confirmation lets a plain A→C trip skip vias
+                // entirely; each station is confirmed before
+                // asking for the next. Declining (or cancelling
+                // the confirmation) stops the loop; cancelling
+                // a station ask throws out of perform() and
+                // ends the intent without opening anything.
+                func confirm(_ key: String) async -> Bool {
+                    do {
+                        try await requestConfirmation(
+                            actionName: .add,
+                            dialog: IntentDialog("\(SubwayTimetable.intentT(key, lang: lang))")
+                        )
+                        return true
+                    } catch {
+                        return false
+                    }
+                }
+                if await confirm("siri.planVia.addAsk") {
+                    while collected.count < 6 {
+                        let askKey = collected.isEmpty ? "siri.planVia.ask" : "siri.planVia.askNext"
+                        let next: StationEntity? = try await $via.requestValue(
+                            IntentDialog("\(SubwayTimetable.intentT(askKey, lang: lang))")
+                        )
+                        guard let next else { break }
+                        collected.append(next)
+                        if collected.count >= 6 { break }
+                        let more = await confirm("siri.planVia.moreAsk")
+                        if !more { break }
+                    }
+                }
+            }
+            if destination == nil {
+                destination = try await $to.requestValue(
+                    IntentDialog("\(SubwayTimetable.intentT("siri.planVia.toAsk", lang: lang))")
+                )
+            }
+        } else if destination == nil {
+            // Pre-iOS 26 fallback: no inline dialog requests —
+            // let the system ask for the destination and
+            // re-run perform() with it set. Vias then only
+            // come from the one-utterance phrase / Shortcuts.
+            throw $to.needsValueError(
+                IntentDialog("\(SubwayTimetable.intentT("siri.planVia.toAsk", lang: lang))")
+            )
+        }
+        guard let destination else { return .result() }
+        var query = ["from": from.name, "to": destination.name]
+        let viaNames = collected.map { $0.name }.filter { !$0.isEmpty }
         if !viaNames.isEmpty {
             query["via"] = viaNames.joined(separator: "→")
         }
@@ -2113,11 +2329,11 @@ struct SubwayToolsShortcuts: AppShortcutsProvider {
             // 问Siri"): the user names 起始站、途径站、终到站 in a
             // single ask ("从A途径B到C") and all three parameters
             // fill at once. Renamed 规划完整行程 (user 2026-12-06):
-            // when parameters are missing, Siri asks in declaration
-            // order — 出发站， then 途径站 (array, several in one
-            // answer), and 到达站 last; the route only shows once
-            // the destination is named. The bare trigger forms fall
-            // back to the requestValueDialog questions.
+            // with the bare trigger forms, Siri asks 出发站 first,
+            // then perform() asks for via stations one at a time
+            // (user 2026-12-06 "途径站一个一个问"), and 到达站
+            // last; the route only shows once the destination is
+            // named.
             phrases: ["用城轨通从\(\.$from)途径\(\.$vias)到\(\.$to)", "城轨通从\(\.$from)途径\(\.$vias)到\(\.$to)", "\(.applicationName)从\(\.$from)途径\(\.$vias)到\(\.$to)", "从\(\.$from)途径\(\.$vias)到\(\.$to)怎么走", "用城轨通规划完整行程", "城轨通规划完整行程", "\(.applicationName)规划完整行程", "规划完整行程"],
             shortTitle: "规划完整行程",
             systemImageName: "arrow.triangle.branch"

@@ -7758,7 +7758,22 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         // on the way out — hide it here or the glass 是/否 buttons
         // leak onto the 乘车 page. The web re-posts the prompt on
         // the next map-tab entry (setTab('map') → updated()).
-        if key != "map" { hideMapStateOverlay() }
+        // 26A23 (user 2026-12-06 screenshots: 南锣鼓巷 card opened
+        // on 线路图 stayed floating over 搜索/设置/乘车）: the
+        // station card is map-tab-only too. The web-initiated
+        // tabChanged path already hid it, but this native-bar
+        // path never did — and the native tabs skip the web's
+        // setTab, whose `mapCard = null` is what normally closes
+        // it. Hide the native card AND close it on the web side
+        // (same __mapCardTap('close') as the card's ✕) so the
+        // web state is gone too and the card does not re-post
+        // itself on the next map-tab entry — close-on-leave,
+        // matching the web's own setTab semantics.
+        if key != "map" {
+            hideMapCard()
+            webView.evaluateJavaScript("window.__mapCardTap && window.__mapCardTap('close', null)", completionHandler: nil)
+            hideMapStateOverlay()
+        }
         // Native Settings tab (26H08 sync): the Settings page is
         // SwiftUI now — the web's #moreSheet is never shown, so the
         // web's setTab('more') is skipped (its tab stays on the

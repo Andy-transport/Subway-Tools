@@ -205,6 +205,11 @@ extension MapViewController: RealMapBridge {
         guard let host = realMapHosting else { return }
         realMapHosting = nil
         realMapActive = false
+        // 26A23 (user 2026-12-06: station card must not outlive
+        // the map tab): the store outlives the hosting view, so
+        // a kept `selected` would re-open the card on the next
+        // map-tab entry. Close-on-leave, same as the web card.
+        realMapStore?.selected = nil
         host.willMove(toParent: nil)
         host.view.removeFromSuperview()
         host.removeFromParent()

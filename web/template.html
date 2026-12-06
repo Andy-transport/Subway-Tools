@@ -445,6 +445,7 @@
 			window.BRIEFING_SEED = /*__BRIEFING_SEED__*/{};
 			window.TRAINS_SEED = /*__TRAINS_SEED__*/{};
 			window.FLOW_SEED = /*__FLOW_SEED__*/{};
+			window.FEATURED_SEED = /*__FEATURED_SEED__*/{};
 			window.TT_ICON = "data:image/png;base64,/*__TT_ICON__*/";
 		</script>
 	</head>
@@ -3304,7 +3305,7 @@
 						 tap-to-reveal-build behaviour. -->
 					<div class="more-card">
 						<div class="more-row"><span>{{ t('app.name') }}</span></div>
-						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.0.0 (26A22)' : '1.0.0'}) }}</span></div>
+						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.0.0 (26A23)' : '1.0.0'}) }}</span></div>
 					</div>
 					<div class="more-card">
 						<div class="more-row" @click="openAppearance"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_APPEARANCE__*/" alt=""><span>{{ t('more.appearance') }}</span><span class="more-chev">›</span></div>
@@ -3474,7 +3475,7 @@
 						<img class="more-about-icon" :src="appIconNow" alt="">
 						<div class="more-about-name">{{ t('app.name') }}</div>
 						<div class="more-about-tag">{{ t('more.about.desc') }}</div>
-						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.0.0 (26A22)' : '1.0.0'}) }}</div>
+						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.0.0 (26A23)' : '1.0.0'}) }}</div>
 					</div>
 					<div class="more-disclaimer">{{ t('more.about.disclaimer') }}</div>
 					<div class="more-card">
@@ -4085,6 +4086,11 @@ var I18N = {
   'siri.planRoute.p': ['城轨通从西直门到东直门', '城軌通從西直門到東直門', '城轨通, from Xizhimen to Dongzhimen'],
   'siri.planViaRoute': ['规划完整行程', '規劃完整行程', 'Plan Full Trip'],
   'siri.planViaRoute.p': ['城轨通从西直门途径东四十条到国贸', '城軌通從西直門途經東四十條到國貿', '城轨通, from Xizhimen via Dongsishitiao to Guomao'],
+  'siri.planVia.addAsk': ['要加途径站吗？', '要加途經站嗎？', 'Add a via station?'],
+  'siri.planVia.ask': ['途径哪个站？', '途經哪個站？', 'Which via station?'],
+  'siri.planVia.askNext': ['下一个途径哪个站？', '下一個途經哪個站？', 'Which via station next?'],
+  'siri.planVia.moreAsk': ['还要加途径站吗？', '還要加途經站嗎？', 'Add another via station?'],
+  'siri.planVia.toAsk': ['到达哪个站？', '到達哪個站？', 'Which destination station?'],
   'siri.nearestStation': ['最近的车站', '最近的車站', 'Nearest Station'],
   'siri.nearestStation.p': ['最近的地铁站', '最近的地鐵站', 'Nearest metro station'],
   'siri.timetable': ['查看时刻表', '查看時刻表', 'Timetable'],
@@ -4249,12 +4255,19 @@ var I18N = {
   'flow.annual': ['年客流', '年客流', 'Annual ridership'],
   'flow.peak': ['单日最高', '單日最高', 'Single-day record'],
   'flow.wanDay': ['{n} 万人次/日', '{n} 萬人次/日', '{n}×10k rides/day'],
+  'flow.weekAvg': ['本周平均客流', '本週平均客流', "This week's average"],
+  'flow.weekAvgDays': ['{n} 天', '{n} 天', '{n} days'],
+  'flow.weekAvgLines': ['本周各线平均', '本週各線平均', 'This week by line'],
+  'flow.trend': ['客流走势', '客流走勢', 'Ridership trend'],
+  'flow.weekAvgPending': ['数据积累中', '數據積累中', 'Collecting data'],
   'flow.wan': ['{n} 万人次', '{n} 萬人次', '{n}×10k rides'],
   'flow.yi': ['{n} 亿人次', '{n} 億人次', '{n}×100M rides'],
   'flow.derived': ['推算', '推算', 'derived'],
   'flow.lines': ['各线日均客流', '各線日均客流', 'Daily average by line'],
   'flow.stations': ['客流较大车站', '客流較大車站', 'Busiest stations'],
   'flow.current': ['当前城市', '當前城市', 'Current city'],
+  'featured.tag': ['特色站', '特色站', 'Featured station'],
+  'featured.title': ['车站特色', '車站特色', 'Station features'],
   'flow.refresh': ['刷新', '刷新', 'Refresh'],
   'flow.refreshing': ['刷新中…', '刷新中…', 'Refreshing…'],
   'flow.note': ['口径：日均与年客流默认 2025 年；单日最高为截至 2026-11-29 的历史纪录。标「推算」的日均由已核实的年总量除以当年天数算得，非来源明示。各线与车站数据仅收录来源明示的数值，缺失即不显示。', '口徑：日均與年客流默認 2025 年；單日最高為截至 2026-11-29 的歷史紀錄。標「推算」的日均由已核實的年總量除以當年天數算得，非來源明示。各線與車站數據僅收錄來源明示的數值，缺失即不顯示。', 'Scope: daily averages and annual ridership are 2025 unless noted; single-day records are all-time highs as of 2026-11-29. A daily average marked “derived” is computed from the verified annual total divided by the days in that year, not stated directly by the source. Per-line and station figures appear only where a source states them.'],
@@ -5647,7 +5660,18 @@ function titlePy(py) {
 						relSel: -1,
 						verFull: false,
 						releaseNotes: [
-							{ v: '1.0.0 (26A22)', date: '2026-12-06', lines: [
+							{ v: '1.0.0 (26A23)', date: '2026-12-06', lines: [
+							['候选列表不再重叠：乘车页输入站名时弹出的候选列表盖住下面的一卡通等按钮行，不再透出徽章', '候選列表不再重疊：乘車頁輸入站名時彈出的候選列表蓋住下面的一卡通等按鈕行，不再透出徽章', 'Suggestion list no longer overlaps: the station suggestions on the Ride page now cover the button row below instead of letting badges show through'],
+							['地图圆点改灰边：真实地图车站点的黑边改成灰边，和底图更协调', '地圖圓點改灰邊：真實地圖車站點的黑邊改成灰邊，和底圖更協調', 'Grey-edged map dots: station dots on the real map now have grey borders instead of black'],
+							['结果卡徽章换行修复：乘车页结果卡和出发到达栏的线路徽章换行高度算对了，徽章不再溢出卡片压到按钮上', '結果卡徽章換行修復：乘車頁結果卡和出發到達欄的線路徽章換行高度算對了，徽章不再溢出卡片壓到按鈕上', 'Badge wrapping fixed: line badges on result cards and in the from/to fields now wrap with the right height and no longer spill out of their cards onto the buttons'],
+							['车站卡片切页自动收起：在线路图点开的车站卡片，切到其他页面时自动收起，不再浮在别的页面上', '車站卡片切頁自動收起：在線路圖點開的車站卡片，切到其他頁面時自動收起，不再浮在別的頁面上', 'Station card tidies itself away: a station card opened on the map pages now closes when you switch to another tab instead of floating over it'],
+							['一卡通按钮更透：乘车页一卡通、附近车站、Apple Pay 和集结点四个液态玻璃按钮调得更透明', '一卡通按鈕更透：乘車頁一卡通、附近車站、Apple Pay 和集結點四個液態玻璃按鈕調得更透明', 'Clearer glass buttons: the four Liquid Glass buttons on the Ride page — Transit Card, Nearby Stations, Apple Pay and Meeting Point — are now more transparent'],
+							['Siri 站名识别增强：对 Siri 说站名时中间停顿带出空格也能识别，同音字（如十里铺）和拼音首字母也能对上站', 'Siri 站名識別增強：對 Siri 說站名時中間停頓帶出空格也能識別，同音字（如十里鋪）和拼音首字母也能對上站', 'Better Siri station matching: station names spoken with a pause still match, and homophones and pinyin initials now resolve to the right station'],
+							['规划完整行程逐个问途径站：用 Siri 规划完整行程时，途径站改成一个一个问，最后说到达站才显示路线；一句话说全照旧', '規劃完整行程逐個問途經站：用 Siri 規劃完整行程時，途經站改成一個一個問，最後說到達站才顯示路線；一句話說全照舊', 'Plan Full Trip asks one by one: Siri now asks for via stations one at a time and only shows the route after the destination; saying it all in one sentence still works'],
+							['特色站标记与描述：北京 32 个特色站在车站页加上特色标签和描述，线路图上圆点旁加小金星', '特色站標記與描述：北京 32 個特色站在車站頁加上特色標籤和描述，線路圖上圓點旁加小金星', 'Featured stations: 32 Beijing featured stations get a tag and description on their station pages and a small gold star beside their dots on the line map'],
+							['客流年份完整显示与本周平均：客流页各线行的年份不再被条形图挤截断；新增本周平均客流，数据每天自动积累', '客流年份完整顯示與本週平均：客流頁各線行的年份不再被條形圖擠截斷；新增本週平均客流，數據每天自動積累', 'Full years and a weekly average: years on the flow page are no longer squeezed out by the bars, and a new This Week average builds up automatically day by day'],
+						] },
+						{ v: '1.0.0 (26A22)', date: '2026-12-06', lines: [
 								['车站卡片：车站卡片限高、内容在卡片里滚动并加回底色，不再顶出屏幕或太透看不清；配线图和地图点车站也能弹出同一张卡', '車站卡片：車站卡片限高、內容在卡片裡滾動並加回底色，不再頂出屏幕或太透看不清；配線圖和地圖點車站也能彈出同一張卡', 'Station card: the station card is now height-capped with its content scrolling inside and its backing restored, so it no longer runs off the top of the screen or turns too transparent to read; tapping a station on the track map or the real map now opens the same card'],
 								['车站通长：竖向通长按行程顺序从始发站排到终点站，往上滑能完整显示；换乘箭头改成上下分色，两个线路各占一半', '車站通長：豎向通長按行程順序從始發站排到終點站，往上滑能完整顯示；換乘箭頭改成上下分色，兩個線路各佔一半', 'Station diagram: the vertical diagram now runs in travel order from origin to terminus and scrolls fully into view; transfer arrows are split top-and-bottom by line colour, half for each line'],
 								['上海时刻：上海加上周五周六延时末班、区间车方向和 16 号线直达车时刻，车站页多了一节官网发车间隔表', '上海時刻：上海加上週五週六延時末班、區間車方向和 16 號線直達車時刻，車站頁多了一節官網發車間隔表', 'Shanghai times: Shanghai gains Friday/Saturday extended last trains, short-turn direction times and Line 16 express times, and station pages add the official departure-headway table'],
@@ -9070,6 +9094,74 @@ function titlePy(py) {
 						// (user 2026-12-03).
 						if (this._tripRoute || this._selectedRoute) this.drawJumpRoute();
 					},
+					// Featured-station marks (user 2026-12-06
+					// 「都加」): a small gold star at the
+					// upper-right of each 特色站 dot on the
+					// LINE map only (Beijing; the track map
+					// and the real map stay unmarked). The
+					// dot itself is untouched — the star
+					// sits beside it, gold fill with a dark
+					// outline in light mode and a white
+					// outline in dark mode so it reads on
+					// either background. Names come from
+					// FEATURED_SEED (web/featured/bj.json,
+					// inlined by build_offline.py T4); the
+					// group is skipped by metroRecolorMap
+					// like the route trace, and redrawn on
+					// fresh SVG / theme switch / map-type
+					// switch. Removed whenever the current
+					// map is not the Beijing line map.
+					drawFeaturedMarks() {
+						try {
+							var svg = document.getElementById('svg8');
+							var old = document.getElementById('metroFeatured');
+							if (old && old.parentNode) old.parentNode.removeChild(old);
+							if (!svg || this.city !== 'bj' || this.bjMapType !== 'line') return;
+							var seed = window.FEATURED_SEED;
+							var list = (seed && seed.stations) || [];
+							if (!list.length) return;
+							var want = {};
+							for (var wi = 0; wi < list.length; wi++) {
+								if (list[wi] && list[wi].station) want[list[wi].station] = true;
+							}
+							var vbW = 1664;
+							try { var vb = svg.viewBox && svg.viewBox.baseVal; if (vb && vb.width) vbW = vb.width; } catch (e) {}
+							// Star sized off the line-map dot
+							// scale (drawJumpRoute dotR =
+							// vbW*0.0026): outer radius ~1.7x
+							// the dot radius, centre offset
+							// up-right so the dot stays clear.
+							var R = vbW * 0.0044, r = R * 0.48, off = vbW * 0.0042;
+							var NS = 'http://www.w3.org/2000/svg';
+							var g = document.createElementNS(NS, 'g');
+							g.setAttribute('id', 'metroFeatured');
+							g.setAttribute('pointer-events', 'none');
+							var fill = '#f5b301';
+							var stroke = this.darkNow ? '#ffffff' : '#5c4300';
+							var sw = Math.max(0.6, vbW * 0.0007);
+							for (var i = 0; i < this.stations.length; i++) {
+								var st = this.stations[i];
+								if (!st || !want[st.n] || st.x == null || st.y == null) continue;
+								var cx = st.x + off, cy = st.y - off;
+								var pts = [];
+								for (var k = 0; k < 10; k++) {
+									var ang = -Math.PI / 2 + k * Math.PI / 5;
+									var rad = (k % 2 === 0) ? R : r;
+									pts.push((cx + rad * Math.cos(ang)).toFixed(2) + ',' + (cy + rad * Math.sin(ang)).toFixed(2));
+								}
+								var p = document.createElementNS(NS, 'polygon');
+								p.setAttribute('points', pts.join(' '));
+								p.setAttribute('fill', fill);
+								p.setAttribute('stroke', stroke);
+								p.setAttribute('stroke-width', sw);
+								p.setAttribute('stroke-linejoin', 'round');
+								g.appendChild(p);
+							}
+							if (!g.childNodes.length) return;
+							var vp = svg.querySelector('.svg-pan-zoom_viewport') || svg;
+							vp.appendChild(g);
+						} catch (e) {}
+					},
 					// Active-trip route sync (native trip start/end
 					// calls this via evaluateJavaScript; the web's
 					// own startTrip/endTrip keep it in step too).
@@ -9909,6 +10001,10 @@ function titlePy(py) {
 						// metroRecolorMap skips the trace group —
 						// redraw it so an already-drawn trace follows.
 						try { if (this._jumpRoute || this._tripRoute || this._selectedRoute) this.drawJumpRoute(); } catch (e) {}
+						// Featured-star outline flips with
+						// the background too (dark outline
+						// on light, white on dark).
+						try { this.drawFeaturedMarks(); } catch (e) {}
 						// Tell native the effective appearance (user 2026-11-19):
 						// the native launch splash picks its light/dark poster
 						// variant from the persisted value on the next launch.
@@ -15582,6 +15678,10 @@ function titlePy(py) {
 						// trip or selected route) went with the
 						// old node — redraw it.
 						try { if (this._mapJump || this._tripRoute || this._selectedRoute) this.drawJumpRoute(); } catch (e) {}
+						// Fresh SVG node: featured-station
+						// stars went with the old node too
+						// (no-op unless Beijing line map).
+						try { this.drawFeaturedMarks(); } catch (e) {}
 						if (this.mapLoading) {
 							if (this._mapLoadingTimer) { clearTimeout(this._mapLoadingTimer); this._mapLoadingTimer = null; }
 							var _mu = this;
@@ -16900,6 +17000,9 @@ function titlePy(py) {
 					// colours in both modes (official line colours
 					// + white halo/dots read on either background).
 					if (el.id === 'metroRouteHl') return;
+					// Featured-station stars likewise keep
+					// their literal gold/outline colours.
+					if (el.id === 'metroFeatured') return;
 					var tag = (el.tagName || '').toLowerCase();
 					if (!el._metroOrig) {
 						el._metroOrig = { fill: ownVal(el, 'fill'), stroke: ownVal(el, 'stroke'), stopColor: ownVal(el, 'stop-color'), color: ownVal(el, 'color') };

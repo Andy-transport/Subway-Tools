@@ -28,6 +28,36 @@ import WidgetKit
 // history list — so none is added here either; the native Transfer
 // page already owns it (TransferHistory).
 
+/// Featured stations （特色站， user 2026-12-06 「都加」):
+/// featured/<city>.json ({ "stations": [{station, lines,
+/// feature, source}] }, Beijing only for now) drives the
+/// station-page tag + description here and the line-map
+/// star marks in web/template.html (same file inlined as
+/// FEATURED_SEED). Cached per city; a missing file or
+/// station simply means "not featured" — nothing invented.
+enum FeaturedStationStore {
+    private static var cacheCity: String?
+    private static var byStation: [String: String] = [:] // station -> feature text (may be empty)
+
+    static func feature(city: String, station: String) -> String? {
+        if cacheCity != city {
+            cacheCity = city
+            byStation = [:]
+            if let url = TransferDataLoader.urlForPath("featured/\(city).json"),
+               let data = try? Data(contentsOf: url),
+               let root = TransferJSON.parse(data),
+               let list = root["stations"]?.arr {
+                for item in list {
+                    if let name = item["station"]?.str {
+                        byStation[name] = item["feature"]?.str ?? ""
+                    }
+                }
+            }
+        }
+        return byStation[station]
+    }
+}
+
 protocol StationsSearchBridge: AnyObject {
     var stationsCurrentCity: String { get }
     var stationsSettingsStore: SettingsStore? { get }
@@ -775,6 +805,7 @@ struct StationsStationDetailView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     actionButton
                     widgetStationButton
+                    featuredSection
                     // Countdown only in the last 20 minutes before
                     // the soonest last train (user 2026-12-01).
                     if let cd = engine.nextLast(station: station, now: context.date), cd.seconds <= 1200 {
@@ -889,6 +920,37 @@ struct StationsStationDetailView: View {
     // Beijing reserved structures at this station (same as the
     // former timetable detail).
     @ViewBuilder
+    /// 特色站 tag + description (user 2026-12-06 「都加」):
+    /// the tag shows whenever the station is on the
+    /// featured list; the description paragraph only when
+    /// the data file carries one (descriptions are being
+    /// researched separately — empty stays hidden, never
+    /// invented).
+    private var featuredSection: some View {
+        if let feature = FeaturedStationStore.feature(city: store.city, station: station) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 6) {
+                    Label(store.t("featured.tag"), systemImage: "star.fill")
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(Color(red: 0.36, green: 0.26, blue: 0.0))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Color(red: 0.96, green: 0.70, blue: 0.01).opacity(0.22),
+                                    in: Capsule())
+                }
+                if !feature.isEmpty {
+                    Text(store.t("featured.title"))
+                        .font(.headline)
+                    Text(feature)
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+        }
+    }
+
     private var reservedSection: some View {
         if store.city == "bj" {
             let entries = ReservedStore.seedEntries.filter { $0.station == station }
