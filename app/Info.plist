@@ -23,7 +23,7 @@
 		</dict>
 	</dict>
 	<key>CFBundleIdentifier</key>
-	<string>com.andytransport.metro</string>
+	<string>com.subwaytools.pt</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleLocalizations</key>
@@ -44,7 +44,7 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>com.andytransport.metro</string>
+			<string>com.subwaytools.pt</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>subwaymotion</string>
@@ -52,7 +52,7 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>26A24</string>
+	<string>26A25</string>
 	<key>INAlternativeAppNames</key>
 	<array>
 		<dict>

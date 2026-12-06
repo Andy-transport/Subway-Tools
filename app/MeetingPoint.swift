@@ -4,12 +4,14 @@ import SwiftUI
 //
 // Two people start from their own stations. Among the stations
 // BOTH can reach, the meeting point is picked by the user's
-// criteria (2026-12-06):
-//   1. fewest total transfers (both sides summed),
-//   2. shortest total minutes (both sides summed),
-//   3. smallest minutes gap between the two sides,
+// criteria (revised 2026-12-06 — 「折中站」: the two sides should
+// travel about the same time, not one 4 min and the other 55):
+//   1. smallest minutes gap between the two sides (|t1 − t2|),
+//   2. smallest max(t1, t2) (the longer side as short as
+//      possible),
+//   3. fewest total transfers (both sides summed),
 //   4. stations lying on both persons' routes toward each other
-//      first (「两人各自路线都经过的站优先」).
+//      first (tiebreak only).
 // Each side's route/minutes are the engine's .time route — the
 // same minutes the transfer page shows. The two origin stations
 // are valid candidates (adjacent starts meet at one of them);
@@ -134,11 +136,14 @@ extension TransferEngine {
         // deterministic.
         for s in ra.keys.sorted() {
             guard let routeA = ra[s], let routeB = rb[s] else { continue }
-            let key = (routeA.transfers + routeB.transfers,
-                       routeA.minutes + routeB.minutes,
-                       abs(routeA.minutes - routeB.minutes),
+            // 折中站 ranking (user 2026-12-06): gap first, then
+            // the longer side, then total transfers; on-both-
+            // routes only breaks exact ties.
+            let key = (abs(routeA.minutes - routeB.minutes),
+                       max(routeA.minutes, routeB.minutes),
+                       routeA.transfers + routeB.transfers,
                        onRoute.contains(s) ? 0 : 1,
-                       max(routeA.minutes, routeB.minutes))
+                       routeA.minutes + routeB.minutes)
             if bestKey == nil || keyLess(key, bestKey!) {
                 bestKey = key
                 best = MeetingResult(station: s, routeA: routeA, routeB: routeB,

@@ -608,6 +608,45 @@ struct StationsSearchHomeView: View {
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
                 .padding(.bottom, 2)
+                // Line-page station search (user 2026-12-06):
+                // same glass field as the home search pill;
+                // filters this line's stations by name /
+                // pinyin / English. Shown in both modes — in
+                // diagram mode the filtered list replaces
+                // the diagram while searching (the diagram
+                // itself is not redrawn filtered). Moved to
+                // the very top of the header, right under
+                // the back/title row (user 2026-12-06:
+                // 搜索框放到最上面 — below the banner it sat
+                // directly above the ring diagram and
+                // crowded its top arc labels); it stays
+                // inside the collapsing block, so it slides
+                // up with the rest of the header on scroll.
+                HStack(spacing: 6) {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundColor(.secondary)
+                    TextField(store.t("search.ph"), text: $lineQuery)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
+                        .submitLabel(.search)
+                        .focused($lineSearchFocused)
+                        .onSubmit { lineSearchFocused = false }
+                    if !lineQuery.isEmpty {
+                        Button {
+                            lineQuery = ""
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundColor(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .modifier(NativeGlassSearchFieldBackground())
+                .padding(.horizontal, 16)
+                .padding(.top, 6)
+                .padding(.bottom, 2)
                 HStack(spacing: 8) {
                     if let info = info {
                         LineBadgeView(parts: e.badgeParts(lineKey: info.key, lineName: info.name),
@@ -659,37 +698,6 @@ struct StationsSearchHomeView: View {
                     // scroll and the diagram fills the screen).
                     diagramBanner(engine: e, line: dline)
                 }
-                // Line-page station search (user 2026-12-06):
-                // same glass field as the home search pill;
-                // filters this line's stations by name /
-                // pinyin / English. Shown in both modes — in
-                // diagram mode the filtered list replaces
-                // the diagram while searching (the diagram
-                // itself is not redrawn filtered).
-                HStack(spacing: 6) {
-                    Image(systemName: "magnifyingglass")
-                        .foregroundColor(.secondary)
-                    TextField(store.t("search.ph"), text: $lineQuery)
-                        .autocorrectionDisabled()
-                        .textInputAutocapitalization(.never)
-                        .submitLabel(.search)
-                        .focused($lineSearchFocused)
-                        .onSubmit { lineSearchFocused = false }
-                    if !lineQuery.isEmpty {
-                        Button {
-                            lineQuery = ""
-                        } label: {
-                            Image(systemName: "xmark.circle.fill")
-                                .foregroundColor(.secondary)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 8)
-                .modifier(NativeGlassSearchFieldBackground())
-                .padding(.horizontal, 16)
-                .padding(.bottom, 8)
             }
             .fixedSize(horizontal: false, vertical: true)
             .overlay(GeometryReader { geo in
@@ -985,7 +993,7 @@ struct StationsStationDetailView: View {
     /// (上一站/下一站 buttons) — no crash, no change.
     private var widgetStationButton: some View {
         Button {
-            if let suite = UserDefaults(suiteName: "group.com.andytransport.metro") {
+            if let suite = UserDefaults(suiteName: "group.com.subwaytools.pt") {
                 suite.set(store.city, forKey: "staticWidget.city")
                 suite.set(station, forKey: "staticWidget.stationName")
                 if let lineKey = engine.stationLines(station).first?.key {

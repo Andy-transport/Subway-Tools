@@ -187,7 +187,7 @@ echo "== 2b. Live Activity widget extension (LiveActivityWidget.appex) =="
 # Screen UI. TripAttributes.swift is compiled into BOTH binaries.
 # Compatibility rules kept: no push entitlement, and AppDelegate
 # still requests activities with pushType: nil. (App Group
-# group.com.andytransport.metro added 2026-12-02 for the in-app
+# group.com.subwaytools.pt added 2026-12-02 for the in-app
 # widget station pick — see step 3d; the widget falls back to its
 # own defaults when a re-signing tool strips the group.)
 APPEX_DIR="build/Payload/Subway Tools.app/PlugIns/LiveActivityWidget.appex"
@@ -973,7 +973,7 @@ PYEOF
 echo "== 3d. App Group entitlements (ad-hoc sign both binaries) =="
 # In-app widget station pick (user 2026-12-02): the station detail
 # page writes the picked station into the App Group suite
-# group.com.andytransport.metro and the first/last-train widget
+# group.com.subwaytools.pt and the first/last-train widget
 # reads it first (StaticWidgetStationStore; falls back to its own
 # defaults when the group is absent). This build ships UNSIGNED
 # (the user re-signs with their own tool), so the entitlements
@@ -995,7 +995,7 @@ codesign -f -s - --entitlements app/LiveActivity/LiveActivity.entitlements "$APP
 codesign -f -s - --entitlements app/LiveActivity/LiveActivity.entitlements "$INTENTS_APPEX_DIR/WidgetIntents"
 codesign -f -s - --entitlements app/SubwayTools.entitlements "$APP_DIR/Subway Tools"
 for bin in "$APPEX_DIR/LiveActivityWidget" "$APP_DIR/Subway Tools"; do
-  codesign -d --entitlements - "$bin" 2>/dev/null | grep -q "group.com.andytransport.metro" || { echo "ERROR: $bin lacks the App Group entitlement after ad-hoc signing" >&2; exit 1; }
+  codesign -d --entitlements - "$bin" 2>/dev/null | grep -q "group.com.subwaytools.pt" || { echo "ERROR: $bin lacks the App Group entitlement after ad-hoc signing" >&2; exit 1; }
   echo "verified App Group entitlement embedded in: $bin"
 done
 

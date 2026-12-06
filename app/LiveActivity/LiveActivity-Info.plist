@@ -9,7 +9,7 @@
 	<key>CFBundleExecutable</key>
 	<string>LiveActivityWidget</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.andytransport.metro.LiveActivityWidget</string>
+	<string>com.subwaytools.pt.LiveActivityWidget</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
@@ -23,7 +23,7 @@
 		<string>iPhoneOS</string>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>26A24</string>
+	<string>26A25</string>
 	<key>MinimumOSVersion</key>
 	<string>16.1</string>
 	<key>NSExtension</key>

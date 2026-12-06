@@ -138,6 +138,12 @@ enum SettingsData {
     struct ReleaseNote { let version: String; let date: String; let lines: [[String]] }
     /// Test-line release notes, verbatim from web/template.html (26H train).
     static let releaseNotes: [ReleaseNote] = [
+        ReleaseNote(version: "1.0.0 (26A25)", date: "2026-12-06", lines: [
+            ["搜索框移至顶部：线路车站页的搜索框挪到页面最上面，不再压住通长环图顶部的站名", "搜索框移至頂部：線路車站頁的搜索框挪到頁面最上面，不再壓住通長環圖頂部的站名", "Search at the top: the line station page search field moves to the very top of the page and no longer covers the top station names on the ring diagram"],
+            ["小组件首末班统一：小组件首班和末班的时间改成一样大", "小組件首末班統一：小組件首班和末班的時間改成一樣大", "Widget first/last unified: first-train and last-train times in the widget are now the same size"],
+            ["集结点折中站：集结点改成选两个人时间差不多的折中站，不再偏向一个人", "集結點折中站：集結點改成選兩個人時間差不多的折中站，不再偏向一個人", "Balanced meeting point: Meeting Point now picks a station where both people's travel times are close, instead of favouring one person"],
+            ["包名变更：更换包名，装机为全新应用（数据从头开始）", "包名變更：更換包名，裝機為全新應用（數據從頭開始）", "New bundle ID: the app gets a new bundle ID, so installing it counts as a brand-new app (data starts fresh)"],
+        ]),
         ReleaseNote(version: "1.0.0 (26A24)", date: "2026-12-06", lines: [
             ["确定的班次：路线结果和详情改成锚定具体班次，每段显示发车、到达、方向和本车终点，还能展开其他班次，乘坐几站几分钟也标出来", "確定的班次：路線結果和詳情改成錨定具體班次，每段顯示發車、到達、方向和本車終點，還能展開其他班次，乘坐幾站幾分鐘也標出來", "Specific trains: route results and details are now anchored to actual scheduled trains — every leg shows departure, arrival, direction and the terminus of that train, other departures can be expanded, and stops and minutes per leg are shown"],
             ["末班逐段检查：末班车改成逐段检查，换乘后的下一段赶不上末班会点名标红，这类路线排到最后", "末班逐段檢查：末班車改成逐段檢查，換乘後的下一段趕不上末班會點名標紅，這類路線排到最後", "Last-train check per leg: last trains are now checked leg by leg — a post-transfer leg that misses its last train is named and marked red, and such routes sink to the bottom"],
