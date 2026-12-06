@@ -445,7 +445,6 @@
 			window.BRIEFING_SEED = /*__BRIEFING_SEED__*/{};
 			window.TRAINS_SEED = /*__TRAINS_SEED__*/{};
 			window.FLOW_SEED = /*__FLOW_SEED__*/{};
-			window.FEATURED_SEED = /*__FEATURED_SEED__*/{};
 			window.TT_ICON = "data:image/png;base64,/*__TT_ICON__*/";
 		</script>
 	</head>
@@ -2972,7 +2971,7 @@
 						<div class="ropt-num">{{ idx + 1 }}</div>
 						<div class="ropt-main">
 							<div class="ropt-time">{{ r.depart }} → {{ r.arrive }}<span>{{ t('tr.minutes', {n: r.minutes}) }}</span></div>
-							<div class="ropt-meta"><span v-if="r.fare != null">{{ fareRangeText(r.fare) }} · </span>{{ t('tr.transfers', {n: r.transfers}) }}<span v-if="r.km != null"> · {{ t('tr.km', {n: r.km}) }}</span></div>
+							<div class="ropt-meta"><span v-if="r.fare != null">{{ fareRangeText(r.fare) }} · </span>{{ t('tr.transfers', {n: r.transfers}) }}<span v-if="r.km != null"> · {{ t('tr.km', {n: r.km}) }}</span><span v-if="walkTotalText(r)"> · {{ walkTotalText(r) }}</span></div>
 							<div class="ropt-opwarn" v-if="routeOpWarning(r)">⚠ {{ routeOpWarning(r) }}</div>
 							<div class="ropt-chain"><template v-for="(seg, si) in r.segments" :key="seg.line + seg.from"><span v-if="seg.virtual" class="ropt-walkseg"><img :src="walkIconThemed" alt=""><span v-if="si === 0" class="ropt-virtual">{{ t('tr.virtualTag') }}</span></span><span v-else class="ropt-line ln-badge" :class="{ named: segBadgeParts(seg).named }" :style="{ background: '#' + seg.color, color: seg.text }"><span class="ln-num">{{ segBadgeParts(seg).left }}</span><span class="ln-txt"><span class="ln-zh">{{ segBadgeParts(seg).top }}</span><span class="ln-en">{{ segBadgeParts(seg).bottom }}</span></span></span><span v-if="si < r.segments.length - 1" class="ropt-arrow">▸ <span class="ropt-transfer" @click.stop="showTransferAt(r, si)">{{ stNameStr(seg.to) }}</span><span v-if="isVirtualAt(r, si+1)" class="ropt-virtual">{{ t('tr.virtualTag') }}</span><span v-if="isNcAt(r, si+1)" class="ropt-nc">{{ t('tr.ncTag') }}</span><span v-if="fastTransferAt(r, si+1)" class="ropt-fast" @click.stop="showFastTransfer(r, si+1)">{{ t('tr.fastTag') }}</span><span v-if="tidalBlockedAtRoute(r, si+1)" class="ropt-tidal">{{ t('tr.tidalBan') }}</span><span v-if="virtualDistFor(r, si+1)" class="ropt-walk"><img :src="walkIconThemed" alt="">{{ t('tr.transferWalk', {dist: virtualDistFor(r, si+1)}) }}</span><span v-else-if="transferEstFor(r, si+1) && transferEstFor(r, si+1).out" class="ropt-walk"><img :src="walkIconThemed" alt="">{{ t('tr.transferOut', transferEstFor(r, si+1)) }}</span><span v-else-if="transferEstFor(r, si+1) && transferEstFor(r, si+1).nc" class="ropt-walk"><img :src="walkIconThemed" alt="">{{ t('tr.transferNcWalk', transferEstFor(r, si+1)) }}</span></span></template></div>
 						</div>
@@ -3020,14 +3019,14 @@
 				<div class="trd" v-if="routeResult">
 					<div class="trd-head">
 						<div class="trd-chips"><template v-for="(seg, si) in routeResult.segments" :key="'chip' + si"><span v-if="si > 0 && !seg.virtual && !routeResult.segments[si - 1].virtual" class="trd-arrow">▸</span><span v-if="!seg.virtual" class="tr-chip ln-badge" :class="{ named: segBadgeParts(seg).named }" :style="{ background: '#' + seg.color, color: seg.text }"><span class="ln-num">{{ segBadgeParts(seg).left }}</span><span class="ln-txt"><span class="ln-zh">{{ segBadgeParts(seg).top }}</span><span class="ln-en">{{ segBadgeParts(seg).bottom }}</span></span></span></template></div>
-						<div class="trd-sum">{{ t('tr.minutes', {n: routeResult.minutes}) }}<span v-if="walkDistTotal(routeResult)"> · {{ t('trd.walk', {dist: walkDistTotal(routeResult)}) }}</span><span v-if="routeResult.fare != null"> · {{ fareRangeText(routeResult.fare) }}</span> · {{ t('tr.stops', {n: routeResult.stops}) }}</div>
+						<div class="trd-sum">{{ t('tr.minutes', {n: routeResult.minutes}) }}<span v-if="walkTotalText(routeResult)"> · {{ walkTotalText(routeResult) }}</span><span v-else-if="walkDistTotal(routeResult)"> · {{ t('trd.walk', {dist: walkDistTotal(routeResult)}) }}</span><span v-if="routeResult.fare != null"> · {{ fareRangeText(routeResult.fare) }}</span> · {{ t('tr.stops', {n: routeResult.stops}) }}</div>
 						<div class="ropt-opwarn" v-if="routeOpWarning(routeResult)">⚠ {{ routeOpWarning(routeResult) }}</div>
 						<div class="tr-fare" :class="{ warn: fareWarn() }"><img :src="fareIcon" alt=""><span>{{ fareText() }}</span></div>
 					</div>
 					<div class="trd-body">
 						<div class="trd-node trd-origin" @click="goStationOnMap(routeResult.segments[0].from)"><span class="trd-dot dot-origin" :style="routeResult.segments[0].virtual ? null : { borderColor: '#' + routeResult.segments[0].color }"></span><span class="trd-stname">{{ stNameStr(routeResult.segments[0].from) }}</span></div>
 						<template v-for="(seg, i) in routeResult.segments" :key="seg.line + seg.from">
-							<div class="trd-node trd-transfer" v-if="i > 0 && !seg.virtual && !routeResult.segments[i - 1].virtual" @click="toggleTd(i)"><span class="trd-dot dot-split" :style="{ background: 'conic-gradient(from 90deg, #' + seg.color + ' 0deg 180deg, #' + routeResult.segments[i - 1].color + ' 180deg 360deg)' }"><span class="trd-dot-hole"></span></span><div class="trd-node-main"><div class="trd-stname" @click.stop="goStationOnMap(seg.from)">{{ stNameStr(seg.from) }}</div><div class="trd-tline"><span v-if="virtualInfo(i)">{{ virtualInfo(i) }}</span><span v-else-if="isVirtualAt(routeResult, i)">{{ t('tr.virtualTag') }}</span><span v-else>{{ transferNodeText(routeResult, i) }}</span><span v-if="fastTransferAt(routeResult, i)" class="ropt-fast" @click.stop="showFastTransfer(routeResult, i)">{{ t('tr.fastTag') }}</span><span v-if="tidalBlockedAtRoute(routeResult, i)" class="ropt-tidal">{{ t('tr.tidalBan') }}</span></div><div class="trd-carriage" v-for="(cl, ci) in carriageLines(routeResult, i)" :key="'cg' + ci">{{ cl }}</div><div class="trd-doors" v-for="(dl, di) in doorLines(routeResult, i)" :key="'dr' + di">{{ dl }}</div><div class="trd-tip" v-for="(tp, ti) in tipLines(routeResult, i)" :key="'tp' + ti">{{ tp }}</div><div class="tr-transfer-detail" v-if="transferFocus === i"><div class="tr-td-head">{{ t('tr.transferAt', {st: stNameStr(seg.from)}) }}</div><div class="tr-td-lines" v-if="!seg.virtual && !routeResult.segments[i-1].virtual"><span class="tr-chip ln-badge" :class="{ named: segBadgeParts(routeResult.segments[i-1]).named }" :style="{ background: '#' + routeResult.segments[i-1].color, color: routeResult.segments[i-1].text }"><span class="ln-num">{{ segBadgeParts(routeResult.segments[i-1]).left }}</span><span class="ln-txt"><span class="ln-zh">{{ segBadgeParts(routeResult.segments[i-1]).top }}</span><span class="ln-en">{{ segBadgeParts(routeResult.segments[i-1]).bottom }}</span></span></span><span class="tr-td-arrow">→</span><span class="tr-chip ln-badge" :class="{ named: segBadgeParts(seg).named }" :style="{ background: '#' + seg.color, color: seg.text }"><span class="ln-num">{{ segBadgeParts(seg).left }}</span><span class="ln-txt"><span class="ln-zh">{{ segBadgeParts(seg).top }}</span><span class="ln-en">{{ segBadgeParts(seg).bottom }}</span></span></span></div><div class="tr-td-walk" v-if="tdWalkDist(routeResult, i)"><img :src="walkIconThemed" alt="">{{ t('tr.transferWalk', {dist: tdWalkDist(routeResult, i)}) }}</div><div class="tr-td-walk" v-else-if="transferEstFor(routeResult, i) && transferEstFor(routeResult, i).nc">{{ transferDistFor(routeResult, i) != null ? t('tr.transferNcDist', {dist: transferDistFor(routeResult, i)}) : t('tr.transferNc', transferEstFor(routeResult, i)) }}</div><div class="tr-td-walk" v-else-if="transferDistFor(routeResult, i) != null">{{ t('tr.transferDist', {dist: transferDistFor(routeResult, i)}) }}</div><div class="tr-td-walk" v-else-if="transferEstFor(routeResult, i) && transferEstFor(routeResult, i).out"><img :src="walkIconThemed" alt="">{{ t('tr.transferOut', transferEstFor(routeResult, i)) }}</div><div class="tr-td-walk" v-else-if="transferEstFor(routeResult, i)">{{ t('tr.transferEst', transferEstFor(routeResult, i)) }}</div><div class="tr-td-walk" v-else-if="virtualInfoFor(routeResult, i)">{{ virtualInfoFor(routeResult, i) }}</div><div class="tr-td-walk" v-else>{{ t('tr.inStation') }}</div><div class="tr-td-walk tr-td-fast" v-if="fastTransferAt(routeResult, i)"><span class="ropt-fast ropt-fast-static">{{ t('tr.fastTag') }}</span> {{ t(fastTransferEntry(routeResult, i).noteKey) }}</div><div class="tr-td-walk tr-td-tidal" v-if="tidalBlockedAtRoute(routeResult, i)"><span class="ropt-tidal">{{ t('tr.tidalBan') }}</span> {{ t('tr.tidalHours') }}</div><div class="tr-td-walk tr-td-exits" v-if="vtExitText(routeResult, i)">{{ vtExitText(routeResult, i) }}</div><div class="tr-td-edit" v-if="!seg.virtual"><button class="tr-td-edit-btn" @click.stop="toggleEditTransfer(i)">{{ t('tr.editTransfer') }}</button><div class="tr-td-alts" v-if="editAltFor === i"><div class="tr-td-alt-none" v-if="!transferAlternatives(routeResult, i).length">{{ t('tr.editNone') }}</div><button class="tr-td-alt" v-for="alt in transferAlternatives(routeResult, i)" :key="alt" @click.stop="applyTransferEdit(i, alt)">{{ stNameStr(alt) }}</button><div class="tr-td-alt-msg" v-if="editMsg">{{ editMsg }}</div></div></div></div></div></div>
+							<div class="trd-node trd-transfer" v-if="i > 0 && !seg.virtual && !routeResult.segments[i - 1].virtual && !seg.through" @click="toggleTd(i)"><span class="trd-dot dot-split" :style="{ background: 'conic-gradient(from 90deg, #' + seg.color + ' 0deg 180deg, #' + routeResult.segments[i - 1].color + ' 180deg 360deg)' }"><span class="trd-dot-hole"></span></span><div class="trd-node-main"><div class="trd-stname" @click.stop="goStationOnMap(seg.from)">{{ stNameStr(seg.from) }}</div><div class="trd-tline"><span v-if="virtualInfo(i)">{{ virtualInfo(i) }}</span><span v-else-if="isVirtualAt(routeResult, i)">{{ t('tr.virtualTag') }}</span><span v-else>{{ transferNodeText(routeResult, i) }}</span><span v-if="fastTransferAt(routeResult, i)" class="ropt-fast" @click.stop="showFastTransfer(routeResult, i)">{{ t('tr.fastTag') }}</span><span v-if="tidalBlockedAtRoute(routeResult, i)" class="ropt-tidal">{{ t('tr.tidalBan') }}</span></div><div class="trd-carriage" v-for="(cl, ci) in carriageLines(routeResult, i)" :key="'cg' + ci">{{ cl }}</div><div class="trd-doors" v-for="(dl, di) in doorLines(routeResult, i)" :key="'dr' + di">{{ dl }}</div><div class="trd-tip" v-for="(tp, ti) in tipLines(routeResult, i)" :key="'tp' + ti">{{ tp }}</div><div class="tr-transfer-detail" v-if="transferFocus === i"><div class="tr-td-head">{{ t('tr.transferAt', {st: stNameStr(seg.from)}) }}</div><div class="tr-td-lines" v-if="!seg.virtual && !routeResult.segments[i-1].virtual"><span class="tr-chip ln-badge" :class="{ named: segBadgeParts(routeResult.segments[i-1]).named }" :style="{ background: '#' + routeResult.segments[i-1].color, color: routeResult.segments[i-1].text }"><span class="ln-num">{{ segBadgeParts(routeResult.segments[i-1]).left }}</span><span class="ln-txt"><span class="ln-zh">{{ segBadgeParts(routeResult.segments[i-1]).top }}</span><span class="ln-en">{{ segBadgeParts(routeResult.segments[i-1]).bottom }}</span></span></span><span class="tr-td-arrow">→</span><span class="tr-chip ln-badge" :class="{ named: segBadgeParts(seg).named }" :style="{ background: '#' + seg.color, color: seg.text }"><span class="ln-num">{{ segBadgeParts(seg).left }}</span><span class="ln-txt"><span class="ln-zh">{{ segBadgeParts(seg).top }}</span><span class="ln-en">{{ segBadgeParts(seg).bottom }}</span></span></span></div><div class="tr-td-walk" v-if="tdWalkDist(routeResult, i)"><img :src="walkIconThemed" alt="">{{ t('tr.transferWalk', {dist: tdWalkDist(routeResult, i)}) }}</div><div class="tr-td-walk" v-else-if="transferEstFor(routeResult, i) && transferEstFor(routeResult, i).nc">{{ transferDistFor(routeResult, i) != null ? t('tr.transferNcDist', {dist: transferDistFor(routeResult, i)}) : t('tr.transferNc', transferEstFor(routeResult, i)) }}</div><div class="tr-td-walk" v-else-if="transferDistFor(routeResult, i) != null">{{ t('tr.transferDist', {dist: transferDistFor(routeResult, i)}) }}</div><div class="tr-td-walk" v-else-if="transferEstFor(routeResult, i) && transferEstFor(routeResult, i).out"><img :src="walkIconThemed" alt="">{{ t('tr.transferOut', transferEstFor(routeResult, i)) }}</div><div class="tr-td-walk" v-else-if="transferEstFor(routeResult, i)">{{ t('tr.transferEst', transferEstFor(routeResult, i)) }}</div><div class="tr-td-walk" v-else-if="virtualInfoFor(routeResult, i)">{{ virtualInfoFor(routeResult, i) }}</div><div class="tr-td-walk" v-else>{{ t('tr.inStation') }}</div><div class="tr-td-walk tr-td-fast" v-if="fastTransferAt(routeResult, i)"><span class="ropt-fast ropt-fast-static">{{ t('tr.fastTag') }}</span> {{ t(fastTransferEntry(routeResult, i).noteKey) }}</div><div class="tr-td-walk tr-td-tidal" v-if="tidalBlockedAtRoute(routeResult, i)"><span class="ropt-tidal">{{ t('tr.tidalBan') }}</span> {{ t('tr.tidalHours') }}</div><div class="tr-td-walk tr-td-exits" v-if="vtExitText(routeResult, i)">{{ vtExitText(routeResult, i) }}</div><div class="tr-td-edit" v-if="!seg.virtual"><button class="tr-td-edit-btn" @click.stop="toggleEditTransfer(i)">{{ t('tr.editTransfer') }}</button><div class="tr-td-alts" v-if="editAltFor === i"><div class="tr-td-alt-none" v-if="!transferAlternatives(routeResult, i).length">{{ t('tr.editNone') }}</div><button class="tr-td-alt" v-for="alt in transferAlternatives(routeResult, i)" :key="alt" @click.stop="applyTransferEdit(i, alt)">{{ stNameStr(alt) }}</button><div class="tr-td-alt-msg" v-if="editMsg">{{ editMsg }}</div></div></div></div></div></div>
 							<div class="trd-node trd-walknode" v-if="seg.virtual" @click="toggleTd(i)"><span class="trd-dot dot-walk"></span><div class="trd-node-main"><div class="trd-stname" @click.stop="goStationOnMap(seg.from)">{{ stNameStr(seg.from) }} → {{ stNameStr(seg.to) }}</div><div class="trd-walkline"><img :src="walkIconThemed" alt=""><span>{{ virtualInfoFor(routeResult, i) }}</span><span> · {{ t('trd.walkMin', {n: walkMinutesAt(routeResult, i)}) }}</span></div><div class="trd-carriage" v-for="(cl, ci) in carriageLines(routeResult, i)" :key="'cg' + ci">{{ cl }}</div><div class="trd-doors" v-for="(dl, di) in doorLines(routeResult, i)" :key="'dr' + di">{{ dl }}</div><div class="trd-tip" v-for="(tp, ti) in tipLines(routeResult, i)" :key="'tp' + ti">{{ tp }}</div><div class="tr-transfer-detail" v-if="transferFocus === i"><div class="tr-td-head">{{ t('tr.transferAt', {st: stNameStr(seg.from)}) }}</div><div class="tr-td-lines" v-if="!seg.virtual && !routeResult.segments[i-1].virtual"><span class="tr-chip ln-badge" :class="{ named: segBadgeParts(routeResult.segments[i-1]).named }" :style="{ background: '#' + routeResult.segments[i-1].color, color: routeResult.segments[i-1].text }"><span class="ln-num">{{ segBadgeParts(routeResult.segments[i-1]).left }}</span><span class="ln-txt"><span class="ln-zh">{{ segBadgeParts(routeResult.segments[i-1]).top }}</span><span class="ln-en">{{ segBadgeParts(routeResult.segments[i-1]).bottom }}</span></span></span><span class="tr-td-arrow">→</span><span class="tr-chip ln-badge" :class="{ named: segBadgeParts(seg).named }" :style="{ background: '#' + seg.color, color: seg.text }"><span class="ln-num">{{ segBadgeParts(seg).left }}</span><span class="ln-txt"><span class="ln-zh">{{ segBadgeParts(seg).top }}</span><span class="ln-en">{{ segBadgeParts(seg).bottom }}</span></span></span></div><div class="tr-td-walk" v-if="tdWalkDist(routeResult, i)"><img :src="walkIconThemed" alt="">{{ t('tr.transferWalk', {dist: tdWalkDist(routeResult, i)}) }}</div><div class="tr-td-walk" v-else-if="transferEstFor(routeResult, i) && transferEstFor(routeResult, i).nc">{{ transferDistFor(routeResult, i) != null ? t('tr.transferNcDist', {dist: transferDistFor(routeResult, i)}) : t('tr.transferNc', transferEstFor(routeResult, i)) }}</div><div class="tr-td-walk" v-else-if="transferDistFor(routeResult, i) != null">{{ t('tr.transferDist', {dist: transferDistFor(routeResult, i)}) }}</div><div class="tr-td-walk" v-else-if="transferEstFor(routeResult, i) && transferEstFor(routeResult, i).out"><img :src="walkIconThemed" alt="">{{ t('tr.transferOut', transferEstFor(routeResult, i)) }}</div><div class="tr-td-walk" v-else-if="transferEstFor(routeResult, i)">{{ t('tr.transferEst', transferEstFor(routeResult, i)) }}</div><div class="tr-td-walk" v-else-if="virtualInfoFor(routeResult, i)">{{ virtualInfoFor(routeResult, i) }}</div><div class="tr-td-walk" v-else>{{ t('tr.inStation') }}</div><div class="tr-td-walk tr-td-fast" v-if="fastTransferAt(routeResult, i)"><span class="ropt-fast ropt-fast-static">{{ t('tr.fastTag') }}</span> {{ t(fastTransferEntry(routeResult, i).noteKey) }}</div><div class="tr-td-walk tr-td-tidal" v-if="tidalBlockedAtRoute(routeResult, i)"><span class="ropt-tidal">{{ t('tr.tidalBan') }}</span> {{ t('tr.tidalHours') }}</div><div class="tr-td-walk tr-td-exits" v-if="vtExitText(routeResult, i)">{{ vtExitText(routeResult, i) }}</div><div class="tr-td-edit" v-if="!seg.virtual"><button class="tr-td-edit-btn" @click.stop="toggleEditTransfer(i)">{{ t('tr.editTransfer') }}</button><div class="tr-td-alts" v-if="editAltFor === i"><div class="tr-td-alt-none" v-if="!transferAlternatives(routeResult, i).length">{{ t('tr.editNone') }}</div><button class="tr-td-alt" v-for="alt in transferAlternatives(routeResult, i)" :key="alt" @click.stop="applyTransferEdit(i, alt)">{{ stNameStr(alt) }}</button><div class="tr-td-alt-msg" v-if="editMsg">{{ editMsg }}</div></div></div></div></div></div>
 							<div class="trd-seg" v-if="!seg.virtual" :class="{ 'trip-now': pageTrip && tripSegIndex() === i, 'trip-done': pageTrip && tripSegIndex() > i }"><span class="trd-rail" :style="{ background: '#' + seg.color }"></span><span class="tr-chip ln-badge" :class="{ named: segBadgeParts(seg).named }" :style="{ background: '#' + seg.color, color: seg.text }"><span class="ln-num">{{ segBadgeParts(seg).left }}</span><span class="ln-txt"><span class="ln-zh">{{ segBadgeParts(seg).top }}</span><span class="ln-en">{{ segBadgeParts(seg).bottom }}</span></span></span><span class="trd-dir" v-if="segDirection(seg)">{{ t('trd.toward', {st: stNameStr(segDirection(seg))}) }}</span><span class="trd-ride">{{ t('trd.ride', {n: seg.stops, min: seg.stops * 2}) }}</span></div>
 						</template>
@@ -3305,7 +3304,7 @@
 						 tap-to-reveal-build behaviour. -->
 					<div class="more-card">
 						<div class="more-row"><span>{{ t('app.name') }}</span></div>
-						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.0.0 (26A23)' : '1.0.0'}) }}</span></div>
+						<div class="more-row"><span>{{ t('more.version', {v: '1.0.0'}) }}</span></div>
 					</div>
 					<div class="more-card">
 						<div class="more-row" @click="openAppearance"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_APPEARANCE__*/" alt=""><span>{{ t('more.appearance') }}</span><span class="more-chev">›</span></div>
@@ -3475,7 +3474,7 @@
 						<img class="more-about-icon" :src="appIconNow" alt="">
 						<div class="more-about-name">{{ t('app.name') }}</div>
 						<div class="more-about-tag">{{ t('more.about.desc') }}</div>
-						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.0.0 (26A23)' : '1.0.0'}) }}</div>
+						<div class="more-about-ver">{{ t('more.version', {v: '1.0.0'}) }}</div>
 					</div>
 					<div class="more-disclaimer">{{ t('more.about.disclaimer') }}</div>
 					<div class="more-card">
@@ -3659,7 +3658,7 @@ var I18N = {
   'notes.leg': ['第{n}段', '第{n}段', 'Leg {n}'],
   'notes.total': ['合计', '合計', 'Total'],
   'notes.errIncomplete': ['请先输入至少两个车站', '請先輸入至少兩個車站', 'Enter at least two stations first'],
-  'notes.editorPh': ['输入站名链，如：3石佛营-14大望路-1国贸-10金台夕照-17永安里', '輸入站名鏈，如：3石佛營-14大望路-1國貿-10金台夕照-17永安里', 'Type a station chain, e.g. 3Shifoying-14Dawanglu-1Guomao-10Jintaixizhao-17Yonganli'],
+  'notes.editorPh': ['输入站名链，如：3石佛营-14大望路-1国贸-10金台夕照-17永安里；环线可写方向，如 10内环/10外环', '輸入站名鏈，如：3石佛營-14大望路-1國貿-10金台夕照-17永安里；環線可寫方向，如 10內環/10外環', 'Type a station chain, e.g. 3Shifoying-14Dawanglu-1Guomao-10Jintaixizhao-17Yonganli; loop lines take a direction, e.g. 10内环/10外环'],
   'notes.errInvalidStation': ['「{name}」不存在，请检查站名', '「{name}」不存在，請檢查站名', '“{name}” is not a station in this city'],
   'notes.errLineNotAtStation': ['「{station}」没有{line}，请检查', '「{station}」沒有{line}，請檢查', '{station} is not on {line}'],
   'notes.errSame': ['相邻车站不能相同', '相鄰車站不能相同', 'Adjacent stations must differ'],
@@ -3914,6 +3913,53 @@ var I18N = {
   'tr.op.last': ['末班车', '末班車', 'Last train'],
   'tr.op.over': ['末班车已过', '末班車已過', 'Last train has passed'],
   'tr.op.noService': ['线路不在运营时间，无法出行', '線路不在營運時間，無法出行', 'Lines are not in service — cannot travel'],
+  // 2026-12-06 batch （确定的班次/末班逐段/步行距离/出站换乘/测速）:
+  'search.avoidOut': ['避开出站换乘', '避開出站換乘', 'Avoid out-of-station transfers'],
+  'speed.accHigh': ['高', '高', 'High'],
+  'speed.accLow': ['低', '低', 'Low'],
+  'speed.accMid': ['中', '中', 'Medium'],
+  'speed.accuracy': ['定位精度', '定位精度', 'Accuracy'],
+  'speed.alt': ['海拔', '海拔', 'Altitude'],
+  'speed.east': ['东半球', '東半球', 'Eastern Hemisphere'],
+  'speed.hemisphere': ['半球', '半球', 'Hemisphere'],
+  'speed.lat': ['纬度', '緯度', 'Latitude'],
+  'speed.lng': ['经度', '經度', 'Longitude'],
+  'speed.locating': ['正在定位…', '正在定位…', 'Locating…'],
+  'speed.method': ['定位方式', '定位方式', 'Location Source'],
+  'speed.methodValue': ['系统定位', '系統定位', 'System Location'],
+  'speed.north': ['北半球', '北半球', 'Northern Hemisphere'],
+  'speed.south': ['南半球', '南半球', 'Southern Hemisphere'],
+  'speed.title': ['实时测速', '實時測速', 'Speedometer'],
+  'speed.west': ['西半球', '西半球', 'Western Hemisphere'],
+  'speed.yours': ['您的速度', '您的速度', 'Your speed'],
+  'tr.arriveTooEarly': ['目标时间前无车次 · 改乘首班车，{a} 到达', '目標時間前無車次 · 改乘首班車，{a} 到達', 'No train arrives by then · first train arrives {a}'],
+  'tr.doorSide': [' · {side}侧开门', ' · {side}側開門', ' · doors open on the {side}'],
+  'tr.indoorTradeoff': ['只慢{min}分钟，全程站内', '只慢{min}分鐘，全程站內', 'Only {min} min slower, fully in-station'],
+  'tr.latestBoard': ['最晚 {t} 上车 · {a} 前到达', '最晚 {t} 上車 · {a} 前到達', 'Board by {t} · arrive by {a}'],
+  'tr.op.segOver': ['{line}在{st}的末班车已过（末班 {t}）', '{line}在{st}的末班車已過（末班 {t}）', 'Last {line} train at {st} has passed (last {t})'],
+  'tr.outAt': ['出站换乘·{st}', '出站換乘·{st}', 'Out-of-station at {st}'],
+  'tr.outSuffix': ['（出站换乘）', '（出站換乘）', ' (out-of-station)'],
+  'tr.restroomDoor': ['卫生间最近：{door}号门', '衛生間最近：{door}號門', 'Restroom nearest door {door}'],
+  'tr.throughTag': ['直通', '直通', 'Through'],
+  'tr.tidalDoor': ['建议{door}号门下车 · 步行约{min}分钟 · {m}米', '建議{door}號門下車 · 步行約{min}分鐘 · {m}米', 'Exit at door {door} · walk ~{min} min · {m} m'],
+  'tr.virtualUnknownDist': ['出站换乘 · 距离未知', '出站換乘 · 距離未知', 'Out-of-station transfer · distance unknown'],
+  'tr.walkEst': ['（含预估）', '（含預估）', ' (incl. estimates)'],
+  'tr.walkPartial': ['（部分）', '（部分）', ' (partial)'],
+  'tr.walkTotal': ['步行{m}米', '步行{m}米', 'Walk {m} m'],
+  'tr.walkTradeoff': ['只晚{min}分钟，步行少走{m}米', '只晚{min}分鐘，步行少走{m}米', 'Only {min} min later, {m} m less walking'],
+  'trd.currentTrain': ['（当前）', '（當前）', ' (current)'],
+  'trd.estimated': ['预估', '預估', 'estimated'],
+  'trd.feedbackCopy': ['复制反馈', '複製反饋', 'Copy feedback'],
+  'trd.feedbackNote': ['车门与步行数据为实测/整理值，可能与现场不符。复制下面的文字，通过关于页的官方渠道发给我们，我们会核对修正。', '車門與步行數據為實測/整理值，可能與現場不符。複製下面的文字，通過關於頁的官方渠道發給我們，我們會核對修正。', 'Door and walking data is measured/compiled and may differ on site. Copy the text below and send it via the official channels on the About page; we will check and fix it.'],
+  'trd.feedbackText': ['城轨通反馈：{st} {a}→{b} 的车门/步行信息可能不准确', '城軌通反饋：{st} {a}→{b} 的車門/步行信息可能不準確', 'ChengGuiTong feedback: door/walking info for {a}→{b} at {st} may be inaccurate'],
+  'trd.inaccurate': ['不准确？', '不準確？', 'Inaccurate?'],
+  'trd.moreTrains': ['更多班次', '更多班次', 'More trains'],
+  'trd.notReach': ['本车终点{st}，不到{to}', '本車終點{st}，不到{to}', 'Terminates at {st}, does not reach {to}'],
+  'trd.otherTrains': ['其他班次', '其他班次', 'Other trains'],
+  'trd.segMissed': ['末班车已过（末班 {t}）', '末班車已過（末班 {t}）', 'Last train passed (last {t})'],
+  'trd.shortTrain': ['区间车', '區間車', 'short-turn'],
+  'trd.tooEarly': ['早于可到达时间', '早於可到達時間', 'before you can reach it'],
+  'trd.trainTerminus': ['本车终点 {st}', '本車終點 {st}', 'this train ends at {st}'],
   'tr.nearby': ['附近车站', '附近車站', 'Nearby Stations'],
   'tr.nearby.locating': ['定位中…', '定位中…', 'Locating…'],
   'tr.nearby.noloc': ['无法获取定位，请检查定位权限。', '無法獲取定位，請檢查定位權限。', 'Couldn\'t get your location. Check location permission.'],
@@ -3993,15 +4039,18 @@ var I18N = {
   'more.pdf': ['下载PDF', '下載PDF', 'Download PDF'],
   'more.pdf.fail': ['PDF 生成失败，请稍后重试', 'PDF 生成失敗，請稍後重試', 'Could not generate the PDF. Please try again.'],
   'more.douyin': ['作者抖音', '作者抖音', 'Author on Douyin'],
+  'more.contact': ['联系我们', '聯絡我們', 'Contact Us'],
   'more.about': ['关于', '關於', 'About'],
   'more.about.github': ['作者 GitHub', '作者 GitHub', 'Author on GitHub'],
   'more.about.douyin': ['作者抖音', '作者抖音', 'Author on Douyin'],
   'more.about.douyinOfficial': ['抖音', '抖音', 'Douyin'],
+  'more.about.douyinGroup': ['抖音交流群', '抖音交流群', 'Douyin Group'],
+  'more.about.douyinGroup.copied': ['群号已复制，可在抖音中搜索加入', '群號已複製，可在抖音中搜尋加入', 'Group number copied — search it in Douyin to join'],
   'more.about.compile': ['编译', '編譯', 'Compile'],
   'more.about.test': ['测试', '測試', 'Test'],
   'more.about.debug': ['调试', '調試', 'Debug'],
   'more.about.feedback': ['投诉', '投訴', 'Feedback'],
-  'more.about.qq': ['加入QQ群', '加入QQ群', 'Join QQ Group'],
+  'more.about.qq': ['QQ交流群', 'QQ交流群', 'QQ Group'],
   'more.about.qq.copied': ['群号已复制，可在 QQ 中搜索加入', '群號已複製，可在 QQ 中搜尋加入', 'Group number copied — search it in QQ to join'],
   'more.about.rate': ['去评分', '去評分', 'Rate Us'],
   'more.about.rate.go': ['前往 GitHub', '前往 GitHub', 'Open GitHub'],
@@ -4010,11 +4059,21 @@ var I18N = {
   'more.about.update': ['版本更新', '版本更新', 'Updates'],
   'more.about.update.go': ['查看发布页', '查看發布頁', 'View Releases'],
   'more.about.update.msg': ['当前版本 {v}', '目前版本 {v}', 'Current version {v}'],
+  'more.about.update.appstore': ['去 App Store 更新', '去 App Store 更新', 'Update on the App Store'],
+  'more.about.update.notListed': ['本 App 尚未上架 App Store，新版发布在 GitHub 发布页。', '本 App 尚未上架 App Store，新版發布在 GitHub 發布頁。', "This app isn't on the App Store yet. New builds are published on GitHub Releases."],
+  'more.about.update.checking': ['正在检查…', '正在檢查…', 'Checking…'],
+  'more.about.update.new': ['有新版本 {v}（{b}）', '有新版本 {v}（{b}）', 'New version {v} ({b}) is available'],
+  'more.about.update.latest': ['当前版本 {v}（{b}）已是最新版本', '目前版本 {v}（{b}）已是最新版本', "You're on the latest version {v} ({b})"],
+  'more.about.update.failed': ['检查失败，请检查网络', '檢查失敗，請檢查網絡', "Couldn't check for updates. Check your network and try again."],
   'more.about.versionLine': ['Version {v}', 'Version {v}', 'Version {v}'],
   'more.about.xhs': ['小红书', '小紅書', 'Xiaohongshu'],
   'more.about.xhs.copied': ['小红书号已复制，可在小红书中搜索关注', '小紅書號已複製，可在小紅書中搜尋關注', 'Xiaohongshu ID copied — search it in Xiaohongshu to follow'],
   'more.about.wechat': ['微信公众号', '微信公眾號', 'WeChat Official Account'],
   'more.about.wechat.copied': ['微信号已复制，可在微信中搜索关注', '微信號已複製，可在微信中搜尋關注', 'WeChat ID copied — search it in WeChat to follow'],
+  'more.about.wechatGroup': ['微信交流群', '微信交流群', 'WeChat Group'],
+  'more.about.wechatGroup.hint': ['长按图片保存到相册，再到微信扫一扫从相册选取即可进群；也可以截图后在微信里扫。二维码每周更新，打开本页即拉取最新。', '長按圖片儲存到相冊，再到微信掃一掃從相冊選取即可進群；也可以截圖後在微信裡掃。二維碼每週更新，打開本頁即拉取最新。', 'Long-press the image to save it to Photos, then scan it from your album in WeChat to join. You can also screenshot and scan in WeChat. The QR code is refreshed weekly — this page always loads the latest one.'],
+  'more.about.wechatGroup.failed': ['二维码加载失败，请检查网络', '二維碼載入失敗，請檢查網絡', 'QR code failed to load — please check your connection'],
+  'more.about.wechatGroup.save': ['保存图片', '儲存圖片', 'Save Image'],
   'profile.title': ['个人资料', '個人資料', 'Profile'],
   'profile.login': ['登录', '登入', 'Log In'],
   'profile.logout': ['退出登录', '退出登入', 'Log Out'],
@@ -5658,9 +5717,25 @@ function titlePy(py) {
 					showLangSub: false,
 					showWhatsNewSub: false,
 						relSel: -1,
-						verFull: false,
-						releaseNotes: [
-							{ v: '1.0.0 (26A23)', date: '2026-12-06', lines: [
+							releaseNotes: [
+							{ v: '1.0.0 (26A24)', date: '2026-12-06', lines: [
+						['确定的班次：路线结果和详情改成锚定具体班次，每段显示发车、到达、方向和本车终点，还能展开其他班次，乘坐几站几分钟也标出来', '確定的班次：路線結果和詳情改成錨定具體班次，每段顯示發車、到達、方向和本車終點，還能展開其他班次，乘坐幾站幾分鐘也標出來', 'Specific trains: route results and details are now anchored to actual scheduled trains — every leg shows departure, arrival, direction and the terminus of that train, other departures can be expanded, and stops and minutes per leg are shown'],
+						['末班逐段检查：末班车改成逐段检查，换乘后的下一段赶不上末班会点名标红，这类路线排到最后', '末班逐段檢查：末班車改成逐段檢查，換乘後的下一段趕不上末班會點名標紅，這類路線排到最後', 'Last-train check per leg: last trains are now checked leg by leg — a post-transfer leg that misses its last train is named and marked red, and such routes sink to the bottom'],
+						['到达倒推与灵活班次：按到达时间倒推最晚上车时间；详情里换一班车，后面各段全部跟着重算', '到達倒推與靈活班次：按到達時間倒推最晚上車時間；詳情裡換一班車，後面各段全部跟著重算', 'Arrive-by and flexible trains: set a target arrival and the latest boarding time is worked out backwards; pick a different train in the detail and every later leg is recalculated'],
+						['跨线免换乘：房山线与 9 号线在跨线车时段内规划不再算换乘，深圳、苏州、无锡、郑州、昆明、天津、成都、南京、重庆、济南的贯通线同样免换乘', '跨線免換乘：房山線與 9 號線在跨線車時段內規劃不再算換乘，深圳、蘇州、無錫、鄭州、昆明、天津、成都、南京、重慶、濟南的貫通線同樣免換乘', 'Through trains need no transfer: Fangshan Line to Line 9 trips inside through-train hours no longer count a transfer, and the same applies to through services in Shenzhen, Suzhou, Wuxi, Zhengzhou, Kunming, Tianjin, Chengdu, Nanjing, Chongqing and Jinan'],
+						['步行距离与车门提示：路线卡显示总步行米数，耗时接近时提示少走路的取舍；详情按方向给换乘最近车门和卫生间最近车门，复兴门按潮汐时段分开算', '步行距離與車門提示：路線卡顯示總步行米數，耗時接近時提示少走路的取捨；詳情按方向給換乘最近車門和衛生間最近車門，復興門按潮汐時段分開算', 'Walking distance and door tips: route cards show total walking metres and flag the less-walking trade-off when times are close; the detail gives the nearest door for your transfer and for the restroom by direction, with Fuxingmen split by tidal hours'],
+						['出站换乘提示：出站换乘在卡片上标出站名，耗时接近时优先全程站内路线；搜索条件多了避开出站换乘开关', '出站換乘提示：出站換乘在卡片上標出站名，耗時接近時優先全程站內路線；搜索條件多了避開出站換乘開關', 'Out-of-station transfers flagged: out-of-station transfers are named on the card, all-indoor routes win when times are close, and search conditions gain an Avoid out-of-station transfers switch'],
+						['实时测速：设置通用里新增实时测速，显示速度、经纬度、海拔和定位精度', '實時測速：設置通用裡新增實時測速，顯示速度、經緯度、海拔和定位精度', 'Live speedometer: Settings General gains a live speedometer showing speed, coordinates, altitude and location accuracy'],
+						['备忘录环线方向与总价：站名链可写内环/外环指定环线方向；备忘录总价按起始站到终点站全程算', '備忘錄環線方向與總價：站名鏈可寫內環/外環指定環線方向；備忘錄總價按起始站到終點站全程算', 'Notes ring direction and total fare: station chains can pin a ring-line direction with Inner/Outer ring, and the Notes total fare is now the through fare from origin to destination'],
+						['时刻表补全：北京全线灰圈复查合并，区间车和始发空车标记更全；11 号线补上模式口终点站', '時刻表補全：北京全線灰圈複查合併，區間車和始發空車標記更全；11 號線補上模式口終點站', 'Timetables completed: the all-lines grey-circle recheck is merged in for fuller short-turn and empty-origin marks, and Line 11 gains its Moshikou terminus'],
+						['全国特色站：特色站扩展到全国，车站页显示特色标签和介绍；线路图上的小金星去掉', '全國特色站：特色站擴展到全國，車站頁顯示特色標籤和介紹；線路圖上的小金星去掉', 'Featured stations nationwide: featured stations now cover the whole country with tags and introductions on station pages; the gold stars on the line map are removed'],
+						['车站通长与线路页搜索：通长整条往上滑能收起顶栏；线路车站页加上搜索', '車站通長與線路頁搜索：通長整條往上滑能收起頂欄；線路車站頁加上搜索', 'Station diagram and line-page search: the whole station diagram now slides up to collapse its header, and the line station page gains search'],
+						['小组件分列排版：首末班车小组件改成徽章、方向、首班、末班分列排版', '小組件分列排版：首末班車小組件改成徽章、方向、首班、末班分列排版', 'Widget in columns: the first/last train widget now lays out badge, direction, first train and last train in columns'],
+						['客流走势：客流页新增客流走势折线图，历史数据按天积累画成折线', '客流走勢：客流頁新增客流走勢折線圖，歷史數據按天積累畫成折線', 'Passenger-flow trend: the flow page adds a trend line chart built from the day-by-day history'],
+						['深色图标：深色模式 App 图标换成蓝底白Λ新版', '深色圖標：深色模式 App 圖標換成藍底白Λ新版', 'Dark icon: the dark-mode app icon is now the blue version with a white Λ'],
+						['联系我们与检查更新：设置新增联系我们（QQ交流群、小红书、抖音、抖音交流群、微信公众号、微信交流群云端二维码）；版本更新点开先真检查；Siri 页规划完整行程补上链接', '聯繫我們與檢查更新：設置新增聯繫我們（QQ交流群、小紅書、抖音、抖音交流群、微信公眾號、微信交流群雲端二維碼）；版本更新點開先真檢查；Siri 頁規劃完整行程補上鏈接', 'Contact and update check: Settings gains Contact Us (QQ group, Xiaohongshu, Douyin, Douyin group, WeChat Official Account and a cloud QR code for the WeChat group); Version Update now really checks first, and Plan Full Trip on the Siri page gets its link'],
+						] },
+						{ v: '1.0.0 (26A23)', date: '2026-12-06', lines: [
 							['候选列表不再重叠：乘车页输入站名时弹出的候选列表盖住下面的一卡通等按钮行，不再透出徽章', '候選列表不再重疊：乘車頁輸入站名時彈出的候選列表蓋住下面的一卡通等按鈕行，不再透出徽章', 'Suggestion list no longer overlaps: the station suggestions on the Ride page now cover the button row below instead of letting badges show through'],
 							['地图圆点改灰边：真实地图车站点的黑边改成灰边，和底图更协调', '地圖圓點改灰邊：真實地圖車站點的黑邊改成灰邊，和底圖更協調', 'Grey-edged map dots: station dots on the real map now have grey borders instead of black'],
 							['结果卡徽章换行修复：乘车页结果卡和出发到达栏的线路徽章换行高度算对了，徽章不再溢出卡片压到按钮上', '結果卡徽章換行修復：乘車頁結果卡和出發到達欄的線路徽章換行高度算對了，徽章不再溢出卡片壓到按鈕上', 'Badge wrapping fixed: line badges on result cards and in the from/to fields now wrap with the right height and no longer spill out of their cards onto the buttons'],
@@ -5668,7 +5743,7 @@ function titlePy(py) {
 							['一卡通按钮更透：乘车页一卡通、附近车站、Apple Pay 和集结点四个液态玻璃按钮调得更透明', '一卡通按鈕更透：乘車頁一卡通、附近車站、Apple Pay 和集結點四個液態玻璃按鈕調得更透明', 'Clearer glass buttons: the four Liquid Glass buttons on the Ride page — Transit Card, Nearby Stations, Apple Pay and Meeting Point — are now more transparent'],
 							['Siri 站名识别增强：对 Siri 说站名时中间停顿带出空格也能识别，同音字（如十里铺）和拼音首字母也能对上站', 'Siri 站名識別增強：對 Siri 說站名時中間停頓帶出空格也能識別，同音字（如十里鋪）和拼音首字母也能對上站', 'Better Siri station matching: station names spoken with a pause still match, and homophones and pinyin initials now resolve to the right station'],
 							['规划完整行程逐个问途径站：用 Siri 规划完整行程时，途径站改成一个一个问，最后说到达站才显示路线；一句话说全照旧', '規劃完整行程逐個問途經站：用 Siri 規劃完整行程時，途經站改成一個一個問，最後說到達站才顯示路線；一句話說全照舊', 'Plan Full Trip asks one by one: Siri now asks for via stations one at a time and only shows the route after the destination; saying it all in one sentence still works'],
-							['特色站标记与描述：北京 32 个特色站在车站页加上特色标签和描述，线路图上圆点旁加小金星', '特色站標記與描述：北京 32 個特色站在車站頁加上特色標籤和描述，線路圖上圓點旁加小金星', 'Featured stations: 32 Beijing featured stations get a tag and description on their station pages and a small gold star beside their dots on the line map'],
+							['特色站标记与描述：北京 32 个特色站在车站页加上特色标签和描述', '特色站標記與描述：北京 32 個特色站在車站頁加上特色標籤和描述', 'Featured stations: 32 Beijing featured stations get a tag and description on their station pages'],
 							['客流年份完整显示与本周平均：客流页各线行的年份不再被条形图挤截断；新增本周平均客流，数据每天自动积累', '客流年份完整顯示與本週平均：客流頁各線行的年份不再被條形圖擠截斷；新增本週平均客流，數據每天自動積累', 'Full years and a weekly average: years on the flow page are no longer squeezed out by the bars, and a new This Week average builds up automatically day by day'],
 						] },
 						{ v: '1.0.0 (26A22)', date: '2026-12-06', lines: [
@@ -9094,74 +9169,6 @@ function titlePy(py) {
 						// (user 2026-12-03).
 						if (this._tripRoute || this._selectedRoute) this.drawJumpRoute();
 					},
-					// Featured-station marks (user 2026-12-06
-					// 「都加」): a small gold star at the
-					// upper-right of each 特色站 dot on the
-					// LINE map only (Beijing; the track map
-					// and the real map stay unmarked). The
-					// dot itself is untouched — the star
-					// sits beside it, gold fill with a dark
-					// outline in light mode and a white
-					// outline in dark mode so it reads on
-					// either background. Names come from
-					// FEATURED_SEED (web/featured/bj.json,
-					// inlined by build_offline.py T4); the
-					// group is skipped by metroRecolorMap
-					// like the route trace, and redrawn on
-					// fresh SVG / theme switch / map-type
-					// switch. Removed whenever the current
-					// map is not the Beijing line map.
-					drawFeaturedMarks() {
-						try {
-							var svg = document.getElementById('svg8');
-							var old = document.getElementById('metroFeatured');
-							if (old && old.parentNode) old.parentNode.removeChild(old);
-							if (!svg || this.city !== 'bj' || this.bjMapType !== 'line') return;
-							var seed = window.FEATURED_SEED;
-							var list = (seed && seed.stations) || [];
-							if (!list.length) return;
-							var want = {};
-							for (var wi = 0; wi < list.length; wi++) {
-								if (list[wi] && list[wi].station) want[list[wi].station] = true;
-							}
-							var vbW = 1664;
-							try { var vb = svg.viewBox && svg.viewBox.baseVal; if (vb && vb.width) vbW = vb.width; } catch (e) {}
-							// Star sized off the line-map dot
-							// scale (drawJumpRoute dotR =
-							// vbW*0.0026): outer radius ~1.7x
-							// the dot radius, centre offset
-							// up-right so the dot stays clear.
-							var R = vbW * 0.0044, r = R * 0.48, off = vbW * 0.0042;
-							var NS = 'http://www.w3.org/2000/svg';
-							var g = document.createElementNS(NS, 'g');
-							g.setAttribute('id', 'metroFeatured');
-							g.setAttribute('pointer-events', 'none');
-							var fill = '#f5b301';
-							var stroke = this.darkNow ? '#ffffff' : '#5c4300';
-							var sw = Math.max(0.6, vbW * 0.0007);
-							for (var i = 0; i < this.stations.length; i++) {
-								var st = this.stations[i];
-								if (!st || !want[st.n] || st.x == null || st.y == null) continue;
-								var cx = st.x + off, cy = st.y - off;
-								var pts = [];
-								for (var k = 0; k < 10; k++) {
-									var ang = -Math.PI / 2 + k * Math.PI / 5;
-									var rad = (k % 2 === 0) ? R : r;
-									pts.push((cx + rad * Math.cos(ang)).toFixed(2) + ',' + (cy + rad * Math.sin(ang)).toFixed(2));
-								}
-								var p = document.createElementNS(NS, 'polygon');
-								p.setAttribute('points', pts.join(' '));
-								p.setAttribute('fill', fill);
-								p.setAttribute('stroke', stroke);
-								p.setAttribute('stroke-width', sw);
-								p.setAttribute('stroke-linejoin', 'round');
-								g.appendChild(p);
-							}
-							if (!g.childNodes.length) return;
-							var vp = svg.querySelector('.svg-pan-zoom_viewport') || svg;
-							vp.appendChild(g);
-						} catch (e) {}
-					},
 					// Active-trip route sync (native trip start/end
 					// calls this via evaluateJavaScript; the web's
 					// own startTrip/endTrip keep it in step too).
@@ -10001,10 +10008,6 @@ function titlePy(py) {
 						// metroRecolorMap skips the trace group —
 						// redraw it so an already-drawn trace follows.
 						try { if (this._jumpRoute || this._tripRoute || this._selectedRoute) this.drawJumpRoute(); } catch (e) {}
-						// Featured-star outline flips with
-						// the background too (dark outline
-						// on light, white on dark).
-						try { this.drawFeaturedMarks(); } catch (e) {}
 						// Tell native the effective appearance (user 2026-11-19):
 						// the native launch splash picks its light/dark poster
 						// variant from the persisted value on the next launch.
@@ -12277,6 +12280,37 @@ function titlePy(py) {
 						if (!count) return '';
 						return count === 1 ? single : '约' + total + '米';
 					},
+					// Total walking metres across every boundary
+					// (2026-12-06 步行距离 mirror): measured
+					// transfer-dist wins over the transfer-times
+					// estimate; a boundary without data stays
+					// blank (never reverse-derived from minutes)
+					// and marks the total （部分）; estimates mark
+					// （含预估）. Through boundaries walk 0.
+					walkTotalText(r) {
+						if (!r || !r.segments || r.segments.length < 2) return '';
+						var total = 0, hasEst = false, complete = true, any = false;
+						for (var i = 1; i < r.segments.length; i++) {
+							if (r.segments[i].through) continue;
+							if (r.segments[i].virtual) {
+								var vd = this.virtualDistFor(r, i);
+								var mm = /(\d+)\s*米/.exec(vd || '');
+								if (mm) { total += parseInt(mm[1], 10); any = true; } else complete = false;
+								continue;
+							}
+							if (r.segments[i - 1].virtual) continue;
+							var gd = this.transferDistFor(r, i);
+							if (gd != null) { total += gd; any = true; continue; }
+							var est = this.transferEstFor(r, i);
+							if (est && est.dist != null) { total += est.dist; hasEst = true; any = true; continue; }
+							complete = false;
+						}
+						if (!any) return '';
+						var s = this.t('tr.walkTotal', { m: total });
+						if (hasEst) s += this.t('tr.walkEst');
+						if (!complete) s += this.t('tr.walkPartial');
+						return s;
+					},
 					// Minutes charged for the WALK segment at
 					// index i: the pair's measured walkMin when
 					// it has one （牛街<->广安门内 = 15), else
@@ -12326,7 +12360,7 @@ function titlePy(py) {
 						// the marker block in the detail list.)
 						if (segs[i].virtual) {
 							var vinfo = this.transfers && this.transfers[segs[i].from];
-							if (vinfo && vinfo.other === segs[i].to) return vinfo.corridor ? this.t('tr.corridor') : this.t('tr.virtual', { dist: vinfo.dist });
+							if (vinfo && vinfo.other === segs[i].to) return vinfo.corridor ? this.t('tr.corridor') : (vinfo.dist ? this.t('tr.virtual', { dist: vinfo.dist }) : this.t('tr.virtualUnknownDist'));
 							// 26E120 D: pairs are registered under
 							// ONE station's key only (e.g. the
 							// 牛街<->广安门内 pair lives under
@@ -12334,7 +12368,7 @@ function titlePy(py) {
 							// the same physical walk and must show
 							// the same label + dist.
 							var vrev = this.transfers && this.transfers[segs[i].to];
-							if (vrev && vrev.other === segs[i].from) return vrev.corridor ? this.t('tr.corridor') : this.t('tr.virtual', { dist: vrev.dist });
+							if (vrev && vrev.other === segs[i].from) return vrev.corridor ? this.t('tr.corridor') : (vrev.dist ? this.t('tr.virtual', { dist: vrev.dist }) : this.t('tr.virtualUnknownDist'));
 							return this.t('tr.virtualTag');
 						}
 						if (!i) return '';
@@ -12370,7 +12404,8 @@ function titlePy(py) {
 						// dist （福田口岸 4<->10, out-of-gate per the
 						// user's first-hand report) labels as a plain
 						// out-of-gate transfer — no distance is invented.
-						return this.t('tr.virtualOut');
+						// 2026-12-06: unknown distance now says so.
+						return this.t('tr.virtualUnknownDist');
 					},
 					// Walking distance for a virtual (out-of-station)
 					// transfer at the boundary before segment i, or ''.
@@ -13345,40 +13380,64 @@ function titlePy(py) {
 						}
 						return { kind: 'run', items: items };
 					},
-					// Flag on a route result (build 63): checks the departure line at the
-					// departure time. If that time is before the first train or after the
-					// last train for the line+direction at the departure station, return
-					// a short warning; otherwise ''. Missing timetable data means no
-					// warning (never guess).
-					routeOpWarning(r) {
-						if (!r || !r.segments || !r.segments.length || !r.depart) return '';
-						var seg = r.segments[0];
+					// Flag on a route result (build 63; per-segment
+					// since 2026-12-06 末班逐段）: every ride segment
+					// is judged at its estimated boarding time
+					// (routeOperable's elapsed model) against the
+					// boarding station + direction first/last; the
+					// first segment that cannot be ridden is named.
+					// Missing timetable data means no warning
+					// (never guess). The web has no bj-full table,
+					// so this is the window-based mirror of the
+					// native per-train check.
+					segDirEntry(seg) {
 						var R = this.routes;
-						if (!R || !R.lines || !R.lines[seg.line]) return '';
+						if (!R || !R.lines || !R.lines[seg.line]) return null;
 						var sts = R.lines[seg.line].stations || [];
 						var fi = sts.indexOf(seg.from), ti = sts.indexOf(seg.to);
-						if (fi < 0 || ti < 0 || fi === ti) return '';
-						var dirName = ti > fi ? sts[sts.length - 1] : sts[0];
+						if (fi < 0 || ti < 0 || fi === ti) return null;
 						var tt = this.timetableData;
-						if (!tt) return '';
+						if (!tt) return null;
 						var stTT = tt[seg.from];
-						if (!stTT) return '';
+						if (!stTT) return null;
 						var dirs = stTT[seg.line];
-						if (!dirs) return '';
-						var d = null;
-						for (var i = 0; i < dirs.length; i++) { if (dirs[i].dir === dirName) { d = dirs[i]; break; } }
-						if (!d) return '';
-						var f = this.toMin(d.first), l = this.toMin(d.last);
-						if (f == null || l == null) return '';
+						if (!dirs) return null;
+						for (var i = 0; i < dirs.length; i++) {
+							var di = sts.indexOf(dirs[i].dir);
+							if (di < 0) continue;
+							if (ti > fi ? di <= fi : di >= fi) continue;
+							if (dirs[i].first || dirs[i].last) return dirs[i];
+						}
+						return null;
+					},
+					routeOpWarning(r) {
+						if (!r || !r.segments || !r.segments.length || !r.depart) return '';
 						var dep = this.toMin(r.depart);
 						if (dep == null) return '';
-						var running;
-						if (l < f) running = (dep >= f) || (dep <= l);
-						else running = dep >= f && dep <= l;
-						if (running) return '';
-						if (l < f) return this.t('tr.op.notyet', {t: d.first});
-						if (dep < f) return this.t('tr.op.notyet', {t: d.first});
-						return this.t('tr.op.over');
+						var elapsed = 0, firstRide = true;
+						for (var k = 0; k < r.segments.length; k++) {
+							var seg = r.segments[k];
+							if (seg.virtual) { elapsed += this.walkMinutesAt(r, k) || 5; continue; }
+							if (k > 0 && !r.segments[k - 1].virtual) elapsed += 5;
+							var board = (dep + elapsed) % 1440;
+							if (!this.segOperatingAt(seg, board)) {
+								var d = this.segDirEntry(seg);
+								if (firstRide) {
+									if (d) {
+										var f = this.toMin(d.first), l = this.toMin(d.last);
+										if (f != null && l != null) {
+											if (l < f) return this.t('tr.op.notyet', {t: d.first});
+											if (board < f) return this.t('tr.op.notyet', {t: d.first});
+										}
+									}
+									return this.t('tr.op.over');
+								}
+								return this.t('tr.op.segOver', { line: this.lineNameByKey(seg.line), st: this.stNameStr(seg.from), t: (d && d.last) || '' });
+							}
+							firstRide = false;
+							elapsed += (seg.stops || 0) * 2;
+						}
+						return '';
 					},
 					// 26F129: full-route operating check (user 2026-11-26
 					// 「如果线路不在运营时间搜索之后直接显示 线路不在运营时间，无法出行」).
@@ -14282,6 +14341,35 @@ function titlePy(py) {
 						// station you may continue on the other station's
 						// line, on foot.
 						var walkKeys = this.walkStepKeys();
+						// Cross-line through running (2026-12-06
+						// survey): the line switch at the pair's
+						// shared station rides the same train —
+						// no transfer count, no +5. Jinan 4/8 is
+						// windowed 06:00–20:00 (estimated boundary
+						// minute). Mirror of the native table.
+						var THROUGH_PAIRS = {
+							sz: [['2', '8', '莲塘']], su: [['3', '11', '唯亭']],
+							wx: [['1', 'S1', '堰桥']], zz: [['2', 'CJ', '南四环']],
+							km: [['1', '2', '环城南路']], tj: [['JJ', '5', '京华东道']],
+							cd: [['19', '18', '天府站']], nj: [['6', 'S1', '南京南站']],
+							cq: [['JT', '5', '跳磴']], jn: [['4', '8', '邢村立交桥东', 360, 1200]]
+						};
+						function throughAt(a, b, st) {
+							var pairs = THROUGH_PAIRS[self.city];
+							if (!pairs) return null;
+							for (var pi = 0; pi < pairs.length; pi++) {
+								var p = pairs[pi];
+								if (p[2] === st && ((p[0] === a && p[1] === b) || (p[0] === b && p[1] === a))) return p;
+							}
+							return null;
+						}
+						function throughWindowOk(p, elapsedMin) {
+							if (p.length <= 3) return true;
+							var base = self.departBase();
+							var bm = base.getHours() * 60 + base.getMinutes() + elapsedMin;
+							bm = ((bm % 1440) + 1440) % 1440;
+							return bm >= p[3] && bm <= p[4];
+						}
 						this.virtualLinks().forEach(function(L) {
 							L.bLines.forEach(function(bl) { (adj[L.a] = adj[L.a] || []).push([L.b, bl]); });
 							L.aLines.forEach(function(al) { (adj[L.b] = adj[L.b] || []).push([L.a, al]); });
@@ -14335,7 +14423,18 @@ function titlePy(py) {
 										segs[segs.length - 1].stops++;
 									} else {
 										var hex = R.lines[l].color;
-										segs.push({ line: l, name: R.lines[l].name, color: hex, text: self.lineTextColor(hex, l), from: path[i - 1][0], to: s, stops: 1 });
+										var nseg = { line: l, name: R.lines[l].name, color: hex, text: self.lineTextColor(hex, l), from: path[i - 1][0], to: s, stops: 1 };
+										var prevSeg = segs[segs.length - 1];
+										if (prevSeg && !prevSeg.virtual) {
+											var tp2 = throughAt(prevSeg.line, l, nseg.from);
+											if (tp2) {
+												var el2 = 0;
+												for (var qi = 0; qi < segs.length; qi++) el2 += (segs[qi].stops || 0) * 2;
+												el2 += (segs.length - 1) * 5 + extra;
+												if (throughWindowOk(tp2, el2)) nseg.through = true;
+											}
+										}
+										segs.push(nseg);
 									}
 								}
 								var nTransfers = segs.length - 1;
@@ -14345,6 +14444,9 @@ function titlePy(py) {
 								// counts one transfer.
 								for (var wi = 0; wi < segs.length; wi++) {
 									if (segs[wi].virtual && wi > 0 && wi < segs.length - 1) nTransfers--;
+								}
+								for (var wi2 = 1; wi2 < segs.length; wi2++) {
+									if (segs[wi2].through) nTransfers--;
 								}
 								if (segs.length === 1 && segs[0].virtual) nTransfers = 1;
 								return { stops: stops, transfers: nTransfers, segments: segs, minutes: stops * 2 + nTransfers * 5 + extra, stations: path.map(function(pp) { return pp[0]; }) };
@@ -14370,10 +14472,29 @@ function titlePy(py) {
 								// the returned minutes for every mode).
 								var isWalk = !!walkKeys[st + '|' + nb[0] + '|' + nb[1]];
 								var isTransfer = isWalk || (ln !== null && nb[1] !== ln);
+								// Cross-line through running: not a
+								// transfer at the pair's shared station.
+								if (isTransfer && !isWalk && ln !== null) {
+									var tp = throughAt(ln, nb[1], st);
+									if (tp && throughWindowOk(tp, stops * 2 + transfers * 5 + extra)) isTransfer = false;
+								}
 								var nStops = stops + (isWalk ? 0 : 1);
 								var nTransfers = transfers + (isTransfer ? 1 : 0);
 								var wm = isWalk ? self.walkMinutesFor(st, nb[0]) : 0;
 								var nExtra = extra + (wm > 5 ? wm - 5 : 0);
+								// Same-name out-of-gate transfer: cost
+								// the real walk (transfer-times out.min /
+								// transfers.json walkMin), not the flat 5.
+								if (isTransfer && !isWalk && ln !== null) {
+									var outMin = null;
+									var estT = self.bjTransferTimes && self.bjTransferTimes[st] && self.bjTransferTimes[st][ln + '>' + nb[1]];
+									if (estT && estT.out && estT.min != null) outMin = estT.min;
+									else {
+										var tinfo = self.transfers && self.transfers[st];
+										if (tinfo && !tinfo.other && tinfo.walkMin != null && tinfo.lines && tinfo.lines.indexOf(ln) >= 0 && tinfo.lines.indexOf(nb[1]) >= 0) outMin = tinfo.walkMin;
+									}
+									if (outMin != null && outMin > 5) nExtra += outMin - 5;
+								}
 								var nCost = costOf(nStops, nTransfers) + (mode === 'time' ? nExtra : 0);
 								queue.push([nCost, nStops, nTransfers, nb[0], nb[1], path.concat([[nb[0], nb[1]]]), nExtra]);
 							});
@@ -15678,10 +15799,6 @@ function titlePy(py) {
 						// trip or selected route) went with the
 						// old node — redraw it.
 						try { if (this._mapJump || this._tripRoute || this._selectedRoute) this.drawJumpRoute(); } catch (e) {}
-						// Fresh SVG node: featured-station
-						// stars went with the old node too
-						// (no-op unless Beijing line map).
-						try { this.drawFeaturedMarks(); } catch (e) {}
 						if (this.mapLoading) {
 							if (this._mapLoadingTimer) { clearTimeout(this._mapLoadingTimer); this._mapLoadingTimer = null; }
 							var _mu = this;
@@ -17000,9 +17117,6 @@ function titlePy(py) {
 					// colours in both modes (official line colours
 					// + white halo/dots read on either background).
 					if (el.id === 'metroRouteHl') return;
-					// Featured-station stars likewise keep
-					// their literal gold/outline colours.
-					if (el.id === 'metroFeatured') return;
 					var tag = (el.tagName || '').toLowerCase();
 					if (!el._metroOrig) {
 						el._metroOrig = { fill: ownVal(el, 'fill'), stroke: ownVal(el, 'stroke'), stopColor: ownVal(el, 'stop-color'), color: ownVal(el, 'color') };
