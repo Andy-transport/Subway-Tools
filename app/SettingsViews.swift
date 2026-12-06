@@ -3259,7 +3259,7 @@ private struct FlowLongActivityView: UIViewControllerRepresentable {
 
 /// One service-alert entry (web/service-alerts.json schema —
 /// same file the web timetable cards read).
-struct ServiceAlertItem: Decodable, Identifiable {
+struct NoticeAlertItem: Decodable, Identifiable {
     var id: String { city + "|" + title + "|" + from }
     let city: String
     let type: String
@@ -3275,10 +3275,10 @@ struct ServiceAlertItem: Decodable, Identifiable {
 /// (user: 通知加刷新) plus a toolbar refresh button.
 struct NoticeView: View {
     @EnvironmentObject var store: SettingsStore
-    @State private var alerts: [ServiceAlertItem] = []
+    @State private var alerts: [NoticeAlertItem] = []
     @State private var loaded = false
 
-    private var visible: [ServiceAlertItem] {
+    private var visible: [NoticeAlertItem] {
         let today = Self.todayString()
         return alerts.filter { a in
             a.city == store.city && (a.to == nil || a.to! >= today)
@@ -3297,7 +3297,7 @@ struct NoticeView: View {
         var req = URLRequest(url: url)
         req.cachePolicy = .reloadIgnoringLocalCacheData
         if let (data, _) = try? await URLSession.shared.data(for: req),
-           let decoded = try? JSONDecoder().decode([ServiceAlertItem].self, from: data) {
+           let decoded = try? JSONDecoder().decode([NoticeAlertItem].self, from: data) {
             alerts = decoded
         }
         loaded = true
