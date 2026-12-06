@@ -1766,52 +1766,88 @@ struct TransferHomeView: View {
 // Pushed from the header city pill inside the transfer
 // NavigationStack (system back button + swipe-back come free).
 // Rows mirror Settings → Switch City (CityView): city logo +
-// localised name, checkmark on the current city. Unlike the
-// old popover (downloaded cities only), every city is listed;
-// an undownloaded one carries a grey 「未下载」 tag and can
-// still be picked — the switch follows the existing pickCity
-// chain and the line-map page then shows its not-downloaded
-// prompt (download stays a Settings action; nothing downloads
-// on switch). Picking a city pops straight back to the
-// transfer page.
+// localised name, checkmark on the current city, map size and
+// the same per-city download button (user 2026-12-06
+// "这里点进去的二级页面也可以下载"). Tapping the download
+// button only downloads — it never switches city; tapping the
+// row switches via the existing pickCity chain and pops
+// straight back to the transfer page. Nothing downloads on
+// switch or on open (first-launch zero-download rule intact:
+// every download here is a tap).
 
 struct TransferCityPickerView: View {
     @EnvironmentObject var store: TransferStore
     @EnvironmentObject var settings: SettingsStore
+    @State private var pollTimer: Timer? = nil
 
     var body: some View {
         List {
             ForEach(SettingsData.cities, id: \.key) { city in
-                Button(action: {
-                    store.bridge?.transferPickCity(city.key)
-                    store.cityPickerOpen = false
-                }) {
-                    HStack(spacing: 12) {
-                        CityLogoImage(imageName: city.logoImageName)
-                        Text(settings.effectiveLanguage == .english ? city.nameEn :
-                             (settings.effectiveLanguage == .zhHant ? city.nameHant : city.nameHans))
-                            .foregroundColor(.primary)
-                        Spacer()
-                        if store.city == city.key {
-                            Image(systemName: "checkmark").foregroundColor(.accentColor)
-                        } else if !isDownloaded(city.key) {
-                            Text(settings.t("map.notDownloadedShort"))
-                                .font(.footnote).foregroundColor(.secondary)
+                HStack(spacing: 12) {
+                    Button(action: {
+                        store.bridge?.transferPickCity(city.key)
+                        store.cityPickerOpen = false
+                    }) {
+                        HStack(spacing: 12) {
+                            CityLogoImage(imageName: city.logoImageName)
+                            Text(settings.effectiveLanguage == .english ? city.nameEn :
+                                 (settings.effectiveLanguage == .zhHant ? city.nameHant : city.nameHans))
+                                .foregroundColor(.primary)
+                            Spacer()
+                            if store.city == city.key {
+                                Image(systemName: "checkmark").foregroundColor(.accentColor)
+                            }
                         }
                     }
+                    // Map file size (download cost / stored size
+                    // once ready), from the bundled manifest —
+                    // same as Settings → Switch City.
+                    let size = settings.mapSizeText(for: city.key)
+                    if !size.isEmpty {
+                        Text(size).font(.footnote).foregroundColor(.secondary)
+                    }
+                    downloadButton(for: city.key)
                 }
             }
         }
         .navigationTitle(settings.t("more.switchCity"))
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { settings.fetchMapState() }
+        .onAppear {
+            settings.fetchMapState()
+            // Keep download states fresh while this page is up
+            // (same 2s poll as Settings → Switch City).
+            pollTimer?.invalidate()
+            pollTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { _ in
+                settings.fetchMapState()
+            }
+        }
+        .onDisappear { pollTimer?.invalidate(); pollTimer = nil }
     }
 
-    /// Same rule as the old popover: Beijing always counts as
-    /// available; other cities follow the web map state
-    /// ("ready" = downloaded).
-    private func isDownloaded(_ key: String) -> Bool {
-        key == "bj" || settings.mapState[key] == "ready"
+    /// Per-city map button, identical to Settings → Switch City
+    /// (web .more-city-dl states): ready -> 删除， loading ->
+    /// 下载中， error -> 重试， else 下载. Beijing only gets the
+    /// button once its map is ready (web slot rule). Tapping it
+    /// downloads/deletes only — the row's switch action is a
+    /// separate button and does not fire.
+    @ViewBuilder
+    private func downloadButton(for key: String) -> some View {
+        let state = settings.mapState[key] ?? ""
+        if key != "bj" || state == "ready" {
+            if state == "ready" {
+                Button(settings.t("map.delete")) { settings.deleteCityMap(key) }
+                    .font(.subheadline).foregroundColor(.red)
+                    .buttonStyle(.borderless)
+            } else if state == "loading" {
+                Text(settings.t("map.downloadingShort")).font(.subheadline).foregroundColor(.secondary)
+            } else {
+                Button(state == "error" ? settings.t("map.retry") : settings.t("map.download")) {
+                    settings.downloadCityMap(key)
+                }
+                .font(.subheadline)
+                .buttonStyle(.borderless)
+            }
+        }
     }
 }
 

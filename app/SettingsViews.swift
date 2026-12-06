@@ -260,7 +260,6 @@ struct LanguagePickerView: View {
 
 struct CityView: View {
     @EnvironmentObject var store: SettingsStore
-    @State private var bjExpanded = false
     @State private var soonNote: String? = nil
     @State private var pollTimer: Timer? = nil
 
@@ -288,14 +287,9 @@ struct CityView: View {
                 ForEach(SettingsData.cities, id: \.key) { city in
                     HStack(spacing: 12) {
                         Button(action: {
-                            if city.key == "bj" {
-                                // Beijing row expands to its two map types
-                                // instead of switching (web onCityRowTap).
-                                bjExpanded.toggle()
-                            } else {
-                                bjExpanded = false
-                                store.setCity(city.key)
-                            }
+                            // Every row switches at once (Beijing included;
+                            // its map-type choice lives on the map page).
+                            store.setCity(city.key)
                         }) {
                             HStack(spacing: 12) {
                                 CityLogoImage(imageName: city.logoImageName)
@@ -305,9 +299,6 @@ struct CityView: View {
                                 Spacer()
                                 if store.city == city.key {
                                     Image(systemName: "checkmark").foregroundColor(.accentColor)
-                                } else if city.key == "bj" {
-                                    Image(systemName: bjExpanded ? "chevron.down" : "chevron.right")
-                                        .foregroundColor(.secondary).font(.footnote)
                                 }
                             }
                         }
@@ -318,29 +309,6 @@ struct CityView: View {
                             Text(size).font(.footnote).foregroundColor(.secondary)
                         }
                         downloadButton(for: city.key)
-                    }
-                    if city.key == "bj" && bjExpanded {
-                        // Beijing map types (web pickBjMapType): 配线图 / 线路图.
-                        Button(action: { store.setBjMapType("track") }) {
-                            HStack {
-                                Text(store.t("map.type.track")).foregroundColor(.primary)
-                                    .padding(.leading, 40)
-                                Spacer()
-                                if store.city == "bj" && store.bjMapType == "track" {
-                                    Image(systemName: "checkmark").foregroundColor(.accentColor)
-                                }
-                            }
-                        }
-                        Button(action: { store.setBjMapType("line") }) {
-                            HStack {
-                                Text(store.t("map.type.line")).foregroundColor(.primary)
-                                    .padding(.leading, 40)
-                                Spacer()
-                                if store.city == "bj" && store.bjMapType == "line" {
-                                    Image(systemName: "checkmark").foregroundColor(.accentColor)
-                                }
-                            }
-                        }
                     }
                 }
             }
@@ -2397,9 +2365,18 @@ struct SiriHelpView: View {
 
 // MARK: - About
 
+// MARK: - About
+
+/// About page in the WeChat layout (user 2026-12-06): centred icon +
+/// app name + Version line on top, plain full-width rows below,
+/// centred legal links + copyright line at the bottom. The four
+/// WeChat rows come first （去评分 / 功能介绍 / 投诉 / 版本更新）;
+/// every pre-existing entry is kept in the second row group.
 struct AboutView: View {
     @EnvironmentObject var store: SettingsStore
     @Environment(\.colorScheme) private var scheme
+    @State private var showRateAlert = false
+    @State private var showUpdateAlert = false
 
     private var appIcon: UIImage? {
         // Loose bundle files (decoded by build.sh from app/icons.json).
@@ -2408,64 +2385,149 @@ struct AboutView: View {
         return UIImage(named: "AppIcon60x60@3x")
     }
 
+    /// "Version 1.0.0" normally; tapping the line toggles to the
+    /// full "v1.0.0 (26A21)" form (pre-existing behaviour).
+    private var versionText: String {
+        store.showFullVersion
+            ? "v\(store.shortVersion) (\(store.buildVersion))"
+            : store.t("more.about.versionLine", vars: ["v": store.shortVersion])
+    }
+
     var body: some View {
-        List {
-            Section {
-                VStack(spacing: 8) {
-                    if let icon = appIcon {
-                        Image(uiImage: icon).resizable().scaledToFit().frame(width: 72, height: 72)
-                            .clipShape(RoundedRectangle(cornerRadius: 16))
-                    }
-                    Text(store.t("app.name")).font(.headline)
-                    Text(store.t("more.about.desc")).font(.subheadline).foregroundColor(.secondary)
-                    Button(action: { store.showFullVersion.toggle() }) {
-                        Text(store.t("more.version", vars: ["v": store.showFullVersion
-                            ? "v\(store.shortVersion) (\(store.buildVersion))"
-                            : store.shortVersion]))
-                            .font(.subheadline).foregroundColor(.secondary)
-                    }
-                    .buttonStyle(.plain)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
-                .listRowSeparator(.hidden)
-                Text(store.t("more.about.disclaimer")).font(.footnote).foregroundColor(.secondary)
+        ScrollView {
+            VStack(spacing: 0) {
+                header
+                mainRows
+                secondaryRows
+                footer
             }
-            Section {
-                Button(action: { store.openRepo() }) {
-                    HStack { Text(store.t("more.repo")).foregroundColor(.primary); Spacer(); Image(systemName: "chevron.right").font(.footnote).foregroundColor(.secondary) }
-                }
-                Button(action: { store.openRepo() }) {
-                    HStack { Text(store.t("more.about.github")).foregroundColor(.primary); Spacer(); Text("Andy-transport").foregroundColor(.secondary); Image(systemName: "chevron.right").font(.footnote).foregroundColor(.secondary) }
-                }
-                Button(action: { store.openDouyin(userID: "351453703") }) {
-                    HStack { Text(store.t("more.about.compile")).foregroundColor(.primary); Spacer(); Text("351453703").foregroundColor(.secondary); Image(systemName: "chevron.right").font(.footnote).foregroundColor(.secondary) }
-                }
-                Button(action: { store.openDouyin(userID: "xlcty199") }) {
-                    HStack { Text(store.t("more.about.test")).foregroundColor(.primary); Spacer(); Text("xlcty199").foregroundColor(.secondary); Image(systemName: "chevron.right").font(.footnote).foregroundColor(.secondary) }
-                }
-                Button(action: { store.openDouyin(userID: "75387112248") }) {
-                    HStack { Text(store.t("more.about.debug")).foregroundColor(.primary); Spacer(); Text("75387112248").foregroundColor(.secondary); Image(systemName: "chevron.right").font(.footnote).foregroundColor(.secondary) }
-                }
-            }
-            // Legal documents (2026-12-04): live here, not on the
-            // Settings home card — the home must stay one screen.
-            Section {
-                NavigationLink(value: SettingsRoute.agreement) {
-                    Text(store.t("more.agreement"))
-                }
-                NavigationLink(value: SettingsRoute.sdkList) {
-                    Text(store.t("more.sdkList"))
-                }
-                NavigationLink(value: SettingsRoute.dataSources) {
-                    Text(store.t("more.dataSources"))
-                }
-                NavigationLink(value: SettingsRoute.copyright) {
-                    Text(store.t("more.copyright"))
-                }
-            }
+            .padding(.bottom, 36)
         }
         .navigationTitle(store.t("more.about"))
         .navigationBarTitleDisplayMode(.inline)
+        // 去评分： the app is not on the App Store, so the row explains
+        // that and offers the GitHub project page instead.
+        .alert(store.t("more.about.rate"), isPresented: $showRateAlert) {
+            Button(store.t("more.about.rate.go")) { store.openRepo() }
+            Button(store.t("native.done"), role: .cancel) {}
+        } message: {
+            Text(store.t("more.about.rate.msg"))
+        }
+        // 版本更新： there is no in-app update check; the alert shows
+        // the current version and links to the GitHub Releases page
+        // where new builds are published.
+        .alert(store.t("more.about.update"), isPresented: $showUpdateAlert) {
+            Button(store.t("more.about.update.go")) { store.openReleases() }
+            Button(store.t("native.done"), role: .cancel) {}
+        } message: {
+            Text(store.t("more.about.update.msg",
+                         vars: ["v": "v\(store.shortVersion) (\(store.buildVersion))"]))
+        }
+    }
+
+    private var header: some View {
+        VStack(spacing: 10) {
+            if let icon = appIcon {
+                Image(uiImage: icon).resizable().scaledToFit().frame(width: 72, height: 72)
+                    .clipShape(RoundedRectangle(cornerRadius: 16))
+            }
+            Text(store.t("app.name")).font(.title3.weight(.semibold))
+            Button(action: { store.showFullVersion.toggle() }) {
+                Text(versionText).font(.body).foregroundColor(.primary)
+            }
+            .buttonStyle(.plain)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 48)
+        .padding(.bottom, 36)
+    }
+
+    private var mainRows: some View {
+        VStack(spacing: 0) {
+            hairline
+            actionRow(store.t("more.about.rate")) { showRateAlert = true }
+            navRow(store.t("more.whatsnew.title"), route: .whatsNew)
+            actionRow(store.t("more.about.feedback")) { store.openIssues() }
+            actionRow(store.t("more.about.update")) { showUpdateAlert = true }
+        }
+    }
+
+    /// Pre-existing About entries, kept below the WeChat rows:
+    /// project home / author GitHub / the three Douyin author rows /
+    /// the three legal documents that are not bottom links.
+    private var secondaryRows: some View {
+        VStack(spacing: 0) {
+            hairline
+            actionRow(store.t("more.repo")) { store.openRepo() }
+            actionRow(store.t("more.about.github"), value: "Andy-transport") { store.openRepo() }
+            actionRow(store.t("more.about.compile"), value: "351453703") { store.openDouyin(userID: "351453703") }
+            actionRow(store.t("more.about.test"), value: "xlcty199") { store.openDouyin(userID: "xlcty199") }
+            actionRow(store.t("more.about.debug"), value: "75387112248") { store.openDouyin(userID: "75387112248") }
+            navRow(store.t("more.sdkList"), route: .sdkList)
+            navRow(store.t("more.dataSources"), route: .dataSources)
+            navRow(store.t("more.copyright"), route: .copyright)
+        }
+        .padding(.top, 28)
+    }
+
+    private var footer: some View {
+        VStack(spacing: 10) {
+            Text(store.t("more.about.disclaimer"))
+                .font(.footnote).foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+            HStack(spacing: 18) {
+                NavigationLink(value: SettingsRoute.agreement) {
+                    Text("《\(store.t("more.agreement"))》")
+                }
+                .buttonStyle(.plain)
+                NavigationLink(value: SettingsRoute.privacy) {
+                    Text("《\(store.t("more.privacy"))》")
+                }
+                .buttonStyle(.plain)
+            }
+            .font(.footnote)
+            .foregroundColor(Color(red: 0.341, green: 0.420, blue: 0.584))
+            Text(store.t("more.about.rights"))
+                .font(.footnote).foregroundColor(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 44)
+        .padding(.horizontal, 24)
+    }
+
+    // MARK: Row pieces
+
+    private var hairline: some View {
+        Divider().padding(.leading, 20)
+    }
+
+    private func rowLabel(_ title: String, value: String? = nil) -> some View {
+        HStack(spacing: 8) {
+            Text(title).foregroundColor(.primary)
+            Spacer()
+            if let value = value {
+                Text(value).foregroundColor(.secondary)
+            }
+            Image(systemName: "chevron.right").font(.footnote).foregroundColor(.secondary)
+        }
+        .padding(.horizontal, 20)
+        .frame(minHeight: 52)
+        .contentShape(Rectangle())
+    }
+
+    private func actionRow(_ title: String, value: String? = nil, action: @escaping () -> Void) -> some View {
+        VStack(spacing: 0) {
+            Button(action: action) { rowLabel(title, value: value) }
+                .buttonStyle(.plain)
+            hairline
+        }
+    }
+
+    private func navRow(_ title: String, route: SettingsRoute) -> some View {
+        VStack(spacing: 0) {
+            NavigationLink(value: route) { rowLabel(title) }
+                .buttonStyle(.plain)
+            hairline
+        }
     }
 }

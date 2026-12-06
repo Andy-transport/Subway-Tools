@@ -3077,7 +3077,7 @@
 					</div>
 					<div class="more-loc-hint" v-if="locPermHint">{{ t('more.loc.hint') }}</div>
 					<div class="more-row" @click="openSubPage('showPrivacySub')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_PRIVACY__*/" alt=""><span>{{ t('more.privacy') }}</span><span class="more-chev">›</span></div>
-					<div class="more-row" @click="relSel = -1; openSubPage('showWhatsNewSub')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_FEATURES__*/" alt=""><span>{{ t('more.whatsnew.title') }}</span><span class="more-row-value">1.1.0</span><span class="more-chev">›</span></div>
+					<div class="more-row" @click="relSel = -1; openSubPage('showWhatsNewSub')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_FEATURES__*/" alt=""><span>{{ t('more.whatsnew.title') }}</span><span class="more-row-value">1.0.0</span><span class="more-chev">›</span></div>
 					<div class="more-row" @click="openSubPage('showUpcomingSub')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_UPCOMING__*/" alt=""><span>{{ t('more.upcoming') }}</span><span class="more-row-value">{{ t('more.upcoming.count', {n: currentCityUpcoming().length}) }}</span><span class="more-chev">›</span></div>
 					<div class="more-row" @click="openSubPage('showRankingSub')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_MILEAGE__*/" alt=""><span>{{ t('more.ranking') }}</span><span class="more-chev">›</span></div>
 					<div class="more-row" @click="openSubPage('showFlowSub'); flowSel = city"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_FLOW__*/" alt=""><span>{{ t('more.flow') }}</span><span class="more-chev">›</span></div>
@@ -3106,11 +3106,7 @@
 					<div class="more-section">{{ t('more.switchCity') }}</div>
 					<div class="more-card">
 						<div v-for="c in cityList" :key="c.key">
-							<div class="more-city-row" @click="onCityRowTap(c.key)"><span class="more-city-name"><img class="more-city-logo" :src="cityLogoFor(c.key)" alt=""><span>{{ c.name }}</span></span><span class="more-city-dot" v-if="city === c.key"></span><span class="more-city-size" v-if="!nativeApp && mapSizeFor(c.key)">{{ fmtMapSize(mapSizeFor(c.key)) }}</span><span class="more-city-dl" v-if="!nativeApp && mapState[c.key] === 'ready'" @click.stop="deleteCityMap(c.key)">{{ t('map.delete') }}</span><span class="more-city-dl" v-else-if="!nativeApp && c.key !== 'bj' && mapState[c.key] !== 'ready'">{{ mapState[c.key] === 'loading' ? t('map.downloadingShort') : (mapState[c.key] === 'error' ? t('map.retry') : t('map.download')) }}</span><span class="more-city-dl-slot" v-if="nativeApp && (c.key !== 'bj' || mapState[c.key] === 'ready')" :data-city="c.key"></span><span class="more-chev" v-if="c.key === 'bj'">{{ bjMapExpanded ? '⌄' : '›' }}</span></div>
-							<div v-if="c.key === 'bj' && bjMapExpanded">
-								<div class="more-city-row more-bj-type" @click="pickBjMapType('track')"><span class="more-city-name"><span>{{ t('map.type.track') }}</span></span><span class="more-city-dot" v-if="city === 'bj' && bjMapType === 'track'"></span></div>
-								<div class="more-city-row more-bj-type" @click="pickBjMapType('line')"><span class="more-city-name"><span>{{ t('map.type.line') }}</span></span><span class="more-city-dot" v-if="city === 'bj' && bjMapType === 'line'"></span></div>
-							</div>
+							<div class="more-city-row" @click="onCityRowTap(c.key)"><span class="more-city-name"><img class="more-city-logo" :src="cityLogoFor(c.key)" alt=""><span>{{ c.name }}</span></span><span class="more-city-dot" v-if="city === c.key"></span><span class="more-city-size" v-if="!nativeApp && mapSizeFor(c.key)">{{ fmtMapSize(mapSizeFor(c.key)) }}</span><span class="more-city-dl" v-if="!nativeApp && mapState[c.key] === 'ready'" @click.stop="deleteCityMap(c.key)">{{ t('map.delete') }}</span><span class="more-city-dl" v-else-if="!nativeApp && c.key !== 'bj' && mapState[c.key] !== 'ready'">{{ mapState[c.key] === 'loading' ? t('map.downloadingShort') : (mapState[c.key] === 'error' ? t('map.retry') : t('map.download')) }}</span><span class="more-city-dl-slot" v-if="nativeApp && (c.key !== 'bj' || mapState[c.key] === 'ready')" :data-city="c.key"></span></div>
 						</div>
 					</div>
 					<div class="more-section">{{ t('more.citiesSoon') }}</div>
@@ -3308,7 +3304,7 @@
 						 tap-to-reveal-build behaviour. -->
 					<div class="more-card">
 						<div class="more-row"><span>{{ t('app.name') }}</span></div>
-						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.1.0 (26A21)' : '1.1.0'}) }}</span></div>
+						<div class="more-row" @click="verFull = !verFull"><span>{{ t('more.version', {v: verFull ? 'v1.0.0 (26A21)' : '1.0.0'}) }}</span></div>
 					</div>
 					<div class="more-card">
 						<div class="more-row" @click="openAppearance"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_APPEARANCE__*/" alt=""><span>{{ t('more.appearance') }}</span><span class="more-chev">›</span></div>
@@ -3479,7 +3475,7 @@
 						<img class="more-about-icon" :src="appIconNow" alt="">
 						<div class="more-about-name">{{ t('app.name') }}</div>
 						<div class="more-about-tag">{{ t('more.about.desc') }}</div>
-						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.1.0 (26A21)' : '1.1.0'}) }}</div>
+						<div class="more-about-ver" @click="verFull = !verFull">{{ t('more.version', {v: verFull ? 'v1.0.0 (26A21)' : '1.0.0'}) }}</div>
 					</div>
 					<div class="more-disclaimer">{{ t('more.about.disclaimer') }}</div>
 					<div class="more-card">
@@ -3984,6 +3980,15 @@ var I18N = {
   'more.about.compile': ['编译', '編譯', 'Compile'],
   'more.about.test': ['测试', '測試', 'Test'],
   'more.about.debug': ['调试', '調試', 'Debug'],
+  'more.about.feedback': ['投诉', '投訴', 'Feedback'],
+  'more.about.rate': ['去评分', '去評分', 'Rate Us'],
+  'more.about.rate.go': ['前往 GitHub', '前往 GitHub', 'Open GitHub'],
+  'more.about.rate.msg': ['本 App 尚未上架 App Store，欢迎到 GitHub 项目主页支持我们。', '本 App 尚未上架 App Store，歡迎到 GitHub 項目主頁支持我們。', "This app isn't on the App Store yet. You're welcome to support us on the GitHub project page."],
+  'more.about.rights': ['城轨通团队 版权所有', '城軌通團隊 版權所有', '© Chengguaitong Team. All Rights Reserved.'],
+  'more.about.update': ['版本更新', '版本更新', 'Updates'],
+  'more.about.update.go': ['查看发布页', '查看發布頁', 'View Releases'],
+  'more.about.update.msg': ['当前版本 {v}', '目前版本 {v}', 'Current version {v}'],
+  'more.about.versionLine': ['Version {v}', 'Version {v}', 'Version {v}'],
   'profile.title': ['个人资料', '個人資料', 'Profile'],
   'profile.login': ['登录', '登入', 'Log In'],
   'profile.logout': ['退出登录', '退出登入', 'Log Out'],
@@ -4013,12 +4018,12 @@ var I18N = {
   'profile.commonCityLocFail': ['定位不可用', '定位不可用', 'Location unavailable'],
   'more.about.desc': ['城市轨道交通出行工具', '城市軌道交通出行工具', 'A metro and rail transit tool'],
   'more.loc': ['定位', '定位', 'Location'],
-  'more.loc.perm': ['定位权限', '定位權限', 'Location permission'],
+  'more.loc.perm': ['定位权限', '定位權限', 'Location Services'],
   'more.loc.unknown': ['未请求', '未請求', 'Not Requested'],
   'more.loc.granted': ['已允许', '已允許', 'Allowed'],
   'more.loc.denied': ['已拒绝', '已拒絕', 'Denied'],
   'more.loc.restricted': ['受限', '受限', 'Restricted'],
-  'more.loc.hint': ['已拒绝定位权限，请在 iPhone 设置 → 隐私与安全性 → 定位服务中为本 App 开启。', '已拒絕定位權限，請在 iPhone 設定 → 隱私權與安全性 → 定位服務中為本 App 開啟。', 'Location permission is denied. Enable it in iPhone Settings → Privacy & Security → Location Services for this app.'],
+  'more.loc.hint': ['已拒绝定位权限，请在 iPhone 设置 → 隐私与安全性 → 定位服务中为本 App 开启。', '已拒絕定位權限，請在 iPhone 設定 → 隱私權與安全性 → 定位服務中為本 App 開啟。', 'Location access is off. Turn it on in Settings → Privacy & Security → Location Services.'],
   'more.dev': ['查看开发版', '查看開發版', 'View dev version'],
   'more.theme': ['深色模式', '深色模式', 'Dark mode'],
   'more.glass': ['Liquid Glass', 'Liquid Glass', 'Liquid Glass'],
@@ -4065,7 +4070,7 @@ var I18N = {
   'tt.countdown': ['末班车倒计时', '末班車倒計時', 'Last train countdown'],
   'tt.countdownTo': ['开往{d} · 还剩 {t}', '開往{d} · 還剩 {t}', 'To {d} · {t} left'],
   'more.privacy': ['隐私政策', '隱私政策', 'Privacy Policy'],
-  'privacy.body': ['城轨通隐私政策\n\n更新日期：2026年12月1日\n\n1. 本地数据\n城轨通不收集、不上传您的个人信息。搜索历史、下载的线路图和各项设置只保存在本机；清除缓存或卸载 App 即可删除。\n\n2. 定位\n定位仅用于「附近车站」和最近车站查询（包括 Siri 与快捷指令），位置在本机计算，不会上传。「车站地图」使用 Apple 地图显示底图，线路与车站由 App 在本机绘制。您可以随时在系统设置中关闭定位权限。\n\n3. 数据更新\n线路、时刻表、线路图、车站结构图、客流、信息简报等公开数据通过 GitHub / jsDelivr 下载更新，请求中不包含您的个人信息。\n\n4. 通知\n末班车通知和行程到达提醒为本地通知，由您的设备按时刻表生成，不经过服务器，也没有远程推送；末班车通知可在设置「通用」中关闭。\n\n5. Siri、快捷指令与小组件\nSiri 指令中的站名在本机匹配，行程信息只在本机显示（包括灵动岛），不会上传。桌面小组件只读取本机保存的车站与时刻表数据并在本机显示，不联网、不上传。\n\n6. 第三方服务\nApp 内的外部链接和工具箱网页工具（如中国铁路、航空公司、设计工具、RMP 等）打开后，适用其各自的隐私政策；导出文件只保存在您的设备上。\n\n7. 变更\n本政策如有更新，会在新版 App 中公布；重大变更会再次请您确认。', '城軌通隱私政策\n\n更新日期：2026年12月1日\n\n1. 本地資料\n城軌通不收集、不上傳您的個人資訊。搜尋歷史、下載的線路圖和各項設定只保存在本機；清除快取或解除安裝 App 即可刪除。\n\n2. 定位\n定位僅用於「附近車站」和最近車站查詢（包括 Siri 與快捷指令），位置在本機計算，不會上傳。「車站地圖」使用 Apple 地圖顯示底圖，線路與車站由 App 在本機繪製。您可以隨時在系統設定中關閉定位權限。\n\n3. 資料更新\n線路、時刻表、線路圖、車站結構圖、客流、資訊簡報等公開資料透過 GitHub / jsDelivr 下載更新，請求中不包含您的個人資訊。\n\n4. 通知\n末班車通知和行程到達提醒為本地通知，由您的裝置按時刻表生成，不經過伺服器，也沒有遠端推播；末班車通知可在設定「通用」中關閉。\n\n5. Siri、快捷指令與小組件\nSiri 指令中的站名在本機比對，行程資訊只在本機顯示（包括靈動島），不會上傳。桌面小組件只讀取本機保存的車站與時刻表資料並在本機顯示，不聯網、不上傳。\n\n6. 第三方服務\nApp 內的外部連結和工具箱網頁工具（如中國鐵路、航空公司、設計工具、RMP 等）開啟後，適用其各自的隱私政策；匯出檔案只保存在您的裝置上。\n\n7. 變更\n本政策如有更新，會在新版 App 中公布；重大變更會再次請您確認。', '城轨通 Privacy Policy\n\nUpdated: December 1, 2026\n\n1. On-device data\n城轨通 does not collect or upload your personal information. Search history, downloaded line maps and settings are stored only on-device; clear the cache or delete the app to remove them.\n\n2. Location\nLocation is used only for nearby-station features (including Siri and Shortcuts) and is computed on-device, never uploaded. The Station Map uses Apple Maps for the base map; lines and stations are drawn on-device by the app. You can turn it off anytime in system Settings.\n\n3. Data updates\nPublic data such as lines, timetables, line maps, station diagrams, ridership and the information briefing is downloaded from GitHub / jsDelivr; requests contain no personal information.\n\n4. Notifications\nLast-train notifications and trip-arrival reminders are local notifications generated on your device from the timetable. No server is involved and there is no remote push; last-train notifications can be turned off in General settings.\n\n5. Siri, Shortcuts & Widgets\nStation names in Siri commands are matched on-device, and trip information is shown only on your device (including the Dynamic Island). Nothing is uploaded. Home-screen widgets only read the station and timetable data stored on your device and display it on-device; they do not connect to the network or upload anything.\n\n6. Third-party services\nExternal links and toolbox web tools in the app (such as China Railway, airlines, design tools and RMP) are governed by their own privacy policies once opened. Exported files stay on your device.\n\n7. Changes\nUpdates to this policy will be published in new app versions; major changes will ask for your confirmation again.'],
+  'privacy.body': ['城轨通隐私政策\n\n更新日期：2026年12月1日\n\n1. 本地数据\n城轨通不收集、不上传您的个人信息。搜索历史、下载的线路图和各项设置只保存在本机；清除缓存或卸载 App 即可删除。\n\n2. 定位\n定位仅用于「附近车站」和最近车站查询（包括 Siri 与快捷指令），位置在本机计算，不会上传。「车站地图」使用 Apple 地图显示底图，线路与车站由 App 在本机绘制。您可以随时在系统设置中关闭定位权限。\n\n3. 数据更新\n线路、时刻表、线路图、车站结构图、客流、信息简报等公开数据通过 GitHub / jsDelivr 下载更新，请求中不包含您的个人信息。\n\n4. 通知\n末班车通知和行程到达提醒为本地通知，由您的设备按时刻表生成，不经过服务器，也没有远程推送；末班车通知可在设置「通用」中关闭。\n\n5. Siri、快捷指令与小组件\nSiri 指令中的站名在本机匹配，行程信息只在本机显示（包括灵动岛），不会上传。桌面小组件只读取本机保存的车站与时刻表数据并在本机显示，不联网、不上传。\n\n6. 第三方服务\nApp 内的外部链接和工具箱网页工具（如中国铁路、航空公司、设计工具、RMP 等）打开后，适用其各自的隐私政策；导出文件只保存在您的设备上。\n\n7. 变更\n本政策如有更新，会在新版 App 中公布；重大变更会再次请您确认。', '城軌通隱私政策\n\n更新日期：2026年12月1日\n\n1. 本地資料\n城軌通不收集、不上傳您的個人資訊。搜尋歷史、下載的線路圖和各項設定只保存在本機；清除快取或解除安裝 App 即可刪除。\n\n2. 定位\n定位僅用於「附近車站」和最近車站查詢（包括 Siri 與快捷指令），位置在本機計算，不會上傳。「車站地圖」使用 Apple 地圖顯示底圖，線路與車站由 App 在本機繪製。您可以隨時在系統設定中關閉定位權限。\n\n3. 資料更新\n線路、時刻表、線路圖、車站結構圖、客流、資訊簡報等公開資料透過 GitHub / jsDelivr 下載更新，請求中不包含您的個人資訊。\n\n4. 通知\n末班車通知和行程到達提醒為本地通知，由您的裝置按時刻表生成，不經過伺服器，也沒有遠端推播；末班車通知可在設定「通用」中關閉。\n\n5. Siri、快捷指令與小組件\nSiri 指令中的站名在本機比對，行程資訊只在本機顯示（包括靈動島），不會上傳。桌面小組件只讀取本機保存的車站與時刻表資料並在本機顯示，不聯網、不上傳。\n\n6. 第三方服務\nApp 內的外部連結和工具箱網頁工具（如中國鐵路、航空公司、設計工具、RMP 等）開啟後，適用其各自的隱私政策；匯出檔案只保存在您的裝置上。\n\n7. 變更\n本政策如有更新，會在新版 App 中公布；重大變更會再次請您確認。', '城轨通 Privacy Policy\n\nUpdated: December 1, 2026\n\n1. On-device data\n城轨通 does not collect or upload your personal information. Search history, downloaded line maps and settings are stored only on this device. Clear the cache or delete the app to remove them.\n\n2. Location\nLocation is used only to find nearby stations (including via Siri and Shortcuts). It is processed on this device and never uploaded. The Station Map uses Apple Maps for the base map; lines and stations are drawn on-device by the app. You can turn it off anytime in system Settings.\n\n3. Data updates\nPublic data such as lines, timetables, line maps, station diagrams, ridership and the information briefing is downloaded from GitHub / jsDelivr; requests contain no personal information.\n\n4. Notifications\nLast-train notifications and trip-arrival reminders are local notifications generated on your device from the timetable. No server is involved and there is no remote push; last-train notifications can be turned off in General settings.\n\n5. Siri, Shortcuts & Widgets\nStation names in Siri commands are matched on-device, and trip information is shown only on your device (including the Dynamic Island). Nothing is uploaded. Home-screen widgets only read the station and timetable data stored on your device and display it on-device; they do not connect to the network or upload anything.\n\n6. Third-party services\nExternal links and toolbox web tools in the app (such as China Railway, airlines, design tools and RMP) are governed by their own privacy policies once opened. Exported files stay on your device.\n\n7. Changes\nUpdates to this policy will be published in new app versions; for major changes, you’ll be asked to confirm again.'],
   'more.agreement': ['用户协议', '用戶協議', 'User Agreement'],
   'agreement.body': ['城轨通用户协议\n\n更新日期：2026年12月4日\n\n1. 服务说明\n城轨通是一款免费的城市轨道交通信息查询工具，提供线路与车站查询、首末班车与时刻表、换乘路线规划、票价参考、客流数据、车型资料等信息服务。下载、安装或使用本 App，即表示您同意本协议。\n\n2. 数据仅供参考\n本 App 中的时刻表、首末班车、票价、客流、运营信息等均整理自公开信息，仅供出行参考，不构成运营承诺。实际运营安排（包括临时调整、停运与票价）以各城市轨道交通运营方的官方发布为准。因数据误差或运营调整造成的行程延误等损失，本 App 不承担责任。\n\n3. 使用规范\n请勿以任何方式干扰本 App 的正常运行，包括批量抓取数据、绕过限制、传播误导性信息；请勿将本 App 的数据用于违法用途，或冒充官方发布。\n\n4. 服务变更\n本 App 的功能与数据可能随版本更新而调整、增加或停止，重要变更会在新版 App 的更新说明中公布。\n\n5. 非官方说明\n本 App 为个人开发的非官方工具，与各城市轨道交通运营方无隶属关系。线路徽章、站名等标识归其权利方所有，详见「版权说明」。\n\n6. 协议更新\n本协议如有更新，会在新版 App 中公布；继续使用即表示接受更新后的协议。', '城軌通用戶協議\n\n更新日期：2026年12月4日\n\n1. 服務說明\n城軌通是一款免費的城市軌道交通資訊查詢工具，提供線路與車站查詢、首末班車與時刻表、換乘路線規劃、票價參考、客流資料、車型資料等資訊服務。下載、安裝或使用本 App，即表示您同意本協議。\n\n2. 資料僅供參考\n本 App 中的時刻表、首末班車、票價、客流、營運資訊等均整理自公開資訊，僅供出行參考，不構成營運承諾。實際營運安排（包括臨時調整、停運與票價）以各城市軌道交通營運方的官方發布為準。因資料誤差或營運調整造成的行程延誤等損失，本 App 不承擔責任。\n\n3. 使用規範\n請勿以任何方式干擾本 App 的正常運行，包括批量抓取資料、繞過限制、傳播誤導性資訊；請勿將本 App 的資料用於違法用途，或冒充官方發布。\n\n4. 服務變更\n本 App 的功能與資料可能隨版本更新而調整、增加或停止，重要變更會在新版 App 的更新說明中公布。\n\n5. 非官方說明\n本 App 為個人開發的非官方工具，與各城市軌道交通營運方無隸屬關係。線路徽章、站名等標識歸其權利方所有，詳見「版權說明」。\n\n6. 協議更新\n本協議如有更新，會在新版 App 中公布；繼續使用即表示接受更新後的協議。', '城轨通 User Agreement\n\nUpdated: December 4, 2026\n\n1. About the service\n城轨通 is a free urban rail transit information tool. It provides line and station lookup, first/last trains and timetables, transfer route planning, fare references, ridership data, and rolling-stock information. By downloading, installing, or using this app, you agree to this agreement.\n\n2. Information only\nTimetables, first/last trains, fares, ridership, and service information in this app are compiled from public information and are provided for reference only. They are not a service commitment. Actual operations (including temporary adjustments, suspensions, and fares) are subject to the official announcements of each city\'s rail transit operator. This app is not liable for losses such as trip delays caused by data errors or service changes.\n\n3. Acceptable use\nDo not interfere with the normal operation of this app in any way, including bulk scraping, bypassing restrictions, or spreading misleading information. Do not use this app\'s data for unlawful purposes or present it as an official release.\n\n4. Service changes\nFeatures and data may be adjusted, added, or discontinued with app updates. Major changes will be announced in the release notes of new versions.\n\n5. Unofficial app\nThis app is an unofficial tool developed by an individual and is not affiliated with any city\'s rail transit operator. Line badges, station names, and other marks belong to their respective owners; see the Copyright notice.\n\n6. Updates to this agreement\nUpdates to this agreement will be published in new app versions. Continued use means you accept the updated agreement.'],
   'more.sdkList': ['第三方 SDK 与服务清单', '第三方 SDK 與服務清單', 'Third-Party SDKs & Services'],
@@ -4076,13 +4081,13 @@ var I18N = {
   'copyright.body': ['城轨通版权说明\n\n更新日期：2026年12月4日\n\n1. 非官方工具\n本 App 为个人开发的非官方信息查询工具，与各城市轨道交通运营方无隶属或授权关系。\n\n2. 标识与名称\n线路徽章、线路名称、车站名称等为各运营方的标识与名称，本 App 仅用于信息展示与查询识别，不主张任何权利。\n\n3. 车站结构图\n车站结构图来自运营方公开渠道（如京港地铁）与网络平台公开图片，仅供查询参考。如权利方认为展示不当，请联系开发者删除。\n\n4. 线路图\n线路图为基于公开线路信息绘制的示意图，仅供出行参考。\n\n5. 字体与图标\n界面文字使用系统字体。App 图标与部分界面图标为开发者自制或经授权使用。\n\n6. 本 App 内容\n本 App 的程序与原创内容版权归开发者所有，未经许可不得复制、分发或用于商业用途。', '城軌通版權說明\n\n更新日期：2026年12月4日\n\n1. 非官方工具\n本 App 為個人開發的非官方資訊查詢工具，與各城市軌道交通營運方無隸屬或授權關係。\n\n2. 標識與名稱\n線路徽章、線路名稱、車站名稱等為各營運方的標識與名稱，本 App 僅用於資訊展示與查詢識別，不主張任何權利。\n\n3. 車站結構圖\n車站結構圖來自營運方公開渠道（如京港地鐵）與網絡平台公開圖片，僅供查詢參考。如權利方認為展示不當，請聯繫開發者刪除。\n\n4. 線路圖\n線路圖為基於公開線路資訊繪製的示意圖，僅供出行參考。\n\n5. 字體與圖標\n介面文字使用系統字體。App 圖標與部分介面圖標為開發者自製或經授權使用。\n\n6. 本 App 內容\n本 App 的程式與原創內容版權歸開發者所有，未經許可不得複製、分發或用於商業用途。', '城轨通 Copyright Notice\n\nUpdated: December 4, 2026\n\n1. Unofficial app\nThis app is an unofficial information tool developed by an individual. It is not affiliated with or endorsed by any city\'s rail transit operator.\n\n2. Marks and names\nLine badges, line names, station names, and similar marks belong to their respective operators. They are used in this app only for information display and identification; no rights are claimed.\n\n3. Station diagrams\nStation structure diagrams come from operators\' public channels (such as MTR Beijing) and publicly posted images on online platforms, and are shown for reference only. Rights holders who object to any display may contact the developer for removal.\n\n4. Line maps\nLine maps are schematic diagrams drawn from publicly available line information and are for travel reference only.\n\n5. Fonts and icons\nInterface text uses system fonts. The app icon and some interface icons are the developer\'s own work or used with permission.\n\n6. This app\'s content\nThe program and original content of this app are copyrighted by the developer. They may not be copied, distributed, or used commercially without permission.'],
   'privacy.consent.agree': ['同意并继续', '同意並繼續', 'Agree & Continue'],
   'privacy.consent.disagree': ['不同意', '不同意', 'Disagree'],
-  'privacy.consent.exitHint': ['不同意将无法使用城轨通，您可以退出 App。', '不同意將無法使用城軌通，您可以退出 App。', 'If you disagree, you cannot use 城轨通. You may quit the app.'],
+  'privacy.consent.exitHint': ['不同意将无法使用城轨通，您可以退出 App。', '不同意將無法使用城軌通，您可以退出 App。', 'If you don’t agree, you won’t be able to use 城轨通. You can quit the app.'],
   'privacy.perm.title': ['权限', '權限', 'Permissions'],
-  'privacy.perm.locDesc': ['用于附近车站和最近车站查询，位置只在本机计算。', '用於附近車站和最近車站查詢，位置只在本機計算。', 'For nearby stations. Computed on-device only.'],
+  'privacy.perm.locDesc': ['用于附近车站和最近车站查询，位置只在本机计算。', '用於附近車站和最近車站查詢，位置只在本機計算。', 'Used to find nearby stations and the closest station. Your location is processed only on this device.'],
   'privacy.perm.notif': ['通知', '通知', 'Notifications'],
-  'privacy.perm.notifDesc': ['用于末班车和行程到达提醒，本地通知，不经过服务器。', '用於末班車和行程到達提醒，本地通知，不經過伺服器。', 'For last-train and arrival reminders. Local only, no server.'],
-  'privacy.perm.enable': ['开启', '開啟', 'Enable'],
-  'privacy.perm.later': ['稍后再说', '稍後再說', 'Later'],
+  'privacy.perm.notifDesc': ['用于末班车和行程到达提醒，本地通知，不经过服务器。', '用於末班車和行程到達提醒，本地通知，不經過伺服器。', 'Used for last-train and arrival reminders. Notifications are created on this device — no server is involved.'],
+  'privacy.perm.enable': ['开启', '開啟', 'Turn On'],
+  'privacy.perm.later': ['稍后再说', '稍後再說', 'Not Now'],
   'privacy.perm.done': ['完成', '完成', 'Done'],
   'more.reserved': ['预留检索', '預留檢索', 'Reserved Structures'],
   'rsv.searchPh': ['搜索车站、预留线路或状态', '搜尋車站、預留路線或狀態', 'Search station, reserved line or status'],
@@ -5613,12 +5618,13 @@ function titlePy(py) {
 						relSel: -1,
 						verFull: false,
 						releaseNotes: [
-							{ v: '1.1.0 (26A21)', date: '2026-12-06', lines: [
+							{ v: '1.0.0 (26A21)', date: '2026-12-06', lines: [
 								['备忘录结果页整理：备忘录结果页去掉底部的箭头钮，换乘图标改成小灰块，编辑页可以从左边缘右滑返回画廊', '備忘錄結果頁整理：備忘錄結果頁去掉底部的箭頭鈕，換乘圖標改成小灰塊，編輯頁可以從左邊緣右滑返回畫廊', 'Notes result page tidied: the Notes result page drops its bottom arrow button, the transfer icon becomes a small grey block, and the editor can now swipe back from the left edge'],
-								['地图点加黑边：真实地图和线路图的车站点、路线标记圆点都加了黑色边框，在浅色底图上更明显；真实地图的两个取消钮合并成一个', '地圖點加黑邊：真實地圖和線路圖的車站點、路線標記圓點都加了黑色邊框，在淺色底圖上更明顯；真實地圖的兩個取消鈕合併成一個', 'Black-edged map dots: station dots and route-marking dots on the real map and line map now have black borders so they stand out on light maps; the real map's two Cancel buttons are merged into one'],
+								['地图点加黑边：真实地图和线路图的车站点、路线标记圆点都加了黑色边框，在浅色底图上更明显；真实地图的两个取消钮合并成一个', '地圖點加黑邊：真實地圖和線路圖的車站點、路線標記圓點都加了黑色邊框，在淺色底圖上更明顯；真實地圖的兩個取消鈕合併成一個', 'Black-edged map dots: station dots and route-marking dots on the real map and line map now have black borders so they stand out on light maps; the real map’s two Cancel buttons are merged into one'],
 								['乘车页取消不再跳：点搜索和取消时按钮行钉死不动，结果显隐不再带动整页滑动', '乘車頁取消不再跳：點搜索和取消時按鈕行釘死不動，結果顯隱不再帶動整頁滑動', 'Cancel no longer jumps on the Ride page: the button row is pinned in place, so showing or hiding results no longer shifts the whole page'],
 								['线路图提示与配线图标记：没下载线路图的城市提示文字不再被遮罩盖住；配线图上的路线标记改成贴着轨道轮廓走', '線路圖提示與配線圖標記：沒下載線路圖的城市提示文字不再被遮罩蓋住；配線圖上的路線標記改成貼著軌道輪廓走', 'Map prompt and track-map marking: the not-downloaded prompt is no longer hidden under the loading overlay, and route marking on the track map now follows the track outline'],
 								['新增城市图包补齐：香港、徐州、厦门等 12 座新城市的线路图可以正常下载了；大连线路图的 logo 补回', '新增城市圖包補齊：香港、徐州、廈門等 12 座新城市的線路圖可以正常下載了；大連線路圖的 logo 補回', 'New-city map packs completed: the 12 new cities including Hong Kong, Xuzhou and Xiamen can now download their line maps, and the Dalian map logo is restored'],
+								['关于页改版：关于页面按微信版式重做（图标居中、Version 行、底部协议与版权行）；首次打开权限页英文按系统标准说法重译', '關於頁改版：關於頁面按微信版式重做（圖標居中、Version 行、底部協議與版權行）；首次打開權限頁英文按系統標準說法重譯', 'About page redesigned: the About page now follows WeChat’s layout (centered icon, Version row, agreement links and copyright line at the bottom); the first-launch Permissions page English is rewritten in standard system wording'],
 							] },
 							{ v: '1.1.0 (26A20)', date: '2026-12-06', lines: [
 								['备忘录运营时间：备忘录规划路线时按运营时间走，不在运营时间内显示不在运营时间，不再硬算出凌晨出发的路线', '備忘錄運營時間：備忘錄規劃路線時按運營時間走，不在運營時間內顯示不在運營時間，不再硬算出凌晨出發的路線', 'Notes respect operating hours: Notes route planning now follows operating hours — outside them it says so instead of inventing a 1 a.m. departure'],
@@ -6372,14 +6378,15 @@ function titlePy(py) {
 					// switch; the name is kept for its existing callers.
 					switchCityKeepSettings(c) { this.switchCity(c); },
 					onCityRowTap(key) {
-						// Beijing row expands to its two map types instead
-						// of switching; other cities switch at once.
-						if (key === 'bj') { this.bjMapExpanded = !this.bjMapExpanded; return; }
+						// Every row switches at once (Beijing included;
+						// its map-type choice lives on the map page).
 						// 26E126 J: not downloaded yet — download first,
 						// then switch (never a dead end). The sub-page
 						// hides at once; the switch lands when the map
 						// arrives (or the row retries on failure).
-						if (this.mapState[key] !== 'ready') {
+						// Beijing's track map is bundled, so it always
+						// switches straight away.
+						if (key !== 'bj' && this.mapState[key] !== 'ready') {
 							this.bjMapExpanded = false;
 							// 26G136: close on a clean element (see
 							// goBack) — a drag still engaged when

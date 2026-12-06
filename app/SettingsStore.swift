@@ -606,6 +606,18 @@ final class SettingsStore: ObservableObject {
         bridge?.settingsOpenExternal(URL(string: "https://github.com/Andy-transport/Subway-Tools")!, fallback: nil)
     }
 
+    /// About page 投诉 row: no in-app feedback channel exists, so
+    /// complaints/feedback go to the repo's GitHub Issues.
+    func openIssues() {
+        bridge?.settingsOpenExternal(URL(string: "https://github.com/Andy-transport/Subway-Tools/issues")!, fallback: nil)
+    }
+
+    /// About page 版本更新 row: there is no in-app update check;
+    /// new builds are published as GitHub Releases.
+    func openReleases() {
+        bridge?.settingsOpenExternal(URL(string: "https://github.com/Andy-transport/Subway-Tools/releases")!, fallback: nil)
+    }
+
     func openDouyin(userID: String) {
         // Same mechanism as the web (template.html openDouyin*): try the
         // Douyin app scheme, fall back to the web search page.

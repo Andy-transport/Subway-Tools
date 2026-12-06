@@ -7716,6 +7716,13 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         // (the web closes the panel in the same setTab pass and its
         // next structFrame post reports panel: false).
         if key != "more" { hideStructChrome() }
+        // 26A21: the map-tab state overlay （是/否 prompt buttons +
+        // loading spinner) belongs to the map tab only. The native
+        // tabs skip the web's setTab, so the web never posts 'none'
+        // on the way out — hide it here or the glass 是/否 buttons
+        // leak onto the 乘车 page. The web re-posts the prompt on
+        // the next map-tab entry (setTab('map') → updated()).
+        if key != "map" { hideMapStateOverlay() }
         // Native Settings tab (26H08 sync): the Settings page is
         // SwiftUI now — the web's #moreSheet is never shown, so the
         // web's setTab('more') is skipped (its tab stays on the
@@ -8228,7 +8235,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
             // The native Siri-page switch only exists on the
             // Settings tab (26C101).
             if tab != "more" { hideNearbySmartSwitch(); hideCellularSwitch(); hideWifiSwitch() }
-            if tab != "map" { hideMapCard() }
+            if tab != "map" { hideMapCard(); hideMapStateOverlay() }
         } else if message.name == "mapJumpMode" {
             // 26F132: detail→map jump mode on/off (exit button).
             if let dict = message.body as? [String: Any] {
@@ -8791,12 +8798,18 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
             setWebTab(index: 0)
             let from = q("from") ?? ""
             let to = q("to") ?? ""
+            // 规划途径车站 (2026-12-06): optional via chain
+            // (station names joined by →, the Notes chain
+            // separator). Only the native store plans vias; the
+            // web fallback below stays point-to-point.
+            let vias = (q("via") ?? "").split(separator: "→")
+                .map(String.init).filter { !$0.isEmpty }
             // Native Transfer page (26H08): drive the native store
             // (setNativeQuery semantics + resolve + search when
             // both ends resolve; unresolvable names stay in the
             // fields for the suggestion lists).
             if let store = transferStore {
-                store.applyDeepLinkRoute(from: from, to: to)
+                store.applyDeepLinkRoute(from: from, to: to, vias: vias)
                 return
             }
             if !from.isEmpty {
