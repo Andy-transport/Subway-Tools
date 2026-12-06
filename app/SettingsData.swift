@@ -138,8 +138,15 @@ enum SettingsData {
     struct ReleaseNote { let version: String; let date: String; let lines: [[String]] }
     /// Test-line release notes, verbatim from web/template.html (26H train).
     static let releaseNotes: [ReleaseNote] = [
+        ReleaseNote(version: "1.0.0 (26A27)", date: "2026-12-06", lines: [
+            ["徽章溢出修复：乘车页出发到达栏的线路徽章换行高度算对了，第三个徽章不再溢出卡片压到搜索按钮上", "徽章溢出修復：乘車頁出發到達欄的線路徽章換行高度算對了，第三個徽章不再溢出卡片壓到搜索按鈕上", "Badge overflow fixed: line badges in the from/to fields now wrap with the right height, so the third badge no longer spills out of the card onto the Search button"],
+            ["3D 按钮不重叠：路线详情的 3D 按钮挪到卡片第一行右端，不再压住中国铁路按钮", "3D 按鈕不重疊：路線詳情的 3D 按鈕挪到卡片第一行右端，不再壓住中國鐵路按鈕", "3D button no longer overlaps: the 3D button on route details moves to the right end of the card first row and no longer covers the China Railway button"],
+            ["集结点可打开：集结点按钮点了没反应修好了，点开就能选两个人的出发站", "集結點可打開：集結點按鈕點了沒反應修好了，點開就能選兩個人的出發站", "Meeting Point opens again: the Meeting Point button now responds and opens the picker for both starting stations"],
+            ["设计工具补齐：设计工具卡片图标补齐不再是问号，墙面标志设计器开放，能离线打开使用", "設計工具補齊：設計工具卡片圖標補齊不再是問號，牆面標誌設計器開放，能離線打開使用", "Design tools completed: the design-tool card icons are filled in instead of question marks, and the Wall Sign Designer is open and works offline"],
+            ["规划图改名建设图：规划线网图和规划图统一改叫建设图", "規劃圖改名建設圖：規劃線網圖和規劃圖統一改叫建設圖", "Planning map renamed: the planning network map is now called the Construction Map"],
+        ]),
         ReleaseNote(version: "1.0.0 (26A26)", date: "2026-12-06", lines: [
-            ["规划图可拖动缩放：规划线网图修好了，现在能拖动和缩放，不再卡住", "規劃圖可拖動縮放：規劃線網圖修好了，現在能拖動和縮放，不再卡住", "Planning map fixed: the planning network map can now be panned and zoomed instead of freezing"],
+            ["建设图可拖动缩放：建设图修好了，现在能拖动和缩放，不再卡住", "建設圖可拖動縮放：建設圖修好了，現在能拖動和縮放，不再卡住", "Construction map fixed: the construction map can now be panned and zoomed instead of freezing"],
             ["联系我们图标：联系我们图标重新抠图，背景干净了", "聯繫我們圖標：聯繫我們圖標重新摳圖，背景乾淨了", "Contact icon: the Contact Us icon is re-cut with a clean background"],
         ]),
         ReleaseNote(version: "1.0.0 (26A25)", date: "2026-12-06", lines: [

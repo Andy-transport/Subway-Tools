@@ -1186,7 +1186,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         "tab.linediagram": ["车站通长", "車站通長", "Line Diagram"],
         "map.type.line": ["线路图", "線路圖", "Line Map"],
         "map.type.track": ["配线图", "配線圖", "Track Layout"],
-        "map.type.plan": ["规划图", "規劃圖", "Planned Map"],
+        "map.type.plan": ["建设图", "建設圖", "Construction Map"],
         "map.type.geo": ["地图", "地圖", "Map"],
         "tab.timetable": ["时刻表", "時刻表", "Timetable"],
         "tab.structure": ["结构", "結構", "Structure"],

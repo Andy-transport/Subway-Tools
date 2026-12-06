@@ -1312,6 +1312,12 @@ struct TransferHomeView: View {
     // "页面会弹一下").
     @State private var fieldsCardHeight: CGFloat = 0
     @State private var suggestContentHeight: CGFloat = 0
+    // Measured width of each field's name+badge column. The badge
+    // flow layout is pinned to exactly this width (see fieldRow)
+    // so its measured height can never disagree with the rows it
+    // places (2026-12-06 badge-overflow root cause, third report).
+    @State private var fromBadgeColumnWidth: CGFloat = 0
+    @State private var toBadgeColumnWidth: CGFloat = 0
 
     var body: some View {
         // Fixed top block + scrolling results (user 2026-12-06
@@ -1330,6 +1336,13 @@ struct TransferHomeView: View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 12) {
                 header
+                    // City-picker destination on its own entry
+                    // view (see the note at detailOpen below:
+                    // one isPresented destination per source
+                    // view, or only the first one pushes).
+                    .navigationDestination(isPresented: $store.cityPickerOpen) {
+                        TransferCityPickerView()
+                    }
                 // zIndex: the suggestion panel overlays BELOW the
                 // fields card, over the search/actions/meeting
                 // rows. Later VStack siblings draw on top by
@@ -1343,6 +1356,12 @@ struct TransferHomeView: View {
                 searchButton
                 actionsRow
                 meetingEntryRow
+                    // Meeting destination on its own entry
+                    // view (same one-per-source-view rule as
+                    // the city picker above).
+                    .navigationDestination(isPresented: $store.meetingOpen) {
+                        MeetingPointView()
+                    }
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
@@ -1373,12 +1392,13 @@ struct TransferHomeView: View {
         .navigationDestination(isPresented: $store.detailOpen) {
             RouteDetailView()
         }
-        .navigationDestination(isPresented: $store.cityPickerOpen) {
-            TransferCityPickerView()
-        }
-        .navigationDestination(isPresented: $store.meetingOpen) {
-            MeetingPointView()
-        }
+        // The city-picker and meeting destinations live on
+        // their own entry views (header / meetingEntryRow),
+        // NOT stacked here: SwiftUI honours only one
+        // isPresented destination per source view, so with
+        // all three on this root VStack only detailOpen (the
+        // first) pushed and the meeting button looked dead
+        // (user 2026-12-06 "集结点点击没反应").
         .alert(item: $store.fastNote) { item in
             Alert(
                 title: Text("\(item.station) · \(store.t("tr.fastTag"))"),
@@ -1568,7 +1588,32 @@ struct TransferHomeView: View {
                 // still grow the card by that one row.
                 Group {
                     if let st = station, let e = store.engine {
-                        MapBadgeFlowLayout(spacing: 6) {
+                        // Deterministic width pin (2026-12-06, third
+                        // overflow report — 西直门 13号线 over the
+                        // search button). Root cause: the flow
+                        // layout packs rows at whatever width it is
+                        // PROPOSED in sizeThatFits, but places them
+                        // at bounds.width. Inside this HStack the
+                        // column is first measured at an unspecified
+                        // width (all badges = one row), and that
+                        // one-row height is what the card kept —
+                        // while placement at the real column width
+                        // wrapped to two rows and drew the second
+                        // row below the card. The two earlier fixes
+                        // could not close that gap: frame(maxWidth:)
+                        // does not stop the unspecified-width ideal
+                        // pass, and fixedSize(vertical:) locks in
+                        // the ideal height measured at that same
+                        // unspecified width. Pinning the layout to
+                        // the column's measured allocated width
+                        // (background GeometryReader below, same
+                        // pattern as fieldsCardHeight) makes the
+                        // measure width and the placement width
+                        // identical by construction, so the reported
+                        // height always matches the placed rows.
+                        // Until the first measurement lands (width
+                        // 0), fall back to filling the column.
+                        let badgeFlow = MapBadgeFlowLayout(spacing: 6) {
                             ForEach(e.stationLines(st.n), id: \.key) { ln in
                                 Button {
                                     store.fieldBadgeTapped(which, key: ln.key)
@@ -1579,18 +1624,12 @@ struct TransferHomeView: View {
                                 .buttonStyle(.plain)
                             }
                         }
-                        // Finite width proposal so wrapped badge rows
-                        // count into the card height (2026-12-06: the
-                        // wrapped 大兴机场线 badge drew outside the
-                        // card onto the search button).
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        // Still overflowed on device (2026-12-06
-                        // evening, 东直门 首都机场线）: force the
-                        // ideal height for the proposed width so
-                        // the stack's first (unspecified-width)
-                        // measure pass cannot lock in a one-row
-                        // height while placement wraps to two.
-                        .fixedSize(horizontal: false, vertical: true)
+                        let columnWidth = isFrom ? fromBadgeColumnWidth : toBadgeColumnWidth
+                        if columnWidth > 0 {
+                            badgeFlow.frame(width: columnWidth, alignment: .leading)
+                        } else {
+                            badgeFlow.frame(maxWidth: .infinity, alignment: .leading)
+                        }
                     }
                 }
                 .frame(minHeight: 32, alignment: .topLeading)
@@ -1603,8 +1642,21 @@ struct TransferHomeView: View {
             // and the second row — 首都机场线 at 东直门 — drew
             // outside the card onto the search button). The
             // Spacer below still keeps its 44pt minimum for the
-            // swap button clearance.
+            // swap button clearance. The background reader feeds
+            // the measured width back as the badge layout's
+            // pinned width (see above).
             .frame(maxWidth: .infinity, alignment: .leading)
+            .background(GeometryReader { g in
+                Color.clear
+                    .onAppear {
+                        if isFrom { fromBadgeColumnWidth = g.size.width }
+                        else { toBadgeColumnWidth = g.size.width }
+                    }
+                    .onChange(of: g.size.width) { w in
+                        if isFrom { fromBadgeColumnWidth = w }
+                        else { toBadgeColumnWidth = w }
+                    }
+            })
             Spacer(minLength: 44)
         }
         .padding(.horizontal, 14)
@@ -2463,16 +2515,51 @@ struct RouteDetailView: View {
     // Summary card (web .trd-summary).
     private func summary(_ r: RouteOption, _ e: TransferEngine) -> some View {
         let structStations = e.routeStructStations(r)
-        // The struct (cube) button overlays the card's right edge
-        // vertically centred (user 2026-12-02: 作成圆形放到右侧中央）.
-        return ZStack(alignment: .trailing) {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(summaryTimeText(r, e))
-                        .font(.headline)
-                    Text(store.t("tr.minutes", ["n": String(summaryMinutes(r, e))]))
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
+        // The struct (cube) button sits inline at the right end
+        // of the card's first row. It used to overlay the card's
+        // right edge vertically centred (user 2026-12-02:
+        // 作成圆形放到右侧中央）, but the centred overlay landed
+        // on the transit-app jump row below — only the badge
+        // chain reserved space for it, so the last jump button
+        // （中国铁路） slid under the glass circle (user
+        // 2026-12-06). Inline in the time row it can never
+        // overlap anything.
+        return VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .center, spacing: 6) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(summaryTimeText(r, e))
+                            .font(.headline)
+                        Text(store.t("tr.minutes", ["n": String(summaryMinutes(r, e))]))
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                    }
+                    Spacer()
+                    if settings.showRouteStructButton && !structStations.isEmpty {
+                        Button {
+                            if structStations.count == 1 {
+                                store.bridge?.transferOpenStruct(structStations[0])
+                            } else {
+                                structPickerShown = true
+                            }
+                        } label: {
+                            structIcon
+                                .frame(width: 30, height: 30)
+                        }
+                        // Circular glass button, 40pt like the
+                        // back/walk buttons (user 2026-12-02:
+                        // 作成圆形）.
+                        .modifier(NativeGlassCircleButtonStyle())
+                        .frame(width: 40, height: 40)
+                        .contentShape(Rectangle())
+                        .confirmationDialog(store.t("struct.view"), isPresented: $structPickerShown, titleVisibility: .visible) {
+                            ForEach(structStations, id: \.self) { name in
+                                Button(name) {
+                                    store.bridge?.transferOpenStruct(name)
+                                }
+                            }
+                            Button(store.t("search.cancel"), role: .cancel) {}
+                        }
+                    }
                 }
                 if !store.latestBoarding.isEmpty {
                     Text(store.latestBoarding)
@@ -2488,13 +2575,7 @@ struct RouteDetailView: View {
                         .font(.caption.weight(.semibold))
                         .foregroundColor(.orange)
                 }
-                // Keep the badge chain clear of the centred struct
-                // button column (40pt button + 8pt inset) so a long
-                // chain wraps before sliding under the glass button.
-                // No reservation while the button is switched off
-                // in Settings （路线详情显示结构图按钮）.
                 RouteChainView(route: r)
-                    .padding(.trailing, structStations.isEmpty || !settings.showRouteStructButton ? 0 : 48)
                 HStack(spacing: 8) {
                     if r.isEarly { badgePill(store.t("tr.badge.early"), bg: Color(red: 0xFD / 255, green: 0xE8 / 255, blue: 0xE8 / 255), fg: Color(red: 0xDD / 255, green: 0x33 / 255, blue: 0x33 / 255)) }
                     if r.isShortest { badgePill(store.t("tr.badge.few"), bg: Color(red: 0xE3 / 255, green: 0xF2 / 255, blue: 0xFD / 255), fg: Color(red: 0x19 / 255, green: 0x76 / 255, blue: 0xD2 / 255)) }
@@ -2623,34 +2704,6 @@ struct RouteDetailView: View {
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
             .modifier(TransferSolidCard())
-
-            if settings.showRouteStructButton && !structStations.isEmpty {
-                Button {
-                    if structStations.count == 1 {
-                        store.bridge?.transferOpenStruct(structStations[0])
-                    } else {
-                        structPickerShown = true
-                    }
-                } label: {
-                    structIcon
-                        .frame(width: 30, height: 30)
-                }
-                // Circular glass button, 40pt like the back/walk
-                // buttons (user 2026-12-02: 作成圆形）.
-                .modifier(NativeGlassCircleButtonStyle())
-                .frame(width: 40, height: 40)
-                .contentShape(Rectangle())
-                .padding(8)
-                .confirmationDialog(store.t("struct.view"), isPresented: $structPickerShown, titleVisibility: .visible) {
-                    ForEach(structStations, id: \.self) { name in
-                        Button(name) {
-                            store.bridge?.transferOpenStruct(name)
-                        }
-                    }
-                    Button(store.t("search.cancel"), role: .cancel) {}
-                }
-            }
-        }
     }
 
     private var structIcon: some View {
