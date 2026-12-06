@@ -951,6 +951,7 @@ struct StationsStationDetailView: View {
         }
     }
 
+    @ViewBuilder
     private var reservedSection: some View {
         if store.city == "bj" {
             let entries = ReservedStore.seedEntries.filter { $0.station == station }
