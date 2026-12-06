@@ -567,7 +567,7 @@ enum SubwayTimetable {
     /// has no Han characters or transliteration fails.
     static func pinyinForms(_ s: String) -> (py: String, ini: String)? {
         guard s.range(of: "\\p{Han}", options: .regularExpression) != nil,
-              let latin = s.applyingTransform(.mandarinLatin, reverse: false) else { return nil }
+              let latin = s.applyingTransform(StringTransform(rawValue: "Mandarin-Latin"), reverse: false) else { return nil }
         let plain = latin.applyingTransform(.stripDiacritics, reverse: false) ?? latin
         let syllables = plain.lowercased()
             .components(separatedBy: CharacterSet.whitespacesAndNewlines)
@@ -2068,8 +2068,8 @@ struct PlanViaRouteIntent: AppIntent {
     @Parameter(title: "出发站", requestValueDialog: "从哪个站出发？")
     var from: StationEntity
 
-    @Parameter(title: "途径站", requestValueDialog: "途径哪个站？可以连着说多个")
-    var vias: [StationEntity] = []
+    @Parameter(title: "途径站", default: [], requestValueDialog: "途径哪个站？可以连着说多个")
+    var vias: [StationEntity]
 
     // Loop slot for the one-by-one via questions. Not in the
     // parameter summary, so it stays out of the Shortcuts
