@@ -177,6 +177,7 @@ extension TransferEngine {
             var last: Bool
             var short: Bool = false   // 区间车 (full-table data only)
             var terminus: String? = nil  // 区间车终点站 (when known)
+            var express: Bool = false // 直达车 (Shanghai Line 16 express16)
         }
         var kind: Kind
         var first: String = ""
@@ -336,12 +337,48 @@ extension TransferEngine {
         return FullNext(kind: .run, deps: Array(upcoming))
     }
 
+    /// Shanghai Fri/Sat extended last train for one direction
+    /// (sh-headway.json lastExt), when the service day of
+    /// `now` (04:00 rule) is Friday or Saturday. Nil otherwise
+    /// — callers keep the standard Sun–Thu last from sh.json.
+    func shExtLast(line: String, station: String, dir: String, now: Date) -> String? {
+        guard data.city == "sh" else { return nil }
+        let cal = Calendar.current
+        let hour = cal.component(.hour, from: now)
+        let svcDate = hour < 4
+            ? (cal.date(byAdding: .day, value: -1, to: now) ?? now) : now
+        let wd = cal.component(.weekday, from: svcDate)   // 1=Sun ... 7=Sat
+        guard wd == 6 || wd == 7 else { return nil }
+        return data.shLastExt[line]?[station]?[dir]
+    }
+
+    /// The direction entry with its last train replaced by the
+    /// Fri/Sat extended last where one applies (Shanghai
+    /// lastExt); unchanged otherwise. Display, operating
+    /// badge and next-train estimates all read through this,
+    /// so a Fri/Sat night no longer "closes" ~1.5 h early.
+    /// The extended last only wins when it is actually later
+    /// (service-day minutes) than the standard one.
+    func effectiveDir(_ d: TimetableDir, line: String, station: String,
+                      now: Date) -> TimetableDir {
+        guard let ext = shExtLast(line: line, station: station, dir: d.dir, now: now),
+              let extM = toMin(ext) else { return d }
+        if let std = d.last, let stdM = toMin(std) {
+            func svc(_ m: Int) -> Int { m < 240 ? m + 1440 : m }
+            guard svc(extM) > svc(stdM) else { return d }
+        }
+        var out = d
+        out.last = ext
+        return out
+    }
+
     /// Next trains with station/line context: Beijing
     /// directions with a full table answer from real
     /// departures (est=false, 区间车 flagged); everything else
     /// keeps the grid estimate above.
-    func nextTrains(station: String, line: String, dir d: TimetableDir,
+    func nextTrains(station: String, line: String, dir d0: TimetableDir,
                     now: Date = Date()) -> NextTrainsResult? {
+        let d = effectiveDir(d0, line: line, station: station, now: now)
         if let fn = fullNext(station: station, line: line, dir: d.dir, now: now) {
             switch fn.kind {
             case .before:
@@ -360,11 +397,56 @@ extension TransferEngine {
         // Shanghai: official period headways (sh-headway.json)
         // replace the assumed 6-minute grid; still labelled
         // as estimates.
+        var result: NextTrainsResult?
         if let hw = shHeadwayContext(line: line, station: station,
                                      dir: d.dir, now: now) {
-            return nextTrains(d, now: now, headwayAt: hw)
+            result = nextTrains(d, now: now, headwayAt: hw)
+        } else {
+            result = nextTrains(d, now: now)
         }
-        return nextTrains(d, now: now)
+        // Shanghai Line 16: merge the official express
+        // (direct) departures into the estimate.
+        if line == "16", let r = result, r.kind == .run {
+            return mergeExpress16(r, station: station, dir: d.dir, now: now)
+        }
+        return result
+    }
+
+    /// Merge Line 16's official express (direct) departures
+    /// (sh-headway.json express16) into the headway-grid
+    /// estimate: real times, flagged 直达 (est=false); only
+    /// at stations the expresses stop at — the data simply
+    /// has no entry elsewhere, so non-stop stations never
+    /// see one. The official page lists two unlabeled day
+    /// groups: g1 carries the peak extras (07:30/07:45/
+    /// 12:30/17:20 and the non-stop trains), so g1 is read
+    /// as Mon–Fri service days and g2 (clean hourly) as
+    /// Sat/Sun — flagged for on-device verification against
+    /// the official site, which does not label the groups.
+    private func mergeExpress16(_ r: NextTrainsResult, station: String,
+                                dir: String, now: Date) -> NextTrainsResult {
+        let (weekend, nowSvc) = fullServiceContext(now: now)
+        guard let times = data.shExpress16[weekend ? "g2" : "g1"]?[dir]?[station],
+              !times.isEmpty else { return r }
+        func svc(_ m: Int) -> Int { m < 240 ? m + 1440 : m }
+        var byMinute: [Int: NextTrainsResult.Item] = [:]
+        for it in r.items {
+            guard let m = toMin(it.time) else { continue }
+            byMinute[svc(m)] = it
+        }
+        for ts in times {
+            guard let m0 = toMin(ts) else { continue }
+            let m = svc(m0)
+            guard Double(m) >= nowSvc else { continue }
+            // The real express departure wins over a grid
+            // estimate landing on the same minute.
+            byMinute[m] = NextTrainsResult.Item(
+                time: ts, mins: max(0, Int((Double(m) - nowSvc).rounded(.up))),
+                est: false, last: false, express: true)
+        }
+        var out = r
+        out.items = byMinute.keys.sorted().prefix(3).map { byMinute[$0]! }
+        return out
     }
 
     /// Headway lookup closure for one Shanghai direction:
@@ -406,6 +488,97 @@ extension TransferEngine {
             if let ext = ext, t >= extFrom { return pick(ext, t) }
             return pick(base, t)
         }
+    }
+
+    // MARK: Shanghai short-turn directions + headway table
+
+    /// One short-turn direction row for the station page
+    /// (sh-headway.json shortDirs): the short terminus, its
+    /// first/last at this station, and the fixed 定点班车
+    /// departures where published instead.
+    struct ShShortDirRow {
+        var terminus: String         // raw data key
+        var displayTerminus: String  // B of 定点班车（A→B）, else terminus
+        var isFixed: Bool            // 定点班车
+        var first: String?
+        var last: String?
+        var lastExt: String?         // Fri/Sat extended-operation last
+        var deps: [String] = []
+    }
+
+    /// Short-turn direction rows for one station on one line,
+    /// earliest time first. Empty for non-Shanghai cities and
+    /// stations without short-turn columns.
+    func shShortDirRows(line: String, station: String) -> [ShShortDirRow] {
+        guard data.city == "sh", let byTerm = data.shShortDirs[line] else { return [] }
+        var rows: [ShShortDirRow] = []
+        for (term, byStation) in byTerm {
+            guard let sd = byStation[station] else { continue }
+            var display = term
+            var fixed = false
+            // 定点班车（A→B）: the direction is B.
+            if term.hasPrefix("定点班车（"), let arrow = term.range(of: "→") {
+                var b = String(term[arrow.upperBound...])
+                if b.hasSuffix("）") { b = String(b.dropLast()) }
+                display = b
+                fixed = true
+            }
+            rows.append(ShShortDirRow(terminus: term, displayTerminus: display,
+                                      isFixed: fixed, first: sd.first,
+                                      last: sd.last, lastExt: sd.lastExt,
+                                      deps: sd.deps))
+        }
+        func svc(_ s: String?) -> Int {
+            guard let m = toMin(s) else { return Int.max }
+            return m < 240 ? m + 1440 : m
+        }
+        return rows.sorted {
+            min(svc($0.first), svc($0.last), svc($0.lastExt), svc($0.deps.first))
+                < min(svc($1.first), svc($1.last), svc($1.lastExt), svc($1.deps.first))
+        }
+    }
+
+    /// One station's official headway table for display: the
+    /// period tables of the station's own segment, by day
+    /// set (sh-headway.json lines). Shown verbatim on the
+    /// station page, labelled as official headways — never
+    /// dressed up as a per-train timetable.
+    struct ShHeadwayTable {
+        var segmentFrom: String
+        var segmentTo: String
+        var multiSegment: Bool
+        var daysets: [String]   // ordered subset of wd/fri/we/ext present
+        var periods: [String: [ShHeadwayPeriod]]
+
+        /// The day set in force for `now`'s service day
+        /// (04:00 rule), falling back to the first available.
+        func defaultDayset(now: Date) -> String {
+            let cal = Calendar.current
+            let hour = cal.component(.hour, from: now)
+            let svcDate = hour < 4
+                ? (cal.date(byAdding: .day, value: -1, to: now) ?? now) : now
+            let wd = cal.component(.weekday, from: svcDate)   // 1=Sun ... 7=Sat
+            let want: String
+            if wd == 1 || wd == 7 { want = "we" }
+            else if wd == 6 { want = "fri" }
+            else { want = "wd" }
+            if daysets.contains(want) { return want }
+            if daysets.contains("wd") { return "wd" }
+            return daysets.first ?? "wd"
+        }
+    }
+
+    func shHeadwayTable(line: String, station: String) -> ShHeadwayTable? {
+        guard data.city == "sh", let hl = data.shHeadway[line],
+              let segIdx = hl.stationSeg[station],
+              hl.segments.indices.contains(segIdx) else { return nil }
+        let seg = hl.segments[segIdx]
+        let order = ["wd", "fri", "we", "ext"]
+        let daysets = order.filter { !(seg.periods[$0]?.isEmpty ?? true) }
+        guard !daysets.isEmpty else { return nil }
+        return ShHeadwayTable(segmentFrom: seg.from, segmentTo: seg.to,
+                              multiSegment: hl.segments.count > 1,
+                              daysets: daysets, periods: seg.periods)
     }
 
     /// One direction's full-day table for display: departures
@@ -464,14 +637,25 @@ extension TransferEngine {
         let cal = Calendar.current
         var best: (dir: String, diff: Int)?
         for ln in stationLines(station) {
-            for d in data.timetable[station]?[ln.key] ?? [] {
+            for d0 in data.timetable[station]?[ln.key] ?? [] {
+                // Fri/Sat extended last where one applies
+                // (Shanghai lastExt).
+                let d = effectiveDir(d0, line: ln.key, station: station, now: now)
                 guard let last = d.last, let mins = toMin(last) else { continue }
                 var comps = cal.dateComponents([.year, .month, .day], from: now)
                 comps.hour = mins / 60
                 comps.minute = mins % 60
                 comps.second = 0
                 guard var date = cal.date(from: comps) else { continue }
-                if mins / 60 < 4 { date = cal.date(byAdding: .day, value: 1, to: date) ?? date }
+                // After-midnight last (<04:00): still ahead
+                // today it belongs to the service day that
+                // started yesterday; once past, it is tonight's
+                // (tomorrow's date). The old rule always added
+                // a day, so the countdown never fired in the
+                // 00:00–04:00 window.
+                if mins / 60 < 4, date <= now {
+                    date = cal.date(byAdding: .day, value: 1, to: date) ?? date
+                }
                 let diff = Int(date.timeIntervalSince(now))
                 if diff <= 0 { continue }
                 if best == nil || diff < best!.diff { best = (d.dir, diff) }

@@ -351,7 +351,7 @@ struct FirstLastTrainView: View {
     private func mediumLineBlock(_ line: WidgetData.LineTimes, dense: Bool) -> some View {
         VStack(alignment: .leading, spacing: dense ? 2 : 4) {
             ForEach(Array(line.dirs.enumerated()), id: \.offset) { idx, d in
-                dirRow(d, colorHex: line.colorHex, compact: true,
+                dirRow(d, lineKey: line.key, colorHex: line.colorHex, compact: true,
                        badge: idx == 0 ? line.name : nil, dense: dense)
             }
         }
@@ -405,11 +405,16 @@ struct FirstLastTrainView: View {
             for d in line.dirs {
                 // Beijing directions with a full-day table use
                 // real departures; the rest keep the grid.
+                // Fri/Sat extended last where one applies
+                // (Shanghai lastExt).
+                let effLast = WidgetData.effectiveLast(city: entry.cityKey, line: line.key,
+                                                       station: entry.stationName, dir: d.dir,
+                                                       standard: d.last, at: entry.date)
                 let est = WidgetData.fullNextEstimate(city: entry.cityKey,
                                                       station: entry.stationName,
                                                       line: line.key, dir: d.dir,
                                                       at: entry.date)
-                    ?? nextTrainEstimate(first: d.first, last: d.last, at: entry.date,
+                    ?? nextTrainEstimate(first: d.first, last: effLast, at: entry.date,
                                          headwayAt: WidgetData.shHeadwayAt(
                                             city: entry.cityKey, line: line.key,
                                             station: entry.stationName, dir: d.dir,
@@ -436,14 +441,19 @@ struct FirstLastTrainView: View {
                 .background(line.colorHex.isEmpty ? Color.secondary : colorFromHex(line.colorHex))
                 .clipShape(Capsule())
             ForEach(Array(line.dirs.enumerated()), id: \.offset) { _, d in
-                dirRow(d, colorHex: line.colorHex, compact: compact)
+                dirRow(d, lineKey: line.key, colorHex: line.colorHex, compact: compact)
             }
         }
     }
 
-    private func dirRow(_ d: WidgetData.DirEntry, colorHex: String, compact: Bool,
+    private func dirRow(_ d: WidgetData.DirEntry, lineKey: String, colorHex: String, compact: Bool,
                         badge: String? = nil, dense: Bool = false) -> some View {
-        let next = nextKind(first: d.first, last: d.last, at: entry.date)
+        // Fri/Sat extended last where one applies (Shanghai
+        // lastExt), judged at this entry's date.
+        let effLast = WidgetData.effectiveLast(city: entry.cityKey, line: lineKey,
+                                               station: entry.stationName, dir: d.dir,
+                                               standard: d.last, at: entry.date)
+        let next = nextKind(first: d.first, last: effLast, at: entry.date)
         let accent = colorHex.isEmpty ? Color.primary : colorFromHex(colorHex)
         let rowFont: Font = dense ? .caption2 : (compact ? .caption : .subheadline)
         // One font size + weight for every segment in the row —
@@ -474,7 +484,7 @@ struct FirstLastTrainView: View {
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-            Text(WidgetData.t("widget.last", lang: lang) + " " + (d.last ?? "—"))
+            Text(WidgetData.t("widget.last", lang: lang) + " " + (effLast ?? "—"))
                 .font(rowFont)
                 .foregroundColor(next == "last" ? accent : .primary)
                 .monospacedDigit()

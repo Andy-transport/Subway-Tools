@@ -102,6 +102,13 @@ final class TransferStore: ObservableObject {
     @Published var cityPickerOpen: Bool = false {
         didSet { if cityPickerOpen != oldValue { bridge?.transferSetCityPickerOpen(cityPickerOpen) } }
     }
+    // Meeting-point page (user 2026-12-06 "加一个集结点功能"):
+    // pushed from the home entry row; same bridge report as the
+    // city picker so the shell hides the floating tab bar while
+    // it is up (secondary-page rule).
+    @Published var meetingOpen: Bool = false {
+        didSet { if meetingOpen != oldValue { bridge?.transferSetMeetingOpen(meetingOpen) } }
+    }
     @Published var transferFocus: Int = -1
     @Published var editAltFor: Int = -1
     @Published var editMsg: String = ""
@@ -185,6 +192,7 @@ final class TransferStore: ObservableObject {
         routeList = []; routeResult = nil; routeResultIdx = -1; routeError = ""
         detailOpen = false
         cityPickerOpen = false
+        meetingOpen = false
         departTime = nil; routeTab = "rec"
         nearbyList = []; smartList = []; nearbyMsg = ""; nearbyLoading = false; nearbyNote = ""
         userLat = nil; userLng = nil
@@ -1239,6 +1247,7 @@ struct TransferHomeView: View {
                 fieldsCardWithSuggest
                 searchButton
                 actionsRow
+                meetingEntryRow
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
@@ -1271,6 +1280,9 @@ struct TransferHomeView: View {
         }
         .navigationDestination(isPresented: $store.cityPickerOpen) {
             TransferCityPickerView()
+        }
+        .navigationDestination(isPresented: $store.meetingOpen) {
+            MeetingPointView()
         }
         .alert(item: $store.fastNote) { item in
             Alert(
@@ -1707,6 +1719,25 @@ struct TransferHomeView: View {
             }
             .modifier(TransferActionButtonStyle())
         }
+    }
+
+    // 集结点 entry (user 2026-12-06): second actions row, same
+    // glass capsule treatment as the 一卡通/附近/Apple Pay row.
+    private var meetingEntryRow: some View {
+        Button {
+            store.meetingOpen = true
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "person.2.fill")
+                    .font(.system(size: 13))
+                Text(store.t("meet.title"))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 36)
+        }
+        .modifier(TransferActionButtonStyle())
     }
 
     // Scroll content (web .tr-scroll).

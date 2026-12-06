@@ -2196,7 +2196,7 @@ struct SiriView: View {
     /// City engine for the armed-alert line badge (same
     /// NativeCityDataCache load as FlowView); nil until loaded.
     @State private var engine: TransferEngine?
-    private let shortcutIDs = ["openApp", "firstTrain", "lastTrain", "nextTrainArrival", "planRoute",
+    private let shortcutIDs = ["openApp", "firstTrain", "lastTrain", "lastTrainAlert", "nextTrainArrival", "planRoute",
                                "planViaRoute", "nearestStation", "timetable", "lineMap", "diagram"]
     // iCloud shortcut links (user-provided 2026-11-29). Rows listed here open
     // the link in the Shortcuts app; the rest keep the donate/editor flow.
@@ -2206,6 +2206,7 @@ struct SiriView: View {
         "openApp": "https://www.icloud.com/shortcuts/75791ed0b4d3496f864643527cbb98fe",
         "firstTrain": "https://www.icloud.com/shortcuts/44042f220c974388b3e8220d9c18c13f",
         "lastTrain": "https://www.icloud.com/shortcuts/b80d284f6a6a45868b500a2f9c0e1ac4",
+        "lastTrainAlert": "https://www.icloud.com/shortcuts/e38f6c1efb764b23ae0b2c5662590f2f",
         "nextTrainArrival": "https://www.icloud.com/shortcuts/2f53116bd0504aca81122396b94c8350",
         "planRoute": "https://www.icloud.com/shortcuts/14f826c227b849a8bcb20e2369b064f0",
         "timetable": "https://www.icloud.com/shortcuts/6dd132381c5c4a1d8b4d60896b7fd89e",
@@ -2327,7 +2328,7 @@ struct SiriView: View {
 struct SiriHelpView: View {
     @EnvironmentObject var store: SettingsStore
     // Same order as the shortcut list on SiriView.
-    private let shortcutIDs = ["openApp", "firstTrain", "lastTrain", "nextTrainArrival", "planRoute",
+    private let shortcutIDs = ["openApp", "firstTrain", "lastTrain", "lastTrainAlert", "nextTrainArrival", "planRoute",
                                "planViaRoute", "nearestStation", "timetable", "lineMap", "diagram"]
 
     var body: some View {
@@ -2369,6 +2370,9 @@ struct AboutView: View {
     @Environment(\.colorScheme) private var scheme
     @State private var showRateAlert = false
     @State private var showUpdateAlert = false
+    @State private var showQQCopied = false
+    @State private var showXhsCopied = false
+    @State private var showWechatCopied = false
 
     private var appIcon: UIImage? {
         // Loose bundle files (decoded by build.sh from app/icons.json).
@@ -2404,6 +2408,28 @@ struct AboutView: View {
             Button(store.t("native.done"), role: .cancel) {}
         } message: {
             Text(store.t("more.about.rate.msg"))
+        }
+        // 加入QQ群 fallback: QQ not installed / scheme cannot open,
+        // the group number was copied instead (SettingsStore).
+        .alert(store.t("more.about.qq"), isPresented: $showQQCopied) {
+            Button(store.t("native.done"), role: .cancel) {}
+        } message: {
+            Text(store.t("more.about.qq.copied"))
+        }
+        // 小红书 fallback: Xiaohongshu not installed / scheme cannot
+        // open, the ID was copied instead (SettingsStore).
+        .alert(store.t("more.about.xhs"), isPresented: $showXhsCopied) {
+            Button(store.t("native.done"), role: .cancel) {}
+        } message: {
+            Text(store.t("more.about.xhs.copied"))
+        }
+        // 微信公众号： no reliable WeChat scheme for a specific
+        // official account, the WeChat ID was copied instead
+        // (SettingsStore).
+        .alert(store.t("more.about.wechat"), isPresented: $showWechatCopied) {
+            Button(store.t("native.done"), role: .cancel) {}
+        } message: {
+            Text(store.t("more.about.wechat.copied"))
         }
         // 版本更新： there is no in-app update check; the alert shows
         // the current version and links to the GitHub Releases page
@@ -2452,6 +2478,16 @@ struct AboutView: View {
             hairline
             actionRow(store.t("more.repo")) { store.openRepo() }
             actionRow(store.t("more.about.github"), value: "Andy-transport") { store.openRepo() }
+            actionRow(store.t("more.about.qq"), value: "619939041") {
+                if !store.joinQQGroup() { showQQCopied = true }
+            }
+            actionRow(store.t("more.about.xhs"), value: "5950270134") {
+                if !store.openXiaohongshu() { showXhsCopied = true }
+            }
+            actionRow(store.t("more.about.douyinOfficial"), value: "34505309448") { store.openDouyin(userID: "34505309448") }
+            actionRow(store.t("more.about.wechat"), value: "Subway-tools-2026") {
+                if !store.openWeChatOfficial() { showWechatCopied = true }
+            }
             actionRow(store.t("more.about.compile"), value: "351453703") { store.openDouyin(userID: "351453703") }
             actionRow(store.t("more.about.test"), value: "xlcty199") { store.openDouyin(userID: "xlcty199") }
             actionRow(store.t("more.about.debug"), value: "75387112248") { store.openDouyin(userID: "75387112248") }

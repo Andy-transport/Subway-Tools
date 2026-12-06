@@ -1,6 +1,7 @@
 import UIKit
 import SwiftUI
 import MapKit
+import CoreLocation
 import Combine
 
 // MARK: - Native real map page (车站地图 tab -> SwiftUI MapKit)
@@ -100,6 +101,17 @@ func deviceCoordToWGS84(lat: Double, lng: Double) -> (lat: Double, lng: Double) 
 // the user can still find the station whose card is open.
 let realMapPinSpanThreshold: CLLocationDegrees = 0.3
 let realMapLabelSpanThreshold: CLLocationDegrees = 0.16
+
+/// Tap-to-select tolerance for the real map, in metres: the web
+/// line map's mapTapAt accepts the nearest station within
+/// 26 screen px; mirror that here by converting 26 pt of the
+/// visible latitude span to metres, with a 120 m floor so a
+/// deeply zoomed-in tap stays forgiving.
+func realMapTapThresholdMeters(spanLatitudeDelta: CLLocationDegrees,
+                               viewHeight: CGFloat) -> CLLocationDistance {
+    let metersPerPoint = spanLatitudeDelta * 111_320 / max(Double(viewHeight), 1)
+    return max(120, 26 * metersPerPoint)
+}
 
 protocol RealMapBridge: AnyObject {
     var realMapCurrentCity: String { get }
@@ -270,6 +282,36 @@ final class RealMapStore: ObservableObject {
                               colorHex: lines.first?.color ?? "8e8e93",
                               colorHexes: lines.map { $0.color })
         }
+    }
+
+    /// Map-tap selection (user 2026-12-06: 「配线图和地图也要
+    /// 显示这个卡片」): station pins only render once zoomed in
+    /// (span < realMapPinSpanThreshold), so at full-city view
+    /// there was nothing tappable and the station card could
+    /// never open. A tap anywhere on the map now selects the
+    /// nearest station within the screen-space threshold —
+    /// the same nearest-dot rule as the web map's mapTapAt —
+    /// and a tap on empty map (nothing within threshold)
+    /// closes the card, also like the web. Pin/route-dot taps
+    /// keep working unchanged: they sit on their station's
+    /// coordinate, so the nearest station is the same one.
+    /// Coordinates here are display (GCJ-02) on both sides —
+    /// the tap comes from MapKit, the pins are plotted in
+    /// display coords — so the distance is consistent.
+    func selectNearest(to coord: CLLocationCoordinate2D,
+                       thresholdMeters: CLLocationDistance) {
+        let tap = CLLocation(latitude: coord.latitude, longitude: coord.longitude)
+        var bestName: String?
+        var bestDist = CLLocationDistance.greatestFiniteMagnitude
+        for pin in stationPins() {
+            let d = tap.distance(from: CLLocation(latitude: pin.coord.latitude,
+                                                  longitude: pin.coord.longitude))
+            if d < bestDist {
+                bestDist = d
+                bestName = pin.name
+            }
+        }
+        selected = (bestName != nil && bestDist <= thresholdMeters) ? bestName : nil
     }
 
     // MARK: Route trace model
@@ -476,8 +518,20 @@ struct RealMap17View: View {
     /// Station-name labels only when zoomed in enough that they
     /// don't pile up (city-wide view shows dots only).
     @State private var showLabels = false
+    /// Visible latitude span, for the tap-to-select threshold
+    /// (26 pt of screen, like the web map's mapTapAt).
+    @State private var spanLat: CLLocationDegrees = 0.5
 
     var body: some View {
+        // MapReader + tap-to-select (user 2026-12-06: 「配线图
+        // 和地图也要显示这个卡片」): pins are zoom-gated, so
+        // at full-city view a tap on the map itself must select
+        // the nearest station (store.selectNearest); a tap on
+        // empty map closes the card. Pin/route-dot taps below
+        // are unchanged and select the same station (they sit
+        // on its coordinate).
+        GeometryReader { geo in
+        MapReader { proxy in
         Map(position: $position, interactionModes: .all) {
             ForEach(store.linePaths()) { path in
                 MapPolyline(coordinates: path.coords)
@@ -552,10 +606,20 @@ struct RealMap17View: View {
         .onChange(of: store.dataVersion) { _, _ in fitCity() }
         .onMapCameraChange(frequency: .continuous) { context in
             let span = context.region.span.latitudeDelta
+            if span != spanLat { spanLat = span }
             let pins = span < realMapPinSpanThreshold
             if pins != showPins { showPins = pins }
             let show = span < realMapLabelSpanThreshold
             if show != showLabels { showLabels = show }
+        }
+        .onTapGesture { location in
+            if let coord = proxy.convert(location, from: .local) {
+                store.selectNearest(to: coord,
+                                    thresholdMeters: realMapTapThresholdMeters(spanLatitudeDelta: spanLat,
+                                                                               viewHeight: geo.size.height))
+            }
+        }
+        }
         }
     }
 
@@ -580,6 +644,19 @@ struct RealMap16View: UIViewRepresentable {
         // Same as the iOS 17 path: hide Apple's transit POIs so
         // they don't duplicate our station dots/labels.
         map.pointOfInterestFilter = MKPointOfInterestFilter(excluding: [.publicTransport])
+        // Tap-to-select (user 2026-12-06: 「配线图和地图也要
+        // 显示这个卡片」): pins are zoom-gated (hidden at
+        // full-city view, and hidden annotation views can't be
+        // selected), so a tap on the map itself selects the
+        // nearest station — same rule as the iOS 17 path and
+        // the web map's mapTapAt. cancelsTouchesInView stays
+        // false so annotation selection (didSelect) still
+        // fires for visible pins; both paths select the same
+        // station for a pin tap.
+        let tap = UITapGestureRecognizer(target: context.coordinator,
+                                         action: #selector(Coordinator.handleTap(_:)))
+        tap.cancelsTouchesInView = false
+        map.addGestureRecognizer(tap)
         context.coordinator.reload(map, force: true)
         return map
     }
@@ -796,6 +873,18 @@ struct RealMap16View: UIViewRepresentable {
                 store.selected = ann.dot.name
             }
         }
+
+        /// Map tap → nearest station (see makeUIView). The
+        /// threshold mirrors the iOS 17 path: 26 pt of the
+        /// visible span, 120 m floor.
+        @objc func handleTap(_ gesture: UITapGestureRecognizer) {
+            guard let map = gesture.view as? MKMapView else { return }
+            let point = gesture.location(in: map)
+            let coord = map.convert(point, toCoordinateFrom: map)
+            let threshold = realMapTapThresholdMeters(spanLatitudeDelta: map.region.span.latitudeDelta,
+                                                      viewHeight: map.bounds.height)
+            store.selectNearest(to: coord, thresholdMeters: threshold)
+        }
     }
 }
 
@@ -997,6 +1086,15 @@ struct RealMapRouteDotView: View {
 /// reads as a floating surface in both colour schemes.
 struct NativeGlassCardBackground: ViewModifier {
     var cornerRadius: CGFloat = 20
+    // 26A22 (user 2026-12-06 「卡片背景太透，底下线路图透
+    // 出来、文字看不清」): optional readability floor — a
+    // systemBackground fill at this opacity BEHIND the
+    // glass/material (the glass frosts it, same structure
+    // as the map card's UIKit plate, mapCardBaseColor
+    // 0.85). Glass style unchanged, only opacity up.
+    // Default 0 keeps the other cards (Notes, chips)
+    // exactly as before; the station cards pass 0.85.
+    var backingOpacity: Double = 0
 
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
@@ -1004,10 +1102,24 @@ struct NativeGlassCardBackground: ViewModifier {
             // 也用原生液态玻璃优化」): the system's own
             // .regular glassEffect, untinted — no slider tint,
             // no custom blur.
-            content.glassEffect(.regular, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            content
+                .glassEffect(.regular, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+                .background {
+                    if backingOpacity > 0 {
+                        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                            .fill(Color(uiColor: .systemBackground).opacity(backingOpacity))
+                    }
+                }
         } else {
-            content.background(.ultraThinMaterial,
-                               in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            content
+                .background(.ultraThinMaterial,
+                            in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+                .background {
+                    if backingOpacity > 0 {
+                        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                            .fill(Color(uiColor: .systemBackground).opacity(backingOpacity))
+                    }
+                }
         }
     }
 }
@@ -1036,6 +1148,13 @@ struct RealMapStationCard: View {
                 .modifier(NativeGlassCircleButtonStyle())
                 .controlSize(.regular)
             }
+            // 26A22 (user 2026-12-06 前门截图：服务设施展开后
+            // 卡片顶出屏幕、站名挤到状态栏）: badges +
+            // first/last rows + the two info sections scroll
+            // inside CardScrollArea (height-capped); the title
+            // row above (✕) and the endpoint buttons below
+            // stay fixed and always tappable.
+            CardScrollArea {
             let lines = engine.stationLines(name)
             if !lines.isEmpty {
                 MapBadgeFlowLayout(spacing: 6) {
@@ -1045,9 +1164,13 @@ struct RealMapStationCard: View {
                     }
                 }
             }
-            // First/last summary per line & direction.
+            // First/last summary per line & direction (Fri/Sat
+            // extended last applied where one exists —
+            // Shanghai lastExt, same as the station page).
             ForEach(lines, id: \.key) { line in
-                ForEach(engine.data.timetable[name]?[line.key] ?? [], id: \.dir) { dir in
+                ForEach(engine.data.timetable[name]?[line.key] ?? [], id: \.dir) { dir0 in
+                    let dir = engine.effectiveDir(dir0, line: line.key,
+                                                  station: name, now: Date())
                     HStack(spacing: 8) {
                         Text(engine.lineName(line.name, line.key))
                             .font(.caption.weight(.semibold))
@@ -1078,6 +1201,7 @@ struct RealMapStationCard: View {
                                items: store.stationFacilities(name),
                                noDataText: store.t("tt.nodata"))
                 .id(name + "|facilities")
+            }
             HStack(spacing: 10) {
                 cardButton(title: store.t("map.setFrom"),
                            tint: Color(uiColor: .systemBlue)) { onEndpoint(true) }
@@ -1087,7 +1211,7 @@ struct RealMapStationCard: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
-        .modifier(NativeGlassCardBackground(cornerRadius: 20))
+        .modifier(NativeGlassCardBackground(cornerRadius: 20, backingOpacity: 0.85))
         // No custom shadow (26A17): the system glass carries
         // its own depth, like stock iOS 26 floating cards.
     }
@@ -1155,5 +1279,53 @@ struct RealMapInfoSection: View {
                 }
             }
         }
+    }
+}
+
+/// Scrollable middle of the station cards (26A22, user
+/// 2026-12-06 前门截图：服务设施展开后文字满屏、卡片顶出
+/// 屏幕、站名挤到状态栏）. The title row (✕) and the
+/// 设为出发/到达 buttons stay fixed outside this area; the
+/// badges / first-last rows / 出入口・服务设施 sections live
+/// inside it. The height hugs the content while it fits and
+/// stops at ~45% of the screen height, scrolling beyond
+/// that — with the fixed header/footer the card stays well
+/// clear of the status bar on every device. Content height
+/// is measured with a preference key so the area collapses
+/// back when the sections fold or the station changes (a
+/// bare ScrollView is greedy and would pin the card at full
+/// height; ViewThatFits would drop the sections' expanded
+/// state on every branch switch).
+struct CardScrollArea<Content: View>: View {
+    @ViewBuilder var content: Content
+    @State private var contentHeight: CGFloat = 0
+
+    private var cap: CGFloat {
+        UIScreen.main.bounds.height * 0.45
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 8) {
+                content
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                GeometryReader { geo in
+                    Color.clear.preference(key: CardContentHeightKey.self,
+                                           value: geo.size.height)
+                }
+            )
+        }
+        .frame(height: min(contentHeight, cap))
+        .animation(.easeInOut(duration: 0.22), value: contentHeight)
+        .onPreferenceChange(CardContentHeightKey.self) { contentHeight = $0 }
+    }
+}
+
+private struct CardContentHeightKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
     }
 }

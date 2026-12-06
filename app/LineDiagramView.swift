@@ -275,64 +275,72 @@ struct LineDiagramContentView: View {
         }
     }
 
-    // MARK: Vertical diagram (destination at top, origin at bottom)
+    // MARK: Vertical diagram (origin at top, destination at bottom)
 
     private func verticalDiagram(_ line: TransferEngine.TtLineInfo) -> some View {
-        // Display order is the reverse of travel: the destination
-        // sits at the top under the arrowhead, the origin at the
-        // bottom (the supplied signage photo). Start scrolled to
-        // the origin so the user follows the direction of travel.
-        let display = Array(store.travelStations(line).reversed())
+        // Display order follows travel: the origin terminus at
+        // the top, the destination at the bottom, so reading
+        // top-to-bottom matches the selected direction (user
+        // 2026-12-06: 逻辑错误 — the old destination-at-top
+        // signage layout read as the opposite direction's
+        // station order). Start scrolled to the origin.
+        let display = store.travelStations(line)
         return ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: 0) {
-                    // Scroll-offset reporter as a real content
-                    // view at the top of the scroll content
-                    // (not in .overlay): like the ring
-                    // diagram's reporter, an indirect
-                    // GeometryReader does not reliably
-                    // re-report while scrolling, so the Search
-                    // page's header never collapsed on the
-                    // vertical diagram (user 2026-12-05). The
-                    // outer VStack is non-lazy, so this
-                    // reporter always exists; its minY in the
-                    // scroll space is -offset on every scroll.
-                    GeometryReader { g in
-                        Color.clear.preference(
-                            key: LineStationsScrollOffsetKey.self,
-                            value: g.frame(in: .named(LineStationsScrollSpace.name)).minY)
-                    }
-                    .frame(height: 1)
-                    .allowsHitTesting(false)
                     LazyVStack(spacing: 0) {
                         ForEach(Array(display.enumerated()), id: \.offset) { idx, name in
                             stationRow(line: line, name: name,
-                                       isDestination: idx == 0,
-                                       isOrigin: idx == display.count - 1)
+                                       isDestination: idx == display.count - 1,
+                                       isOrigin: idx == 0)
                                 .id(name)
                         }
                     }
                     // First station hugs the banner (user
                     // 2026-12-05: 内容整体上移，顶部空太多);
-                    // bottom breathing room kept.
+                    // generous bottom room so the last
+                    // station clears the home indicator and
+                    // is never flush with the screen edge
+                    // (user 2026-12-06: 滑动时通长没有完整
+                    // 显示 — the end must scroll fully into
+                    // view with space to spare).
                     .padding(.top, 2)
-                    .padding(.bottom, 8)
+                    .padding(.bottom, 32)
                 }
+                // Scroll-offset reporter as a full-height
+                // overlay on the content (same pattern as
+                // the list mode and the ring canvas): it is
+                // always partly on screen, so its minY in
+                // the scroll space (-offset) keeps updating
+                // for the whole scroll. The previous 1pt
+                // reporter at the content top scrolled off
+                // screen after the first point of travel
+                // and SwiftUI stopped re-reporting its
+                // frame, so the offset froze near 0 and
+                // the Search page's header never collapsed
+                // on the vertical diagram (user 2026-12-06:
+                // 滑动时通长没有完整显示 — mid-scroll the
+                // header was still fully expanded).
+                .overlay(GeometryReader { g in
+                    Color.clear.preference(
+                        key: LineStationsScrollOffsetKey.self,
+                        value: g.frame(in: .named(LineStationsScrollSpace.name)).minY)
+                }.allowsHitTesting(false))
             }
             .coordinateSpace(name: LineStationsScrollSpace.name)
             .onAppear {
-                if let origin = display.last {
-                    proxy.scrollTo(origin, anchor: .bottom)
+                if let origin = display.first {
+                    proxy.scrollTo(origin, anchor: .top)
                 }
             }
             .onChange(of: store.lineKey) { _ in
-                if let origin = display.last {
-                    proxy.scrollTo(origin, anchor: .bottom)
+                if let origin = display.first {
+                    proxy.scrollTo(origin, anchor: .top)
                 }
             }
             .onChange(of: store.reversed) { _ in
-                if let origin = display.last {
-                    proxy.scrollTo(origin, anchor: .bottom)
+                if let origin = display.first {
+                    proxy.scrollTo(origin, anchor: .top)
                 }
             }
         }
@@ -738,6 +746,13 @@ struct LineDiagramContentView: View {
                     }
                 }
                 .frame(width: geo.size.width, height: canvasH)
+                // Breathing room below the canvas so the
+                // 外环 label and bottom arc labels are
+                // never flush with the screen edge at the
+                // end of the scroll (user 2026-12-06:
+                // 通长滑动显示不全 — same end-clearance
+                // rule as the vertical diagram).
+                .padding(.bottom, 16)
             }
             .coordinateSpace(name: LineStationsScrollSpace.name)
         }
@@ -1027,26 +1042,26 @@ struct LineDiagramContentView: View {
                 // coloured arrow goes under the interchange icon,
                 // the icon circle covers it). Segments are drawn
                 // explicitly: the line runs only between the two
-                // terminus dots — the destination row adds a
-                // short segment above its dot ending in the
-                // arrowhead (official signage), the origin row
-                // stops at its dot. The previous VStack +
-                // ∞-height Rectangle column drew a full-height
-                // line in every row (stubs past both termini)
-                // and put the arrowhead at the origin end on
-                // device (user 2026-12-02).
+                // terminus dots — the origin row starts at its
+                // dot, the destination row adds a short segment
+                // below its dot ending in the downward arrowhead
+                // (travel reads top-to-bottom since 2026-12-06).
+                // The previous VStack + ∞-height Rectangle column
+                // drew a full-height line in every row (stubs
+                // past both termini) and put the arrowhead at
+                // the origin end on device (user 2026-12-02).
                 ZStack {
                     GeometryReader { geo in
                         let cx = geo.size.width / 2
                         let cy = geo.size.height / 2
                         let dotR: CGFloat = !others.isEmpty ? 9
                             : (isDestination || isOrigin ? 11 : 9)
-                        let tipY = max(1, cy - dotR - 20)
-                        let baseY = tipY + 12
+                        let tipY = min(geo.size.height - 1, cy + dotR + 20)
+                        let baseY = tipY - 12
                         ZStack {
                             Path { p in
-                                let top = isDestination ? baseY : 0
-                                let bottom = isOrigin ? cy : geo.size.height
+                                let top = isOrigin ? cy : 0
+                                let bottom = isDestination ? baseY : geo.size.height
                                 p.move(to: CGPoint(x: cx, y: top))
                                 p.addLine(to: CGPoint(x: cx, y: bottom))
                             }
@@ -1055,7 +1070,8 @@ struct LineDiagramContentView: View {
                                 Triangle()
                                     .fill(lineColor)
                                     .frame(width: 16, height: 12)
-                                    .position(x: cx, y: tipY + 6)
+                                    .rotationEffect(.degrees(180))
+                                    .position(x: cx, y: tipY - 6)
                             }
                         }
                     }
@@ -1068,10 +1084,11 @@ struct LineDiagramContentView: View {
 
                 // Transfer arrow bar + label (right). One bar
                 // only: for multi-line interchanges the bar is
-                // split into horizontal colour bands, one per
-                // line (user 2026-12-01), and the label merges
-                // the lines into one line. The bar starts at the
-                // dot's centre (offset back) so it emerges from
+                // split into stacked horizontal colour strips,
+                // one per line, first line on top (user
+                // 2026-12-06), and the label merges the lines
+                // into one line. The bar starts at the dot's
+                // centre (offset back) so it emerges from
                 // behind the interchange circle.
                 if !others.isEmpty {
                     HStack(spacing: 6) {
@@ -1079,8 +1096,11 @@ struct LineDiagramContentView: View {
                         // never peeks above/below the pictogram;
                         // proportions match the official sample
                         // (bar ≈ dot diameter tall, ~2.7× long).
+                        // Width fixed at the single-line 48: the
+                        // strips stack vertically now, so extra
+                        // lines no longer widen the bar.
                         SegmentedArrowBar(colors: others.map { transferColor(fromHex: $0.color) })
-                            .frame(width: CGFloat(36 * others.count + 12), height: 18)
+                            .frame(width: 48, height: 18)
                         // Semibold Chinese, grey English below
                         // (font revert, user 2026-12-02).
                         VStack(alignment: .leading, spacing: 0) {
@@ -1234,37 +1254,38 @@ private struct InterchangeArrows: Shape {
     }
 }
 
-/// Right-pointing arrow bar split into horizontal colour bands,
-/// one per connecting line (the signage transfer arrow:
-/// rectangle + triangular tip; multi-line interchanges join the
-/// bands into a single bar, user 2026-12-01).
+/// Right-pointing arrow bar split into stacked horizontal
+/// colour strips, one per connecting line (the signage
+/// transfer arrow: rectangle + triangular tip; multi-line
+/// interchanges stack the strips top-to-bottom in label
+/// order — first line on top — user 2026-12-06; was
+/// side-by-side bands with the tip on the last band).
 private struct SegmentedArrowBar: View {
     let colors: [Color]
 
     var body: some View {
         GeometryReader { geo in
             let tip: CGFloat = min(12, geo.size.width * 0.35)
-            let bandW = (geo.size.width - tip) / CGFloat(max(colors.count, 1))
-            ZStack(alignment: .leading) {
+            let n = max(colors.count, 1)
+            let stripH = geo.size.height / CGFloat(n)
+            ZStack(alignment: .topLeading) {
                 ForEach(Array(colors.enumerated()), id: \.offset) { i, color in
-                    if i == colors.count - 1 {
-                        // Last band carries the arrow tip.
-                        Path { p in
-                            let x0 = bandW * CGFloat(i)
-                            p.move(to: CGPoint(x: x0, y: 0))
-                            p.addLine(to: CGPoint(x: geo.size.width - tip, y: 0))
-                            p.addLine(to: CGPoint(x: geo.size.width, y: geo.size.height / 2))
-                            p.addLine(to: CGPoint(x: geo.size.width - tip, y: geo.size.height))
-                            p.addLine(to: CGPoint(x: x0, y: geo.size.height))
-                            p.closeSubpath()
-                        }
+                    Rectangle()
                         .fill(color)
-                    } else {
-                        Rectangle()
-                            .fill(color)
-                            .frame(width: bandW, height: geo.size.height)
-                            .offset(x: bandW * CGFloat(i))
-                    }
+                        .frame(width: geo.size.width, height: stripH)
+                        .offset(y: stripH * CGFloat(i))
+                }
+            }
+            // Mask with the full arrow outline so the tip
+            // splits along the same strip boundaries.
+            .mask {
+                Path { p in
+                    p.move(to: CGPoint(x: 0, y: 0))
+                    p.addLine(to: CGPoint(x: geo.size.width - tip, y: 0))
+                    p.addLine(to: CGPoint(x: geo.size.width, y: geo.size.height / 2))
+                    p.addLine(to: CGPoint(x: geo.size.width - tip, y: geo.size.height))
+                    p.addLine(to: CGPoint(x: 0, y: geo.size.height))
+                    p.closeSubpath()
                 }
             }
         }

@@ -516,6 +516,15 @@ struct TimetableStationView: View {
                     TimetableDirRow(engine: engine, station: station, lineKey: ln.key,
                                     dir: d, now: now, showNext: true)
                 }
+                // Shanghai short-turn direction columns
+                // (sh-headway.json shortDirs), same row style.
+                ForEach(engine.shShortDirRows(line: ln.key, station: station),
+                        id: \.terminus) { row in
+                    StationsShortDirRow(engine: engine, row: row)
+                }
+                // Shanghai official headway table, verbatim.
+                ShHeadwaySection(engine: engine, station: station,
+                                 lineKey: ln.key, now: now)
             }
         }
         .padding(.horizontal, 16)
@@ -688,13 +697,19 @@ struct TimetableDirRow: View {
     let now: Date
     let showNext: Bool
 
+    /// The direction with the Fri/Sat extended last applied
+    /// where one exists (Shanghai lastExt).
+    private var effDir: TimetableDir {
+        engine.effectiveDir(dir, line: lineKey, station: station, now: now)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 8) {
                 Text(store.t("tt.to", ["d": engine.stNameStr(dir.dir)]))
                     .font(.subheadline.weight(.semibold))
-                if dir.first != nil || dir.last != nil {
-                    Text("\(store.t("tt.first")) \(dir.first ?? "—")  \(store.t("tt.last")) \(dir.last ?? "—")")
+                if effDir.first != nil || effDir.last != nil {
+                    Text("\(store.t("tt.first")) \(effDir.first ?? "—")  \(store.t("tt.last")) \(effDir.last ?? "—")")
                         .font(.subheadline)
                         .foregroundColor(.secondary)
                     opBadge
@@ -706,7 +721,7 @@ struct TimetableDirRow: View {
                 Spacer()
             }
             if showNext, let nt = engine.nextTrains(station: station, line: lineKey,
-                                                    dir: dir, now: now) {
+                                                    dir: effDir, now: now) {
                 Text(nextText(nt))
                     .font(.footnote)
                     .foregroundColor(.secondary)
@@ -716,7 +731,7 @@ struct TimetableDirRow: View {
 
     @ViewBuilder
     private var opBadge: some View {
-        let s = engine.opStatus(dir, now: now)
+        let s = engine.opStatus(effDir, now: now)
         if !s.label.isEmpty {
             Text(s.label)
                 .font(.caption2.weight(.semibold))
@@ -762,6 +777,7 @@ struct TimetableDirRow: View {
             let parts = nt.items.map { it -> String in
                 var s = it.time
                 if it.est { s += "（\(store.t("tt.est"))）" }
+                if it.express { s += "（\(store.t("tt.express"))）" }
                 if it.short {
                     if let term = it.terminus {
                         if term == "始发空车" {

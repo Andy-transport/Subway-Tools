@@ -107,7 +107,7 @@ enum SubwayShortcutID: String, CaseIterable {
         case .lastTrainAlert: return "末班车通知"
         case .nextTrainArrival: return "列车还有多久到站"
         case .planRoute: return "规划路线"
-        case .planViaRoute: return "规划途径车站"
+        case .planViaRoute: return "规划完整行程"
         case .nearestStation: return "最近的车站"
         case .timetable: return "查看时刻表"
         case .lineMap: return "打开线路图"
@@ -234,6 +234,14 @@ enum SubwayTimetable {
         let stationSeg: [String: Int]
     }
     private static var shHeadway: [String: ShLine] = [:]
+    /// Shanghai Fri/Sat extended last trains (sh-headway.json
+    /// lastExt): line -> station -> app direction -> "HH:mm".
+    /// sh.json keeps the standard Sun–Thu lasts.
+    private static var shLastExt: [String: [String: [String: String]]] = [:]
+    /// Shanghai Line 16 express (direct) departures
+    /// (sh-headway.json express16): day group ("g1"/"g2") ->
+    /// app direction -> station -> ["HH:mm", ...].
+    private static var shExpress16: [String: [String: [String: [String]]]] = [:]
     private static var coords: [(city: String, station: String, lat: Double, lng: Double)] = []
 
     static func load() {
@@ -307,6 +315,34 @@ enum SubwayTimetable {
                     if let i = (sv as? NSNumber)?.intValue { stationSeg[st] = i }
                 }
                 shHeadway[lineKey] = ShLine(segments: segments, stationSeg: stationSeg)
+            }
+            // Fri/Sat extended last trains (lastExt).
+            for (lineKey, rawLine) in (root["lastExt"] as? [String: Any]) ?? [:] {
+                guard let lv = rawLine as? [String: Any] else { continue }
+                var byStation: [String: [String: String]] = [:]
+                for (st, rawDirs) in lv {
+                    guard let dv = rawDirs as? [String: Any] else { continue }
+                    var byDir: [String: String] = [:]
+                    for (dir, tv) in dv {
+                        if let t = tv as? String { byDir[dir] = t }
+                    }
+                    if !byDir.isEmpty { byStation[st] = byDir }
+                }
+                if !byStation.isEmpty { shLastExt[lineKey] = byStation }
+            }
+            // Line 16 express departures (express16).
+            for (grp, rawGrp) in (root["express16"] as? [String: Any]) ?? [:] {
+                guard let gv = rawGrp as? [String: Any] else { continue }
+                var byDir: [String: [String: [String]]] = [:]
+                for (dir, rawSts) in gv {
+                    guard let sv = rawSts as? [String: Any] else { continue }
+                    var byStation: [String: [String]] = [:]
+                    for (st, tv) in sv {
+                        byStation[st] = (tv as? [String]) ?? []
+                    }
+                    byDir[dir] = byStation
+                }
+                shExpress16[grp] = byDir
             }
         }
         for city in cityOrder {
@@ -551,18 +587,27 @@ enum SubwayTimetable {
         let now = Date()
         let cal = Calendar.current
         var best: (minutes: Int, line: String, dir: String, time: String, date: Date)? = nil
+        let serviceStart = serviceDayStart(now)
         if let stations = timetables[city] {
             for cand in candidates(name) {
                 guard let lines = stations[cand] else { continue }
                 for (lineKey, dirs) in lines {
                     for d in dirs {
-                        guard let last = d.last else { continue }
+                        // Fri/Sat extended last where one
+                        // applies (Shanghai lastExt).
+                        guard let last = effectiveLast(city: city, line: lineKey,
+                                                       station: cand, dir: d.dir,
+                                                       standard: d.last,
+                                                       serviceStart: serviceStart) else { continue }
                         let parts = last.split(separator: ":").compactMap { Int($0) }
                         guard parts.count == 2 else { continue }
                         var comps = cal.dateComponents([.year, .month, .day], from: now)
                         comps.hour = parts[0]; comps.minute = parts[1]; comps.second = 0
                         guard var date = cal.date(from: comps) else { continue }
-                        if parts[0] < 4 { date = cal.date(byAdding: .day, value: 1, to: date) ?? date }
+                        // After-midnight last: still ahead today
+                        // it is the running service day's train;
+                        // once past, tonight's (tomorrow's date).
+                        if parts[0] < 4, date <= now { date = cal.date(byAdding: .day, value: 1, to: date) ?? date }
                         let delta = date.timeIntervalSince(now)
                         guard delta > 0 else { continue }
                         let mins = Int(delta / 60)
@@ -603,7 +648,12 @@ enum SubwayTimetable {
                 guard let lines = stations[cand] else { continue }
                 for (lineKey, dirs) in lines {
                     for d in dirs {
-                        guard let last = d.last else { continue }
+                        // Fri/Sat extended last where one
+                        // applies (Shanghai lastExt).
+                        guard let last = effectiveLast(city: city, line: lineKey,
+                                                       station: cand, dir: d.dir,
+                                                       standard: d.last,
+                                                       serviceStart: serviceStart) else { continue }
                         let parts = last.split(separator: ":").compactMap { Int($0) }
                         guard parts.count == 2 else { continue }
                         var comps = cal.dateComponents([.year, .month, .day], from: serviceStart)
@@ -640,7 +690,12 @@ enum SubwayTimetable {
         for cand in candidates(name) {
             guard let dirs = stations[cand]?[lineKey] else { continue }
             for d in dirs {
-                guard let last = d.last else { continue }
+                // Fri/Sat extended last where one applies
+                // (Shanghai lastExt).
+                guard let last = effectiveLast(city: city, line: lineKey,
+                                               station: cand, dir: d.dir,
+                                               standard: d.last,
+                                               serviceStart: serviceStart) else { continue }
                 let parts = last.split(separator: ":").compactMap { Int($0) }
                 guard parts.count == 2 else { continue }
                 var comps = cal.dateComponents([.year, .month, .day], from: serviceStart)
@@ -698,9 +753,15 @@ enum SubwayTimetable {
         }
         var parts: [String] = []
         for d in dirs {
+            // Fri/Sat extended last where one applies
+            // (Shanghai lastExt).
+            let effLast = effectiveLast(city: city, line: lineKey,
+                                        station: matchedStation, dir: d.dir,
+                                        standard: d.last,
+                                        serviceStart: serviceStart)
             let firstDate = serviceDate(d.first)
-            let lastDate = serviceDate(d.last)
-            if let lastDate, now > lastDate, let last = d.last {
+            let lastDate = serviceDate(effLast)
+            if let lastDate, now > lastDate, let last = effLast {
                 parts.append("开往\(d.dir)方向末班车已过（\(last)）")
             } else if let firstDate, now < firstDate, let first = d.first {
                 let mins = max(1, Int(firstDate.timeIntervalSince(now) / 60))
@@ -743,6 +804,30 @@ enum SubwayTimetable {
                     next = lastDate
                     isRealLast = true
                 }
+                // Shanghai Line 16: the official express
+                // (direct) departures are real trains — when
+                // the next one beats the grid estimate, answer
+                // with it, labelled 直达车. Day groups as in
+                // the app: g1 (peak extras) Mon–Fri, g2
+                // (hourly) Sat/Sun; the official page does not
+                // label them.
+                var expressNext: Date? = nil
+                if city == "sh", lineKey == "16" {
+                    let wd = cal.component(.weekday, from: serviceStart)
+                    let grp = (wd == 1 || wd == 7) ? "g2" : "g1"
+                    if let times = shExpress16[grp]?[d.dir]?[matchedStation] {
+                        expressNext = times.compactMap { serviceDate($0) }
+                            .filter { $0 >= now }.min()
+                    }
+                }
+                if let expressNext, expressNext <= next {
+                    let mins = max(1, Int((expressNext.timeIntervalSince(now) / 60).rounded(.up)))
+                    let hh = cal.component(.hour, from: expressNext)
+                    let mm = cal.component(.minute, from: expressNext)
+                    let timeText = String(format: "%02d:%02d", hh, mm)
+                    parts.append("开往\(d.dir)方向下一班还有约\(mins)分钟（\(timeText)，直达车）")
+                    continue
+                }
                 let mins = max(1, Int((next.timeIntervalSince(now) / 60).rounded(.up)))
                 let hh = cal.component(.hour, from: next)
                 let mm = cal.component(.minute, from: next)
@@ -752,10 +837,10 @@ enum SubwayTimetable {
                 } else {
                     parts.append("开往\(d.dir)方向下一班还有约\(mins)分钟（\(timeText)，预估）")
                 }
-            } else if d.first != nil || d.last != nil {
+            } else if d.first != nil || effLast != nil {
                 var seg = "开往\(d.dir)方向正在运营"
                 if let first = d.first { seg += "，首班\(first)" }
-                if let last = d.last { seg += "，末班\(last)" }
+                if let last = effLast { seg += "，末班\(last)" }
                 parts.append(seg)
             }
             // Both null = that direction does not run from this
@@ -765,6 +850,48 @@ enum SubwayTimetable {
             return "\(line)\(name)站：这个站的时刻表数据暂时还没有。"
         }
         return "\(line)\(name)站：" + parts.joined(separator: "；") + "。如遇大型活动及天气临时调整，请查询官方信息。"
+    }
+
+    /// Start (00:00) of the service day containing `now`
+    /// (04:00 rule: before 04:00 belongs to yesterday).
+    private static func serviceDayStart(_ now: Date) -> Date {
+        let cal = Calendar.current
+        return cal.date(byAdding: .day,
+                        value: cal.component(.hour, from: now) < 4 ? -1 : 0,
+                        to: cal.startOfDay(for: now)) ?? now
+    }
+
+    /// Shanghai Fri/Sat extended last train (sh-headway.json
+    /// lastExt) for one direction of the service day starting
+    /// at `serviceStart`, when that service day is Friday or
+    /// Saturday; nil otherwise (caller keeps the standard
+    /// Sun–Thu last). The extended last only wins when it is
+    /// actually later (service-day minutes).
+    private static func shExtLast(line: String, station: String, dir: String,
+                                  standard: String?, serviceStart: Date) -> String? {
+        let wd = Calendar.current.component(.weekday, from: serviceStart) // 1=Sun ... 7=Sat
+        guard wd == 6 || wd == 7,
+              let ext = shLastExt[line]?[station]?[dir] else { return nil }
+        func svc(_ s: String?) -> Int? {
+            guard let s else { return nil }
+            let p = s.split(separator: ":").compactMap { Int($0) }
+            guard p.count == 2 else { return nil }
+            let m = p[0] * 60 + p[1]
+            return m < 240 ? m + 1440 : m
+        }
+        if let std = svc(standard), let extM = svc(ext), extM <= std { return nil }
+        return ext
+    }
+
+    /// Effective last-train time string for one direction:
+    /// the Fri/Sat extended last where one applies (Shanghai
+    /// lastExt), else the standard last from sh.json.
+    private static func effectiveLast(city: String, line: String, station: String,
+                                      dir: String, standard: String?,
+                                      serviceStart: Date) -> String? {
+        guard city == "sh" else { return standard }
+        return shExtLast(line: line, station: station, dir: dir,
+                         standard: standard, serviceStart: serviceStart) ?? standard
     }
 
     /// Shanghai headway lookup: service-minute (since the
@@ -1006,22 +1133,29 @@ enum SubwayTimetable {
 
     private static func sectionText(city: String, station: String, noteCity: Bool, mode: StationAnswerMode = .both) -> String {
         let lines = timetables[city]?[station] ?? [:]
+        let serviceStart = serviceDayStart(Date())
         var parts: [String] = []
         for key in sortedLineKeys(Array(lines.keys)) {
             for d in lines[key] ?? [] {
+                // Fri/Sat extended last where one applies
+                // (Shanghai lastExt).
+                let effLast = effectiveLast(city: city, line: key,
+                                            station: station, dir: d.dir,
+                                            standard: d.last,
+                                            serviceStart: serviceStart)
                 switch mode {
                 case .firstOnly:
                     if let f = d.first {
                         parts.append("\(lineName(city: city, key: key))开往\(d.dir)方向，首班车\(f)")
                     }
                 case .lastOnly:
-                    if let l = d.last {
+                    if let l = effLast {
                         parts.append("\(lineName(city: city, key: key))开往\(d.dir)方向，末班车\(l)")
                     }
                 case .both:
-                    if let f = d.first, let l = d.last {
+                    if let f = d.first, let l = effLast {
                         parts.append("\(lineName(city: city, key: key))开往\(d.dir)方向，首班车\(f)，末班车\(l)")
-                    } else if let l = d.last {
+                    } else if let l = effLast {
                         parts.append("\(lineName(city: city, key: key))开往\(d.dir)方向，末班车\(l)（首班时间暂无记录）")
                     } else if let f = d.first {
                         parts.append("\(lineName(city: city, key: key))开往\(d.dir)方向，首班车\(f)")
@@ -1075,6 +1209,7 @@ enum SubwayTimetable {
         guard let tt = timetables[city], !tt.isEmpty else {
             return "\(cityName(city))的时刻表正在整理，暂时还查不到\(name)的首末班车。"
         }
+        let serviceStart = serviceDayStart(Date())
         // Termini = the direction targets used by this line.
         var termini: [String] = []
         for (_, lines) in tt {
@@ -1088,7 +1223,11 @@ enum SubwayTimetable {
             let sample = tt.keys.filter { tt[$0]?[key] != nil }.sorted().first
             if let s = sample {
                 for d in tt[s]?[key] ?? [] {
-                    if let f = d.first, let l = d.last {
+                    let effLast = effectiveLast(city: city, line: key,
+                                                station: s, dir: d.dir,
+                                                standard: d.last,
+                                                serviceStart: serviceStart)
+                    if let f = d.first, let l = effLast {
                         parts.append("\(d.dir)方向，首班车\(f)，末班车\(l)")
                     }
                 }
@@ -1099,9 +1238,13 @@ enum SubwayTimetable {
         }
         for t in termini.sorted() {
             for d in tt[t]?[key] ?? [] {
-                if let f = d.first, let l = d.last {
+                let effLast = effectiveLast(city: city, line: key,
+                                            station: t, dir: d.dir,
+                                            standard: d.last,
+                                            serviceStart: serviceStart)
+                if let f = d.first, let l = effLast {
                     parts.append("从\(t)站开往\(d.dir)方向，首班车\(f)，末班车\(l)")
-                } else if let l = d.last {
+                } else if let l = effLast {
                     parts.append("从\(t)站开往\(d.dir)方向，末班车\(l)（首班时间暂无记录）")
                 }
             }
@@ -1747,7 +1890,7 @@ struct PlanRouteIntent: AppIntent {
     }
 }
 
-// 规划途径车站 (user 2026-12-06): plan a route that passes
+// 规划完整行程 (user 2026-12-06): plan a route that passes
 // through the named stations in order — 起始站 → 途径站… →
 // 终到站， same station-chain semantics as the Notes editor.
 // The user names all three in ONE utterance ("从A途径B到C");
@@ -1758,7 +1901,7 @@ struct PlanRouteIntent: AppIntent {
 // by →, the Notes chain separator); the transfer store plans
 // leg by leg and merges, exactly like Notes.
 struct PlanViaRouteIntent: AppIntent {
-    static var title: LocalizedStringResource = "规划途径车站"
+    static var title: LocalizedStringResource = "规划完整行程"
     static var description = IntentDescription("规划一条依次经过指定车站的地铁路线")
 
     @available(iOS 26.0, *)
@@ -1768,7 +1911,7 @@ struct PlanViaRouteIntent: AppIntent {
     @Parameter(title: "出发站", requestValueDialog: "从哪个站出发？")
     var from: StationEntity
 
-    @Parameter(title: "途径站", requestValueDialog: "途径哪个站？")
+    @Parameter(title: "途径站", requestValueDialog: "途径哪个站？可以连着说多个")
     var vias: [StationEntity]
 
     @Parameter(title: "到达站", requestValueDialog: "到达哪个站？")
@@ -1969,11 +2112,14 @@ struct SubwayToolsShortcuts: AppShortcutsProvider {
             // One-utterance forms first (user 2026-12-06 "应该是我
             // 问Siri"): the user names 起始站、途径站、终到站 in a
             // single ask ("从A途径B到C") and all three parameters
-            // fill at once — Siri does not proactively ask for
-            // the destination. The bare trigger forms fall back
-            // to the requestValueDialog questions.
-            phrases: ["用城轨通从\(\.$from)途径\(\.$vias)到\(\.$to)", "城轨通从\(\.$from)途径\(\.$vias)到\(\.$to)", "\(.applicationName)从\(\.$from)途径\(\.$vias)到\(\.$to)", "从\(\.$from)途径\(\.$vias)到\(\.$to)怎么走", "用城轨通规划途径车站", "城轨通规划途径车站", "\(.applicationName)规划途径车站", "规划途径车站"],
-            shortTitle: "规划途径车站",
+            // fill at once. Renamed 规划完整行程 (user 2026-12-06):
+            // when parameters are missing, Siri asks in declaration
+            // order — 出发站， then 途径站 (array, several in one
+            // answer), and 到达站 last; the route only shows once
+            // the destination is named. The bare trigger forms fall
+            // back to the requestValueDialog questions.
+            phrases: ["用城轨通从\(\.$from)途径\(\.$vias)到\(\.$to)", "城轨通从\(\.$from)途径\(\.$vias)到\(\.$to)", "\(.applicationName)从\(\.$from)途径\(\.$vias)到\(\.$to)", "从\(\.$from)途径\(\.$vias)到\(\.$to)怎么走", "用城轨通规划完整行程", "城轨通规划完整行程", "\(.applicationName)规划完整行程", "规划完整行程"],
+            shortTitle: "规划完整行程",
             systemImageName: "arrow.triangle.branch"
         )
         AppShortcut(

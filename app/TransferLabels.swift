@@ -785,7 +785,11 @@ extension TransferEngine {
                 if d.first != nil || d.last != nil { entry = d; break }
             }
         }
-        guard let d = entry else { return nil }
+        guard let entry0 = entry else { return nil }
+        // Fri/Sat extended last where one applies (Shanghai
+        // lastExt) — the grid below must not stop at the
+        // standard last on extended-operation nights.
+        let d = effectiveDir(entry0, line: seg.line, station: station, now: now)
         // Beijing directions with a harvested full-day table
         // answer from real departures (no 预估 label, 区间车
         // flagged); the grid estimate below remains the

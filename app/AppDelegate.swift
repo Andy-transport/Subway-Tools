@@ -5512,20 +5512,33 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         mapCardView.isHidden = true
         // Native glass card (26A17, user 2026-12-05 「车站卡片
         // 也用原生液态玻璃优化」): on iOS 26+ the backplate is
-        // the system's own untinted UIGlassEffect (.regular) —
-        // the slider-tinted clear glass and the semi-opaque
-        // plate under it (26G134/26A01 readability workarounds
-        // for the clear material) are gone; the regular system
-        // glass frosts enough on its own for the content to
-        // read over the map in both appearances. The glass view
-        // is inserted first so the content (added below) rides
-        // above it; the card's own corner radius + clipsToBounds
-        // shape it. Below iOS 26 it keeps solidCardColor().
+        // the system's own untinted UIGlassEffect (.regular).
+        // 26A22 (user 2026-12-06 「卡片背景太透，底下线路图透
+        // 出来、文字看不清」): the semi-opaque readability
+        // plate 26A17 dropped is back under the glass —
+        // mapCardBaseColor()'s 0.85 floor (raised 2026-12-01
+        // for this same complaint on the old clear glass).
+        // The glass frosts the plate, so the style is still
+        // native glass, just no longer see-through over the
+        // busy line map. Plate first, glass above it, content
+        // (added below) above both; the card's own corner
+        // radius + clipsToBounds shape them. The appearance
+        // refresh still recolours mapCardBaseView. Below
+        // iOS 26 it keeps solidCardColor().
         if #available(iOS 26.0, *) {
+            let base = UIView()
+            base.backgroundColor = mapCardBaseColor()
+            base.translatesAutoresizingMaskIntoConstraints = false
+            mapCardView.addSubview(base)
+            mapCardBaseView = base
             let glass = UIVisualEffectView(effect: UIGlassEffect(style: .regular))
             glass.translatesAutoresizingMaskIntoConstraints = false
             mapCardView.addSubview(glass)
             NSLayoutConstraint.activate([
+                base.leadingAnchor.constraint(equalTo: mapCardView.leadingAnchor),
+                base.trailingAnchor.constraint(equalTo: mapCardView.trailingAnchor),
+                base.topAnchor.constraint(equalTo: mapCardView.topAnchor),
+                base.bottomAnchor.constraint(equalTo: mapCardView.bottomAnchor),
                 glass.leadingAnchor.constraint(equalTo: mapCardView.leadingAnchor),
                 glass.trailingAnchor.constraint(equalTo: mapCardView.trailingAnchor),
                 glass.topAnchor.constraint(equalTo: mapCardView.topAnchor),
@@ -5584,6 +5597,18 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
             mapCardFallbackTrailing!,
             mapCardView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -84),
         ])
+        // 26A22 (user 2026-12-06 前门截图：服务设施展开后
+        // 卡片顶出屏幕、站名挤到状态栏）: hard ceiling so
+        // the card can never reach the status bar however
+        // tall the expanded sections get. The SwiftUI side
+        // caps + scrolls its middle first (CardScrollArea);
+        // this 999-priority backstop compresses the hosting
+        // view (its ScrollView shrinks) instead of breaking
+        // if the content ever outgrows the screen — small
+        // landscape heights, huge Dynamic Type.
+        let mapCardTop = mapCardView.topAnchor.constraint(greaterThanOrEqualTo: view.safeAreaLayoutGuide.topAnchor, constant: 8)
+        mapCardTop.priority = UILayoutPriority(999)
+        mapCardTop.isActive = true
     }
 
     // 26H08: the badge drawing moved to MapStationCard.swift
@@ -6146,6 +6171,17 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         updateSideBarLayout()
         // Same clearance nudge as Search: the transfer host
         // derives its capsule clearance from tabBar.isHidden.
+        transferHosting?.view.setNeedsLayout()
+    }
+    // Meeting-point page open (user 2026-12-06): pushed from
+    // the transfer home, hides the bar like the city picker.
+    // Fed by the TransferStore's meetingOpen didSet through
+    // the bridge.
+    var transferMeetingOpen = false
+    func setTransferMeetingOpen(_ open: Bool) {
+        if open == transferMeetingOpen { return }
+        transferMeetingOpen = open
+        updateSideBarLayout()
         transferHosting?.view.setNeedsLayout()
     }
     // Notes editor/result page open (user 2026-12-05: 二级页
@@ -7916,9 +7952,10 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         let settingsHidesBar = settingsSubPageOpen && currentTab == "more"
         let searchHidesBar = searchSubPageOpen && currentTab == "stations"
         let transferPickerHidesBar = transferCityPickerOpen && currentTab == "transfer"
+        let meetingHidesBar = transferMeetingOpen && currentTab == "transfer"
         let notesHidesBar = notesSubPageOpen && currentTab == "notes"
         let padChromeHidesBar = UIDevice.current.userInterfaceIdiom == .pad && topChromeHidden
-        tabBar.isHidden = splashShowing || whatsNewShowing || detailHidesBar || settingsHidesBar || searchHidesBar || transferPickerHidesBar || notesHidesBar || padChromeHidesBar
+        tabBar.isHidden = splashShowing || whatsNewShowing || detailHidesBar || settingsHidesBar || searchHidesBar || transferPickerHidesBar || meetingHidesBar || notesHidesBar || padChromeHidesBar
         reportBarFrame()
     }
 

@@ -52,7 +52,7 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>26A21</string>
+	<string>26A22</string>
 	<key>INAlternativeAppNames</key>
 	<array>
 		<dict>
@@ -65,6 +65,8 @@
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>weixin</string>
+		<string>mqqapi</string>
+		<string>xhsdiscover</string>
 		<string>snssdk1128</string>
 		<string>cn.12306</string>
 	</array>

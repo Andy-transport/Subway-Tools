@@ -601,11 +601,13 @@ struct StationsSearchHomeView: View {
                     .pickerStyle(.segmented)
                     .padding(.horizontal, 16)
                     .padding(.top, 2)
-                    // Hug the banner below (user 2026-12-05:
-                    // 这下面整体向上面移动 — the banner +
-                    // diagram block sat too low under the
-                    // direction bar).
-                    .padding(.bottom, 2)
+                    // Gap above the navy banner below, same
+                    // 8pt as the 列表/通长 toggle's bottom
+                    // padding (user 2026-12-06: 留距离 — the
+                    // direction bar sat flush against the
+                    // banner; supersedes the 2026-12-05
+                    // hug-the-banner 2pt).
+                    .padding(.bottom, 8)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -736,7 +738,10 @@ struct StationsSearchHomeView: View {
     /// at one station (bundled timetable, same data as detail).
     private func firstLastSummary(engine e: TransferEngine, station: String, lineKey: String) -> String {
         let dirs = e.data.timetable[station]?[lineKey] ?? []
-        let parts = dirs.compactMap { d -> String? in
+        let parts = dirs.compactMap { d0 -> String? in
+            // Fri/Sat extended last where one applies
+            // (Shanghai lastExt), same as the detail page.
+            let d = e.effectiveDir(d0, line: lineKey, station: station, now: Date())
             guard d.first != nil || d.last != nil else { return nil }
             return "\(store.t("tt.to", ["d": e.stNameStr(d.dir)])) \(store.t("tt.first")) \(d.first ?? "—") \(store.t("tt.last")) \(d.last ?? "—")"
         }
@@ -866,6 +871,15 @@ struct StationsStationDetailView: View {
                     StationsDirRow(engine: engine, station: station,
                                    lineKey: ln.key, dir: d, now: now)
                 }
+                // Shanghai short-turn direction columns
+                // (sh-headway.json shortDirs), same row style.
+                ForEach(engine.shShortDirRows(line: ln.key, station: station),
+                        id: \.terminus) { row in
+                    StationsShortDirRow(engine: engine, row: row)
+                }
+                // Shanghai official headway table, verbatim.
+                ShHeadwaySection(engine: engine, station: station,
+                                 lineKey: ln.key, now: now)
             }
         }
         .padding(.horizontal, 16)
@@ -924,9 +938,9 @@ struct StationsStationDetailView: View {
         if cityNotes.contains(store.city) {
             s += store.t("tt.note." + store.city)
         }
-        // Beijing stations with the harvested full-day table
-        // show real next-train times, not the grid estimate.
-        if store.city == "bj", engine.hasFullTimetable(station: station) {
+        // Stations with a harvested full-day table show real
+        // next-train times, not the grid estimate.
+        if engine.hasFullTimetable(station: station) {
             s += store.t("tt.nextNote.bjFull")
         } else {
             s += store.t("tt.nextNote")
@@ -954,13 +968,20 @@ struct StationsDirRow: View {
     /// nil = follow today's service-day type.
     @State private var fullWeekend: Bool?
 
+    /// The direction with the Fri/Sat extended last applied
+    /// where one exists (Shanghai lastExt) — display, badge
+    /// and next trains all read this.
+    private var effDir: TimetableDir {
+        engine.effectiveDir(dir, line: lineKey, station: station, now: now)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 8) {
                 Text(store.t("tt.to", ["d": engine.stNameStr(dir.dir)]))
                     .font(.subheadline.weight(.semibold))
-                if dir.first != nil || dir.last != nil {
-                    Text("\(store.t("tt.first")) \(dir.first ?? "—")  \(store.t("tt.last")) \(dir.last ?? "—")")
+                if effDir.first != nil || effDir.last != nil {
+                    Text("\(store.t("tt.first")) \(effDir.first ?? "—")  \(store.t("tt.last")) \(effDir.last ?? "—")")
                         .font(.subheadline)
                         .foregroundColor(.secondary)
                     opBadge
@@ -972,7 +993,7 @@ struct StationsDirRow: View {
                 Spacer()
             }
             if let nt = engine.nextTrains(station: station, line: lineKey,
-                                          dir: dir, now: now) {
+                                          dir: effDir, now: now) {
                 Text(nextText(nt))
                     .font(.footnote)
                     .foregroundColor(.secondary)
@@ -1117,7 +1138,7 @@ struct StationsDirRow: View {
 
     @ViewBuilder
     private var opBadge: some View {
-        let s = engine.opStatus(dir, now: now)
+        let s = engine.opStatus(effDir, now: now)
         if !s.label.isEmpty {
             Text(s.label)
                 .font(.caption2.weight(.semibold))
@@ -1162,6 +1183,7 @@ struct StationsDirRow: View {
             let parts = nt.items.map { it -> String in
                 var s = it.time
                 if it.est { s += "（\(store.t("tt.est"))）" }
+                if it.express { s += "（\(store.t("tt.express"))）" }
                 if it.short {
                     if let term = it.terminus {
                         if term == "始发空车" {
@@ -1179,5 +1201,130 @@ struct StationsDirRow: View {
             }
             return store.t("tt.next") + " " + parts.joined(separator: "，")
         }
+    }
+}
+
+// MARK: Shanghai short-turn direction row (shortDirs)
+//
+// Same first-line style as StationsDirRow (semibold
+// direction + secondary times), with the 区间车 / 定点班车
+// marker; Fri/Sat extended lasts carry their day note. No
+// next-train estimate — the data is first/last only.
+
+struct StationsShortDirRow: View {
+    let engine: TransferEngine
+    let row: TransferEngine.ShShortDirRow
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(engine.t("tt.to", ["d": engine.stNameStr(row.displayTerminus)]))
+                .font(.subheadline.weight(.semibold))
+            Text("（\(engine.t(row.isFixed ? "tt.extraTrains" : "tt.shortRoute"))）")
+                .font(.subheadline)
+                .foregroundColor(.secondary)
+            if !timeText.isEmpty {
+                Text(timeText)
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+            }
+            Spacer()
+        }
+    }
+
+    private var timeText: String {
+        var parts: [String] = []
+        if let f = row.first { parts.append("\(engine.t("tt.first")) \(f)") }
+        if let l = row.last { parts.append("\(engine.t("tt.last")) \(l)") }
+        if let le = row.lastExt {
+            parts.append("\(engine.t("tt.last")) \(le)（\(engine.t("tt.friSat"))）")
+        }
+        if !row.deps.isEmpty { parts.append(row.deps.joined(separator: "、")) }
+        return parts.joined(separator: "  ")
+    }
+}
+
+// MARK: Shanghai official headway table (sh-headway.json lines)
+//
+// The station's own segment periods, shown verbatim and
+// labelled 官网发车间隔 — official headways, never dressed
+// up as a per-train timetable. Day-set picker like the
+// Beijing full-day table's 工作日/双休日 switch.
+
+struct ShHeadwaySection: View {
+    let engine: TransferEngine
+    let station: String
+    let lineKey: String
+    let now: Date
+    /// Day-set picker; nil = follow today's service day.
+    @State private var dayset: String?
+
+    var body: some View {
+        if let table = engine.shHeadwayTable(line: lineKey, station: station) {
+            let picked = dayset ?? table.defaultDayset(now: now)
+            DisclosureGroup {
+                VStack(alignment: .leading, spacing: 6) {
+                    if table.daysets.count > 1 {
+                        Picker("", selection: Binding(
+                            get: { picked },
+                            set: { dayset = $0 })) {
+                            ForEach(table.daysets, id: \.self) { ds in
+                                Text(engine.t(daysetKey(ds))).tag(ds)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                    }
+                    if table.multiSegment {
+                        Text("\(engine.stNameStr(table.segmentFrom))—\(engine.stNameStr(table.segmentTo))")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                    ForEach(Array((table.periods[picked] ?? []).enumerated()),
+                            id: \.offset) { _, p in
+                        Text(periodText(p))
+                            .font(.footnote)
+                            .foregroundColor(.secondary)
+                    }
+                }
+                .padding(.top, 4)
+            } label: {
+                Text(engine.t("tt.headway"))
+                    .font(.footnote.weight(.semibold))
+                    .foregroundColor(.accentColor)
+            }
+        }
+    }
+
+    private func daysetKey(_ ds: String) -> String {
+        switch ds {
+        case "fri": return "tt.friday"
+        case "we": return "tt.weekend"
+        case "ext": return "tt.extended"
+        default: return "tt.weekday"
+        }
+    }
+
+    private func fmt(_ serviceMin: Int) -> String {
+        let v = ((serviceMin % 1440) + 1440) % 1440
+        return String(format: "%02d:%02d", v / 60, v % 60)
+    }
+
+    private func periodText(_ p: ShHeadwayPeriod) -> String {
+        let range = (p.from == 240 && p.to == 1680)
+            ? engine.t("tt.allDay")
+            : "\(fmt(p.from))–\(fmt(p.to))"
+        // Directional headways where published: one entry per
+        // direction of this line at this station (hwDir
+        // override, else the period's base headway); a single
+        // shared value collapses to one 每X分钟.
+        let dirs = (engine.data.timetable[station]?[lineKey] ?? []).map { $0.dir }
+        let perDir = dirs.map { p.hwDir[$0] ?? p.hw }
+        if dirs.isEmpty || Set(perDir).count <= 1 {
+            let hw = perDir.first ?? p.hw
+            return "\(range) · \(engine.t("tt.headwayEvery", ["n": TransferEngine.jsNum(hw)]))"
+        }
+        let parts = zip(dirs, perDir).map { dir, hw in
+            "\(engine.t("tt.to", ["d": engine.stNameStr(dir)])) \(engine.t("tt.headwayEvery", ["n": TransferEngine.jsNum(hw)]))"
+        }
+        return "\(range) · " + parts.joined(separator: " · ")
     }
 }

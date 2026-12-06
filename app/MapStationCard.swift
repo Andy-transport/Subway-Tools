@@ -46,6 +46,14 @@ import SwiftUI
 // 26A18 (user 2026-12-05 「右上角的关闭按钮呢？」): title row
 // gains the real-map card's top-right ✕ (native glass circle),
 // closing through the bridge's existing 'close' action.
+//
+// 26A22 (user 2026-12-06 前门截图：服务设施展开后卡片顶出
+// 屏幕、站名挤到状态栏；同日「卡片背景太透、文字看不清」):
+// badges + sections moved into CardScrollArea (capped +
+// scrollable, title/buttons fixed), and the UIKit glass
+// container got its 0.85 readability plate back
+// (AppDelegate setupMapCard) plus a top ceiling constraint
+// so the card can never reach the status bar.
 
 struct MapStationCardLine: Identifiable {
     let key: String
@@ -296,6 +304,13 @@ struct MapStationCardView: View {
                 .modifier(NativeGlassCircleButtonStyle())
                 .controlSize(.regular)
             }
+            // 26A22 (user 2026-12-06 前门截图：服务设施展开后
+            // 卡片顶出屏幕、站名挤到状态栏）: badges + the
+            // two info sections scroll inside CardScrollArea
+            // (height-capped, shared with the real-map card);
+            // the title row above (✕) and the endpoint
+            // buttons below stay fixed and always tappable.
+            CardScrollArea {
             if !model.lines.isEmpty {
                 MapBadgeFlowLayout(spacing: 6) {
                     ForEach(model.lines) { line in
@@ -320,6 +335,7 @@ struct MapStationCardView: View {
                                items: model.facilities,
                                noDataText: model.noDataText)
                 .id(model.name + "|facilities")
+            }
             HStack(spacing: 10) {
                 cardButton(title: model.fromLabel,
                            tint: Color(uiColor: .systemBlue)) { model.onFrom?() }

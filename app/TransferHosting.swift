@@ -31,6 +31,8 @@ protocol TransferBridge: AnyObject {
     func transferAccentColor() -> UIColor
     func transferPresentCityMenu()
     func transferSetCityPickerOpen(_ open: Bool)
+    func transferSetMeetingOpen(_ open: Bool)
+    func transferOpenStationDetail(_ name: String)
     func transferPickCity(_ key: String)
     func transferPresentSearchConditions(current: String?)
     func transferRequestNearbyLocation()
@@ -162,6 +164,17 @@ extension MapViewController: TransferBridge {
     func transferPresentCityMenu() { presentCityMenuPopover() }
 
     func transferSetCityPickerOpen(_ open: Bool) { setTransferCityPickerOpen(open) }
+
+    func transferSetMeetingOpen(_ open: Bool) { setTransferMeetingOpen(open) }
+
+    /// Meeting-station tap: switch to the Search tab and open
+    /// the station's detail page there (the same deep-link
+    /// path as subwaymotion://first-train). The meeting page
+    /// stays pushed on this tab's stack for the return.
+    func transferOpenStationDetail(_ name: String) {
+        if let idx = tabKeys.firstIndex(of: "stations") { setWebTab(index: idx) }
+        stationsDeepLinkStation(name)
+    }
 
     func transferPickCity(_ key: String) { pickCity(key) }
 
@@ -373,6 +386,10 @@ extension MapViewController: TransferBridge {
         guard let store = transferStore else { return }
         store.bridge = self
         store.syncFromShell()
+        // Re-report the meeting page (dismissNativeTransfer
+        // cleared the shell flag; the page may still be pushed
+        // when the user returns to this tab).
+        setTransferMeetingOpen(store.meetingOpen)
         if webInitiated {
             pullWebEndpointsToTransferStore()
         }
@@ -403,6 +420,7 @@ extension MapViewController: TransferBridge {
         // the same way the search host does. The host itself
         // stays embedded in its tab (26A18).
         setTransferCityPickerOpen(false)
+        setTransferMeetingOpen(false)
         transferActive = false
         structOverNative = false
     }

@@ -74,6 +74,10 @@ enum WidgetData {
         let stationSeg: [String: Int]
     }
     private static var shHeadwayCache: [String: ShLine]? = nil
+    /// Shanghai Fri/Sat extended last trains (same
+    /// sh-headway.json, lastExt): line -> station -> app
+    /// direction -> "HH:mm". Filled by shHeadway()'s load.
+    private static var shLastExtCache: [String: [String: [String: String]]]? = nil
 
     // Static city-name fallback (same names build.sh writes into
     // index.json). Lets displayRepresentation / headers render
@@ -240,6 +244,7 @@ enum WidgetData {
         lock.unlock()
         if let cached = cached { return cached }
         var out: [String: ShLine] = [:]
+        var extOut: [String: [String: [String: String]]] = [:]
         if let url = Bundle.main.url(forResource: "sh-headway", withExtension: "json", subdirectory: "timetable"),
            let data = try? Data(contentsOf: url),
            let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
@@ -275,12 +280,58 @@ enum WidgetData {
                 }
                 out[lineKey] = ShLine(segments: segments, stationSeg: stationSeg)
             }
+            // Fri/Sat extended last trains (lastExt).
+            for (lineKey, rawLine) in (root["lastExt"] as? [String: Any]) ?? [:] {
+                guard let lv = rawLine as? [String: Any] else { continue }
+                var byStation: [String: [String: String]] = [:]
+                for (st, rawDirs) in lv {
+                    guard let dv = rawDirs as? [String: Any] else { continue }
+                    var byDir: [String: String] = [:]
+                    for (dir, tv) in dv {
+                        if let t = tv as? String { byDir[dir] = t }
+                    }
+                    if !byDir.isEmpty { byStation[st] = byDir }
+                }
+                if !byStation.isEmpty { extOut[lineKey] = byStation }
+            }
         }
         lock.lock()
         if shHeadwayCache == nil { shHeadwayCache = out }
+        if shLastExtCache == nil { shLastExtCache = extOut }
         let result = shHeadwayCache ?? out
         lock.unlock()
         return result
+    }
+
+    /// Effective last-train time for one direction at `date`:
+    /// Shanghai's Fri/Sat extended last (sh-headway.json
+    /// lastExt) when the service day of `date` (04:00 rule)
+    /// is Friday or Saturday and one is published — and only
+    /// when it is actually later (service-day minutes) than
+    /// the standard last. Otherwise the standard last.
+    static func effectiveLast(city: String, line: String, station: String,
+                              dir: String, standard: String?, at date: Date) -> String? {
+        guard city == "sh" else { return standard }
+        _ = shHeadway()   // ensures the lastExt cache is filled
+        lock.lock()
+        let ext = shLastExtCache?[line]?[station]?[dir]
+        lock.unlock()
+        guard let ext else { return standard }
+        let cal = Calendar.current
+        let hour = cal.component(.hour, from: date)
+        let svcDate = hour < 4
+            ? (cal.date(byAdding: .day, value: -1, to: date) ?? date) : date
+        let wd = cal.component(.weekday, from: svcDate)   // 1=Sun ... 7=Sat
+        guard wd == 6 || wd == 7 else { return standard }
+        func svc(_ s: String?) -> Int? {
+            guard let s else { return nil }
+            let p = s.split(separator: ":").compactMap { Int($0) }
+            guard p.count == 2 else { return nil }
+            let m = p[0] * 60 + p[1]
+            return m < 240 ? m + 1440 : m
+        }
+        if let std = svc(standard), let extM = svc(ext), extM <= std { return standard }
+        return ext
     }
 
     /// Shanghai headway lookup: service-minute -> minutes

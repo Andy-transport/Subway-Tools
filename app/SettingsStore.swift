@@ -618,6 +618,49 @@ final class SettingsStore: ObservableObject {
         bridge?.settingsOpenExternal(URL(string: "https://github.com/Andy-transport/Subway-Tools/releases")!, fallback: nil)
     }
 
+    /// About page 加入QQ群 row (user 2026-12-06, group 619939041):
+    /// try the QQ group-card scheme; when QQ is not installed (or
+    /// the scheme cannot open), copy the group number instead and
+    /// return false so the view shows the copied alert.
+    @discardableResult
+    func joinQQGroup() -> Bool {
+        let group = "619939041"
+        let appURL = URL(string: "mqqapi://card/show_pslcard?src_type=internal&version=1&uin=\(group)&card_type=group&source=qrcode")
+        if let appURL = appURL, UIApplication.shared.canOpenURL(appURL) {
+            bridge?.settingsOpenExternal(appURL, fallback: nil)
+            return true
+        }
+        UIPasteboard.general.string = group
+        return false
+    }
+
+    /// About page 小红书 row (user 2026-12-06, account 城轨通，
+    /// Xiaohongshu ID 5950270134): try the Xiaohongshu profile
+    /// scheme; when Xiaohongshu is not installed (or the scheme
+    /// cannot open), copy the ID instead and return false so the
+    /// view shows the copied alert.
+    @discardableResult
+    func openXiaohongshu() -> Bool {
+        let xhsID = "5950270134"
+        let appURL = URL(string: "xhsdiscover://user/\(xhsID)")
+        if let appURL = appURL, UIApplication.shared.canOpenURL(appURL) {
+            bridge?.settingsOpenExternal(appURL, fallback: nil)
+            return true
+        }
+        UIPasteboard.general.string = xhsID
+        return false
+    }
+
+    /// About page 微信公众号 row (user 2026-12-06, account 城轨通 app,
+    /// WeChat ID Subway-tools-2026): WeChat has no reliable scheme to
+    /// open a specific official account, so copy the ID instead and
+    /// return false so the view shows the copied alert.
+    @discardableResult
+    func openWeChatOfficial() -> Bool {
+        UIPasteboard.general.string = "Subway-tools-2026"
+        return false
+    }
+
     func openDouyin(userID: String) {
         // Same mechanism as the web (template.html openDouyin*): try the
         // Douyin app scheme, fall back to the web search page.
