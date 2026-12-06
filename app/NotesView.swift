@@ -1882,6 +1882,7 @@ struct NotesRootView: View {
     // results are shown the compose circle is gone — the
     // result screen carries no bottom-right button (user
     // screenshot 2026-12-05).
+    @ViewBuilder
     private var editorBottomBar: some View {
         // On the result screen (results shown, keyboard
         // down) the bar is gone entirely — the capsule
@@ -1889,6 +1890,9 @@ struct NotesRootView: View {
         // the user asked to hide on this screen only
         // (2026-12-06). It comes back as soon as the
         // editor is focused again.
+        // @ViewBuilder so the if-without-else is legal —
+        // without it the false path returns nothing and
+        // `some View` fails type-checking (build #271).
         if editorFocused || store.result == nil {
         HStack(alignment: .center, spacing: 10) {
             // One capsule identity in both states so its width
