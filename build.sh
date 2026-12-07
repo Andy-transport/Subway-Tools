@@ -477,6 +477,7 @@ cp web/offline/MTR2.8.0.pdf "build/Payload/Subway Tools.app/web/MTR2.8.0.pdf"
 mkdir -p "build/Payload/Subway Tools.app/web/mainsign" && cp -R web/mainsign/cgoui "build/Payload/Subway Tools.app/web/mainsign/cgoui"
 test -f "build/Payload/Subway Tools.app/web/mainsign/cgoui/cgo-ui.classic.js" || { echo "ERROR: web/mainsign/cgoui/cgo-ui.classic.js missing" >&2; exit 1; }
 test -f "build/Payload/Subway Tools.app/web/mainsign/cgoui/LICENSE" || { echo "ERROR: web/mainsign/cgoui/LICENSE missing" >&2; exit 1; }
+test -f "build/Payload/Subway Tools.app/web/mainsign/cgoui/index.html" || { echo "ERROR: web/mainsign/cgoui/index.html missing" >&2; exit 1; }
 python3 app/decode_icons.py "build/Payload/Subway Tools.app"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/Splash.png','wb').write(base64.b64decode(open('app/splash.b64').read()))"
 # 26H06: Liquid Glass settings preview photo (user's train photo).

@@ -1231,6 +1231,127 @@ struct LineBadgeView: View {
     }
 }
 
+/// Badge rows for the fields card / suggestion list, packed
+/// into explicit rows by estimated badge width (2026-12-07,
+/// user: 「就不能把竖项的做大一点吗」 — taller card, badges
+/// fully expanded over two rows, no sideways scrolling).
+/// MapBadgeFlowLayout cannot be used here: inside these
+/// HStacks its sizeThatFits proposal width kept disagreeing
+/// with its placement bounds.width, so it measured one row
+/// and placed two, drawing the second row below the card
+/// over the search button (four device reports; maxWidth,
+/// height-lock, width-pinning and single-row scrolling all
+/// superseded). Here the row split is computed from the
+/// measured column width and each badge's estimated width
+/// (mirroring LineBadgeView's fonts/padding), rendered as a
+/// plain VStack of HStacks, so the reported height always
+/// contains every badge. minRows reserves that many 36pt
+/// rows even when empty/short, so the fields card height is
+/// constant and never shoves the buttons below.
+struct TransferBadgeRows: View {
+    struct Item: Identifiable {
+        let key: String
+        let parts: BadgeParts
+        let colorHex: String
+        let textHex: String
+        let locked: Bool
+        var id: String { key }
+    }
+
+    let items: [Item]
+    var minRows: Int = 1
+    let onTap: (String) -> Void
+    @State private var columnWidth: CGFloat =
+        max(160, UIScreen.main.bounds.width - 150)
+
+    private func textWidth(_ s: String, size: CGFloat,
+                           weight: UIFont.Weight) -> CGFloat {
+        (s as NSString).size(withAttributes: [
+            .font: UIFont.systemFont(ofSize: size, weight: weight)
+        ]).width
+    }
+
+    // Estimated LineBadgeView width (field size): 7pt padding
+    // per side plus the text block, +2pt safety so a row
+    // never packs tighter than it renders.
+    private func badgeWidth(_ p: BadgeParts) -> CGFloat {
+        let content: CGFloat
+        if p.named && p.top.isEmpty {
+            content = max(textWidth(p.left, size: 16, weight: .bold),
+                          textWidth(p.bottom, size: 8.5, weight: .semibold))
+        } else if p.top.isEmpty {
+            content = textWidth(p.left, size: 22, weight: .bold)
+                + (p.bottom.isEmpty ? 0
+                   : 4 + textWidth(p.bottom, size: 6, weight: .semibold))
+        } else if p.named {
+            content = textWidth(p.left, size: 22, weight: .bold) + 4
+                + textWidth(p.top, size: 22, weight: .bold)
+        } else {
+            content = textWidth(p.left, size: 22, weight: .bold) + 4
+                + max(textWidth(p.top, size: 9, weight: .bold),
+                      textWidth(p.bottom, size: 6, weight: .semibold))
+        }
+        return content + 16
+    }
+
+    private var rows: [[Item]] {
+        let avail = max(columnWidth, 80)
+        var result: [[Item]] = []
+        var row: [Item] = []
+        var used: CGFloat = 0
+        for item in items {
+            let w = badgeWidth(item.parts)
+            if !row.isEmpty && used + 6 + w > avail {
+                result.append(row)
+                row = []
+                used = 0
+            }
+            used += (row.isEmpty ? 0 : 6) + w
+            row.append(item)
+        }
+        if !row.isEmpty { result.append(row) }
+        return result
+    }
+
+    var body: some View {
+        let packed = rows
+        let rowCount = max(minRows, packed.count)
+        let totalHeight = CGFloat(rowCount) * 36
+            + CGFloat(rowCount - 1) * 6
+        VStack(alignment: .leading, spacing: 6) {
+            ForEach(Array(packed.enumerated()), id: \.offset) { _, row in
+                HStack(spacing: 6) {
+                    ForEach(row) { item in
+                        Button {
+                            onTap(item.key)
+                        } label: {
+                            LineBadgeView(parts: item.parts,
+                                          colorHex: item.colorHex,
+                                          textHex: item.textHex,
+                                          locked: item.locked)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .frame(height: 36)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(height: totalHeight, alignment: .topLeading)
+        .background(GeometryReader { g in
+            Color.clear
+                .onAppear {
+                    if abs(g.size.width - columnWidth) > 0.5 {
+                        columnWidth = g.size.width
+                    }
+                }
+                .onChange(of: g.size.width) { w in
+                    if abs(w - columnWidth) > 0.5 { columnWidth = w }
+                }
+        })
+    }
+}
+
 /// Solid card (26H08 user: glass only on the swap button, the
 /// sort segmented control, the action row, and the detail
 /// back/walk/cube/一卡通 buttons — every card goes solid).
@@ -1312,12 +1433,6 @@ struct TransferHomeView: View {
     // "页面会弹一下").
     @State private var fieldsCardHeight: CGFloat = 0
     @State private var suggestContentHeight: CGFloat = 0
-    // Measured width of each field's name+badge column. The badge
-    // flow layout is pinned to exactly this width (see fieldRow)
-    // so its measured height can never disagree with the rows it
-    // places (2026-12-06 badge-overflow root cause, third report).
-    @State private var fromBadgeColumnWidth: CGFloat = 0
-    @State private var toBadgeColumnWidth: CGFloat = 0
 
     var body: some View {
         // Fixed top block + scrolling results (user 2026-12-06
@@ -1531,6 +1646,14 @@ struct TransferHomeView: View {
         let isFrom = which == .from
         let station = isFrom ? store.fromStation : store.toStation
         let pinned = isFrom ? store.fromLineKey : store.toLineKey
+        let badgeItems: [TransferBadgeRows.Item] = {
+            guard let st = station, let e = store.engine else { return [] }
+            return e.stationLines(st.n).map { ln in
+                TransferBadgeRows.Item(key: ln.key, parts: e.badgeParts(ln),
+                                       colorHex: ln.color, textHex: ln.text,
+                                       locked: pinned == ln.key)
+            }
+        }()
         return HStack(alignment: .top, spacing: 10) {
             Circle()
                 .fill(isFrom ? Color(red: 0x22 / 255, green: 0xA0 / 255, blue: 0x6B / 255)
@@ -1581,82 +1704,19 @@ struct TransferHomeView: View {
                         .buttonStyle(.plain)
                     }
                 }
-                // Badge row space is always reserved (one badge row
-                // ≈ 32pt) so picking a station doesn't grow the card
-                // and shove the buttons below (user 2026-11-30
-                // "页面会弹一下"). Badges wrapping to a second row
-                // still grow the card by that one row.
-                Group {
-                    if let st = station, let e = store.engine {
-                        // Deterministic width pin (2026-12-06, third
-                        // overflow report — 西直门 13号线 over the
-                        // search button). Root cause: the flow
-                        // layout packs rows at whatever width it is
-                        // PROPOSED in sizeThatFits, but places them
-                        // at bounds.width. Inside this HStack the
-                        // column is first measured at an unspecified
-                        // width (all badges = one row), and that
-                        // one-row height is what the card kept —
-                        // while placement at the real column width
-                        // wrapped to two rows and drew the second
-                        // row below the card. The two earlier fixes
-                        // could not close that gap: frame(maxWidth:)
-                        // does not stop the unspecified-width ideal
-                        // pass, and fixedSize(vertical:) locks in
-                        // the ideal height measured at that same
-                        // unspecified width. Pinning the layout to
-                        // the column's measured allocated width
-                        // (background GeometryReader below, same
-                        // pattern as fieldsCardHeight) makes the
-                        // measure width and the placement width
-                        // identical by construction, so the reported
-                        // height always matches the placed rows.
-                        // Until the first measurement lands (width
-                        // 0), fall back to filling the column.
-                        let badgeFlow = MapBadgeFlowLayout(spacing: 6) {
-                            ForEach(e.stationLines(st.n), id: \.key) { ln in
-                                Button {
-                                    store.fieldBadgeTapped(which, key: ln.key)
-                                } label: {
-                                    LineBadgeView(parts: e.badgeParts(ln), colorHex: ln.color,
-                                                  textHex: ln.text, locked: pinned == ln.key)
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
-                        let columnWidth = isFrom ? fromBadgeColumnWidth : toBadgeColumnWidth
-                        if columnWidth > 0 {
-                            badgeFlow.frame(width: columnWidth, alignment: .leading)
-                        } else {
-                            badgeFlow.frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                    }
+                // Badge rows: taller card, badges fully
+                // expanded over (at least) two reserved rows
+                // (2026-12-07 user 「把竖项的做大一点」;
+                // replaces the single-row sideways scroll).
+                // TransferBadgeRows packs rows itself and
+                // always reserves two 36pt rows, so 东直门's
+                // 首都机场线 sits inside the card and the card
+                // height never changes with station choice.
+                TransferBadgeRows(items: badgeItems, minRows: 2) { key in
+                    store.fieldBadgeTapped(which, key: key)
                 }
-                .frame(minHeight: 32, alignment: .topLeading)
             }
-            // Finite width for the name+badge column so the badge
-            // flow layout measures at the width it will actually
-            // be placed at (2026-12-06: with an unspecified
-            // proposal from the HStack ideal pass, three badges
-            // measured as one row but placed wrapped into two,
-            // and the second row — 首都机场线 at 东直门 — drew
-            // outside the card onto the search button). The
-            // Spacer below still keeps its 44pt minimum for the
-            // swap button clearance. The background reader feeds
-            // the measured width back as the badge layout's
-            // pinned width (see above).
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(GeometryReader { g in
-                Color.clear
-                    .onAppear {
-                        if isFrom { fromBadgeColumnWidth = g.size.width }
-                        else { toBadgeColumnWidth = g.size.width }
-                    }
-                    .onChange(of: g.size.width) { w in
-                        if isFrom { fromBadgeColumnWidth = w }
-                        else { toBadgeColumnWidth = w }
-                    }
-            })
             Spacer(minLength: 44)
         }
         .padding(.horizontal, 14)
@@ -1694,20 +1754,26 @@ struct TransferHomeView: View {
                             .minimumScaleFactor(0.7)
                             .frame(width: nameColWidth, alignment: .leading)
                         if let e = store.engine {
-                            MapBadgeFlowLayout(spacing: 5) {
-                                ForEach(sug.lines, id: \.key) { ln in
-                                    Button {
-                                        store.pickSuggest(sug, lineKey: ln.key)
-                                        focused = nil
-                                    } label: {
-                                        LineBadgeView(parts: e.badgeParts(ln), colorHex: ln.color,
-                                                      textHex: ln.text,
-                                                      locked: store.sugLineLocked(sug, lineKey: ln.key))
-                                    }
-                                    .buttonStyle(.plain)
-                                }
+                            // Same self-packed badge rows as
+                            // the fields card (2026-12-07):
+                            // wraps to a second row inside the
+                            // suggestion row instead of drawing
+                            // outside it; height follows the
+                            // packed row count.
+                            TransferBadgeRows(
+                                items: sug.lines.map { ln in
+                                    TransferBadgeRows.Item(
+                                        key: ln.key,
+                                        parts: e.badgeParts(ln),
+                                        colorHex: ln.color,
+                                        textHex: ln.text,
+                                        locked: store.sugLineLocked(sug, lineKey: ln.key))
+                                },
+                                minRows: 1
+                            ) { key in
+                                store.pickSuggest(sug, lineKey: key)
+                                focused = nil
                             }
-                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         Spacer()
                         Text(store.engine?.stSub(sug.st) ?? "")

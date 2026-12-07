@@ -480,9 +480,10 @@ struct GeneralView: View {
                 // 组件库 (2026-12-07, user): the bundled Central Go
                 // designer package was removed for copyright
                 // reasons; only the open-source @centralgo/cgo-ui
-                // component library stays, and this row opens a
-                // native page explaining it. Icon is the user's
-                // blue wrench/train artwork (seticon-test).
+                // component library stays, and this row opens an
+                // offline showcase page rendered with that library
+                // (user 2026-12-07 "用组件库做页面"). Icon is the
+                // user's blue wrench/train artwork (seticon-test).
                 NavigationLink(value: SettingsRoute.componentLibrary) {
                     HStack(spacing: 12) {
                         SetIcon(name: "SetIconTest")
@@ -823,6 +824,41 @@ struct LocView: View {
 
 // MARK: - Legal documents (privacy policy / user agreement / SDK list /
 // data sources / copyright — all share the same block format)
+
+/// 组件库 page (user 2026-12-07 "用组件库做页面"): an offline
+/// showcase page rendered WITH the bundled @centralgo/cgo-ui Web
+/// Components (web/mainsign/cgoui/index.html, Apache-2.0), loaded
+/// from the app bundle in a WKWebView. Falls back to the native
+/// explanation doc if the bundled page is ever missing.
+struct ComponentLibraryView: View {
+    @EnvironmentObject var store: SettingsStore
+
+    var body: some View {
+        Group {
+            if let url = Bundle.main.url(forResource: "index", withExtension: "html",
+                                         subdirectory: "web/mainsign/cgoui") {
+                ComponentLibraryWebView(url: url)
+            } else {
+                LegalDocView(bodyKey: "cgoui.body", titleKey: "more.test")
+            }
+        }
+        .navigationTitle(store.t("more.test"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+struct ComponentLibraryWebView: UIViewRepresentable {
+    let url: URL
+
+    func makeUIView(context: Context) -> WKWebView {
+        let wv = WKWebView(frame: .zero, configuration: WKWebViewConfiguration())
+        wv.isOpaque = false
+        wv.backgroundColor = .clear
+        wv.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
+        return wv
+    }
+    func updateUIView(_ uiView: WKWebView, context: Context) {}
+}
 
 struct LegalDocView: View {
     @EnvironmentObject var store: SettingsStore

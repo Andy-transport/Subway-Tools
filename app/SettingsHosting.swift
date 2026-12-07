@@ -165,7 +165,7 @@ struct SettingsRootView: View {
                     case .notice: NoticeView()
                     case .fareTip: FareTipView()
                     case .componentLibrary:
-                        LegalDocView(bodyKey: "cgoui.body", titleKey: "more.test")
+                        ComponentLibraryView()
                     }
                 }
         }

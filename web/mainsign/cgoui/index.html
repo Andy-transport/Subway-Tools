@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>组件库 · @centralgo/cgo-ui</title>
+<!-- Offline showcase page built WITH the bundled @centralgo/cgo-ui
+     component library (Apache-2.0, Copyright © 2026 Central Go Team).
+     Every cgo-* element below is a real component registered by
+     cgo-ui.classic.js; no designer pages or assets are used. -->
+<link rel="stylesheet" href="cgo_clr.css">
+<link rel="stylesheet" href="cgo_element.css">
+<style>
+  html { color-scheme: light dark; }
+  body {
+    margin: 0; padding: 20px 16px 48px;
+    font-family: -apple-system, "PingFang SC", sans-serif;
+    background: #f2f2f7; color: #111;
+  }
+  @media (prefers-color-scheme: dark) {
+    body { background: #000; color: #f5f5f7; }
+  }
+  .wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  h1 { font-size: 24px; margin: 4px 0 0; }
+  h2 { font-size: 17px; margin: 10px 0 0; }
+  p { margin: 6px 0; line-height: 1.6; font-size: 15px; }
+  .muted { opacity: .65; font-size: 13px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 0; }
+  .icons { display: flex; flex-wrap: wrap; gap: 14px; margin: 8px 0; }
+  .icons figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; opacity: .8; }
+  cgo-card { display: block; }
+  .license { white-space: pre-wrap; word-break: break-word; font-size: 13px; line-height: 1.6; }
+</style>
+<script>
+  if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    document.documentElement.setAttribute('data-theme', 'dark');
+  }
+</script>
+<script src="cgo-ui.classic.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <h1>组件库</h1>
+    <p class="muted">@centralgo/cgo-ui · 本页由该组件库的组件渲染</p>
+  </div>
+
+  <cgo-notice-card notice-title="开源组件库"
+    content="CGoUI 是 Central Go Team 开发的前端视觉组件库（Web Components），提供导向标志设计相关的网页界面组件与图标。本页的按钮、徽章、卡片、图标等全部由该库的组件渲染，离线随包运行。">
+  </cgo-notice-card>
+
+  <h2>按钮 cgo-button</h2>
+  <div class="row">
+    <cgo-button variant="primary">主要按钮</cgo-button>
+    <cgo-button variant="info">信息</cgo-button>
+    <cgo-button variant="success">成功</cgo-button>
+    <cgo-button variant="warning">警告</cgo-button>
+    <cgo-button variant="danger">危险</cgo-button>
+    <cgo-button variant="ghost">幽灵</cgo-button>
+  </div>
+
+  <h2>徽章 cgo-badge / 线路徽章 cgo-line-badge</h2>
+  <div class="row">
+    <cgo-badge variant="primary">主要</cgo-badge>
+    <cgo-badge variant="success">成功</cgo-badge>
+    <cgo-badge variant="warning">警告</cgo-badge>
+    <cgo-badge variant="danger">危险</cgo-badge>
+    <cgo-badge variant="info">信息</cgo-badge>
+  </div>
+  <div class="row">
+    <cgo-line-badge line="1"></cgo-line-badge>
+    <cgo-line-badge line="2"></cgo-line-badge>
+    <cgo-line-badge line="4"></cgo-line-badge>
+    <cgo-line-badge line="6"></cgo-line-badge>
+    <cgo-line-badge line="10"></cgo-line-badge>
+    <cgo-line-badge line="13"></cgo-line-badge>
+  </div>
+
+  <h2>图标 cgo-icon</h2>
+  <div class="icons">
+    <figure><cgo-icon name="train" size="28"></cgo-icon><figcaption>train</figcaption></figure>
+    <figure><cgo-icon name="home" size="28"></cgo-icon><figcaption>home</figcaption></figure>
+    <figure><cgo-icon name="search" size="28"></cgo-icon><figcaption>search</figcaption></figure>
+    <figure><cgo-icon name="settings" size="28"></cgo-icon><figcaption>settings</figcaption></figure>
+    <figure><cgo-icon name="map" size="28"></cgo-icon><figcaption>map</figcaption></figure>
+    <figure><cgo-icon name="bell" size="28"></cgo-icon><figcaption>bell</figcaption></figure>
+    <figure><cgo-icon name="info" size="28"></cgo-icon><figcaption>info</figcaption></figure>
+    <figure><cgo-icon name="star" size="28"></cgo-icon><figcaption>star</figcaption></figure>
+    <figure><cgo-icon name="check" size="28"></cgo-icon><figcaption>check</figcaption></figure>
+    <figure><cgo-icon name="palette" size="28"></cgo-icon><figcaption>palette</figcaption></figure>
+    <figure><cgo-icon name="sun" size="28"></cgo-icon><figcaption>sun</figcaption></figure>
+    <figure><cgo-icon name="moon" size="28"></cgo-icon><figcaption>moon</figcaption></figure>
+  </div>
+
+  <h2>输入框 cgo-input</h2>
+  <cgo-input label="站名" placeholder="输入站名"></cgo-input>
+
+  <h2>卡片 cgo-card / 头像 cgo-avatar / 加载 cgo-spinner</h2>
+  <cgo-card title="卡片标题">
+    <p>这是 cgo-card 组件渲染的卡片内容。</p>
+    <div class="row">
+      <cgo-avatar name="城轨通"></cgo-avatar>
+      <cgo-spinner size="28"></cgo-spinner>
+      <cgo-theme-toggle></cgo-theme-toggle>
+    </div>
+  </cgo-card>
+
+  <h2>偏好项 cgo-preference-item</h2>
+  <cgo-preference-item icon="settings" label="设置项" desc="cgo-preference-item 示例"></cgo-preference-item>
+  <cgo-preference-item icon="bell" label="通知" desc="另一行示例"></cgo-preference-item>
+
+  <h2>页签 cgo-tabs</h2>
+  <cgo-tabs>
+    <cgo-tab label="介绍">
+      <p>本 App 随包附带该组件库文件，位于 web/mainsign/cgoui/，本页即由这些组件离线渲染。</p>
+    </cgo-tab>
+    <cgo-tab label="说明">
+      <p>组件库之外的 Central Go 设计器页面与素材不在开源范围内，已从本 App 中移除；本页仅作开源组件的展示、说明与致谢。</p>
+    </cgo-tab>
+  </cgo-tabs>
+
+  <h2>许可证</h2>
+  <cgo-card title="Apache License 2.0">
+    <p class="license">该组件库按 Apache License 2.0 开源使用。
+Copyright © 2026 Central Go Team。
+许可证全文随包附带（LICENSE 文件），也可查看 https://www.apache.org/licenses/LICENSE-2.0 。
+其中 cgo-ui.classic.js 为离线运行所做的修改版，修改说明写在文件头部。</p>
+  </cgo-card>
+</div>
+</body>
+</html>
