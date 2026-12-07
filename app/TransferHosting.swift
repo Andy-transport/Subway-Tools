@@ -285,6 +285,7 @@ extension MapViewController: TransferBridge {
     func transferGoRouteOnRealMap() {
         mapGeoMode = true
         UserDefaults.standard.set(true, forKey: "metro-map-geo")
+        syncMapGeoModeToWeb()
         if let idx = tabKeys.firstIndex(of: "map") {
             syncTabSelection(idx)
             setWebTab(index: idx)

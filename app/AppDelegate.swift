@@ -1553,7 +1553,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         let _initDarkAt = UserDefaults.standard.string(forKey: "metro-theme-dark-at") ?? "19:00"
         let _initLangPref = UserDefaults.standard.bool(forKey: "metro-lang-explicit") ? (UserDefaults.standard.string(forKey: "metro-lang") ?? "system") : "system"
         let _initDark = splashDarkResolved()
-        let _langScript = WKUserScript(source: "window._metroSystemLang = '\(Self.systemLang())'; window._metroIsPad = \(_isPadStr); window._metroInitCity = '\(_initCity)'; window._metroInitTheme = '\(_initTheme)'; window._metroInitLightAt = '\(_initLightAt)'; window._metroInitDarkAt = '\(_initDarkAt)'; window._metroInitLangPref = '\(_initLangPref)'; window._metroInitDark = \(_initDark); window._metroIsCellular = false;", injectionTime: .atDocumentStart, forMainFrameOnly: true)
+        let _langScript = WKUserScript(source: "window._metroSystemLang = '\(Self.systemLang())'; window._metroIsPad = \(_isPadStr); window._metroInitCity = '\(_initCity)'; window._metroInitTheme = '\(_initTheme)'; window._metroInitLightAt = '\(_initLightAt)'; window._metroInitDarkAt = '\(_initDarkAt)'; window._metroInitLangPref = '\(_initLangPref)'; window._metroInitDark = \(_initDark); window._metroIsCellular = false; window._metroMapGeoMode = \(mapGeoMode);", injectionTime: .atDocumentStart, forMainFrameOnly: true)
         config.userContentController.addUserScript(_langScript)
         webView = WKWebView(frame: view.bounds, configuration: config)
         webView.navigationDelegate = self
@@ -3506,12 +3506,21 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         return (t == "line" || t == "plan") ? t! : "track"
     }
 
+    // Keep the web's auto-download gate in sync: remembered
+    // 地图 (MapKit) mode must not download the line map behind
+    // it; switching back to 线路图/配线图 may auto-download.
+    func syncMapGeoModeToWeb() {
+        guard webView != nil else { return }
+        webView.evaluateJavaScript("window._metroMapGeoMode = \(mapGeoMode);", completionHandler: nil)
+    }
+
     func pickMapType(_ type: String) {
         if type == "geo" {
             // 地图 = the native MapKit map as a view mode of
             // this tab (station card + set from/to unchanged).
             mapGeoMode = true
             UserDefaults.standard.set(true, forKey: "metro-map-geo")
+            syncMapGeoModeToWeb()
             presentNativeRealMap()
             cityPill.menu = cityMenu()
             return
@@ -3520,10 +3529,18 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         if mapGeoMode {
             mapGeoMode = false
             UserDefaults.standard.set(false, forKey: "metro-map-geo")
+            syncMapGeoModeToWeb()
             dismissNativeRealMap()
         }
         // 线路图 / 配线图 only differ on Beijing; elsewhere the
         // line map is already showing.
+        if currentCity != "bj" {
+            // Actively switching back to the line map: download
+            // this city's map if missing, then show it in place.
+            webView.evaluateJavaScript(
+                "window.metroApp && window.metroApp.autoDownloadCurrentMap && window.metroApp.autoDownloadCurrentMap()",
+                completionHandler: nil)
+        }
         if currentCity == "bj" {
             let t = (type == "line" || type == "plan") ? type : "track"
             if let store = settingsStore {
@@ -4481,8 +4498,15 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         if changed { refreshCityUI() }
         webView.evaluateJavaScript("window.metroApp && window.metroApp.switchCity('\(city)')", completionHandler: nil)
         // Native Transfer page follows the city (web switchCity
-        // state reset + engine reload).
-        if changed { transferStore?.cityDidChange(city) }
+        // state reset + engine reload). Always call it, not only
+        // on `changed` (user 2026-12-07 "在这里切换城市不成功"):
+        // currentCity can already equal the tapped city while the
+        // transfer store still shows the old one (a web-initiated
+        // switch updated currentCity via cityChanged without
+        // touching the store), and gating on `changed` then made
+        // the picker tap a no-op. cityDidChange itself no-ops
+        // when the store is already on that city.
+        transferStore?.cityDidChange(city)
     }
 
     @objc func openStationSearch() {
@@ -8200,9 +8224,20 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         guard #available(iOS 16.2, *) else { return }
         // Cancel the arrival alert so it never fires after the trip ends.
         cancelTripArrivalNotification()
-        guard let activity = tripActivity as? Activity<TripAttributes> else { return }
         tripActivity = nil
-        Task { await activity.end(nil, dismissalPolicy: .immediate) }
+        // End EVERY running trip activity, not just the stored one
+        // (user 2026-12-07: 点击结束行程应该关闭灵动岛). The stored
+        // reference is nil after an app relaunch (the activity itself
+        // survives) or if another controller started it, and the old
+        // guard then returned leaving the island up. Snapshot the
+        // list synchronously so an activity requested right after
+        // this call (end-then-start) is not caught by the Task.
+        let activities = Activity<TripAttributes>.activities
+        Task {
+            for activity in activities {
+                await activity.end(nil, dismissalPolicy: .immediate)
+            }
+        }
     }
 
     // MARK: - Trip arrival notification (local only, 1.0.5)
@@ -8394,6 +8429,13 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
                 if timetableActive { timetableStore?.syncFromShell() }
                 if stationsSearchActive { stationsSearchStore?.syncFromShell() }
                 if realMapActive { realMapStore?.syncFromShell() }
+                // The transfer store follows too, even when its
+                // tab is already up (user 2026-12-07: a
+                // web-initiated switch left the transfer pill on
+                // the old city, and re-picking the new city in
+                // the picker then no-opped). No-op when the
+                // store is already on this city.
+                transferStore?.cityDidChange(city)
             }
             // Correct the launch poster in place if the launch pick
             // used a stale city (2026-11-20 fix).
@@ -8911,6 +8953,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
             if mapGeoMode {
                 mapGeoMode = false
                 UserDefaults.standard.set(false, forKey: "metro-map-geo")
+                syncMapGeoModeToWeb()
                 if realMapActive { dismissNativeRealMap() }
                 cityPill.menu = cityMenu()
             }

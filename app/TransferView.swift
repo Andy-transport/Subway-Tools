@@ -867,7 +867,11 @@ final class TransferStore: ObservableObject {
     }
 
     func endTrip() {
-        guard tripActive else { return }
+        // No tripActive guard (user 2026-12-07: 点击结束行程应该
+        // 关闭灵动岛): the Live Activity can outlive this store's
+        // tripActive flag (app relaunch, state reset), and the
+        // "end" post must still go out so native ends it. Posting
+        // "end" with nothing running is a harmless no-op natively.
         tripTimer?.invalidate()
         tripTimer = nil
         tripActive = false
@@ -1572,8 +1576,32 @@ struct TransferHomeView: View {
                         .font(.caption.weight(.semibold))
                         .foregroundColor(.secondary)
                 }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(Color.secondary.opacity(0.12), in: Capsule())
+                .contentShape(Capsule())
             }
             .buttonStyle(.plain)
+            // Explicit switch-city button (user 2026-12-07
+            // "加一个切换城市的按钮"): same capsule style as
+            // the city pill, opens the same picker page.
+            Button {
+                store.cityPickerOpen = true
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "arrow.left.arrow.right")
+                        .font(.caption.weight(.semibold))
+                    Text(settings.t("more.switchCity"))
+                        .font(.subheadline.weight(.semibold))
+                }
+                .foregroundColor(.primary)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 7)
+                .background(Color.secondary.opacity(0.12), in: Capsule())
+                .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(settings.t("more.switchCity"))
             Spacer()
             if let dt = store.departTime {
                 Text(store.t("tr.departAt", ["t": dt]))
@@ -2178,6 +2206,14 @@ struct TransferCityPickerView: View {
                 HStack(spacing: 12) {
                     Button(action: {
                         store.bridge?.transferPickCity(city.key)
+                        // Belt-and-braces (user 2026-12-07 "在这里
+                        // 切换城市不成功"): if the shell already
+                        // thought it was on this city (native/web
+                        // drift), pickCity's changed check skipped
+                        // the store update and the pill stayed on
+                        // the old city. cityDidChange no-ops when
+                        // the store is already there.
+                        store.cityDidChange(city.key)
                         store.cityPickerOpen = false
                     }) {
                         HStack(spacing: 12) {
@@ -2190,7 +2226,12 @@ struct TransferCityPickerView: View {
                                 Image(systemName: "checkmark").foregroundColor(.accentColor)
                             }
                         }
+                        .contentShape(Rectangle())
                     }
+                    // Plain style so this row button and the
+                    // borderless download button beside it keep
+                    // separate tap areas in the List row.
+                    .buttonStyle(.plain)
                     // Map file size (download cost / stored size
                     // once ready), from the bundled manifest —
                     // same as Settings → Switch City.

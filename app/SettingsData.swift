@@ -138,6 +138,9 @@ enum SettingsData {
     struct ReleaseNote { let version: String; let date: String; let lines: [[String]] }
     /// Test-line release notes, verbatim from web/template.html (26H train).
     static let releaseNotes: [ReleaseNote] = [
+        ReleaseNote(version: "1.0.0 (26A33)", date: "2026-12-07", lines: [
+            ["线路图自动下载：进线路图自动下载所在城市的线路图，下载完自动显示，不再白屏", "線路圖自動下載：進線路圖自動下載所在城市的線路圖，下載完自動顯示，不再白屏", "Line map auto-download: opening the Line Map automatically downloads the current city's line map and shows it when done — no more blank screen"],
+        ]),
         ReleaseNote(version: "1.0.0 (26A32)", date: "2026-12-07", lines: [
             ["乘车卡片展开：出发到达卡片恢复原高，线路徽章需要两行时卡片才展开，不再溢出", "乘車卡片展開：出發到達卡片恢復原高，線路徽章需要兩行時卡片才展開，不再溢出", "Expanding ride card: the from/to card is back to its original height and only expands when line badges need two rows, so badges never overflow"],
         ]),
