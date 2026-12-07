@@ -138,6 +138,9 @@ enum SettingsData {
     struct ReleaseNote { let version: String; let date: String; let lines: [[String]] }
     /// Test-line release notes, verbatim from web/template.html (26H train).
     static let releaseNotes: [ReleaseNote] = [
+        ReleaseNote(version: "1.0.0 (26A32)", date: "2026-12-07", lines: [
+            ["乘车卡片展开：出发到达卡片恢复原高，线路徽章需要两行时卡片才展开，不再溢出", "乘車卡片展開：出發到達卡片恢復原高，線路徽章需要兩行時卡片才展開，不再溢出", "Expanding ride card: the from/to card is back to its original height and only expands when line badges need two rows, so badges never overflow"],
+        ]),
         ReleaseNote(version: "1.0.0 (26A31)", date: "2026-12-07", lines: [
             ["徽章不再溢出：乘车页出发到达卡片做高，线路徽章两行完整展开在卡片内，不再掉到卡片下面压住搜索按钮", "徽章不再溢出：乘車頁出發到達卡片做高，線路徽章兩行完整展開在卡片內，不再掉到卡片下面壓住搜索按鈕", "Badges no longer overflow: the from/to card on the Ride page is taller, so line badges wrap fully inside the card instead of spilling below it onto the Search button"],
             ["组件库展示页：组件库入口打开用开源组件库渲染的展示页，能看到组件示例和许可证说明", "組件庫展示頁：組件庫入口打開用開源組件庫渲染的展示頁，能看到組件示例和許可證說明", "Component Library showcase: the Component Library entry now opens a showcase page rendered with the open-source component library, with component examples and license notes"],

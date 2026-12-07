@@ -1245,9 +1245,13 @@ struct LineBadgeView: View {
 /// measured column width and each badge's estimated width
 /// (mirroring LineBadgeView's fonts/padding), rendered as a
 /// plain VStack of HStacks, so the reported height always
-/// contains every badge. minRows reserves that many 36pt
-/// rows even when empty/short, so the fields card height is
-/// constant and never shoves the buttons below.
+/// contains every badge. Height follows the actual packed
+/// row count (minRows is only a floor): the fields card
+/// stays at its original height with no station / one badge
+/// row and expands (animated) only when badges need a
+/// second row (2026-12-07 user 「卡片恢复原高，徽章不
+/// 溢出就行」/「能不能改展开卡片」, superseding the
+/// always-reserve-two-rows tall card).
 struct TransferBadgeRows: View {
     struct Item: Identifiable {
         let key: String
@@ -1338,6 +1342,7 @@ struct TransferBadgeRows: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: totalHeight, alignment: .topLeading)
+        .animation(.easeInOut(duration: 0.25), value: rowCount)
         .background(GeometryReader { g in
             Color.clear
                 .onAppear {
@@ -1704,15 +1709,16 @@ struct TransferHomeView: View {
                         .buttonStyle(.plain)
                     }
                 }
-                // Badge rows: taller card, badges fully
-                // expanded over (at least) two reserved rows
-                // (2026-12-07 user 「把竖项的做大一点」;
-                // replaces the single-row sideways scroll).
-                // TransferBadgeRows packs rows itself and
-                // always reserves two 36pt rows, so 东直门's
-                // 首都机场线 sits inside the card and the card
-                // height never changes with station choice.
-                TransferBadgeRows(items: badgeItems, minRows: 2) { key in
+                // Badge rows: card at original height by
+                // default, expanding only when badges need a
+                // second row (2026-12-07 user 「卡片恢复原高，
+                // 徽章不溢出就行」/「能不能改展开卡片」;
+                // supersedes the always-tall two-row card).
+                // TransferBadgeRows packs rows itself and its
+                // height follows the packed row count, so
+                // 东直门's 首都机场线 expands the card and
+                // sits inside it, never over the search button.
+                TransferBadgeRows(items: badgeItems, minRows: 1) { key in
                     store.fieldBadgeTapped(which, key: key)
                 }
             }
