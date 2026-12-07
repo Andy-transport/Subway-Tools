@@ -1,5 +1,15 @@
 [
  {
+  "city": "xa",
+  "type": "adjustment",
+  "title": "暴雪黄色预警出行提示",
+  "body": "西安市气象台2026年12月07日15时00分发布暴雪黄色预警信号。",
+  "lines": [],
+  "from": "2026-12-07",
+  "source": "西安地铁运营分公司",
+  "published": "2026-12-07"
+ },
+ {
   "city": "hz",
   "type": "adjustment",
   "title": "本周阴雨天气出行提示",
