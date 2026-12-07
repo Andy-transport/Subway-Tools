@@ -474,7 +474,7 @@ cp web/offline/MTR2.8.0.pdf "build/Payload/Subway Tools.app/web/MTR2.8.0.pdf"
 # web/mainsign/ now contains only cgoui/ (@centralgo/cgo-ui,
 # Apache-2.0, LICENSE + modification notice retained), explained
 # on the 组件库 page in Settings > General.
-cp -R web/mainsign "build/Payload/Subway Tools.app/web/mainsign"
+mkdir -p "build/Payload/Subway Tools.app/web/mainsign" && cp -R web/mainsign/cgoui "build/Payload/Subway Tools.app/web/mainsign/cgoui"
 test -f "build/Payload/Subway Tools.app/web/mainsign/cgoui/cgo-ui.classic.js" || { echo "ERROR: web/mainsign/cgoui/cgo-ui.classic.js missing" >&2; exit 1; }
 test -f "build/Payload/Subway Tools.app/web/mainsign/cgoui/LICENSE" || { echo "ERROR: web/mainsign/cgoui/LICENSE missing" >&2; exit 1; }
 python3 app/decode_icons.py "build/Payload/Subway Tools.app"
