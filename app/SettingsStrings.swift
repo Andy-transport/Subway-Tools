@@ -173,7 +173,7 @@ enum SettingsStrings {
         "more.about.rate": ["去评分", "去評分", "Rate Us"],
         "more.about.rate.go": ["前往 GitHub", "前往 GitHub", "Open GitHub"],
         "more.about.rate.msg": ["本 App 尚未上架 App Store，欢迎到 GitHub 项目主页支持我们。", "本 App 尚未上架 App Store，歡迎到 GitHub 項目主頁支持我們。", "This app isn't on the App Store yet. You're welcome to support us on the GitHub project page."],
-        "more.about.rights": ["© 城轨通 版权所有", "© 城軌通 版權所有", "© Subway Pulse. All rights reserved."],
+        "more.about.rights": ["城轨通 版权所有", "城軌通 版權所有", "Copyright © 2026 Subway Pulse. All rights reserved."],
         "more.about.siriDiag": ["Siri 诊断", "Siri 診斷", "Siri check"],
         "more.about.siriDiag.none": ["暂无记录", "暫無記錄", "No record yet"],
         "more.about.siriDiag.suggested": ["Siri 建议列表", "Siri 建議列表", "Siri suggestions"],
