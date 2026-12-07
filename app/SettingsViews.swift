@@ -2693,7 +2693,7 @@ struct AboutView: View {
             // (user 2026-12-06). Hidden in English UI, where the
             // localized line already reads exactly this.
             if store.effectiveLanguage != .english {
-                Text("© Chengguaitong Team. All Rights Reserved.")
+                Text("© Subway Pulse. All rights reserved.")
                     .font(.footnote).foregroundColor(.secondary)
             }
         }
