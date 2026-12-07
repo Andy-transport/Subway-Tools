@@ -3017,7 +3017,7 @@ private func fetchBranchJSON<T: Decodable>(_ type: T.Type, path: String,
 
 /// One service-alert entry (web/service-alerts.json schema —
 /// same file the web timetable cards read).
-struct NoticeAlertItem: Decodable, Identifiable {
+struct NoticeAlertItem: Decodable, Identifiable, Equatable {
     var id: String { city + "|" + title + "|" + from }
     let city: String
     let type: String
@@ -3030,9 +3030,14 @@ struct NoticeAlertItem: Decodable, Identifiable {
 
 /// 信息通知： the current city's service notices, fetched from
 /// the same jsDelivr file as the web cards. Pull-to-refresh
-/// (user: 通知加刷新) plus a toolbar refresh button.
+/// (user: 通知加刷新) plus a toolbar refresh button. Opens
+/// with a cache-bypassing fetch and re-checks every 60s while
+/// on screen (user: 自动更新）; the .task loop is cancelled
+/// when the page is left. Unchanged data is not reassigned,
+/// so polling never flickers or disturbs scrolling.
 struct NoticeView: View {
     @EnvironmentObject var store: SettingsStore
+    @Environment(\.scenePhase) private var scenePhase
     @State private var alerts: [NoticeAlertItem] = []
     @State private var loaded = false
 
@@ -3053,7 +3058,8 @@ struct NoticeView: View {
     func load(forceRefresh: Bool = false) async {
         if let decoded = await fetchBranchJSON([NoticeAlertItem].self,
                                                path: "web/service-alerts.json",
-                                               forceRefresh: forceRefresh) {
+                                               forceRefresh: forceRefresh),
+           decoded != alerts {
             alerts = decoded
         }
         loaded = true
@@ -3094,21 +3100,35 @@ struct NoticeView: View {
             }
         }
         .refreshable { await load(forceRefresh: true) }
-        .task { await load() }
+        .task {
+            await load(forceRefresh: true)
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 60_000_000_000)
+                if Task.isCancelled { break }
+                if scenePhase == .active {
+                    await load(forceRefresh: true)
+                }
+            }
+        }
     }
 }
 
 /// 票价提示： per-city fare rules (web/fare-info.json), shown
-/// for the current city and following city switches.
+/// for the current city and following city switches. Same
+/// auto-update as 信息通知： cache-bypassing fetch on open,
+/// then every 60s while on screen; unchanged data is not
+/// reassigned.
 struct FareTipView: View {
     @EnvironmentObject var store: SettingsStore
+    @Environment(\.scenePhase) private var scenePhase
     @State private var fares: [String: String] = [:]
     @State private var loaded = false
 
     func load(forceRefresh: Bool = false) async {
         if let decoded = await fetchBranchJSON([String: String].self,
                                                path: "web/fare-info.json",
-                                               forceRefresh: forceRefresh) {
+                                               forceRefresh: forceRefresh),
+           decoded != fares {
             fares = decoded
         }
         loaded = true
@@ -3127,6 +3147,15 @@ struct FareTipView: View {
         }
         .navigationTitle(store.t("more.faretip"))
         .refreshable { await load(forceRefresh: true) }
-        .task { await load() }
+        .task {
+            await load(forceRefresh: true)
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 60_000_000_000)
+                if Task.isCancelled { break }
+                if scenePhase == .active {
+                    await load(forceRefresh: true)
+                }
+            }
+        }
     }
 }
