@@ -1,0 +1,146 @@
+[
+ {
+  "n": "北屯總站",
+  "py": "beitunzongzhan",
+  "ini": "btzz",
+  "x": 880,
+  "y": 70,
+  "en": "Beitun Main Station"
+ },
+ {
+  "n": "舊社",
+  "py": "jiushe",
+  "ini": "js",
+  "x": 835,
+  "y": 115,
+  "en": "Jiushe"
+ },
+ {
+  "n": "松竹",
+  "py": "songzhu",
+  "ini": "sz",
+  "x": 790,
+  "y": 160,
+  "en": "Songzhu"
+ },
+ {
+  "n": "四維國小",
+  "py": "siweiguoxiao",
+  "ini": "swgx",
+  "x": 745,
+  "y": 205,
+  "en": "Sihwei Elementary School"
+ },
+ {
+  "n": "文心崇德",
+  "py": "wenxinchongde",
+  "ini": "wxcd",
+  "x": 700,
+  "y": 255,
+  "en": "Wenxin Chongde"
+ },
+ {
+  "n": "文心中清",
+  "py": "wenxinzhongqing",
+  "ini": "wxzq",
+  "x": 660,
+  "y": 305,
+  "en": "Wenxin Zhongqing"
+ },
+ {
+  "n": "文華高中",
+  "py": "wenhuagaozhong",
+  "ini": "whgz",
+  "x": 620,
+  "y": 350,
+  "en": "Wenhua Senior High School"
+ },
+ {
+  "n": "文心櫻花",
+  "py": "wenxinyinghua",
+  "ini": "wxyh",
+  "x": 580,
+  "y": 395,
+  "en": "Wenxin Yinghua"
+ },
+ {
+  "n": "市政府",
+  "py": "shizhengfu",
+  "ini": "szf",
+  "x": 540,
+  "y": 435,
+  "en": "Taichung City Hall"
+ },
+ {
+  "n": "水安宮",
+  "py": "shuiangong",
+  "ini": "sag",
+  "x": 500,
+  "y": 470,
+  "en": "Shui-an Temple"
+ },
+ {
+  "n": "文心森林公園",
+  "py": "wenxinsenlingongyuan",
+  "ini": "wxslgy",
+  "x": 465,
+  "y": 505,
+  "en": "Wenxin Forest Park"
+ },
+ {
+  "n": "南屯",
+  "py": "nantun",
+  "ini": "nt",
+  "x": 430,
+  "y": 540,
+  "en": "Nantun"
+ },
+ {
+  "n": "豐樂公園",
+  "py": "fenglegongyuan",
+  "ini": "flgy",
+  "x": 395,
+  "y": 575,
+  "en": "Feng-le Park"
+ },
+ {
+  "n": "大慶",
+  "py": "daqing",
+  "ini": "dq",
+  "x": 360,
+  "y": 610,
+  "en": "Daqing"
+ },
+ {
+  "n": "九張犁",
+  "py": "jiuzhangli",
+  "ini": "jzl",
+  "x": 325,
+  "y": 645,
+  "en": "Jiuzhangli"
+ },
+ {
+  "n": "九德",
+  "py": "jiude",
+  "ini": "jd",
+  "x": 285,
+  "y": 675,
+  "en": "Jiude"
+ },
+ {
+  "n": "烏日",
+  "py": "wuri",
+  "ini": "wr",
+  "x": 240,
+  "y": 700,
+  "en": "Wuri"
+ },
+ {
+  "n": "高鐵臺中站",
+  "py": "gaotietaizhongzhan",
+  "ini": "gttzz",
+  "x": 185,
+  "y": 720,
+  "en": "HSR Taichung Station"
+ }
+]

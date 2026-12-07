@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="svg8" viewBox="180 30 920 700" width="920" height="700">
+<style>text{font-family:sans-serif}</style>
+<!-- Taoyuan Airport MRT schematic (not to scale). Line colour #7D5BA6 is a non-official purple placeholder; no official hex was found. See NOTES.md. -->
+<path d="M 1020 120 L 965 105 L 910 95 L 855 90 L 800 90 L 745 95 L 690 105 L 640 120 L 590 140 L 545 165 L 500 195 L 455 230 L 415 270 L 380 310 L 350 355 L 325 400 L 305 445 L 290 490 L 280 535 L 275 580 L 270 625 L 265 670" fill="none" stroke="#7D5BA6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1020" cy="120" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="965" cy="105" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="910" cy="95" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="855" cy="90" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="800" cy="90" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="745" cy="95" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="690" cy="105" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="640" cy="120" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="590" cy="140" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="545" cy="165" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="500" cy="195" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="455" cy="230" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="415" cy="270" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="380" cy="310" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="350" cy="355" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="325" cy="400" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="305" cy="445" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="290" cy="490" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="280" cy="535" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="275" cy="580" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="270" cy="625" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="265" cy="670" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<text x="1020" y="106" font-size="15" text-anchor="middle" fill="#000000">台北車站</text>
+<text x="965" y="131" font-size="15" text-anchor="middle" fill="#000000">三重</text>
+<text x="910" y="81" font-size="15" text-anchor="middle" fill="#000000">新北產業園區</text>
+<text x="855" y="116" font-size="15" text-anchor="middle" fill="#000000">新莊副都心</text>
+<text x="800" y="76" font-size="15" text-anchor="middle" fill="#000000">泰山</text>
+<text x="745" y="121" font-size="15" text-anchor="middle" fill="#000000">泰山貴和</text>
+<text x="690" y="91" font-size="15" text-anchor="middle" fill="#000000">體育大學</text>
+<text x="640" y="146" font-size="15" text-anchor="middle" fill="#000000">長庚醫院</text>
+<text x="590" y="126" font-size="15" text-anchor="middle" fill="#000000">林口</text>
+<text x="545" y="191" font-size="15" text-anchor="middle" fill="#000000">山鼻</text>
+<text x="510" y="199" font-size="15" text-anchor="start" fill="#000000">坑口</text>
+<text x="465" y="234" font-size="15" text-anchor="start" fill="#000000">機場第一航廈</text>
+<text x="425" y="274" font-size="15" text-anchor="start" fill="#000000">機場第二航廈</text>
+<text x="390" y="314" font-size="15" text-anchor="start" fill="#000000">機場旅館</text>
+<text x="360" y="359" font-size="15" text-anchor="start" fill="#000000">大園</text>
+<text x="335" y="404" font-size="15" text-anchor="start" fill="#000000">橫山</text>
+<text x="315" y="449" font-size="15" text-anchor="start" fill="#000000">領航</text>
+<text x="300" y="494" font-size="15" text-anchor="start" fill="#000000">高鐵桃園站</text>
+<text x="290" y="539" font-size="15" text-anchor="start" fill="#000000">桃園體育園區</text>
+<text x="285" y="584" font-size="15" text-anchor="start" fill="#000000">興南</text>
+<text x="280" y="629" font-size="15" text-anchor="start" fill="#000000">環北</text>
+<text x="275" y="674" font-size="15" text-anchor="start" fill="#000000">老街溪</text>
+<text x="1020" y="60" font-size="20" font-weight="bold" text-anchor="middle" fill="#7D5BA6">機場線</text>
+<!-- 機場線 -->
+</svg>

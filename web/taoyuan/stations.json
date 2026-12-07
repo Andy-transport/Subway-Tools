@@ -1,0 +1,178 @@
+[
+ {
+  "n": "台北車站",
+  "py": "taibeichezhan",
+  "ini": "tbcz",
+  "x": 1020,
+  "y": 120,
+  "en": "Taipei Main Station"
+ },
+ {
+  "n": "三重",
+  "py": "sanchong",
+  "ini": "sc",
+  "x": 965,
+  "y": 105,
+  "en": "Sanchong"
+ },
+ {
+  "n": "新北產業園區",
+  "py": "xinbeichanyeyuanqu",
+  "ini": "xbcyyq",
+  "x": 910,
+  "y": 95,
+  "en": "New Taipei Industrial Park"
+ },
+ {
+  "n": "新莊副都心",
+  "py": "xinzhuangfuduxin",
+  "ini": "xzfdx",
+  "x": 855,
+  "y": 90,
+  "en": "Xinzhuang Fuduxin"
+ },
+ {
+  "n": "泰山",
+  "py": "taishan",
+  "ini": "ts",
+  "x": 800,
+  "y": 90,
+  "en": "Taishan"
+ },
+ {
+  "n": "泰山貴和",
+  "py": "taishanguihe",
+  "ini": "tsgh",
+  "x": 745,
+  "y": 95,
+  "en": "Taishan Guihe"
+ },
+ {
+  "n": "體育大學",
+  "py": "tiyudaxue",
+  "ini": "tydx",
+  "x": 690,
+  "y": 105,
+  "en": "National Taiwan Sport University"
+ },
+ {
+  "n": "長庚醫院",
+  "py": "changgengyiyuan",
+  "ini": "cgyy",
+  "x": 640,
+  "y": 120,
+  "en": "Chang Gung Memorial Hospital"
+ },
+ {
+  "n": "林口",
+  "py": "linkou",
+  "ini": "lk",
+  "x": 590,
+  "y": 140,
+  "en": "Linkou"
+ },
+ {
+  "n": "山鼻",
+  "py": "shanbi",
+  "ini": "sb",
+  "x": 545,
+  "y": 165,
+  "en": "Shanbi"
+ },
+ {
+  "n": "坑口",
+  "py": "kengkou",
+  "ini": "kk",
+  "x": 500,
+  "y": 195,
+  "en": "Kengkou"
+ },
+ {
+  "n": "機場第一航廈",
+  "py": "jichangdiyihangsha",
+  "ini": "jcdyhs",
+  "x": 455,
+  "y": 230,
+  "en": "Airport Terminal 1"
+ },
+ {
+  "n": "機場第二航廈",
+  "py": "jichangdierhangsha",
+  "ini": "jcdehs",
+  "x": 415,
+  "y": 270,
+  "en": "Airport Terminal 2"
+ },
+ {
+  "n": "機場旅館",
+  "py": "jichangluguan",
+  "ini": "jclg",
+  "x": 380,
+  "y": 310,
+  "en": "Airport Hotel"
+ },
+ {
+  "n": "大園",
+  "py": "dayuan",
+  "ini": "dy",
+  "x": 350,
+  "y": 355,
+  "en": "Dayuan"
+ },
+ {
+  "n": "橫山",
+  "py": "hengshan",
+  "ini": "hs",
+  "x": 325,
+  "y": 400,
+  "en": "Hengshan"
+ },
+ {
+  "n": "領航",
+  "py": "linghang",
+  "ini": "lh",
+  "x": 305,
+  "y": 445,
+  "en": "Linghang"
+ },
+ {
+  "n": "高鐵桃園站",
+  "py": "gaotietaoyuanzhan",
+  "ini": "gttyz",
+  "x": 290,
+  "y": 490,
+  "en": "Taoyuan HSR Station"
+ },
+ {
+  "n": "桃園體育園區",
+  "py": "taoyuantiyuyuanqu",
+  "ini": "tytyyq",
+  "x": 280,
+  "y": 535,
+  "en": "Taoyuan Sports Park"
+ },
+ {
+  "n": "興南",
+  "py": "xingnan",
+  "ini": "xn",
+  "x": 275,
+  "y": 580,
+  "en": "Xingnan"
+ },
+ {
+  "n": "環北",
+  "py": "huanbei",
+  "ini": "hb",
+  "x": 270,
+  "y": 625,
+  "en": "Huanbei"
+ },
+ {
+  "n": "老街溪",
+  "py": "laojiexi",
+  "ini": "ljx",
+  "x": 265,
+  "y": 670,
+  "en": "Laojie River"
+ }
+]

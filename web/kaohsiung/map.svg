@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="svg8" viewBox="0 0 1400 1100" width="1400" height="1100">
+<style>text{font-family:sans-serif}</style>
+<!-- Kaohsiung MRT schematic (not to scale). Line colours are non-official placeholder values pending verification; see NOTES.md. -->
+<path d="M 700 1020 L 680 950" fill="none" stroke="#C1272D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 680 950 L 660 890" fill="none" stroke="#C1272D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 660 890 L 640 830" fill="none" stroke="#C1272D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 640 830 L 620 770" fill="none" stroke="#C1272D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 620 770 L 600 720" fill="none" stroke="#C1272D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 600 720 L 580 670" fill="none" stroke="#C1272D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 580 670 L 560 620" fill="none" stroke="#C1272D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 560 620 L 540 560" fill="none" stroke="#C1272D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 540 560 L 560 500" fill="none" stroke="#C1272D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 560 500 L 570 440" fill="none" stroke="#C1272D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 570 440 L 580 380" fill="none" stroke="#C1272D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 580 380 L 590 330" fill="none" stroke="#C1272D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 590 330 L 600 280" fill="none" stroke="#C1272D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 600 280 L 610 230" fill="none" stroke="#C1272D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 610 230 L 645 190" fill="none" stroke="#C1272D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 645 190 L 685 160" fill="none" stroke="#C1272D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 685 160 L 725 140" fill="none" stroke="#C1272D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 725 140 L 765 120" fill="none" stroke="#C1272D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 765 120 L 805 105" fill="none" stroke="#C1272D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 805 105 L 855 95" fill="none" stroke="#C1272D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 855 95 L 905 85" fill="none" stroke="#C1272D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 905 85 L 955 80" fill="none" stroke="#C1272D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 955 80 L 1015 70" fill="none" stroke="#C1272D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1015 70 L 1075 60" fill="none" stroke="#C1272D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 260 640 L 345 620" fill="none" stroke="#E87722" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 345 620 L 440 590" fill="none" stroke="#E87722" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 440 590 L 540 560" fill="none" stroke="#E87722" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 540 560 L 625 580" fill="none" stroke="#E87722" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 625 580 L 705 600" fill="none" stroke="#E87722" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 705 600 L 785 620" fill="none" stroke="#E87722" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 785 620 L 865 640" fill="none" stroke="#E87722" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 865 640 L 945 660" fill="none" stroke="#E87722" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 945 660 L 1025 680" fill="none" stroke="#E87722" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1025 680 L 1095 700" fill="none" stroke="#E87722" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1095 700 L 1155 720" fill="none" stroke="#E87722" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1155 720 L 1215 740" fill="none" stroke="#E87722" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1215 740 L 1285 760" fill="none" stroke="#E87722" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="700" cy="1020" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="680" cy="950" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="660" cy="890" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="640" cy="830" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="620" cy="770" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="600" cy="720" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="580" cy="670" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="560" cy="620" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="540" cy="560" r="7" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="560" cy="500" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="570" cy="440" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="580" cy="380" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="590" cy="330" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="600" cy="280" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="610" cy="230" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="645" cy="190" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="685" cy="160" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="725" cy="140" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="765" cy="120" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="805" cy="105" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="855" cy="95" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="905" cy="85" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="955" cy="80" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1015" cy="70" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1075" cy="60" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="260" cy="640" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="345" cy="620" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="440" cy="590" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="625" cy="580" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="705" cy="600" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="785" cy="620" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="865" cy="640" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="945" cy="660" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1025" cy="680" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1095" cy="700" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1155" cy="720" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1215" cy="740" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1285" cy="760" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<text x="710" y="1024" font-size="15" text-anchor="start" fill="#000000">小港</text>
+<text x="670" y="954" font-size="15" text-anchor="end" fill="#000000">高雄國際機場</text>
+<text x="670" y="894" font-size="15" text-anchor="start" fill="#000000">草衙</text>
+<text x="630" y="834" font-size="15" text-anchor="end" fill="#000000">前鎮高中</text>
+<text x="630" y="774" font-size="15" text-anchor="start" fill="#000000">凱旋</text>
+<text x="590" y="724" font-size="15" text-anchor="end" fill="#000000">獅甲</text>
+<text x="590" y="674" font-size="15" text-anchor="start" fill="#000000">三多商圈</text>
+<text x="550" y="624" font-size="15" text-anchor="end" fill="#000000">中央公園</text>
+<text x="550" y="564" font-size="15" text-anchor="start" fill="#000000">美麗島</text>
+<text x="550" y="504" font-size="15" text-anchor="end" fill="#000000">高雄車站</text>
+<text x="580" y="444" font-size="15" text-anchor="start" fill="#000000">後驛</text>
+<text x="570" y="384" font-size="15" text-anchor="end" fill="#000000">凹子底</text>
+<text x="600" y="334" font-size="15" text-anchor="start" fill="#000000">巨蛋</text>
+<text x="590" y="284" font-size="15" text-anchor="end" fill="#000000">生態園區</text>
+<text x="620" y="234" font-size="15" text-anchor="start" fill="#000000">左營</text>
+<text x="635" y="194" font-size="15" text-anchor="end" fill="#000000">世運</text>
+<text x="695" y="164" font-size="15" text-anchor="start" fill="#000000">油廠國小</text>
+<text x="715" y="144" font-size="15" text-anchor="end" fill="#000000">楠梓科技園區</text>
+<text x="775" y="124" font-size="15" text-anchor="start" fill="#000000">後勁</text>
+<text x="795" y="109" font-size="15" text-anchor="end" fill="#000000">都會公園</text>
+<text x="865" y="99" font-size="15" text-anchor="start" fill="#000000">青埔</text>
+<text x="895" y="89" font-size="15" text-anchor="end" fill="#000000">橋頭糖廠</text>
+<text x="965" y="84" font-size="15" text-anchor="start" fill="#000000">橋頭火車站</text>
+<text x="1005" y="74" font-size="15" text-anchor="end" fill="#000000">岡山高醫</text>
+<text x="1085" y="64" font-size="15" text-anchor="start" fill="#000000">岡山車站</text>
+<text x="250" y="644" font-size="15" text-anchor="end" fill="#000000">哈瑪星</text>
+<text x="355" y="624" font-size="15" text-anchor="start" fill="#000000">鹽埕埔</text>
+<text x="430" y="594" font-size="15" text-anchor="end" fill="#000000">前金</text>
+<text x="635" y="584" font-size="15" text-anchor="start" fill="#000000">信義國小</text>
+<text x="695" y="604" font-size="15" text-anchor="end" fill="#000000">文化中心</text>
+<text x="795" y="624" font-size="15" text-anchor="start" fill="#000000">五塊厝</text>
+<text x="855" y="644" font-size="15" text-anchor="end" fill="#000000">苓雅運動園區</text>
+<text x="955" y="664" font-size="15" text-anchor="start" fill="#000000">衛武營</text>
+<text x="1015" y="684" font-size="15" text-anchor="end" fill="#000000">鳳山西站(高雄市議會)</text>
+<text x="1105" y="704" font-size="15" text-anchor="start" fill="#000000">鳳山</text>
+<text x="1145" y="724" font-size="15" text-anchor="end" fill="#000000">大東</text>
+<text x="1225" y="744" font-size="15" text-anchor="start" fill="#000000">鳳山國中</text>
+<text x="1275" y="764" font-size="15" text-anchor="end" fill="#000000">大寮</text>
+<text x="1075" y="35" font-size="20" font-weight="bold" text-anchor="middle" fill="#C1272D">紅線</text>
+<!-- 紅線 -->
+<text x="260" y="600" font-size="20" font-weight="bold" text-anchor="middle" fill="#E87722">橘線</text>
+<!-- 橘線 -->
+</svg>

@@ -11,7 +11,7 @@ final class LanguageView: UIView {
 
     var onSelect: ((String) -> Void)?
 
-    private let keys = ["system", "zh-Hans", "zh-Hant", "en"]
+    private let keys = ["system", "zh-Hans", "zh-Hant", "en", "es-MX", "ja", "de", "pt-BR"]
     private var selectedKey: String = "system"
 
     private let titleLabel = UILabel()
@@ -20,7 +20,7 @@ final class LanguageView: UIView {
     private var checkViews: [UIImageView] = []
     private let systemDetailLabel = UILabel()
 
-    init(pageTitle: String, systemTitle: String, hansTitle: String, hantTitle: String, enTitle: String, systemDetail: String) {
+    init(pageTitle: String, titles: [String], systemDetail: String) {
         super.init(frame: .zero)
         backgroundColor = .systemBackground
 
@@ -32,7 +32,6 @@ final class LanguageView: UIView {
         cardView.applyAppleCorner(radius: 28)
         cardView.clipsToBounds = true
 
-        let titles = [systemTitle, hansTitle, hantTitle, enTitle]
         var rows: [UIView] = []
         for (i, key) in keys.enumerated() {
             let row = UIView()
@@ -41,7 +40,7 @@ final class LanguageView: UIView {
             row.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(rowTapped(_:))))
 
             let name = UILabel()
-            name.text = titles[i]
+            name.text = i < titles.count ? titles[i] : keys[i]
             name.font = UIFont.systemFont(ofSize: 17, weight: .regular)
             name.textColor = .label
             name.translatesAutoresizingMaskIntoConstraints = false
@@ -137,9 +136,8 @@ final class LanguageView: UIView {
 
     // Re-apply localized strings after a language change made from this
     // picker (AppDelegate.applyLanguage calls this while it is open).
-    func relocalize(pageTitle: String, systemTitle: String, hansTitle: String, hantTitle: String, enTitle: String, systemDetail: String) {
+    func relocalize(pageTitle: String, titles: [String], systemDetail: String) {
         titleLabel.text = pageTitle
-        let titles = [systemTitle, hansTitle, hantTitle, enTitle]
         for (i, label) in nameLabels.enumerated() where i < titles.count { label.text = titles[i] }
         systemDetailLabel.text = systemDetail
     }

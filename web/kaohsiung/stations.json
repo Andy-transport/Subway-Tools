@@ -1,0 +1,306 @@
+[
+ {
+  "n": "小港",
+  "py": "siaogang",
+  "ini": "s",
+  "x": 700,
+  "y": 1020,
+  "en": "Siaogang"
+ },
+ {
+  "n": "高雄國際機場",
+  "py": "kaohsiunginternationalairport",
+  "ini": "kia",
+  "x": 680,
+  "y": 950,
+  "en": "Kaohsiung International Airport"
+ },
+ {
+  "n": "草衙",
+  "py": "caoya",
+  "ini": "c",
+  "x": 660,
+  "y": 890,
+  "en": "Caoya"
+ },
+ {
+  "n": "前鎮高中",
+  "py": "cianjhenseniorhighschool",
+  "ini": "cshs",
+  "x": 640,
+  "y": 830,
+  "en": "Cianjhen Senior High School"
+ },
+ {
+  "n": "凱旋",
+  "py": "kaisyuan",
+  "ini": "k",
+  "x": 620,
+  "y": 770,
+  "en": "Kaisyuan"
+ },
+ {
+  "n": "獅甲",
+  "py": "shihjia",
+  "ini": "s",
+  "x": 600,
+  "y": 720,
+  "en": "Shihjia"
+ },
+ {
+  "n": "三多商圈",
+  "py": "sanduoshoppingdistrict",
+  "ini": "ssd",
+  "x": 580,
+  "y": 670,
+  "en": "Sanduo Shopping District"
+ },
+ {
+  "n": "中央公園",
+  "py": "centralpark",
+  "ini": "cp",
+  "x": 560,
+  "y": 620,
+  "en": "Central Park"
+ },
+ {
+  "n": "美麗島",
+  "py": "formosaboulevard",
+  "ini": "fb",
+  "x": 540,
+  "y": 560,
+  "en": "Formosa Boulevard"
+ },
+ {
+  "n": "高雄車站",
+  "py": "kaohsiungmainstation",
+  "ini": "kms",
+  "x": 560,
+  "y": 500,
+  "en": "Kaohsiung Main Station"
+ },
+ {
+  "n": "後驛",
+  "py": "houyi",
+  "ini": "h",
+  "x": 570,
+  "y": 440,
+  "en": "Houyi"
+ },
+ {
+  "n": "凹子底",
+  "py": "aozihdi",
+  "ini": "a",
+  "x": 580,
+  "y": 380,
+  "en": "Aozihdi"
+ },
+ {
+  "n": "巨蛋",
+  "py": "kaohsiungarena",
+  "ini": "ka",
+  "x": 590,
+  "y": 330,
+  "en": "Kaohsiung Arena"
+ },
+ {
+  "n": "生態園區",
+  "py": "ecologicaldistrict",
+  "ini": "ed",
+  "x": 600,
+  "y": 280,
+  "en": "Ecological District"
+ },
+ {
+  "n": "左營",
+  "py": "zuoying",
+  "ini": "z",
+  "x": 610,
+  "y": 230,
+  "en": "Zuoying"
+ },
+ {
+  "n": "世運",
+  "py": "worldgames",
+  "ini": "wg",
+  "x": 645,
+  "y": 190,
+  "en": "World Games"
+ },
+ {
+  "n": "油廠國小",
+  "py": "oilrefineryelementaryschool",
+  "ini": "ores",
+  "x": 685,
+  "y": 160,
+  "en": "Oil Refinery Elementary School"
+ },
+ {
+  "n": "楠梓科技園區",
+  "py": "nanzihtechnologyindustrialpark",
+  "ini": "ntip",
+  "x": 725,
+  "y": 140,
+  "en": "Nanzih Technology Industrial Park"
+ },
+ {
+  "n": "後勁",
+  "py": "houjing",
+  "ini": "h",
+  "x": 765,
+  "y": 120,
+  "en": "Houjing"
+ },
+ {
+  "n": "都會公園",
+  "py": "metropolitanpark",
+  "ini": "mp",
+  "x": 805,
+  "y": 105,
+  "en": "Metropolitan Park"
+ },
+ {
+  "n": "青埔",
+  "py": "cingpu",
+  "ini": "c",
+  "x": 855,
+  "y": 95,
+  "en": "Cingpu"
+ },
+ {
+  "n": "橋頭糖廠",
+  "py": "ciaotousugarrefinery",
+  "ini": "csr",
+  "x": 905,
+  "y": 85,
+  "en": "Ciaotou Sugar Refinery"
+ },
+ {
+  "n": "橋頭火車站",
+  "py": "ciaotoustation",
+  "ini": "cs",
+  "x": 955,
+  "y": 80,
+  "en": "Ciaotou Station"
+ },
+ {
+  "n": "岡山高醫",
+  "py": "kaohsiungmedicaluniversitygangshanhospital",
+  "ini": "kmugh",
+  "x": 1015,
+  "y": 70,
+  "en": "Kaohsiung Medical University Gangshan Hospital"
+ },
+ {
+  "n": "岡山車站",
+  "py": "gangshanstation",
+  "ini": "gs",
+  "x": 1075,
+  "y": 60,
+  "en": "Gangshan Station"
+ },
+ {
+  "n": "哈瑪星",
+  "py": "hamasen",
+  "ini": "h",
+  "x": 260,
+  "y": 640,
+  "en": "Hamasen"
+ },
+ {
+  "n": "鹽埕埔",
+  "py": "yanchengpu",
+  "ini": "y",
+  "x": 345,
+  "y": 620,
+  "en": "Yanchengpu"
+ },
+ {
+  "n": "前金",
+  "py": "cianjin",
+  "ini": "c",
+  "x": 440,
+  "y": 590,
+  "en": "Cianjin"
+ },
+ {
+  "n": "信義國小",
+  "py": "sinyielementaryschool",
+  "ini": "ses",
+  "x": 625,
+  "y": 580,
+  "en": "Sinyi Elementary School"
+ },
+ {
+  "n": "文化中心",
+  "py": "culturalcenter",
+  "ini": "cc",
+  "x": 705,
+  "y": 600,
+  "en": "Cultural Center"
+ },
+ {
+  "n": "五塊厝",
+  "py": "wukuaicuo",
+  "ini": "w",
+  "x": 785,
+  "y": 620,
+  "en": "Wukuaicuo"
+ },
+ {
+  "n": "苓雅運動園區",
+  "py": "lingyasportspark",
+  "ini": "lsp",
+  "x": 865,
+  "y": 640,
+  "en": "Lingya Sports Park"
+ },
+ {
+  "n": "衛武營",
+  "py": "weiwuying",
+  "ini": "w",
+  "x": 945,
+  "y": 660,
+  "en": "Weiwuying"
+ },
+ {
+  "n": "鳳山西站(高雄市議會)",
+  "py": "fongshanwestkaohsiungcitycouncil",
+  "ini": "fwkcc",
+  "x": 1025,
+  "y": 680,
+  "en": "Fongshan West (Kaohsiung City Council)"
+ },
+ {
+  "n": "鳳山",
+  "py": "fongshan",
+  "ini": "f",
+  "x": 1095,
+  "y": 700,
+  "en": "Fongshan"
+ },
+ {
+  "n": "大東",
+  "py": "dadong",
+  "ini": "d",
+  "x": 1155,
+  "y": 720,
+  "en": "Dadong"
+ },
+ {
+  "n": "鳳山國中",
+  "py": "fongshanjuniorhighschool",
+  "ini": "fjhs",
+  "x": 1215,
+  "y": 740,
+  "en": "Fongshan Junior High School"
+ },
+ {
+  "n": "大寮",
+  "py": "daliao",
+  "ini": "d",
+  "x": 1285,
+  "y": 760,
+  "en": "Daliao"
+ }
+]

@@ -1,0 +1,58 @@
+{
+ "新北投": {
+  "R": [
+   {
+    "dir": "新北投",
+    "first": null,
+    "last": null
+   },
+   {
+    "dir": "北投",
+    "first": null,
+    "last": "00:02"
+   }
+  ]
+ },
+ "北投": {
+  "R": [
+   {
+    "dir": "北投",
+    "first": null,
+    "last": null
+   },
+   {
+    "dir": "新北投",
+    "first": null,
+    "last": "00:12"
+   }
+  ]
+ },
+ "小碧潭": {
+  "G": [
+   {
+    "dir": "小碧潭",
+    "first": null,
+    "last": null
+   },
+   {
+    "dir": "七張",
+    "first": null,
+    "last": "23:57"
+   }
+  ]
+ },
+ "七張": {
+  "G": [
+   {
+    "dir": "七張",
+    "first": null,
+    "last": null
+   },
+   {
+    "dir": "小碧潭",
+    "first": null,
+    "last": "00:09"
+   }
+  ]
+ }
+}

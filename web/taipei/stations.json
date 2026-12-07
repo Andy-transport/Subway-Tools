@@ -1,0 +1,954 @@
+[
+ {
+  "n": "動物園",
+  "py": "taipeizoo",
+  "ini": "tz",
+  "x": 980,
+  "y": 1180,
+  "en": "Taipei Zoo"
+ },
+ {
+  "n": "木柵",
+  "py": "muzha",
+  "ini": "m",
+  "x": 1000,
+  "y": 1120,
+  "en": "Muzha"
+ },
+ {
+  "n": "萬芳社區",
+  "py": "wanfangcommunity",
+  "ini": "wc",
+  "x": 1020,
+  "y": 1060,
+  "en": "Wanfang Community"
+ },
+ {
+  "n": "萬芳醫院",
+  "py": "wanfanghospital",
+  "ini": "wh",
+  "x": 1040,
+  "y": 1000,
+  "en": "Wanfang Hospital"
+ },
+ {
+  "n": "辛亥",
+  "py": "xinhai",
+  "ini": "x",
+  "x": 1060,
+  "y": 940,
+  "en": "Xinhai"
+ },
+ {
+  "n": "麟光",
+  "py": "linguang",
+  "ini": "l",
+  "x": 1075,
+  "y": 880,
+  "en": "Linguang"
+ },
+ {
+  "n": "六張犁",
+  "py": "liuzhangli",
+  "ini": "l",
+  "x": 1095,
+  "y": 820,
+  "en": "Liuzhangli"
+ },
+ {
+  "n": "科技大樓",
+  "py": "technologybuilding",
+  "ini": "tb",
+  "x": 1085,
+  "y": 790,
+  "en": "Technology Building"
+ },
+ {
+  "n": "大安",
+  "py": "daan",
+  "ini": "d",
+  "x": 1060,
+  "y": 760,
+  "en": "Daan"
+ },
+ {
+  "n": "忠孝復興",
+  "py": "zhongxiaofuxing",
+  "ini": "zf",
+  "x": 1080,
+  "y": 680,
+  "en": "Zhongxiao Fuxing"
+ },
+ {
+  "n": "南京復興",
+  "py": "nanjingfuxing",
+  "ini": "nf",
+  "x": 1010,
+  "y": 600,
+  "en": "Nanjing Fuxing"
+ },
+ {
+  "n": "中山國中",
+  "py": "zhongshanjuniorhighschool",
+  "ini": "zjhs",
+  "x": 1040,
+  "y": 520,
+  "en": "Zhongshan Junior High School"
+ },
+ {
+  "n": "松山機場",
+  "py": "songshanairport",
+  "ini": "sa",
+  "x": 1080,
+  "y": 460,
+  "en": "Songshan Airport"
+ },
+ {
+  "n": "大直",
+  "py": "dazhi",
+  "ini": "d",
+  "x": 1120,
+  "y": 400,
+  "en": "Dazhi"
+ },
+ {
+  "n": "劍南路",
+  "py": "jiannanroad",
+  "ini": "jr",
+  "x": 1180,
+  "y": 360,
+  "en": "Jiannan Road"
+ },
+ {
+  "n": "西湖",
+  "py": "xihu",
+  "ini": "x",
+  "x": 1240,
+  "y": 340,
+  "en": "Xihu"
+ },
+ {
+  "n": "港墘",
+  "py": "gangqian",
+  "ini": "g",
+  "x": 1300,
+  "y": 330,
+  "en": "Gangqian"
+ },
+ {
+  "n": "文德",
+  "py": "wende",
+  "ini": "w",
+  "x": 1360,
+  "y": 330,
+  "en": "Wende"
+ },
+ {
+  "n": "內湖",
+  "py": "neihu",
+  "ini": "n",
+  "x": 1420,
+  "y": 340,
+  "en": "Neihu"
+ },
+ {
+  "n": "大湖公園",
+  "py": "dahupark",
+  "ini": "dp",
+  "x": 1480,
+  "y": 365,
+  "en": "Dahu Park"
+ },
+ {
+  "n": "葫洲",
+  "py": "huzhou",
+  "ini": "h",
+  "x": 1520,
+  "y": 410,
+  "en": "Huzhou"
+ },
+ {
+  "n": "東湖",
+  "py": "donghu",
+  "ini": "d",
+  "x": 1560,
+  "y": 460,
+  "en": "Donghu"
+ },
+ {
+  "n": "南港軟體園區",
+  "py": "nangangsoftwarepark",
+  "ini": "nsp",
+  "x": 1590,
+  "y": 620,
+  "en": "Nangang Software Park"
+ },
+ {
+  "n": "南港展覽館",
+  "py": "taipeinangangexhibitioncenter",
+  "ini": "tnec",
+  "x": 1610,
+  "y": 785,
+  "en": "Taipei Nangang Exhibition Center"
+ },
+ {
+  "n": "廣慈/奉天宮",
+  "py": "guangcifengtiantemple",
+  "ini": "gft",
+  "x": 1390,
+  "y": 870,
+  "en": "Guangci/Fengtian Temple"
+ },
+ {
+  "n": "象山",
+  "py": "xiangshan",
+  "ini": "x",
+  "x": 1325,
+  "y": 845,
+  "en": "Xiangshan"
+ },
+ {
+  "n": "台北101/世貿",
+  "py": "taipei101worldtradecenter",
+  "ini": "t1wtc",
+  "x": 1260,
+  "y": 820,
+  "en": "Taipei 101/World Trade Center"
+ },
+ {
+  "n": "信義安和",
+  "py": "xinyianhe",
+  "ini": "xa",
+  "x": 1175,
+  "y": 785,
+  "en": "Xinyi Anhe"
+ },
+ {
+  "n": "大安森林公園",
+  "py": "daanpark",
+  "ini": "dp",
+  "x": 1000,
+  "y": 785,
+  "en": "Daan Park"
+ },
+ {
+  "n": "東門",
+  "py": "dongmen",
+  "ini": "d",
+  "x": 920,
+  "y": 760,
+  "en": "Dongmen"
+ },
+ {
+  "n": "中正紀念堂",
+  "py": "chiangkaishekmemorialhall",
+  "ini": "cksmh",
+  "x": 850,
+  "y": 760,
+  "en": "Chiang Kai-shek Memorial Hall"
+ },
+ {
+  "n": "台大醫院",
+  "py": "ntuhospital",
+  "ini": "nh",
+  "x": 850,
+  "y": 720,
+  "en": "NTU Hospital"
+ },
+ {
+  "n": "台北車站",
+  "py": "taipeimainstation",
+  "ini": "tms",
+  "x": 850,
+  "y": 680,
+  "en": "Taipei Main Station"
+ },
+ {
+  "n": "中山",
+  "py": "zhongshan",
+  "ini": "z",
+  "x": 850,
+  "y": 600,
+  "en": "Zhongshan"
+ },
+ {
+  "n": "雙連",
+  "py": "shuanglian",
+  "ini": "s",
+  "x": 830,
+  "y": 540,
+  "en": "Shuanglian"
+ },
+ {
+  "n": "民權西路",
+  "py": "minquanwestroad",
+  "ini": "mwr",
+  "x": 800,
+  "y": 480,
+  "en": "Minquan West Road"
+ },
+ {
+  "n": "圓山",
+  "py": "yuanshan",
+  "ini": "y",
+  "x": 760,
+  "y": 420,
+  "en": "Yuanshan"
+ },
+ {
+  "n": "劍潭",
+  "py": "jiantan",
+  "ini": "j",
+  "x": 700,
+  "y": 360,
+  "en": "Jiantan"
+ },
+ {
+  "n": "士林",
+  "py": "shilin",
+  "ini": "s",
+  "x": 640,
+  "y": 320,
+  "en": "Shilin"
+ },
+ {
+  "n": "芝山",
+  "py": "zhishan",
+  "ini": "z",
+  "x": 580,
+  "y": 300,
+  "en": "Zhishan"
+ },
+ {
+  "n": "明德",
+  "py": "mingde",
+  "ini": "m",
+  "x": 520,
+  "y": 280,
+  "en": "Mingde"
+ },
+ {
+  "n": "石牌",
+  "py": "shipai",
+  "ini": "s",
+  "x": 470,
+  "y": 260,
+  "en": "Shipai"
+ },
+ {
+  "n": "唭哩岸",
+  "py": "qilian",
+  "ini": "q",
+  "x": 430,
+  "y": 230,
+  "en": "Qilian"
+ },
+ {
+  "n": "奇岩",
+  "py": "qiyan",
+  "ini": "q",
+  "x": 400,
+  "y": 200,
+  "en": "Qiyan"
+ },
+ {
+  "n": "北投",
+  "py": "beitou",
+  "ini": "b",
+  "x": 370,
+  "y": 170,
+  "en": "Beitou"
+ },
+ {
+  "n": "復興崗",
+  "py": "fuxinggang",
+  "ini": "f",
+  "x": 330,
+  "y": 150,
+  "en": "Fuxinggang"
+ },
+ {
+  "n": "忠義",
+  "py": "zhongyi",
+  "ini": "z",
+  "x": 300,
+  "y": 130,
+  "en": "Zhongyi"
+ },
+ {
+  "n": "關渡",
+  "py": "guandu",
+  "ini": "g",
+  "x": 270,
+  "y": 110,
+  "en": "Guandu"
+ },
+ {
+  "n": "竹圍",
+  "py": "zhuwei",
+  "ini": "z",
+  "x": 230,
+  "y": 90,
+  "en": "Zhuwei"
+ },
+ {
+  "n": "紅樹林",
+  "py": "hongshulin",
+  "ini": "h",
+  "x": 190,
+  "y": 70,
+  "en": "Hongshulin"
+ },
+ {
+  "n": "淡水",
+  "py": "tamsui",
+  "ini": "t",
+  "x": 150,
+  "y": 50,
+  "en": "Tamsui"
+ },
+ {
+  "n": "新北投",
+  "py": "xinbeitou",
+  "ini": "x",
+  "x": 430,
+  "y": 135,
+  "en": "Xinbeitou"
+ },
+ {
+  "n": "新店",
+  "py": "xindian",
+  "ini": "x",
+  "x": 620,
+  "y": 1180,
+  "en": "Xindian"
+ },
+ {
+  "n": "新店區公所",
+  "py": "xindiandistrictoffice",
+  "ini": "xdo",
+  "x": 640,
+  "y": 1120,
+  "en": "Xindian District Office"
+ },
+ {
+  "n": "七張",
+  "py": "qizhang",
+  "ini": "q",
+  "x": 660,
+  "y": 1060,
+  "en": "Qizhang"
+ },
+ {
+  "n": "大坪林",
+  "py": "dapinglin",
+  "ini": "d",
+  "x": 680,
+  "y": 1000,
+  "en": "Dapinglin"
+ },
+ {
+  "n": "景美",
+  "py": "jingmei",
+  "ini": "j",
+  "x": 720,
+  "y": 940,
+  "en": "Jingmei"
+ },
+ {
+  "n": "萬隆",
+  "py": "wanlong",
+  "ini": "w",
+  "x": 760,
+  "y": 900,
+  "en": "Wanlong"
+ },
+ {
+  "n": "公館",
+  "py": "gongguan",
+  "ini": "g",
+  "x": 800,
+  "y": 860,
+  "en": "Gongguan"
+ },
+ {
+  "n": "台電大樓",
+  "py": "taipowerbuilding",
+  "ini": "tb",
+  "x": 820,
+  "y": 820,
+  "en": "Taipower Building"
+ },
+ {
+  "n": "古亭",
+  "py": "guting",
+  "ini": "g",
+  "x": 835,
+  "y": 810,
+  "en": "Guting"
+ },
+ {
+  "n": "小南門",
+  "py": "xiaonanmen",
+  "ini": "x",
+  "x": 795,
+  "y": 735,
+  "en": "Xiaonanmen"
+ },
+ {
+  "n": "西門",
+  "py": "ximen",
+  "ini": "x",
+  "x": 760,
+  "y": 720,
+  "en": "Ximen"
+ },
+ {
+  "n": "北門",
+  "py": "beimen",
+  "ini": "b",
+  "x": 810,
+  "y": 650,
+  "en": "Beimen"
+ },
+ {
+  "n": "松江南京",
+  "py": "songjiangnanjing",
+  "ini": "sn",
+  "x": 930,
+  "y": 600,
+  "en": "Songjiang Nanjing"
+ },
+ {
+  "n": "台北小巨蛋",
+  "py": "taipeiarena",
+  "ini": "ta",
+  "x": 1080,
+  "y": 600,
+  "en": "Taipei Arena"
+ },
+ {
+  "n": "南京三民",
+  "py": "nanjingsanmin",
+  "ini": "ns",
+  "x": 1150,
+  "y": 600,
+  "en": "Nanjing Sanmin"
+ },
+ {
+  "n": "松山",
+  "py": "songshan",
+  "ini": "s",
+  "x": 1225,
+  "y": 600,
+  "en": "Songshan"
+ },
+ {
+  "n": "小碧潭",
+  "py": "xiaobitan",
+  "ini": "x",
+  "x": 590,
+  "y": 1100,
+  "en": "Xiaobitan"
+ },
+ {
+  "n": "南勢角",
+  "py": "nanshijiao",
+  "ini": "n",
+  "x": 560,
+  "y": 1080,
+  "en": "Nanshijiao"
+ },
+ {
+  "n": "景安",
+  "py": "jingan",
+  "ini": "j",
+  "x": 600,
+  "y": 1020,
+  "en": "Jingan"
+ },
+ {
+  "n": "永安市場",
+  "py": "yonganmarket",
+  "ini": "ym",
+  "x": 640,
+  "y": 960,
+  "en": "Yongan Market"
+ },
+ {
+  "n": "頂溪",
+  "py": "dingxi",
+  "ini": "d",
+  "x": 720,
+  "y": 885,
+  "en": "Dingxi"
+ },
+ {
+  "n": "忠孝新生",
+  "py": "zhongxiaoxinsheng",
+  "ini": "zx",
+  "x": 990,
+  "y": 680,
+  "en": "Zhongxiao Xinsheng"
+ },
+ {
+  "n": "行天宮",
+  "py": "xingtiantemple",
+  "ini": "xt",
+  "x": 880,
+  "y": 540,
+  "en": "Xingtian Temple"
+ },
+ {
+  "n": "中山國小",
+  "py": "zhongshanelementaryschool",
+  "ini": "zes",
+  "x": 840,
+  "y": 500,
+  "en": "Zhongshan Elementary School"
+ },
+ {
+  "n": "大橋頭",
+  "py": "daqiaotou",
+  "ini": "d",
+  "x": 720,
+  "y": 460,
+  "en": "Daqiaotou"
+ },
+ {
+  "n": "台北橋",
+  "py": "taipeibridge",
+  "ini": "tb",
+  "x": 650,
+  "y": 470,
+  "en": "Taipei Bridge"
+ },
+ {
+  "n": "菜寮",
+  "py": "cailiao",
+  "ini": "c",
+  "x": 580,
+  "y": 480,
+  "en": "Cailiao"
+ },
+ {
+  "n": "三重",
+  "py": "sanchong",
+  "ini": "s",
+  "x": 510,
+  "y": 490,
+  "en": "Sanchong"
+ },
+ {
+  "n": "先嗇宮",
+  "py": "xiansetemple",
+  "ini": "xt",
+  "x": 440,
+  "y": 500,
+  "en": "Xianse Temple"
+ },
+ {
+  "n": "頭前庄",
+  "py": "touqianzhuang",
+  "ini": "t",
+  "x": 370,
+  "y": 510,
+  "en": "Touqianzhuang"
+ },
+ {
+  "n": "新莊",
+  "py": "xinzhuang",
+  "ini": "x",
+  "x": 300,
+  "y": 525,
+  "en": "Xinzhuang"
+ },
+ {
+  "n": "輔大",
+  "py": "fujenuniversity",
+  "ini": "fju",
+  "x": 240,
+  "y": 545,
+  "en": "Fu Jen University"
+ },
+ {
+  "n": "丹鳳",
+  "py": "danfeng",
+  "ini": "d",
+  "x": 190,
+  "y": 565,
+  "en": "Danfeng"
+ },
+ {
+  "n": "迴龍",
+  "py": "huilong",
+  "ini": "h",
+  "x": 140,
+  "y": 590,
+  "en": "Huilong"
+ },
+ {
+  "n": "三重國小",
+  "py": "sanchongelementaryschool",
+  "ini": "ses",
+  "x": 650,
+  "y": 400,
+  "en": "Sanchong Elementary School"
+ },
+ {
+  "n": "三和國中",
+  "py": "sanhejuniorhighschool",
+  "ini": "sjhs",
+  "x": 590,
+  "y": 350,
+  "en": "Sanhe Junior High School"
+ },
+ {
+  "n": "徐匯中學",
+  "py": "stignatiushighschool",
+  "ini": "sihs",
+  "x": 540,
+  "y": 300,
+  "en": "St. Ignatius High School"
+ },
+ {
+  "n": "三民高中",
+  "py": "sanminseniorhighschool",
+  "ini": "sshs",
+  "x": 500,
+  "y": 250,
+  "en": "Sanmin Senior High School"
+ },
+ {
+  "n": "蘆洲",
+  "py": "luzhou",
+  "ini": "l",
+  "x": 460,
+  "y": 200,
+  "en": "Luzhou"
+ },
+ {
+  "n": "頂埔",
+  "py": "dingpu",
+  "ini": "d",
+  "x": 120,
+  "y": 980,
+  "en": "Dingpu"
+ },
+ {
+  "n": "永寧",
+  "py": "yongning",
+  "ini": "y",
+  "x": 180,
+  "y": 950,
+  "en": "Yongning"
+ },
+ {
+  "n": "土城",
+  "py": "tucheng",
+  "ini": "t",
+  "x": 240,
+  "y": 920,
+  "en": "Tucheng"
+ },
+ {
+  "n": "海山",
+  "py": "haishan",
+  "ini": "h",
+  "x": 300,
+  "y": 900,
+  "en": "Haishan"
+ },
+ {
+  "n": "亞東醫院",
+  "py": "fareasternhospital",
+  "ini": "feh",
+  "x": 360,
+  "y": 880,
+  "en": "Far Eastern Hospital"
+ },
+ {
+  "n": "府中",
+  "py": "fuzhong",
+  "ini": "f",
+  "x": 420,
+  "y": 860,
+  "en": "Fuzhong"
+ },
+ {
+  "n": "板橋",
+  "py": "banqiao",
+  "ini": "b",
+  "x": 480,
+  "y": 840,
+  "en": "Banqiao"
+ },
+ {
+  "n": "新埔",
+  "py": "xinpu",
+  "ini": "x",
+  "x": 540,
+  "y": 820,
+  "en": "Xinpu"
+ },
+ {
+  "n": "江子翠",
+  "py": "jiangzicui",
+  "ini": "j",
+  "x": 610,
+  "y": 790,
+  "en": "Jiangzicui"
+ },
+ {
+  "n": "龍山寺",
+  "py": "longshantemple",
+  "ini": "lt",
+  "x": 685,
+  "y": 755,
+  "en": "Longshan Temple"
+ },
+ {
+  "n": "善導寺",
+  "py": "shandaotemple",
+  "ini": "st",
+  "x": 920,
+  "y": 680,
+  "en": "Shandao Temple"
+ },
+ {
+  "n": "忠孝敦化",
+  "py": "zhongxiaodunhua",
+  "ini": "zd",
+  "x": 1150,
+  "y": 680,
+  "en": "Zhongxiao Dunhua"
+ },
+ {
+  "n": "國父紀念館",
+  "py": "sunyatsenmemorialhall",
+  "ini": "sysmh",
+  "x": 1220,
+  "y": 680,
+  "en": "Sun Yat-sen Memorial Hall"
+ },
+ {
+  "n": "市政府",
+  "py": "taipeicityhall",
+  "ini": "tch",
+  "x": 1290,
+  "y": 680,
+  "en": "Taipei City Hall"
+ },
+ {
+  "n": "永春",
+  "py": "yongchun",
+  "ini": "y",
+  "x": 1360,
+  "y": 700,
+  "en": "Yongchun"
+ },
+ {
+  "n": "後山埤",
+  "py": "houshanpi",
+  "ini": "h",
+  "x": 1425,
+  "y": 720,
+  "en": "Houshanpi"
+ },
+ {
+  "n": "昆陽",
+  "py": "kunyang",
+  "ini": "k",
+  "x": 1485,
+  "y": 740,
+  "en": "Kunyang"
+ },
+ {
+  "n": "南港",
+  "py": "nangang",
+  "ini": "n",
+  "x": 1545,
+  "y": 760,
+  "en": "Nangang"
+ },
+ {
+  "n": "十四張",
+  "py": "shisizhang",
+  "ini": "s",
+  "x": 610,
+  "y": 1040,
+  "en": "Shisizhang"
+ },
+ {
+  "n": "秀朗橋",
+  "py": "xiulangbridge",
+  "ini": "xb",
+  "x": 535,
+  "y": 1015,
+  "en": "Xiulang Bridge"
+ },
+ {
+  "n": "景平",
+  "py": "jingping",
+  "ini": "j",
+  "x": 515,
+  "y": 950,
+  "en": "Jingping"
+ },
+ {
+  "n": "中和",
+  "py": "zhonghe",
+  "ini": "z",
+  "x": 500,
+  "y": 920,
+  "en": "Zhonghe"
+ },
+ {
+  "n": "橋和",
+  "py": "qiaohe",
+  "ini": "q",
+  "x": 440,
+  "y": 905,
+  "en": "Qiaohe"
+ },
+ {
+  "n": "中原",
+  "py": "zhongyuan",
+  "ini": "z",
+  "x": 385,
+  "y": 885,
+  "en": "Zhongyuan"
+ },
+ {
+  "n": "板新",
+  "py": "banxin",
+  "ini": "b",
+  "x": 425,
+  "y": 850,
+  "en": "Banxin"
+ },
+ {
+  "n": "新埔民生",
+  "py": "xinpuminsheng",
+  "ini": "xm",
+  "x": 500,
+  "y": 730,
+  "en": "Xinpu Minsheng"
+ },
+ {
+  "n": "幸福",
+  "py": "xingfu",
+  "ini": "x",
+  "x": 340,
+  "y": 430,
+  "en": "Xingfu"
+ },
+ {
+  "n": "新北產業園區",
+  "py": "newtaipeiindustrialpark",
+  "ini": "ntip",
+  "x": 320,
+  "y": 350,
+  "en": "New Taipei Industrial Park"
+ }
+]

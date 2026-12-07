@@ -1,0 +1,384 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="svg8" viewBox="0 0 1750 1280" width="1750" height="1280">
+<style>text{font-family:sans-serif}</style>
+<!-- Taipei Metro + New Taipei Circular Line Phase 1 schematic (not to scale). Line colours are non-official candidate/placeholder values pending verification; see NOTES.md. -->
+<path d="M 980 1180 L 1000 1120" fill="none" stroke="#C48C31" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1000 1120 L 1020 1060" fill="none" stroke="#C48C31" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1020 1060 L 1040 1000" fill="none" stroke="#C48C31" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1040 1000 L 1060 940" fill="none" stroke="#C48C31" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1060 940 L 1075 880" fill="none" stroke="#C48C31" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1075 880 L 1095 820" fill="none" stroke="#C48C31" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1095 820 L 1085 790" fill="none" stroke="#C48C31" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1085 790 L 1060 760" fill="none" stroke="#C48C31" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1060 760 L 1080 680" fill="none" stroke="#C48C31" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1080 680 L 1010 600" fill="none" stroke="#C48C31" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1010 600 L 1040 520" fill="none" stroke="#C48C31" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1040 520 L 1080 460" fill="none" stroke="#C48C31" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1080 460 L 1120 400" fill="none" stroke="#C48C31" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1120 400 L 1180 360" fill="none" stroke="#C48C31" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1180 360 L 1240 340" fill="none" stroke="#C48C31" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1240 340 L 1300 330" fill="none" stroke="#C48C31" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1300 330 L 1360 330" fill="none" stroke="#C48C31" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1360 330 L 1420 340" fill="none" stroke="#C48C31" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1420 340 L 1480 365" fill="none" stroke="#C48C31" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1480 365 L 1520 410" fill="none" stroke="#C48C31" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1520 410 L 1560 460" fill="none" stroke="#C48C31" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1560 460 L 1590 620" fill="none" stroke="#C48C31" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1590 620 L 1610 785" fill="none" stroke="#C48C31" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1390 870 L 1325 845" fill="none" stroke="#E3002C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1325 845 L 1260 820" fill="none" stroke="#E3002C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1260 820 L 1175 785" fill="none" stroke="#E3002C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1175 785 L 1060 760" fill="none" stroke="#E3002C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1060 760 L 1000 785" fill="none" stroke="#E3002C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1000 785 L 920 760" fill="none" stroke="#E3002C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 920 760 L 850 760" fill="none" stroke="#E3002C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 850 760 L 850 720" fill="none" stroke="#E3002C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 850 720 L 850 680" fill="none" stroke="#E3002C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 850 680 L 850 600" fill="none" stroke="#E3002C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 850 600 L 830 540" fill="none" stroke="#E3002C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 830 540 L 800 480" fill="none" stroke="#E3002C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 800 480 L 760 420" fill="none" stroke="#E3002C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 760 420 L 700 360" fill="none" stroke="#E3002C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 700 360 L 640 320" fill="none" stroke="#E3002C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 640 320 L 580 300" fill="none" stroke="#E3002C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 580 300 L 520 280" fill="none" stroke="#E3002C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 520 280 L 470 260" fill="none" stroke="#E3002C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 470 260 L 430 230" fill="none" stroke="#E3002C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 430 230 L 400 200" fill="none" stroke="#E3002C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 400 200 L 370 170" fill="none" stroke="#E3002C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 370 170 L 330 150" fill="none" stroke="#E3002C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 330 150 L 300 130" fill="none" stroke="#E3002C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 300 130 L 270 110" fill="none" stroke="#E3002C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 270 110 L 230 90" fill="none" stroke="#E3002C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 230 90 L 190 70" fill="none" stroke="#E3002C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 190 70 L 150 50" fill="none" stroke="#E3002C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 370 170 L 430 135" fill="none" stroke="#E3002C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 620 1180 L 640 1120" fill="none" stroke="#008659" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 640 1120 L 660 1060" fill="none" stroke="#008659" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 660 1060 L 680 1000" fill="none" stroke="#008659" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 680 1000 L 720 940" fill="none" stroke="#008659" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 720 940 L 760 900" fill="none" stroke="#008659" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 760 900 L 800 860" fill="none" stroke="#008659" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 800 860 L 820 820" fill="none" stroke="#008659" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 820 820 L 835 810" fill="none" stroke="#008659" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 835 810 L 850 760" fill="none" stroke="#008659" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 850 760 L 795 735" fill="none" stroke="#008659" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 795 735 L 760 720" fill="none" stroke="#008659" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 760 720 L 810 650" fill="none" stroke="#008659" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 810 650 L 850 600" fill="none" stroke="#008659" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 850 600 L 930 600" fill="none" stroke="#008659" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 930 600 L 1010 600" fill="none" stroke="#008659" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1010 600 L 1080 600" fill="none" stroke="#008659" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1080 600 L 1150 600" fill="none" stroke="#008659" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1150 600 L 1225 600" fill="none" stroke="#008659" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 660 1060 L 590 1100" fill="none" stroke="#008659" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 560 1080 L 600 1020" fill="none" stroke="#F8B61C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 600 1020 L 640 960" fill="none" stroke="#F8B61C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 640 960 L 720 885" fill="none" stroke="#F8B61C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 720 885 L 835 810" fill="none" stroke="#F8B61C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 835 810 L 920 760" fill="none" stroke="#F8B61C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 920 760 L 990 680" fill="none" stroke="#F8B61C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 990 680 L 930 600" fill="none" stroke="#F8B61C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 930 600 L 880 540" fill="none" stroke="#F8B61C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 880 540 L 840 500" fill="none" stroke="#F8B61C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 840 500 L 800 480" fill="none" stroke="#F8B61C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 800 480 L 720 460" fill="none" stroke="#F8B61C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 720 460 L 650 470" fill="none" stroke="#F8B61C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 650 470 L 580 480" fill="none" stroke="#F8B61C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 580 480 L 510 490" fill="none" stroke="#F8B61C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 510 490 L 440 500" fill="none" stroke="#F8B61C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 440 500 L 370 510" fill="none" stroke="#F8B61C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 370 510 L 300 525" fill="none" stroke="#F8B61C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 300 525 L 240 545" fill="none" stroke="#F8B61C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 240 545 L 190 565" fill="none" stroke="#F8B61C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 190 565 L 140 590" fill="none" stroke="#F8B61C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 720 460 L 650 400" fill="none" stroke="#F8B61C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 650 400 L 590 350" fill="none" stroke="#F8B61C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 590 350 L 540 300" fill="none" stroke="#F8B61C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 540 300 L 500 250" fill="none" stroke="#F8B61C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 500 250 L 460 200" fill="none" stroke="#F8B61C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 120 980 L 180 950" fill="none" stroke="#0070BD" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 180 950 L 240 920" fill="none" stroke="#0070BD" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 240 920 L 300 900" fill="none" stroke="#0070BD" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 300 900 L 360 880" fill="none" stroke="#0070BD" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 360 880 L 420 860" fill="none" stroke="#0070BD" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 420 860 L 480 840" fill="none" stroke="#0070BD" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 480 840 L 540 820" fill="none" stroke="#0070BD" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 540 820 L 610 790" fill="none" stroke="#0070BD" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 610 790 L 685 755" fill="none" stroke="#0070BD" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 685 755 L 760 720" fill="none" stroke="#0070BD" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 760 720 L 850 680" fill="none" stroke="#0070BD" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 850 680 L 920 680" fill="none" stroke="#0070BD" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 920 680 L 990 680" fill="none" stroke="#0070BD" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 990 680 L 1080 680" fill="none" stroke="#0070BD" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1080 680 L 1150 680" fill="none" stroke="#0070BD" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1150 680 L 1220 680" fill="none" stroke="#0070BD" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1220 680 L 1290 680" fill="none" stroke="#0070BD" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1290 680 L 1360 700" fill="none" stroke="#0070BD" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1360 700 L 1425 720" fill="none" stroke="#0070BD" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1425 720 L 1485 740" fill="none" stroke="#0070BD" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1485 740 L 1545 760" fill="none" stroke="#0070BD" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1545 760 L 1610 785" fill="none" stroke="#0070BD" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 680 1000 L 610 1040" fill="none" stroke="#F2C200" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 610 1040 L 535 1015" fill="none" stroke="#F2C200" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 535 1015 L 515 950" fill="none" stroke="#F2C200" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 515 950 L 600 1020" fill="none" stroke="#F2C200" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 600 1020 L 500 920" fill="none" stroke="#F2C200" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 500 920 L 440 905" fill="none" stroke="#F2C200" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 440 905 L 385 885" fill="none" stroke="#F2C200" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 385 885 L 425 850" fill="none" stroke="#F2C200" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 425 850 L 480 840" fill="none" stroke="#F2C200" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 480 840 L 500 730" fill="none" stroke="#F2C200" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 500 730 L 370 510" fill="none" stroke="#F2C200" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 370 510 L 340 430" fill="none" stroke="#F2C200" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 340 430 L 320 350" fill="none" stroke="#F2C200" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="980" cy="1180" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1000" cy="1120" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1020" cy="1060" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1040" cy="1000" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1060" cy="940" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1075" cy="880" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1095" cy="820" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1085" cy="790" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1060" cy="760" r="7" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1080" cy="680" r="7" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1010" cy="600" r="7" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1040" cy="520" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1080" cy="460" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1120" cy="400" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1180" cy="360" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1240" cy="340" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1300" cy="330" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1360" cy="330" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1420" cy="340" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1480" cy="365" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1520" cy="410" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1560" cy="460" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1590" cy="620" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1610" cy="785" r="7" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1390" cy="870" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1325" cy="845" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1260" cy="820" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1175" cy="785" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1000" cy="785" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="920" cy="760" r="7" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="850" cy="760" r="7" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="850" cy="720" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="850" cy="680" r="7" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="850" cy="600" r="7" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="830" cy="540" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="800" cy="480" r="7" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="760" cy="420" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="700" cy="360" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="640" cy="320" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="580" cy="300" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="520" cy="280" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="470" cy="260" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="430" cy="230" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="400" cy="200" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="370" cy="170" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="330" cy="150" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="300" cy="130" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="270" cy="110" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="230" cy="90" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="190" cy="70" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="150" cy="50" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="430" cy="135" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="620" cy="1180" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="640" cy="1120" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="660" cy="1060" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="680" cy="1000" r="7" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="720" cy="940" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="760" cy="900" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="800" cy="860" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="820" cy="820" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="835" cy="810" r="7" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="795" cy="735" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="760" cy="720" r="7" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="810" cy="650" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="930" cy="600" r="7" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1080" cy="600" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1150" cy="600" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1225" cy="600" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="590" cy="1100" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="560" cy="1080" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="600" cy="1020" r="7" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="640" cy="960" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="720" cy="885" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="990" cy="680" r="7" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="880" cy="540" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="840" cy="500" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="720" cy="460" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="650" cy="470" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="580" cy="480" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="510" cy="490" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="440" cy="500" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="370" cy="510" r="7" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="300" cy="525" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="240" cy="545" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="190" cy="565" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="140" cy="590" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="650" cy="400" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="590" cy="350" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="540" cy="300" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="500" cy="250" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="460" cy="200" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="120" cy="980" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="180" cy="950" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="240" cy="920" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="300" cy="900" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="360" cy="880" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="420" cy="860" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="480" cy="840" r="7" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="540" cy="820" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="610" cy="790" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="685" cy="755" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="920" cy="680" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1150" cy="680" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1220" cy="680" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1290" cy="680" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1360" cy="700" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1425" cy="720" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1485" cy="740" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="1545" cy="760" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="610" cy="1040" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="535" cy="1015" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="515" cy="950" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="500" cy="920" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="440" cy="905" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="385" cy="885" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="425" cy="850" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="500" cy="730" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="340" cy="430" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="320" cy="350" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<text x="990" y="1184" font-size="15" text-anchor="start" fill="#000000">動物園</text>
+<text x="990" y="1124" font-size="15" text-anchor="end" fill="#000000">木柵</text>
+<text x="1030" y="1064" font-size="15" text-anchor="start" fill="#000000">萬芳社區</text>
+<text x="1030" y="1004" font-size="15" text-anchor="end" fill="#000000">萬芳醫院</text>
+<text x="1070" y="944" font-size="15" text-anchor="start" fill="#000000">辛亥</text>
+<text x="1065" y="884" font-size="15" text-anchor="end" fill="#000000">麟光</text>
+<text x="1105" y="824" font-size="15" text-anchor="start" fill="#000000">六張犁</text>
+<text x="1075" y="794" font-size="15" text-anchor="end" fill="#000000">科技大樓</text>
+<text x="1070" y="764" font-size="15" text-anchor="start" fill="#000000">大安</text>
+<text x="1070" y="684" font-size="15" text-anchor="end" fill="#000000">忠孝復興</text>
+<text x="1020" y="604" font-size="15" text-anchor="start" fill="#000000">南京復興</text>
+<text x="1030" y="524" font-size="15" text-anchor="end" fill="#000000">中山國中</text>
+<text x="1090" y="464" font-size="15" text-anchor="start" fill="#000000">松山機場</text>
+<text x="1110" y="404" font-size="15" text-anchor="end" fill="#000000">大直</text>
+<text x="1190" y="364" font-size="15" text-anchor="start" fill="#000000">劍南路</text>
+<text x="1230" y="344" font-size="15" text-anchor="end" fill="#000000">西湖</text>
+<text x="1310" y="334" font-size="15" text-anchor="start" fill="#000000">港墘</text>
+<text x="1350" y="334" font-size="15" text-anchor="end" fill="#000000">文德</text>
+<text x="1430" y="344" font-size="15" text-anchor="start" fill="#000000">內湖</text>
+<text x="1470" y="369" font-size="15" text-anchor="end" fill="#000000">大湖公園</text>
+<text x="1530" y="414" font-size="15" text-anchor="start" fill="#000000">葫洲</text>
+<text x="1550" y="464" font-size="15" text-anchor="end" fill="#000000">東湖</text>
+<text x="1580" y="624" font-size="15" text-anchor="end" fill="#000000">南港軟體園區</text>
+<text x="1600" y="789" font-size="15" text-anchor="end" fill="#000000">南港展覽館</text>
+<text x="1400" y="874" font-size="15" text-anchor="start" fill="#000000">廣慈/奉天宮</text>
+<text x="1315" y="849" font-size="15" text-anchor="end" fill="#000000">象山</text>
+<text x="1270" y="824" font-size="15" text-anchor="start" fill="#000000">台北101/世貿</text>
+<text x="1165" y="789" font-size="15" text-anchor="end" fill="#000000">信義安和</text>
+<text x="1010" y="789" font-size="15" text-anchor="start" fill="#000000">大安森林公園</text>
+<text x="910" y="764" font-size="15" text-anchor="end" fill="#000000">東門</text>
+<text x="860" y="764" font-size="15" text-anchor="start" fill="#000000">中正紀念堂</text>
+<text x="840" y="724" font-size="15" text-anchor="end" fill="#000000">台大醫院</text>
+<text x="860" y="684" font-size="15" text-anchor="start" fill="#000000">台北車站</text>
+<text x="840" y="604" font-size="15" text-anchor="end" fill="#000000">中山</text>
+<text x="840" y="544" font-size="15" text-anchor="start" fill="#000000">雙連</text>
+<text x="790" y="484" font-size="15" text-anchor="end" fill="#000000">民權西路</text>
+<text x="770" y="424" font-size="15" text-anchor="start" fill="#000000">圓山</text>
+<text x="690" y="364" font-size="15" text-anchor="end" fill="#000000">劍潭</text>
+<text x="650" y="324" font-size="15" text-anchor="start" fill="#000000">士林</text>
+<text x="570" y="304" font-size="15" text-anchor="end" fill="#000000">芝山</text>
+<text x="530" y="284" font-size="15" text-anchor="start" fill="#000000">明德</text>
+<text x="460" y="264" font-size="15" text-anchor="end" fill="#000000">石牌</text>
+<text x="440" y="234" font-size="15" text-anchor="start" fill="#000000">唭哩岸</text>
+<text x="390" y="204" font-size="15" text-anchor="end" fill="#000000">奇岩</text>
+<text x="380" y="174" font-size="15" text-anchor="start" fill="#000000">北投</text>
+<text x="320" y="154" font-size="15" text-anchor="end" fill="#000000">復興崗</text>
+<text x="310" y="134" font-size="15" text-anchor="start" fill="#000000">忠義</text>
+<text x="260" y="114" font-size="15" text-anchor="end" fill="#000000">關渡</text>
+<text x="240" y="94" font-size="15" text-anchor="start" fill="#000000">竹圍</text>
+<text x="180" y="74" font-size="15" text-anchor="end" fill="#000000">紅樹林</text>
+<text x="160" y="54" font-size="15" text-anchor="start" fill="#000000">淡水</text>
+<text x="420" y="139" font-size="15" text-anchor="end" fill="#000000">新北投</text>
+<text x="630" y="1184" font-size="15" text-anchor="start" fill="#000000">新店</text>
+<text x="630" y="1124" font-size="15" text-anchor="end" fill="#000000">新店區公所</text>
+<text x="670" y="1064" font-size="15" text-anchor="start" fill="#000000">七張</text>
+<text x="670" y="1004" font-size="15" text-anchor="end" fill="#000000">大坪林</text>
+<text x="730" y="944" font-size="15" text-anchor="start" fill="#000000">景美</text>
+<text x="750" y="904" font-size="15" text-anchor="end" fill="#000000">萬隆</text>
+<text x="810" y="864" font-size="15" text-anchor="start" fill="#000000">公館</text>
+<text x="810" y="824" font-size="15" text-anchor="end" fill="#000000">台電大樓</text>
+<text x="845" y="814" font-size="15" text-anchor="start" fill="#000000">古亭</text>
+<text x="785" y="739" font-size="15" text-anchor="end" fill="#000000">小南門</text>
+<text x="770" y="724" font-size="15" text-anchor="start" fill="#000000">西門</text>
+<text x="800" y="654" font-size="15" text-anchor="end" fill="#000000">北門</text>
+<text x="940" y="604" font-size="15" text-anchor="start" fill="#000000">松江南京</text>
+<text x="1070" y="604" font-size="15" text-anchor="end" fill="#000000">台北小巨蛋</text>
+<text x="1160" y="604" font-size="15" text-anchor="start" fill="#000000">南京三民</text>
+<text x="1215" y="604" font-size="15" text-anchor="end" fill="#000000">松山</text>
+<text x="600" y="1104" font-size="15" text-anchor="start" fill="#000000">小碧潭</text>
+<text x="550" y="1084" font-size="15" text-anchor="end" fill="#000000">南勢角</text>
+<text x="610" y="1024" font-size="15" text-anchor="start" fill="#000000">景安</text>
+<text x="630" y="964" font-size="15" text-anchor="end" fill="#000000">永安市場</text>
+<text x="730" y="889" font-size="15" text-anchor="start" fill="#000000">頂溪</text>
+<text x="980" y="684" font-size="15" text-anchor="end" fill="#000000">忠孝新生</text>
+<text x="890" y="544" font-size="15" text-anchor="start" fill="#000000">行天宮</text>
+<text x="830" y="504" font-size="15" text-anchor="end" fill="#000000">中山國小</text>
+<text x="730" y="464" font-size="15" text-anchor="start" fill="#000000">大橋頭</text>
+<text x="640" y="474" font-size="15" text-anchor="end" fill="#000000">台北橋</text>
+<text x="590" y="484" font-size="15" text-anchor="start" fill="#000000">菜寮</text>
+<text x="500" y="494" font-size="15" text-anchor="end" fill="#000000">三重</text>
+<text x="450" y="504" font-size="15" text-anchor="start" fill="#000000">先嗇宮</text>
+<text x="360" y="514" font-size="15" text-anchor="end" fill="#000000">頭前庄</text>
+<text x="310" y="529" font-size="15" text-anchor="start" fill="#000000">新莊</text>
+<text x="230" y="549" font-size="15" text-anchor="end" fill="#000000">輔大</text>
+<text x="200" y="569" font-size="15" text-anchor="start" fill="#000000">丹鳳</text>
+<text x="150" y="594" font-size="15" text-anchor="start" fill="#000000">迴龍</text>
+<text x="660" y="404" font-size="15" text-anchor="start" fill="#000000">三重國小</text>
+<text x="580" y="354" font-size="15" text-anchor="end" fill="#000000">三和國中</text>
+<text x="550" y="304" font-size="15" text-anchor="start" fill="#000000">徐匯中學</text>
+<text x="490" y="254" font-size="15" text-anchor="end" fill="#000000">三民高中</text>
+<text x="470" y="204" font-size="15" text-anchor="start" fill="#000000">蘆洲</text>
+<text x="130" y="984" font-size="15" text-anchor="start" fill="#000000">頂埔</text>
+<text x="190" y="954" font-size="15" text-anchor="start" fill="#000000">永寧</text>
+<text x="230" y="924" font-size="15" text-anchor="end" fill="#000000">土城</text>
+<text x="310" y="904" font-size="15" text-anchor="start" fill="#000000">海山</text>
+<text x="350" y="884" font-size="15" text-anchor="end" fill="#000000">亞東醫院</text>
+<text x="430" y="864" font-size="15" text-anchor="start" fill="#000000">府中</text>
+<text x="470" y="844" font-size="15" text-anchor="end" fill="#000000">板橋</text>
+<text x="550" y="824" font-size="15" text-anchor="start" fill="#000000">新埔</text>
+<text x="600" y="794" font-size="15" text-anchor="end" fill="#000000">江子翠</text>
+<text x="695" y="759" font-size="15" text-anchor="start" fill="#000000">龍山寺</text>
+<text x="910" y="684" font-size="15" text-anchor="end" fill="#000000">善導寺</text>
+<text x="1160" y="684" font-size="15" text-anchor="start" fill="#000000">忠孝敦化</text>
+<text x="1210" y="684" font-size="15" text-anchor="end" fill="#000000">國父紀念館</text>
+<text x="1300" y="684" font-size="15" text-anchor="start" fill="#000000">市政府</text>
+<text x="1350" y="704" font-size="15" text-anchor="end" fill="#000000">永春</text>
+<text x="1435" y="724" font-size="15" text-anchor="start" fill="#000000">後山埤</text>
+<text x="1475" y="744" font-size="15" text-anchor="end" fill="#000000">昆陽</text>
+<text x="1555" y="764" font-size="15" text-anchor="start" fill="#000000">南港</text>
+<text x="600" y="1044" font-size="15" text-anchor="end" fill="#000000">十四張</text>
+<text x="545" y="1019" font-size="15" text-anchor="start" fill="#000000">秀朗橋</text>
+<text x="505" y="954" font-size="15" text-anchor="end" fill="#000000">景平</text>
+<text x="510" y="924" font-size="15" text-anchor="start" fill="#000000">中和</text>
+<text x="430" y="909" font-size="15" text-anchor="end" fill="#000000">橋和</text>
+<text x="395" y="889" font-size="15" text-anchor="start" fill="#000000">中原</text>
+<text x="415" y="854" font-size="15" text-anchor="end" fill="#000000">板新</text>
+<text x="510" y="734" font-size="15" text-anchor="start" fill="#000000">新埔民生</text>
+<text x="330" y="434" font-size="15" text-anchor="end" fill="#000000">幸福</text>
+<text x="330" y="354" font-size="15" text-anchor="start" fill="#000000">新北產業園區</text>
+<text x="980" y="1235" font-size="20" font-weight="bold" text-anchor="middle" fill="#C48C31">文湖線</text>
+<!-- 文湖線 -->
+<text x="150" y="30" font-size="20" font-weight="bold" text-anchor="middle" fill="#E3002C">淡水信義線</text>
+<!-- 淡水信義線 -->
+<text x="620" y="1235" font-size="20" font-weight="bold" text-anchor="middle" fill="#008659">松山新店線</text>
+<!-- 松山新店線 -->
+<text x="140" y="640" font-size="20" font-weight="bold" text-anchor="middle" fill="#F8B61C">中和新蘆線</text>
+<!-- 中和新蘆線 -->
+<text x="120" y="1030" font-size="20" font-weight="bold" text-anchor="middle" fill="#0070BD">板南線</text>
+<!-- 板南線 -->
+<text x="320" y="320" font-size="20" font-weight="bold" text-anchor="middle" fill="#F2C200">環狀線第一階段</text>
+<!-- 環狀線第一階段 -->
+</svg>

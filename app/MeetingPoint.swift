@@ -249,7 +249,7 @@ struct MeetingPointView: View {
                 .foregroundColor(.primary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-                .frame(width: settings.effectiveLanguage == .english ? 76 : 56, alignment: .leading)
+                .frame(width: settings.effectiveLanguage.usesLatinNames ? 76 : 56, alignment: .leading)
                 .padding(.top, 3)
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {

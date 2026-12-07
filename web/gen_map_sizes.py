@@ -40,7 +40,7 @@ MAP_FILES = {
     "ly": "luoyang/map.svg", "dg": "dongguan/map.svg",
     "ty": "taiyuan/map.svg", "nt": "nantong/map.svg",
     "lz": "lanzhou/map.svg", "hhht": "hohhot/map.svg",
-    "tz": "taizhou/map.svg", "hk": "hongkong/map.svg", "xz": "xuzhou/map.svg", "xm": "xiamen/map.svg", "wuhu": "wuhu/map.svg", "wz": "wenzhou/map.svg", "wlmq": "urumqi/map.svg", "sx": "shaoxing/map.svg", "nb": "ningbo/map.svg", "nn": "nanning/map.svg", "gy": "guiyang/map.svg", "fs": "foshan/map.svg", "chuzhou": "chuzhou/map.svg", "gz": "guangzhou/map.svg",
+    "tz": "taizhou/map.svg", "hk": "hongkong/map.svg", "xz": "xuzhou/map.svg", "xm": "xiamen/map.svg", "wuhu": "wuhu/map.svg", "wz": "wenzhou/map.svg", "wlmq": "urumqi/map.svg", "sx": "shaoxing/map.svg", "nb": "ningbo/map.svg", "nn": "nanning/map.svg", "gy": "guiyang/map.svg", "fs": "foshan/map.svg", "chuzhou": "chuzhou/map.svg", "mo": "macau/map.svg", "kh": "kaohsiung/map.svg", "tp": "taipei/map.svg", "tyu": "taoyuan/map.svg", "tc": "taichung/map.svg", "gz": "guangzhou/map.svg",
     "nj": "nanjing/map.svg", "wh": "wuhan/map.svg",
     "hz": "hangzhou/map.svg", "zz": "zhengzhou/map.svg",
     "xa": "xian/map.svg", "su": "suzhou/map.svg",

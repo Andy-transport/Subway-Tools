@@ -206,14 +206,14 @@ final class TransferEngine {
         // names merge their through-running sections — display
         // only, data keys unchanged (web lineName).
         if city == "bj", name == "1号线" {
-            return lang == .english ? "Line 1-Batong Line" : (lang == .zhHant ? transferToHant("1号线-八通线") : "1号线-八通线")
+            return lang.usesLatinNames ? "Line 1-Batong Line" : (lang == .zhHant ? transferToHant("1号线-八通线") : "1号线-八通线")
         }
         if city == "bj", name == "4号线" {
-            return lang == .english ? "Line 4-Daxing Line" : (lang == .zhHant ? transferToHant("4号线-大兴线") : "4号线-大兴线")
+            return lang.usesLatinNames ? "Line 4-Daxing Line" : (lang == .zhHant ? transferToHant("4号线-大兴线") : "4号线-大兴线")
         }
-        if lang == .english, let en = TransferEngine.lineEnNames[name] { return en }
+        if lang.usesLatinNames, let en = TransferEngine.lineEnNames[name] { return en }
         if let m = TransferEngine.numberedLineMatch(name) {
-            if lang == .english { return "Line " + m.num + (m.branch ? " Branch" : "") }
+            if lang.usesLatinNames { return "Line " + m.num + (m.branch ? " Branch" : "") }
             if lang == .zhHant { return transferToHant(name) }
             return name
         }
@@ -329,14 +329,14 @@ final class TransferEngine {
 
     func stName(_ st: TransferStation?) -> String {
         guard let st = st else { return "" }
-        if lang == .english { return transferTitlePy(st.py) }
+        if lang.usesLatinNames { return transferTitlePy(st.py) }
         if lang == .zhHant { return transferToHant(st.n) }
         return st.n
     }
 
     func stNameStr(_ name: String) -> String {
         if lang == .zhHant { return transferToHant(name) }
-        if lang == .english {
+        if lang.usesLatinNames {
             let p = pyFor(name)
             return p.isEmpty ? name : transferTitlePy(p)
         }
@@ -1118,6 +1118,19 @@ final class TransferEngine {
         case "chuzhou":
             let t: [String: Double] = ["S4": 17.663]
             return t[lineKey] ?? 17.663
+        case "mo":
+            // Estimate: schematic pixel path length / line length
+            // (TPL 12.5 km; SPV 1.6 km; HQL 2.2 km).
+            let t: [String: Double] = ["TPL": 84.322, "SPV": 83.853, "HQL": 75.651]
+            return t[lineKey] ?? 81.275
+        case "tyu":
+            // Schematic estimate (see web/taoyuan/NOTES.md).
+            let t: [String: Double] = ["A": 21.112]
+            return t[lineKey] ?? 21.112
+        case "tc":
+            // Schematic estimate (see web/taichung/NOTES.md).
+            let t: [String: Double] = ["1": 57.441]
+            return t[lineKey] ?? 57.441
         case "gz":
             let t: [String: Double] = ["1": 61.821, "2": 40.947, "3": 31.92, "4": 23.574, "5": 51.333,
                                        "6": 51.415, "7": 41.039, "8": 49.915, "9": 39.859, "10": 48.786,
