@@ -4263,6 +4263,7 @@ var I18N = {
   'alerts.type.extension': ['延长运营', '延長運營', 'Extended hours'],
   'alerts.type.adjustment': ['运营调整', '營運調整', 'Service adjustment'],
   'alerts.type.notice': ['运营公告', '營運公告', 'Service notice'],
+  'alerts.type.guide': ['乘车须知', '乘車須知', 'Travel guide'],
   'alerts.soon': ['预告', '預告', 'Upcoming'],
   'alerts.source': ['来源：{s}', '來源：{s}', 'Source: {s}'],
   'more.general': ['通用', '通用', 'General'],
@@ -8111,7 +8112,7 @@ function titlePy(py) {
 							if (typeof a.city !== 'string' || typeof a.title !== 'string' || typeof a.body !== 'string' ||
 								typeof a.from !== 'string' || typeof a.to !== 'string') continue;
 							clean.push({
-								city: a.city, type: (a.type === 'extension' || a.type === 'adjustment') ? a.type : 'notice',
+								city: a.city, type: (a.type === 'extension' || a.type === 'adjustment' || a.type === 'guide') ? a.type : 'notice',
 								title: a.title, body: a.body,
 								lines: Array.isArray(a.lines) ? a.lines : [],
 								from: a.from, to: a.to,
