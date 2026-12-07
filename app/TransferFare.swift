@@ -62,6 +62,27 @@ extension TransferEngine {
             // engine — show no fare rather than a wrong one.
             // Matrix saved in ~/workspace/hongkong-city/.
             return nil
+        case "mo":
+            // Macau: MOP station-count fare cannot be represented
+            // by the Int (RMB) fare engine — show no fare; the
+            // fare rules live in fare-info.json (mo).
+            return nil
+        case "kh":
+            // Kaohsiung: TWD fare — show no numeric fare (Macau
+            // precedent); rules live in fare-info.json (kh).
+            return nil
+        case "tp":
+            // Taipei: TWD fare — show no numeric fare (Macau
+            // precedent); rules live in fare-info.json (tp).
+            return nil
+        case "tyu":
+            // Taoyuan: TWD fare — show no numeric fare (Macau
+            // precedent); rules live in fare-info.json (tyu).
+            return nil
+        case "tc":
+            // Taichung: TWD fare — show no numeric fare (Macau
+            // precedent); rules live in fare-info.json (tc).
+            return nil
         case "sy":
             let km = Double(r.stops) * 1.4
             var f: Int

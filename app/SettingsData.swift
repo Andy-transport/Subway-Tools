@@ -55,10 +55,20 @@ enum SettingsData {
         City(key: "gy", nameHans: "贵阳", nameHant: "貴陽", nameEn: "Guiyang", logoImageName: "GuiyangLogo"),
         City(key: "fs", nameHans: "佛山", nameHant: "佛山", nameEn: "Foshan", logoImageName: "FoshanLogo"),
         City(key: "chuzhou", nameHans: "滁州", nameHant: "滁州", nameEn: "Chuzhou", logoImageName: "ChuzhouLogo"),
+        // MacauLogo is a grey "M" placeholder (no official logo yet).
+        City(key: "mo", nameHans: "澳门", nameHant: "澳門", nameEn: "Macao", logoImageName: "MacauLogo"),
+        // KaohsiungLogo is a grey placeholder (no official logo yet).
+        City(key: "kh", nameHans: "高雄", nameHant: "高雄", nameEn: "Kaohsiung", logoImageName: "KaohsiungLogo"),
+        // TaipeiLogo is a grey placeholder (no official logo yet).
+        City(key: "tp", nameHans: "台北", nameHant: "臺北", nameEn: "Taipei", logoImageName: "TaipeiLogo"),
+        // TaoyuanLogo is a grey placeholder (no official logo yet).
+        City(key: "tyu", nameHans: "桃园", nameHant: "桃園", nameEn: "Taoyuan", logoImageName: "TaoyuanLogo"),
+        // TaichungLogo is a grey placeholder (no official logo yet).
+        City(key: "tc", nameHans: "台中", nameHant: "臺中", nameEn: "Taichung", logoImageName: "TaichungLogo"),
     ]
     static func cityName(_ key: String, lang: SettingsLanguage) -> String {
         guard let c = cities.first(where: { $0.key == key }) else { return key }
-        switch lang { case .zhHans: return c.nameHans; case .zhHant: return c.nameHant; case .english: return c.nameEn; case .system: return cityName(key, lang: SettingsLanguage.systemLanguage()) }
+        switch lang { case .zhHans: return c.nameHans; case .zhHant: return c.nameHant; case .english, .spanishMX, .japanese, .german, .portugueseBR: return c.nameEn; case .system: return cityName(key, lang: SettingsLanguage.systemLanguage()) }
     }
 
     /// More-cities directory: CAMET 2026-Q3 minus the supported cities, plus the
@@ -138,6 +148,11 @@ enum SettingsData {
     struct ReleaseNote { let version: String; let date: String; let lines: [[String]] }
     /// Test-line release notes, verbatim from web/template.html (26H train).
     static let releaseNotes: [ReleaseNote] = [
+        ReleaseNote(version: "1.0.0 (26A34)", date: "2026-12-08", lines: [
+            ["新增四种语言：界面新增西班牙语（墨西哥）、日语、德语、巴西葡萄牙语，可在设置里切换，也可跟随系统", "新增四種語言：介面新增西班牙語（墨西哥）、日語、德語、巴西葡萄牙語，可在設定裡切換，也可跟隨系統", "Four new languages: Spanish (Mexico), Japanese, German and Brazilian Portuguese are now available in Settings, or follow the system language"],
+            ["新增五座城市：澳门、台中、桃园、台北、高雄接入，共52个城市", "新增五座城市：澳門、台中、桃園、台北、高雄接入，共52個城市", "Five new cities: Macau, Taichung, Taoyuan, Taipei and Kaohsiung join the app — 52 cities in total"],
+            ["预留徽章颜色修复：预留检索里已开通线路徽章恢复线路色，预留线路仍为灰色", "預留徽章顏色修復：預留檢索裡已開通線路徽章恢復線路色，預留線路仍為灰色", "Reserved badge colours fixed: badges for opened lines in Reserved Search show their line colours again, while reserved lines stay grey"],
+        ]),
         ReleaseNote(version: "1.0.0 (26A33)", date: "2026-12-07", lines: [
             ["线路图自动下载：进线路图自动下载所在城市的线路图，下载完自动显示，不再白屏", "線路圖自動下載：進線路圖自動下載所在城市的線路圖，下載完自動顯示，不再白屏", "Line map auto-download: opening the Line Map automatically downloads the current city's line map and shows it when done — no more blank screen"],
         ]),
