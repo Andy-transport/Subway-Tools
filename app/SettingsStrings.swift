@@ -13,6 +13,7 @@ enum SettingsStrings {
         "alerts.source": ["来源：{s}", "來源：{s}", "Source: {s}"],
         "alerts.type.adjustment": ["运营调整", "營運調整", "Service adjustment"],
         "alerts.type.extension": ["延长运营", "延長運營", "Extended hours"],
+        "alerts.type.guide": ["乘车须知", "乘車須知", "Travel guide"],
         "alerts.type.notice": ["运营公告", "營運公告", "Service notice"],
         "app.name": ["城轨通", "城軌通", "城轨通"],
         "city.bj": ["北京", "北京", "Beijing"],
