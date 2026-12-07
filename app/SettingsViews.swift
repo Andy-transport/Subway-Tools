@@ -248,6 +248,10 @@ struct LanguagePickerView: View {
                 langRow(key: "zh-Hans", title: store.t("more.lang.hans"), detail: nil)
                 langRow(key: "zh-Hant", title: store.t("more.lang.hant"), detail: nil)
                 langRow(key: "en", title: store.t("more.lang.en"), detail: nil)
+                langRow(key: "es-MX", title: store.t("more.lang.es"), detail: nil)
+                langRow(key: "ja", title: store.t("more.lang.ja"), detail: nil)
+                langRow(key: "de", title: store.t("more.lang.de"), detail: nil)
+                langRow(key: "pt-BR", title: store.t("more.lang.pt"), detail: nil)
             }
         }
         .navigationTitle(store.t("more.lang"))
@@ -304,7 +308,7 @@ struct CityView: View {
                         }) {
                             HStack(spacing: 12) {
                                 CityLogoImage(imageName: city.logoImageName)
-                                Text(store.effectiveLanguage == .english ? city.nameEn :
+                                Text(store.effectiveLanguage.usesLatinNames ? city.nameEn :
                                      (store.effectiveLanguage == .zhHant ? city.nameHant : city.nameHans))
                                     .foregroundColor(.primary)
                                 Spacer()
@@ -1782,9 +1786,9 @@ struct TrainsView: View {
                 }
                 ForEach(groups.indices, id: \.self) { gi in
                     let group = groups[gi]
-                    Section(store.effectiveLanguage == .english ? (group.city.name_en ?? group.city.name) : group.city.name) {
+                    Section(store.effectiveLanguage.usesLatinNames ? (group.city.name_en ?? group.city.name) : group.city.name) {
                         ForEach(group.trains.indices, id: \.self) { ti in
-                            trainRow(group.trains[ti], cityName: store.effectiveLanguage == .english ? (group.city.name_en ?? group.city.name) : group.city.name, cityKey: group.city.key)
+                            trainRow(group.trains[ti], cityName: store.effectiveLanguage.usesLatinNames ? (group.city.name_en ?? group.city.name) : group.city.name, cityKey: group.city.key)
                         }
                     }
                 }

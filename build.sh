@@ -61,7 +61,7 @@ mkdir -p build/obj
 # harvest below emits NO .swiftconstvalues at all (experiments 1-3,
 # 2026-11-21); with it plus the plain-AppIntent declarations the
 # harvest produces the real 57 KB file the metadata step consumes.
-SWIFT_SOURCES="app/AppDelegate.swift app/AppIntents.swift app/SearchConditionsViewController.swift app/AppearanceView.swift app/LanguageView.swift app/LiveActivity/TripAttributes.swift app/SettingsStore.swift app/SettingsStrings.swift app/SettingsData.swift app/SettingsSeedData.swift app/SettingsViews.swift app/SettingsHosting.swift app/MapStationCard.swift app/PrivacyGate.swift app/TransferData.swift app/TransferTables.swift app/TransferEngine.swift app/TransferFare.swift app/TransferLabels.swift app/TransferAnchored.swift app/TransferSearch.swift app/TransferView.swift app/TransferHosting.swift app/MeetingPoint.swift app/NativeTabData.swift app/TimetableView.swift app/TimetableHosting.swift app/StationsSearchView.swift app/StationsSearchHosting.swift app/LineDiagramView.swift app/LineDiagramHosting.swift app/NotesView.swift app/NotesHosting.swift app/RealMapView.swift app/RealMapHosting.swift app/CGoStudioViews.swift app/CGoDesigners.swift app/CGoPictograms.swift app/CGoMainSignView.swift app/CGoWallStaViews.swift app/LiquidGlassSettings.swift app/AdjustableGlass.swift app/SpeedometerView.swift"
+SWIFT_SOURCES="app/AppDelegate.swift app/AppIntents.swift app/SearchConditionsViewController.swift app/AppearanceView.swift app/LanguageView.swift app/LiveActivity/TripAttributes.swift app/SettingsStore.swift app/SettingsStrings.swift app/ExtraStrings.swift app/SettingsData.swift app/SettingsSeedData.swift app/SettingsViews.swift app/SettingsHosting.swift app/MapStationCard.swift app/PrivacyGate.swift app/TransferData.swift app/TransferTables.swift app/TransferEngine.swift app/TransferFare.swift app/TransferLabels.swift app/TransferAnchored.swift app/TransferSearch.swift app/TransferView.swift app/TransferHosting.swift app/MeetingPoint.swift app/NativeTabData.swift app/TimetableView.swift app/TimetableHosting.swift app/StationsSearchView.swift app/StationsSearchHosting.swift app/LineDiagramView.swift app/LineDiagramHosting.swift app/NotesView.swift app/NotesHosting.swift app/RealMapView.swift app/RealMapHosting.swift app/CGoStudioViews.swift app/CGoDesigners.swift app/CGoPictograms.swift app/CGoMainSignView.swift app/CGoWallStaViews.swift app/LiquidGlassSettings.swift app/AdjustableGlass.swift app/SpeedometerView.swift"
 xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.0 -O -parse-as-library -emit-const-values \
   -const-gather-protocols-list Metro_const_extract_protocols.json \
   -module-name Metro -c \
@@ -464,7 +464,7 @@ echo "== 3. bundle resources =="
 cp app/Info.plist "build/Payload/Subway Tools.app/Info.plist"
 # Per-app language (iOS Settings > Subway tools > Language): the .lproj
 # folders make iOS offer the language choice; CFBundleLocalizations lists them.
-for _l in en zh-Hans zh-Hant; do cp -r "app/${_l}.lproj" "build/Payload/Subway Tools.app/"; done
+for _l in en zh-Hans zh-Hant es-MX ja de pt-BR; do cp -r "app/${_l}.lproj" "build/Payload/Subway Tools.app/"; done
 xcrun ibtool --compile "build/Payload/Subway Tools.app/LaunchScreen.storyboardc" --sdk iphoneos app/LaunchScreen.storyboard
 cp web/offline/index.html "build/Payload/Subway Tools.app/web/index.html"
 cp web/offline/vue.global.prod.js web/offline/hammer.min.js web/offline/svg-pan-zoom.js "build/Payload/Subway Tools.app/web/"
@@ -606,7 +606,7 @@ CITIES = [
     ("nc", "南昌", "web/nanchang"), ("ly", "洛阳", "web/luoyang"),
     ("dg", "东莞", "web/dongguan"), ("ty", "太原", "web/taiyuan"),
     ("nt", "南通", "web/nantong"), ("lz", "兰州", "web/lanzhou"),
-    ("hhht", "呼和浩特", "web/hohhot"), ("tz", "台州", "web/taizhou"), ("hk", "香港", "web/hongkong"), ("xz", "徐州", "web/xuzhou"), ("xm", "厦门", "web/xiamen"), ("wuhu", "芜湖", "web/wuhu"), ("wz", "温州", "web/wenzhou"), ("wlmq", "乌鲁木齐", "web/urumqi"), ("sx", "绍兴", "web/shaoxing"), ("nb", "宁波", "web/ningbo"), ("nn", "南宁", "web/nanning"), ("gy", "贵阳", "web/guiyang"), ("fs", "佛山", "web/foshan"), ("chuzhou", "滁州", "web/chuzhou"),
+    ("hhht", "呼和浩特", "web/hohhot"), ("tz", "台州", "web/taizhou"), ("hk", "香港", "web/hongkong"), ("xz", "徐州", "web/xuzhou"), ("xm", "厦门", "web/xiamen"), ("wuhu", "芜湖", "web/wuhu"), ("wz", "温州", "web/wenzhou"), ("wlmq", "乌鲁木齐", "web/urumqi"), ("sx", "绍兴", "web/shaoxing"), ("nb", "宁波", "web/ningbo"), ("nn", "南宁", "web/nanning"), ("gy", "贵阳", "web/guiyang"), ("fs", "佛山", "web/foshan"), ("chuzhou", "滁州", "web/chuzhou"), ("mo", "澳门", "web/macau"), ("kh", "高雄", "web/kaohsiung"), ("tp", "台北", "web/taipei"), ("tyu", "桃园", "web/taoyuan"), ("tc", "台中", "web/taichung"),
     ("tj", "天津", "web/tianjin"), ("wx", "无锡", "web/wuxi"),
     ("ly", "洛阳", "web/luoyang"), ("gz", "广州", "web/guangzhou"),
     ("nj", "南京", "web/nanjing"),
@@ -678,7 +678,7 @@ CITIES = [
     ("sjz", "web/shijiazhuang"), ("tj", "web/tianjin"), ("wx", "web/wuxi"),
     ("ly", "web/luoyang"), ("dg", "web/dongguan"), ("ty", "web/taiyuan"),
     ("nt", "web/nantong"), ("lz", "web/lanzhou"), ("hhht", "web/hohhot"),
-    ("tz", "web/taizhou"), ("hk", "web/hongkong"), ("xz", "web/xuzhou"), ("xm", "web/xiamen"), ("wuhu", "web/wuhu"), ("wz", "web/wenzhou"), ("wlmq", "web/urumqi"), ("sx", "web/shaoxing"), ("nb", "web/ningbo"), ("nn", "web/nanning"), ("gy", "web/guiyang"), ("fs", "web/foshan"), ("chuzhou", "web/chuzhou"), ("gz", "web/guangzhou"), ("nj", "web/nanjing"),
+    ("tz", "web/taizhou"), ("hk", "web/hongkong"), ("xz", "web/xuzhou"), ("xm", "web/xiamen"), ("wuhu", "web/wuhu"), ("wz", "web/wenzhou"), ("wlmq", "web/urumqi"), ("sx", "web/shaoxing"), ("nb", "web/ningbo"), ("nn", "web/nanning"), ("gy", "web/guiyang"), ("fs", "web/foshan"), ("chuzhou", "web/chuzhou"), ("mo", "web/macau"), ("kh", "web/kaohsiung"), ("tp", "web/taipei"), ("tyu", "web/taoyuan"), ("tc", "web/taichung"), ("gz", "web/guangzhou"), ("nj", "web/nanjing"),
     ("wh", "web/wuhan"), ("hz", "web/hangzhou"), ("zz", "web/zhengzhou"),
     ("xa", "web/xian"), ("su", "web/suzhou"), ("hf", "web/hefei"),
     ("jn", "web/jinan"), ("cs", "web/changsha"), ("fz", "web/fuzhou"),
@@ -806,6 +806,16 @@ python3 -c "import base64; open('build/Payload/Subway Tools.app/NanningLogo.png'
 python3 -c "import base64; open('build/Payload/Subway Tools.app/GuiyangLogo.png','wb').write(base64.b64decode(open('web/guiyang/logo.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/FoshanLogo.png','wb').write(base64.b64decode(open('web/foshan/logo.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/ChuzhouLogo.png','wb').write(base64.b64decode(open('web/chuzhou/logo.b64').read()))"
+# MacauLogo is a grey "M" placeholder (no official logo yet, see web/macau/NOTES.md).
+python3 -c "import base64; open('build/Payload/Subway Tools.app/MacauLogo.png','wb').write(base64.b64decode(open('web/macau/logo.b64').read()))"
+# KaohsiungLogo is a grey placeholder (no official logo yet, see web/kaohsiung/NOTES.md).
+python3 -c "import base64; open('build/Payload/Subway Tools.app/KaohsiungLogo.png','wb').write(base64.b64decode(open('web/kaohsiung/logo.b64').read()))"
+# TaipeiLogo is a grey placeholder (no official logo yet, see web/taipei/NOTES.md).
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TaipeiLogo.png','wb').write(base64.b64decode(open('web/taipei/logo.b64').read()))"
+# TaoyuanLogo is a grey placeholder (no official logo yet, see web/taoyuan/NOTES.md).
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TaoyuanLogo.png','wb').write(base64.b64decode(open('web/taoyuan/logo.b64').read()))"
+# TaichungLogo is a grey placeholder (no official logo yet, see web/taichung/NOTES.md).
+python3 -c "import base64; open('build/Payload/Subway Tools.app/TaichungLogo.png','wb').write(base64.b64decode(open('web/taichung/logo.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/GuangzhouLogo.png','wb').write(base64.b64decode(open('web/guangzhou/logo.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/NanjingLogo.png','wb').write(base64.b64decode(open('web/nanjing/logo.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/WuhanLogo.png','wb').write(base64.b64decode(open('web/wuhan/logo.b64').read()))"

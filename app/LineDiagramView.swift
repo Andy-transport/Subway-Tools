@@ -158,7 +158,7 @@ final class LineDiagramStore: ObservableObject {
         let cn = st?.n ?? name
         let en = st?.en ?? ""
         switch engine?.lang ?? .zhHans {
-        case .english:
+        case .english, .spanishMX, .japanese, .german, .portugueseBR:
             return (en.isEmpty ? cn : en, cn)
         case .zhHant:
             return (transferToHant(cn), en)
@@ -526,7 +526,7 @@ struct LineDiagramContentView: View {
         let n = stations.count
         let lineColor = transferColor(fromHex: line.color)
         let dir = ringOrientation(stations)
-        let english = store.engine?.lang == .english
+        let english = (store.engine?.lang.usesLatinNames ?? false)
         let fontSize: CGFloat = (n <= 24 ? 13 : n <= 36 ? 12 : 11) - (english ? 1.5 : 0)
         // Ring labels carry the same three lines as the
         // vertical diagram (user 2026-12-02): station name,
@@ -1090,7 +1090,7 @@ struct LineDiagramContentView: View {
     /// "Line 10 / Line 5" in English (user 2026-12-01).
     private func mergedLineNames(_ others: [LineBadgeInfo]) -> String {
         let names = others.map { store.engine?.lineName($0.name, $0.key) ?? $0.name }
-        let sep = (store.engine?.lang == .english) ? " / " : "/"
+        let sep = ((store.engine?.lang.usesLatinNames ?? false)) ? " / " : "/"
         return names.joined(separator: sep)
     }
 

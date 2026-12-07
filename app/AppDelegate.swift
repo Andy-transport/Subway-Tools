@@ -1021,6 +1021,23 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
     // theme). Darker variant is derived (x0.79), not official.
     let ChuzhouAccent = UIColor(red: 255.0 / 255.0, green: 99.0 / 255.0, blue: 27.0 / 255.0, alpha: 1)
     let ChuzhouAccentDark = UIColor(red: 201.0 / 255.0, green: 78.0 / 255.0, blue: 21.0 / 255.0, alpha: 1)
+    // Macau Taipa Line #97CA3A (secondary-source colour, official
+    // HEX unpublished — pending verification; also the city theme).
+    // Darker variant is derived (x0.79), not official.
+    let MacauAccent = UIColor(red: 151.0 / 255.0, green: 202.0 / 255.0, blue: 58.0 / 255.0, alpha: 1)
+    let MacauAccentDark = UIColor(red: 119.0 / 255.0, green: 160.0 / 255.0, blue: 46.0 / 255.0, alpha: 1)
+    // Kaohsiung accent (line colour, see web/kaohsiung/NOTES.md).
+    let KaohsiungAccent = UIColor(red: 193.0 / 255.0, green: 39.0 / 255.0, blue: 45.0 / 255.0, alpha: 1)
+    let KaohsiungAccentDark = UIColor(red: 152.0 / 255.0, green: 31.0 / 255.0, blue: 36.0 / 255.0, alpha: 1)
+    // Taipei accent (line colour, see web/taipei/NOTES.md).
+    let TaipeiAccent = UIColor(red: 0.0 / 255.0, green: 112.0 / 255.0, blue: 189.0 / 255.0, alpha: 1)
+    let TaipeiAccentDark = UIColor(red: 0.0 / 255.0, green: 88.0 / 255.0, blue: 149.0 / 255.0, alpha: 1)
+    // Taoyuan accent (line colour, see web/taoyuan/NOTES.md).
+    let TaoyuanAccent = UIColor(red: 125.0 / 255.0, green: 91.0 / 255.0, blue: 166.0 / 255.0, alpha: 1)
+    let TaoyuanAccentDark = UIColor(red: 99.0 / 255.0, green: 72.0 / 255.0, blue: 131.0 / 255.0, alpha: 1)
+    // Taichung accent (line colour, see web/taichung/NOTES.md).
+    let TaichungAccent = UIColor(red: 142.0 / 255.0, green: 195.0 / 255.0, blue: 28.0 / 255.0, alpha: 1)
+    let TaichungAccentDark = UIColor(red: 112.0 / 255.0, green: 154.0 / 255.0, blue: 22.0 / 255.0, alpha: 1)
     let guangzhouYellow = UIColor(red: 237.0 / 255.0, green: 207.0 / 255.0, blue: 59.0 / 255.0, alpha: 1)
     let guangzhouYellowDark = UIColor(red: 187.0 / 255.0, green: 163.0 / 255.0, blue: 46.0 / 255.0, alpha: 1)
     let nanjingBlue = UIColor(red: 0.0 / 255.0, green: 154.0 / 255.0, blue: 206.0 / 255.0, alpha: 1)
@@ -1071,7 +1088,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
     // (x0.79), not an official published value.
     let nanchangRed = UIColor(red: 230.0 / 255.0, green: 0.0 / 255.0, blue: 57.0 / 255.0, alpha: 1)
     let nanchangRedDark = UIColor(red: 181.0 / 255.0, green: 0.0 / 255.0, blue: 45.0 / 255.0, alpha: 1)
-    // Canonical city keys (47): every city the app can switch to.
+    // Canonical city keys (48): every city the app can switch to.
     // All city-validity checks in this file must use this list.
     // Five hand-copied 36-city whitelists missed the 12 cities
     // added in 26A18 (hk/fs/nb/nn/gy/xm/wz/xz/sx/wuhu/chuzhou/
@@ -1079,7 +1096,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
     // restore, the splashState post and the cityChanged post all
     // rejected the key and the app fell back to Beijing
     // (user 2026-12-06 "切换哪个城市，进去就显示哪个城市").
-    static let allCityKeys = ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx", "ly", "dg", "ty", "nt", "lz", "hhht", "tz", "gz", "nj", "wh", "hz", "zz", "xa", "su", "hf", "jn", "cs", "fz", "km", "nc", "chuzhou", "fs", "gy", "nn", "nb", "sx", "wlmq", "wz", "wuhu", "xm", "xz", "hk"]
+    static let allCityKeys = ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx", "ly", "dg", "ty", "nt", "lz", "hhht", "tz", "gz", "nj", "wh", "hz", "zz", "xa", "su", "hf", "jn", "cs", "fz", "km", "nc", "chuzhou", "fs", "gy", "nn", "nb", "sx", "wlmq", "wz", "wuhu", "xm", "xz", "hk", "mo", "tc", "tyu", "tp", "kh"]
     var currentCity = "bj"
     var currentTab = "transfer"
     // Splash gate (user 2026-11-15): the native tab bar + top pills sit
@@ -1228,6 +1245,11 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         "city.gy": ["贵阳", "貴陽", "Guiyang"],
         "city.fs": ["佛山", "佛山", "Foshan"],
         "city.chuzhou": ["滁州", "滁州", "Chuzhou"],
+        "city.mo": ["澳门", "澳門", "Macao"],
+        "city.kh": ["高雄", "高雄", "Kaohsiung"],
+        "city.tp": ["台北", "臺北", "Taipei"],
+        "city.tyu": ["桃园", "桃園", "Taoyuan"],
+        "city.tc": ["台中", "臺中", "Taichung"],
         "city.gz": ["广州", "廣州", "Guangzhou"],
         "city.nj": ["南京", "南京", "Nanjing"],
         "city.wh": ["武汉", "武漢", "Wuhan"],
@@ -1284,6 +1306,10 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         "more.lang.hans": ["简体中文", "簡體中文", "Simplified Chinese"],
         "more.lang.hant": ["繁體中文", "繁體中文", "Traditional Chinese"],
         "more.lang.en": ["English", "English", "English"],
+        "more.lang.es": ["Español (México)", "Español (México)", "Español (México)"],
+        "more.lang.ja": ["日本語", "日本語", "日本語"],
+        "more.lang.de": ["Deutsch", "Deutsch", "Deutsch"],
+        "more.lang.pt": ["Português (Brasil)", "Português (Brasil)", "Português (Brasil)"],
         "map.downloadAll": ["下载全部线路图", "下載全部線路圖", "Download all line maps"],
         "map.downloading": ["正在下载…", "正在下載…", "Downloading…"],
         "map.downloaded": ["已下载 {n}/35 张线路图", "已下載 {n}/35 張線路圖", "Downloaded {n}/35 line maps"],
@@ -1366,6 +1392,10 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         let pref = Locale.preferredLanguages.first ?? Bundle.main.preferredLocalizations.first ?? ""
         if pref.hasPrefix("zh-Hant") || pref.hasPrefix("zh-HK") || pref.hasPrefix("zh-TW") || pref.hasPrefix("zh-MO") { return "zh-Hant" }
         if pref.hasPrefix("en") { return "en" }
+        if pref.hasPrefix("es") { return "es-MX" }
+        if pref.hasPrefix("ja") { return "ja" }
+        if pref.hasPrefix("de") { return "de" }
+        if pref.hasPrefix("pt") { return "pt-BR" }
         return "zh-Hans"
     }
     // Effective language: the explicit in-app choice (UserDefaults
@@ -1382,7 +1412,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         // is honoured again.)
         if UserDefaults.standard.bool(forKey: "metro-lang-explicit"),
            let l = UserDefaults.standard.string(forKey: "metro-lang"),
-           l == "zh-Hans" || l == "zh-Hant" || l == "en" {
+           ["zh-Hans", "zh-Hant", "en", "es-MX", "ja", "de", "pt-BR"].contains(l) {
             return l
         }
         return MapViewController.systemLang()
@@ -1395,6 +1425,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         case "en": idx = 2
         default: idx = 0
         }
+        if let extra = ExtraStrings.table[currentLang]?[key] { return extra }
         return arr.indices.contains(idx) ? arr[idx] : arr[0]
     }
     // Called by the web langChanged post. Updates native UI only; the web
@@ -1411,7 +1442,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
             applyLanguage()
             return
         }
-        let l = (lang == "zh-Hant" || lang == "en") ? lang : "zh-Hans"
+        let l = ["zh-Hant", "en", "es-MX", "ja", "de", "pt-BR"].contains(lang) ? lang : "zh-Hans"
         guard explicit else {
             applyLanguage()
             return
@@ -1449,7 +1480,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         toLabelBtn?.setTitle(L("tr.arrive"), for: .normal)
         updateSideBarSelection()
         if let lv = languageView {
-            lv.relocalize(pageTitle: L("more.lang"), systemTitle: L("more.lang.system"), hansTitle: L("more.lang.hans"), hantTitle: L("more.lang.hant"), enTitle: L("more.lang.en"), systemDetail: systemLangDisplayName())
+            lv.relocalize(pageTitle: L("more.lang"), titles: languageTitles(), systemDetail: systemLangDisplayName())
         }
         // Native Settings page follows the persisted language at once.
         settingsStore?.reloadFromDefaults()
@@ -2866,8 +2897,17 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         switch Self.systemLang() {
         case "zh-Hant": return L("more.lang.hant")
         case "en": return L("more.lang.en")
+        case "es-MX": return L("more.lang.es")
+        case "ja": return L("more.lang.ja")
+        case "de": return L("more.lang.de")
+        case "pt-BR": return L("more.lang.pt")
         default: return L("more.lang.hans")
         }
+    }
+
+    func languageTitles() -> [String] {
+        [L("more.lang.system"), L("more.lang.hans"), L("more.lang.hant"), L("more.lang.en"),
+         L("more.lang.es"), L("more.lang.ja"), L("more.lang.de"), L("more.lang.pt")]
     }
 
     // Present the native 语言 picker. Reads the web's langPref first so
@@ -2879,13 +2919,10 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
             guard let self = self else { return }
             DispatchQueue.main.async {
                 guard self.languageView == nil else { return }
-                let pref = (result as? String).flatMap { ["system", "zh-Hans", "zh-Hant", "en"].contains($0) ? $0 : nil } ?? "system"
+                let pref = (result as? String).flatMap { ["system", "zh-Hans", "zh-Hant", "en", "es-MX", "ja", "de", "pt-BR"].contains($0) ? $0 : nil } ?? "system"
                 let picker = LanguageView(
                     pageTitle: self.L("more.lang"),
-                    systemTitle: self.L("more.lang.system"),
-                    hansTitle: self.L("more.lang.hans"),
-                    hantTitle: self.L("more.lang.hant"),
-                    enTitle: self.L("more.lang.en"),
+                    titles: self.languageTitles(),
                     systemDetail: self.systemLangDisplayName()
                 )
                 picker.onSelect = { [weak self] key in
@@ -3209,6 +3246,11 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         if currentCity == "gy" { return GuiyangAccent }
         if currentCity == "fs" { return FoshanAccent }
         if currentCity == "chuzhou" { return ChuzhouAccent }
+        if currentCity == "mo" { return MacauAccent }
+        if currentCity == "kh" { return KaohsiungAccent }
+        if currentCity == "tp" { return TaipeiAccent }
+        if currentCity == "tyu" { return TaoyuanAccent }
+        if currentCity == "tc" { return TaichungAccent }
         if currentCity == "gz" { return guangzhouYellow }
         if currentCity == "nj" { return nanjingBlue }
         if currentCity == "wh" { return wuhanBlue }
@@ -3261,6 +3303,11 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         if currentCity == "gy" { return GuiyangAccentDark }
         if currentCity == "fs" { return FoshanAccentDark }
         if currentCity == "chuzhou" { return ChuzhouAccentDark }
+        if currentCity == "mo" { return MacauAccentDark }
+        if currentCity == "kh" { return KaohsiungAccentDark }
+        if currentCity == "tp" { return TaipeiAccentDark }
+        if currentCity == "tyu" { return TaoyuanAccentDark }
+        if currentCity == "tc" { return TaichungAccentDark }
         if currentCity == "gz" { return guangzhouYellowDark }
         if currentCity == "nj" { return nanjingBlueDark }
         if currentCity == "wh" { return wuhanBlueDark }
@@ -3316,6 +3363,11 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         if currentCity == "gy" { return GuiyangAccent }
         if currentCity == "fs" { return FoshanAccent }
         if currentCity == "chuzhou" { return ChuzhouAccent }
+        if currentCity == "mo" { return MacauAccent }
+        if currentCity == "kh" { return KaohsiungAccent }
+        if currentCity == "tp" { return TaipeiAccent }
+        if currentCity == "tyu" { return TaoyuanAccent }
+        if currentCity == "tc" { return TaichungAccent }
         if currentCity == "gz" { return guangzhouYellowDark }
         if currentCity == "nj" { return nanjingBlue }
         if currentCity == "wh" { return wuhanBlue }
@@ -3376,6 +3428,11 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         case "gy": name = "GuiyangLogo"
         case "fs": name = "FoshanLogo"
         case "chuzhou": name = "ChuzhouLogo"
+        case "mo": name = "MacauLogo"
+        case "kh": name = "KaohsiungLogo"
+        case "tp": name = "TaipeiLogo"
+        case "tyu": name = "TaoyuanLogo"
+        case "tc": name = "TaichungLogo"
         case "gz": name = "GuangzhouLogo"
         case "nj": name = "NanjingLogo"
         case "wh": name = "WuhanLogo"

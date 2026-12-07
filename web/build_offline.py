@@ -1238,6 +1238,94 @@ else:
     print("WARNING: web/chuzhou/logo.b64 missing; Chuzhou logo will be empty")
 
 
+# inline the Macau data (3 lines, 15 stations, 2026-12). Station
+# names in Traditional Chinese (Hong Kong precedent); schematic
+# map only, line colours are secondary-source values and the logo
+# is a grey "M" placeholder, not an official mark — see
+# web/macau/NOTES.md. Map follows the on-demand route.
+mo_stations = (BASE / "macau" / "stations.json").read_text(encoding="utf-8")
+mo_routes = (BASE / "macau" / "routes.json").read_text(encoding="utf-8")
+assert "</script" not in mo_stations, "macau stations json must not contain </script"
+assert "</script" not in mo_routes, "macau routes json must not contain </script"
+html = sub_once(r'/\*__MO_STATIONS__\*/\[\]', lambda _: mo_stations, html, "macau stations json")
+html = sub_once(r'/\*__MO_ROUTES__\*/null', lambda _: mo_routes, html, "macau routes json")
+html = sub_once(r'/\*__MO_MAP__\*/""', lambda _: '"\"', html, "macau map svg (on-demand, no longer bundled)")
+mo_logo_path = BASE / "macau" / "logo.b64"
+if mo_logo_path.exists():
+    mo_logo_b64 = mo_logo_path.read_text(encoding="utf-8").strip()
+    html = sub_once(r"/\*__MO_LOGO__\*/''", lambda _: "'data:image/png;base64," + mo_logo_b64 + "'", html, "macau logo (grey M placeholder, not official)")
+else:
+    print("WARNING: web/macau/logo.b64 missing; Macau logo will be empty")
+
+# inline the Kaohsiung data (2 line(s), 38 stations, 2026-12).
+# Station names in Traditional Chinese; schematic map on-demand;
+# grey placeholder logo — see web/kaohsiung/NOTES.md.
+kh_stations = (BASE / "kaohsiung" / "stations.json").read_text(encoding="utf-8")
+kh_routes = (BASE / "kaohsiung" / "routes.json").read_text(encoding="utf-8")
+assert "</script" not in kh_stations, "kaohsiung stations json must not contain </script"
+assert "</script" not in kh_routes, "kaohsiung routes json must not contain </script"
+html = sub_once(r'/\*__KH_STATIONS__\*/\[\]', lambda _: kh_stations, html, "kaohsiung stations json")
+html = sub_once(r'/\*__KH_ROUTES__\*/null', lambda _: kh_routes, html, "kaohsiung routes json")
+html = sub_once(r'/\*__KH_MAP__\*/""', lambda _: '"\"', html, "kaohsiung map svg (on-demand, no longer bundled)")
+kh_logo_path = BASE / "kaohsiung" / "logo.b64"
+if kh_logo_path.exists():
+    kh_logo_b64 = kh_logo_path.read_text(encoding="utf-8").strip()
+    html = sub_once(r"/\*__KH_LOGO__\*/''", lambda _: "'data:image/png;base64," + kh_logo_b64 + "'", html, "kaohsiung logo (grey placeholder, not official)")
+else:
+    print("WARNING: web/kaohsiung/logo.b64 missing; Kaohsiung logo will be empty")
+
+# inline the Taipei data (6 line(s), 119 stations, 2026-12).
+# Station names in Traditional Chinese; schematic map on-demand;
+# grey placeholder logo — see web/taipei/NOTES.md.
+tp_stations = (BASE / "taipei" / "stations.json").read_text(encoding="utf-8")
+tp_routes = (BASE / "taipei" / "routes.json").read_text(encoding="utf-8")
+assert "</script" not in tp_stations, "taipei stations json must not contain </script"
+assert "</script" not in tp_routes, "taipei routes json must not contain </script"
+html = sub_once(r'/\*__TP_STATIONS__\*/\[\]', lambda _: tp_stations, html, "taipei stations json")
+html = sub_once(r'/\*__TP_ROUTES__\*/null', lambda _: tp_routes, html, "taipei routes json")
+html = sub_once(r'/\*__TP_MAP__\*/""', lambda _: '"\"', html, "taipei map svg (on-demand, no longer bundled)")
+tp_logo_path = BASE / "taipei" / "logo.b64"
+if tp_logo_path.exists():
+    tp_logo_b64 = tp_logo_path.read_text(encoding="utf-8").strip()
+    html = sub_once(r"/\*__TP_LOGO__\*/''", lambda _: "'data:image/png;base64," + tp_logo_b64 + "'", html, "taipei logo (grey placeholder, not official)")
+else:
+    print("WARNING: web/taipei/logo.b64 missing; Taipei logo will be empty")
+
+# inline the Taoyuan data (1 line(s), 22 stations, 2026-12).
+# Station names in Traditional Chinese; schematic map on-demand;
+# grey placeholder logo — see web/taoyuan/NOTES.md.
+tyu_stations = (BASE / "taoyuan" / "stations.json").read_text(encoding="utf-8")
+tyu_routes = (BASE / "taoyuan" / "routes.json").read_text(encoding="utf-8")
+assert "</script" not in tyu_stations, "taoyuan stations json must not contain </script"
+assert "</script" not in tyu_routes, "taoyuan routes json must not contain </script"
+html = sub_once(r'/\*__TYU_STATIONS__\*/\[\]', lambda _: tyu_stations, html, "taoyuan stations json")
+html = sub_once(r'/\*__TYU_ROUTES__\*/null', lambda _: tyu_routes, html, "taoyuan routes json")
+html = sub_once(r'/\*__TYU_MAP__\*/""', lambda _: '"\"', html, "taoyuan map svg (on-demand, no longer bundled)")
+tyu_logo_path = BASE / "taoyuan" / "logo.b64"
+if tyu_logo_path.exists():
+    tyu_logo_b64 = tyu_logo_path.read_text(encoding="utf-8").strip()
+    html = sub_once(r"/\*__TYU_LOGO__\*/''", lambda _: "'data:image/png;base64," + tyu_logo_b64 + "'", html, "taoyuan logo (grey placeholder, not official)")
+else:
+    print("WARNING: web/taoyuan/logo.b64 missing; Taoyuan logo will be empty")
+
+# inline the Taichung data (1 line(s), 18 stations, 2026-12).
+# Station names in Traditional Chinese; schematic map on-demand;
+# grey placeholder logo — see web/taichung/NOTES.md.
+tc_stations = (BASE / "taichung" / "stations.json").read_text(encoding="utf-8")
+tc_routes = (BASE / "taichung" / "routes.json").read_text(encoding="utf-8")
+assert "</script" not in tc_stations, "taichung stations json must not contain </script"
+assert "</script" not in tc_routes, "taichung routes json must not contain </script"
+html = sub_once(r'/\*__TC_STATIONS__\*/\[\]', lambda _: tc_stations, html, "taichung stations json")
+html = sub_once(r'/\*__TC_ROUTES__\*/null', lambda _: tc_routes, html, "taichung routes json")
+html = sub_once(r'/\*__TC_MAP__\*/""', lambda _: '"\"', html, "taichung map svg (on-demand, no longer bundled)")
+tc_logo_path = BASE / "taichung" / "logo.b64"
+if tc_logo_path.exists():
+    tc_logo_b64 = tc_logo_path.read_text(encoding="utf-8").strip()
+    html = sub_once(r"/\*__TC_LOGO__\*/''", lambda _: "'data:image/png;base64," + tc_logo_b64 + "'", html, "taichung logo (grey placeholder, not official)")
+else:
+    print("WARNING: web/taichung/logo.b64 missing; Taichung logo will be empty")
+
+
 # S-GZ. inline the Guangzhou data (19 lines, 317 stations, 26F128).
 # Same pattern as Luoyang: precomputed stations/routes from the RMP
 # Gallery map (see guangzhou-city SOURCES.md for the modelling:
@@ -1780,6 +1868,16 @@ fs_tt_path = BASE / "timetable" / "fs.json"
 fs_tt = fs_tt_path.read_text(encoding="utf-8") if fs_tt_path.exists() else "{}"
 chuzhou_tt_path = BASE / "timetable" / "chuzhou.json"
 chuzhou_tt = chuzhou_tt_path.read_text(encoding="utf-8") if chuzhou_tt_path.exists() else "{}"
+mo_tt_path = BASE / "timetable" / "mo.json"
+mo_tt = mo_tt_path.read_text(encoding="utf-8") if mo_tt_path.exists() else "{}"
+kh_tt_path = BASE / "timetable" / "kh.json"
+kh_tt = kh_tt_path.read_text(encoding="utf-8") if kh_tt_path.exists() else "{}"
+tp_tt_path = BASE / "timetable" / "tp.json"
+tp_tt = tp_tt_path.read_text(encoding="utf-8") if tp_tt_path.exists() else "{}"
+tyu_tt_path = BASE / "timetable" / "tyu.json"
+tyu_tt = tyu_tt_path.read_text(encoding="utf-8") if tyu_tt_path.exists() else "{}"
+tc_tt_path = BASE / "timetable" / "tc.json"
+tc_tt = tc_tt_path.read_text(encoding="utf-8") if tc_tt_path.exists() else "{}"
 gz_tt_path = BASE / "timetable" / "gz.json"
 gz_tt = gz_tt_path.read_text(encoding="utf-8") if gz_tt_path.exists() else "{}"
 nj_tt_path = BASE / "timetable" / "nj.json"
@@ -1870,6 +1968,11 @@ html = sub_once(r'/\*__NN_TIMETABLE__\*/\{\}', lambda _: nn_tt, html, "nn timeta
 html = sub_once(r'/\*__GY_TIMETABLE__\*/\{\}', lambda _: gy_tt, html, "gy timetable json")
 html = sub_once(r'/\*__FS_TIMETABLE__\*/\{\}', lambda _: fs_tt, html, "fs timetable json")
 html = sub_once(r'/\*__CHUZHOU_TIMETABLE__\*/\{\}', lambda _: chuzhou_tt, html, "chuzhou timetable json")
+html = sub_once(r'/\*__MO_TIMETABLE__\*/\{\}', lambda _: mo_tt, html, "macau timetable json")
+html = sub_once(r'/\*__KH_TIMETABLE__\*/\{\}', lambda _: kh_tt, html, "kaohsiung timetable json")
+html = sub_once(r'/\*__TP_TIMETABLE__\*/\{\}', lambda _: tp_tt, html, "taipei timetable json")
+html = sub_once(r'/\*__TYU_TIMETABLE__\*/\{\}', lambda _: tyu_tt, html, "taoyuan timetable json")
+html = sub_once(r'/\*__TC_TIMETABLE__\*/\{\}', lambda _: tc_tt, html, "taichung timetable json")
 html = sub_once(r'/\*__GZ_TIMETABLE__\*/\{\}', lambda _: gz_tt, html, "gz timetable json")
 html = sub_once(r'/\*__NJ_TIMETABLE__\*/\{\}', lambda _: nj_tt, html, "nj timetable json")
 html = sub_once(r'/\*__WH_TIMETABLE__\*/\{\}', lambda _: wh_tt, html, "wh timetable json")
@@ -1925,6 +2028,11 @@ nn_ll = (BASE / "latlng" / "latlng-nn.json").read_text(encoding="utf-8")
 gy_ll = (BASE / "latlng" / "latlng-gy.json").read_text(encoding="utf-8")
 fs_ll = (BASE / "latlng" / "latlng-fs.json").read_text(encoding="utf-8")
 chuzhou_ll = (BASE / "latlng" / "latlng-chuzhou.json").read_text(encoding="utf-8")
+mo_ll = (BASE / "latlng" / "latlng-mo.json").read_text(encoding="utf-8")
+kh_ll = (BASE / "latlng" / "latlng-kh.json").read_text(encoding="utf-8")
+tp_ll = (BASE / "latlng" / "latlng-tp.json").read_text(encoding="utf-8")
+tyu_ll = (BASE / "latlng" / "latlng-tyu.json").read_text(encoding="utf-8")
+tc_ll = (BASE / "latlng" / "latlng-tc.json").read_text(encoding="utf-8")
 gz_ll = (BASE / "latlng" / "latlng-gz.json").read_text(encoding="utf-8")
 nj_ll = (BASE / "latlng" / "latlng-nj.json").read_text(encoding="utf-8")
 wh_ll = (BASE / "latlng" / "latlng-wh.json").read_text(encoding="utf-8")
@@ -1999,6 +2107,11 @@ html = sub_once(r'/\*__NN_LATLNG__\*/\{\}', lambda _: nn_ll, html, "nn latlng js
 html = sub_once(r'/\*__GY_LATLNG__\*/\{\}', lambda _: gy_ll, html, "gy latlng json")
 html = sub_once(r'/\*__FS_LATLNG__\*/\{\}', lambda _: fs_ll, html, "fs latlng json")
 html = sub_once(r'/\*__CHUZHOU_LATLNG__\*/\{\}', lambda _: chuzhou_ll, html, "chuzhou latlng json")
+html = sub_once(r'/\*__MO_LATLNG__\*/\{\}', lambda _: mo_ll, html, "macau latlng json")
+html = sub_once(r'/\*__KH_LATLNG__\*/\{\}', lambda _: kh_ll, html, "kaohsiung latlng json")
+html = sub_once(r'/\*__TP_LATLNG__\*/\{\}', lambda _: tp_ll, html, "taipei latlng json")
+html = sub_once(r'/\*__TYU_LATLNG__\*/\{\}', lambda _: tyu_ll, html, "taoyuan latlng json")
+html = sub_once(r'/\*__TC_LATLNG__\*/\{\}', lambda _: tc_ll, html, "taichung latlng json")
 html = sub_once(r'/\*__GZ_LATLNG__\*/\{\}', lambda _: gz_ll, html, "gz latlng json")
 html = sub_once(r'/\*__NJ_LATLNG__\*/\{\}', lambda _: nj_ll, html, "nj latlng json")
 html = sub_once(r'/\*__WH_LATLNG__\*/\{\}', lambda _: wh_ll, html, "wh latlng json")

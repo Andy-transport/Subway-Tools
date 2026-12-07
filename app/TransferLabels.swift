@@ -544,7 +544,7 @@ extension TransferEngine {
             guard let note = e["note"]?.arr else { return "" }
             let n2 = li(note.compactMap { $0.str })
             if n2.isEmpty { return "" }
-            return lang == .english ? " (" + n2 + ")" : "（" + n2 + "）"
+            return lang.usesLatinNames ? " (" + n2 + ")" : "（" + n2 + "）"
         }
         func carVars(_ e: TransferJSON) -> [String: String] {
             var v: [String: String] = ["line": n.next.line, "note": noteStr(e)]
@@ -1416,7 +1416,7 @@ extension TransferEngine {
         let dest = r.segments[r.segments.count - 1].to
         let cls = TransferTables.railwayClass[city]?[dest] ?? ""
         var s = t("tr.toStation", ["st": stNameStr(dest)])
-        let en = lang == .english
+        let en = lang.usesLatinNames
         if cls == "H" { s += (en ? " (" : "（") + t("tr.railH") + (en ? ")" : "）") }
         else if cls == "P" { s += (en ? " (" : "（") + t("tr.railP") + (en ? ")" : "）") }
         else if cls == "B" { s += (en ? " (" : "（") + t("tr.railB") + (en ? ")" : "）") }

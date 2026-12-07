@@ -51,20 +51,31 @@ enum SettingsLanguage: String, CaseIterable {
     case zhHans = "zh-Hans"
     case zhHant = "zh-Hant"
     case english = "en"
+    case spanishMX = "es-MX"
+    case japanese = "ja"
+    case german = "de"
+    case portugueseBR = "pt-BR"
 
     /// Index into the web I18N triples (0 = zh-Hans, 1 = zh-Hant, 2 = en).
     var i18nIndex: Int {
         switch self {
         case .zhHans, .system: return 0 // resolved by effectiveLanguage
         case .zhHant: return 1
-        case .english: return 2
+        case .english, .spanishMX, .japanese, .german, .portugueseBR: return 2 // en fallback; ExtraStrings overlays
         }
     }
+
+    /// Non-Chinese UI: station/city/line names use English/pinyin forms.
+    var usesLatinNames: Bool { self != .zhHans && self != .zhHant && self != .system }
 
     static func systemLanguage() -> SettingsLanguage {
         switch MapViewController.systemLang() {
         case "zh-Hant": return .zhHant
         case "en": return .english
+        case "es-MX": return .spanishMX
+        case "ja": return .japanese
+        case "de": return .german
+        case "pt-BR": return .portugueseBR
         default: return .zhHans
         }
     }
@@ -166,6 +177,10 @@ final class SettingsStore: ObservableObject {
         switch SettingsLanguage.systemLanguage() {
         case .zhHant: return t("more.lang.hant")
         case .english: return t("more.lang.en")
+        case .spanishMX: return t("more.lang.es")
+        case .japanese: return t("more.lang.ja")
+        case .german: return t("more.lang.de")
+        case .portugueseBR: return t("more.lang.pt")
         default: return t("more.lang.hans")
         }
     }
@@ -178,6 +193,10 @@ final class SettingsStore: ObservableObject {
         case "zh-Hans": return t("more.lang.hans")
         case "zh-Hant": return t("more.lang.hant")
         case "en": return t("more.lang.en")
+        case "es-MX": return t("more.lang.es")
+        case "ja": return t("more.lang.ja")
+        case "de": return t("more.lang.de")
+        case "pt-BR": return t("more.lang.pt")
         default: return systemLangDisplayName()
         }
     }
@@ -863,7 +882,7 @@ struct BriefingItem: Decodable, Identifiable, Hashable {
     let summary: String
     let summary_en: String?
     func text(_ zh: String, _ en: String?, lang: SettingsLanguage) -> String {
-        lang == .english ? (en ?? zh) : zh
+        lang.usesLatinNames ? (en ?? zh) : zh
     }
 }
 
@@ -1196,15 +1215,32 @@ final class ReservedStore: ObservableObject {
         return sorted.map { (lines: $0, items: byKey[$0] ?? []) }
     }
 
-    /// Ask the web for the opened-line chips (colours from its routes table).
+    /// Opened-line chips with their line colours; the reserved
+    /// badge stays grey in the view, after the opened chips.
+    /// Compute natively from the bundled Beijing routes table —
+    /// asking the web raced its routes load, so every opened
+    /// chip fell back to grey (user screenshot 2026-12-08).
+    /// The web answer below remains only as a fallback and
+    /// never overwrites native chips.
     func fetchChips(bridge: SettingsBridge?) {
+        NativeCityDataCache.shared.load("bj") { [weak self] data in
+            guard let self = self, let data = data else { return }
+            let engine = TransferEngine(data: data, lang: .zhHans)
+            for e in self.entries {
+                self.chips[e.station] = engine.reservedChips(for: e).map {
+                    ReservedChip(name: $0.name, color: $0.color, text: $0.text)
+                }
+            }
+        }
         bridge?.settingsEvaluateJS(
             "JSON.stringify((window.metroApp ? window.metroApp.reservedData() : []).map(function(e){return {station:e.station,chips:window.metroApp.reservedOpenedChips(e).map(function(c){return {name:c.name,color:c.color,text:c.text}})}}))") { [weak self] result in
             struct Row: Decodable { let station: String; let chips: [ReservedChip] }
             guard let s = result as? String, let data = s.data(using: .utf8),
                   let rows = try? JSONDecoder().decode([Row].self, from: data) else { return }
             DispatchQueue.main.async {
-                for r in rows { self?.chips[r.station] = r.chips }
+                for r in rows where self?.chips[r.station] == nil {
+                    self?.chips[r.station] = r.chips
+                }
             }
         }
     }

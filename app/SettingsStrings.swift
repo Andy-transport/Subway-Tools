@@ -60,6 +60,11 @@ enum SettingsStrings {
         "city.gy": ["贵阳", "貴陽", "Guiyang"],
         "city.fs": ["佛山", "佛山", "Foshan"],
         "city.chuzhou": ["滁州", "滁州", "Chuzhou"],
+        "city.mo": ["澳门", "澳門", "Macao"],
+        "city.kh": ["高雄", "高雄", "Kaohsiung"],
+        "city.tp": ["台北", "臺北", "Taipei"],
+        "city.tyu": ["桃园", "桃園", "Taoyuan"],
+        "city.tc": ["台中", "臺中", "Taichung"],
         "city.wh": ["武汉", "武漢", "Wuhan"],
         "city.wx": ["无锡", "無錫", "Wuxi"],
         "city.xa": ["西安", "西安", "Xi’an"],
@@ -251,6 +256,10 @@ enum SettingsStrings {
         "more.lang.hans": ["简体中文", "簡體中文", "Simplified Chinese"],
         "more.lang.hant": ["繁體中文", "繁體中文", "Traditional Chinese"],
         "more.lang.system": ["跟随系统", "跟隨系統", "Follow System"],
+        "more.lang.es": ["Español (México)", "Español (México)", "Español (México)"],
+        "more.lang.ja": ["日本語", "日本語", "日本語"],
+        "more.lang.de": ["Deutsch", "Deutsch", "Deutsch"],
+        "more.lang.pt": ["Português (Brasil)", "Português (Brasil)", "Português (Brasil)"],
         "more.loc": ["定位", "定位", "Location"],
         "more.loc.denied": ["已拒绝", "已拒絕", "Denied"],
         "more.loc.granted": ["已允许", "已允許", "Allowed"],
@@ -717,6 +726,11 @@ enum SettingsStrings {
         "transit.gy": ["一应黔行", "一应黔行", "一应黔行"],
         "transit.fs": ["佛山地铁官方APP", "佛山地铁官方APP", "佛山地铁官方APP"],
         "transit.chuzhou": ["与宁同行", "与宁同行", "与宁同行"],
+        "transit.mo": ["澳门轻轨", "澳門輕軌", "Macao LRT"],
+        "transit.kh": ["高雄捷运", "高雄捷運", "Kaohsiung Metro"],
+        "transit.tp": ["台北捷运", "臺北捷運", "Taipei Metro"],
+        "transit.tyu": ["桃园捷运", "桃園捷運", "Taoyuan Metro"],
+        "transit.tc": ["台中捷运", "臺中捷運", "Taichung MRT"],
         "transit.wh": ["Metro新时代", "Metro新時代", "Wuhan Metro"],
         "transit.wx": ["码上行", "碼上行", "Mashangxing"],
         "transit.xa": ["西安地铁-官方App", "西安地鐵-官方App", "Xi’an Metro"],
@@ -830,7 +844,7 @@ enum SettingsStrings {
     /// Localised string for a web i18n key. `vars` replaces {name} placeholders.
     static func t(_ key: String, lang: SettingsLanguage, vars: [String: String] = [:]) -> String {
         let arr = table[key] ?? [key, key, key]
-        var s = arr[lang.i18nIndex]
+        var s = ExtraStrings.table[lang.rawValue]?[key] ?? arr[lang.i18nIndex]
         for (k, v) in vars { s = s.replacingOccurrences(of: "{" + k + "}", with: v) }
         return s
     }

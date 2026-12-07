@@ -1323,9 +1323,14 @@ struct TransferBadgeRows: View {
 
     var body: some View {
         let packed = rows
-        let rowCount = max(minRows, packed.count)
-        let totalHeight = CGFloat(rowCount) * 36
-            + CGFloat(rowCount - 1) * 6
+        // No badges (no station picked yet) reserves no
+        // height at all — the fields card stays compact
+        // (2026-12-08 user red-circled the tall empty card);
+        // minRows only floors a non-empty badge area, and
+        // two packed rows still expand the card.
+        let rowCount = packed.isEmpty ? 0 : max(minRows, packed.count)
+        let totalHeight = rowCount == 0 ? 0
+            : CGFloat(rowCount) * 36 + CGFloat(rowCount - 1) * 6
         VStack(alignment: .leading, spacing: 6) {
             ForEach(Array(packed.enumerated()), id: \.offset) { _, row in
                 HStack(spacing: 6) {
@@ -1417,6 +1422,21 @@ struct TransferActionButtonStyle: ViewModifier {
                 .contentShape(Capsule())
         } else {
             content.buttonStyle(.bordered)
+        }
+    }
+}
+
+/// Header pill glass (user 2026-12-08 "上面如果改成液态玻璃"
+/// → "加"): city pill + switch-city button get the same system
+/// Liquid Glass as the walk circle beside them (adjustableGlass
+/// = glassEffect interactive + slider tint on iOS 26+); older
+/// systems keep the previous grey capsule.
+private struct TransferHeaderGlassCapsule: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.adjustableGlass(in: Capsule(), interactive: true)
+        } else {
+            content.background(Color.secondary.opacity(0.12), in: Capsule())
         }
     }
 }
@@ -1578,29 +1598,33 @@ struct TransferHomeView: View {
                 }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
-                .background(Color.secondary.opacity(0.12), in: Capsule())
                 .contentShape(Capsule())
             }
             .buttonStyle(.plain)
+            .modifier(TransferHeaderGlassCapsule())
             // Explicit switch-city button (user 2026-12-07
             // "加一个切换城市的按钮"): same capsule style as
             // the city pill, opens the same picker page.
             Button {
                 store.cityPickerOpen = true
             } label: {
-                HStack(spacing: 4) {
+                HStack(spacing: 6) {
                     Image(systemName: "arrow.left.arrow.right")
                         .font(.caption.weight(.semibold))
                     Text(settings.t("more.switchCity"))
-                        .font(.subheadline.weight(.semibold))
+                        .font(.headline)
                 }
                 .foregroundColor(.primary)
+                // Match the city pill exactly: its 24pt logo
+                // sets the content height, so pin this row to
+                // 24pt too, with the same 10/6 padding.
+                .frame(height: 24)
                 .padding(.horizontal, 10)
-                .padding(.vertical, 7)
-                .background(Color.secondary.opacity(0.12), in: Capsule())
+                .padding(.vertical, 6)
                 .contentShape(Capsule())
             }
             .buttonStyle(.plain)
+            .modifier(TransferHeaderGlassCapsule())
             .accessibilityLabel(settings.t("more.switchCity"))
             Spacer()
             if let dt = store.departTime {
@@ -1705,11 +1729,12 @@ struct TransferHomeView: View {
                     .foregroundColor(.primary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                    .frame(width: settings.effectiveLanguage == .english ? 60 : 42, alignment: .leading)
+                    .frame(width: settings.effectiveLanguage.usesLatinNames ? 60 : 42, alignment: .leading)
                     .padding(.top, 3)
             }
             .buttonStyle(.plain)
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading,
+                   spacing: badgeItems.isEmpty ? 0 : 4) {
                 HStack(spacing: 6) {
                     // Binding setter (not onChange) so ONLY user typing
                     // runs onQueryInput — web @input semantics.
@@ -2218,7 +2243,7 @@ struct TransferCityPickerView: View {
                     }) {
                         HStack(spacing: 12) {
                             CityLogoImage(imageName: city.logoImageName)
-                            Text(settings.effectiveLanguage == .english ? city.nameEn :
+                            Text(settings.effectiveLanguage.usesLatinNames ? city.nameEn :
                                  (settings.effectiveLanguage == .zhHant ? city.nameHant : city.nameHans))
                                 .foregroundColor(.primary)
                             Spacer()

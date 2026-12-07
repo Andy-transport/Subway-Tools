@@ -34,7 +34,7 @@ enum WidgetData {
     }
 
     // Same order as SubwayTimetable.cityOrder (AppIntents.swift).
-    static let cityOrder = ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx", "gz", "nj", "wh", "hz", "zz", "xa", "su", "hf", "jn", "cs", "fz", "km", "nc", "ly", "dg", "ty", "nt", "lz", "hhht", "tz", "chuzhou", "fs", "gy", "nn", "nb", "sx", "wlmq", "wz", "wuhu", "xm", "xz", "hk"]
+    static let cityOrder = ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx", "gz", "nj", "wh", "hz", "zz", "xa", "su", "hf", "jn", "cs", "fz", "km", "nc", "ly", "dg", "ty", "nt", "lz", "hhht", "tz", "chuzhou", "fs", "gy", "nn", "nb", "sx", "wlmq", "wz", "wuhu", "xm", "xz", "hk", "mo", "tc", "tyu", "tp", "kh"]
 
     private static let lock = NSLock()
     private static var indexLoaded = false
@@ -111,6 +111,11 @@ enum WidgetData {
         "gy": "贵阳",
         "fs": "佛山",
         "chuzhou": "滁州",
+        "mo": "澳门",
+        "kh": "高雄",
+        "tp": "台北",
+        "tyu": "桃园",
+        "tc": "台中",
     ]
 
     /// City display name WITHOUT loading the index (cached index
