@@ -2977,6 +2977,44 @@ private struct FlowLongActivityView: UIViewControllerRepresentable {
 
 // MARK: - 信息通知 / 票价提示 (2026-12-06, user)
 
+/// Fetch a small JSON file from the test/structure branch.
+/// First load uses the usual jsDelivr host. A manual refresh
+/// cannot rely on a timestamp query alone: jsDelivr's main
+/// host was verified to ignore it for branch files and keep
+/// serving the cached copy. Refresh therefore tries the
+/// alternate jsDelivr hosts and GitHub raw (all timestamped)
+/// before falling back to the main host.
+private func fetchBranchJSON<T: Decodable>(_ type: T.Type, path: String,
+                                           forceRefresh: Bool) async -> T? {
+    let repoPath = "Andy-transport/Subway-Tools"
+    let stamp = Int(Date().timeIntervalSince1970 * 1000)
+    let urls: [String]
+    if forceRefresh {
+        urls = [
+            "https://fastly.jsdelivr.net/gh/\(repoPath)@test/structure/\(path)?t=\(stamp)",
+            "https://gcore.jsdelivr.net/gh/\(repoPath)@test/structure/\(path)?t=\(stamp)",
+            "https://raw.githubusercontent.com/\(repoPath)/test/structure/\(path)?t=\(stamp)",
+            "https://cdn.jsdelivr.net/gh/\(repoPath)@test/structure/\(path)?t=\(stamp)"
+        ]
+    } else {
+        urls = ["https://cdn.jsdelivr.net/gh/\(repoPath)@test/structure/\(path)"]
+    }
+    for string in urls {
+        guard let url = URL(string: string) else { continue }
+        var req = URLRequest(url: url)
+        req.cachePolicy = .reloadIgnoringLocalAndRemoteCacheData
+        req.timeoutInterval = 8
+        req.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
+        guard let (data, response) = try? await URLSession.shared.data(for: req),
+              (response as? HTTPURLResponse)?.statusCode == 200,
+              let decoded = try? JSONDecoder().decode(T.self, from: data) else {
+            continue
+        }
+        return decoded
+    }
+    return nil
+}
+
 /// One service-alert entry (web/service-alerts.json schema —
 /// same file the web timetable cards read).
 struct NoticeAlertItem: Decodable, Identifiable {
@@ -3012,12 +3050,10 @@ struct NoticeView: View {
         return f.string(from: Date())
     }
 
-    func load() async {
-        guard let url = URL(string: "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@test/structure/web/service-alerts.json") else { return }
-        var req = URLRequest(url: url)
-        req.cachePolicy = .reloadIgnoringLocalCacheData
-        if let (data, _) = try? await URLSession.shared.data(for: req),
-           let decoded = try? JSONDecoder().decode([NoticeAlertItem].self, from: data) {
+    func load(forceRefresh: Bool = false) async {
+        if let decoded = await fetchBranchJSON([NoticeAlertItem].self,
+                                               path: "web/service-alerts.json",
+                                               forceRefresh: forceRefresh) {
             alerts = decoded
         }
         loaded = true
@@ -3052,12 +3088,12 @@ struct NoticeView: View {
         .navigationTitle(store.t("more.notice"))
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
-                Button(action: { Task { await load() } }) {
+                Button(action: { Task { await load(forceRefresh: true) } }) {
                     Image(systemName: "arrow.clockwise")
                 }
             }
         }
-        .refreshable { await load() }
+        .refreshable { await load(forceRefresh: true) }
         .task { await load() }
     }
 }
@@ -3069,12 +3105,10 @@ struct FareTipView: View {
     @State private var fares: [String: String] = [:]
     @State private var loaded = false
 
-    func load() async {
-        guard let url = URL(string: "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@test/structure/web/fare-info.json") else { return }
-        var req = URLRequest(url: url)
-        req.cachePolicy = .reloadIgnoringLocalCacheData
-        if let (data, _) = try? await URLSession.shared.data(for: req),
-           let decoded = try? JSONDecoder().decode([String: String].self, from: data) {
+    func load(forceRefresh: Bool = false) async {
+        if let decoded = await fetchBranchJSON([String: String].self,
+                                               path: "web/fare-info.json",
+                                               forceRefresh: forceRefresh) {
             fares = decoded
         }
         loaded = true
@@ -3092,7 +3126,7 @@ struct FareTipView: View {
             }
         }
         .navigationTitle(store.t("more.faretip"))
-        .refreshable { await load() }
+        .refreshable { await load(forceRefresh: true) }
         .task { await load() }
     }
 }

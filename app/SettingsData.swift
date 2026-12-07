@@ -138,6 +138,9 @@ enum SettingsData {
     struct ReleaseNote { let version: String; let date: String; let lines: [[String]] }
     /// Test-line release notes, verbatim from web/template.html (26H train).
     static let releaseNotes: [ReleaseNote] = [
+        ReleaseNote(version: "1.0.0 (26A29)", date: "2026-12-07", lines: [
+            ["信息通知刷新更快：信息通知和票价提示点刷新时绕过缓存拿最新，不再等缓存更新", "信息通知刷新更快：信息通知和票價提示點刷新時繞過緩存拿最新，不再等緩存更新", "Fresher notice refresh: refreshing Service Notices and Fare Tips now bypasses the cache to fetch the latest, instead of waiting for the cache to update"],
+        ]),
         ReleaseNote(version: "1.0.0 (26A28)", date: "2026-12-07", lines: [
             ["测速更准：实时测速换了平滑算法，低速不再偏高、静止归零、跟手不滞后；右上角加了刷新按钮", "測速更準：實時測速換了平滑算法，低速不再偏高、靜止歸零、跟手不滯後；右上角加了刷新按鈕", "Speedometer more accurate: the live speedometer gets a new smoothing algorithm — no more over-reading at low speed, zero when still, and less lag; a refresh button is added at the top right"],
             ["设计工具改组件库：设计工具入口改叫组件库，点开看开源组件库说明；包体积明显变小", "設計工具改組件庫：設計工具入口改叫組件庫，點開看開源組件庫說明；包體積明顯變小", "Design tools become Component Library: the Design Tools entry is renamed Component Library and opens the open-source component library notes; the app size shrinks noticeably"],
