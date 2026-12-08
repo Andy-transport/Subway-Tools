@@ -674,6 +674,7 @@ extension TransferEngine {
     /// routes table (web flowLineChip); unknown lines fall back to
     /// the web's grey chip. 八通线 borrows Line 1's chip.
     func reservedChips(for entry: ReservedEntry) -> [LineBadgeInfo] {
+        if entry.lines == "规划层面的预留废弃" { return [] }
         let parts = (entry.lines ?? "")
             .split(whereSeparator: { $0 == "/" || $0 == "-" })
             .map { $0.trimmingCharacters(in: .whitespaces) }
@@ -685,6 +686,9 @@ extension TransferEngine {
                 var c = flowLineChip("1号线")
                 c.name = "八通线"
                 return c
+            }
+            if nm == "磁浮线" {
+                return LineBadgeInfo(key: "maglev", name: "磁浮线", color: "009944", text: "#ffffff")
             }
             return flowLineChip(nm)
         }

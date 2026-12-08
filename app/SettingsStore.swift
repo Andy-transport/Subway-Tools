@@ -1150,10 +1150,11 @@ final class FlowStore: ObservableObject {
 // MARK: - Reserved structures (预留检索) seed store
 //
 // Seed = the reservedData() list from web/template.html (30 Beijing
-// entries). Opened-line chips (names + colours) come from the web's
+// + 46 Shanghai + 10 Shenyang entries; Beijing rows carry no city field). Opened-line chips (names + colours) come from the web's
 // own reservedOpenedChips() so colours match the web exactly.
 
 struct ReservedEntry: Decodable, Hashable {
+    let city: String?
     let lines: String?
     let station: String
     let reserved: String?
@@ -1164,7 +1165,7 @@ struct ReservedChip: Decodable, Hashable { let name: String; let color: String; 
 
 final class ReservedStore: ObservableObject {
     @Published var entries: [ReservedEntry] = []
-    @Published var chips: [String: [ReservedChip]] = [:] // station -> chips
+    @Published var chips: [String: [ReservedChip]] = [:] // "station|lines" -> chips
 
     /// Seed entries without an instance (native Timetable page's
     /// station reserved section reads the same list).
@@ -1193,11 +1194,11 @@ final class ReservedStore: ObservableObject {
     }
 
     /// Grouped + filtered like the web's reservedGroups.
-    func groups(query: String) -> [(lines: String, items: [ReservedEntry])] {
+    func groups(query: String, city: String) -> [(lines: String, items: [ReservedEntry])] {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
         let filtered = entries.filter { e in
-            q.isEmpty || e.station.contains(q) || (e.reserved ?? "").contains(q)
-                || (e.lines ?? "").contains(q) || (e.status ?? "").contains(q) || (e.location ?? "").contains(q)
+            (e.city ?? "bj") == city && (q.isEmpty || e.station.contains(q) || (e.reserved ?? "").contains(q)
+                || (e.lines ?? "").contains(q) || (e.status ?? "").contains(q) || (e.location ?? "").contains(q))
         }
         var order: [String] = []
         var byKey: [String: [ReservedEntry]] = [:]
@@ -1222,24 +1223,24 @@ final class ReservedStore: ObservableObject {
     /// chip fell back to grey (user screenshot 2026-12-08).
     /// The web answer below remains only as a fallback and
     /// never overwrites native chips.
-    func fetchChips(bridge: SettingsBridge?) {
-        NativeCityDataCache.shared.load("bj") { [weak self] data in
+    func fetchChips(city: String, bridge: SettingsBridge?) {
+        NativeCityDataCache.shared.load(city) { [weak self] data in
             guard let self = self, let data = data else { return }
             let engine = TransferEngine(data: data, lang: .zhHans)
-            for e in self.entries {
-                self.chips[e.station] = engine.reservedChips(for: e).map {
+            for e in self.entries where (e.city ?? "bj") == city {
+                self.chips[e.station + "|" + (e.lines ?? "")] = engine.reservedChips(for: e).map {
                     ReservedChip(name: $0.name, color: $0.color, text: $0.text)
                 }
             }
         }
         bridge?.settingsEvaluateJS(
-            "JSON.stringify((window.metroApp ? window.metroApp.reservedData() : []).map(function(e){return {station:e.station,chips:window.metroApp.reservedOpenedChips(e).map(function(c){return {name:c.name,color:c.color,text:c.text}})}}))") { [weak self] result in
-            struct Row: Decodable { let station: String; let chips: [ReservedChip] }
+            "JSON.stringify((window.metroApp ? window.metroApp.reservedData() : []).filter(function(e){return (e.city||'bj')===window.metroApp.city}).map(function(e){return {station:e.station,lines:e.lines||'',chips:window.metroApp.reservedOpenedChips(e).map(function(c){return {name:c.name,color:c.color,text:c.text}})}}))") { [weak self] result in
+            struct Row: Decodable { let station: String; let lines: String; let chips: [ReservedChip] }
             guard let s = result as? String, let data = s.data(using: .utf8),
                   let rows = try? JSONDecoder().decode([Row].self, from: data) else { return }
             DispatchQueue.main.async {
-                for r in rows where self?.chips[r.station] == nil {
-                    self?.chips[r.station] = r.chips
+                for r in rows where self?.chips[r.station + "|" + r.lines] == nil {
+                    self?.chips[r.station + "|" + r.lines] = r.chips
                 }
             }
         }

@@ -2298,23 +2298,23 @@ struct ReservedView: View {
     @State private var query = ""
 
     var body: some View {
-        // 2026-12-02 (user): the reserved data is Beijing-only —
-        // any other city sees just the notice, no Beijing rows.
+        // Reserved data covers Beijing + Shanghai + Shenyang (2026-12-08);
+        // any other city sees just the notice.
         Group {
-            if store.city != "bj" {
+            if store.city != "bj" && store.city != "sh" && store.city != "sy" {
                 List {
                     Text(store.t("rsv.bjOnly")).foregroundColor(.secondary)
                 }
             } else {
         List {
-            ForEach(reserved.groups(query: query), id: \.lines) { group in
+            ForEach(reserved.groups(query: query, city: store.city), id: \.lines) { group in
                 Section(group.lines) {
-                    ForEach(group.items, id: \.station) { e in
+                    ForEach(group.items, id: \.self) { e in
                         VStack(alignment: .leading, spacing: 4) {
                             HStack(spacing: 8) {
                                 Text(e.station).font(.headline)
                                 Spacer()
-                                ForEach(reserved.chips[e.station] ?? [], id: \.name) { chip in
+                                ForEach(reserved.chips[e.station + "|" + (e.lines ?? "")] ?? [], id: \.name) { chip in
                                     Text(chip.name)
                                         .font(.system(size: 11, weight: .bold))
                                         .foregroundColor(Color(hex: chip.text))
@@ -2348,7 +2348,7 @@ struct ReservedView: View {
                     }
                 }
             }
-            if reserved.groups(query: query).isEmpty {
+            if reserved.groups(query: query, city: store.city).isEmpty {
                 Text(store.t("rsv.empty")).foregroundColor(.secondary)
             }
         }
@@ -2360,7 +2360,7 @@ struct ReservedView: View {
         }
         .navigationTitle(store.t("more.reserved"))
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { if store.city == "bj" { reserved.fetchChips(bridge: store.bridge) } }
+        .onAppear { if store.city == "bj" || store.city == "sh" || store.city == "sy" { reserved.fetchChips(city: store.city, bridge: store.bridge) } }
     }
 }
 

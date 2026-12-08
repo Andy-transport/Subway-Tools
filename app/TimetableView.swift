@@ -534,8 +534,8 @@ struct TimetableStationView: View {
     // Web .rsv-sec (Beijing reserved structures at this station).
     @ViewBuilder
     private var reservedSection: some View {
-        if store.city == "bj" {
-            let entries = ReservedStore.seedEntries.filter { $0.station == station }
+        if store.city == "bj" || store.city == "sh" || store.city == "sy" {
+            let entries = ReservedStore.seedEntries.filter { ($0.city ?? "bj") == store.city && $0.station == station }
             if !entries.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(store.t("rsv.section"))
