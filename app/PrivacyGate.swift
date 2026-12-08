@@ -11,7 +11,7 @@ import UserNotifications
 // the agreed policy version, so a future policy bump re-asks once.
 final class PrivacyGate {
     static let shared = PrivacyGate()
-    static let policyVersion = "2026-12-01"
+    static let policyVersion = "2026-12-08"
     private static let versionKey = "metro-privacyPolicyVersion"
 
     private(set) var isShowing = false
@@ -59,8 +59,7 @@ final class PrivacyGate {
         body.isScrollEnabled = true
         body.backgroundColor = .clear
         body.textColor = fg
-        body.font = .systemFont(ofSize: 16)
-        body.text = t("privacy.body")
+        body.attributedText = Self.formattedDoc(t("privacy.body"), fg: fg)
         body.textContainerInset = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
         body.textContainer.lineFragmentPadding = 0
 
@@ -106,6 +105,58 @@ final class PrivacyGate {
             disagreeButton.heightAnchor.constraint(equalToConstant: 44)
         ])
         self.page = page
+    }
+
+    // Reference layout: large centered title, updated/effective lines,
+    // numbered bold headings, **bold labels** in the body.
+    private static func formattedDoc(_ text: String, fg: UIColor) -> NSAttributedString {
+        let out = NSMutableAttributedString()
+        let blocks = text.components(separatedBy: "\n\n")
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+        func appendRich(_ s: String, size: CGFloat, color: UIColor) {
+            var bold = false
+            for part in s.components(separatedBy: "**") {
+                if !part.isEmpty {
+                    out.append(NSAttributedString(string: part, attributes: [
+                        .font: bold ? UIFont.boldSystemFont(ofSize: size) : UIFont.systemFont(ofSize: size),
+                        .foregroundColor: color
+                    ]))
+                }
+                bold.toggle()
+            }
+        }
+        for (i, block) in blocks.enumerated() {
+            if i == 0 {
+                let style = NSMutableParagraphStyle()
+                style.alignment = .center
+                style.paragraphSpacing = 18
+                out.append(NSAttributedString(string: block + "\n", attributes: [
+                    .font: UIFont.boldSystemFont(ofSize: 24),
+                    .foregroundColor: fg,
+                    .paragraphStyle: style
+                ]))
+            } else if i == 1 {
+                appendRich(block, size: 14, color: fg.withAlphaComponent(0.6))
+                out.append(NSAttributedString(string: "\n\n"))
+            } else {
+                let lines = block.components(separatedBy: "\n")
+                if let head = lines.first, head.first?.isNumber == true {
+                    out.append(NSAttributedString(string: head + "\n", attributes: [
+                        .font: UIFont.boldSystemFont(ofSize: 17),
+                        .foregroundColor: fg
+                    ]))
+                    if lines.count > 1 {
+                        appendRich(lines.dropFirst().joined(separator: "\n"), size: 16, color: fg)
+                        out.append(NSAttributedString(string: "\n\n"))
+                    }
+                } else {
+                    appendRich(block, size: 16, color: fg)
+                    out.append(NSAttributedString(string: "\n\n"))
+                }
+            }
+        }
+        return out
     }
 
     @objc private func agreeTapped() {

@@ -114,6 +114,77 @@ protocol SettingsBridge: AnyObject {
     func settingsOpenExternal(_ url: URL, fallback: URL?)
 }
 
+/// Byte progress for one download (user 2026-12-08: every
+/// download page shows a percentage). Percent only from a real
+/// Content-Length (total > 0); without one the UI shows bytes
+/// received instead of an invented percent. Capped at 99%
+/// while streaming (gzip can exceed the compressed length).
+struct DownloadProgressState: Decodable, Equatable {
+    var loaded: Int = 0
+    var total: Int = 0
+    var percent: Int? { total > 0 ? min(99, loaded * 100 / total) : nil }
+    var text: String {
+        if let percent { return "\(percent)%" }
+        if loaded > 0 { return SettingsStore.fmtMapSize(loaded) }
+        return ""
+    }
+}
+
+/// URLSession download reporting byte progress to the caller.
+enum ProgressDownloader {
+    static func data(for request: URLRequest,
+                     progress: @escaping (DownloadProgressState) -> Void) async throws -> (Data, URLResponse) {
+        let delegate = Delegate(progress: progress)
+        let session = URLSession(configuration: .default, delegate: delegate, delegateQueue: nil)
+        defer { session.finishTasksAndInvalidate() }
+        return try await withCheckedThrowingContinuation { cont in
+            delegate.continuation = cont
+            session.dataTask(with: request).resume()
+        }
+    }
+
+    private final class Delegate: NSObject, URLSessionDataDelegate {
+        let progress: (DownloadProgressState) -> Void
+        var continuation: CheckedContinuation<(Data, URLResponse), Error>?
+        private var buffer = Data()
+        private var response: URLResponse?
+        private var lastPercent = -1
+        private var lastBucket = -1
+        init(progress: @escaping (DownloadProgressState) -> Void) { self.progress = progress }
+        func urlSession(_ session: URLSession, dataTask: URLSessionDataTask,
+                        didReceive response: URLResponse,
+                        completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
+            self.response = response
+            let total = response.expectedContentLength > 0 ? Int(response.expectedContentLength) : 0
+            progress(DownloadProgressState(loaded: 0, total: total))
+            completionHandler(.allow)
+        }
+        func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
+            buffer.append(data)
+            let total = (response?.expectedContentLength ?? -1) > 0 ? Int(response!.expectedContentLength) : 0
+            let state = DownloadProgressState(loaded: buffer.count, total: total)
+            let pct = state.percent ?? -1
+            let bucket = buffer.count / 65536
+            if pct != lastPercent || bucket != lastBucket {
+                lastPercent = pct; lastBucket = bucket
+                progress(state)
+            }
+        }
+        func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+            if let error {
+                continuation?.resume(throwing: error)
+            } else if let response {
+                let total = response.expectedContentLength > 0 ? Int(response.expectedContentLength) : 0
+                progress(DownloadProgressState(loaded: buffer.count, total: total))
+                continuation?.resume(returning: (buffer, response))
+            } else {
+                continuation?.resume(throwing: URLError(.badServerResponse))
+            }
+            continuation = nil
+        }
+    }
+}
+
 final class SettingsStore: ObservableObject {
     weak var bridge: SettingsBridge?
 
@@ -136,6 +207,7 @@ final class SettingsStore: ObservableObject {
     /// cloud version.json fetch is in flight; the row shows
     /// 「正在检查…」 and re-taps are ignored.
     @Published var updateChecking: Bool = false
+    @Published var updateDownloadProgress: DownloadProgressState? = nil
     /// Result of the last update check; AboutView presents it.
     @Published var updateCheckResult: UpdateCheckResult? = nil
     // 26H06 additions: timed theme + Liquid Glass sliders (percent).
@@ -155,6 +227,15 @@ final class SettingsStore: ObservableObject {
     // Per-city map download state (web mapState: '' / loading / ready / error).
     @Published var mapState: [String: String] = [:]
     @Published var mapDownloadingAll: Bool = false
+    /// Per-city line-map byte progress mirrored from the web
+    /// (mapBytesProgress), plus 下载全部 count progress.
+    @Published var mapBytesProgress: [String: DownloadProgressState] = [:]
+    @Published var mapDownloadAllDone: Int = 0
+    @Published var mapDownloadAllTotal: Int = 0
+    var mapDownloadAllPercentText: String {
+        guard mapDownloadingAll, mapDownloadAllTotal > 0 else { return "" }
+        return "\(mapDownloadAllDone * 100 / mapDownloadAllTotal)%"
+    }
     // Per-city line-map sizes in bytes (bundled map-sizes.json,
     // generated at build time by web/gen_map_sizes.py from the
     // actual map files). Shown next to the Download buttons.
@@ -369,13 +450,29 @@ final class SettingsStore: ObservableObject {
     // MARK: - City map downloads (web mapState mechanism)
 
     func fetchMapState() {
-        bridge?.settingsEvaluateJS("JSON.stringify(window.metroApp ? window.metroApp.mapState : {})") { [weak self] result in
-            guard let s = result as? String, let data = s.data(using: .utf8),
-                  let dict = try? JSONDecoder().decode([String: String].self, from: data) else { return }
-            DispatchQueue.main.async { self?.mapState = dict }
-        }
-        bridge?.settingsEvaluateJS("window.metroApp ? window.metroApp.mapDownloadingAll : null") { [weak self] result in
-            if let v = result as? Bool { DispatchQueue.main.async { self?.mapDownloadingAll = v } }
+        bridge?.settingsEvaluateJS("JSON.stringify(window.metroApp ? {state: window.metroApp.mapState, all: window.metroApp.mapDownloadingAll, bytes: window.metroApp.mapBytesProgress || {}, prog: window.metroApp.mapDownloadProgress} : {})") { [weak self] result in
+            guard let str = result as? String, let data = str.data(using: .utf8),
+                  let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return }
+            DispatchQueue.main.async {
+                guard let self else { return }
+                if let state = obj["state"] as? [String: String] { self.mapState = state }
+                if let all = obj["all"] as? Bool { self.mapDownloadingAll = all }
+                if let bytes = obj["bytes"] as? [String: [String: Any]] {
+                    var parsed: [String: DownloadProgressState] = [:]
+                    for (k, v) in bytes {
+                        parsed[k] = DownloadProgressState(loaded: (v["loaded"] as? NSNumber)?.intValue ?? 0,
+                                                          total: (v["total"] as? NSNumber)?.intValue ?? 0)
+                    }
+                    self.mapBytesProgress = parsed
+                }
+                if let prog = obj["prog"] as? [String: Any] {
+                    self.mapDownloadAllDone = (prog["done"] as? NSNumber)?.intValue ?? 0
+                    self.mapDownloadAllTotal = (prog["total"] as? NSNumber)?.intValue ?? 0
+                } else if !self.mapDownloadingAll {
+                    self.mapDownloadAllDone = 0
+                    self.mapDownloadAllTotal = 0
+                }
+            }
         }
     }
 
@@ -707,13 +804,19 @@ final class SettingsStore: ObservableObject {
     func checkForUpdate() {
         guard !updateChecking else { return }
         updateChecking = true
+        updateDownloadProgress = DownloadProgressState()
         updateCheckResult = nil
         let localVersion = shortVersion
         let localBuild = buildVersion
         var req = URLRequest(url: Self.versionCheckURL)
         req.cachePolicy = .reloadIgnoringLocalCacheData
         req.timeoutInterval = 20
-        URLSession.shared.dataTask(with: req) { [weak self] data, response, _ in
+        Task { [weak self] in
+            let fetched = try? await ProgressDownloader.data(for: req) { prog in
+                DispatchQueue.main.async { self?.updateDownloadProgress = prog }
+            }
+            let data = fetched?.0
+            let response = fetched?.1
             let result: UpdateCheckResult
             if let data = data, (response as? HTTPURLResponse)?.statusCode == 200,
                let cloud = try? JSONDecoder().decode(CloudVersion.self, from: data),
@@ -727,9 +830,10 @@ final class SettingsStore: ObservableObject {
             }
             DispatchQueue.main.async {
                 self?.updateChecking = false
+                self?.updateDownloadProgress = nil
                 self?.updateCheckResult = result
             }
-        }.resume()
+        }
     }
 
     /// Cloud wins when its marketing version is higher, or the
@@ -892,6 +996,7 @@ final class BriefingStore: ObservableObject {
     @Published var items: [BriefingItem] = []
     @Published var updated: String = ""
     @Published var refreshing: Bool = false
+    @Published var downloadProgress: DownloadProgressState? = nil
     private let refreshURL = URL(string: "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@main/web/briefing.json")!
 
     init() {
@@ -924,10 +1029,16 @@ final class BriefingStore: ObservableObject {
     func refresh() {
         guard !refreshing else { return }
         refreshing = true
+        downloadProgress = DownloadProgressState()
         var req = URLRequest(url: refreshURL)
         req.cachePolicy = .reloadIgnoringLocalCacheData
-        URLSession.shared.dataTask(with: req) { [weak self] data, response, _ in
-            DispatchQueue.main.async { self?.refreshing = false }
+        Task { [weak self] in
+            let fetched = try? await ProgressDownloader.data(for: req) { prog in
+                DispatchQueue.main.async { self?.downloadProgress = prog }
+            }
+            let data = fetched?.0
+            let response = fetched?.1
+            DispatchQueue.main.async { self?.refreshing = false; self?.downloadProgress = nil }
             guard let data = data, (response as? HTTPURLResponse)?.statusCode == 200,
                   let seed = try? JSONDecoder().decode(BriefingSeed.self, from: data), !seed.items.isEmpty else { return }
             DispatchQueue.main.async {
@@ -935,7 +1046,7 @@ final class BriefingStore: ObservableObject {
                 self?.updated = seed.updated ?? ""
                 UserDefaults.standard.set(data, forKey: "metro-briefing")
             }
-        }.resume()
+        }
     }
 }
 
@@ -1026,6 +1137,7 @@ final class StructureStore: ObservableObject {
     @Published var index: [String: StructEntry] = [:]
     @Published var imageCache: [String: UIImage] = [:]
     @Published var loadingKeys: Set<String> = []
+    @Published var downloadProgress: [String: DownloadProgressState] = [:]
 
     init() {
         guard let data = SettingsSeedData.structureIndexJSON.data(using: .utf8),
@@ -1047,9 +1159,14 @@ final class StructureStore: ObservableObject {
     func image(for file: String, url: String, completion: @escaping (UIImage?) -> Void) {
         if let img = imageCache[file] { completion(img); return }
         guard let u = URL(string: url) else { completion(nil); return }
-        DispatchQueue.main.async { self.loadingKeys.insert(file) }
-        URLSession.shared.dataTask(with: u) { [weak self] data, response, _ in
-            DispatchQueue.main.async { self?.loadingKeys.remove(file) }
+        DispatchQueue.main.async { self.loadingKeys.insert(file); self.downloadProgress[file] = DownloadProgressState() }
+        Task { [weak self] in
+            let fetched = try? await ProgressDownloader.data(for: URLRequest(url: u)) { prog in
+                DispatchQueue.main.async { self?.downloadProgress[file] = prog }
+            }
+            let data = fetched?.0
+            let response = fetched?.1
+            DispatchQueue.main.async { self?.loadingKeys.remove(file); self?.downloadProgress.removeValue(forKey: file) }
             guard let data = data, (response as? HTTPURLResponse)?.statusCode == 200,
                   let text = String(data: data, encoding: .utf8) else {
                 DispatchQueue.main.async { completion(nil) }
@@ -1064,7 +1181,7 @@ final class StructureStore: ObservableObject {
                 self?.imageCache[file] = img
                 completion(img)
             }
-        }.resume()
+        }
     }
 }
 
@@ -1103,6 +1220,7 @@ final class FlowStore: ObservableObject {
     @Published var cities: [FlowCity] = []
     @Published var daily: [String: FlowDailyEntry] = [:]
     @Published var refreshing: Bool = false
+    @Published var downloadProgress: DownloadProgressState? = nil
     private let dailyURL = URL(string: "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@test/structure/web/flow-daily.json")!
 
     init() {
@@ -1133,24 +1251,30 @@ final class FlowStore: ObservableObject {
     func refreshDaily() {
         guard !refreshing else { return }
         refreshing = true
+        downloadProgress = DownloadProgressState()
         var req = URLRequest(url: dailyURL)
         req.cachePolicy = .reloadIgnoringLocalCacheData
-        URLSession.shared.dataTask(with: req) { [weak self] data, response, _ in
-            DispatchQueue.main.async { self?.refreshing = false }
+        Task { [weak self] in
+            let fetched = try? await ProgressDownloader.data(for: req) { prog in
+                DispatchQueue.main.async { self?.downloadProgress = prog }
+            }
+            let data = fetched?.0
+            let response = fetched?.1
+            DispatchQueue.main.async { self?.refreshing = false; self?.downloadProgress = nil }
             guard let data = data, (response as? HTTPURLResponse)?.statusCode == 200,
                   let seed = try? JSONDecoder().decode(FlowDailySeed.self, from: data), !seed.cities.isEmpty else { return }
             DispatchQueue.main.async {
                 self?.daily = seed.cities
                 UserDefaults.standard.set(data, forKey: "metro-flow-daily")
             }
-        }.resume()
+        }
     }
 }
 
 // MARK: - Reserved structures (预留检索) seed store
 //
 // Seed = the reservedData() list from web/template.html (30 Beijing
-// + 46 Shanghai + 10 Shenyang entries; Beijing rows carry no city field). Opened-line chips (names + colours) come from the web's
+// + 46 Shanghai + 10 Shenyang + 13 Shenzhen entries; Beijing rows carry no city field). Opened-line chips (names + colours) come from the web's
 // own reservedOpenedChips() so colours match the web exactly.
 
 struct ReservedEntry: Decodable, Hashable {

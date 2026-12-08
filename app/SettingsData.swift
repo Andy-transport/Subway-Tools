@@ -148,6 +148,17 @@ enum SettingsData {
     struct ReleaseNote { let version: String; let date: String; let lines: [[String]] }
     /// Test-line release notes, verbatim from web/template.html (26H train).
     static let releaseNotes: [ReleaseNote] = [
+        ReleaseNote(version: "1.0.0 (26A36)", date: "2026-12-08", lines: [
+            ["隐私政策与法律声明：隐私政策、法律声明和用户协议按新排版重写，大标题居中、编号章节、标签加粗", "隱私政策與法律聲明：隱私政策、法律聲明和使用者協議按新排版重寫，大標題居中、編號章節、標籤加粗", "Privacy policy and legal statement: the privacy policy, legal statement and user agreement are rewritten in a new layout with centred titles, numbered sections and bold labels"],
+            ["备忘录指定线路：备忘录链里站前线路号同时约束到达和出发，不再被规划忽略换线", "備忘錄指定路線：備忘錄鏈裡站前路線號同時約束到達和出發，不再被規劃忽略換線", "Memo pinned lines: the line number before a station in a memo chain now constrains both arrival and departure, so routing no longer ignores it"],
+            ["退出行程关灵动岛：所有退出、取消和清路线入口都会结束行程并取消灵动岛", "退出行程關靈動島：所有退出、取消和清路線入口都會結束行程並取消靈動島", "Exiting a trip closes the Dynamic Island: every exit, cancel and clear-route action now ends the trip and its Live Activity"],
+            ["凌晨时间修复：损坏的时刻表数据不再把到达时间算到凌晨，路线改用首末班估算", "凌晨時間修復：損壞的時刻表資料不再把到達時間算到凌晨，路線改用首末班估算", "After-midnight time fixed: corrupted timetable data no longer pushes arrival times into the small hours; routing falls back to first/last-train estimates"],
+            ["地图深色背景：深色模式下线路图的海水等浅色背景也变深，不再大块浅蓝", "地圖深色背景：深色模式下路線圖的海水等淺色背景也變深，不再大塊淺藍", "Dark map background: light water areas on line maps now turn dark in dark mode instead of staying pale blue"],
+            ["显示名与按钮：App 显示名改为 Subway Pulse，去掉重复的切换城市按钮", "顯示名與按鈕：App 顯示名改為 Subway Pulse，去掉重複的切換城市按鈕", "Display name and button: the app display name becomes Subway Pulse and the duplicate Switch City button is removed"],
+            ["下载进度百分比：所有下载页面都显示下载进度百分比", "下載進度百分比：所有下載頁面都顯示下載進度百分比", "Download progress: every download page now shows a progress percentage"],
+            ["通长整页滚动：车站通长整页上滑，菜单栏一起划上去，整体通长完整显示", "通長整頁滾動：車站通長整頁上滑，選單欄一起劃上去，整體通長完整顯示", "Full-page station strip: the station strip scrolls as a whole page with the menu bars, showing the complete strip"],
+            ["深圳预留检索：预留检索新增深圳13条预留记录", "深圳預留檢索：預留檢索新增深圳13條預留記錄", "Shenzhen reserved search: 13 Shenzhen reserved-structure entries added to Reserved Search"],
+        ]),
         ReleaseNote(version: "1.0.0 (26A35)", date: "2026-12-08", lines: [
             ["输入提示气泡改液态玻璃：乘车页输入提示改成液态玻璃胶囊，不再凸出来盖住搜索和取消按钮，文案改为「输入车站、首字母」", "輸入提示氣泡改液態玻璃：乘車頁輸入提示改成液態玻璃膠囊，不再凸出來蓋住搜尋和取消按鈕，文案改為「輸入車站、首字母」", "Input hint becomes Liquid Glass: the hint on the Ride page is now a Liquid Glass capsule that no longer sticks out over the Search and Cancel buttons, and reads \"Type a station or initials\""],
             ["上海预留检索：预留检索新增上海46条预留记录", "上海預留檢索：預留檢索新增上海46條預留記錄", "Shanghai reserved search: 46 Shanghai reserved-structure entries added to Reserved Search"],
