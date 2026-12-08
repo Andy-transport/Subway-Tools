@@ -1497,6 +1497,21 @@ struct TransferHomeView: View {
                 // above the rows below; layout is unaffected.
                 fieldsCardWithSuggest
                     .zIndex(1)
+                // Empty-state hint (user 2026-12-08: 提示气泡
+                // 盖住搜索/取消按钮 + 改成液态玻璃): in-flow
+                // glass capsule between the card and the
+                // search row, never an overlay, so it cannot
+                // cover Search/Cancel. Only the non-empty
+                // suggestion list still overlays.
+                if let hint = emptySuggestHintText {
+                    Text(hint)
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .adjustableGlass(in: Capsule())
+                        .frame(maxWidth: .infinity, alignment: .center)
+                }
                 searchButton
                 actionsRow
                 meetingEntryRow
@@ -1692,7 +1707,8 @@ struct TransferHomeView: View {
                     .onChange(of: g.size.height) { fieldsCardHeight = $0 }
             })
             .overlay(alignment: .top) {
-                if let which = store.suggestFor, store.suggestVisible(for: which) {
+                if let which = store.suggestFor, store.suggestVisible(for: which),
+                   !store.suggestions(for: which).isEmpty {
                     suggestionPanel(which)
                         .offset(y: fieldsCardHeight + 8)
                 }
@@ -1782,13 +1798,22 @@ struct TransferHomeView: View {
         .padding(.vertical, 10)
     }
 
+    // Hint text when the suggestion list is empty (typing hint
+    // or no-match note); shown as the in-flow glass capsule in
+    // body, not in the overlay panel.
+    private var emptySuggestHintText: String? {
+        guard let which = store.suggestFor, store.suggestVisible(for: which),
+              store.suggestions(for: which).isEmpty else { return nil }
+        let query = which == .from ? store.fromQuery : store.toQuery
+        return query.isEmpty ? store.t("tr.typeHint") : store.t("tr.noStation")
+    }
+
     // Suggestion list (web .tr-suggest). Shown as an overlay below
     // the fields card (see fieldsCardWithSuggest); capped at 300pt
     // with internal scrolling so it stays reachable above the
     // keyboard.
     private func suggestionPanel(_ which: TransferField) -> some View {
         let list = store.suggestions(for: which)
-        let query = which == .from ? store.fromQuery : store.toQuery
         // Fixed station-name column (user 2026-12-04: 徽章不齐 —
         // badges followed each row's name length): the column
         // takes the widest displayed name in this list (capped),
@@ -1852,13 +1877,6 @@ struct TransferHomeView: View {
                 if sug.st.n != list.last?.st.n {
                     Divider().padding(.leading, 14)
                 }
-            }
-            if list.isEmpty {
-                Text(query.isEmpty ? store.t("tr.typeHint") : store.t("tr.noStation"))
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 12)
             }
             }
             .background(GeometryReader { g in

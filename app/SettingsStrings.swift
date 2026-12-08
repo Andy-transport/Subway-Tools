@@ -674,7 +674,7 @@ enum SettingsStrings {
         "tr.transferOut": ["出站换乘 · 约{dist}米 · 约{min}分钟（预估）", "出站換乘 · 約{dist}米 · 約{min}分鐘（預估）", "Out-of-station transfer · about {dist} m · about {min} min (estimate)"],
         "tr.transferWalk": ["换乘步行{dist}", "換乘步行{dist}", "Transfer walk {dist}"],
         "tr.transfers": ["换乘 {n} 次", "換乘 {n} 次", "{n} transfers"],
-        "tr.typeHint": ["输入站名、拼音或首字母", "輸入站名、拼音或首字母", "Type a station name, pinyin or initials"],
+        "tr.typeHint": ["输入车站、首字母", "輸入車站、首字母", "Type a station or initials"],
         "tr.virtual": ["虚拟换乘 · 出站步行{dist}", "虛擬換乘 · 出站步行{dist}", "Virtual transfer · exit and walk {dist}"],
         "tr.virtualOut": ["出闸换乘", "出閘換乘", "Out-of-gate transfer"],
         "tr.virtualTag": ["虚拟换乘", "虛擬換乘", "Virtual transfer"],
