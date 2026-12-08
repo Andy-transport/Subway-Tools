@@ -150,6 +150,8 @@ enum SettingsData {
     static let releaseNotes: [ReleaseNote] = [
         ReleaseNote(version: "1.0.0 (26A35)", date: "2026-12-08", lines: [
             ["输入提示气泡改液态玻璃：乘车页输入提示改成液态玻璃胶囊，不再凸出来盖住搜索和取消按钮，文案改为「输入车站、首字母」", "輸入提示氣泡改液態玻璃：乘車頁輸入提示改成液態玻璃膠囊，不再凸出來蓋住搜尋和取消按鈕，文案改為「輸入車站、首字母」", "Input hint becomes Liquid Glass: the hint on the Ride page is now a Liquid Glass capsule that no longer sticks out over the Search and Cancel buttons, and reads \"Type a station or initials\""],
+            ["上海预留检索：预留检索新增上海46条预留记录", "上海預留檢索：預留檢索新增上海46條預留記錄", "Shanghai reserved search: 46 Shanghai reserved-structure entries added to Reserved Search"],
+            ["加载提示重叠修复：线路图下载时不再同时显示重叠的「加载中」和「正在下载线路图…」", "載入提示重疊修復：線路圖下載時不再同時顯示重疊的「載入中」和「正在下載線路圖…」", "Loading text overlap fixed: the line-map download no longer shows overlapping loading messages"],
         ]),
         ReleaseNote(version: "1.0.0 (26A34)", date: "2026-12-08", lines: [
             ["新增四种语言：界面新增西班牙语（墨西哥）、日语、德语、巴西葡萄牙语，可在设置里切换，也可跟随系统", "新增四種語言：介面新增西班牙語（墨西哥）、日語、德語、巴西葡萄牙語，可在設定裡切換，也可跟隨系統", "Four new languages: Spanish (Mexico), Japanese, German and Brazilian Portuguese are now available in Settings, or follow the system language"],
