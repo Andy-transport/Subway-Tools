@@ -100,20 +100,25 @@ final class NotesStore: ObservableObject {
     /// empty-string value means the user explicitly
     /// unpinned a leg whose text carries a line prefix.
     @Published var legPins: [Int: String] = [:]
-    /// Departure-line pin parsed from the editor text
-    /// (leg index → line key): only leg 0, from the number
-    /// typed before the first station.
+    /// Departure-line pins parsed from the editor text
+    /// (leg index → line key): the number typed before a
+    /// station pins that station's line, so it constrains
+    /// the leg DEPARTING there as well as the leg arriving
+    /// there (first station: departure only). Without the
+    /// departure side a via pin was ignored on the next
+    /// leg — 7九龙山 arrived on Line 7 but departed on
+    /// Line 14 (user report 2026-12-08).
     @Published var textFromPins: [Int: String] = [:]
     /// Arrival-line pins parsed from the editor text
     /// (leg index → line key): the number typed before a
-    /// station is the line you ARRIVE at that station on,
-    /// so it pins the leg that ends there. The leg-card
-    /// picker (legPins) overrides the text pins.
+    /// station pins the leg that ends there (last station:
+    /// arrival only). The leg-card picker (legPins)
+    /// overrides the text pins.
     @Published var textToPins: [Int: String] = [:]
     /// Ring-direction pins parsed from the editor text
     /// (leg index → line key → 内环/外环）: same landing rule
-    /// as the line pins (first station → leg 0, later
-    /// stations → the leg arriving there).
+    /// as the line pins (a via station pins the ring
+    /// direction on both adjoining legs).
     @Published var textRingPins: [Int: [String: String]] = [:]
 
     /// Effective boarding-line pin for a leg: explicit
@@ -126,9 +131,11 @@ final class NotesStore: ObservableObject {
 
     /// Effective arrival-line pin for a leg: the text
     /// number before the leg's destination station. A
-    /// picker choice on the leg replaces the text pins.
+    /// picker choice of another boarding line replaces
+    /// the text pins; merely unpinning the boarding line
+    /// ("") keeps the arrival pin.
     func effectiveToPin(leg: Int) -> String? {
-        if legPins[leg] != nil { return nil }
+        if let p = legPins[leg], !p.isEmpty { return nil }
         return textToPins[leg]
     }
 
@@ -615,10 +622,11 @@ final class NotesStore: ObservableObject {
     /// and also marked in invalidTokens; a station whose
     /// typed line does not serve it is named too). The
     /// text's line prefixes land in textFromPins /
-    /// textToPins (leg index → line key): the first
-    /// station's number pins leg 0's departure line, every
-    /// later station's number pins the arrival line of the
-    /// leg ending there.
+    /// textToPins (leg index → line key): a station's
+    /// number pins BOTH adjoining legs — the arrival line
+    /// of the leg ending there and the departure line of
+    /// the leg starting there (first station departure
+    /// only, last station arrival only).
     private func validatedNames() -> [String]? {
         let parsed = parsedChain()
         invalidTokens = parsed.invalid
@@ -647,14 +655,21 @@ final class NotesStore: ObservableObject {
         textRingPins = [:]
         for (i, entry) in parsed.entries.enumerated() {
             guard let lk = entry.lineKey else { continue }
-            if i == 0 {
-                textFromPins[0] = lk
-            } else {
+            // A via station's number constrains both sides:
+            // arrive on that line AND depart on that line.
+            if i > 0 {
                 textToPins[i - 1] = lk
             }
+            if i < parsed.entries.count - 1 {
+                textFromPins[i] = lk
+            }
             if let ring = entry.ring {
-                let leg = i == 0 ? 0 : i - 1
-                textRingPins[leg, default: [:]][lk] = ring
+                if i > 0 {
+                    textRingPins[i - 1, default: [:]][lk] = ring
+                }
+                if i < parsed.entries.count - 1 {
+                    textRingPins[i, default: [:]][lk] = ring
+                }
             }
         }
         return names
@@ -666,9 +681,11 @@ final class NotesStore: ObservableObject {
     /// then shortest km) so the total is minimal; a leg with
     /// pinned lines (text arrival/departure numbers, or the
     /// leg-card picker like the Transfer page's locked line)
-    /// takes the nearest route matching them. On leg 0, if
-    /// the departure and arrival pins conflict, the arrival
-    /// line wins. Only routes rideable at the leg's departure
+    /// takes the nearest route matching them — pins are
+    /// never silently dropped: a leg with no route
+    /// satisfying both pins fails instead of departing or
+    /// arriving on another line. Only routes rideable at
+    /// the leg's departure
     /// time count (routeOperableStrict — the Transfer page's
     /// operating-hours口径）; when none is running the plan
     /// fails with 不在运营时间 instead of showing times for
@@ -703,15 +720,23 @@ final class NotesStore: ObservableObject {
             // trains that are not running.
             var picked: RouteOption?
             if fromPin != nil || toPin != nil {
-                picked = list.filter { $0.pinMatch && e.routeOperableStrict($0) }.min(by: nearer)
-                if picked == nil, fromPin != nil, toPin != nil {
-                    // Departure and arrival pins conflict (or
-                    // the departure-pinned ride is over): the
-                    // arrival line wins.
-                    e.fromLineKey = nil
-                    list = e.findRoutes(fromName: names[i], toName: names[i + 1])
-                    picked = list.filter { $0.pinMatch && e.routeOperableStrict($0) }.min(by: nearer)
+                // findRoutes' candidate filter can drop every
+                // pin-matching route (e.g. >2x the fastest
+                // minutes); ask the engine directly so a
+                // satisfiable pin pair never reads as no
+                // route — and never fall back to another line.
+                if !list.contains(where: { $0.pinMatch }),
+                   var direct = e.findRoute(fromName: names[i],
+                                            toName: names[i + 1],
+                                            fromLine: fromPin,
+                                            toLine: toPin,
+                                            ringPin: textRingPins[i]) {
+                    e.decorateRoute(&direct, fromName: names[i],
+                                    toName: names[i + 1])
+                    direct.pinMatch = true
+                    list.append(direct)
                 }
+                picked = list.filter { $0.pinMatch && e.routeOperableStrict($0) }.min(by: nearer)
             } else {
                 picked = list.filter { e.routeOperableStrict($0) }.min(by: nearer)
             }

@@ -301,6 +301,7 @@ final class TransferStore: ObservableObject {
         }
         if changed {
             suggestFor = nil
+            endTripIfRouteInvalidated()
             routeResult = nil; routeResultIdx = -1; routeList = []; routeError = ""
         }
     }
@@ -323,6 +324,19 @@ final class TransferStore: ObservableObject {
         }
     }
 
+    /// Clearing/editing the endpoints invalidates the planned
+    /// route, so a running trip on that route must end too —
+    /// otherwise the Live Activity (灵动岛) stays up after the
+    /// user cleared/cancelled the route (user 2026-12-08:
+    /// 退出行程，取消灵动岛). No-op when no trip is running,
+    /// so typing in a field never posts spurious "end"s.
+    private func endTripIfRouteInvalidated() {
+        if tripActive || pageTripIdx != nil {
+            pageTripIdx = nil
+            endTrip()
+        }
+    }
+
     // MARK: Field actions (web onQueryInput/clearStation/clearLine/pinLine/swapStations)
 
     func onQueryInput(_ which: TransferField) {
@@ -339,6 +353,7 @@ final class TransferStore: ObservableObject {
             }
             if !toQuery.isEmpty { suggestFor = .to }
         }
+        endTripIfRouteInvalidated()
         routeResult = nil; routeResultIdx = -1; routeList = []; routeError = ""
     }
 
@@ -348,6 +363,7 @@ final class TransferStore: ObservableObject {
         case .from: fromStation = nil; fromQuery = ""; fromLineKey = nil
         case .to: toStation = nil; toQuery = ""; toLineKey = nil
         }
+        endTripIfRouteInvalidated()
         routeResult = nil; routeResultIdx = -1; routeList = []; routeError = ""
         pushEndpointsToWeb()
     }
@@ -361,6 +377,7 @@ final class TransferStore: ObservableObject {
         fromStation = nil; toStation = nil
         fromQuery = ""; toQuery = ""
         fromLineKey = nil; toLineKey = nil
+        endTripIfRouteInvalidated()
         routeResult = nil; routeResultIdx = -1; routeList = []; routeError = ""
         suggestFor = nil
         pushEndpointsToWeb()
@@ -371,6 +388,7 @@ final class TransferStore: ObservableObject {
         case .from: fromLineKey = nil
         case .to: toLineKey = nil
         }
+        endTripIfRouteInvalidated()
         routeResult = nil; routeResultIdx = -1; routeList = []; routeError = ""
         pushEndpointsToWeb()
     }
@@ -385,6 +403,7 @@ final class TransferStore: ObservableObject {
             guard toStation != nil else { return }
             toLineKey = key
         }
+        endTripIfRouteInvalidated()
         routeResult = nil; routeResultIdx = -1; routeList = []; routeError = ""
         pushEndpointsToWeb()
     }
@@ -405,6 +424,7 @@ final class TransferStore: ObservableObject {
         let st = fromStation; fromStation = toStation; toStation = st
         let q = fromQuery; fromQuery = toQuery; toQuery = q
         let ln = fromLineKey; fromLineKey = toLineKey; toLineKey = ln
+        endTripIfRouteInvalidated()
         routeResult = nil; routeResultIdx = -1; routeList = []; routeError = ""
         pushEndpointsToWeb()
     }
@@ -441,6 +461,7 @@ final class TransferStore: ObservableObject {
             toStation = sug.st; toQuery = e.stName(sug.st); toLineKey = lineKey
         }
         suggestFor = nil
+        endTripIfRouteInvalidated()
         routeResult = nil; routeResultIdx = -1; routeList = []; routeError = ""
         pushEndpointsToWeb()
     }
@@ -458,6 +479,7 @@ final class TransferStore: ObservableObject {
         fromQuery = item.st.n
         fromLineKey = nil
         suggestFor = nil
+        endTripIfRouteInvalidated()
         routeResult = nil; routeResultIdx = -1; routeList = []; routeError = ""
         nearbyList = []
         pushEndpointsToWeb()
@@ -1617,30 +1639,6 @@ struct TransferHomeView: View {
             }
             .buttonStyle(.plain)
             .modifier(TransferHeaderGlassCapsule())
-            // Explicit switch-city button (user 2026-12-07
-            // "加一个切换城市的按钮"): same capsule style as
-            // the city pill, opens the same picker page.
-            Button {
-                store.cityPickerOpen = true
-            } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "arrow.left.arrow.right")
-                        .font(.caption.weight(.semibold))
-                    Text(settings.t("more.switchCity"))
-                        .font(.headline)
-                }
-                .foregroundColor(.primary)
-                // Match the city pill exactly: its 24pt logo
-                // sets the content height, so pin this row to
-                // 24pt too, with the same 10/6 padding.
-                .frame(height: 24)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-            .modifier(TransferHeaderGlassCapsule())
-            .accessibilityLabel(settings.t("more.switchCity"))
             Spacer()
             if let dt = store.departTime {
                 Text(store.t("tr.departAt", ["t": dt]))
@@ -2293,7 +2291,7 @@ struct TransferCityPickerView: View {
             // Keep download states fresh while this page is up
             // (same 2s poll as Settings → Switch City).
             pollTimer?.invalidate()
-            pollTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { _ in
+            pollTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
                 settings.fetchMapState()
             }
         }
@@ -2315,7 +2313,7 @@ struct TransferCityPickerView: View {
                     .font(.subheadline).foregroundColor(.red)
                     .buttonStyle(.borderless)
             } else if state == "loading" {
-                Text(settings.t("map.downloadingShort")).font(.subheadline).foregroundColor(.secondary)
+                Text(settings.t("map.downloadingShort") + ((settings.mapBytesProgress[key]?.text.isEmpty == false) ? " " + (settings.mapBytesProgress[key]?.text ?? "") : "")).font(.subheadline).foregroundColor(.secondary)
             } else {
                 Button(state == "error" ? settings.t("map.retry") : settings.t("map.download")) {
                     settings.downloadCityMap(key)

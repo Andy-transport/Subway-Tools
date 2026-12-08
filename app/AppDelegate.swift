@@ -3715,13 +3715,14 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         webView.evaluateJavaScript("window.metroApp && window.metroApp.downloadAllMaps()", completionHandler: nil)
     }
 
-    func updateMapsDownloadUI(done: Int, total: Int) {
+    func updateMapsDownloadUI(done: Int, total: Int, percent: Int? = nil, progress: String = "") {
         guard let prog = mapsDownloadProgress, let lbl = mapsDownloadLabel, let btn = mapsDownloadButton else { return }
         if total > 0 && done < total {
             prog.isHidden = false
-            prog.progress = Float(done) / Float(total)
-            lbl.text = L("map.downloadingCount").replacingOccurrences(of: "{done}", with: "\(done)").replacingOccurrences(of: "{total}", with: "\(total)")
-            btn.setTitle(L("map.downloading"), for: .normal)
+            let pct = percent ?? (total > 0 ? done * 100 / total : 0)
+            prog.progress = Float(pct) / 100
+            lbl.text = L("map.downloadingCount").replacingOccurrences(of: "{done}", with: "\(done)").replacingOccurrences(of: "{total}", with: "\(total)") + " · \(pct)%" + (progress.isEmpty ? "" : " · " + progress)
+            btn.setTitle(L("map.downloading") + " \(pct)%", for: .normal)
             btn.isEnabled = false
         } else {
             // Finished (done == total) or nothing to do (total == 0):
@@ -4393,7 +4394,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         guard let key = sender.accessibilityIdentifier, !key.isEmpty else { return }
         // 26F132: the same pill deletes the cached line map when the
         // web reports state "delete" (city already downloaded).
-        if cityButtonStates[key] == "delete" {
+        if (cityButtonStates[key] ?? "").hasPrefix("delete") {
             webView.evaluateJavaScript("window.metroApp && window.metroApp.deleteCityMap('\(key)')", completionHandler: nil)
         } else {
             webView.evaluateJavaScript("window.metroApp && window.metroApp.onCityRowTap('\(key)')", completionHandler: nil)
@@ -4413,6 +4414,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
             let w = (f["width"] as? Double) ?? 0
             let h = (f["height"] as? Double) ?? 0
             let state = (f["state"] as? String) ?? "download"
+            let progressText = (f["progress"] as? String) ?? "" 
             let btn = cityDownloadButtons[key] ?? makeCityDownloadButton(key: key)
             // 26G135 (item 1, drag remnant): this runs on EVERY
             // frame post — during a swipe-back drag that is once
@@ -4429,12 +4431,12 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
             // The frame itself (the cheap part) is still applied
             // on every post, so scroll-sync and drag-follow are
             // unchanged.
-            if cityButtonStates[key] != state {
-                cityButtonStates[key] = state
+            if cityButtonStates[key] != state + "|" + progressText {
+                cityButtonStates[key] = state + "|" + progressText
                 let title: String
                 switch state {
                 case "loading":
-                    title = L("map.downloadingShort")
+                    title = L("map.downloadingShort") + (progressText.isEmpty ? "" : " " + progressText)
                     btn.isEnabled = false
                 case "error":
                     title = L("map.retry")
@@ -8828,7 +8830,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
                   let dict = message.body as? [String: Any],
                   let done = dict["done"] as? Int,
                   let total = dict["total"] as? Int {
-            updateMapsDownloadUI(done: done, total: total)
+            updateMapsDownloadUI(done: done, total: total,
+                                 percent: (dict["percent"] as? NSNumber)?.intValue,
+                                 progress: (dict["progress"] as? String) ?? "")
         } else if message.name == "openLanguage" {
             // Native Language picker (user 2026-11-19): the web posts
             // here instead of opening its own 语言 sub-view (the template

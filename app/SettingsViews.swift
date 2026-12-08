@@ -284,7 +284,7 @@ struct CityView: View {
                 Text(store.t("map.downloadTitle")).font(.headline)
                 Button(action: { store.downloadAllMaps() }) {
                     HStack {
-                        Text(store.mapDownloadingAll ? store.t("map.downloadingShort") : store.t("map.downloadAll"))
+                        Text(store.mapDownloadingAll ? store.t("map.downloadingShort") + (store.mapDownloadAllPercentText.isEmpty ? "" : " " + store.mapDownloadAllPercentText) : store.t("map.downloadAll"))
                         Spacer()
                         // Size of the not-yet-downloaded maps (what
                         // tapping would fetch); hidden once all are in.
@@ -362,7 +362,7 @@ struct CityView: View {
             store.fetchMapState()
             // Keep download states fresh while this page is up.
             pollTimer?.invalidate()
-            pollTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { _ in
+            pollTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
                 store.fetchMapState()
             }
         }
@@ -381,7 +381,7 @@ struct CityView: View {
                     .font(.subheadline).foregroundColor(.red)
                     .buttonStyle(.borderless)
             } else if state == "loading" {
-                Text(store.t("map.downloadingShort")).font(.subheadline).foregroundColor(.secondary)
+                Text(store.t("map.downloadingShort") + ((store.mapBytesProgress[key]?.text.isEmpty == false) ? " " + (store.mapBytesProgress[key]?.text ?? "") : "")).font(.subheadline).foregroundColor(.secondary)
             } else {
                 Button(state == "error" ? store.t("map.retry") : store.t("map.download")) {
                     store.downloadCityMap(key)
@@ -869,10 +869,9 @@ struct LegalDocView: View {
     let bodyKey: String
     let titleKey: String
 
-    // The document text is one string with blank-line-separated blocks:
-    // title, "updated" line, then "N. Heading\nbody" sections. Render
-    // each section as its own List section so headings read as
-    // headings (semibold) instead of one undifferentiated text blob.
+    // Document layout (user reference style): large centered title,
+    // updated/effective lines, optional intro, then numbered bold
+    // section headings with **bold label** markup inside the body.
     private var blocks: [String] {
         store.t(bodyKey)
             .components(separatedBy: "\n\n")
@@ -880,41 +879,69 @@ struct LegalDocView: View {
             .filter { !$0.isEmpty }
     }
 
-    private var updatedLine: String? {
-        blocks.dropFirst().first
+    private var docTitle: String { blocks.first ?? store.t(titleKey) }
+    private var metaLines: [String] {
+        (blocks.dropFirst().first ?? "").components(separatedBy: "\n")
+    }
+    private var restBlocks: [String] { Array(blocks.dropFirst(2)) }
+
+    private func isHeading(_ block: String) -> Bool {
+        guard let first = block.first, first.isNumber else { return false }
+        return block.contains(". ") || block.contains("．")
     }
 
-    private var sections: [(heading: String, body: String)] {
-        blocks.dropFirst(2).map { block in
-            let lines = block.components(separatedBy: "\n")
-            let heading = lines.first ?? ""
-            let body = lines.dropFirst().joined(separator: "\n")
-            return (heading, body)
+    // Parse **bold** segments into a single Text.
+    private func richText(_ s: String) -> Text {
+        var result = Text("")
+        var bold = false
+        for part in s.components(separatedBy: "**") {
+            if !part.isEmpty {
+                result = result + Text(part).fontWeight(bold ? .bold : .regular)
+            }
+            bold.toggle()
         }
+        return result
     }
 
     var body: some View {
-        List {
-            if let updated = updatedLine {
-                Section {
-                    Text(updated)
-                        .font(.footnote)
-                        .foregroundColor(.secondary)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(docTitle)
+                    .font(.system(size: 24, weight: .bold))
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 8)
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(metaLines.indices, id: \.self) { i in
+                        richText(metaLines[i])
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                    }
+                }
+                ForEach(restBlocks.indices, id: \.self) { i in
+                    let block = restBlocks[i]
+                    if isHeading(block) {
+                        let lines = block.components(separatedBy: "\n")
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(lines.first ?? "")
+                                .font(.headline)
+                                .fontWeight(.bold)
+                            if lines.count > 1 {
+                                richText(lines.dropFirst().joined(separator: "\n"))
+                                    .font(.body)
+                                    .lineSpacing(5)
+                            }
+                        }
+                        .padding(.top, 6)
+                    } else {
+                        richText(block)
+                            .font(.body)
+                            .lineSpacing(5)
+                    }
                 }
             }
-            ForEach(sections.indices, id: \.self) { i in
-                Section {
-                    Text(sections[i].body)
-                        .font(.body)
-                        .lineSpacing(5)
-                        .padding(.vertical, 2)
-                } header: {
-                    Text(sections[i].heading)
-                        .font(.headline)
-                        .foregroundColor(.primary)
-                        .textCase(nil)
-                }
-            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 32)
         }
         .navigationTitle(store.t(titleKey))
         .navigationBarTitleDisplayMode(.inline)
@@ -1147,7 +1174,12 @@ struct FlowView: View {
                 // as the route-detail walk button).
                 Button(action: { flow.refreshDaily() }) {
                     if flow.refreshing {
-                        ProgressView()
+                        HStack(spacing: 4) {
+                            ProgressView()
+                            if let prog = flow.downloadProgress, !prog.text.isEmpty {
+                                Text(prog.text).font(.caption)
+                            }
+                        }
                     } else {
                         Image(systemName: "arrow.clockwise")
                             .font(.body.weight(.semibold))
@@ -1657,7 +1689,12 @@ struct BriefingView: View {
                 // Reuses the existing flow.refresh label — no new key.
                 Button(action: { briefing.refresh() }) {
                     if briefing.refreshing {
-                        ProgressView()
+                        HStack(spacing: 4) {
+                            ProgressView()
+                            if let prog = briefing.downloadProgress, !prog.text.isEmpty {
+                                Text(prog.text).font(.caption)
+                            }
+                        }
                     } else {
                         Image(systemName: "arrow.clockwise")
                             .font(.body.weight(.semibold))
@@ -2040,9 +2077,23 @@ enum ToolboxTool {
 /// removed (user 2026-12-03).
 struct ToolPageView: View {
     let tool: ToolboxTool
+    @StateObject private var coordinator = ToolWebCoordinator()
 
     var body: some View {
-        ToolWebView(url: tool.url)
+        ToolWebView(url: tool.url, coordinator: coordinator)
+            .overlay(alignment: .bottom) {
+                if let prog = coordinator.downloadProgress {
+                    HStack(spacing: 8) {
+                        ProgressView()
+                        Text(prog.text.isEmpty ? "下载中…" : "下载中… \(prog.text)")
+                            .font(.subheadline)
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                    .background(.ultraThinMaterial, in: Capsule())
+                    .padding(.bottom, 16)
+                }
+            }
             .navigationTitle(tool.title)
             .navigationBarTitleDisplayMode(.inline)
     }
@@ -2050,8 +2101,9 @@ struct ToolPageView: View {
 
 struct ToolWebView: UIViewRepresentable {
     let url: URL
+    let coordinator: ToolWebCoordinator
 
-    func makeCoordinator() -> ToolWebCoordinator { ToolWebCoordinator() }
+    func makeCoordinator() -> ToolWebCoordinator { coordinator }
     func makeUIView(context: Context) -> WKWebView {
         // 26H08 ViTool/RMP export fix: the bare WKWebView had no
         // delegates at all, so every export (另存为 CGoVi / 导出 PNG /
@@ -2090,7 +2142,9 @@ final class WeakScriptHandler: NSObject, WKScriptMessageHandler {
     }
 }
 
-final class ToolWebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate, WKScriptMessageHandler {
+final class ToolWebCoordinator: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate, WKScriptMessageHandler {
+    @Published var downloadProgress: DownloadProgressState? = nil
+    private var progressObservation: NSKeyValueObservation?
 
     /// Routes blob:/data: anchor exports to native code. Covers real
     /// clicks (capture listener) and programmatic clicks on detached
@@ -2160,10 +2214,21 @@ final class ToolWebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WK
 
     func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
         download.delegate = self
+        observeDownload(download)
     }
 
     func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) {
         download.delegate = self
+        observeDownload(download)
+    }
+
+    private func observeDownload(_ download: WKDownload) {
+        DispatchQueue.main.async { self.downloadProgress = DownloadProgressState() }
+        progressObservation = download.progress.observe(\.completedUnitCount, options: [.initial, .new]) { [weak self] prog, _ in
+            let state = DownloadProgressState(loaded: Int(prog.completedUnitCount),
+                                              total: prog.totalUnitCount > 0 ? Int(prog.totalUnitCount) : 0)
+            DispatchQueue.main.async { self?.downloadProgress = state }
+        }
     }
 
     // MARK: WKUIDelegate
@@ -2185,6 +2250,8 @@ final class ToolWebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WK
     }
 
     func downloadDidFinish(_ download: WKDownload) {
+        progressObservation = nil
+        DispatchQueue.main.async { self.downloadProgress = nil }
         if let dest = downloadDestinations.removeValue(forKey: ObjectIdentifier(download)) {
             presentShare(for: dest)
         }
@@ -2192,6 +2259,8 @@ final class ToolWebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WK
 
     func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
         downloadDestinations.removeValue(forKey: ObjectIdentifier(download))
+        progressObservation = nil
+        DispatchQueue.main.async { self.downloadProgress = nil }
     }
 
     // MARK: WKScriptMessageHandler (blob:/data: exports from JS)
@@ -2301,7 +2370,7 @@ struct ReservedView: View {
         // Reserved data covers Beijing + Shanghai + Shenyang (2026-12-08);
         // any other city sees just the notice.
         Group {
-            if store.city != "bj" && store.city != "sh" && store.city != "sy" {
+            if store.city != "bj" && store.city != "sh" && store.city != "sy" && store.city != "sz" {
                 List {
                     Text(store.t("rsv.bjOnly")).foregroundColor(.secondary)
                 }
@@ -2360,7 +2429,7 @@ struct ReservedView: View {
         }
         .navigationTitle(store.t("more.reserved"))
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { if store.city == "bj" || store.city == "sh" || store.city == "sy" { reserved.fetchChips(city: store.city, bridge: store.bridge) } }
+        .onAppear { if store.city == "bj" || store.city == "sh" || store.city == "sy" || store.city == "sz" { reserved.fetchChips(city: store.city, bridge: store.bridge) } }
     }
 }
 
@@ -2651,7 +2720,7 @@ struct AboutView: View {
             navRow(store.t("more.whatsnew.title"), route: .whatsNew)
             actionRow(store.t("more.about.feedback")) { store.openIssues() }
             actionRow(store.t("more.about.update"),
-                      value: store.updateChecking ? store.t("more.about.update.checking") : nil) {
+                      value: store.updateChecking ? store.t("more.about.update.checking") + ((store.updateDownloadProgress?.text.isEmpty == false) ? " " + (store.updateDownloadProgress?.text ?? "") : "") : nil) {
                 store.checkForUpdate()
             }
         }
@@ -2862,6 +2931,7 @@ struct WechatGroupQRView: View {
     @State private var image: UIImage?
     @State private var failed = false
     @State private var showShare = false
+    @State private var downloadProgress: DownloadProgressState? = nil
 
     private static let qrURLString =
         "https://cdn.jsdelivr.net/gh/Andy-transport/Subway-Tools@test/structure/web/wechat-group-qr.png"
@@ -2895,8 +2965,13 @@ struct WechatGroupQRView: View {
                     }
                     .frame(minHeight: 320)
                 } else {
-                    ProgressView()
-                        .frame(minHeight: 320)
+                    VStack(spacing: 10) {
+                        ProgressView()
+                        if let prog = downloadProgress, !prog.text.isEmpty {
+                            Text(prog.text).font(.subheadline).foregroundColor(.secondary)
+                        }
+                    }
+                    .frame(minHeight: 320)
                 }
                 Text(store.t("more.about.wechatGroup.hint"))
                     .font(.footnote)
@@ -2920,6 +2995,7 @@ struct WechatGroupQRView: View {
 
     private func load() {
         failed = false
+        downloadProgress = DownloadProgressState()
         // Cache-busting: jsDelivr edge cache + local cache both
         // bypassed so a weekly QR swap shows up on next open.
         let bust = Int(Date().timeIntervalSince1970)
@@ -2930,13 +3006,19 @@ struct WechatGroupQRView: View {
         var req = URLRequest(url: url)
         req.cachePolicy = .reloadIgnoringLocalCacheData
         req.timeoutInterval = 20
-        URLSession.shared.dataTask(with: req) { data, response, _ in
+        Task {
+            let fetched = try? await ProgressDownloader.data(for: req) { prog in
+                DispatchQueue.main.async { downloadProgress = prog }
+            }
+            let data = fetched?.0
+            let response = fetched?.1
             let ok = (response as? HTTPURLResponse).map { (200..<300).contains($0.statusCode) } ?? false
             let img = (ok ? data : nil).flatMap { UIImage(data: $0) }
             DispatchQueue.main.async {
+                downloadProgress = nil
                 if let img { image = img } else { failed = true }
             }
-        }.resume()
+        }
     }
 }
 
@@ -3025,7 +3107,8 @@ private struct FlowLongActivityView: UIViewControllerRepresentable {
 /// alternate jsDelivr hosts and GitHub raw (all timestamped)
 /// before falling back to the main host.
 private func fetchBranchJSON<T: Decodable>(_ type: T.Type, path: String,
-                                           forceRefresh: Bool) async -> T? {
+                                           forceRefresh: Bool,
+                                           progress: @escaping (DownloadProgressState) -> Void = { _ in }) async -> T? {
     let repoPath = "Andy-transport/Subway-Tools"
     let stamp = Int(Date().timeIntervalSince1970 * 1000)
     let urls: [String]
@@ -3045,7 +3128,7 @@ private func fetchBranchJSON<T: Decodable>(_ type: T.Type, path: String,
         req.cachePolicy = .reloadIgnoringLocalAndRemoteCacheData
         req.timeoutInterval = 8
         req.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
-        guard let (data, response) = try? await URLSession.shared.data(for: req),
+        guard let (data, response) = try? await ProgressDownloader.data(for: req, progress: progress),
               (response as? HTTPURLResponse)?.statusCode == 200,
               let decoded = try? JSONDecoder().decode(T.self, from: data) else {
             continue
@@ -3080,6 +3163,7 @@ struct NoticeView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var alerts: [NoticeAlertItem] = []
     @State private var loaded = false
+    @State private var downloadProgress: DownloadProgressState? = nil
 
     private var visible: [NoticeAlertItem] {
         let today = Self.todayString()
@@ -3096,19 +3180,22 @@ struct NoticeView: View {
     }
 
     func load(forceRefresh: Bool = false) async {
+        downloadProgress = DownloadProgressState()
         if let decoded = await fetchBranchJSON([NoticeAlertItem].self,
                                                path: "web/service-alerts.json",
-                                               forceRefresh: forceRefresh),
+                                               forceRefresh: forceRefresh,
+                                               progress: { prog in DispatchQueue.main.async { downloadProgress = prog } }),
            decoded != alerts {
             alerts = decoded
         }
         loaded = true
+        downloadProgress = nil
     }
 
     var body: some View {
         List {
             if visible.isEmpty {
-                Text(store.t(loaded ? "notice.empty" : "map.downloadingShort"))
+                Text(store.t(loaded ? "notice.empty" : "map.downloadingShort") + (!loaded && (downloadProgress?.text.isEmpty == false) ? " " + (downloadProgress?.text ?? "") : ""))
                     .foregroundColor(.secondary)
             }
             ForEach(visible) { a in
@@ -3163,15 +3250,19 @@ struct FareTipView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var fares: [String: String] = [:]
     @State private var loaded = false
+    @State private var downloadProgress: DownloadProgressState? = nil
 
     func load(forceRefresh: Bool = false) async {
+        downloadProgress = DownloadProgressState()
         if let decoded = await fetchBranchJSON([String: String].self,
                                                path: "web/fare-info.json",
-                                               forceRefresh: forceRefresh),
+                                               forceRefresh: forceRefresh,
+                                               progress: { prog in DispatchQueue.main.async { downloadProgress = prog } }),
            decoded != fares {
             fares = decoded
         }
         loaded = true
+        downloadProgress = nil
     }
 
     var body: some View {
@@ -3180,7 +3271,7 @@ struct FareTipView: View {
                 if let text = fares[store.city] {
                     Text(text).font(.body)
                 } else {
-                    Text(store.t(loaded ? "faretip.empty" : "map.downloadingShort"))
+                    Text(store.t(loaded ? "faretip.empty" : "map.downloadingShort") + (!loaded && (downloadProgress?.text.isEmpty == false) ? " " + (downloadProgress?.text ?? "") : ""))
                         .foregroundColor(.secondary)
                 }
             }
