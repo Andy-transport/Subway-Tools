@@ -140,6 +140,14 @@ extension MapViewController: RealMapBridge {
         refreshTripCancelButton()
     }
 
+    var realMapTripActive: Bool { transferStore?.tripActive == true }
+
+    /// Real-map 取消 during a trip = 退出行程: same path as
+    /// the route-detail exit button, ends the Live Activity.
+    func realMapEndTrip() {
+        transferStore?.exitPageTrip()
+    }
+
     func realMapSetEndpoint(isFrom: Bool, stationName: String) {
         let which = isFrom ? "from" : "to"
         let js = "(function(){var a=window.metroApp;if(!a)return;"

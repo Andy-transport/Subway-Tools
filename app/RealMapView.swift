@@ -129,6 +129,12 @@ protocol RealMapBridge: AnyObject {
     /// its trip-cancel button against the map's own top-right
     /// 取消 button (user 2026-12-06: 「按钮重复了」).
     func realMapRouteDidChange()
+    /// A trip is running (its route is the traced one) and
+    /// ending it — the map's 取消 button must end the trip
+    /// (and its Live Activity / 灵动岛), not just hide the
+    /// trace (user 2026-12-08: 退出行程，取消灵动岛).
+    var realMapTripActive: Bool { get }
+    func realMapEndTrip()
 }
 
 final class RealMapStore: ObservableObject {
@@ -153,13 +159,22 @@ final class RealMapStore: ObservableObject {
     /// The route the user cancelled on this map (top-right
     /// 取消 button, user 2026-12-05): syncRoute keeps that
     /// exact route hidden until the shell's route changes —
-    /// a newly planned route shows again. Display-only: the
-    /// trip / selected route itself is untouched (the shell's
-    /// trip cancel button ends a trip).
+    /// a newly planned route shows again. Display-only for a
+    /// merely selected route; while a trip is running the
+    /// same button ends the trip instead (user 2026-12-08:
+    /// 退出行程，取消灵动岛) — the shell's own trip-cancel
+    /// button is hidden on this page, so this was the one
+    /// 取消 that left the Live Activity up.
     private var dismissedRoute: RouteOption?
 
     func cancelRoute() {
         guard let r = route else { return }
+        if bridge?.realMapTripActive == true {
+            bridge?.realMapEndTrip()
+            route = nil
+            routeVersion += 1
+            return
+        }
         dismissedRoute = r
         route = nil
         routeVersion += 1

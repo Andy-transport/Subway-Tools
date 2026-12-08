@@ -74,32 +74,6 @@ enum LineStationsViewMode: String {
     case diagram
 }
 
-/// Scroll-offset plumbing for the line-stations page's
-/// collapsing header (user 2026-12-04: 向上滑动顶栏都向上
-/// 推动，展示完整通长）: the page's ScrollViews (station
-/// list, vertical diagram, ring diagram) report their
-/// content's minY in this named space; the header block
-/// (badge row + 列表/通长 + direction pickers) shrinks
-/// 1:1 with the scroll so the diagram gets the full
-/// height, and grows back at the top.
-enum LineStationsScrollSpace {
-    static let name = "lineStationsScroll"
-}
-
-struct LineStationsScrollOffsetKey: PreferenceKey {
-    static var defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-        value = nextValue()
-    }
-}
-
-struct LineStationsHeaderHeightKey: PreferenceKey {
-    static var defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-        value = nextValue()
-    }
-}
-
 final class StationsSearchStore: ObservableObject {
     weak var bridge: StationsSearchBridge?
 
@@ -380,16 +354,6 @@ struct StationsSearchHomeView: View {
     /// English on the line-stations page.
     @State private var lineQuery = ""
     @FocusState private var lineSearchFocused: Bool
-    /// Line-stations header collapse (user 2026-12-04):
-    /// natural header height (measured) and the page
-    /// scroll offset driving the 1:1 shrink.
-    @State private var lineHeaderHeight: CGFloat = 0
-    @State private var lineScrollOffset: CGFloat = 0
-
-    private var lineHeaderCollapse: CGFloat {
-        min(max(lineScrollOffset, 0), lineHeaderHeight)
-    }
-
     private var pageBackground: Color {
         colorScheme == .dark ? .black : .white
     }
@@ -556,28 +520,24 @@ struct StationsSearchHomeView: View {
         let lineSearching = !lineQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         let shownStations = lineFilteredStations(stations)
         // Direction picker data (diagram mode only; the picker
-        // moved here from LineDiagramContentView 2026-12-04 so
-        // it collapses with the rest of the header).
+        // lives in the page header above the diagram).
         let diagramLine = lineDiagramStore.dataReady
             ? lineDiagramStore.lines.first(where: { $0.key == lineKey })
             : nil
-        return VStack(spacing: 0) {
-            // Collapsing header (user 2026-12-04: 向上滑动这个
-            // 地方都向上推动，向上滑动展示完整通长）: badge row
-            // + 列表/通长 + direction pickers shrink 1:1 with
-            // the scroll (bottom-aligned in a shrinking frame,
-            // so the block reads as pushed up), giving the
-            // diagram/list the full height; scrolling back to
-            // the top brings it back. The navy banner is
-            // part of this block since 2026-12-06 (it used
-            // to stay pinned inside LineDiagramContentView).
-            // Since 2026-12-05 the back button + title are
-            // part of this block too (user: 往上滑动的时候应该
-            // 是这个地方往上滑 — the whole top area, back and
-            // title included, slides up), so the system nav
-            // bar is hidden on this page and the row below
-            // replaces it; an edge-swipe fallback on the page
-            // keeps swipe-back working.
+        // Whole-page scroll (user 2026-12-08: 下面通长整体
+        // 往上面滑 + 上面的菜单栏也一起划上去，整页滚动 +
+        // 能显示整体通长）: ONE ScrollView owns the menu
+        // block (back/title, search, line info, 列表/通长，
+        // direction, banner) AND the fully-expanded list /
+        // diagram below it — no inner scroll window and no
+        // collapsing-header trick, so swiping up slides the
+        // whole page and the entire diagram scrolls through.
+        return ScrollView {
+          VStack(spacing: 0) {
+            // Menu header: back/title, search, badge row,
+            // 列表/通长 + direction pickers and the navy
+            // banner — all inside the page ScrollView, so
+            // they slide up together with the diagram.
             VStack(spacing: 0) {
                 ZStack {
                     Text(info.map { e.lineName($0.name, $0.key) } ?? "")
@@ -619,9 +579,9 @@ struct StationsSearchHomeView: View {
                 // the back/title row (user 2026-12-06:
                 // 搜索框放到最上面 — below the banner it sat
                 // directly above the ring diagram and
-                // crowded its top arc labels); it stays
-                // inside the collapsing block, so it slides
-                // up with the rest of the header on scroll.
+                // crowded its top arc labels); it is inside
+                // the page ScrollView, so it slides up with
+                // the rest of the menu on scroll.
                 HStack(spacing: 6) {
                     Image(systemName: "magnifyingglass")
                         .foregroundColor(.secondary)
@@ -689,29 +649,14 @@ struct StationsSearchHomeView: View {
                     // banner; supersedes the 2026-12-05
                     // hug-the-banner 2pt).
                     .padding(.bottom, 8)
-                    // Navy banner inside the collapsing block
-                    // (user 2026-12-06: 为什么不能整条通长往
-                    // 上滑 — the banner was pinned inside
-                    // LineDiagramContentView, so the top never
-                    // fully cleared; now the whole block,
-                    // banner included, slides up 1:1 with the
-                    // scroll and the diagram fills the screen).
+                    // Navy banner in the menu block, inside
+                    // the same page ScrollView as the diagram.
                     diagramBanner(engine: e, line: dline)
                 }
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .overlay(GeometryReader { geo in
-                Color.clear.preference(key: LineStationsHeaderHeightKey.self,
-                                       value: geo.size.height)
-            }.allowsHitTesting(false))
-            .frame(height: lineHeaderHeight > 0
-                   ? max(lineHeaderHeight - lineHeaderCollapse, 0) : nil,
-                   alignment: .bottom)
-            .clipped()
             if store.lineViewMode == .diagram && !lineSearching {
                 LineDiagramContentView(lineKey: lineKey)
             } else {
-                ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
                         ForEach(shownStations, id: \.n) { st in
                             stationRow(engine: e, st: st, lineKey: lineKey)
@@ -725,19 +670,13 @@ struct StationsSearchHomeView: View {
                         }
                     }
                     .padding(.bottom, 24)
-                    .overlay(GeometryReader { geo in
-                        Color.clear.preference(
-                            key: LineStationsScrollOffsetKey.self,
-                            value: geo.frame(in: .named(LineStationsScrollSpace.name)).minY)
-                    }.allowsHitTesting(false))
-                }
-                .coordinateSpace(name: LineStationsScrollSpace.name)
-                .scrollDismissesKeyboard(.interactively)
             }
+          }
         }
+        .scrollDismissesKeyboard(.interactively)
         .background(pageBackground)
-        // Back button + title live in the collapsing header
-        // (user 2026-12-05), so the system nav bar is hidden
+        // Back button + title live in the scrolling menu
+        // header, so the system nav bar is hidden
         // on this page. The edge-swipe fallback below keeps
         // swipe-back working even if hiding the bar disables
         // the system interactive pop gesture; if both fire,
@@ -751,22 +690,10 @@ struct StationsSearchHomeView: View {
                         store.backToLines()
                     }
                 })
-        .onPreferenceChange(LineStationsScrollOffsetKey.self) { minY in
-            let offset = -minY
-            if abs(offset - lineScrollOffset) >= 1 {
-                lineScrollOffset = offset
-            }
-        }
-        .onPreferenceChange(LineStationsHeaderHeightKey.self) { h in
-            if h > 0, abs(h - lineHeaderHeight) >= 0.5 {
-                lineHeaderHeight = h
-            }
-        }
     }
 
-    /// Navy banner （开往X → / To X), moved here from
-    /// LineDiagramContentView (2026-12-06) so it sits inside
-    /// the collapsing header block and slides up with it.
+    /// Navy banner （开往X → / To X), in the menu block
+    /// above the diagram, inside the page ScrollView.
     private func diagramBanner(engine e: TransferEngine,
                                line: TransferEngine.TtLineInfo) -> some View {
         let dest = lineDiagramStore.destination(line)
@@ -1081,7 +1008,7 @@ struct StationsStationDetailView: View {
 
     @ViewBuilder
     private var reservedSection: some View {
-        if store.city == "bj" || store.city == "sh" || store.city == "sy" {
+        if store.city == "bj" || store.city == "sh" || store.city == "sy" || store.city == "sz" {
             let entries = ReservedStore.seedEntries.filter { ($0.city ?? "bj") == store.city && $0.station == station }
             if !entries.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {

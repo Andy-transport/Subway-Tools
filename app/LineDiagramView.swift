@@ -193,19 +193,17 @@ struct LineDiagramContentView: View {
         let line = store.lines.first(where: { $0.key == lineKey })
         return Group {
             if let line = line, store.dataReady {
-                // The direction picker lives in the Search
-                // page's collapsing header since 2026-12-04
-                // (user: 顶栏随滚动收起）; the navy banner
-                // moved into that same collapsing block on
-                // 2026-12-06 (user: 为什么不能整条通长往上
-                // 滑 — pinned here, it never cleared).
+                // The direction picker and navy banner live
+                // in the Search page's menu block; since
+                // 2026-12-08 the whole page (menu + fully
+                // expanded diagram) is ONE ScrollView there,
+                // so this view renders at full height with
+                // no scroll view of its own.
                 diagram(line)
             } else {
-                VStack {
-                    Spacer()
-                    ProgressView()
-                    Spacer()
-                }
+                ProgressView()
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 200)
             }
         }
         .background(colorScheme == .dark ? Color.black : Color.white)
@@ -234,61 +232,22 @@ struct LineDiagramContentView: View {
         // signage layout read as the opposite direction's
         // station order). Start scrolled to the origin.
         let display = store.travelStations(line)
-        return ScrollViewReader { proxy in
-            ScrollView {
-                LazyVStack(spacing: 0) {
-                    ForEach(Array(display.enumerated()), id: \.offset) { idx, name in
-                        stationRow(line: line, name: name,
-                                   isDestination: idx == display.count - 1,
-                                   isOrigin: idx == 0)
-                            .id(name)
-                    }
-                }
-                // First station hugs the banner (user
-                // 2026-12-05: 内容整体上移，顶部空太多);
-                // generous bottom room so the last
-                // station clears the home indicator and
-                // is never flush with the screen edge
-                // (user 2026-12-06: 滑动时通长没有完整
-                // 显示 — the end must scroll fully into
-                // view with space to spare).
-                .padding(.top, 2)
-                .padding(.bottom, 32)
-                // Scroll-offset reporter: full-height overlay
-                // directly on the LazyVStack — byte-for-byte
-                // the list mode's structure in
-                // StationsSearchView (the proven one). The
-                // 2026-12-06 first fix put this overlay on a
-                // VStack wrapping the LazyVStack; on device
-                // (26A23) the header still never collapsed
-                // on the vertical diagram, so the wrapper is
-                // gone and the reporter now sits exactly
-                // where the list mode's does. (Before that,
-                // a 1pt reporter at the content top scrolled
-                // off screen and its frame froze near 0.)
-                .overlay(GeometryReader { g in
-                    Color.clear.preference(
-                        key: LineStationsScrollOffsetKey.self,
-                        value: g.frame(in: .named(LineStationsScrollSpace.name)).minY)
-                }.allowsHitTesting(false))
-            }
-            .coordinateSpace(name: LineStationsScrollSpace.name)
-            .onAppear {
-                if let origin = display.first {
-                    proxy.scrollTo(origin, anchor: .top)
-                }
-            }
-            .onChange(of: store.lineKey) { _ in
-                if let origin = display.first {
-                    proxy.scrollTo(origin, anchor: .top)
-                }
-            }
-            .onChange(of: store.reversed) { _ in
-                if let origin = display.first {
-                    proxy.scrollTo(origin, anchor: .top)
-                }
+        return LazyVStack(spacing: 0) {
+            ForEach(Array(display.enumerated()), id: \.offset) { idx, name in
+                stationRow(line: line, name: name,
+                           isDestination: idx == display.count - 1,
+                           isOrigin: idx == 0)
+                    .id(name)
             }
         }
+        // First station hugs the banner; generous bottom
+        // room so the last station clears the home
+        // indicator at the end of the page scroll. No
+        // inner ScrollView (user 2026-12-08: 整页滚动，
+        // 能显示整体通长） — the Search page's single
+        // ScrollView scrolls menu + whole diagram.
+        .padding(.top, 2)
+        .padding(.bottom, 32)
     }
 
     // MARK: Ring diagram (loop lines, user 2026-12-02)
@@ -559,6 +518,21 @@ struct LineDiagramContentView: View {
         // aspect, corner radius ~width/4. Every other
         // loop line keeps the capsule.
         let roundedRect = store.city == "bj" && line.key == "2"
+        // Full-height canvas inside the page ScrollView
+        // (user 2026-12-08: 整页滚动）: GeometryReader gets
+        // no height proposal there, so pin an explicit
+        // height estimated at a narrow 280pt width (the
+        // needed ring height only shrinks as width grows,
+        // so wider screens just stretch the capsule a
+        // little — the whole ring always fits, nothing
+        // clipped in a small inner window).
+        let estRingW: CGFloat = 280 * (roundedRect ? 0.54 : 0.46)
+        let estCorner = estRingW * 0.25
+        let estNeededRingH = roundedRect
+            ? max((CGFloat(n) * minArc - 2 * estRingW + 8 * estCorner - 2 * .pi * estCorner) / 2,
+                  2 * estCorner + 40)
+            : max((CGFloat(n) * minArc - .pi * estRingW) / 2, 40) + estRingW
+        let estCanvasH = estNeededRingH + reserve * 2 + 16
         return GeometryReader { geo in
             let ringW = geo.size.width * (roundedRect ? 0.54 : 0.46)
             let cornerRadius = ringW * 0.25
@@ -566,13 +540,13 @@ struct LineDiagramContentView: View {
             // perimeter must give every station `minArc`
             // of arc (capsule: 2·straight + π·width;
             // rounded rect: 2·(width+height) − 8r + 2πr).
-            // Small rings still fill the viewport; big
-            // ones grow past it and the canvas scrolls.
+            // The canvas is the ring's full height; the
+            // page ScrollView scrolls through all of it.
             let neededRingH = roundedRect
                 ? max((CGFloat(n) * minArc - 2 * ringW + 8 * cornerRadius - 2 * .pi * cornerRadius) / 2,
                       2 * cornerRadius + 40)
                 : max((CGFloat(n) * minArc - .pi * ringW) / 2, 40) + ringW
-            let canvasH = max(geo.size.height, neededRingH + reserve * 2)
+            let canvasH = max(geo.size.height - 16, neededRingH + reserve * 2)
             // The capsule stretches to fill the canvas;
             // the rounded rect keeps its computed height
             // (centred) so its wider aspect survives tall
@@ -604,22 +578,7 @@ struct LineDiagramContentView: View {
                                          fontSize: fontSize, subSize: subSize, trSize: trSize,
                                          maxBlockH: maxBlockH, dotSize: dotSize,
                                          canvas: CGSize(width: geo.size.width, height: canvasH))
-            ScrollView {
                 ZStack {
-                    // Scroll-offset reporter as a real content
-                    // view filling the canvas (not in
-                    // .background): on this static canvas a
-                    // background GeometryReader does not
-                    // reliably re-report while scrolling, so
-                    // the header never collapsed on the ring
-                    // page (user 2026-12-04). Its minY in the
-                    // scroll space is -offset on every scroll.
-                    GeometryReader { g in
-                        Color.clear.preference(
-                            key: LineStationsScrollOffsetKey.self,
-                            value: g.frame(in: .named(LineStationsScrollSpace.name)).minY)
-                    }
-                    .allowsHitTesting(false)
                     Group {
                         if roundedRect {
                             RoundedRectangle(cornerRadius: cornerRadius)
@@ -698,9 +657,8 @@ struct LineDiagramContentView: View {
                 // 通长滑动显示不全 — same end-clearance
                 // rule as the vertical diagram).
                 .padding(.bottom, 16)
-            }
-            .coordinateSpace(name: LineStationsScrollSpace.name)
         }
+        .frame(height: estCanvasH)
     }
 
     /// Label boxes for the ring: centres, widths and block

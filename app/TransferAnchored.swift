@@ -214,9 +214,35 @@ extension TransferEngine {
                 short = weekend ? ft.shortWeekday : ft.shortWeekend
                 term = weekend ? ft.terminusWeekday : ft.terminusWeekend
             }
-            if !raw.isEmpty {
+            // Harvest sanity check: some bj-full lists are
+            // truncated/shifted (e.g. 北太平庄 12号线 weekday
+            // runs 03:11–18:02 against an official
+            // 05:29–23:02). The 03:11 entry then rolled to
+            // next-day 03:11 and produced a 319-minute route.
+            // A usable full list must cover the official
+            // first/last window (short workings may sit a
+            // little outside it); otherwise fall through to
+            // the estimated headway grid instead of anchoring
+            // to corrupt minutes.
+            var usableRaw = raw
+            if let f0 = toMin(d.first), let l0 = toMin(d.last) {
+                let f = svc(f0)
+                var l = svc(l0)
+                if l < f { l += 1440 }
+                usableRaw = raw.filter {
+                    let s = svc($0)
+                    return s >= f - 90 && s <= l + 90
+                }
+                let svcMins = usableRaw.map(svc)
+                if svcMins.isEmpty
+                    || (svcMins.min() ?? Int.max) > f + 60
+                    || (svcMins.max() ?? Int.min) < l - 60 {
+                    usableRaw = []
+                }
+            }
+            if !usableRaw.isEmpty {
                 var byMin: [Int: DepCandidate] = [:]
-                for m in raw {
+                for m in usableRaw {
                     let s = svc(m)
                     byMin[s] = DepCandidate(min: s, terminus: term[m],
                                             isShort: short.contains(m))

@@ -674,7 +674,7 @@ extension TransferEngine {
     /// routes table (web flowLineChip); unknown lines fall back to
     /// the web's grey chip. 八通线 borrows Line 1's chip.
     func reservedChips(for entry: ReservedEntry) -> [LineBadgeInfo] {
-        if entry.lines == "规划层面的预留废弃" { return [] }
+        if entry.lines == "规划层面的预留废弃" || entry.lines == "规划层面已取消的预留/设站" { return [] }
         let parts = (entry.lines ?? "")
             .split(whereSeparator: { $0 == "/" || $0 == "-" })
             .map { $0.trimmingCharacters(in: .whitespaces) }
