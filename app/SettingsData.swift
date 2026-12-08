@@ -148,6 +148,9 @@ enum SettingsData {
     struct ReleaseNote { let version: String; let date: String; let lines: [[String]] }
     /// Test-line release notes, verbatim from web/template.html (26H train).
     static let releaseNotes: [ReleaseNote] = [
+        ReleaseNote(version: "1.0.0 (26A35)", date: "2026-12-08", lines: [
+            ["输入提示气泡改液态玻璃：乘车页输入提示改成液态玻璃胶囊，不再凸出来盖住搜索和取消按钮，文案改为「输入车站、首字母」", "輸入提示氣泡改液態玻璃：乘車頁輸入提示改成液態玻璃膠囊，不再凸出來蓋住搜尋和取消按鈕，文案改為「輸入車站、首字母」", "Input hint becomes Liquid Glass: the hint on the Ride page is now a Liquid Glass capsule that no longer sticks out over the Search and Cancel buttons, and reads \"Type a station or initials\""],
+        ]),
         ReleaseNote(version: "1.0.0 (26A34)", date: "2026-12-08", lines: [
             ["新增四种语言：界面新增西班牙语（墨西哥）、日语、德语、巴西葡萄牙语，可在设置里切换，也可跟随系统", "新增四種語言：介面新增西班牙語（墨西哥）、日語、德語、巴西葡萄牙語，可在設定裡切換，也可跟隨系統", "Four new languages: Spanish (Mexico), Japanese, German and Brazilian Portuguese are now available in Settings, or follow the system language"],
             ["新增五座城市：澳门、台中、桃园、台北、高雄接入，共52个城市", "新增五座城市：澳門、台中、桃園、台北、高雄接入，共52個城市", "Five new cities: Macau, Taichung, Taoyuan, Taipei and Kaohsiung join the app — 52 cities in total"],
