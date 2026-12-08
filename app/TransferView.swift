@@ -371,7 +371,10 @@ final class TransferStore: ObservableObject {
     /// Cancel button next to Search (user 2026-12-05): clear both
     /// endpoints and any picked route results, back to the
     /// untouched state. routeResult=nil also clears the line-map
-    /// selected-route marking via its didSet.
+    /// selected-route marking via its didSet. Also clears the
+    /// nearby/smart-display block (user 2026-12-08: tapping
+    /// 取消 dismisses the 智能显示 / 1.5 公里内暂无车站 card
+    /// from the earlier nearby search).
     func clearInputsAndResults() {
         viaStations = []
         fromStation = nil; toStation = nil
@@ -379,6 +382,11 @@ final class TransferStore: ObservableObject {
         fromLineKey = nil; toLineKey = nil
         endTripIfRouteInvalidated()
         routeResult = nil; routeResultIdx = -1; routeList = []; routeError = ""
+        nearbyList = []; smartList = []; nearbyMsg = ""; nearbyNote = ""
+        nearbyLoading = false; userLat = nil; userLng = nil
+        // Same clear on the hidden web panel so its smart card
+        // cannot resurface from stale state.
+        bridge?.transferEvaluateJS("window.metroApp && (window.metroApp.smartList = [], window.metroApp.nearbyList = [], window.metroApp.nearbyMsg = '', window.metroApp.nearbyNote = '', window.metroApp.nearbyLoading = false, window.metroApp.userLat = null, window.metroApp.userLng = null)", completion: nil)
         suggestFor = nil
         pushEndpointsToWeb()
     }
@@ -1536,13 +1544,6 @@ struct TransferHomeView: View {
                 }
                 searchButton
                 actionsRow
-                meetingEntryRow
-                    // Meeting destination on its own entry
-                    // view (same one-per-source-view rule as
-                    // the city picker above).
-                    .navigationDestination(isPresented: $store.meetingOpen) {
-                        MeetingPointView()
-                    }
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
@@ -1574,7 +1575,7 @@ struct TransferHomeView: View {
             RouteDetailView()
         }
         // The city-picker and meeting destinations live on
-        // their own entry views (header / meetingEntryRow),
+        // their own entry views (header / actions-row button),
         // NOT stacked here: SwiftUI honours only one
         // isPresented destination per source view, so with
         // all three on this root VStack only detailOpen (the
@@ -1985,17 +1986,24 @@ struct TransferHomeView: View {
         return lum > 0.35 ? .black : .white
     }
 
-    // 一卡通 / 附近车站 / Apple Pay row (web .tr-actions).
+    // 一卡通 / 附近车站 / Apple Pay / 集结点 row (web
+    // .tr-actions; user 2026-12-08 "把集结点放到Apple Pay
+    // 旁边"): four equal glass capsules in one row, the old
+    // full-width 集结点 row below is gone. Labels use
+    // .subheadline + minimumScaleFactor so four buttons fit
+    // without overflow (long transit-app names / "Meeting
+    // Point" shrink instead of truncating).
     private var actionsRow: some View {
         HStack(spacing: 8) {
             Button {
                 store.bridge?.transferOpenTransitApp()
             } label: {
-                HStack(spacing: 6) {
+                HStack(spacing: 4) {
                     TransitAppIcon(city: store.city, size: 18)
                     Text(settings.t("transit." + store.city))
+                        .font(.subheadline)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .minimumScaleFactor(0.6)
                 }
                 .frame(maxWidth: .infinity)
                 .frame(height: 36)
@@ -2004,12 +2012,13 @@ struct TransferHomeView: View {
             Button {
                 store.requestNearby()
             } label: {
-                HStack(spacing: 6) {
+                HStack(spacing: 4) {
                     Image(systemName: "mappin.and.ellipse")
-                        .font(.system(size: 13))
+                        .font(.system(size: 12))
                     Text(store.t("tr.nearby"))
+                        .font(.subheadline)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .minimumScaleFactor(0.6)
                     if store.nearbyLoading {
                         Text(store.t("tr.nearby.locating"))
                             .font(.caption)
@@ -2023,32 +2032,36 @@ struct TransferHomeView: View {
                 store.bridge?.transferOpenExternal(url: "wallet://", fallback: nil)
             } label: {
                 Text(store.t("tr.applepay"))
+                    .font(.subheadline)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.6)
                     .frame(maxWidth: .infinity)
                     .frame(height: 36)
             }
             .modifier(TransferActionButtonStyle(clearGlass: true))
-        }
-    }
-
-    // 集结点 entry (user 2026-12-06): second actions row, same
-    // glass capsule treatment as the 一卡通/附近/Apple Pay row.
-    private var meetingEntryRow: some View {
-        Button {
-            store.meetingOpen = true
-        } label: {
-            HStack(spacing: 6) {
-                Image(systemName: "person.2.fill")
-                    .font(.system(size: 13))
-                Text(store.t("meet.title"))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+            // 集结点 entry (user 2026-12-06), now beside
+            // Apple Pay. Meeting destination stays on this
+            // button's own view (same one-per-source-view
+            // rule as the city picker above).
+            Button {
+                store.meetingOpen = true
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "person.2.fill")
+                        .font(.system(size: 12))
+                    Text(store.t("meet.title"))
+                        .font(.subheadline)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                }
+                .frame(maxWidth: .infinity)
+                .frame(height: 36)
             }
-            .frame(maxWidth: .infinity)
-            .frame(height: 36)
+            .modifier(TransferActionButtonStyle(clearGlass: true))
+            .navigationDestination(isPresented: $store.meetingOpen) {
+                MeetingPointView()
+            }
         }
-        .modifier(TransferActionButtonStyle(clearGlass: true))
     }
 
     // Scroll content (web .tr-scroll).

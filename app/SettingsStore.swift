@@ -513,7 +513,7 @@ final class SettingsStore: ObservableObject {
     }
 
     func setLanguage(_ key: String) {
-        guard ["system", "zh-Hans", "zh-Hant", "en"].contains(key) else { return }
+        guard SettingsLanguage(rawValue: key) != nil else { return }
         langPref = key
         bridge?.settingsApplyLanguage(key) // web setLang() -> langChanged -> native persists
     }
