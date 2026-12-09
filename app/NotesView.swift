@@ -70,6 +70,8 @@ final class NotesStore: ObservableObject {
     @Published var dataReady = false
     @Published var dataVersion = 0
     private var loadGeneration = 0
+    /// 建设图检索 state the loaded engine was built with.
+    private var planActive = false
 
     @Published var city: String = "bj"
     @Published var accentColor: UIColor = .systemBlue
@@ -255,6 +257,10 @@ final class NotesStore: ObservableObject {
         let c = bridge.notesCurrentCity
         if c != city || engine == nil {
             cityDidChange(c)
+        } else if BjPlanData.isActive(city: c) != planActive {
+            // Plan-mode toggle only: swap the engine data,
+            // keep the editor text / chains untouched.
+            loadCity(c)
         } else {
             syncEngineLang()
         }
@@ -287,7 +293,10 @@ final class NotesStore: ObservableObject {
             guard let self = self, gen == self.loadGeneration else { return }
             if let data = data {
                 let lang = self.bridge?.notesSettingsStore?.effectiveLanguage ?? .zhHans
-                self.engine = TransferEngine(data: data, lang: lang)
+                self.planActive = BjPlanData.isActive(city: c)
+                self.engine = TransferEngine(
+                    data: self.planActive ? BjPlanData.augmented(data) : data,
+                    lang: lang)
                 self.dataReady = true
                 self.dataVersion += 1
             } else {
@@ -401,7 +410,7 @@ final class NotesStore: ObservableObject {
         let codes: [String: String] = [
             "xj": "西郊线", "yz": "亦庄线", "yzt1": "亦庄T1线",
             "cp": "昌平线", "fs": "房山线", "dae": "大兴机场线",
-            "cae": "首都机场线", "yf": "燕房线",
+            "cae": "首都机场线", "yf": "燕房线", "jx": "京雄快线",
         ]
         if let target = codes[t.lowercased()] {
             for key in e.data.lineOrder {

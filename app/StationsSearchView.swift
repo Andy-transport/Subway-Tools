@@ -81,6 +81,9 @@ final class StationsSearchStore: ObservableObject {
     @Published var dataReady = false
     @Published var dataVersion = 0
     private var loadGeneration = 0
+    /// 建设图检索 state the loaded engine was built with;
+    /// toggling the plan map / 通用 switch reloads.
+    private var planActive = false
 
     @Published var city: String = "bj"
     @Published var query: String = "" {
@@ -128,7 +131,7 @@ final class StationsSearchStore: ObservableObject {
     func syncFromShell() {
         guard let bridge = bridge else { return }
         let c = bridge.stationsCurrentCity
-        if c != city || engine == nil {
+        if c != city || engine == nil || BjPlanData.isActive(city: c) != planActive {
             cityDidChange(c)
         } else {
             syncEngineLang()
@@ -165,7 +168,10 @@ final class StationsSearchStore: ObservableObject {
             guard let self = self, gen == self.loadGeneration else { return }
             if let data = data {
                 let lang = self.bridge?.stationsSettingsStore?.effectiveLanguage ?? .zhHans
-                self.engine = TransferEngine(data: data, lang: lang)
+                self.planActive = BjPlanData.isActive(city: c)
+                self.engine = TransferEngine(
+                    data: self.planActive ? BjPlanData.augmented(data) : data,
+                    lang: lang)
                 self.dataReady = true
                 self.dataVersion += 1
                 if let q = self.pendingQuery {

@@ -54,6 +54,22 @@ extension TransferEngine {
 
     func routeFare(_ r: RouteOption) -> Int? {
         if r.segments.isEmpty { return nil }
+        // 建设图 lines (plan-mode search/notes only): 京雄快线
+        // uses the user's published interval matrix (ordinary
+        // seat, 0.79元/人公里） when the whole ride is on it;
+        // mixed rides and 22号线 have no verified distance
+        // table here, so no fare is shown rather than a
+        // mixed-coordinate estimate.
+        let planSegs = r.segments.filter { !$0.virtual }
+        if planSegs.contains(where: { data.lines[$0.line]?.name == "京雄快线" }) {
+            guard planSegs.allSatisfy({ data.lines[$0.line]?.name == "京雄快线" }),
+                  let from = planSegs.first?.from, let to = planSegs.last?.to
+            else { return nil }
+            return BjPlanData.jingxiongFare(from: from, to: to)
+        }
+        if planSegs.contains(where: { data.lines[$0.line]?.name == "22号线" }) {
+            return nil
+        }
 
         switch city {
         case "hk":

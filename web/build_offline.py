@@ -186,6 +186,9 @@ bj_line_stations = (BASE / "beijing" / "stations-line.json").read_text(encoding=
 assert "</script" not in bj_line_stations, "bj line stations json must not contain </script"
 html = sub_once(r'/\*__BJ_LINE_MAP__\*/""', lambda _: '""', html, "bj line map svg (26E126 J: on-demand, no longer bundled)")
 html = sub_once(r'/\*__BJ_LINE_STATIONS__\*/\[\]', lambda _: bj_line_stations, html, "bj line stations json")
+bj_plan_stations = (BASE / "beijing" / "stations-plan.json").read_text(encoding="utf-8")
+assert "</script" not in bj_plan_stations
+html = sub_once(r'/\*__BJ_PLAN_STATIONS__\*/\[\]', lambda _: bj_plan_stations, html, "bj plan stations json")
 
 # K. inline the Shenyang Metro data (6 operating lines, no Line 6).
 # stations/routes are precomputed from Wikipedia line tables (see

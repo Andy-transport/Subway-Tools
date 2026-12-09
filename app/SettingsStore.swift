@@ -224,6 +224,11 @@ final class SettingsStore: ObservableObject {
     // UserDefaults ('metro-route-struct-btn'); the web route detail
     // mirrors it in localStorage under the same key name.
     @Published var showRouteStructButton: Bool = true
+    // 建设图检索 switch （通用， default on): plan-map mode
+    // search/notes include 22号线/京雄快线. Native owns the
+    // value in UserDefaults ('metro-plan-search'); web
+    // mirrors it in localStorage under the same key.
+    @Published var planSearch: Bool = true
     // Per-city map download state (web mapState: '' / loading / ready / error).
     @Published var mapState: [String: String] = [:]
     @Published var mapDownloadingAll: Bool = false
@@ -329,6 +334,9 @@ final class SettingsStore: ObservableObject {
         // Route-detail struct button switch: absent key = on.
         if let v = d.object(forKey: "metro-route-struct-btn") as? Bool {
             showRouteStructButton = v
+        }
+        if let v = d.object(forKey: "metro-plan-search") as? Bool {
+            planSearch = v
         }
         // Login removed (26A18): drop any profile saved by older
         // builds instead of keeping it around unread.
@@ -547,6 +555,15 @@ final class SettingsStore: ObservableObject {
             "window.metroApp && window.metroApp.setTab && window.metroApp.setTab('map')",
             completion: nil)
         bridge?.settingsCitySwitched() // dismisses Settings
+    }
+
+    func setPlanSearch(_ on: Bool) {
+        planSearch = on
+        UserDefaults.standard.set(on, forKey: "metro-plan-search")
+        bridge?.settingsEvaluateJS(
+            "try{window.localStorage.setItem('metro-plan-search','\(on ? "1" : "0")')}catch(e){};" +
+            "window.__setPlanSearch && window.__setPlanSearch(\(on))",
+            completion: nil)
     }
 
     func setShowRouteStructButton(_ on: Bool) {

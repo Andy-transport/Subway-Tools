@@ -509,6 +509,17 @@ struct GeneralView: View {
                         Image(systemName: "chevron.right").font(.footnote).foregroundColor(.secondary)
                     }
                 }
+                // 建设图检索 switch (2026-12-10, user): in
+                // plan-map mode, Search/Notes include the
+                // unopened 22号线/京雄快线 stations; off keeps
+                // the plan map view-only.
+                HStack(spacing: 12) {
+                    SetIcon(name: "SetIconPlanMap")
+                    Toggle(store.t("more.plansearch"), isOn: Binding(
+                        get: { store.planSearch },
+                        set: { store.setPlanSearch($0) }
+                    ))
+                }
                 // 信息通知 (2026-12-06, user): service notices
                 // list (same service-alerts.json as the timetable
                 // cards), pull-to-refresh.
