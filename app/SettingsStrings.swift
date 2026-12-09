@@ -758,6 +758,8 @@ enum SettingsStrings {
         "trd.walk": ["步行{dist}", "步行{dist}", "Walk {dist}"],
         "trd.walkMin": ["约{n}分钟", "約{n}分鐘", "~{n} min"],
         "trip.arriveBtn": ["到站", "到站", "Arrived"],
+        "trip.confirmBoarding": ["确认上车", "確認上車", "Boarded"],
+        "trip.transfer": ["换乘", "換乘", "Transfer"],
         "trip.arrived": ["已到达目的地", "已到達目的地", "You have arrived"],
         "trip.eta": ["预计约 {n} 分钟", "預計約 {n} 分鐘", "About {n} min left"],
         "trip.exit": ["退出行程", "退出行程", "End Trip"],

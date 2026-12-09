@@ -7018,6 +7018,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         // hosting teardown runs inside the first handler).
         if on { setRouteDetailOpenNative(true) }
         refreshMapTopChrome()
+        // 2026-12-09: trip-cancel 取消 hides while the X exit
+        // shows — re-evaluate at jump-mode toggle time.
+        refreshTripCancelButton()
         // 26G134: jump mode also owns the tab bar's hidden state
         // (detailHidesBar below) — settle it at toggle time
         // instead of leaving it to the next layout/trait pass.
@@ -7156,7 +7159,13 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         // can still be cancelled. Driven by the store's route
         // didSet via realMapRouteDidChange.
         let mapRouteShown = realMapActive && realMapStore?.route != nil
-        let show = transferStore?.tripActive == true && currentTab == "map" && !structPanelOpen && !mapRouteShown && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing
+        // Dedupe (user 2026-12-09: 「按钮重复」): in map-jump
+        // mode （配线图/线路图 from route detail) the X exit
+        // button is already up at top-left — the 取消
+        // trip-cancel capsule under the city pill duplicates
+        // it, so it hides while the X shows (keep X only).
+        let mapExitShown = routeDetailOpenNative && mapJumpMode
+        let show = transferStore?.tripActive == true && currentTab == "map" && !structPanelOpen && !mapRouteShown && !mapExitShown && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing
         btn.isHidden = !show
         if show {
             // Self-healing show path, like the exit button
@@ -8234,7 +8243,8 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
             nextStation: next, remainingStops: remaining,
             arrivalDate: arrival, status: "active",
             lineName: line, themeHex: theme,
-            trainArrivalDate: trainArrival
+            trainArrivalDate: trainArrival,
+            nextLabelOverride: dict["nextLabel"] as? String
         )
         if !ActivityAuthorizationInfo().areActivitiesEnabled {
             // Live Activities off for this app (system Settings):
@@ -8298,7 +8308,8 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
             nextStation: next, remainingStops: remaining,
             arrivalDate: arrival, status: "active",
             lineName: line, themeHex: theme,
-            trainArrivalDate: trainArrival
+            trainArrivalDate: trainArrival,
+            nextLabelOverride: dict["nextLabel"] as? String
         )
         Task { await activity.update(.init(state: state, staleDate: arrival)) }
     }

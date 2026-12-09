@@ -136,10 +136,17 @@ final class TransferStore: ObservableObject {
     @Published var tripNext: String = ""
     @Published var tripRemaining: Int = 0
     @Published var tripEtaText: String = ""
+    // Auto-advance state (user 2026-12-09): current boarding
+    // unit's ride segment + its boarding moment; at a transfer
+    // the trip pauses awaitingBoarding until 确认上车.
+    @Published var tripAwaitingBoarding: Bool = false
+    @Published var tripRemainMin: Int = 0
     private var tripRoute: RouteOption?
-    private var tripStartMs: Double = 0
+    private var tripSegIdx: Int = -1
+    private var tripSegStartMs: Double = 0
     private var tripEtaMs: Double = 0
     private var tripTimer: Timer?
+    private var tripLastPostedKey: String = ""
 
     // Nearby (web nearbyList/smartList/nearbyMsg/nearbyNote/nearbyLoading/userLat)
     @Published var nearbyList: [TransferEngine.NearbyItem] = []
@@ -856,7 +863,15 @@ final class TransferStore: ObservableObject {
         }
     }
 
-    // MARK: Trip (web startPageTrip/pageTripAdvance/exitPageTrip/startTrip/endTrip/tripTick)
+    // MARK: Trip (web startPageTrip/confirmBoarding/exitPageTrip/startTrip/endTrip/tripTick)
+    //
+    // Auto-advance (user 2026-12-09): no manual 到站 tapping —
+    // within a line the next station / remaining stops /
+    // remaining minutes switch by the timetable estimate
+    // (2 min/stop from the boarding moment). At a transfer the
+    // trip pauses; after boarding the next line the rider taps
+    // 确认上车 once and auto-advance resumes. The island gets
+    // the same state on every change.
 
     func startPageTrip() {
         if routeResult != nil {
@@ -865,10 +880,15 @@ final class TransferStore: ObservableObject {
         }
     }
 
-    func pageTripAdvance() {
-        guard let idx = pageTripIdx, let r = routeResult else { return }
-        if idx < r.stations.count - 1 { pageTripIdx = idx + 1 }
-        tripTick()
+    /// 确认上车 at a transfer: re-anchor the pending line's
+    /// clock at the tap and resume auto-advance.
+    func confirmBoarding() {
+        guard tripActive, tripAwaitingBoarding, let e = engine,
+              let r = tripRoute else { return }
+        tripAwaitingBoarding = false
+        tripSegStartMs = Date().timeIntervalSince1970 * 1000
+        pageTripIdx = e.tripSegStartIndex(r, tripSegIdx)
+        tripTick(forcePost: true)
     }
 
     func exitPageTrip() {
@@ -877,21 +897,25 @@ final class TransferStore: ObservableObject {
     }
 
     func startTrip() {
-        guard let r = routeResult, !r.stations.isEmpty,
-              fromStation != nil, toStation != nil else { return }
+        guard let e = engine, let r = routeResult, !r.stations.isEmpty,
+              fromStation != nil, toStation != nil,
+              let firstRide = e.tripNextRideSeg(r, from: 0) else { return }
         if tripActive { endTrip() }
         tripRoute = r
-        tripStartMs = Date().timeIntervalSince1970 * 1000
-        tripEtaMs = tripStartMs + Double(r.minutes) * 60000
+        tripSegIdx = firstRide
+        tripSegStartMs = Date().timeIntervalSince1970 * 1000
+        // A leading virtual walk means the first boarding is
+        // still ahead — pause for 确认上车 like a transfer.
+        tripAwaitingBoarding = firstRide > 0
         tripActive = true
+        tripLastPostedKey = ""
         let p = currentProgress()
-        tripNext = p.next
-        tripRemaining = p.remaining
-        tripEtaText = tripFmtTime(tripEtaMs)
+        applyProgress(p)
         bridge?.transferTripPost(tripPayload(action: "start", p: p))
+        tripLastPostedKey = progressKey(p)
         bridge?.transferSyncSelectedRoute()
         tripTimer?.invalidate()
-        tripTimer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
+        tripTimer = Timer.scheduledTimer(withTimeInterval: 10, repeats: true) { [weak self] _ in
             self?.tripTick()
         }
     }
@@ -906,9 +930,13 @@ final class TransferStore: ObservableObject {
         tripTimer = nil
         tripActive = false
         tripRoute = nil
+        tripSegIdx = -1
+        tripAwaitingBoarding = false
         tripNext = ""
         tripRemaining = 0
+        tripRemainMin = 0
         tripEtaText = ""
+        tripLastPostedKey = ""
         bridge?.transferTripPost(["action": "end"])
         // Trip over: the selected-route trace falls back to
         // the picked route only while its detail is open
@@ -916,28 +944,65 @@ final class TransferStore: ObservableObject {
         bridge?.transferSyncSelectedRoute()
     }
 
-    func tripTick() {
+    func tripTick(forcePost: Bool = false) {
         guard tripActive else { return }
         let p = currentProgress()
-        if p.done { endTrip(); return }
+        if p.done {
+            // Auto-arrived: keep the card on 已到达目的地
+            // (pageTripIdx stays at the last station) and end
+            // the island.
+            pageTripIdx = p.cur
+            endTrip()
+            return
+        }
+        applyProgress(p)
+        // Post to the island only when something visible
+        // changed (next station / awaiting / remaining), not
+        // on every 10 s tick.
+        let key = progressKey(p)
+        if forcePost || key != tripLastPostedKey {
+            tripLastPostedKey = key
+            bridge?.transferTripPost(tripPayload(action: "update", p: p))
+        }
+    }
+
+    private func progressKey(_ p: TransferEngine.TripProgress) -> String {
+        "\(p.cur)|\(p.awaitingBoarding)|\(p.remaining)|\(p.segIndex)"
+    }
+
+    private func applyProgress(_ p: TransferEngine.TripProgress) {
+        tripSegIdx = p.segIndex
+        tripAwaitingBoarding = p.awaitingBoarding
+        pageTripIdx = p.cur
         tripNext = p.next
         tripRemaining = p.remaining
-        bridge?.transferTripPost(tripPayload(action: "update", p: p))
+        tripRemainMin = p.remainMin
+        tripEtaMs = p.etaMs
+        tripEtaText = tripFmtTime(tripEtaMs)
     }
 
     private func currentProgress() -> TransferEngine.TripProgress {
         guard let e = engine else {
-            return TransferEngine.TripProgress(next: "", remaining: 0, etaMs: tripEtaMs, cur: -1, done: true)
+            return TransferEngine.TripProgress(next: "", remaining: 0,
+                                               etaMs: tripEtaMs, cur: -1, done: true)
         }
-        return e.tripProgress(route: tripRoute, startMs: tripStartMs, etaMs: tripEtaMs,
-                              pageTripIdx: pageTripIdx, nowMs: Date().timeIntervalSince1970 * 1000)
+        return e.tripProgress(route: tripRoute, segIndex: tripSegIdx,
+                              segStartMs: tripSegStartMs,
+                              awaitingBoarding: tripAwaitingBoarding,
+                              nowMs: Date().timeIntervalSince1970 * 1000)
     }
 
     private func tripPayload(action: String, p: TransferEngine.TripProgress) -> [String: Any] {
         guard let e = engine, let r = tripRoute else { return ["action": action] }
-        let seg = e.tripRiddenSeg(r, p.cur + 1)
+        let seg = (p.segIndex >= 0 && p.segIndex < r.segments.count)
+            ? r.segments[p.segIndex] : e.tripRiddenSeg(r, p.cur + 1)
         var destSeg: RouteSegment?
         for s in r.segments.reversed() where !s.virtual { destSeg = s; break }
+        // While awaiting boarding at a transfer the island
+        // pauses too (user 2026-12-09 灵动岛同理): label
+        // switches to 换乘 and the name slot shows the pending
+        // line, badge already on that line.
+        let awaiting = p.awaitingBoarding
         var payload: [String: Any] = [
             "action": action,
             "from": e.stName(fromStation),
@@ -946,9 +1011,13 @@ final class TransferStore: ObservableObject {
             "themeHex": e.tripThemeHex(seg, route: r),
             "destLine": destSeg.map { e.lineName($0.name, $0.line) } ?? "",
             "destHex": e.tripThemeHex(destSeg, route: r),
-            "totalStops": r.stops,
+            "totalStops": r.stations.count - 1,
             "minutes": r.minutes,
-            "nextStation": p.next,
+            "nextStation": awaiting
+                ? (seg.map { e.lineName($0.name, $0.line) } ?? p.next)
+                : p.next,
+            "nextLabel": awaiting ? t("trip.transfer") : t("trip.next"),
+            "awaitingBoarding": awaiting,
             "remainingStops": p.remaining,
             "arrivalMs": tripEtaMs,
         ]
@@ -959,7 +1028,7 @@ final class TransferStore: ObservableObject {
         // down to it while waiting to board and drops the
         // countdown once it passes; nil (no data / last train
         // gone) sends nothing, so no countdown is shown.
-        if action == "start",
+        if action == "start", !awaiting,
            let firstSeg = r.segments.first(where: { !$0.virtual }),
            let from = r.stations.first,
            let trainDate = e.nextTrainDate(station: from, seg: firstSeg,
@@ -991,7 +1060,23 @@ final class TransferStore: ObservableObject {
 
     var currentTripInfo: TransferEngine.TripInfo? {
         guard let e = engine, let r = routeResult, let idx = pageTripIdx else { return nil }
-        return e.tripInfo(route: r, pageTripIdx: idx)
+        if !tripActive {
+            // Auto-arrived card (trip ended itself at the last
+            // station; pageTripIdx kept for 已到达目的地).
+            return e.tripInfo(route: r, pageTripIdx: idx)
+        }
+        let p = currentProgress()
+        let seg = (p.segIndex >= 0 && p.segIndex < r.segments.count)
+            ? r.segments[p.segIndex] : nil
+        return TransferEngine.TripInfo(
+            next: p.done ? nil : r.stations[min(p.cur + 1, r.stations.count - 1)],
+            current: r.stations[min(max(0, p.cur), r.stations.count - 1)],
+            remainStops: p.remaining,
+            remainMin: p.remainMin,
+            arrived: p.done,
+            awaitingBoarding: p.awaitingBoarding,
+            nextLineName: seg.map { e.lineName($0.name, $0.line) } ?? "",
+            segIndex: p.segIndex)
     }
 
     // MARK: Nearby (web requestNearbyStations/showNearbyStations/nearbyError)
@@ -2951,19 +3036,42 @@ struct RouteDetailView: View {
                     if info.arrived {
                         Text(store.t("trip.arrived"))
                             .font(.headline)
+                    } else if info.awaitingBoarding {
+                        // Transfer pause (user 2026-12-09): auto-
+                        // advance stops here; boarding the next
+                        // line is confirmed by hand, then it
+                        // resumes. Show the pending line + its
+                        // next train at the boarding station.
+                        Text("\(store.t("trip.transfer")) \(info.nextLineName)")
+                            .font(.headline)
+                        Text("\(store.t("trip.remain", ["n": String(info.remainStops)])) · \(store.t("trip.eta", ["n": String(info.remainMin)]))")
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                        if info.segIndex >= 0, info.segIndex < r.segments.count {
+                            let seg = r.segments[info.segIndex]
+                            let startIdx = e.tripSegStartIndex(r, info.segIndex)
+                            nextTrainLine(station: seg.from, seg: seg,
+                                          next: startIdx + 1 < r.stations.count
+                                              ? r.stations[startIdx + 1] : nil,
+                                          e: e,
+                                          at: e.conditionMoment().map {
+                                              $0.addingTimeInterval(Double(max(0, r.minutes - info.remainMin)) * 60)
+                                          })
+                        }
                     } else {
+                        // Riding: next station / remaining switch
+                        // automatically by the timetable estimate
+                        // (no 到站 button any more).
                         Text("\(store.t("trip.next")) \(e.stNameStr(info.next ?? ""))")
                             .font(.headline)
                         Text("\(store.t("trip.remain", ["n": String(info.remainStops)])) · \(store.t("trip.eta", ["n": String(info.remainMin)]))")
                             .font(.subheadline)
                             .foregroundColor(.secondary)
-                        // Next train at the station the trip has
-                        // reached (estimated, same grid as the
-                        // timetable page). With a search-condition
-                        // time set, the planned moment at this
-                        // station is condition time + elapsed ride
-                        // minutes (total − remaining).
-                        if let seg = e.tripRiddenSeg(r, store.pageTripIdx ?? 0) {
+                        // Next-train line only before the first
+                        // departure (at the origin); once riding
+                        // it would describe the train behind.
+                        if (store.pageTripIdx ?? 0) == 0,
+                           let seg = e.tripRiddenSeg(r, 0) {
                             nextTrainLine(station: info.current, seg: seg,
                                           next: info.next, e: e,
                                           at: e.conditionMoment().map {
@@ -2973,9 +3081,9 @@ struct RouteDetailView: View {
                     }
                 }
                 Spacer()
-                if !info.arrived {
-                    Button(store.t("trip.arriveBtn")) {
-                        store.pageTripAdvance()
+                if info.awaitingBoarding {
+                    Button(store.t("trip.confirmBoarding")) {
+                        store.confirmBoarding()
                     }
                     .modifier(TransferActionButtonStyle())
                 }

@@ -865,20 +865,72 @@ extension TransferEngine {
 
     // MARK: Trip math
 
-    func tripStationTimes(route: RouteOption, startMs: Double) -> [Double] {
-        var b: [Int] = []
-        var idx = 0
-        for j in 0..<(route.segments.count - 1) {
-            idx += route.segments[j].stops
-            b.append(idx)
+    // Auto-advance trip model (user 2026-12-09: 不再靠手动点击，
+    // 按时间表估算切换；换乘时乘坐下一条线路后先手动点击确认
+    // 上车，之后再自动切换). Within one boarding unit — a ride
+    // segment plus any cross-line through continuations on the
+    // same train — the next station / remaining stops / remaining
+    // minutes advance on their own from the boarding moment at
+    // the route model's 2 min per stop (the same estimate the
+    // anchored legs use: arrive = depart + stops * 2). When the
+    // unit ends at a transfer the trip PAUSES in
+    // awaitingBoarding: nothing advances (card or island) until
+    // the rider taps 确认上车 after boarding the next line, which
+    // re-anchors that unit's clock at the tap. Remaining minutes
+    // = this unit's remaining ride time + 5 min per later
+    // transfer + virtual-walk minutes, ticking down with the
+    // clock; while awaiting, the unknown wait is not counted.
+
+    /// Station index where segment `segIndex` starts (a virtual
+    /// walking segment spans one station step).
+    func tripSegStartIndex(_ r: RouteOption, _ segIndex: Int) -> Int {
+        var acc = 0
+        for i in 0..<min(segIndex, r.segments.count) {
+            acc += r.segments[i].virtual ? 1 : r.segments[i].stops
         }
-        var times: [Double] = []
-        for i in 0..<route.stations.count {
-            var tr = 0
-            for k in b where k < i { tr += 1 }
-            times.append(startMs + Double(i * 2 + tr * 5) * 60000)
+        return acc
+    }
+
+    /// First ride segment at or after `from`, skipping virtual
+    /// walking segments; nil when the ride is over.
+    func tripNextRideSeg(_ r: RouteOption, from: Int) -> Int? {
+        var i = from
+        while i < r.segments.count {
+            if !r.segments[i].virtual { return i }
+            i += 1
         }
-        return times
+        return nil
+    }
+
+    /// Segment indices of the boarding unit starting at ride
+    /// segment `segIndex`: itself plus following through
+    /// continuations (same train, no transfer, no confirm).
+    func tripUnitSegs(_ r: RouteOption, _ segIndex: Int) -> [Int] {
+        var unit = [segIndex]
+        var i = segIndex + 1
+        while i < r.segments.count, !r.segments[i].virtual, r.segments[i].through {
+            unit.append(i)
+            i += 1
+        }
+        return unit
+    }
+
+    /// Estimated minutes from the start of boarding unit
+    /// `segIndex` to the destination: ride time (2 min/stop),
+    /// 5 min per later transfer, virtual-walk minutes.
+    func tripRemainMinutesFromUnit(_ r: RouteOption, _ segIndex: Int) -> Int {
+        var total = 0
+        var i = segIndex
+        var firstUnit = true
+        while let ride = tripNextRideSeg(r, from: i) {
+            if !firstUnit { total += 5 }
+            // Virtual walk(s) before this ride segment.
+            for v in i..<ride { total += walkMinutesAt(r, v) }
+            for u in tripUnitSegs(r, ride) { total += r.segments[u].stops * 2 }
+            i = (tripUnitSegs(r, ride).last ?? ride) + 1
+            firstUnit = false
+        }
+        return total
     }
 
     struct TripProgress {
@@ -887,24 +939,62 @@ extension TransferEngine {
         var etaMs: Double
         var cur: Int
         var done: Bool
+        var awaitingBoarding: Bool = false
+        var segIndex: Int = -1   // current / pending ride segment
+        var remainMin: Int = 0
     }
 
-    func tripProgress(route: RouteOption?, startMs: Double, etaMs: Double,
-                      pageTripIdx: Int?, nowMs: Double) -> TripProgress {
-        guard let r = route, !r.stations.isEmpty else {
-            return TripProgress(next: "", remaining: 0, etaMs: etaMs, cur: -1, done: true)
+    func tripProgress(route: RouteOption?, segIndex: Int, segStartMs: Double,
+                      awaitingBoarding: Bool, nowMs: Double) -> TripProgress {
+        guard let r = route, !r.stations.isEmpty,
+              let ride = tripNextRideSeg(r, from: max(0, segIndex)) else {
+            return TripProgress(next: "", remaining: 0, etaMs: nowMs, cur: -1, done: true)
         }
-        let times = tripStationTimes(route: r, startMs: startMs)
-        var cur = -1
-        for i in 0..<times.count {
-            if times[i] <= nowMs { cur = i } else { break }
+        let total = r.stations.count - 1
+        let startIdx = tripSegStartIndex(r, ride)
+        if awaitingBoarding {
+            // Paused at the transfer station (before any virtual
+            // walk into the pending segment) until 确认上车.
+            let cur = (ride > 0 && r.segments[ride - 1].virtual)
+                ? max(0, startIdx - 1) : startIdx
+            let remainMin = tripRemainMinutesFromUnit(r, (ride > 0 && r.segments[ride - 1].virtual) ? ride - 1 : ride)
+            return TripProgress(next: cur < total ? stNameStr(r.stations[cur + 1]) : "",
+                                remaining: total - cur,
+                                etaMs: nowMs + Double(remainMin) * 60000,
+                                cur: cur, done: false,
+                                awaitingBoarding: true, segIndex: ride,
+                                remainMin: remainMin)
         }
-        if let idx = pageTripIdx, idx > cur { cur = idx }
-        if cur >= r.stations.count - 1 {
-            return TripProgress(next: "", remaining: 0, etaMs: etaMs, cur: cur, done: true)
+        let unit = tripUnitSegs(r, ride)
+        let unitStops = unit.reduce(0) { $0 + r.segments[$1].stops }
+        let elapsedMin = max(0, (nowMs - segStartMs) / 60000)
+        let advanced = Int(elapsedMin / 2)
+        if advanced < unitStops {
+            let cur = min(startIdx + advanced, total)
+            let remainMin = max(0, Int((Double(tripRemainMinutesFromUnit(r, ride)) - elapsedMin).rounded(.up)))
+            return TripProgress(next: cur < total ? stNameStr(r.stations[cur + 1]) : "",
+                                remaining: total - cur,
+                                etaMs: nowMs + Double(remainMin) * 60000,
+                                cur: cur, done: false,
+                                awaitingBoarding: false, segIndex: ride,
+                                remainMin: remainMin)
         }
-        return TripProgress(next: stNameStr(r.stations[cur + 1]),
-                            remaining: r.stops - cur, etaMs: etaMs, cur: cur, done: false)
+        // Unit finished: arrived, or pause for the transfer.
+        let endIdx = min(startIdx + unitStops, total)
+        let afterUnit = (unit.last ?? ride) + 1
+        guard let nextRide = tripNextRideSeg(r, from: afterUnit) else {
+            return TripProgress(next: "", remaining: 0, etaMs: nowMs,
+                                cur: endIdx, done: true,
+                                awaitingBoarding: false, segIndex: ride,
+                                remainMin: 0)
+        }
+        let remainMin = tripRemainMinutesFromUnit(r, afterUnit)
+        return TripProgress(next: endIdx < total ? stNameStr(r.stations[endIdx + 1]) : "",
+                            remaining: total - endIdx,
+                            etaMs: nowMs + Double(remainMin) * 60000,
+                            cur: endIdx, done: false,
+                            awaitingBoarding: true, segIndex: nextRide,
+                            remainMin: remainMin)
     }
 
     func tripSegForStation(_ r: RouteOption, _ stationIdx: Int) -> Int {
@@ -945,38 +1035,21 @@ extension TransferEngine {
         var remainStops: Int
         var remainMin: Int
         var arrived: Bool
+        var awaitingBoarding: Bool = false
+        var nextLineName: String = ""   // pending line while awaiting
+        var segIndex: Int = -1          // current / pending ride segment
     }
 
+    /// Static info at a station index (arrived card after the
+    /// trip auto-ends; the live card uses tripProgress).
     func tripInfo(route: RouteOption, pageTripIdx: Int) -> TripInfo {
-        let idx = pageTripIdx
+        let idx = min(max(0, pageTripIdx), max(0, route.stations.count - 1))
         let total = route.stations.count - 1
         let arrived = idx >= total
-        var remainMin = 0
-        if !arrived {
-            var acc = 0
-            for (i, seg) in route.segments.enumerated() {
-                let span = seg.virtual ? 1 : seg.stops
-                let segEnd = acc + span
-                if segEnd > idx {
-                    if seg.virtual {
-                        let w = walkMinutesAt(route, i)
-                        remainMin += w == 0 ? 5 : w
-                    } else {
-                        remainMin += (segEnd - max(idx, acc)) * 2
-                    }
-                }
-                acc = segEnd
-            }
-            acc = 0
-            for j in 0..<(route.segments.count - 1) {
-                acc += route.segments[j].virtual ? 1 : route.segments[j].stops
-                if acc > idx || (acc == idx && idx > 0) { remainMin += 5 }
-            }
-        }
         return TripInfo(next: arrived ? nil : route.stations[idx + 1],
                         current: route.stations[idx],
                         remainStops: total - idx,
-                        remainMin: remainMin,
+                        remainMin: 0,
                         arrived: arrived)
     }
 

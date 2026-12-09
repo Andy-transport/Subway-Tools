@@ -53,5 +53,11 @@ struct TripAttributes: ActivityAttributes {
         // Optional + default nil: states encoded before this
         // field existed decode as nil (no countdown).
         var trainArrivalDate: Date? = nil
+        // Label override for the next-station slot: while the
+        // trip pauses at a transfer awaiting 确认上车
+        // (2026-12-09) the label reads 换乘 and nextStation
+        // carries the pending line name; nil = attributes'
+        // nextLabel （下一站）.
+        var nextLabelOverride: String? = nil
     }
 }

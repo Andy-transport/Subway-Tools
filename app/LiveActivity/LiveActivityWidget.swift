@@ -274,7 +274,7 @@ struct TripLockScreenView: View {
             } else {
                 HStack(alignment: .bottom) {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(attrs.nextLabel)
+                        Text(state.nextLabelOverride ?? attrs.nextLabel)
                             .font(.caption2)
                             .foregroundColor(.secondary)
                             .lineLimit(1)
@@ -425,7 +425,7 @@ struct TripIslandBottom: View {
         VStack(alignment: .leading, spacing: 7) {
             HStack(alignment: .bottom) {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(context.attributes.nextLabel)
+                    Text(state.nextLabelOverride ?? context.attributes.nextLabel)
                         .font(.caption2)
                         .foregroundColor(.secondary)
                         .lineLimit(1)
