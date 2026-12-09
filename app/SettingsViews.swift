@@ -948,21 +948,28 @@ struct LegalDocView: View {
     }
 }
 
-// MARK: - What's New
+// MARK: - Features （功能介绍）
 
+/// New first-release Features page (user 2026-12-09): the old
+/// 功能介绍 list/detail pages are deleted; this single page is
+/// written for version 1.0.0, the first release, with no earlier
+/// version entries.
 struct WhatsNewView: View {
     @EnvironmentObject var store: SettingsStore
 
     var body: some View {
-        List {
-            ForEach(SettingsData.releaseNotes, id: \.version) { rel in
-                NavigationLink(value: SettingsRoute.whatsNewDetail(version: rel.version)) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(store.t("more.rel.title", vars: ["v": rel.version])).font(.headline)
-                        Text(rel.date).font(.subheadline).foregroundColor(.secondary)
-                    }
-                }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(store.t("more.rel.title", vars: ["v": "1.0.0"]))
+                    .font(.title3.weight(.semibold))
+                Text(store.t("more.whatsnew.date"))
+                    .font(.subheadline).foregroundColor(.secondary)
+                Text(store.t("more.features.body"))
+                    .font(.body).lineSpacing(4)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 16)
         }
         .navigationTitle(store.t("more.whatsnew.title"))
         .navigationBarTitleDisplayMode(.inline)
@@ -970,19 +977,9 @@ struct WhatsNewView: View {
 }
 
 struct WhatsNewDetailView: View {
-    @EnvironmentObject var store: SettingsStore
     let release: SettingsData.ReleaseNote
 
-    var body: some View {
-        List {
-            ForEach(release.lines.indices, id: \.self) { i in
-                Text(release.lines[i][store.effectiveLanguage.i18nIndex])
-                    .font(.body).padding(.vertical, 2)
-            }
-        }
-        .navigationTitle(store.t("more.whatsnew.title"))
-        .navigationBarTitleDisplayMode(.inline)
-    }
+    var body: some View { WhatsNewView() }
 }
 
 // MARK: - Upcoming
@@ -2652,7 +2649,6 @@ struct AboutView: View {
         ScrollView {
             VStack(spacing: 0) {
                 header
-                introSection
                 mainRows
                 secondaryRows
                 footer
@@ -2714,17 +2710,6 @@ struct AboutView: View {
         .padding(.bottom, 36)
     }
 
-    /// App introduction (user 2026-12-09): features + how to use,
-    /// trilingual via more.about.intro.
-    private var introSection: some View {
-        Text(store.t("more.about.intro"))
-            .font(.subheadline)
-            .foregroundColor(.primary)
-            .lineSpacing(4)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 20)
-            .padding(.bottom, 28)
-    }
 
     private var mainRows: some View {
         VStack(spacing: 0) {
@@ -2745,15 +2730,14 @@ struct AboutView: View {
     /// 「都放到这个里面」) — About keeps only these three rows.
     private var secondaryRows: some View {
         VStack(spacing: 0) {
-            // No leading hairline here (2026-12-06, user bug
-            // report): the last main row already ends with one,
-            // so hairline + 28pt gap + hairline read as a blank
-            // row between 版本更新 and 第三方 SDK 与服务清单.
+            // No leading hairline or top gap here: the last main
+            // row already ends with a hairline, and the SDK row
+            // must keep the same 52pt spacing as every other row
+            // (user 2026-12-09).
             navRow(store.t("more.sdkList"), route: .sdkList)
             navRow(store.t("more.dataSources"), route: .dataSources)
             navRow(store.t("more.copyright"), route: .copyright)
         }
-        .padding(.top, 28)
     }
 
     private var footer: some View {
@@ -2797,6 +2781,8 @@ struct AboutView: View {
     private func rowLabel(_ title: String, value: String? = nil) -> some View {
         HStack(spacing: 8) {
             Text(title).foregroundColor(.primary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
             Spacer()
             if let value = value {
                 Text(value).foregroundColor(.secondary)

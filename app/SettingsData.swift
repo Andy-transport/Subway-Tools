@@ -141,15 +141,14 @@ enum SettingsData {
     ]
 
     struct ReleaseNote { let version: String; let date: String; let lines: [[String]] }
-    /// Test-line release notes, verbatim from web/template.html (26H train).
+    /// First release only (user 2026-12-09): the latest build is
+    /// version 1.0.0, with no earlier release entries.
     static let releaseNotes: [ReleaseNote] = [
         ReleaseNote(version: "1.0.0", date: "2026-12-09", lines: [
             ["第一版 1.0.0：城轨通（Subway Pulse）正式发布", "第一版 1.0.0：城軌通（Subway Pulse）正式發布", "Version 1.0.0: Subway Pulse is here — the first release"],
-            ["覆盖52个城市：线路图、换乘规划、票价、首末班与时刻表、车站结构图、客流与运营通知，一站查询", "覆蓋52個城市：路線圖、換乘規劃、票價、首末班與時刻表、車站結構圖、客流與營運通知，一站查詢", "52 cities covered: line maps, route planning, fares, first/last trains and timetables, station diagrams, ridership and service notices in one place"],
-            ["使用方法：在乘车页选择出发站和到达站即可规划路线；在线路图页查看全图，在搜索页查车站与线路，在备忘录里保存常用路线", "使用方法：在乘車頁選擇出發站和到達站即可規劃路線；在路線圖頁查看全圖，在搜尋頁查車站與路線，在備忘錄裡保存常用路線", "How to use: pick origin and destination on the Ride page to plan a route; view the full map on the Line Map page, look up stations and lines in Search, and save frequent routes in Notes"],
         ]),
     ]
     /// Fallbacks for the version display (the bundle values win at runtime).
-    static let fallbackShortVersion = "1.1.0"
-    static let fallbackBuild = "26H08"
+    static let fallbackShortVersion = "1.0.0"
+    static let fallbackBuild = "26A37"
 }
