@@ -3574,7 +3574,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
     // it; switching back to 线路图/配线图 may auto-download.
     func syncMapGeoModeToWeb() {
         guard webView != nil else { return }
-        webView.evaluateJavaScript("window._metroMapGeoMode = \(mapGeoMode);", completionHandler: nil)
+        webView.evaluateJavaScript("window.__setMapGeoMode ? window.__setMapGeoMode(\(mapGeoMode)) : (window._metroMapGeoMode = \(mapGeoMode));", completionHandler: nil)
     }
 
     func pickMapType(_ type: String) {

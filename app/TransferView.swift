@@ -36,6 +36,13 @@ final class TransferStore: ObservableObject {
     @Published var dataVersion = 0
     private var dataCache: [String: TransferCityData] = [:]
     private var loadGeneration = 0
+    /// 建设图检索 state the loaded engine was built with.
+    /// In Beijing plan-map mode (and only there) the transfer
+    /// page uses BjPlanData.augmented data, so 22号线/京雄快线
+    /// stations are selectable endpoints; normal modes keep
+    /// the operating-network data and never offer them.
+    private var planActive = false
+    private var planReloadPending = false
     private var pendingHistoryRun: SearchHistoryEntry?
 
     // Shell mirrors (set from bridge on present / city change)
@@ -185,7 +192,7 @@ final class TransferStore: ObservableObject {
         guard let bridge = bridge else { return }
         let c = bridge.transferCurrentCity
         accentColor = bridge.transferAccentColor()
-        if c != city || engine == nil {
+        if c != city || engine == nil || BjPlanData.isActive(city: c) != planActive {
             cityDidChange(c)
         } else {
             syncEngineLang()
@@ -204,8 +211,17 @@ final class TransferStore: ObservableObject {
 
     /// Web switchCity's transfer-state reset + engine reload.
     func cityDidChange(_ c: String) {
-        if c == city, engine != nil { return }
+        if c == city, engine != nil {
+            // Same city, but the 建设图 mode / 建设图检索 switch
+            // changed since the engine was built: swap the data
+            // set without wiping endpoints that remain valid.
+            if BjPlanData.isActive(city: c) != planActive {
+                reloadPlanMode()
+            }
+            return
+        }
         city = c
+        planActive = BjPlanData.isActive(city: c)
         accentColor = bridge?.transferAccentColor() ?? accentColor
         endTrip()
         fromStation = nil; toStation = nil
@@ -223,6 +239,74 @@ final class TransferStore: ObservableObject {
         pageTripIdx = nil
         transferFocus = -1; editAltFor = -1; editMsg = ""
         loadCity(c)
+    }
+
+    /// Rebuild the engine for the current city after entering
+    /// or leaving 建设图 mode. Endpoints/routes that still exist
+    /// in the new data set are preserved; plan-only endpoints
+    /// (and any route/trip using plan lines) are cleared when
+    /// leaving plan mode, so normal modes cannot keep them.
+    private func reloadPlanMode() {
+        planActive = BjPlanData.isActive(city: city)
+        planReloadPending = true
+        if let cached = dataCache[city] {
+            installEngine(data: cached)
+        } else {
+            loadCity(city)
+        }
+    }
+
+    private func sanitizeAfterPlanReload() {
+        guard let e = engine else { return }
+        var invalidated = false
+        if let st = fromStation {
+            if let current = e.data.stationByName[st.n] {
+                fromStation = current
+                if let key = fromLineKey,
+                   !e.stationLines(current.n).contains(where: { $0.key == key }) {
+                    fromLineKey = nil
+                }
+            } else {
+                fromStation = nil; fromQuery = ""; fromLineKey = nil
+                invalidated = true
+            }
+        }
+        if let st = toStation {
+            if let current = e.data.stationByName[st.n] {
+                toStation = current
+                if let key = toLineKey,
+                   !e.stationLines(current.n).contains(where: { $0.key == key }) {
+                    toLineKey = nil
+                }
+            } else {
+                toStation = nil; toQuery = ""; toLineKey = nil
+                invalidated = true
+            }
+        }
+        if viaStations.contains(where: { e.data.stationByName[$0] == nil }) {
+            viaStations = []
+            invalidated = true
+        }
+        nearbyList = nearbyList.filter { e.data.stationByName[$0.st.n] != nil }
+        smartList = smartList.filter { e.data.stationByName[$0.st.n] != nil }
+        func routeIsValid(_ r: RouteOption) -> Bool {
+            r.stations.allSatisfy { e.data.stationByName[$0] != nil }
+                && r.segments.allSatisfy { $0.virtual || e.data.lines[$0.line] != nil }
+        }
+        let routeValid = !invalidated
+            && routeList.allSatisfy(routeIsValid)
+            && (routeResult.map(routeIsValid) ?? true)
+            && (tripRoute.map(routeIsValid) ?? true)
+        if !routeValid {
+            endTripIfRouteInvalidated()
+            routeResult = nil; routeResultIdx = -1; routeList = []; routeError = ""
+            detailOpen = false
+            pickedTrains = [:]; expandedTrains = -1; fullTrainsFor = -1
+            transferFocus = -1; editAltFor = -1; editMsg = ""
+        }
+        serviceGateKey = ""
+        refreshServiceGate()
+        pushEndpointsToWeb()
     }
 
     private func loadCity(_ c: String) {
@@ -250,7 +334,9 @@ final class TransferStore: ObservableObject {
 
     private func installEngine(data: TransferCityData) {
         let lang = bridge?.transferSettingsStore?.effectiveLanguage ?? .zhHans
-        let e = TransferEngine(data: data, lang: lang)
+        let e = TransferEngine(
+            data: planActive ? BjPlanData.augmented(data) : data,
+            lang: lang)
         e.fromLineKey = fromLineKey
         e.toLineKey = toLineKey
         e.departTime = departTime
@@ -259,6 +345,10 @@ final class TransferStore: ObservableObject {
         engine = e
         dataReady = true
         dataVersion += 1
+        if planReloadPending {
+            planReloadPending = false
+            sanitizeAfterPlanReload()
+        }
         refreshServiceGate()
         if let item = pendingHistoryRun {
             pendingHistoryRun = nil
@@ -448,7 +538,11 @@ final class TransferStore: ObservableObject {
 
     func suggestions(for which: TransferField) -> [TransferEngine.Suggestion] {
         guard let e = engine else { return [] }
-        return e.suggestList(query: which == .from ? fromQuery : toQuery)
+        let list = e.suggestList(query: which == .from ? fromQuery : toQuery)
+        // Plan data also carries other construction-map names
+        // with no routable line yet; endpoints must be served
+        // by a line (22号线/京雄快线 included), never isolated.
+        return planActive ? list.filter { !$0.lines.isEmpty } : list
     }
 
     /// Whether the suggestion panel should show for a field. Hidden

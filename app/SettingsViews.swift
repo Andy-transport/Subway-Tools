@@ -494,25 +494,15 @@ struct GeneralView: View {
                         Text(store.t("more.test")).foregroundColor(.primary)
                     }
                 }
-                // 规划线网图 (2026-12-06, user): Beijing 2026-end
-                // planning map (RMP export incl. Line 22 etc.).
-                // Tap downloads the SVG (web 'plan' map type,
-                // cached) and previews it on the line-map page —
-                // view only: unopened stations never enter the
-                // system (no search/routing/memo). BETA badge.
-                Button(action: { store.openPlanMap() }) {
-                    HStack(spacing: 12) {
-                        SetIcon(name: "SetIconPlanMap")
-                        Text(store.t("more.planmap")).foregroundColor(.primary)
-                        BetaBadge()
-                        Spacer()
-                        Image(systemName: "chevron.right").font(.footnote).foregroundColor(.secondary)
-                    }
-                }
-                // 建设图检索 switch (2026-12-10, user): in
-                // plan-map mode, Search/Notes include the
-                // unopened 22号线/京雄快线 stations; off keeps
-                // the plan map view-only.
+                // 建设图 BETA entry row removed (2026-12-10,
+                // user); the plan map is reached from the
+                // line-map type menu. Only the search switch
+                // below stays.
+                // 建设图检索 switch (2026-12-10, user): only
+                // with this switch on does plan-map mode add
+                // the unopened 22号线/京雄快线 stations to
+                // Transfer/Search/Notes; off = operating
+                // network only.
                 HStack(spacing: 12) {
                     SetIcon(name: "SetIconPlanMap")
                     Toggle(store.t("more.plansearch"), isOn: Binding(

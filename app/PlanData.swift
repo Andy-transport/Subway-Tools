@@ -4,8 +4,8 @@ import Foundation
 //
 // Switching Beijing to the 建设图 (plan map) makes the
 // construction-map stations searchable — including the
-// unopened 22号线 and 京雄快线 — in Search and Notes
-// （备忘录）. Normal modes （线路图/配线图/地图） never see
+// unopened 22号线 and 京雄快线 — in Transfer （乘车）, Search
+// and Notes （备忘录）. Normal modes （线路图/配线图/地图） never see
 // unopened stations. A 通用 switch （建设图检索， default on)
 // gates the whole thing: off = plan map stays view-only.
 //
@@ -82,7 +82,7 @@ enum BjPlanData {
 
     /// A copy of the Beijing city data augmented with the
     /// construction-map stations and the 22号线/京雄快线
-    /// lines+edges, for Search/Notes in plan mode. The
+    /// lines+edges, for Transfer/Search/Notes in plan mode. The
     /// shared cached data is never mutated. Existing
     /// stations keep their operating coordinates; plan-only
     /// stations carry construction-map coordinates (search

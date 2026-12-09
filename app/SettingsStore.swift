@@ -225,7 +225,7 @@ final class SettingsStore: ObservableObject {
     // mirrors it in localStorage under the same key name.
     @Published var showRouteStructButton: Bool = true
     // 建设图检索 switch （通用， default on): plan-map mode
-    // search/notes include 22号线/京雄快线. Native owns the
+    // transfer/search/notes include 22号线/京雄快线. Native owns the
     // value in UserDefaults ('metro-plan-search'); web
     // mirrors it in localStorage under the same key.
     @Published var planSearch: Bool = true
