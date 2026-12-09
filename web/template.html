@@ -3349,6 +3349,8 @@
 						<div class="more-row"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_LANGUAGE__*/" alt=""><span>{{ t('more.lang') }}</span><span class="more-row-value">{{ langDisplayName }}</span></div>
 						<div class="more-row" @click="openSubPage('showSiriSub')"><img class="more-row-icon siri-ic-l" src="data:image/png;base64,/*__SETICON_SIRI__*/" alt=""><img class="more-row-icon siri-ic-d" src="data:image/png;base64,/*__SETICON_SIRI-DARK__*/" alt=""><span>{{ t('more.siri') }}</span><span class="more-chev">›</span></div>
 						<div class="more-row" @click="requestNotif"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_LASTTRAIN__*/" alt=""><span>{{ t('siri.notif') }}</span><span class="more-chev">›</span></div>
+						<!-- 建设图检索 switch (2026-12-10): no 建设图 BETA entry row; only this switch stays. -->
+						<div class="more-row more-row-switch"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_PLANMAP__*/" alt=""><span>{{ t('more.plansearch') }}</span><button class="more-switch" :class="{ on: planSearchOn }" @click="setPlanSearch(!planSearchOn)" role="switch" :aria-checked="planSearchOn ? 'true' : 'false'"><span class="more-switch-knob"></span></button></div>
 					</div>
 					<div class="more-section">{{ t('more.general') }}</div>
 					<div class="more-card">
@@ -6435,6 +6437,42 @@ function titlePy(py) {
 					try { window.localStorage.setItem('metro-plan-search', this.planSearchOn ? '1' : '0'); } catch (e) {}
 					if (this.city === 'bj' && this.bjMapType === 'plan') this.switchCity('bj', true, true);
 				},
+				// 地图 (geo) overlay on/off. In Beijing 建设图 mode
+				// this swaps the transfer/search/notes data set:
+				// geo on = operating network only (22号线/京雄快线
+				// neither selectable nor routable); geo off with
+				// 建设图检索 on = construction-map data set.
+				// Endpoints/routes that no longer exist are cleared;
+				// operating endpoints are preserved (native mirror).
+				setMapGeoMode(v) {
+					window._metroMapGeoMode = !!v;
+					if (this.city !== 'bj' || this.bjMapType !== 'plan') return;
+					if (this.planSearchActive() && this.bjPlanStations.length) {
+						this.stations = this.bjPlanStations;
+						this.routes = this.bjPlanRoutes();
+						this.transfers = {};
+					} else {
+						this.stations = (window.METRO_STATIONS || []);
+						this.routes = (window.METRO_ROUTES || null);
+						this.transfers = (window.METRO_TRANSFERS || {});
+					}
+					var self = this;
+					var hasStation = function(n) { return self.stations.some(function(x) { return x.n === n; }); };
+					var invalidated = false;
+					if (this.fromStation && !hasStation(this.fromStation.n)) { this.fromStation = null; this.fromQuery = ''; this.fromLine = null; invalidated = true; }
+					if (this.toStation && !hasStation(this.toStation.n)) { this.toStation = null; this.toQuery = ''; this.toLine = null; invalidated = true; }
+					var routeValid = function(r) {
+						return r && r.stations.every(hasStation) && r.segments.every(function(seg) { return seg.virtual || (self.routes && self.routes.lines && self.routes.lines[seg.line]); });
+					};
+					if (invalidated || !this.routeList.every(routeValid) || (this.routeResult && !routeValid(this.routeResult))) {
+						this.endTrip();
+						this.pageTrip = null;
+						this.routeList = []; this.routeResult = null; this.routeError = '';
+						this.setSelectedRoute(null);
+						this.routeDetailOpen = false;
+					}
+					this.suggestFor = null;
+				},
 				setRouteStructBtn(v) {
 						this.showRouteStructBtn = !!v;
 						try { window.localStorage.setItem('metro-route-struct-btn', this.showRouteStructBtn ? '1' : '0'); } catch (e) {}
@@ -7274,14 +7312,20 @@ function titlePy(py) {
 							// the planning SVG only, stations stay empty
 							// so nothing is tappable or routable.
 							if (this.bjMapType === 'plan') {
-								if (this.planSearchOn && this.bjPlanStations.length) {
+								// 建设图检索 on + no geo overlay: construction
+								// stations (22号线/京雄快线) are selectable on
+								// transfer/search/notes. Switch off or 地图
+								// overlay: operating network only, exactly
+								// like the native transfer page.
+								if (this.planSearchOn && !window._metroMapGeoMode && this.bjPlanStations.length) {
 									this.stations = this.bjPlanStations;
 									this.routes = this.bjPlanRoutes();
+									this.transfers = {};
 								} else {
-									this.stations = [];
-									this.routes = null;
+									this.stations = (window.METRO_STATIONS || []);
+									this.routes = (window.METRO_ROUTES || null);
+									this.transfers = (window.METRO_TRANSFERS || {});
 								}
-								this.transfers = {};
 								this.curr = { svgUrl: "", svgDom: this.bjPlanMap, pdfUrl: "", success: true, json: null, verName: "BJ-PLAN", verInfo: "{ " + this.t('map.type.plan') + " }", showCmitInfo: false, cmitFixed: "", cmitVar: "" };
 							} else if (this.bjMapType === 'line' && this.bjLineStations.length) {
 								this.stations = this.bjLineStations;
@@ -10681,7 +10725,7 @@ function titlePy(py) {
 					// line show this same value. Cached per OD.
 					odFare(fromName, toName) {
 						if (!fromName || !toName) return null;
-						var key = this.city + '|' + fromName + '|' + toName + '|' + (this.searchDate || '');
+						var key = this.city + '|' + fromName + '|' + toName + '|' + (this.searchDate || '') + '|' + (this.planSearchActive() ? 'plan' : 'normal');
 						if (this._odFareCache && this._odFareCache.key === key) return this._odFareCache.fare;
 						var sr = this.shortestRoute(fromName, toName);
 						var fare = sr ? this.routeFare(sr) : null;
@@ -10691,6 +10735,31 @@ function titlePy(py) {
 					routeFare(r) {
 						r = r || this.routeResult;
 						if (!r || !r.segments || !r.segments.length) return null;
+						// 建设图 lines (plan-mode transfer/search/notes
+						// only): 京雄快线 uses the user-supplied interval
+						// matrix when the whole ride is on it; mixed
+						// rides and 22号线 have no verified distance
+						// table here, so no fare rather than a
+						// mixed-coordinate estimate (native mirror).
+						var planSegs = r.segments.filter(function(seg) { return !seg.virtual; });
+						if (planSegs.some(function(seg) { return seg.line === 'JX'; })) {
+							if (!planSegs.every(function(seg) { return seg.line === 'JX'; })) return null;
+							var jxOrder = ['雄安城际', '金融岛', '大学', '雄州', '雄安', '昝岗', '霸州开发区', '永清临空', '大兴机场'];
+							var jxMatrix = [
+								[3, 3, 4, 6, 7, 8, 24, 41, 58],
+								[3, 3, 3, 6, 7, 8, 24, 41, 58],
+								[4, 3, 3, 5, 6, 7, 23, 40, 57],
+								[6, 6, 5, 3, 4, 5, 21, 38, 55],
+								[7, 7, 6, 4, 3, 4, 17, 34, 51],
+								[8, 8, 7, 5, 4, 3, 21, 38, 55],
+								[24, 24, 23, 21, 17, 21, 3, 18, 35],
+								[41, 41, 40, 38, 34, 38, 18, 3, 17],
+								[58, 58, 57, 55, 51, 55, 35, 17, 10]
+							];
+							var ji = jxOrder.indexOf(planSegs[0].from), jj = jxOrder.indexOf(planSegs[planSegs.length - 1].to);
+							return (ji >= 0 && jj >= 0) ? jxMatrix[ji][jj] : null;
+						}
+						if (planSegs.some(function(seg) { return seg.line === '22'; })) return null;
 						// Hong Kong: station-pair HKD fare matrix (decimals,
 						// Octopus) cannot be represented by the Int fare
 						// engine — show no fare rather than a wrong one.
@@ -15681,11 +15750,25 @@ function titlePy(py) {
 						q = (q || '').replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/\s+/g, '').toLowerCase();
 						if (!q) return [];
 						var matched = [];
-						var planGuard = this.planSearchActive() ? (window.METRO_STATIONS || []) : null;
+						var planActive = this.planSearchActive();
+						// 建设图 transfer endpoints: plan-only stations
+						// (22号线/京雄快线） are selectable only while
+						// plan search is active. If the plan station
+						// set is installed but inactive (geo overlay /
+						// switch off), guard them out; normal modes
+						// install the operating station set anyway.
+						var planGuard = (this.city === 'bj' && this.bjMapType === 'plan' && !planActive)
+							? (window.METRO_STATIONS || []) : null;
 						for (var i = 0; i < this.stations.length; i++) {
 							var st0 = this.stations[i];
 							if (planGuard && !planGuard.some(function (x) { return x.n === st0.n; })) continue;
 							if (st0.n.indexOf(q) !== -1 || toHant(st0.n).indexOf(q) !== -1 || st0.py.indexOf(q) !== -1 || st0.ini.indexOf(q) !== -1 || stationAliasMatch(st0, q)) matched.push(st0);
+						}
+						if (planActive) {
+							// Other construction-map names may have no
+							// routable line yet; endpoints must be served.
+							var selfPlan = this;
+							matched = matched.filter(function(st0) { return selfPlan.stationLines(st0.n).length > 0; });
 						}
 						matched = this.sortByLineOrder(matched);
 						// 26E119 sup: ONE row per station — an interchange
@@ -15724,7 +15807,9 @@ function titlePy(py) {
 					// be known on both sides. (The comparator
 					// alone cannot express this: pinMatch
 					// outranks everything, km is not a key.)
-					dominanceCorrected(list) {
+					// Computed properties take no arguments in Vue;
+					// return the helper so call sites can pass a list.
+					dominanceCorrected() { return function(list) {
 						var dom = function(a, b) {
 							if (a.km == null || b.km == null) return false;
 							var le = a.minutes <= b.minutes && a.transfers <= b.transfers && a.km <= b.km;
@@ -15743,7 +15828,7 @@ function titlePy(py) {
 							out.push(rest.splice(pick, 1)[0]);
 						}
 						return out;
-					},
+					}; },
 					sortedRoutes() {
 						var list = this.routeList.slice();
 						var tab = this.routeTab;
@@ -16828,6 +16913,7 @@ function titlePy(py) {
 			window.__setAllowWifi = function(v) { if (window.metroApp) window.metroApp.setAllowWifi(v); };
 			window.__setRouteStructBtn = function(v) { if (window.metroApp) window.metroApp.setRouteStructBtn(v); };
 		window.__setPlanSearch = function(v) { if (window.metroApp) window.metroApp.setPlanSearch(v); };
+		window.__setMapGeoMode = function(v) { if (window.metroApp) window.metroApp.setMapGeoMode(v); else window._metroMapGeoMode = !!v; };
 		// 26H05: native Liquid Glass sliders -> web CSS vars.
 		window.__setGlass = function(tab, general, query) { if (window.metroApp) window.metroApp.setGlassFromNative(tab, general, query); };
 			window.__openStructFromRoute = function(n) { if (window.metroApp) window.metroApp.openStructFromRoute(n); };
