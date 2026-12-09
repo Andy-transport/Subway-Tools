@@ -49,8 +49,8 @@ NT$25–160（A1↔A12/A13 为 NT$160，A1↔A22 为 NT$155）。全线成人
   现有表结构未表达。
 - 车站经纬度缺失：`web/latlng/latlng-tyu.json` 为空对象 `{}`；
   `stations.json` 的 x/y 与 `map.svg` 均为示意排布，非真实坐标。
-- 无官方 logo：`logo.b64` 为灰圆 + 白字 A 占位图（256×256），
-  非官方标识，待替换。
+- 官方 logo：`logo.b64` 为桃园捷运标志（维基百科
+  `Taoyuan Metro logo plain.svg` 渲染图，官方标志）。
 - 英文站名个别拼写有版本差异（體育大學 Sport/Sports 等），
   接入前以站牌/官网英文版复核；现用 research.json 版本。
 - 站间距/累计里程未完整核实，票价请用上述矩阵，不要用里程反推。

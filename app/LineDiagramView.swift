@@ -232,12 +232,24 @@ struct LineDiagramContentView: View {
         // signage layout read as the opposite direction's
         // station order). Start scrolled to the origin.
         let display = store.travelStations(line)
-        return LazyVStack(spacing: 0) {
+        // Plain VStack, not LazyVStack (user 2026-12-09:
+        // 滑动时候偶尔会出现箭头段错位/断开）: the whole
+        // diagram is fully expanded inside the page
+        // ScrollView anyway, and lazy rows materialising
+        // mid-scroll occasionally rendered a recycled
+        // row's segment/arrowhead at a stale position
+        // (destination arrow showing under the origin).
+        // Eager rows + the fixed row height in stationRow
+        // make every segment position deterministic.
+        // Row identity includes line + direction so a
+        // direction flip never reuses a terminus row with
+        // the other end's origin/destination drawing.
+        return VStack(spacing: 0) {
             ForEach(Array(display.enumerated()), id: \.offset) { idx, name in
                 stationRow(line: line, name: name,
                            isDestination: idx == display.count - 1,
                            isOrigin: idx == 0)
-                    .id(name)
+                    .id("\(line.key)-\(store.reversed)-\(name)")
             }
         }
         // First station hugs the banner; generous bottom
@@ -917,6 +929,13 @@ struct LineDiagramContentView: View {
         let labels = store.stationLabels(name)
         let others = store.transferLines(name, excluding: line.key)
         let lineColor = transferColor(fromHex: line.color)
+        // Fixed dot-column geometry (see ZStack below).
+        let cx: CGFloat = 17
+        let cy: CGFloat = 32
+        let dotR: CGFloat = !others.isEmpty ? 9
+            : (isDestination || isOrigin ? 11 : 9)
+        let tipY = min(63, cy + dotR + 20)
+        let baseY = tipY - 12
         return Button {
             store.openStation(name)
         } label: {
@@ -953,36 +972,34 @@ struct LineDiagramContentView: View {
                 // drew a full-height line in every row (stubs
                 // past both termini) and put the arrowhead at
                 // the origin end on device (user 2026-12-02).
+                // Fixed 34×64 dot column with constant
+                // coordinates — no GeometryReader and no
+                // maxHeight .infinity (user 2026-12-09
+                // scroll glitch): a GeometryReader inside a
+                // lazy row could be handed a transient /
+                // recycled height mid-scroll, drawing the
+                // segment and destination arrowhead offset
+                // from the dot and leaving a gap in the
+                // line. Constants cannot drift.
                 ZStack {
-                    GeometryReader { geo in
-                        let cx = geo.size.width / 2
-                        let cy = geo.size.height / 2
-                        let dotR: CGFloat = !others.isEmpty ? 9
-                            : (isDestination || isOrigin ? 11 : 9)
-                        let tipY = min(geo.size.height - 1, cy + dotR + 20)
-                        let baseY = tipY - 12
-                        ZStack {
-                            Path { p in
-                                let top = isOrigin ? cy : 0
-                                let bottom = isDestination ? baseY : geo.size.height
-                                p.move(to: CGPoint(x: cx, y: top))
-                                p.addLine(to: CGPoint(x: cx, y: bottom))
-                            }
-                            .stroke(lineColor, lineWidth: 10)
-                            if isDestination {
-                                Triangle()
-                                    .fill(lineColor)
-                                    .frame(width: 16, height: 12)
-                                    .rotationEffect(.degrees(180))
-                                    .position(x: cx, y: tipY - 6)
-                            }
-                        }
+                    Path { p in
+                        let top = isOrigin ? cy : 0
+                        let bottom = isDestination ? baseY : 64
+                        p.move(to: CGPoint(x: cx, y: top))
+                        p.addLine(to: CGPoint(x: cx, y: bottom))
+                    }
+                    .stroke(lineColor, lineWidth: 10)
+                    if isDestination {
+                        Triangle()
+                            .fill(lineColor)
+                            .frame(width: 16, height: 12)
+                            .rotationEffect(.degrees(180))
+                            .position(x: cx, y: tipY - 6)
                     }
                     stationDot(isTerminus: isDestination || isOrigin,
                                isInterchange: !others.isEmpty)
                 }
-                .frame(width: 34)
-                .frame(maxHeight: .infinity)
+                .frame(width: 34, height: 64)
                 .zIndex(1)
 
                 // Transfer arrow bar + label (right). One bar
@@ -1037,7 +1054,11 @@ struct LineDiagramContentView: View {
             // x positions and looked broken (user 2026-12-02).
             // Full-width rows keep the fixed 128pt name column
             // and 34pt dot column at the same x on every row.
-            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+            // Fixed 64pt row height matching the dot
+            // column constants above — a minHeight let
+            // rows stretch mid-scroll and shift segments.
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(height: 64)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

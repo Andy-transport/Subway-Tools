@@ -2652,6 +2652,7 @@ struct AboutView: View {
         ScrollView {
             VStack(spacing: 0) {
                 header
+                introSection
                 mainRows
                 secondaryRows
                 footer
@@ -2711,6 +2712,18 @@ struct AboutView: View {
         .frame(maxWidth: .infinity)
         .padding(.top, 48)
         .padding(.bottom, 36)
+    }
+
+    /// App introduction (user 2026-12-09): features + how to use,
+    /// trilingual via more.about.intro.
+    private var introSection: some View {
+        Text(store.t("more.about.intro"))
+            .font(.subheadline)
+            .foregroundColor(.primary)
+            .lineSpacing(4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20)
+            .padding(.bottom, 28)
     }
 
     private var mainRows: some View {

@@ -1240,9 +1240,8 @@ else:
 
 # inline the Macau data (3 lines, 15 stations, 2026-12). Station
 # names in Traditional Chinese (Hong Kong precedent); schematic
-# map only, line colours are secondary-source values and the logo
-# is a grey "M" placeholder, not an official mark — see
-# web/macau/NOTES.md. Map follows the on-demand route.
+# map only, line colours are secondary-source values; logo is
+# the official Macau LRT mark — see web/macau/NOTES.md. Map follows the on-demand route.
 mo_stations = (BASE / "macau" / "stations.json").read_text(encoding="utf-8")
 mo_routes = (BASE / "macau" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in mo_stations, "macau stations json must not contain </script"
@@ -1253,13 +1252,13 @@ html = sub_once(r'/\*__MO_MAP__\*/""', lambda _: '"\"', html, "macau map svg (on
 mo_logo_path = BASE / "macau" / "logo.b64"
 if mo_logo_path.exists():
     mo_logo_b64 = mo_logo_path.read_text(encoding="utf-8").strip()
-    html = sub_once(r"/\*__MO_LOGO__\*/''", lambda _: "'data:image/png;base64," + mo_logo_b64 + "'", html, "macau logo (grey M placeholder, not official)")
+    html = sub_once(r"/\*__MO_LOGO__\*/''", lambda _: "'data:image/png;base64," + mo_logo_b64 + "'", html, "macau logo")
 else:
     print("WARNING: web/macau/logo.b64 missing; Macau logo will be empty")
 
 # inline the Kaohsiung data (2 line(s), 38 stations, 2026-12).
 # Station names in Traditional Chinese; schematic map on-demand;
-# grey placeholder logo — see web/kaohsiung/NOTES.md.
+# official logo — see web/kaohsiung/NOTES.md.
 kh_stations = (BASE / "kaohsiung" / "stations.json").read_text(encoding="utf-8")
 kh_routes = (BASE / "kaohsiung" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in kh_stations, "kaohsiung stations json must not contain </script"
@@ -1270,13 +1269,13 @@ html = sub_once(r'/\*__KH_MAP__\*/""', lambda _: '"\"', html, "kaohsiung map svg
 kh_logo_path = BASE / "kaohsiung" / "logo.b64"
 if kh_logo_path.exists():
     kh_logo_b64 = kh_logo_path.read_text(encoding="utf-8").strip()
-    html = sub_once(r"/\*__KH_LOGO__\*/''", lambda _: "'data:image/png;base64," + kh_logo_b64 + "'", html, "kaohsiung logo (grey placeholder, not official)")
+    html = sub_once(r"/\*__KH_LOGO__\*/''", lambda _: "'data:image/png;base64," + kh_logo_b64 + "'", html, "kaohsiung logo")
 else:
     print("WARNING: web/kaohsiung/logo.b64 missing; Kaohsiung logo will be empty")
 
 # inline the Taipei data (6 line(s), 119 stations, 2026-12).
 # Station names in Traditional Chinese; schematic map on-demand;
-# grey placeholder logo — see web/taipei/NOTES.md.
+# official logo — see web/taipei/NOTES.md.
 tp_stations = (BASE / "taipei" / "stations.json").read_text(encoding="utf-8")
 tp_routes = (BASE / "taipei" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in tp_stations, "taipei stations json must not contain </script"
@@ -1287,13 +1286,13 @@ html = sub_once(r'/\*__TP_MAP__\*/""', lambda _: '"\"', html, "taipei map svg (o
 tp_logo_path = BASE / "taipei" / "logo.b64"
 if tp_logo_path.exists():
     tp_logo_b64 = tp_logo_path.read_text(encoding="utf-8").strip()
-    html = sub_once(r"/\*__TP_LOGO__\*/''", lambda _: "'data:image/png;base64," + tp_logo_b64 + "'", html, "taipei logo (grey placeholder, not official)")
+    html = sub_once(r"/\*__TP_LOGO__\*/''", lambda _: "'data:image/png;base64," + tp_logo_b64 + "'", html, "taipei logo")
 else:
     print("WARNING: web/taipei/logo.b64 missing; Taipei logo will be empty")
 
 # inline the Taoyuan data (1 line(s), 22 stations, 2026-12).
 # Station names in Traditional Chinese; schematic map on-demand;
-# grey placeholder logo — see web/taoyuan/NOTES.md.
+# official logo — see web/taoyuan/NOTES.md.
 tyu_stations = (BASE / "taoyuan" / "stations.json").read_text(encoding="utf-8")
 tyu_routes = (BASE / "taoyuan" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in tyu_stations, "taoyuan stations json must not contain </script"
@@ -1304,13 +1303,13 @@ html = sub_once(r'/\*__TYU_MAP__\*/""', lambda _: '"\"', html, "taoyuan map svg 
 tyu_logo_path = BASE / "taoyuan" / "logo.b64"
 if tyu_logo_path.exists():
     tyu_logo_b64 = tyu_logo_path.read_text(encoding="utf-8").strip()
-    html = sub_once(r"/\*__TYU_LOGO__\*/''", lambda _: "'data:image/png;base64," + tyu_logo_b64 + "'", html, "taoyuan logo (grey placeholder, not official)")
+    html = sub_once(r"/\*__TYU_LOGO__\*/''", lambda _: "'data:image/png;base64," + tyu_logo_b64 + "'", html, "taoyuan logo")
 else:
     print("WARNING: web/taoyuan/logo.b64 missing; Taoyuan logo will be empty")
 
 # inline the Taichung data (1 line(s), 18 stations, 2026-12).
 # Station names in Traditional Chinese; schematic map on-demand;
-# grey placeholder logo — see web/taichung/NOTES.md.
+# official logo — see web/taichung/NOTES.md.
 tc_stations = (BASE / "taichung" / "stations.json").read_text(encoding="utf-8")
 tc_routes = (BASE / "taichung" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in tc_stations, "taichung stations json must not contain </script"
@@ -1321,7 +1320,7 @@ html = sub_once(r'/\*__TC_MAP__\*/""', lambda _: '"\"', html, "taichung map svg 
 tc_logo_path = BASE / "taichung" / "logo.b64"
 if tc_logo_path.exists():
     tc_logo_b64 = tc_logo_path.read_text(encoding="utf-8").strip()
-    html = sub_once(r"/\*__TC_LOGO__\*/''", lambda _: "'data:image/png;base64," + tc_logo_b64 + "'", html, "taichung logo (grey placeholder, not official)")
+    html = sub_once(r"/\*__TC_LOGO__\*/''", lambda _: "'data:image/png;base64," + tc_logo_b64 + "'", html, "taichung logo")
 else:
     print("WARNING: web/taichung/logo.b64 missing; Taichung logo will be empty")
 
