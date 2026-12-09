@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>zh_CN</string>
 	<key>CFBundleDisplayName</key>
-	<string>Subway Pulse</string>
+	<string>城轨通</string>
 	<key>CFBundleExecutable</key>
 	<string>Subway Pulse Watch</string>
 	<key>CFBundleIdentifier</key>
@@ -23,7 +23,7 @@
 		<string>WatchOS</string>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>26A37</string>
+	<string>26A38</string>
 	<key>MinimumOSVersion</key>
 	<string>10.0</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

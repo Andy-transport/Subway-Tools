@@ -7528,57 +7528,86 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         return cal.date(bySettingHour: parts.hour ?? 0, minute: parts.minute ?? 0, second: 0, of: Date())
     }
 
-    // MARK: - Transit app link (build 35)
+    // MARK: - Transit app link
 
-    // The transfer panel's 打开一卡通 / 打开盛京通 / 打开Metro大都会 row:
-    // open the current city's transit-card app on the App Store (tap 打开
-    // there if it is installed). App Store ids verified via the iTunes
-    // Search API 2026-11-15: Beijing Yikatong 1071038870, Shenyang
-    // Shengjing Tong 1441271928, Shanghai Metro大都会 1202750238, Dalian
-    // 交通e出行 1383655806, Changchun 长春E出行 1481796811, Chengdu 成都地铁-官方APP 1303414976, Shenzhen 深圳地铁-官方APP 848926994. There
-    // is no confirmed URL scheme for any of these apps, so the App Store
-    // page (not a guessed scheme) is the link.
+    // Direct-open the current city's transit app via its URL scheme;
+    // only when no candidate scheme opens (app not installed) fall
+    // back to its App Store page. App Store ids + bundle ids verified
+    // via iTunes Lookup API 2026-12-10. Most of these apps register
+    // their bundle id (or its last component) as a URL scheme; trying
+    // a scheme that nobody handles simply fails and we move on, so no
+    // guessed scheme can open the wrong app. Extra name schemes are
+    // the apps' public pinyin/brand schemes where known.
     func openTransitApp() {
-        let id: String
-        switch currentCity {
-        case "sy": id = "1441271928"
-        case "sh": id = "1202750238"
-        case "hb": id = "1448467024"
-        case "dl": id = "1383655806"
-        case "jh": id = "6503238645"
-        case "cz": id = "1474201266"
-        case "cq": id = "1491110313"
-        case "cc": id = "1481796811"
-        case "sz": id = "848926994"
-        case "cd": id = "1303414976"
-        case "qd": id = "1373547573"
-        case "sjz": id = "6444716093"
-        case "tj": id = "1445111714"
-        case "wx": id = "1213366120"
-        case "ly": id = "1533912596"
-        case "dg": id = "6753886295"
-        case "ty": id = "1502504199"
-        case "nt": id = "6738079737"
-        case "lz": id = "1464853298"
-        case "hhht": id = "1492333048"
-        case "tz": id = "1660913793"
-        case "gz": id = "580097761"
-        case "nj": id = "1600886078"
-        case "wh": id = "1121139634"
-        case "hz": id = "1131121104"
-        case "zz": id = "1451953437"
-        case "xa": id = "1325483350"
-        case "su": id = "1444380764"
-        case "hf": id = "1305647279"
-        case "jn": id = "1450891769"
-        case "cs": id = "1437869733"
-        case "fz": id = "1213366120"
-        case "km": id = "1567723215"
-        case "nc": id = "1434799948"
-        default: id = "1071038870"
+        // city: (appStoreId, bundleId, extraSchemes)
+        let table: [String: (String, String, [String])] = [
+            "bj": ("1071038870", "cn.com.bmac.iosapp", ["bmac", "yikatong"]),
+            "sy": ("1441271928", "com.nsmetro.shengjingtong", ["shengjingtong"]),
+            "sh": ("1202750238", "Metropoles.com", ["metropoles", "metroshanghai"]),
+            "hb": ("1448467024", "com.bm.nfccitycard.app", []),
+            "dl": ("1383655806", "com.dlmetro.app", ["dlmetro"]),
+            "jh": ("6503238645", "com.bwton.msx.jinhuametro", []),
+            "cz": ("1474201266", "com.bwton.msx.czb", []),
+            "cq": ("1491110313", "com.bwton.msx.ycx", []),
+            "cc": ("1481796811", "com.bwton.msx.ccb", []),
+            "sz": ("848926994", "com.sz.metro", ["szmetro"]),
+            "cd": ("1303414976", "com.cdmetro.passenger.app", ["cdmetro"]),
+            "qd": ("1373547573", "com.sdjictec.qdmetro", ["qdmetro"]),
+            "sjz": ("6444716093", "com.bwton.sjzmetro", ["sjzmetro"]),
+            "tj": ("1445111714", "com.bwton.TJMetro", ["tjmetro"]),
+            "wx": ("1213366120", "com.bwton.app", []),
+            "fz": ("1213366120", "com.bwton.app", []),
+            "ly": ("1533912596", "com.bwton.msx.lyb", []),
+            "dg": ("6753886295", "com.dggdjt.dgdt", []),
+            "ty": ("1502504199", "com.bwton.msx.tyb", []),
+            "nt": ("6738079737", "com.ntmetro.ptapp", ["ntmetro"]),
+            "lz": ("1464853298", "com.lzgdjt.LZSubway", []),
+            "hhht": ("1492333048", "com.founder.hsdt", []),
+            "tz": ("1660913793", "com.bwton.msx.tzgd", []),
+            "gz": ("580097761", "com.gzmtr.iphoneclient", ["gzmtr"]),
+            "nj": ("1600886078", "com.njmetro.njb", ["njmetro"]),
+            "chuzhou": ("1600886078", "com.njmetro.njb", ["njmetro"]),
+            "wh": ("1121139634", "com.fiberhome.subwayApp", []),
+            "hz": ("1131121104", "com.dtdream.hzmetroapp", ["hzmetro"]),
+            "zz": ("1451953437", "org.zzmetro.cn", ["zzmetro"]),
+            "xa": ("1325483350", "com.i-xiao.Metro", []),
+            "su": ("1444380764", "com.bwton.SZMetro", []),
+            "hf": ("1305647279", "com.guidao.HFMetroCpn", []),
+            "jn": ("1450891769", "HT.JNGDJTMetro", []),
+            "cs": ("1437869733", "com.htcsdt.csmetro", ["csmetro"]),
+            "km": ("1567723215", "com.bwton.msx.kmdt", []),
+            "nc": ("1434799948", "com.bwton.msx.ncb", []),
+            "fs": ("1566333852", "com.fmetro.fsb", ["fmetro"]),
+            "gy": ("1503650045", "com.gy.GYMetro", []),
+            "nn": ("1317494555", "com.nngdjt.app", []),
+            "nb": ("1029370787", "com.ningbo.metro", []),
+            "sx": ("1616810165", "com.sxmetro.sxb", ["sxmetro"]),
+            "wlmq": ("1392820823", "com.goldsign.UrumuqiMetro", []),
+            "wz": ("1446154869", "wzmtr", []),
+            "wuhu": ("1569014620", "com.bwton.msx.whgj", []),
+            "xm": ("1320551178", "com.luqiao.xmmetroStore", ["xmmetro"]),
+            "xz": ("1478076915", "com.xzgdjt.metro", []),
+            "hk": ("369295276", "com.mtr.mtrmobile", ["mtrmobile"]),
+        ]
+        let entry = table[currentCity] ?? table["bj"]!
+        var schemes = [entry.1]
+        if let last = entry.1.split(separator: ".").last { schemes.append(String(last)) }
+        schemes.append(contentsOf: entry.2)
+        var seen = Set<String>()
+        schemes = schemes.filter { seen.insert($0.lowercased()).inserted }
+        func tryNext(_ i: Int) {
+            if i >= schemes.count {
+                if let url = URL(string: "https://apps.apple.com/cn/app/id\(entry.0)") {
+                    UIApplication.shared.open(url, options: [:], completionHandler: nil)
+                }
+                return
+            }
+            guard let url = URL(string: "\(schemes[i])://") else { tryNext(i + 1); return }
+            UIApplication.shared.open(url, options: [:]) { ok in
+                if !ok { DispatchQueue.main.async { tryNext(i + 1) } }
+            }
         }
-        guard let url = URL(string: "https://apps.apple.com/cn/app/id\(id)") else { return }
-        UIApplication.shared.open(url, options: [:], completionHandler: nil)
+        tryNext(0)
     }
 
     // 乘车码 (build 63): jump to the WeChat 乘车码 mini-program. The

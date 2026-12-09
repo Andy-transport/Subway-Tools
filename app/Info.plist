@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>zh_CN</string>
 	<key>CFBundleDisplayName</key>
-	<string>Subway Pulse</string>
+	<string>城轨通</string>
 	<key>CFBundleExecutable</key>
 	<string>Subway Tools</string>
 	<key>CFBundleIcons</key>
@@ -31,6 +31,10 @@
 		<string>en</string>
 		<string>zh-Hans</string>
 		<string>zh-Hant</string>
+		<string>es-MX</string>
+		<string>ja</string>
+		<string>de</string>
+		<string>pt-BR</string>
 	</array>
 	<key>CFBundleName</key>
 	<string>城轨通</string>
@@ -52,7 +56,7 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>26A37</string>
+	<string>26A38</string>
 	<key>INAlternativeAppNames</key>
 	<array>
 		<dict>
