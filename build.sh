@@ -806,15 +806,15 @@ python3 -c "import base64; open('build/Payload/Subway Tools.app/NanningLogo.png'
 python3 -c "import base64; open('build/Payload/Subway Tools.app/GuiyangLogo.png','wb').write(base64.b64decode(open('web/guiyang/logo.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/FoshanLogo.png','wb').write(base64.b64decode(open('web/foshan/logo.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/ChuzhouLogo.png','wb').write(base64.b64decode(open('web/chuzhou/logo.b64').read()))"
-# MacauLogo is a grey "M" placeholder (no official logo yet, see web/macau/NOTES.md).
+# MacauLogo: official mark, see web/macau/NOTES.md.
 python3 -c "import base64; open('build/Payload/Subway Tools.app/MacauLogo.png','wb').write(base64.b64decode(open('web/macau/logo.b64').read()))"
-# KaohsiungLogo is a grey placeholder (no official logo yet, see web/kaohsiung/NOTES.md).
+# KaohsiungLogo: official mark, see web/kaohsiung/NOTES.md.
 python3 -c "import base64; open('build/Payload/Subway Tools.app/KaohsiungLogo.png','wb').write(base64.b64decode(open('web/kaohsiung/logo.b64').read()))"
-# TaipeiLogo is a grey placeholder (no official logo yet, see web/taipei/NOTES.md).
+# TaipeiLogo: official mark, see web/taipei/NOTES.md.
 python3 -c "import base64; open('build/Payload/Subway Tools.app/TaipeiLogo.png','wb').write(base64.b64decode(open('web/taipei/logo.b64').read()))"
-# TaoyuanLogo is a grey placeholder (no official logo yet, see web/taoyuan/NOTES.md).
+# TaoyuanLogo: official mark, see web/taoyuan/NOTES.md.
 python3 -c "import base64; open('build/Payload/Subway Tools.app/TaoyuanLogo.png','wb').write(base64.b64decode(open('web/taoyuan/logo.b64').read()))"
-# TaichungLogo is a grey placeholder (no official logo yet, see web/taichung/NOTES.md).
+# TaichungLogo: official mark, see web/taichung/NOTES.md.
 python3 -c "import base64; open('build/Payload/Subway Tools.app/TaichungLogo.png','wb').write(base64.b64decode(open('web/taichung/logo.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/GuangzhouLogo.png','wb').write(base64.b64decode(open('web/guangzhou/logo.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/NanjingLogo.png','wb').write(base64.b64decode(open('web/nanjing/logo.b64').read()))"

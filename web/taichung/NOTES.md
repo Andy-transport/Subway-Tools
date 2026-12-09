@@ -35,8 +35,8 @@ stations.json，仅记录于此）：103a 北屯總站、103 舊社、104 松竹
   23:00 后约 10–20 分钟（来源间略有差异），现有表结构未表达。
 - 车站经纬度缺失：`web/latlng/latlng-tc.json` 为空对象 `{}`；
   `stations.json` 的 x/y 与 `map.svg` 均为示意排布，非真实坐标。
-- 无官方 logo：`logo.b64` 为灰圆 + 白字 T 占位图（256×256），
-  非官方标识，待替换。
+- 官方 logo：`logo.b64` 为台中捷运标志（维基百科
+  `Taichung Metro logo plain.svg` 渲染图）。
 - 英文站名个别拼写有版本差异（四維國小 Sihwei/Siwei、
   豐樂公園 Feng-le/Fengle、市政府 Taichung City Hall/City Hall），
   接入前以站牌/官网英文版复核；现用 research.json 版本。

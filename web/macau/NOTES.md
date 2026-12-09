@@ -15,8 +15,9 @@ App 内部线键，非官方线号。站名用繁体（同香港先例）。
   服务时间近似，非逐站官方首末班，待复核。
 - 车站经纬度缺失：`web/latlng/latlng-mo.json` 为空对象 `{}`；
   `stations.json` 的 x/y 与 `map.svg` 均为示意排布，非真实坐标。
-- 无官方 logo：`logo.b64` 为纯色灰圆 + 白字 M 占位图，非官方标识，
-  待替换。无官方出行 App 图标/商店 ID，transit 图标留空、
+- 官方 logo：`logo.b64` 为澳门轻轨标志（Wikimedia Commons
+  `Metro Ligeiro de Macau logo.svg`，源自 mlm.com.mo，PD-textlogo）。
+  无官方出行 App 图标/商店 ID，transit 图标留空、
   商店跳转走默认。
 - 票价为澳门币 MOP 按站数计价，数字票价不显示（同香港 return
   null/nil），规则文本在 `web/fare-info.json` 的 `mo` 项。

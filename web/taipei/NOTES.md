@@ -52,6 +52,6 @@
 - 车站经纬度缺失：`web/latlng/latlng-tp.json` 为空对象 `{}`；
   `stations.json` 的 x/y 与 `map.svg` 均为示意排布（换乘站同名
   同坐标），非真实坐标。
-- 无官方 logo：`logo.b64` 为灰圆 + 白字 T 占位图（256×256），
-  非官方标识，待替换。
+- 官方 logo：`logo.b64` 为台北捷运标志（维基百科
+  `Taipei Metro Logo(Logo Only).svg` 渲染图）。
 - 换乘步行距离、站间距/里程：missing，未估算填充。
