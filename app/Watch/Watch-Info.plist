@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>zh_CN</string>
+	<key>CFBundleDisplayName</key>
+	<string>Subway Pulse</string>
+	<key>CFBundleExecutable</key>
+	<string>Subway Pulse Watch</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.subwaytools.pt.watchkitapp</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>城轨通</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0.0</string>
+	<key>CFBundleSupportedPlatforms</key>
+	<array>
+		<string>WatchOS</string>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>26A37</string>
+	<key>MinimumOSVersion</key>
+	<string>10.0</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>用于查找离你最近的地铁站。</string>
+	<key>UIDeviceFamily</key>
+	<array>
+		<integer>4</integer>
+	</array>
+	<key>WKApplication</key>
+	<true/>
+	<key>WKCompanionAppBundleIdentifier</key>
+	<string>com.subwaytools.pt</string>
+	<key>WKWatchOnly</key>
+	<false/>
+</dict>
+</plist>

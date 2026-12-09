@@ -20,6 +20,11 @@ import LinkPresentation
 protocol NotesBridge: AnyObject {
     var notesCurrentCity: String { get }
     var notesSettingsStore: SettingsStore? { get }
+    /// Transfer page's chosen departure time/date (top-right
+    /// "07:07 出发" picker): Notes planning starts at that
+    /// moment, not the current clock (user 2026-12-09).
+    var notesDepartTime: String? { get }
+    var notesSearchDate: String? { get }
     func notesAccentColor() -> UIColor
     /// Sync the planned route to the line map / real map
     /// trace (selected-route channel only — no tab switch;
@@ -519,7 +524,11 @@ final class NotesStore: ObservableObject {
                 || e.stName(st) == token
                 || transferTitlePy(st.py) == token
                 || (!st.en.isEmpty && st.en.lowercased() == low)
-                || st.py.lowercased() == low {
+                || st.py.lowercased() == low
+                || st.aliases.contains(where: {
+                    $0.n == token || transferToHant($0.n) == token
+                        || $0.en.lowercased() == low || $0.py.lowercased() == low
+                }) {
                 return st.n
             }
         }
@@ -704,7 +713,13 @@ final class NotesStore: ObservableObject {
             return (a.km ?? .greatestFiniteMagnitude) < (b.km ?? .greatestFiniteMagnitude)
         }
         var legs: [RouteOption] = []
-        var depart: String? = nil
+        // Start at the Transfer page's chosen departure
+        // time (user 2026-12-09): with 07:07 出发 selected
+        // there, Notes plans from 07:07 and the operating-
+        // hours gate judges 07:07 — not the current clock
+        // (23:08 read as 不在运营）. No selection = now.
+        e.searchDate = bridge?.notesSearchDate
+        var depart: String? = bridge?.notesDepartTime
         for i in 0..<(names.count - 1) {
             e.departTime = depart
             let fromPin = effectiveFromPin(leg: i)
@@ -742,6 +757,7 @@ final class NotesStore: ObservableObject {
             }
             guard let leg = picked else {
                 e.departTime = nil
+                e.searchDate = nil
                 e.fromLineKey = nil
                 e.toLineKey = nil
                 e.ringPin = nil
@@ -769,6 +785,7 @@ final class NotesStore: ObservableObject {
             depart = leg.arrive
         }
         e.departTime = nil
+        e.searchDate = nil
         e.fromLineKey = nil
         e.toLineKey = nil
         e.ringPin = nil

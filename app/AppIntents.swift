@@ -559,6 +559,8 @@ enum SubwayTimetable {
         "潮阳门": "朝阳门",
         "潮阳公园": "朝阳公园",
         "潮阳站": "朝阳站",
+        // Underlying alias (display name stays 通州北关).
+        "运河商务区": "通州北关",
     ]
 
     /// Toneless pinyin + syllable initials for a Chinese

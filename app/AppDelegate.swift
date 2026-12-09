@@ -1942,10 +1942,16 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         // 26H05: apply persisted Liquid Glass opacities (tab bar
         // tint + registered glass surfaces) once everything exists.
         applyGlassSettings()
-        // Splash fallback: if the web never posts splashDone, reveal the
-        // controls after 3s anyway (user 2026-11-30: splash 3s).
+        // Splash hard cap 3s (user 2026-12-09: 开屏页缩短为3s): the
+        // web timer only starts after the page mounts (flashSplash
+        // 2000ms), so a slow load pushed the total past 3s. At 3s
+        // force-hide the web overlay too, not just the native poster.
         DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) { [weak self] in
-            self?.splashFinished()
+            guard let self, self.splashShowing else { return }
+            if self.webView != nil {
+                self.webView.evaluateJavaScript("if(window.metroApp){clearTimeout(window.metroApp._splashTimer);window.metroApp.showSplash=false;}var o=document.getElementById('splashOverlay');if(o)o.style.display='none';", completionHandler: nil)
+            }
+            self.splashFinished()
         }
         setupSortTabs()
         setupStructChrome()
@@ -4810,6 +4816,21 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         let active = isTestBuild && ((dict["panel"] as? Bool) ?? false)
         let structWasOpen = structPanelOpen
         structPanelOpen = active
+        // 2026-12-09 (user screenshot, 十里河 structure detail
+        // opened from the line-map tab): the map tab's native
+        // top chrome (city pill + tools pill) stayed up over
+        // the structure panel, overlapping its exit chevron /
+        // station title on the left and its search circle on
+        // the right, and the bottom tab bar stayed visible.
+        // The structure page is a full-screen viewer: hide the
+        // map pills and the tab bar while it is open (the
+        // !structPanelOpen terms in updatePillVisibility /
+        // refreshMapTopChrome / refreshTripCancelButton /
+        // updateSideBarLayout), restore both on close.
+        if structWasOpen != active {
+            updatePillVisibility()
+            updateSideBarLayout()
+        }
         // Native Transfer page (26H08): the structure panel was
         // opened from the native detail — since 26A18 (system
         // containers) that switches to the map tab to show the
@@ -6966,7 +6987,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
     }
 
     func updatePillVisibility() {
-        let show = currentTab == "map" && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing
+        let show = currentTab == "map" && !structPanelOpen && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing
         cityPill.isHidden = !show
         // The tools pill (locate / reset zoom / search) drives
         // the WEB map — hidden while the 地图 (MapKit) view
@@ -7048,7 +7069,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         // re-runs this pass right after flipping the flag —
         // 26G135's killer was the stale backUp term, not the
         // jump signal itself.
-        let show = routeDetailOpenNative && mapJumpMode && currentTab == "map" && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing
+        let show = routeDetailOpenNative && mapJumpMode && currentTab == "map" && !structPanelOpen && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing
         if let btn = mapExitButton {
             btn.isHidden = !show
             if show {
@@ -7135,7 +7156,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         // can still be cancelled. Driven by the store's route
         // didSet via realMapRouteDidChange.
         let mapRouteShown = realMapActive && realMapStore?.route != nil
-        let show = transferStore?.tripActive == true && currentTab == "map" && !mapRouteShown && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing
+        let show = transferStore?.tripActive == true && currentTab == "map" && !structPanelOpen && !mapRouteShown && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing
         btn.isHidden = !show
         if show {
             // Self-healing show path, like the exit button
@@ -8068,7 +8089,10 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         let meetingHidesBar = transferMeetingOpen && currentTab == "transfer"
         let notesHidesBar = notesSubPageOpen && currentTab == "notes"
         let padChromeHidesBar = UIDevice.current.userInterfaceIdiom == .pad && topChromeHidden
-        tabBar.isHidden = splashShowing || whatsNewShowing || detailHidesBar || settingsHidesBar || searchHidesBar || transferPickerHidesBar || meetingHidesBar || notesHidesBar || padChromeHidesBar
+        // 2026-12-09 (user: 结构图页面不应该有底栏): the structure
+        // viewer hides the bar from every entry path (map tab,
+        // route detail, search, settings alike).
+        tabBar.isHidden = splashShowing || whatsNewShowing || structPanelOpen || detailHidesBar || settingsHidesBar || searchHidesBar || transferPickerHidesBar || meetingHidesBar || notesHidesBar || padChromeHidesBar
         reportBarFrame()
     }
 

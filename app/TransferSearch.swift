@@ -16,7 +16,8 @@ extension TransferEngine {
         var matches: [TransferStation] = []
         for st in data.stations {
             if st.n.lowercased() == q { return st }
-            if st.n.contains(q) || st.py.contains(q) || st.ini.contains(q) {
+            if st.aliases.contains(where: { $0.n.lowercased() == q || $0.en.lowercased() == q }) { return st }
+            if st.n.contains(q) || st.py.contains(q) || st.ini.contains(q) || st.matchesAlias(q) {
                 matches.append(st)
             }
         }
@@ -71,7 +72,7 @@ extension TransferEngine {
         var matched: [TransferStation] = []
         for st in data.stations {
             if st.n.contains(q) || transferToHant(st.n).contains(q)
-                || st.py.contains(q) || st.ini.contains(q) {
+                || st.py.contains(q) || st.ini.contains(q) || st.matchesAlias(q) {
                 matched.append(st)
             }
         }
@@ -93,7 +94,7 @@ extension TransferEngine {
         } else {
             list = Array(data.stations.filter {
                 $0.n.contains(q) || transferToHant($0.n).contains(q)
-                    || $0.py.contains(q) || $0.ini.contains(q)
+                    || $0.py.contains(q) || $0.ini.contains(q) || $0.matchesAlias(q)
             }.prefix(200))
         }
         return sortByLineOrder(list)

@@ -206,6 +206,13 @@ enum TransferJSON {
 
 // MARK: Models
 
+struct TransferStationAlias: Equatable {
+    var n: String
+    var py: String
+    var ini: String
+    var en: String
+}
+
 struct TransferStation: Equatable {
     var n: String
     var py: String
@@ -215,6 +222,18 @@ struct TransferStation: Equatable {
     var en: String
     var lat: Double?
     var lng: Double?
+    /// Underlying search-only names (e.g. 通州北关 also answers to
+    /// 运河商务区 / Canal Business District); `n` stays the
+    /// displayed station name everywhere.
+    var aliases: [TransferStationAlias] = []
+
+    func matchesAlias(_ q: String) -> Bool {
+        aliases.contains {
+            $0.n.contains(q) || transferToHant($0.n).contains(q)
+                || $0.py.contains(q) || $0.ini.contains(q)
+                || $0.en.lowercased().contains(q)
+        }
+    }
 }
 
 struct TransferLine {
@@ -425,7 +444,15 @@ enum TransferDataLoader {
                 x: sj["x"]?.num ?? 0,
                 y: sj["y"]?.num ?? 0,
                 en: sj["en"]?.str ?? "",
-                lat: nil, lng: nil)
+                lat: nil, lng: nil,
+                aliases: (sj["aliases"]?.arr ?? []).compactMap { aj in
+                    guard let an = aj["n"]?.str else { return nil }
+                    return TransferStationAlias(
+                        n: an,
+                        py: aj["py"]?.str ?? "",
+                        ini: aj["ini"]?.str ?? "",
+                        en: aj["en"]?.str ?? "")
+                })
             if let p = latlng[n] { st.lat = p.0; st.lng = p.1 }
             d.stations.append(st)
             if d.stationByName[n] == nil { d.stationByName[n] = st }

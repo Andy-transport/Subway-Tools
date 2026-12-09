@@ -137,6 +137,8 @@ final class NotesHostingController: UIViewController {
 extension MapViewController: NotesBridge {
     var notesCurrentCity: String { currentCity }
     var notesSettingsStore: SettingsStore? { settingsStore }
+    var notesDepartTime: String? { transferStore?.departTime }
+    var notesSearchDate: String? { transferStore?.searchDate }
     func notesAccentColor() -> UIColor { accentColor() }
 
     /// 搜索行程 → 同步路线标记 (user flow 2026-12-04,

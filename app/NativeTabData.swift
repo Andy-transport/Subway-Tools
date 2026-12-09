@@ -134,7 +134,7 @@ extension TransferEngine {
         if q.isEmpty { return [] }
         let list = Array(data.stations.filter {
             $0.n.contains(q) || transferToHant($0.n).contains(q)
-                || $0.py.contains(q) || $0.ini.contains(q)
+                || $0.py.contains(q) || $0.ini.contains(q) || $0.matchesAlias(q)
         }.prefix(200))
         return sortByLineOrder(list)
     }

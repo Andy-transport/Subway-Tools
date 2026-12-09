@@ -243,7 +243,8 @@ final class StationsSearchStore: ObservableObject {
 
     // MARK: Line-first picks
 
-    func pickLine(_ key: String) {
+    func pickLine(_ key: String, diagram: Bool = false) {
+        if diagram { lineViewMode = .diagram }
         lineKey = key
         station = nil
         query = ""
@@ -743,8 +744,13 @@ struct StationsSearchHomeView: View {
 
     private func searchResults(engine e: TransferEngine) -> some View {
         let list = e.filteredStations(query: store.query)
+        // Station OR line (user 2026-12-09): line results are
+        // lines matching the query by name/key plus the lines
+        // serving matched stations (dsst -> 东四十条 + 2/3号线）.
+        // Endpoint pick mode stays station-only.
+        let lines = store.pickFor == nil ? searchLineResults(engine: e, stations: list) : []
         return VStack(spacing: 0) {
-            Text(store.t("search.found", ["n": String(list.count)]))
+            Text(store.t("search.found", ["n": String(list.count + lines.count)]))
                 .font(.footnote)
                 .foregroundColor(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -752,10 +758,19 @@ struct StationsSearchHomeView: View {
                 .padding(.vertical, 8)
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
-                    ForEach(list, id: \.n) { st in
-                        stationRow(engine: e, st: st, lineKey: nil)
+                    if !list.isEmpty {
+                        if !lines.isEmpty { searchSectionHeader(store.t("tt.stationSection")) }
+                        ForEach(list, id: \.n) { st in
+                            stationRow(engine: e, st: st, lineKey: nil)
+                        }
                     }
-                    if list.isEmpty {
+                    if !lines.isEmpty {
+                        searchSectionHeader(store.t("search.lineSection"))
+                        ForEach(lines, id: \.key) { ln in
+                            searchLineRow(engine: e, line: ln)
+                        }
+                    }
+                    if list.isEmpty && lines.isEmpty {
                         Text(store.t("search.empty"))
                             .font(.subheadline)
                             .foregroundColor(.secondary)
@@ -767,6 +782,65 @@ struct StationsSearchHomeView: View {
             }
             .scrollDismissesKeyboard(.interactively)
         }
+    }
+
+    private func searchLineResults(engine e: TransferEngine,
+                                   stations: [TransferStation]) -> [TransferEngine.TtLineInfo] {
+        // Exact name/key wins over substring (2号线 must not
+        // also return 12号线）.
+        let q = store.query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let substring = e.ttLineFiltered(query: store.query)
+        let exact = substring.filter {
+            $0.name.lowercased() == q || transferToHant($0.name).lowercased() == q
+                || e.lineName($0.name, $0.key).lowercased() == q || $0.key.lowercased() == q
+        }
+        let matched = Set((exact.isEmpty ? substring : exact).map { $0.key })
+        let names = Set(stations.map { $0.n })
+        return e.ttLineList().filter { ln in
+            matched.contains(ln.key) || ln.stations.contains(where: { names.contains($0) })
+        }
+    }
+
+    private func searchSectionHeader(_ title: String) -> some View {
+        Text(title)
+            .font(.footnote.weight(.semibold))
+            .foregroundColor(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.top, 12)
+            .padding(.bottom, 4)
+    }
+
+    @ViewBuilder
+    private func searchLineRow(engine e: TransferEngine,
+                               line ln: TransferEngine.TtLineInfo) -> some View {
+        Button {
+            store.pickLine(ln.key, diagram: true)
+        } label: {
+            HStack(spacing: 10) {
+                LineBadgeView(parts: e.badgeParts(lineKey: ln.key, lineName: ln.name),
+                              colorHex: ln.color, textHex: ln.text)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(e.lineName(ln.name, ln.key))
+                        .font(.body)
+                        .foregroundColor(.primary)
+                        .lineLimit(1)
+                    Text(store.t("tt.stations", ["n": String(ln.stations.count)]))
+                        .font(.footnote)
+                        .foregroundColor(.secondary)
+                        .lineLimit(1)
+                }
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundColor(.secondary)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        Divider().padding(.leading, 16)
     }
 
     @ViewBuilder
@@ -815,7 +889,7 @@ struct StationsSearchHomeView: View {
         return stations.filter {
             $0.n.contains(q) || transferToHant($0.n).contains(q)
                 || $0.py.contains(q) || $0.ini.contains(q)
-                || $0.en.lowercased().contains(q)
+                || $0.en.lowercased().contains(q) || $0.matchesAlias(q)
         }
     }
 

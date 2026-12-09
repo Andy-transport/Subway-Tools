@@ -348,7 +348,9 @@ final class TransferEngine {
     }
 
     func stSub(_ st: TransferStation) -> String {
-        st.en.isEmpty ? st.py : st.en
+        let base = st.en.isEmpty ? st.py : st.en
+        let aliasEn = st.aliases.map { $0.en }.filter { !$0.isEmpty }
+        return aliasEn.isEmpty ? base : ([base] + aliasEn).joined(separator: " · ")
     }
 
     // MARK: Time helpers

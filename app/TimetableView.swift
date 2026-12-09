@@ -668,6 +668,7 @@ struct TimetableLineView: View {
             engine.stNameStr($0.n).lowercased().contains(q)
                 || $0.n.contains(q)
                 || transferToHant($0.n).contains(q)
+                || $0.matchesAlias(q)
         }
     }
 

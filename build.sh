@@ -460,6 +460,58 @@ plutil -extract CFBundleIdentifier raw "$INTENTS_APPEX_DIR/Info.plist"
 plutil -extract NSExtension.NSExtensionPointIdentifier raw "$INTENTS_APPEX_DIR/Info.plist"
 plutil -extract NSExtension.NSExtensionPrincipalClass raw "$INTENTS_APPEX_DIR/Info.plist"
 
+echo "== 2e. Watch companion app (Watch/Subway Pulse Watch.app) =="
+# watchOS companion (user 2026-12-09 「加入」Watch 版）: a
+# single-target SwiftUI watch app embedded at
+# Subway Tools.app/Watch/, the location iOS installs the
+# companion from. Bundle id com.subwaytools.pt.watchkitapp,
+# WKCompanionAppBundleIdentifier points back at the iPhone
+# app; version/build MUST match the iPhone app's (bump all
+# FOUR Info.plists together now). Sources: the watch UI plus
+# WidgetData.swift unchanged (Foundation-only data layer the
+# widget already uses; its NextTrainEstimate type is mirrored
+# in WatchApp.swift because the original lives in the
+# WidgetKit-importing FirstLastTrainWidget.swift).
+# Two slices lipo'd together: arm64_32 (Series 4-8 / SE) and
+# arm64 (Series 9+ / Ultra 2, watchOS 10+). Deployment
+# target watchOS 10.0. Timetable + latlng data copies land
+# in step 3b (they need the generated timetable/index.json);
+# the icon catalog compiles in step 3a; ad-hoc signing with
+# the App Group entitlements happens in step 3d.
+WATCH_DIR="build/Payload/Subway Tools.app/Watch/Subway Pulse Watch.app"
+mkdir -p "$WATCH_DIR" build/obj-watch
+for arch in arm64_32 arm64; do
+  xcrun -sdk watchos swiftc -target ${arch}-apple-watchos10.0 -O -parse-as-library \
+    -module-name MetroWatch \
+    -framework SwiftUI -framework CoreLocation -framework Foundation \
+    app/Watch/WatchApp.swift app/LiveActivity/WidgetData.swift \
+    -o "build/obj-watch/Subway Pulse Watch-$arch"
+done
+xcrun lipo -create "build/obj-watch/Subway Pulse Watch-arm64_32" \
+  "build/obj-watch/Subway Pulse Watch-arm64" \
+  -o "$WATCH_DIR/Subway Pulse Watch"
+chmod +x "$WATCH_DIR/Subway Pulse Watch"
+cp app/Watch/Watch-Info.plist "$WATCH_DIR/Info.plist"
+cp -r app/Watch/zh-Hans.lproj app/Watch/zh-Hant.lproj "$WATCH_DIR/"
+test -f "$WATCH_DIR/Subway Pulse Watch" || { echo "ERROR: Watch app binary missing" >&2; exit 1; }
+test -f "$WATCH_DIR/Info.plist" || { echo "ERROR: Watch app Info.plist missing" >&2; exit 1; }
+xcrun lipo -info "$WATCH_DIR/Subway Pulse Watch"
+plutil -lint "$WATCH_DIR/Info.plist"
+plutil -extract CFBundleIdentifier raw "$WATCH_DIR/Info.plist"
+plutil -extract WKCompanionAppBundleIdentifier raw "$WATCH_DIR/Info.plist"
+# Version parity: iOS refuses a companion whose version/build
+# differs from the iPhone app's, so fail here instead of on
+# the user's wrist.
+WATCH_VER=$(plutil -extract CFBundleShortVersionString raw "$WATCH_DIR/Info.plist")
+WATCH_BUILD=$(plutil -extract CFBundleVersion raw "$WATCH_DIR/Info.plist")
+APP_VER=$(plutil -extract CFBundleShortVersionString raw app/Info.plist)
+APP_BUILD=$(plutil -extract CFBundleVersion raw app/Info.plist)
+if [ "$WATCH_VER" != "$APP_VER" ] || [ "$WATCH_BUILD" != "$APP_BUILD" ]; then
+  echo "ERROR: Watch version $WATCH_VER/$WATCH_BUILD != app version $APP_VER/$APP_BUILD (bump all four Info.plists together)" >&2
+  exit 1
+fi
+echo "Watch version parity verified: $WATCH_VER/$WATCH_BUILD"
+
 echo "== 3. bundle resources =="
 cp app/Info.plist "build/Payload/Subway Tools.app/Info.plist"
 # Per-app language (iOS Settings > Subway tools > Language): the .lproj
@@ -657,6 +709,21 @@ cp "$APP_ROOT/timetable/index.json" "$INTENTS_APPEX_DIR/timetable/"
 test -f "$INTENTS_APPEX_DIR/timetable/index.json" || { echo "ERROR: WidgetIntents.appex timetable/index.json missing - edit panel would have no options" >&2; exit 1; }
 echo "intents appex index copied:"
 ls "$INTENTS_APPEX_DIR/timetable"
+
+# Watch companion data (step 2e): the same offline subset the
+# widget carries — per-city first/last JSON + index + Beijing
+# full-day + Shanghai headways under timetable/, station
+# coordinates under latlng/ for 附近车站. Draft files stay out.
+mkdir -p "$WATCH_DIR/timetable" "$WATCH_DIR/latlng"
+for f in "$APP_ROOT"/timetable/*.json; do cp "$f" "$WATCH_DIR/timetable/"; done
+rm -f "$WATCH_DIR"/timetable/*.draft.json
+for f in web/latlng/*.json; do cp "$f" "$WATCH_DIR/latlng/"; done
+test -f "$WATCH_DIR/timetable/index.json" || { echo "ERROR: Watch timetable/index.json missing - Watch app would have no data" >&2; exit 1; }
+test -f "$WATCH_DIR/timetable/bj-full.json" || { echo "ERROR: Watch timetable/bj-full.json missing - Beijing next-train would fall back to estimates" >&2; exit 1; }
+test -f "$WATCH_DIR/latlng/latlng-bj.json" || { echo "ERROR: Watch latlng/latlng-bj.json missing - nearby stations would be empty" >&2; exit 1; }
+echo "Watch timetable + latlng data copied:"
+ls "$WATCH_DIR/timetable" | wc -l
+ls "$WATCH_DIR/latlng" | wc -l
 
 echo "== 3c. Native Transfer page data (26H08 full Swift port) =="
 # The native transfer page's engine (TransferData.swift) loads the
@@ -976,6 +1043,48 @@ with open(app_plist_path, "wb") as f:
 print("merged icon keys into the bundle Info.plist:", ", ".join(sorted(merged)))
 PYEOF
 
+# Watch icon catalog: same 1024 master (app/icons.json), single-
+# size watchOS entry, compiled into the Watch bundle. Unlike
+# the iPhone icon above this is warn-only: the watch packaging
+# is new and unverified on device, and a missing watch icon
+# must not take the whole IPA down with it — the loose master
+# PNG rides along as fallback either way.
+python3 -c "import base64,json; open('$WATCH_DIR/AppIcon1024.png','wb').write(base64.b64decode(json.load(open('app/icons.json'))['AppIcon1024.png']))"
+WATCH_XCASSETS="build/WatchAssets.xcassets"
+WATCH_PARTIAL="$PWD/build/watch-icon-partial.plist"
+rm -rf "$WATCH_XCASSETS" "$WATCH_PARTIAL"
+mkdir -p "$WATCH_XCASSETS/AppIcon.appiconset"
+cp "$WATCH_DIR/AppIcon1024.png" "$WATCH_XCASSETS/AppIcon.appiconset/AppIcon.png"
+cat > "$WATCH_XCASSETS/AppIcon.appiconset/Contents.json" <<'JSONEOF'
+{"images":[{"filename":"AppIcon.png","idiom":"universal","platform":"watchos","size":"1024x1024"}],"info":{"author":"xcode","version":1}}
+JSONEOF
+"$ACTOOL" --compile "$WATCH_DIR" \
+  --platform watchos \
+  --minimum-deployment-target 10.0 \
+  --target-device watch \
+  --app-icon AppIcon \
+  --output-partial-info-plist "$WATCH_PARTIAL" \
+  "$WATCH_XCASSETS" \
+  || echo "WARNING: watch actool failed - Watch app ships with the loose icon only"
+if [ -f "$WATCH_DIR/Assets.car" ] && [ -f "$WATCH_PARTIAL" ]; then
+  python3 - "$WATCH_DIR/Info.plist" "$WATCH_PARTIAL" <<'PYEOF'
+import plistlib, sys
+with open(sys.argv[2], "rb") as f:
+    partial = plistlib.load(f)
+merged = {k: partial[k] for k in ("CFBundleIcons", "CFBundleIconName") if k in partial}
+if merged:
+    with open(sys.argv[1], "rb") as f:
+        plist = plistlib.load(f)
+    plist.update(merged)
+    with open(sys.argv[1], "wb") as f:
+        plistlib.dump(plist, f)
+    print("merged watch icon keys into the Watch Info.plist:", ", ".join(sorted(merged)))
+PYEOF
+  ls -l "$WATCH_DIR/Assets.car"
+else
+  echo "WARNING: no Watch Assets.car - watch icon may show as placeholder"
+fi
+
 echo "== 3d. App Group entitlements (ad-hoc sign both binaries) =="
 # In-app widget station pick (user 2026-12-02): the station detail
 # page writes the picked station into the App Group suite
@@ -1000,7 +1109,12 @@ codesign -f -s - --entitlements app/LiveActivity/LiveActivity.entitlements "$APP
 # app/widget pair.)
 codesign -f -s - --entitlements app/LiveActivity/LiveActivity.entitlements "$INTENTS_APPEX_DIR/WidgetIntents"
 codesign -f -s - --entitlements app/SubwayTools.entitlements "$APP_DIR/Subway Tools"
-for bin in "$APPEX_DIR/LiveActivityWidget" "$APP_DIR/Subway Tools"; do
+# Watch companion binary: same App Group entitlements, same
+# ad-hoc recipe, so a re-signing tool sees and can keep them.
+# (Whether the user's signing tool preserves/signs the Watch
+# bundle at all is unverified — see the 2e notes.)
+codesign -f -s - --entitlements app/Watch/Watch.entitlements "$WATCH_DIR/Subway Pulse Watch"
+for bin in "$APPEX_DIR/LiveActivityWidget" "$APP_DIR/Subway Tools" "$WATCH_DIR/Subway Pulse Watch"; do
   codesign -d --entitlements - "$bin" 2>/dev/null | grep -q "group.com.subwaytools.pt" || { echo "ERROR: $bin lacks the App Group entitlement after ad-hoc signing" >&2; exit 1; }
   echo "verified App Group entitlement embedded in: $bin"
 done
