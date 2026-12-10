@@ -1584,9 +1584,6 @@
 		.more-row > span.more-glyph-icon + span { flex: 1; }
 		.more-row > img.more-row-icon + span { flex: 1; }
 		.beta-badge { font-size: 10px; font-weight: 700; letter-spacing: .5px; color: #fff; background: #8e8e93; border-radius: 4px; padding: 1px 5px; margin-left: 6px; vertical-align: 2px; }
-		.test-back { font-size: 22px; line-height: 1; margin-right: 6px; color: #8e8e93; }
-		.test-pw-input { flex: 1; border: 0; outline: 0; background: transparent; font-size: 17px; color: inherit; }
-		.test-frame { width: 100%; height: calc(100dvh - 190px); border: 0; border-radius: 16px; background: #fff; }
 		/* 26H05: 预留检索 */
 		.rsv-ic-d { display: none; }
 		.siri-ic-d { display: none; }
@@ -2928,7 +2925,7 @@
 
 			<div id="sheetBackdrop" v-show="showMore" @click="closeMore"></div>
 			<div id="moreSheet" class="glass" :class="{ 'home-lock': showMore && !anySubViewOpen && !locPermHint && !homeOverflow, 'home-scroll': showMore && !anySubViewOpen && homeOverflow, 'profile-lock': showMore && showProfileSub && !profileOverflow, 'profile-scroll': showMore && showProfileSub && profileOverflow, 'sub-open': showMore && anySubViewOpen }" v-show="showMore">
-				<div class="more-main" v-show="!showCitySub && !showLangSub && !showWhatsNewSub && !showUpcomingSub && !showBriefingSub && !showAppearanceSub && !showGeneralSub && !showTrainSub && !showLocSub && !showAboutSub && !showProfileSub && !showRankingSub && !showFlowSub && !showTestSub && !showReservedSub && !showCommonCitySub && !showSiriSub && !showPrivacySub && !showAgreementSub && !showSdkSub && !showDataSourcesSub && !showCopyrightSub">
+				<div class="more-main" v-show="!showCitySub && !showLangSub && !showWhatsNewSub && !showUpcomingSub && !showBriefingSub && !showAppearanceSub && !showGeneralSub && !showTrainSub && !showLocSub && !showAboutSub && !showProfileSub && !showRankingSub && !showFlowSub && !showReservedSub && !showCommonCitySub && !showSiriSub && !showPrivacySub && !showAgreementSub && !showSdkSub && !showDataSourcesSub && !showCopyrightSub">
 				<div class="more-title">{{ t('app.name') }}</div>
 				<!-- 26E117: the account (login) card is FIRST on the
 					 Settings home (user 2026-11-22), and the standalone
@@ -3208,18 +3205,6 @@
 							<span v-else id="wifiSlot" class="more-switch-slot"></span>
 						</div>
 					</div>
-				</div>
-				</transition>
-				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
-				<div class="more-sub" v-show="showTestSub">
-					<div class="more-sub-head">
-						<button class="more-sub-back" @click="openSubPage('showGeneralSub')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L8 12 L15 19"/></svg></button>
-						<div class="more-sub-title">{{ t('more.moreTools') }}</div>
-					</div>
-					<div class="more-card" v-if="!testTool">
-						<div class="more-row" @click="pickTestTool('rmp')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_RMP__*/" alt=""><span>RMP<span class="beta-badge">BETA</span></span><span class="more-chev">›</span></div>
-					</div>
-					<iframe v-else class="test-frame" src="https://railmapgen.org/?app=rmp"></iframe>
 				</div>
 				</transition>
 				<transition name="more-sub" :duration="{ enter: 300, leave: 280 }">
@@ -4080,6 +4065,7 @@ var I18N = {
   'more.whatsnew.title': ['功能介绍', '功能介紹', 'Features'],
   'more.rel.title': ['城轨通 {v} 功能介绍', '城軌通 {v} 功能介紹', 'Subway Pulse {v} — Features'],
   'app.name': ['城轨通', '城軌通', 'Subway Pulse'],
+  'city.logoNote': ['城市标志为各运营方标识，仅用于识别；数据整理：城轨通', '城市標誌為各營運方標識，僅用於識別；資料整理：城軌通', 'City logos are operator marks, shown for identification only; data compiled by Subway Pulse'],
   'more.about.disclaimer': ['非官方应用，线路、时刻与票价数据仅供参考，请以运营方公告为准', '非官方應用，線路、時刻與票價數據僅供參考，請以營運方公告為準', 'Unofficial app. Lines, timetables and fares are for reference only — please follow operator announcements.'],
   'more.new.1': ['iPhone Duo 折叠屏：展开后显示右侧边栏', 'iPhone Duo 摺疊螢幕：展開後顯示右側邊欄', 'iPhone Duo foldable: right sidebar when unfolded'],
   'more.new.2': ['iPad 悬浮底栏，大屏操作更顺手', 'iPad 懸浮底欄，大螢幕操作更順手', 'iPad floating bottom bar for easier large-screen use'],
@@ -5604,7 +5590,7 @@ function titlePy(py) {
 					profileNameDraft: '', profileAvatarDraft: '', logoutArm: false,
 					showTrainSub: false, trainQuery: '', trainItems: [],
 					showAppearanceSub: false,
-					showGeneralSub: false, showTestSub: false, testTool: '', showReservedSub: false, reservedQuery: '', showCommonCitySub: false, showSiriSub: false, showPrivacySub: false, showAgreementSub: false, showSdkSub: false, showDataSourcesSub: false, showCopyrightSub: false, nowTs: Date.now(), siriShortcuts: [{id: 'openApp'}, {id: 'firstTrain'}, {id: 'lastTrain'}, {id: 'planRoute'}, {id: 'planViaRoute'}, {id: 'nearestStation'}, {id: 'timetable'}, {id: 'lineMap'}, {id: 'diagram'}], cacheCleared: false,
+					showGeneralSub: false, showReservedSub: false, reservedQuery: '', showCommonCitySub: false, showSiriSub: false, showPrivacySub: false, showAgreementSub: false, showSdkSub: false, showDataSourcesSub: false, showCopyrightSub: false, nowTs: Date.now(), siriShortcuts: [{id: 'openApp'}, {id: 'firstTrain'}, {id: 'lastTrain'}, {id: 'planRoute'}, {id: 'planViaRoute'}, {id: 'nearestStation'}, {id: 'timetable'}, {id: 'lineMap'}, {id: 'diagram'}], cacheCleared: false,
 						lastTab: 'transfer',
 
 						sideMenu: [{
@@ -7495,14 +7481,6 @@ function titlePy(py) {
 							if (this.showCommonCitySub) { this.openSubPage('showProfileSub'); return true; }
 							if (this.showReservedSub) { this.showReservedSub = false; return true; }
 						if (this.showSiriSub) { this.openSubPage('showGeneralSub'); return true; }
-							if (this.showTestSub) {
-							// 26H06: inside the tool
-							// iframe, back returns to the tool list
-							// first — exiting straight to 通用 stranded
-							// the card state (user: 「退出也有问题」).
-							if (this.testTool) { this.testTool = ''; return true; }
-							this.openSubPage('showGeneralSub'); return true;
-						}
 						if (this.showCitySub) { this.bjMapExpanded = false; this.showCitySub = false; return true; }
 							if (this.showLangSub) { this.showLangSub = false; return true; }
 							if (this.showWhatsNewSub) { this.showWhatsNewSub = false; return true; }
@@ -8553,7 +8531,6 @@ function titlePy(py) {
 									else if (this.showFlowSub) expT = this.t('more.flow');
 									else if (this.showAppearanceSub) expT = this.t('more.appearance');
 									else if (this.showLangSub) expT = this.t('more.lang');
-									else if (this.showTestSub) expT = this.t('more.moreTools');
 									else if (this.showReservedSub) expT = this.t('more.reserved');
 									else if (this.showCommonCitySub) expT = this.t('profile.commonCity');
 								else if (this.showSiriSub) expT = this.t('more.siri');
@@ -12079,8 +12056,8 @@ function titlePy(py) {
 						if ((a - 1 + n) % n === b) return '外环';
 						return null;
 					},
-					// Beijing transfer estimate (user 2026-11-20): look up
-					// the metroman-derived estimate for the boundary
+					// Beijing transfer estimate: look up the per-pair
+					// estimate (no data bundled; generic fallback)
 					// before segment i — ordered line pair "prev>cur" at
 					// station segs[i].from. Returns {min, dist, out} or
 					// null. Beijing only; pairs with no planner data stay
@@ -14289,7 +14266,7 @@ function titlePy(py) {
 					// (clean element, like goBack), then sole-open.
 					openSubPage(key) {
 						if (this._edgeForceFinish) { try { this._edgeForceFinish(); } catch (e) {} }
-						var subs = ['showCitySub', 'showLangSub', 'showWhatsNewSub', 'showUpcomingSub', 'showRankingSub', 'showFlowSub', 'showAppearanceSub', 'showLocSub', 'showTrainSub', 'showGeneralSub', 'showBriefingSub', 'showAboutSub', 'showProfileSub', 'showTestSub', 'showReservedSub', 'showCommonCitySub', 'showSiriSub', 'showPrivacySub', 'showAgreementSub', 'showSdkSub', 'showDataSourcesSub', 'showCopyrightSub'];
+						var subs = ['showCitySub', 'showLangSub', 'showWhatsNewSub', 'showUpcomingSub', 'showRankingSub', 'showFlowSub', 'showAppearanceSub', 'showLocSub', 'showTrainSub', 'showGeneralSub', 'showBriefingSub', 'showAboutSub', 'showProfileSub', 'showReservedSub', 'showCommonCitySub', 'showSiriSub', 'showPrivacySub', 'showAgreementSub', 'showSdkSub', 'showDataSourcesSub', 'showCopyrightSub'];
 						for (var i = 0; i < subs.length; i++) this[subs[i]] = (subs[i] === key);
 						// 26H04: opening 客流数据 auto-scrolls the
 						// current city's row into view at the top
@@ -14301,7 +14278,7 @@ function titlePy(py) {
 					// never float over a different sub-page even if
 					// two flags somehow end up true.
 					soleSubOpen(key) {
-						var subs = ['showCitySub', 'showLangSub', 'showWhatsNewSub', 'showUpcomingSub', 'showRankingSub', 'showFlowSub', 'showAppearanceSub', 'showLocSub', 'showTrainSub', 'showGeneralSub', 'showBriefingSub', 'showAboutSub', 'showProfileSub', 'showTestSub', 'showReservedSub', 'showCommonCitySub', 'showSiriSub', 'showPrivacySub', 'showAgreementSub', 'showSdkSub', 'showDataSourcesSub', 'showCopyrightSub'];
+						var subs = ['showCitySub', 'showLangSub', 'showWhatsNewSub', 'showUpcomingSub', 'showRankingSub', 'showFlowSub', 'showAppearanceSub', 'showLocSub', 'showTrainSub', 'showGeneralSub', 'showBriefingSub', 'showAboutSub', 'showProfileSub', 'showReservedSub', 'showCommonCitySub', 'showSiriSub', 'showPrivacySub', 'showAgreementSub', 'showSdkSub', 'showDataSourcesSub', 'showCopyrightSub'];
 						for (var i = 0; i < subs.length; i++) { if (this[subs[i]] && subs[i] !== key) return false; }
 						return !!this[key];
 					},
@@ -14320,15 +14297,6 @@ function titlePy(py) {
 					openReserved() {
 						this.reservedQuery = '';
 						this.openSubPage('showReservedSub');
-					},
-					openTest() {
-						this.testTool = '';
-						this.openSubPage('showTestSub');
-					},
-					pickTestTool(k) {
-						// Per-tool password gate removed (user 2026-12-02):
-						// picking a tool opens it directly.
-						this.testTool = k;
 					},
 					openProfile() {
 						this.profileNameDraft = this.profile ? this.profile.name : '';
@@ -14715,7 +14683,7 @@ function titlePy(py) {
 						return groups;
 					},
 					anySubViewOpen() {
-						var settingsSub = this.showCitySub || this.showLangSub || this.showWhatsNewSub || this.showUpcomingSub || this.showAppearanceSub || this.showLocSub || this.showTrainSub || this.showGeneralSub || this.showBriefingSub || this.showAboutSub || this.showProfileSub || this.showRankingSub || this.showFlowSub || this.showTestSub || this.showReservedSub || this.showCommonCitySub || this.showSiriSub || this.showPrivacySub || this.showAgreementSub || this.showSdkSub || this.showDataSourcesSub || this.showCopyrightSub;
+						var settingsSub = this.showCitySub || this.showLangSub || this.showWhatsNewSub || this.showUpcomingSub || this.showAppearanceSub || this.showLocSub || this.showTrainSub || this.showGeneralSub || this.showBriefingSub || this.showAboutSub || this.showProfileSub || this.showRankingSub || this.showFlowSub || this.showReservedSub || this.showCommonCitySub || this.showSiriSub || this.showPrivacySub || this.showAgreementSub || this.showSdkSub || this.showDataSourcesSub || this.showCopyrightSub;
 						if (this.tab === 'more' && settingsSub) return true;
 						if (this.tab === 'timetable' && (this.ttLine != null || this.ttStation)) return true;
 						if (this.tab === 'transfer' && this.routeDetailOpen) return true;
