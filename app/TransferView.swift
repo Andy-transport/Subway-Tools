@@ -1577,7 +1577,7 @@ struct TransferBadgeRows: View {
 
 /// Solid card (26H08 user: glass only on the swap button, the
 /// sort segmented control, the action row, and the detail
-/// back/walk/cube/一卡通 buttons — every card goes solid).
+/// back/walk/一卡通 buttons — every card goes solid).
 /// Fill matches AppDelegate.solidCardColor (#e9e9ea light /
 /// #1c1c1e dark) so cards layer on both the white home page
 /// and the #f2f2f7 detail page.
@@ -2790,7 +2790,6 @@ struct RouteChainView: View {
 struct RouteDetailView: View {
     @EnvironmentObject var store: TransferStore
     @EnvironmentObject var settings: SettingsStore
-    @State private var structPickerShown = false
     @State private var feedbackShown = false
     @State private var feedbackText = ""
 
@@ -2860,16 +2859,6 @@ struct RouteDetailView: View {
 
     // Summary card (web .trd-summary).
     private func summary(_ r: RouteOption, _ e: TransferEngine) -> some View {
-        let structStations = e.routeStructStations(r)
-        // The struct (cube) button sits inline at the right end
-        // of the card's first row. It used to overlay the card's
-        // right edge vertically centred (user 2026-12-02:
-        // 作成圆形放到右侧中央）, but the centred overlay landed
-        // on the transit-app jump row below — only the badge
-        // chain reserved space for it, so the last jump button
-        // （中国铁路） slid under the glass circle (user
-        // 2026-12-06). Inline in the time row it can never
-        // overlap anything.
         return VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .center, spacing: 6) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -2880,32 +2869,6 @@ struct RouteDetailView: View {
                             .foregroundColor(.secondary)
                     }
                     Spacer()
-                    if settings.showRouteStructButton && !structStations.isEmpty {
-                        Button {
-                            if structStations.count == 1 {
-                                store.bridge?.transferOpenStruct(structStations[0])
-                            } else {
-                                structPickerShown = true
-                            }
-                        } label: {
-                            structIcon
-                                .frame(width: 30, height: 30)
-                        }
-                        // Circular glass button, 40pt like the
-                        // back/walk buttons (user 2026-12-02:
-                        // 作成圆形）.
-                        .modifier(NativeGlassCircleButtonStyle())
-                        .frame(width: 40, height: 40)
-                        .contentShape(Rectangle())
-                        .confirmationDialog(store.t("struct.view"), isPresented: $structPickerShown, titleVisibility: .visible) {
-                            ForEach(structStations, id: \.self) { name in
-                                Button(name) {
-                                    store.bridge?.transferOpenStruct(name)
-                                }
-                            }
-                            Button(store.t("search.cancel"), role: .cancel) {}
-                        }
-                    }
                 }
                 if !store.latestBoarding.isEmpty {
                     Text(store.latestBoarding)
@@ -3050,20 +3013,6 @@ struct RouteDetailView: View {
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
             .modifier(TransferSolidCard())
-    }
-
-    private var structIcon: some View {
-        Group {
-            if let img = store.bridge?.transferStructIcon() {
-                Image(uiImage: img)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 17, height: 17)
-            } else {
-                Image(systemName: "cube")
-                    .font(.subheadline.weight(.semibold))
-            }
-        }
     }
 
     private func metaText(_ r: RouteOption, _ e: TransferEngine) -> String {

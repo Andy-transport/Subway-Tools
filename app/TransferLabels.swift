@@ -1524,32 +1524,6 @@ extension TransferEngine {
         return info[0] + "（" + info[1] + "）（" + info[2] + "）"
     }
 
-    // MARK: Structure diagrams
-
-    func structEntryFor(_ name: String) -> TransferJSON? {
-        data.structureIndex?[city + ":" + name]
-    }
-
-    func routeStructStations(_ r: RouteOption?) -> [String] {
-        guard let r = r else { return [] }
-        var names: [String] = []
-        var seen = Set<String>()
-        for seg in r.segments {
-            for nm in [seg.from, seg.to] where !nm.isEmpty && !seen.contains(nm) {
-                seen.insert(nm)
-                names.append(nm)
-            }
-        }
-        return names.filter { nm in
-            guard let e = structEntryFor(nm) else { return false }
-            if e["spatial"]?.truthy == true || e["plan"]?.truthy == true { return true }
-            if let sets = e["sets"]?.arr {
-                return sets.contains { $0["spatial"]?.truthy == true || $0["plan"]?.truthy == true }
-            }
-            return false
-        }
-    }
-
     // MARK: Transit app (一卡通 row)
 
     /// App Store id of the city's official transit app (web

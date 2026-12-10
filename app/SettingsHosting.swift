@@ -352,7 +352,6 @@ extension MapViewController: SettingsBridge {
         for btn in themeButtons { btn.isHidden = true }
         for btn in cityDownloadButtons.values { btn.isHidden = true }
         flowRefreshButton?.isHidden = true
-        hideStructChrome()
         setSubViewBackButtonVisible(false)
         if settingsStore == nil {
             let s = SettingsStore()

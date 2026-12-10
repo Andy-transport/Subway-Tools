@@ -587,17 +587,6 @@ struct GeneralView: View {
                         alertSwitch = armed
                     }
                 }
-                // Route-detail 查看结构图 (cube) button switch
-                // (2026-12-04): off hides the cube button on the
-                // route-detail summary card (native + web detail);
-                // the badge chain reclaims its trailing padding.
-                HStack(spacing: 12) {
-                    SetIcon(name: "SetIconStructure", fallbackGlyph: "SettingsIconStructure")
-                    Toggle(store.t("more.routeStructBtn"), isOn: Binding(
-                        get: { store.showRouteStructButton },
-                        set: { store.setShowRouteStructButton($0) }
-                    ))
-                }
             }
             Section {
                 Button(action: { store.clearCache() }) {
@@ -2440,7 +2429,7 @@ struct SiriView: View {
     /// NativeCityDataCache load as FlowView); nil until loaded.
     @State private var engine: TransferEngine?
     private let shortcutIDs = ["openApp", "firstTrain", "lastTrain", "lastTrainAlert", "nextTrainArrival", "planRoute",
-                               "planViaRoute", "nearestStation", "timetable", "lineMap", "diagram"]
+                               "planViaRoute", "nearestStation", "timetable", "lineMap"]
     // iCloud shortcut links (user-provided 2026-11-29). Rows listed here open
     // the link in the Shortcuts app; the rest keep the donate/editor flow.
     // Note: firstTrain intentionally shares openApp's link and lineMap shares
@@ -2455,7 +2444,6 @@ struct SiriView: View {
         "planViaRoute": "https://www.icloud.com/shortcuts/3b395e3a55474f988b3e32464d7e43f0",
         "timetable": "https://www.icloud.com/shortcuts/6dd132381c5c4a1d8b4d60896b7fd89e",
         "lineMap": "https://www.icloud.com/shortcuts/9e6dbbbb5c3e4972bd00a417f4d53ecf",
-        "diagram": "https://www.icloud.com/shortcuts/e348dc689d8947d5901e5662c23710de",
     ]
 
     private func openShortcutLink(_ id: String) {
@@ -2573,7 +2561,7 @@ struct SiriHelpView: View {
     @EnvironmentObject var store: SettingsStore
     // Same order as the shortcut list on SiriView.
     private let shortcutIDs = ["openApp", "firstTrain", "lastTrain", "lastTrainAlert", "nextTrainArrival", "planRoute",
-                               "planViaRoute", "nearestStation", "timetable", "lineMap", "diagram"]
+                               "planViaRoute", "nearestStation", "timetable", "lineMap"]
 
     var body: some View {
         List {

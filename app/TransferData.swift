@@ -14,7 +14,6 @@ import Foundation
 //   transfer/bj/vt-exits.json
 //   timetable/<city>.json            (already bundled, section 3b)
 //   latlng/latlng-<city>.json        (already bundled, section 3b)
-//   structure/index.json             (already bundled, section 3b)
 //
 // Line iteration order matters (stationLines / sortByLineOrder walk
 // the lines in JSON insertion order, exactly like the web's
@@ -400,9 +399,6 @@ final class TransferCityData {
     /// Restroom nearest-door table (web/restroom-doors-bj.json,
     /// harvested 2026-12-06; only "high" confidence is shown).
     var bjRestroom: TransferJSON?
-    // structure/index.json (global, all cities).
-    var structureIndex: TransferJSON?
-
     init(city: String) { self.city = city }
 }
 
@@ -705,7 +701,6 @@ enum TransferDataLoader {
             }
         }
 
-        d.structureIndex = loadJSON("structure/index.json")
         return d
     }
 }

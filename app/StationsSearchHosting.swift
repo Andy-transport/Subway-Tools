@@ -229,18 +229,6 @@ extension MapViewController: StationsSearchBridge {
         }
     }
 
-    /// Deep-link query prefill that can arrive before the page was
-    /// ever presented (cold start): create the store so the
-    /// request is stashed and applied once its data loads.
-    func stationsDeepLinkQuery(_ q: String) {
-        if stationsSearchStore == nil {
-            let s = StationsSearchStore()
-            s.bridge = self
-            stationsSearchStore = s
-        }
-        stationsSearchStore?.applyDeepLinkQuery(q)
-    }
-
     /// subwaymotion://first-train|last-train?station=X — the
     /// timetable merged into Search (2026-11-30): resolve the
     /// station natively and open its detail on this page

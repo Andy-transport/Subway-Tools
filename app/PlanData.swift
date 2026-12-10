@@ -122,7 +122,6 @@ enum BjPlanData {
         d.bjVtExits = base.bjVtExits
         d.bjThroughFS9 = base.bjThroughFS9
         d.bjRestroom = base.bjRestroom
-        d.structureIndex = base.structureIndex
         for st in planStations() where d.stationByName[st.n] == nil {
             d.stations.append(st)
             d.stationByName[st.n] = st

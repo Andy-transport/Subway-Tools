@@ -139,35 +139,12 @@ stations = (BASE / "stations.json").read_text(encoding="utf-8")
 logo_b64 = (BASE / "beijing-logo.b64").read_text(encoding="utf-8").strip()
 # Settings row icons (user-supplied colored tiles, cut out
 # 2026-11-29): web/seticon-<name>.b64 -> /*__SETICON_<NAME>__*/
-for _sn in ["general", "location", "features", "upcoming", "mileage", "flow", "briefing", "trains", "about", "appearance", "language", "lasttrain", "clearcache", "cellular", "wifi", "test", "rmp", "moretools", "reserved", "reserved-dark", "siri", "siri-dark", "privacy", "structure", "planmap", "notice", "faretip"]:
+for _sn in ["general", "location", "features", "upcoming", "mileage", "flow", "briefing", "trains", "about", "appearance", "language", "lasttrain", "clearcache", "cellular", "wifi", "test", "rmp", "moretools", "reserved", "reserved-dark", "siri", "siri-dark", "privacy", "planmap", "notice", "faretip"]:
     _sb = (BASE / ("seticon-" + _sn + ".b64")).read_text(encoding="utf-8").strip()
     html = html.replace('/*__SETICON_' + _sn.upper() + '__*/', _sb)
 assert "</script" not in stations, "stations json must not contain </script"
 html = sub_once(r'/\*__METRO_STATIONS__\*/\[\]', lambda _: stations, html, "stations json")
 html = sub_once(r'/\*__BJ_LOGO__\*/', lambda _: logo_b64, html, "bj logo")
-
-# I2. inline the station structure index (TEST BUILD ONLY feature,
-# test/structure branch 2026-11-22). index.json is built by
-# gen_structure_index.py from the verified census files. Missing
-# index -> empty object, the panel shows "being prepared" everywhere.
-# 26E113: the diagram images are NO LONGER inlined — the index carries
-# a pinned jsDelivr CDN URL per image (see gen_structure_index.py) and
-# the page downloads on demand, caching each viewed image in
-# IndexedDB for offline use. STRUCTURE_IMGS stays as an empty object
-# (legacy placeholder in the template head, always {} now).
-import json as _jsonmod
-_struct_index_path = BASE / "structure" / "index.json"
-if _struct_index_path.exists():
-    _struct_index = _struct_index_path.read_text(encoding="utf-8")
-    _struct_data = _jsonmod.loads(_struct_index)
-else:
-    _struct_index = "{}"
-    _struct_data = {}
-_n_struct_imgs = sum(1 for _e in _struct_data.values() for _k in ("spatial", "plan") if _e.get(_k))
-print("structure index:", len(_struct_data), "stations,", _n_struct_imgs, "images (on-demand via CDN, not inlined)")
-assert "</script" not in _struct_index, "structure index must not contain </script"
-html = sub_once(r'/\*__STRUCTURE_INDEX__\*/\{\}', lambda _: _struct_index, html, "structure index")
-html = sub_once(r'/\*__STRUCTURE_IMGS__\*/\{\}', lambda _: "{}", html, "structure imgs (empty since 26E113)")
 
 # J. inline the route graph (routes.json, built by finalize_routes.py).
 routes = (BASE / "routes.json").read_text(encoding="utf-8")
@@ -391,12 +368,6 @@ html = sub_once(r'/\*__DEPART_ICON_DARK__\*/', lambda _: depart_icon_dark_b64, h
 # no alpha channel, so the CSS mask rendered a solid square.
 appearance_icon_b64 = (BASE.parent / "app" / "appearance-icon.b64").read_text(encoding="utf-8").strip()
 html = sub_once(r'/\*__APPEARANCE_ICON__\*/', lambda _: appearance_icon_b64, html, "appearance icon")
-
-# Route-detail 查看结构图 button icon (26F129 J): the user's cube
-# artwork as an alpha template (app/struct-cube-icon.b64); the
-# native shell tints it per appearance.
-struct_cube_icon_b64 = (BASE.parent / "app" / "struct-cube-icon.b64").read_text(encoding="utf-8").strip()
-html = sub_once(r'/\*__STRUCT_CUBE_ICON__\*/', lambda _: struct_cube_icon_b64, html, "struct cube icon")
 
 # N. inline the transit-app icons (App Store artwork, 120x120 PNG,
 # rounded corners, transparent background; see web/*-icon.b64).
@@ -811,8 +782,7 @@ else:
 # on-demand route: the repo file stays for jsDelivr, nothing is
 # inlined into the IPA. No splash file exists yet — the native
 # splash is universal (SplashST), so the splash placeholders stay
-# empty like Shenzhen's. No structure diagrams exist for Luoyang
-# yet — all 33 stations show 正在整理, not a launch blocker.
+# empty like Shenzhen's.
 ly_stations = (BASE / "luoyang" / "stations.json").read_text(encoding="utf-8")
 ly_routes = (BASE / "luoyang" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in ly_stations, "ly stations json must not contain </script"
@@ -848,8 +818,7 @@ else:
 # station dots sit on the routes.json x/y) stays for jsDelivr,
 # nothing is inlined into the IPA. No splash file — the native
 # splash is universal (SplashST), so no splash placeholders exist
-# for this city. No structure diagrams exist yet — all stations
-# show 正在整理, not a launch blocker.
+# for this city.
 dg_stations = (BASE / "dongguan" / "stations.json").read_text(encoding="utf-8")
 dg_routes = (BASE / "dongguan" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in dg_stations, "dg stations json must not contain </script"
@@ -873,8 +842,7 @@ else:
 # station dots sit on the routes.json x/y) stays for jsDelivr,
 # nothing is inlined into the IPA. No splash file — the native
 # splash is universal (SplashST), so no splash placeholders exist
-# for this city. No structure diagrams exist yet — all stations
-# show 正在整理, not a launch blocker.
+# for this city.
 ty_stations = (BASE / "taiyuan" / "stations.json").read_text(encoding="utf-8")
 ty_routes = (BASE / "taiyuan" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in ty_stations, "ty stations json must not contain </script"
@@ -898,8 +866,7 @@ else:
 # station dots sit on the routes.json x/y) stays for jsDelivr,
 # nothing is inlined into the IPA. No splash file — the native
 # splash is universal (SplashST), so no splash placeholders exist
-# for this city. No structure diagrams exist yet — all stations
-# show 正在整理, not a launch blocker.
+# for this city.
 nt_stations = (BASE / "nantong" / "stations.json").read_text(encoding="utf-8")
 nt_routes = (BASE / "nantong" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in nt_stations, "nt stations json must not contain </script"
@@ -923,8 +890,7 @@ else:
 # station dots sit on the routes.json x/y) stays for jsDelivr,
 # nothing is inlined into the IPA. No splash file — the native
 # splash is universal (SplashST), so no splash placeholders exist
-# for this city. No structure diagrams exist yet — all stations
-# show 正在整理, not a launch blocker.
+# for this city.
 lz_stations = (BASE / "lanzhou" / "stations.json").read_text(encoding="utf-8")
 lz_routes = (BASE / "lanzhou" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in lz_stations, "lz stations json must not contain </script"
@@ -948,8 +914,7 @@ else:
 # station dots sit on the routes.json x/y) stays for jsDelivr,
 # nothing is inlined into the IPA. No splash file — the native
 # splash is universal (SplashST), so no splash placeholders exist
-# for this city. No structure diagrams exist yet — all stations
-# show 正在整理, not a launch blocker.
+# for this city.
 hhht_stations = (BASE / "hohhot" / "stations.json").read_text(encoding="utf-8")
 hhht_routes = (BASE / "hohhot" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in hhht_stations, "hhht stations json must not contain </script"
@@ -973,8 +938,7 @@ else:
 # station dots sit on the routes.json x/y) stays for jsDelivr,
 # nothing is inlined into the IPA. No splash file — the native
 # splash is universal (SplashST), so no splash placeholders exist
-# for this city. No structure diagrams exist yet — all stations
-# show 正在整理, not a launch blocker.
+# for this city.
 tz_stations = (BASE / "taizhou" / "stations.json").read_text(encoding="utf-8")
 tz_routes = (BASE / "taizhou" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in tz_stations, "tz stations json must not contain </script"
@@ -993,8 +957,7 @@ else:
 # Same pattern as Taizhou: stations/routes from the RMP Gallery
 # map, order cross-checked against zh-Wikipedia. Map follows
 # the 26E126 J on-demand route (repo file for jsDelivr, nothing
-# inlined). No splash (universal native splash). No structure
-# diagrams yet — stations show 正在整理.
+# inlined). No splash (universal native splash).
 hk_stations = (BASE / "hongkong" / "stations.json").read_text(encoding="utf-8")
 hk_routes = (BASE / "hongkong" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in hk_stations, "hk stations json must not contain </script"
@@ -1014,8 +977,7 @@ else:
 # Same pattern as Taizhou: stations/routes from the RMP Gallery
 # map, order cross-checked against zh-Wikipedia. Map follows
 # the 26E126 J on-demand route (repo file for jsDelivr, nothing
-# inlined). No splash (universal native splash). No structure
-# diagrams yet — stations show 正在整理.
+# inlined). No splash (universal native splash).
 xz_stations = (BASE / "xuzhou" / "stations.json").read_text(encoding="utf-8")
 xz_routes = (BASE / "xuzhou" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in xz_stations, "xz stations json must not contain </script"
@@ -1035,8 +997,7 @@ else:
 # Same pattern as Taizhou: stations/routes from the RMP Gallery
 # map, order cross-checked against zh-Wikipedia. Map follows
 # the 26E126 J on-demand route (repo file for jsDelivr, nothing
-# inlined). No splash (universal native splash). No structure
-# diagrams yet — stations show 正在整理.
+# inlined). No splash (universal native splash).
 xm_stations = (BASE / "xiamen" / "stations.json").read_text(encoding="utf-8")
 xm_routes = (BASE / "xiamen" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in xm_stations, "xm stations json must not contain </script"
@@ -1056,8 +1017,7 @@ else:
 # Same pattern as Taizhou: stations/routes from the RMP Gallery
 # map, order cross-checked against zh-Wikipedia. Map follows
 # the 26E126 J on-demand route (repo file for jsDelivr, nothing
-# inlined). No splash (universal native splash). No structure
-# diagrams yet — stations show 正在整理.
+# inlined). No splash (universal native splash).
 wuhu_stations = (BASE / "wuhu" / "stations.json").read_text(encoding="utf-8")
 wuhu_routes = (BASE / "wuhu" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in wuhu_stations, "wuhu stations json must not contain </script"
@@ -1077,8 +1037,7 @@ else:
 # Same pattern as Taizhou: stations/routes from the RMP Gallery
 # map, order cross-checked against zh-Wikipedia. Map follows
 # the 26E126 J on-demand route (repo file for jsDelivr, nothing
-# inlined). No splash (universal native splash). No structure
-# diagrams yet — stations show 正在整理.
+# inlined). No splash (universal native splash).
 wz_stations = (BASE / "wenzhou" / "stations.json").read_text(encoding="utf-8")
 wz_routes = (BASE / "wenzhou" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in wz_stations, "wz stations json must not contain </script"
@@ -1098,8 +1057,7 @@ else:
 # Same pattern as Taizhou: stations/routes from the RMP Gallery
 # map, order cross-checked against zh-Wikipedia. Map follows
 # the 26E126 J on-demand route (repo file for jsDelivr, nothing
-# inlined). No splash (universal native splash). No structure
-# diagrams yet — stations show 正在整理.
+# inlined). No splash (universal native splash).
 wlmq_stations = (BASE / "urumqi" / "stations.json").read_text(encoding="utf-8")
 wlmq_routes = (BASE / "urumqi" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in wlmq_stations, "wlmq stations json must not contain </script"
@@ -1119,8 +1077,7 @@ else:
 # Same pattern as Taizhou: stations/routes from the RMP Gallery
 # map, order cross-checked against zh-Wikipedia. Map follows
 # the 26E126 J on-demand route (repo file for jsDelivr, nothing
-# inlined). No splash (universal native splash). No structure
-# diagrams yet — stations show 正在整理.
+# inlined). No splash (universal native splash).
 sx_stations = (BASE / "shaoxing" / "stations.json").read_text(encoding="utf-8")
 sx_routes = (BASE / "shaoxing" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in sx_stations, "sx stations json must not contain </script"
@@ -1140,8 +1097,7 @@ else:
 # Same pattern as Taizhou: stations/routes from the RMP Gallery
 # map, order cross-checked against zh-Wikipedia. Map follows
 # the 26E126 J on-demand route (repo file for jsDelivr, nothing
-# inlined). No splash (universal native splash). No structure
-# diagrams yet — stations show 正在整理.
+# inlined). No splash (universal native splash).
 nb_stations = (BASE / "ningbo" / "stations.json").read_text(encoding="utf-8")
 nb_routes = (BASE / "ningbo" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in nb_stations, "nb stations json must not contain </script"
@@ -1161,8 +1117,7 @@ else:
 # Same pattern as Taizhou: stations/routes from the RMP Gallery
 # map, order cross-checked against zh-Wikipedia. Map follows
 # the 26E126 J on-demand route (repo file for jsDelivr, nothing
-# inlined). No splash (universal native splash). No structure
-# diagrams yet — stations show 正在整理.
+# inlined). No splash (universal native splash).
 nn_stations = (BASE / "nanning" / "stations.json").read_text(encoding="utf-8")
 nn_routes = (BASE / "nanning" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in nn_stations, "nn stations json must not contain </script"
@@ -1182,8 +1137,7 @@ else:
 # Same pattern as Taizhou: stations/routes from the RMP Gallery
 # map, order cross-checked against zh-Wikipedia. Map follows
 # the 26E126 J on-demand route (repo file for jsDelivr, nothing
-# inlined). No splash (universal native splash). No structure
-# diagrams yet — stations show 正在整理.
+# inlined). No splash (universal native splash).
 gy_stations = (BASE / "guiyang" / "stations.json").read_text(encoding="utf-8")
 gy_routes = (BASE / "guiyang" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in gy_stations, "gy stations json must not contain </script"
@@ -1203,8 +1157,7 @@ else:
 # Same pattern as Taizhou: stations/routes from the RMP Gallery
 # map, order cross-checked against zh-Wikipedia. Map follows
 # the 26E126 J on-demand route (repo file for jsDelivr, nothing
-# inlined). No splash (universal native splash). No structure
-# diagrams yet — stations show 正在整理.
+# inlined). No splash (universal native splash).
 fs_stations = (BASE / "foshan" / "stations.json").read_text(encoding="utf-8")
 fs_routes = (BASE / "foshan" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in fs_stations, "fs stations json must not contain </script"
@@ -1224,8 +1177,7 @@ else:
 # Same pattern as Taizhou: stations/routes from the RMP Gallery
 # map, order cross-checked against zh-Wikipedia. Map follows
 # the 26E126 J on-demand route (repo file for jsDelivr, nothing
-# inlined). No splash (universal native splash). No structure
-# diagrams yet — stations show 正在整理.
+# inlined). No splash (universal native splash).
 chuzhou_stations = (BASE / "chuzhou" / "stations.json").read_text(encoding="utf-8")
 chuzhou_routes = (BASE / "chuzhou" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in chuzhou_stations, "chuzhou stations json must not contain </script"
@@ -1337,8 +1289,7 @@ else:
 # route: the repo file stays for jsDelivr, nothing is inlined into
 # the IPA. No splash file exists yet — the native splash is
 # universal (SplashST), so the splash placeholders stay empty like
-# Luoyang's. No structure diagrams exist for Guangzhou yet — all
-# 317 stations show 正在整理, not a launch blocker.
+# Luoyang's.
 gz_stations = (BASE / "guangzhou" / "stations.json").read_text(encoding="utf-8")
 gz_routes = (BASE / "guangzhou" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in gz_stations, "gz stations json must not contain </script"
@@ -1375,8 +1326,7 @@ else:
 # on-demand route: the repo file stays for jsDelivr, nothing is
 # inlined into the IPA. No splash file exists yet — the native splash
 # is universal (SplashST), so the splash placeholders stay empty like
-# Guangzhou's. No structure diagrams exist for Nanjing yet — all 263
-# stations show 正在整理, not a launch blocker.
+# Guangzhou's.
 nj_stations = (BASE / "nanjing" / "stations.json").read_text(encoding="utf-8")
 nj_routes = (BASE / "nanjing" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in nj_stations, "nj stations json must not contain </script"
@@ -1409,9 +1359,7 @@ else:
 # Map follows the 26E126 J on-demand route: the repo file stays for
 # jsDelivr, nothing is inlined into the IPA. No splash file exists
 # yet — the native splash is universal (SplashST), so the splash
-# placeholders stay empty like Nanjing's. No structure diagrams
-# exist for Wuhan yet — all 297 stations show 正在整理，
-# not a launch blocker.
+# placeholders stay empty like Nanjing's.
 wh_stations = (BASE / "wuhan" / "stations.json").read_text(encoding="utf-8")
 wh_routes = (BASE / "wuhan" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in wh_stations, "wh stations json must not contain </script"
@@ -1444,9 +1392,7 @@ else:
 # Map follows the 26E126 J on-demand route: the repo file stays for
 # jsDelivr, nothing is inlined into the IPA. No splash file exists
 # yet — the native splash is universal (SplashST), so the splash
-# placeholders stay empty like Nanjing's. No structure diagrams
-# exist for Hangzhou yet — all 259 stations show 正在整理，
-# not a launch blocker.
+# placeholders stay empty like Nanjing's.
 hz_stations = (BASE / "hangzhou" / "stations.json").read_text(encoding="utf-8")
 hz_routes = (BASE / "hangzhou" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in hz_stations, "hz stations json must not contain </script"
@@ -1479,9 +1425,7 @@ else:
 # Map follows the 26E126 J on-demand route: the repo file stays for
 # jsDelivr, nothing is inlined into the IPA. No splash file exists
 # yet — the native splash is universal (SplashST), so the splash
-# placeholders stay empty like Nanjing's. No structure diagrams
-# exist for Zhengzhou yet — all 233 stations show 正在整理，
-# not a launch blocker.
+# placeholders stay empty like Nanjing's.
 zz_stations = (BASE / "zhengzhou" / "stations.json").read_text(encoding="utf-8")
 zz_routes = (BASE / "zhengzhou" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in zz_stations, "zz stations json must not contain </script"
@@ -1513,8 +1457,7 @@ else:
 # Map follows the 26E126 J on-demand route: the repo file stays for
 # jsDelivr, nothing is inlined into the IPA. No splash file exists —
 # the native splash is universal (SplashST), so the splash
-# placeholders stay empty like Zhengzhou's. No structure diagrams
-# exist for Xi'an yet — all stations show 正在整理， not a launch blocker.
+# placeholders stay empty like Zhengzhou's.
 xa_stations = (BASE / "xian" / "stations.json").read_text(encoding="utf-8")
 xa_routes = (BASE / "xian" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in xa_stations, "xa stations json must not contain </script"
@@ -1546,8 +1489,7 @@ else:
 # Map follows the 26E126 J on-demand route: the repo file stays for
 # jsDelivr, nothing is inlined into the IPA. No splash file exists —
 # the native splash is universal (SplashST), so the splash
-# placeholders stay empty like Zhengzhou's. No structure diagrams
-# exist for Suzhou yet — all stations show 正在整理， not a launch blocker.
+# placeholders stay empty like Zhengzhou's.
 su_stations = (BASE / "suzhou" / "stations.json").read_text(encoding="utf-8")
 su_routes = (BASE / "suzhou" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in su_stations, "su stations json must not contain </script"
@@ -1579,8 +1521,7 @@ else:
 # Map follows the 26E126 J on-demand route: the repo file stays for
 # jsDelivr, nothing is inlined into the IPA. No splash file exists —
 # the native splash is universal (SplashST), so the splash
-# placeholders stay empty like Zhengzhou's. No structure diagrams
-# exist for Hefei yet — all stations show 正在整理， not a launch blocker.
+# placeholders stay empty like Zhengzhou's.
 hf_stations = (BASE / "hefei" / "stations.json").read_text(encoding="utf-8")
 hf_routes = (BASE / "hefei" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in hf_stations, "hf stations json must not contain </script"
@@ -1612,8 +1553,7 @@ else:
 # Map follows the 26E126 J on-demand route: the repo file stays for
 # jsDelivr, nothing is inlined into the IPA. No splash file exists —
 # the native splash is universal (SplashST), so the splash
-# placeholders stay empty like Zhengzhou's. No structure diagrams
-# exist for Jinan yet — all stations show 正在整理， not a launch blocker.
+# placeholders stay empty like Zhengzhou's.
 jn_stations = (BASE / "jinan" / "stations.json").read_text(encoding="utf-8")
 jn_routes = (BASE / "jinan" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in jn_stations, "jn stations json must not contain </script"
@@ -1645,8 +1585,7 @@ else:
 # Map follows the 26E126 J on-demand route: the repo file stays for
 # jsDelivr, nothing is inlined into the IPA. No splash file exists —
 # the native splash is universal (SplashST), so the splash
-# placeholders stay empty like Zhengzhou's. No structure diagrams
-# exist for Changsha yet — all stations show 正在整理， not a launch blocker.
+# placeholders stay empty like Zhengzhou's.
 cs_stations = (BASE / "changsha" / "stations.json").read_text(encoding="utf-8")
 cs_routes = (BASE / "changsha" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in cs_stations, "cs stations json must not contain </script"
@@ -1678,8 +1617,7 @@ else:
 # Map follows the 26E126 J on-demand route: the repo file stays for
 # jsDelivr, nothing is inlined into the IPA. No splash file exists —
 # the native splash is universal (SplashST), so the splash
-# placeholders stay empty like Zhengzhou's. No structure diagrams
-# exist for Fuzhou yet — all stations show 正在整理， not a launch blocker.
+# placeholders stay empty like Zhengzhou's.
 fz_stations = (BASE / "fuzhou" / "stations.json").read_text(encoding="utf-8")
 fz_routes = (BASE / "fuzhou" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in fz_stations, "fz stations json must not contain </script"
@@ -1711,8 +1649,7 @@ else:
 # Map follows the 26E126 J on-demand route: the repo file stays for
 # jsDelivr, nothing is inlined into the IPA. No splash file exists —
 # the native splash is universal (SplashST), so the splash
-# placeholders stay empty like Zhengzhou's. No structure diagrams
-# exist for Kunming yet — all stations show 正在整理， not a launch blocker.
+# placeholders stay empty like Zhengzhou's.
 km_stations = (BASE / "kunming" / "stations.json").read_text(encoding="utf-8")
 km_routes = (BASE / "kunming" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in km_stations, "km stations json must not contain </script"
@@ -1744,8 +1681,7 @@ else:
 # Map follows the 26E126 J on-demand route: the repo file stays for
 # jsDelivr, nothing is inlined into the IPA. No splash file exists —
 # the native splash is universal (SplashST), so the splash
-# placeholders stay empty like Zhengzhou's. No structure diagrams
-# exist for Nanchang yet — all stations show 正在整理， not a launch blocker.
+# placeholders stay empty like Zhengzhou's.
 nc_stations = (BASE / "nanchang" / "stations.json").read_text(encoding="utf-8")
 nc_routes = (BASE / "nanchang" / "routes.json").read_text(encoding="utf-8")
 assert "</script" not in nc_stations, "nc stations json must not contain </script"

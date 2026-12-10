@@ -109,7 +109,6 @@ final class StationsSearchStore: ObservableObject {
         didSet { UserDefaults.standard.set(lineViewMode.rawValue, forKey: "metro-line-view-mode") }
     }
 
-    private var pendingQuery: String?
     private var pendingStationName: String?
     private var pendingLineName: String?
 
@@ -174,10 +173,6 @@ final class StationsSearchStore: ObservableObject {
                     lang: lang)
                 self.dataReady = true
                 self.dataVersion += 1
-                if let q = self.pendingQuery {
-                    self.pendingQuery = nil
-                    self.query = q
-                }
                 if let name = self.pendingStationName {
                     self.pendingStationName = nil
                     self.openStationDeepLink(name)
@@ -189,18 +184,6 @@ final class StationsSearchStore: ObservableObject {
             } else {
                 self.dataReady = false
             }
-        }
-    }
-
-    /// subwaymotion://diagram fallback: prefill the search with
-    /// the unresolved name so the user can pick.
-    func applyDeepLinkQuery(_ q: String) {
-        if dataReady {
-            station = nil
-            lineKey = nil
-            query = q
-        } else {
-            pendingQuery = q
         }
     }
 

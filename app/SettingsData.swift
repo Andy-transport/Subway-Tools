@@ -1,7 +1,7 @@
 // SettingsData.swift — GENERATED, do not hand-edit.
 // Sources (this copy, verbatim): web/template.html cityList / soonCityList /
 // upcomingLines / rankingList / releaseNotes; web/briefing.json, web/trains.json,
-// web/structure/index.json, web/flow.json, web/flow-daily.json and the reserved
+// web/flow.json, web/flow-daily.json and the reserved
 // list are embedded as JSON text in SettingsSeedData.swift.
 import Foundation
 

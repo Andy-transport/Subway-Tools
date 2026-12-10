@@ -364,9 +364,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
     var realMapActive = false
     // 地图 mode of the map tab, persisted across launches.
     var mapGeoMode = UserDefaults.standard.bool(forKey: "metro-map-geo")
-    // Structure panel raised over the native Transfer page: the web
-    // view is unhidden above the hosting until the panel closes.
-    var structOverNative = false
     var tabBar: UITabBar!
     // System containers (26A18): the embedded UITabBarController
     // and the map tab's container (holds the WKWebView + the
@@ -419,25 +416,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
     // (Liquid Glass on iOS 26+) overlaid on the web panel's tab row.
     var sortTabs: UISegmentedControl!
     let sortTabKeys = ["rec", "early", "fewest", "cheap"]
-    // Native structure-detail chrome (test/structure, 26E107): a
-    // UISegmentedControl for 空间结构/平面示意 plus a glass 搜索
-    // capsule and (26E108) a circular glass chevron 退出 button
-    // matching the sub-view back button, overlaid on the web
-    // detail header from "structFrame" reports — same overlay
-    // pattern as sortTabs. Test builds only: the web panel itself
-    // is unreachable in release builds.
-    var structSeg: UISegmentedControl!
-    var structSearchButton: UIButton!
-    var structExitButton: UIButton!
-    let structKindKeys = ["spatial", "plan"]
-    // Whether the web structure panel is currently open (26E112:
-    // the panel is a Settings sub-page, so currentTab stays "more"
-    // while it is up; the web reports the panel state with every
-    // "structFrame" post as "panel"). Drives the chrome gate in
-    // placeStructChrome and the Duo sidebar strip colour in
-    // rootBackgroundColor (the panel's dark background is #000000,
-    // same as every other page).
-    var structPanelOpen = false
     // Native Apple UI Liquid Glass dark-mode picker (build 44, 3 glass
     // buttons since build 52): 3 separate glass buttons
     // (跟随系统/浅色/深色) overlaid on the settings panel's
@@ -474,10 +452,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
     // surface moves into the panel); edits go back through
     // __nativeSearchText -> setNativeQuery, the card fields' path.
     var suggestSearchField: UISearchTextField!
-    // 26H03: the structure station list search field (same
-    // bridge, id 'structure'; user 2026-11-29 — it was the one
-    // .sp-search left web-drawn).
-    var structureSearchField: UISearchTextField!
     // 26H06: the 预留检索 sub-page search field (same bridge,
     // id 'reserved'; user 2026-11-29 改成 Apple UI SDK 27.2).
     var reservedSearchField: UISearchTextField!
@@ -588,30 +562,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
     var actionPinIconURL = ""
     var actionPinIcon: UIImage?
     // Web tab keys, in the same order as the native tab bar items.
-    // TEST-BUILD GATE (test/structure branch, 2026-11-22): test
-    // builds (CFBundleVersion in the 26E test train, e.g. 26E112)
-    // are told apart from release builds (A-train, e.g. A26106) by
-    // isTestBuild. 26E106–26E111 carried a 6th "structure" tab behind
-    // this gate; 26E112 removes it again (user: back to the 5-tab
-    // reference bar) — the structure panel now lives as a Settings
-    // sub-page, and isTestBuild remains as the gate for its native
-    // chrome (placeStructChrome). This branch is never merged to
-    // main; the gate is a second line of defence.
-    var isTestBuild: Bool {
-        let v = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""
-        // Promotion (2026-11-23, user): the 26E121 test content was
-        // promoted to release 1.0.0 as build A26107, so on this branch
-        // the A261 train passes the gate too — the structure panel
-        // keeps its native chrome in the promoted release build.
-        // 26G137: the test train letter moved E->F (26F128) and
-        // F->G (26G134) without this gate following — placeStructChrome
-        // computed active=false on every 26F/26G build, so the
-        // structure viewer's native chrome (seg / search / exit)
-        // never showed (the 26G134 panel:true fix could not cure it
-        // while this gate stayed shut). Every 26<letter> train on
-        // this branch is a test build; match the whole family.
-        return v.hasPrefix("26") || v.hasPrefix("A261")
-    }
     var tabKeys: [String] {
         // 2026-12-01 (user): back to four tabs （换乘 / 线路图 /
         // 搜索 / 设置）. The real MapKit map （车站地图， added
@@ -642,9 +592,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         // rendered (tabBarItemImage for the tab bars,
         // sideBarButtonConfig for the Duo sidebar). The timetable
         // stays the bundled PNG, regenerated solid in 26E110 (see
-        // tabBarItemImage). (The cube.fill that rode along for the
-        // structure tab until 26E111 left with it in 26E112; the
-        // Settings 车站结构 row is web-rendered.)
+        // tabBarItemImage).
         // 2026-12-03 (user): the first tab （乘车， renamed from
         // 换乘） uses the user's metro-train artwork and the 4th
         // tab （备忘录） the user's note artwork — both extracted
@@ -1206,10 +1154,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         "map.type.plan": ["建设图", "建設圖", "Construction Map"],
         "map.type.geo": ["地图", "地圖", "Map"],
         "tab.timetable": ["时刻表", "時刻表", "Timetable"],
-        "tab.structure": ["结构", "結構", "Structure"],
-        "struct.spatial": ["空间结构", "空間結構", "Spatial Layout"],
-        "struct.plan": ["平面示意", "平面示意", "Plan Diagram"],
-        "struct.exit": ["退出", "退出", "Exit"],
         "tab.more": ["设置", "設定", "Settings"],
         "city.bj": ["北京", "北京", "Beijing"],
         "city.sy": ["沈阳", "瀋陽", "Shenyang"],
@@ -1465,7 +1409,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
             sortTabs.setTitle(L("tr.tab.fewest"), forSegmentAt: 2)
             sortTabs.setTitle(L("tr.tab.cheap"), forSegmentAt: 3)
         }
-        refreshStructChromeTitles()
         let themeTitles = [L("more.theme.system"), L("more.theme.light"), L("more.theme.dark")]
         for (i, btn) in themeButtons.enumerated() where i < themeTitles.count {
             var cfg = btn.configuration ?? themeButtonConfig()
@@ -1517,7 +1460,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         config.userContentController.add(self, name: "mapJumpMode")
         config.userContentController.add(self, name: "cityMenu")
         config.userContentController.add(self, name: "tabsFrame")
-        config.userContentController.add(self, name: "structFrame")
         config.userContentController.add(self, name: "transferFrame")
         config.userContentController.add(self, name: "themeFrame")
         config.userContentController.add(self, name: "switchFrame")
@@ -1552,7 +1494,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         config.userContentController.add(self, name: "mapsDownloadFrame")
         config.userContentController.add(self, name: "cityDownloadFrame")
         config.userContentController.add(self, name: "departFrame") // 26E127 fix 11
-        config.userContentController.add(self, name: "structBtnFrame") // 26F129 J
         config.userContentController.add(self, name: "railBtnFrame") // 26H03 Item L
         config.userContentController.add(self, name: "flowRefreshState") // 26H04
         config.userContentController.add(self, name: "glassSettings") // 26H05
@@ -1954,7 +1895,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
             self.splashFinished()
         }
         setupSortTabs()
-        setupStructChrome()
         setupThemeButtons()
         setupNearbySmartSwitch()
         setupCellularSwitch()
@@ -2247,10 +2187,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
     // to show — the web back button remains the fallback.
     func setSubViewBackButtonVisible(_ visible: Bool) {
         guard let button = subViewBackButton else { return }
-        // 26H06: the structure viewer carries its own exit
-        // chevron — the strip back button must not double it
-        // (user screenshot 2026-11-29: two back buttons).
-        button.isHidden = !visible || structPanelOpen
+        button.isHidden = !visible
         subViewEdgePan?.isEnabled = visible
         // 26H04: the flow refresh button follows the same show/hide,
         // gated by the flow-page flag (native pickers never show it)
@@ -2534,8 +2471,8 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
             button.layer.removeAllAnimations()
             subTopCover?.layer.removeAllAnimations()
             let wasHidden = glass.isHidden && button.isHidden
-            glass.isHidden = structPanelOpen // 26H08: no strip band over the structure panel (its header sits at docked height now)
-            button.isHidden = structPanelOpen // 26H06: structure has its own exit chevron
+            glass.isHidden = false
+            button.isHidden = false
             // 26H04: the flow-page refresh button joins the chrome
             // only while the flow page is the open sub-view
             flowRefreshButton?.isHidden = !subFlowRefreshVisible
@@ -3793,8 +3730,8 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         // the 26E127 Liquid Glass. Foregrounds stay systemBlue
         // (download) / systemRed (delete), set per state in
         // placeCityDownloadButtons. Scope: these pills only;
-        // the depart button, action row, map card/pill and
-        // struct button keep their glass (separate helpers).
+        // the depart button, action row and map card/pill keep
+        // their glass (separate helpers).
         if #available(iOS 26.0, *) {
             var cfg = UIButton.Configuration.filled()
             cfg.cornerStyle = .capsule
@@ -3865,12 +3802,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         }
         return nil
     }
-    // 26F129 J: route-detail 查看结构图 button (cube template
-    // icon tinted per appearance). 26G134 (user "改成圆形apple
-    // UI SDK27.2"): circular system glass button like the 40pt
-    // sub-view back button — Configuration.glass() capsule on
-    // iOS 26+, glass-effect subview fallback below.
-    var structRouteButton: UIButton?
     var railButton: UIButton? // 26H03 Item L: 中国铁路 button on the route detail
     var airportButton: UIButton? // 26H03 Item M: 航空公司 menu button on the route detail
     var cityAppButton: UIButton? // 26H06: city transit-app button on the route detail
@@ -3884,12 +3815,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
     var mapLoadingLabel: UILabel?
     var airportMenuSig = "" // 26H03 Item M: skip UIMenu rebuild when items unchanged
     var railIcon: UIImage? // 26H04: cached 18pt rounded 铁路12306 icon for the 中国铁路 button
-    var structRouteUsesGlass = false
-    var structRouteStations: [String] = []
-    var structRouteTitle = ""
-    var structRouteCancel = "Cancel"
-    var structRouteIcon: UIImage?
-    var structRouteIconURL = ""
     func placeDepartButton(frame dict: [String: Any]) {
         let x = ((dict["x"] as? Double) ?? 0) + webOffset.x
         let y = ((dict["y"] as? Double) ?? 0) + webOffset.y
@@ -3952,54 +3877,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         view.addSubview(btn)
         departButton = btn
         return btn
-    }
-    func structRouteTintColor() -> UIColor {
-        return splashDarkResolved() ? .white : UIColor(red: 28.0 / 255.0, green: 28.0 / 255.0, blue: 30.0 / 255.0, alpha: 1)
-    }
-    func placeStructBtn(frame dict: [String: Any]) {
-        let x = ((dict["x"] as? Double) ?? 0) + webOffset.x
-        let y = ((dict["y"] as? Double) ?? 0) + webOffset.y
-        let w = (dict["width"] as? Double) ?? 0
-        let h = (dict["height"] as? Double) ?? 0
-        let stations = (dict["stations"] as? [String]) ?? []
-        // 26F130 (fold-in 1): same icon-decode-before-guard fix as
-        // the depart button — the cube icon is posted only once.
-        if let icon = dict["icon"] as? String, !icon.isEmpty, icon != structRouteIconURL {
-            structRouteIconURL = icon
-            structRouteIcon = decodeStructIcon(icon)
-        }
-        guard w > 0 && h > 0 && !stations.isEmpty && currentTab == "transfer" && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing else {
-            structRouteButton?.isHidden = true
-            return
-        }
-        let btn = structRouteButton ?? makeStructRouteButton()
-        structRouteStations = stations
-        if let t = dict["title"] as? String, !t.isEmpty { structRouteTitle = t }
-        if let c = dict["cancel"] as? String, !c.isEmpty { structRouteCancel = c }
-        // 26G142 (drag hitch): this runs per drag frame on the
-        // route detail — writing configuration colours/images
-        // every post forces a button relayout, and
-        // bringSubviewToFront churns the hierarchy. Write only
-        // on actual change; front only on the hidden->shown
-        // transition (same cheap path as placeProfile).
-        let tint = structRouteTintColor()
-        if structRouteUsesGlass {
-            // 26G134: glass path — the cube glyph rides the
-            // configuration; the material adapts to light/dark by
-            // itself (same pattern as the depart button).
-            if btn.configuration?.image !== structRouteIcon {
-                btn.configuration?.image = structRouteIcon
-            }
-            if btn.configuration?.baseForegroundColor != tint {
-                btn.configuration?.baseForegroundColor = tint
-            }
-        } else {
-            if btn.image(for: .normal) !== structRouteIcon { btn.setImage(structRouteIcon, for: .normal) }
-            if btn.tintColor != tint { btn.tintColor = tint }
-        }
-        if btn.accessibilityLabel != structRouteTitle { btn.accessibilityLabel = structRouteTitle }
-        btn.frame = CGRect(x: CGFloat(x), y: CGFloat(y), width: CGFloat(w), height: CGFloat(h))
-        if btn.isHidden { btn.isHidden = false; view.bringSubviewToFront(btn) }
     }
     // 26H04: map-tab state overlay — the web posts one of
     // {mode:'prompt', confirm:{...}, cancel:{...}} (current
@@ -4292,82 +4169,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         }
         btn.frame = CGRect(x: CGFloat(x), y: CGFloat(y), width: CGFloat(w), height: CGFloat(h))
         if btn.isHidden { btn.isHidden = false; view.bringSubviewToFront(btn) }
-    }
-    func makeStructRouteButton() -> UIButton {
-        // 26G134: circular Apple UI button mirroring the 40pt
-        // sub-view back button — SDK 27.2 glass capsule on iOS
-        // 26+ (a circle at the 40x40 slot), glass-effect subview
-        // fallback below. The user's cube artwork stays the
-        // glyph (template, tinted per appearance).
-        let btn = UIButton(type: .system)
-        btn.translatesAutoresizingMaskIntoConstraints = true
-        btn.accessibilityIdentifier = "structRouteButton"
-        btn.tintColor = structRouteTintColor()
-        if #available(iOS 26.0, *) {
-            structRouteUsesGlass = true
-            var config = UIButton.Configuration.glass()
-            config.cornerStyle = .capsule
-            config.baseForegroundColor = structRouteTintColor()
-            btn.configuration = config
-        } else {
-            structRouteUsesGlass = false
-            btn.backgroundColor = .clear
-            btn.layer.cornerRadius = 20
-            btn.clipsToBounds = true
-            let glass = makeGlassEffectView()
-            glass.translatesAutoresizingMaskIntoConstraints = false
-            glass.layer.cornerRadius = 20
-            glass.clipsToBounds = true
-            glass.isUserInteractionEnabled = false
-            btn.insertSubview(glass, at: 0)
-            NSLayoutConstraint.activate([
-                glass.leadingAnchor.constraint(equalTo: btn.leadingAnchor),
-                glass.trailingAnchor.constraint(equalTo: btn.trailingAnchor),
-                glass.topAnchor.constraint(equalTo: btn.topAnchor),
-                glass.bottomAnchor.constraint(equalTo: btn.bottomAnchor),
-            ])
-        }
-        btn.addTarget(self, action: #selector(structRouteTapped), for: .touchUpInside)
-        btn.isHidden = true
-        view.addSubview(btn)
-        structRouteButton = btn
-        return btn
-    }
-    func decodeStructIcon(_ dataURL: String) -> UIImage? {
-        // The web posts the user's cube artwork as an alpha
-        // template (luminance->alpha); decode as a template
-        // image and tint natively per appearance.
-        guard let comma = dataURL.firstIndex(of: ",") else { return nil }
-        let b64 = String(dataURL[dataURL.index(after: comma)...])
-        guard let data = Data(base64Encoded: b64, options: .ignoreUnknownCharacters),
-              let img = UIImage(data: data) else { return nil }
-        let target = CGSize(width: 22, height: 22)
-        let scaled = UIGraphicsImageRenderer(size: target).image { _ in
-            img.draw(in: CGRect(origin: .zero, size: target))
-        }
-        return scaled.withRenderingMode(.alwaysTemplate)
-    }
-    @objc func structRouteTapped() {
-        let stations = structRouteStations
-        guard !stations.isEmpty else { return }
-        if stations.count == 1 {
-            openStructFromRoute(stations[0])
-            return
-        }
-        let sheet = UIAlertController(title: structRouteTitle.isEmpty ? nil : structRouteTitle, message: nil, preferredStyle: .actionSheet)
-        for name in stations {
-            sheet.addAction(UIAlertAction(title: name, style: .default) { [weak self] _ in self?.openStructFromRoute(name) })
-        }
-        sheet.addAction(UIAlertAction(title: structRouteCancel, style: .cancel))
-        if let pop = sheet.popoverPresentationController, let btn = structRouteButton {
-            pop.sourceView = btn
-            pop.sourceRect = btn.bounds
-        }
-        present(sheet, animated: true)
-    }
-    func openStructFromRoute(_ name: String) {
-        let esc = name.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "'", with: "\\'")
-        webView?.evaluateJavaScript("window.__openStructFromRoute && window.__openStructFromRoute('\(esc)')", completionHandler: nil)
     }
     @objc func departButtonTapped() {
         // Same entry as the web control's tap: ask the web to open the departure-time picker (native SearchConditions sheet via the timePicker handler).
@@ -4687,271 +4488,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         }
     }
 
-    // MARK: - Native structure-detail chrome (test/structure, 26E107)
-
-    // The structure detail's 空间结构/平面示意 switch is a native
-    // UISegmentedControl (Liquid Glass on iOS 26+); its header
-    // carries a native circular glass 搜索 button on the right
-    // (magnifyingglass only, no title since 26E109 — back to the
-    // search list + focus the input) and, since 26E108, a circular
-    // glass chevron 退出 button on the left — the same button as
-    // every sub-view's native back button. Same overlay pattern
-    // as sortTabs: the web keeps
-    // invisible placeholders (.struct-seg / .struct-actions /
-    // .tt-back), reports their frames via "structFrame", and the
-    // native controls sit exactly on top. Both segments stay
-    // enabled even when that kind has no diagram — the web then
-    // shows its 正在整理 placeholder, which keeps the control's
-    // behaviour predictable.
-    func setupStructChrome() {
-        structSeg = UISegmentedControl(items: [L("struct.spatial"), L("struct.plan")])
-        structSeg.selectedSegmentIndex = 0
-        structSeg.translatesAutoresizingMaskIntoConstraints = true
-        structSeg.isHidden = true
-        structSeg.addTarget(self, action: #selector(structSegChanged(_:)), for: .valueChanged)
-        let attrs: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: 14, weight: .semibold)]
-        structSeg.setTitleTextAttributes(attrs, for: .normal)
-        structSeg.setTitleTextAttributes(attrs, for: .selected)
-        view.addSubview(structSeg)
-        // Search (26E109, user: 结构页搜索按钮只留图标): a 40pt
-        // circular glass button with ONLY the magnifyingglass —
-        // no 「搜索」 title — built exactly like the exit chevron
-        // below (glass capsule config on iOS 26+, glass effect
-        // view behind the glyph below that). It centres on the
-        // web title row's .struct-actions slot, a 40x40 square
-        // since 26E109 (placeStructChrome).
-        structSearchButton = UIButton(type: .system)
-        structSearchButton.translatesAutoresizingMaskIntoConstraints = true
-        structSearchButton.isHidden = true
-        structSearchButton.tintColor = .label
-        let structSearchGlyph = UIImage(systemName: "magnifyingglass")?.withConfiguration(UIImage.SymbolConfiguration(pointSize: 17, weight: .semibold))
-        if #available(iOS 26.0, *) {
-            var searchCfg = UIButton.Configuration.glass()
-            searchCfg.image = structSearchGlyph
-            searchCfg.cornerStyle = .capsule
-            searchCfg.baseForegroundColor = .label
-            structSearchButton.configuration = searchCfg
-        } else {
-            structSearchButton.backgroundColor = .clear
-            structSearchButton.layer.cornerRadius = 20
-            structSearchButton.clipsToBounds = true
-            let searchGlass = makeGlassEffectView()
-            searchGlass.translatesAutoresizingMaskIntoConstraints = false
-            searchGlass.layer.cornerRadius = 20
-            searchGlass.clipsToBounds = true
-            searchGlass.isUserInteractionEnabled = false
-            structSearchButton.insertSubview(searchGlass, at: 0)
-            NSLayoutConstraint.activate([
-                searchGlass.leadingAnchor.constraint(equalTo: structSearchButton.leadingAnchor),
-                searchGlass.trailingAnchor.constraint(equalTo: structSearchButton.trailingAnchor),
-                searchGlass.topAnchor.constraint(equalTo: structSearchButton.topAnchor),
-                searchGlass.bottomAnchor.constraint(equalTo: structSearchButton.bottomAnchor),
-            ])
-            structSearchButton.setImage(structSearchGlyph, for: .normal)
-        }
-        structSearchButton.addTarget(self, action: #selector(structSearchTapped), for: .touchUpInside)
-        view.addSubview(structSearchButton)
-        // Exit (26E108, user: 「要这样的退出按钮」 with the Siri
-        // sub-page's back button circled): NOT a capsule any more —
-        // a 40pt circular glass chevron, built exactly like the
-        // sub-view back button (subViewBackButton): chevron.backward
-        // at 18pt bold, .glass() capsule config on iOS 26+, a glass
-        // effect view behind the glyph below that. It centres on the
-        // web title row's .tt-back placeholder box (placeStructChrome).
-        structExitButton = UIButton(type: .system)
-        structExitButton.translatesAutoresizingMaskIntoConstraints = true
-        structExitButton.isHidden = true
-        structExitButton.tintColor = .label
-        let structExitChevron = UIImage(systemName: "chevron.backward")?.withConfiguration(UIImage.SymbolConfiguration(pointSize: 18, weight: .bold))
-        if #available(iOS 26.0, *) {
-            var exitCfg = UIButton.Configuration.glass()
-            exitCfg.image = structExitChevron
-            exitCfg.cornerStyle = .capsule
-            exitCfg.baseForegroundColor = .label
-            structExitButton.configuration = exitCfg
-        } else {
-            structExitButton.backgroundColor = .clear
-            structExitButton.layer.cornerRadius = 20
-            structExitButton.clipsToBounds = true
-            let exitGlass = makeGlassEffectView()
-            exitGlass.translatesAutoresizingMaskIntoConstraints = false
-            exitGlass.layer.cornerRadius = 20
-            exitGlass.clipsToBounds = true
-            exitGlass.isUserInteractionEnabled = false
-            structExitButton.insertSubview(exitGlass, at: 0)
-            NSLayoutConstraint.activate([
-                exitGlass.leadingAnchor.constraint(equalTo: structExitButton.leadingAnchor),
-                exitGlass.trailingAnchor.constraint(equalTo: structExitButton.trailingAnchor),
-                exitGlass.topAnchor.constraint(equalTo: structExitButton.topAnchor),
-                exitGlass.bottomAnchor.constraint(equalTo: structExitButton.bottomAnchor),
-            ])
-            structExitButton.setImage(structExitChevron, for: .normal)
-        }
-        structExitButton.addTarget(self, action: #selector(structExitTapped), for: .touchUpInside)
-        view.addSubview(structExitButton)
-    }
-
-    func refreshStructChromeTitles() {
-        if structSeg != nil {
-            structSeg.setTitle(L("struct.spatial"), forSegmentAt: 0)
-            structSeg.setTitle(L("struct.plan"), forSegmentAt: 1)
-        }
-        // The search and exit buttons are NOT refreshed here: both
-        // are icon-only circles (magnifyingglass / chevron) whose
-        // glyphs are language-independent, and re-assigning a
-        // configuration would undo the circular glass style they
-        // are built with in setupStructChrome (26E108/26E109).
-    }
-
-    func hideStructChrome() {
-        if structSeg != nil { structSeg.isHidden = true }
-        if structSearchButton != nil { structSearchButton.isHidden = true }
-        if structExitButton != nil { structExitButton.isHidden = true }
-    }
-
-    // Place the native structure chrome over the web detail's reported
-    // frames. Zero-size rects (list state, other tabs, release builds)
-    // hide the controls. Each control is placed INDEPENDENTLY and
-    // only when its reported frame is plausible (26E108 defensive
-    // pass, after the 26E107 field report that the station diagram
-    // was not visible under the new chrome): a frame must sit fully
-    // inside the view, be a sane header size, and stay inside the
-    // header zone (top 45% of the view). Any implausible frame —
-    // mid-transition garbage, a scaled-viewport mismatch, a rect
-    // reaching down into the diagram area — hides that control
-    // instead of letting an overlay sprawl over the diagram.
-    func placeStructChrome(frame dict: [String: Any]) {
-        guard structSeg != nil else { return }
-        func rectOf(_ key: String) -> CGRect {
-            let d = dict[key] as? [String: Any] ?? [:]
-            return CGRect(x: ((d["x"] as? Double) ?? 0) + webOffset.x,
-                          y: ((d["y"] as? Double) ?? 0) + webOffset.y,
-                          width: (d["width"] as? Double) ?? 0,
-                          height: (d["height"] as? Double) ?? 0)
-        }
-        let segR = rectOf("seg")
-        let actR = rectOf("actions")
-        let extR = rectOf("exit")
-        let bounds = view.bounds
-        let headerLimit = bounds.height * 0.45
-        func plausible(_ r: CGRect, _ minW: CGFloat, _ maxW: CGFloat, _ minH: CGFloat, _ maxH: CGFloat) -> Bool {
-            return r.width >= minW && r.width <= maxW && r.height >= minH && r.height <= maxH
-                && r.minX >= -2 && r.minY >= -2
-                && r.maxX <= bounds.width + 2 && r.maxY <= headerLimit
-        }
-        // 26E112: the panel is a Settings sub-page now, so the gate
-        // is the web-reported panel state ("panel" in every post),
-        // no longer currentTab == "structure" (that tab is gone).
-        let active = isTestBuild && ((dict["panel"] as? Bool) ?? false)
-        let structWasOpen = structPanelOpen
-        structPanelOpen = active
-        // 2026-12-09 (user screenshot, 十里河 structure detail
-        // opened from the line-map tab): the map tab's native
-        // top chrome (city pill + tools pill) stayed up over
-        // the structure panel, overlapping its exit chevron /
-        // station title on the left and its search circle on
-        // the right, and the bottom tab bar stayed visible.
-        // The structure page is a full-screen viewer: hide the
-        // map pills and the tab bar while it is open (the
-        // !structPanelOpen terms in updatePillVisibility /
-        // refreshMapTopChrome / refreshTripCancelButton /
-        // updateSideBarLayout), restore both on close.
-        if structWasOpen != active {
-            updatePillVisibility()
-            updateSideBarLayout()
-        }
-        // Native Transfer page (26H08): the structure panel was
-        // opened from the native detail — since 26A18 (system
-        // containers) that switches to the map tab to show the
-        // web panel, so when it closes, switch back to the
-        // transfer tab (its detail state survives in the store).
-        if !active, structOverNative {
-            structOverNative = false
-            if let idx = tabKeys.firstIndex(of: "transfer") { setWebTab(index: idx) }
-        }
-        // 26H06: while the structure viewer is up, its own exit
-        // chevron replaces the strip back button; restore the
-        // strip button when the panel closes under an open
-        // sub-view (route detail / station page beneath).
-        if active {
-            subViewBackButton?.isHidden = true
-            // 26H08: the detail header now sits at the docked
-            // buttons' height (safe + 22 centre, web .struct-detail
-            // rule) — inside the strip's zone. The strip carries
-            // no title and no button over this panel, so hide its
-            // glass while the panel is up: otherwise a scrolled
-            // strip would blur the raised title row and its glass
-            // could swallow the circles' taps. Restored on close
-            // below via applySubScrollState.
-            if !structWasOpen { subHeaderGlass?.isHidden = true }
-        } else if subChromeOpen {
-            subViewBackButton?.isHidden = false
-            if structWasOpen { applySubScrollState(animated: false) }
-        }
-        // Segmented control: full-width header row under the title.
-        let segOK = active && plausible(segR, 120, max(bounds.width, 120), 24, 64)
-        if segOK {
-            structSeg.frame = segR
-            structSeg.isHidden = false
-            if let kind = dict["kind"] as? String, let idx = structKindKeys.firstIndex(of: kind) {
-                structSeg.selectedSegmentIndex = idx
-            }
-        } else {
-            structSeg.isHidden = true
-        }
-        // Search circle (26E109): the 40pt icon-only glass button
-        // centres on the .struct-actions slot, a 40x40 square in
-        // the title row since 26E109, and must sit above the seg
-        // row. Same centre-on-slot placement as the exit chevron.
-        // 26G138: both circles clamp fully on-screen — the exit
-        // placeholder sits flush at the title row's right edge
-        // (.tt-back right: 0, 34pt wide), so a centred 40pt
-        // circle spilled 3pt past the screen edge (user
-        // screenshot 2026-11-28: chevron cut at the right edge).
-        func clampedCircleX(_ midX: CGFloat) -> CGFloat {
-            return min(max(midX - 20, 2), bounds.width - 42)
-        }
-        let actOK = active && plausible(actR, 24, 72, 24, 72) && (!segOK || actR.maxY <= segR.minY + 6)
-        if actOK {
-            structSearchButton.frame = CGRect(x: clampedCircleX(actR.midX), y: actR.midY - 20, width: 40, height: 40)
-            structSearchButton.isHidden = false
-        } else {
-            structSearchButton.isHidden = true
-        }
-        // Exit: the 40pt circular chevron centres on the web
-        // .tt-back placeholder's box in the title row.
-        let extOK = active && extR.width >= 24 && extR.width <= 72 && extR.height >= 24 && extR.height <= 72
-            && extR.minX >= -2 && extR.minY >= -2 && extR.maxX <= bounds.width + 2 && extR.maxY <= headerLimit
-        if extOK {
-            structExitButton.frame = CGRect(x: clampedCircleX(extR.midX), y: extR.midY - 20, width: 40, height: 40)
-            structExitButton.isHidden = false
-        } else {
-            structExitButton.isHidden = true
-        }
-        // 26H08: keep the structure chrome above the strip glass
-        // and the top pills — applySubScrollState /
-        // setSubChromeVisible bring the glass to front on every
-        // sub-view post, which would otherwise bury these
-        // controls (and their taps) under it.
-        if segOK { view.bringSubviewToFront(structSeg) }
-        if actOK { view.bringSubviewToFront(structSearchButton) }
-        if extOK { view.bringSubviewToFront(structExitButton) }
-    }
-
-    @objc func structSegChanged(_ sender: UISegmentedControl) {
-        let idx = sender.selectedSegmentIndex
-        guard idx >= 0 && idx < structKindKeys.count else { return }
-        webView.evaluateJavaScript("window.metroApp && window.metroApp.setStructKind('\(structKindKeys[idx])')", completionHandler: nil)
-    }
-
-    @objc func structSearchTapped() {
-        webView.evaluateJavaScript("window.metroApp && window.metroApp.structSearch()", completionHandler: nil)
-    }
-
-    @objc func structExitTapped() {
-        webView.evaluateJavaScript("window.metroApp && window.metroApp.structExit()", completionHandler: nil)
-    }
-
     // MARK: - Native Apple UI dark-mode picker (build 44, 3 glass buttons since build 52)
 
     // The 深色模式 picker (跟随系统/浅色/深色) is 3 separate native
@@ -5095,18 +4631,16 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         timetableSearchField = makeSearchField()
         trainsSearchField = makeSearchField()
         suggestSearchField = makeSearchField()
-        structureSearchField = makeSearchField()
         reservedSearchField = makeSearchField()
         view.addSubview(stationsSearchField)
         view.addSubview(timetableSearchField)
         view.addSubview(trainsSearchField)
         view.addSubview(suggestSearchField)
-        view.addSubview(structureSearchField)
         view.addSubview(reservedSearchField)
     }
 
     // 26H03: transient toast — a centred pill that fades out on
-    // its own (note bridge; e.g. ⚠️ 暂无该站资料）. Reused across
+    // its own (note bridge). Reused across
     // shows; a new show restarts the fade timer.
     func showToast(_ text: String) {
         let pill: UILabel
@@ -5160,7 +4694,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         case "stations": field = stationsSearchField
         case "trains": field = trainsSearchField
         case "transferSuggest": field = suggestSearchField
-        case "structure": field = structureSearchField
         case "reserved": field = reservedSearchField
         default: field = timetableSearchField
         }
@@ -5221,7 +4754,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         else if let trf = trainsSearchField, tf === trf { id = "trains" }
         else if let ttf = timetableSearchField, tf === ttf { id = "timetable" }
         else if let sgf = suggestSearchField, tf === sgf { id = "transferSuggest" }
-        else if let stf = structureSearchField, tf === stf { id = "structure" }
         else if let rvf = reservedSearchField, tf === rvf { id = "reserved" }
         else { return }
         let esc = (tf.text ?? "").replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "'", with: "\\'")
@@ -6373,7 +5905,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
             hideActionButtons()
             departButton?.isHidden = true
             sortTabs.isHidden = true
-            structRouteButton?.isHidden = true
             railButton?.isHidden = true
             airportButton?.isHidden = true
             cityAppButton?.isHidden = true
@@ -6947,7 +6478,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         if let sf = stationsSearchField, textField === sf { textField.resignFirstResponder(); return true }
         if let tf = timetableSearchField, textField === tf { textField.resignFirstResponder(); return true }
         if let trf = trainsSearchField, textField === trf { textField.resignFirstResponder(); return true }
-        if let stf = structureSearchField, textField === stf { textField.resignFirstResponder(); return true }
         if let rvf = reservedSearchField, textField === rvf { textField.resignFirstResponder(); return true }
         // 26E124: Done on the nickname field just resigns (the
         // transfer fields keep their search-on-return behaviour).
@@ -7016,7 +6546,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
     }
 
     func updatePillVisibility() {
-        let show = currentTab == "map" && !structPanelOpen && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing
+        let show = currentTab == "map" && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing
         cityPill.isHidden = !show
         // The tools pill (locate / reset zoom / search) drives
         // the WEB map — hidden while the 地图 (MapKit) view
@@ -7101,7 +6631,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         // re-runs this pass right after flipping the flag —
         // 26G135's killer was the stale backUp term, not the
         // jump signal itself.
-        let show = routeDetailOpenNative && mapJumpMode && currentTab == "map" && !structPanelOpen && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing
+        let show = routeDetailOpenNative && mapJumpMode && currentTab == "map" && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing
         if let btn = mapExitButton {
             btn.isHidden = !show
             if show {
@@ -7194,7 +6724,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         // trip-cancel capsule under the city pill duplicates
         // it, so it hides while the X shows (keep X only).
         let mapExitShown = routeDetailOpenNative && mapJumpMode
-        let show = transferStore?.tripActive == true && currentTab == "map" && !structPanelOpen && !mapRouteShown && !mapExitShown && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing
+        let show = transferStore?.tripActive == true && currentTab == "map" && !mapRouteShown && !mapExitShown && !splashShowing && !whatsNewShowing && !PrivacyGate.shared.isShowing
         btn.isHidden = !show
         if show {
             // Self-healing show path, like the exit button
@@ -7933,11 +7463,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         if key == "transfer", let f = lastTransferFrame { placeTransfer(frame: f) }
         updateSideBarSelection()
         if key != "transfer" || transferActive { sortTabs.isHidden = true }
-        // The structure panel lives under "more" since 26E112:
-        // leaving the Settings tab hides its native chrome at once
-        // (the web closes the panel in the same setTab pass and its
-        // next structFrame post reports panel: false).
-        if key != "more" { hideStructChrome() }
         // 26A21: the map-tab state overlay （是/否 prompt buttons +
         // loading spinner) belongs to the map tab only. The native
         // tabs skip the web's setTab, so the web never posts 'none'
@@ -8108,14 +7633,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
             mapToolsPill?.backgroundColor = solidCardColor()
             mapCardView?.backgroundColor = solidCardColor()
         }
-        // 26G134: the 查看结构图 button is a glass circle on iOS
-        // 26+ (material self-adapts — only the glyph tint follows
-        // the appearance); the pre-26 fallback keeps its tint.
-        if structRouteUsesGlass {
-            structRouteButton?.configuration?.baseForegroundColor = structRouteTintColor()
-        } else {
-            structRouteButton?.tintColor = structRouteTintColor()
-        }
         if let st = sortTabs {
             st.backgroundColor = solidTrackColor()
             st.selectedSegmentTintColor = solidPillColor()
@@ -8156,10 +7673,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         let meetingHidesBar = transferMeetingOpen && currentTab == "transfer"
         let notesHidesBar = notesSubPageOpen && currentTab == "notes"
         let padChromeHidesBar = UIDevice.current.userInterfaceIdiom == .pad && topChromeHidden
-        // 2026-12-09 (user: 结构图页面不应该有底栏): the structure
-        // viewer hides the bar from every entry path (map tab,
-        // route detail, search, settings alike).
-        tabBar.isHidden = splashShowing || whatsNewShowing || structPanelOpen || detailHidesBar || settingsHidesBar || searchHidesBar || transferPickerHidesBar || meetingHidesBar || notesHidesBar || padChromeHidesBar
+        tabBar.isHidden = splashShowing || whatsNewShowing || detailHidesBar || settingsHidesBar || searchHidesBar || transferPickerHidesBar || meetingHidesBar || notesHidesBar || padChromeHidesBar
         reportBarFrame()
     }
 
@@ -8605,9 +8119,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         } else if message.name == "tabsFrame",
                   let dict = message.body as? [String: Any] {
             placeSortTabs(frame: dict)
-        } else if message.name == "structFrame",
-                  let dict = message.body as? [String: Any] {
-            placeStructChrome(frame: dict)
         } else if message.name == "transferFrame",
                   let dict = message.body as? [String: Any] {
             placeTransfer(frame: dict)
@@ -8677,9 +8188,8 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
             }
         } else if message.name == "note",
                   let dict = message.body as? [String: Any] {
-            // 26H03: transient toast prompt (e.g. ⚠️ 暂无该站资料
-            // when a no-diagram station is tapped) — a centred
-            // pill that fades on its own, never modal. The web
+            // 26H03: transient toast prompt — a centred pill
+            // that fades on its own, never modal. The web
             // fallback draws the same pill in the DOM.
             if let text = dict["text"] as? String, !text.isEmpty { showToast(text) }
         } else if message.name == "redeemCode",
@@ -8892,9 +8402,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         } else if message.name == "departFrame",
                   let dict = message.body as? [String: Any] {
             placeDepartButton(frame: dict)
-        } else if message.name == "structBtnFrame",
-                  let dict = message.body as? [String: Any] {
-            placeStructBtn(frame: dict)
         } else if message.name == "mapStateFrame",
                   let dict = message.body as? [String: Any] {
             placeMapState(frame: dict)
@@ -9112,25 +8619,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
                 cityPill.menu = cityMenu()
             }
             setWebTab(index: 1)
-        case "diagram":
-            // 26H05: 打开某结构图 (user's named link,
-            // subwaymotion://diagram?name=XX). 26H08: an unknown
-            // station falls back to the station search prefilled
-            // with the name, so the user can pick.
-            if let name = q("name"), !name.isEmpty {
-                let checkJS = "(function(){var a=window.metroApp;return !!(a&&a.resolveStation(\(jsString(name))));})()"
-                webView.evaluateJavaScript(checkJS) { [weak self] result, _ in
-                    guard let self = self else { return }
-                    if (result as? Bool) == true {
-                        self.webView.evaluateJavaScript("window.metroApp && window.metroApp.openStructFromRoute(\(jsString(name)))", completionHandler: nil)
-                    } else {
-                        // Native Search page: prefill its query with
-                        // the unresolved name so the user can pick.
-                        self.setWebTab(index: 2)
-                        self.stationsDeepLinkQuery(name)
-                    }
-                }
-            }
         case "timetable":
             // Former timetable tab: open the named line's
             // station list on the Search page instead.

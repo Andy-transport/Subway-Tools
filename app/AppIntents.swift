@@ -1,18 +1,16 @@
 import AppIntents
 import CoreLocation
 import Foundation
-import ImageIO
 import SwiftUI
 import UIKit
 import UserNotifications
 
 // 26H05 (test line, user 2026-11-29 "用swift代码定义一下Siri
-// 快捷指令" + deep links): the six intents are back on the test
-// line (removed in 26F128), plus 打开线路图 / 打开车站结构图
-// below. Deep-link hosts on the subwaymotion:// scheme:
-// nearest-station （查询最近车站）, line-map （打开线路图）,
-// diagram?name=XX （打开某结构图） — handled in AppDelegate
-// applyDeepLink alongside the older hosts.
+// 快捷指令" + deep links): the intents are back on the test
+// line (removed in 26F128), plus 打开线路图 below. Deep-link
+// hosts on the subwaymotion:// scheme: nearest-station
+// （查询最近车站）, line-map （打开线路图） — handled in
+// AppDelegate applyDeepLink alongside the older hosts.
 
 // Subway tools — Siri Shortcuts via App Intents (user 2026-11-18,
 // "在设置里面加入Siri快捷指令功能").
@@ -77,7 +75,6 @@ enum SubwayShortcutID: String, CaseIterable {
     case nearestStation
     case timetable
     case lineMap
-    case diagram
 
     /// A fresh instance of the AppIntent for this shortcut, used for
     /// donation from the "addShortcut" handler.
@@ -93,7 +90,6 @@ enum SubwayShortcutID: String, CaseIterable {
         case .nearestStation: return NearestStationIntent()
         case .timetable: return TimetableIntent()
         case .lineMap: return OpenLineMapIntent()
-        case .diagram: return StationDiagramIntent()
         }
     }
 
@@ -111,7 +107,6 @@ enum SubwayShortcutID: String, CaseIterable {
         case .nearestStation: return "最近的车站"
         case .timetable: return "查看时刻表"
         case .lineMap: return "打开线路图"
-        case .diagram: return "打开车站结构图"
         }
     }
 }
@@ -442,17 +437,12 @@ enum SubwayTimetable {
     }
 
     private static let intentStrings: [String: [String]] = [
-        "siri.diagram.caption": ["{name}站 · {kind}", "{name}站 · {kind}", "{name} · {kind}"],
-        "siri.diagram.none": ["「{name}」暂时没有结构图。", "「{name}」暫時沒有結構圖。", "No station diagram for “{name}” yet."],
         "siri.nearestStation.none15": ["当前1.5公里之内没有车站", "當前1.5公里之內沒有車站", "No station within 1.5 km"],
         "siri.planVia.addAsk": ["要加途径站吗？", "要加途經站嗎？", "Add a via station?"],
         "siri.planVia.ask": ["途径哪个站？", "途經哪個站？", "Which via station?"],
         "siri.planVia.askNext": ["下一个途径哪个站？", "下一個途經哪個站？", "Which via station next?"],
         "siri.planVia.moreAsk": ["还要加途径站吗？", "還要加途經站嗎？", "Add another via station?"],
         "siri.planVia.toAsk": ["到达哪个站？", "到達哪個站？", "Which destination station?"],
-        "struct.loadFailed": ["图片下载失败，请检查网络后重试", "圖片下載失敗，請檢查網路後重試", "Image download failed. Check your connection and try again."],
-        "struct.plan": ["平面示意", "平面示意", "Plan Diagram"],
-        "struct.spatial": ["空间结构", "空間結構", "Spatial Layout"],
     ]
 
     /// Localised string for the few keys the intents speak. Mirrors
@@ -1488,85 +1478,6 @@ enum SubwayTimetable {
     }
 }
 
-// MARK: - Station structure diagrams (26H08: in-dialog image)
-//
-// The structure INDEX (web/structure/index.json — station key
-// "city:name" → spatial/plan file names + pinned jsDelivr .b64
-// URLs) is bundled verbatim by build.sh, the same file the web
-// build inlines into index.html. The images themselves are NOT
-// bundled (569 jpgs, ~84 MB); like the web panel, the intent
-// fetches the chosen image's .b64 from its pinned CDN URL on
-// demand. Default-image choice mirrors the web panel
-// (openStructStation): the FIRST per-line set, spatial before
-// plan. Loading runs under a lock for the same reason as
-// SubwayTimetable.load() — system entry points can race in a
-// cold process.
-enum SubwayStructure {
-    private static let loadLock = NSLock()
-    private static var loaded = false
-    private static var index: [String: [String: Any]] = [:]
-
-    static func load() {
-        loadLock.lock()
-        defer { loadLock.unlock() }
-        guard !loaded else { return }
-        loaded = true
-        if let url = Bundle.main.url(forResource: "index", withExtension: "json", subdirectory: "structure"),
-           let data = try? Data(contentsOf: url),
-           let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] {
-            for (key, raw) in root {
-                if let entry = raw as? [String: Any] { index[key] = entry }
-            }
-        }
-    }
-
-    /// The default diagram for a station, following the web
-    /// panel: first set that has an image, spatial before plan.
-    /// Nil when the station has no diagram in the index.
-    static func diagram(city: String, station: String) -> (url: URL, kind: String)? {
-        load()
-        for cand in SubwayTimetable.candidates(station) {
-            guard let entry = index["\(city):\(cand)"] else { continue }
-            let sets = (entry["sets"] as? [[String: Any]]) ?? [entry]
-            for set in sets {
-                let urls = set["urls"] as? [String: String] ?? [:]
-                if let s = urls["spatial"], let u = URL(string: s) { return (u, "spatial") }
-                if let s = urls["plan"], let u = URL(string: s) { return (u, "plan") }
-            }
-        }
-        return nil
-    }
-
-    /// Fetch a diagram's .b64 from its pinned CDN URL and decode
-    /// it, downscaled so the longest side is at most 1200 px
-    /// (source jpgs run up to 2500 px wide; a dialog snippet
-    /// never needs more, and the cap bounds decode memory).
-    /// Nil on any failure — the caller answers with text instead.
-    static func fetchImage(url: URL) async -> UIImage? {
-        var request = URLRequest(url: url)
-        request.timeoutInterval = 15
-        guard let (data, response) = try? await URLSession.shared.data(for: request),
-              (response as? HTTPURLResponse)?.statusCode == 200,
-              let imageData = Data(base64Encoded: data, options: [.ignoreUnknownCharacters])
-        else { return nil }
-        return downscaled(imageData, maxPixel: 1200)
-    }
-
-    private static func downscaled(_ data: Data, maxPixel: Int) -> UIImage? {
-        if let source = CGImageSourceCreateWithData(data as CFData, nil) {
-            let options: [CFString: Any] = [
-                kCGImageSourceCreateThumbnailFromImageAlways: true,
-                kCGImageSourceThumbnailMaxPixelSize: maxPixel,
-                kCGImageSourceCreateThumbnailWithTransform: true
-            ]
-            if let cg = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) {
-                return UIImage(cgImage: cg)
-            }
-        }
-        return UIImage(data: data)
-    }
-}
-
 // MARK: - One-shot location for NearestStationIntent
 
 /// CLLocationManager one-shot fetch with a 12 s timeout. All manager
@@ -2203,73 +2114,7 @@ struct OpenLineMapIntent: AppIntent {
     }
 }
 
-// 26H08 (user): the diagram intent now shows the image
-// directly in the Siri / Shortcuts dialog (snippet view)
-// instead of opening the app. The subwaymotion://diagram deep
-// link and its AppDelegate handling stay untouched — other
-// entry points (URL scheme, in-app buttons) still use them;
-// only this intent's result changed. No diagram (or a failed
-// fetch) answers with text, never an error.
-struct StationDiagramSnippetView: View {
-    let image: UIImage?
-    let caption: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if let image {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFit()
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
-            }
-            Text(caption)
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-        }
-        .padding(12)
-    }
-}
-
-struct StationDiagramIntent: AppIntent {
-    static var title: LocalizedStringResource = "打开车站结构图"
-    static var description = IntentDescription("直接在对话框里显示指定车站的结构图（空间图/平面图）")
-
-    // 直接在 Siri 里出图，不打开 App。
-    @available(iOS 26.0, *)
-    static let supportedModes: IntentModes = .background
-    static var openAppWhenRun: Bool = false
-
-    @Parameter(title: "车站", requestValueDialog: "看哪个站的结构图？")
-    var station: StationEntity
-
-    static var parameterSummary: some ParameterSummary {
-        Summary("打开\(\.$station)结构图")
-    }
-
-    func perform() async throws -> some IntentResult & ProvidesDialog & ShowsSnippetView {
-        let lang = SubwayTimetable.currentLanguage()
-        let name = station.name
-        guard let target = SubwayStructure.diagram(city: station.cityKey, station: name) else {
-            let text = SubwayTimetable.intentT("siri.diagram.none", lang: lang, vars: ["name": name])
-            return .result(dialog: IntentDialog("\(text)")) {
-                StationDiagramSnippetView(image: nil, caption: text)
-            }
-        }
-        let kindLabel = SubwayTimetable.intentT(target.kind == "plan" ? "struct.plan" : "struct.spatial", lang: lang)
-        let caption = SubwayTimetable.intentT("siri.diagram.caption", lang: lang, vars: ["name": name, "kind": kindLabel])
-        guard let image = await SubwayStructure.fetchImage(url: target.url) else {
-            let text = SubwayTimetable.intentT("struct.loadFailed", lang: lang)
-            return .result(dialog: IntentDialog("\(text)")) {
-                StationDiagramSnippetView(image: nil, caption: text)
-            }
-        }
-        return .result(dialog: IntentDialog("\(caption)")) {
-            StationDiagramSnippetView(image: image, caption: caption)
-        }
-    }
-}
-
-// Exposes the 6 intents to Siri and the Shortcuts app. No donation is
+// Exposes the intents to Siri and the Shortcuts app. No donation is
 // needed for these to appear: AppShortcutsProvider entries are listed
 // under the app in the Shortcuts app automatically (which is why the
 // Metadata.appintents layout fixed in build.sh 26E113 matters —
@@ -2351,12 +2196,6 @@ struct SubwayToolsShortcuts: AppShortcutsProvider {
             phrases: ["用城轨通打开线路图", "城轨通打开线路图", "\(.applicationName)打开线路图", "打开线路图", "看线路图"],
             shortTitle: "打开线路图",
             systemImageName: "map"
-        )
-        AppShortcut(
-            intent: StationDiagramIntent(),
-            phrases: ["用城轨通打开\(\.$station)结构图", "城轨通打开\(\.$station)结构图", "\(.applicationName)打开\(\.$station)结构图", "\(.applicationName)\(\.$station)结构图", "\(.applicationName)打开车站结构图", "打开车站结构图"],
-            shortTitle: "打开车站结构图",
-            systemImageName: "cube"
         )
         AppShortcut(
             intent: TimetableIntent(),

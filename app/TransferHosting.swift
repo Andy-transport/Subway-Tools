@@ -40,12 +40,10 @@ protocol TransferBridge: AnyObject {
     func transferSyncSelectedRoute()
     func transferOpenTransitApp()
     func transferOpenExternal(url: String, fallback: String?)
-    func transferOpenStruct(_ name: String)
     func transferGoStationOnMap(_ name: String)
     func transferGoRouteOnRealMap()
     func transferOpenPick(_ which: String)
     func transferEvaluateJS(_ js: String, completion: ((Any?) -> Void)?)
-    func transferStructIcon() -> UIImage?
     func transferSetDetailOpenNative(_ open: Bool)
     func transferPushEndpoints(fromName: String?, fromLineKey: String?,
                                toName: String?, toLineKey: String?)
@@ -246,20 +244,6 @@ extension MapViewController: TransferBridge {
         openExternalURL(dict: dict)
     }
 
-    /// 查看结构图 from the native detail: raise the web view (the
-    /// structure panel is a web overlay) above the hosting, open
-    /// the panel, and drop the web view back underneath when the
-    /// panel closes (structFrame panel:false in placeStructChrome).
-    func transferOpenStruct(_ name: String) {
-        // System containers (26A18): the web view lives in the
-        // map tab, so the structure panel shows by switching
-        // there; placeStructChrome switches back here when the
-        // panel closes (structOverNative).
-        if let idx = tabKeys.firstIndex(of: "map") { setWebTab(index: idx) }
-        structOverNative = true
-        openStructFromRoute(name)
-    }
-
     func transferGoStationOnMap(_ name: String) {
         // The web method switches to the map tab (tabChanged
         // dismisses this hosting), enters jump mode and locates
@@ -301,7 +285,6 @@ extension MapViewController: TransferBridge {
         webView.evaluateJavaScript(js) { result, _ in completion?(result) }
     }
 
-    func transferStructIcon() -> UIImage? { structRouteIcon }
 
     func transferSetDetailOpenNative(_ open: Bool) {
         setRouteDetailOpenNative(open)
@@ -368,7 +351,6 @@ extension MapViewController: TransferBridge {
         hideActionButtons()
         departButton?.isHidden = true
         sortTabs.isHidden = true
-        structRouteButton?.isHidden = true
         railButton?.isHidden = true
         airportButton?.isHidden = true
         cityAppButton?.isHidden = true
@@ -423,7 +405,6 @@ extension MapViewController: TransferBridge {
         setTransferCityPickerOpen(false)
         setTransferMeetingOpen(false)
         transferActive = false
-        structOverNative = false
     }
 
     /// Launch reveal: the transfer tab is the default tab, so the

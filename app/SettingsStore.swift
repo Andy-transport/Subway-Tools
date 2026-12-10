@@ -219,11 +219,6 @@ final class SettingsStore: ObservableObject {
     // Download switches live in the web (localStorage), mirrored here.
     @Published var allowCellular: Bool = true
     @Published var allowWifi: Bool = true
-    // Route-detail 查看结构图 (cube) button visibility (Settings >
-    // General switch, default on). Native owns the value in
-    // UserDefaults ('metro-route-struct-btn'); the web route detail
-    // mirrors it in localStorage under the same key name.
-    @Published var showRouteStructButton: Bool = true
     // 建设图检索 switch （通用， default on): plan-map mode
     // transfer/search/notes include 22号线/京雄快线. Native owns the
     // value in UserDefaults ('metro-plan-search'); web
@@ -331,10 +326,6 @@ final class SettingsStore: ObservableObject {
         if let m = d.string(forKey: "metro-bj-maptype"), ["track", "line", "plan"].contains(m) {
             bjMapType = m
         }
-        // Route-detail struct button switch: absent key = on.
-        if let v = d.object(forKey: "metro-route-struct-btn") as? Bool {
-            showRouteStructButton = v
-        }
         if let v = d.object(forKey: "metro-plan-search") as? Bool {
             planSearch = v
         }
@@ -373,17 +364,6 @@ final class SettingsStore: ObservableObject {
         }
         bridge?.settingsEvaluateJS("window.metroApp ? window.metroApp.allowWifi : null") { [weak self] result in
             if let v = result as? Bool { DispatchQueue.main.async { self?.allowWifi = v } }
-        }
-        // Route-detail struct button switch: native owns it, but
-        // adopt the web's value if it ever diverges (same
-        // read-back as bjMapType above).
-        bridge?.settingsEvaluateJS("window.metroApp ? window.metroApp.showRouteStructBtn : null") { [weak self] result in
-            if let v = result as? Bool {
-                DispatchQueue.main.async {
-                    self?.showRouteStructButton = v
-                    UserDefaults.standard.set(v, forKey: "metro-route-struct-btn")
-                }
-            }
         }
         fetchMapState()
         refreshNotifStatus()
@@ -577,18 +557,6 @@ final class SettingsStore: ObservableObject {
         if !on && bjMapType == "plan" {
             setBjMapType("track")
         }
-    }
-
-    func setShowRouteStructButton(_ on: Bool) {
-        showRouteStructButton = on
-        UserDefaults.standard.set(on, forKey: "metro-route-struct-btn")
-        // Write the web's localStorage too, then run its setter so
-        // an open web route detail hides/shows its struct-button
-        // slot at once (web setRouteStructBtn).
-        bridge?.settingsEvaluateJS(
-            "try{window.localStorage.setItem('metro-route-struct-btn','\(on ? "1" : "0")')}catch(e){};" +
-            "window.__setRouteStructBtn && window.__setRouteStructBtn(\(on))",
-            completion: nil)
     }
 
     // MARK: - Location / Siri / cache / links
@@ -973,28 +941,9 @@ final class SettingsStore: ObservableObject {
         }
     }
 
-    // MARK: - Web station list (for the Structure page)
-
-    struct WebStation: Decodable, Hashable { let n: String; let py: String; let ini: String }
-
-    /// Station names for the current city, read from the running web page
-    /// (same source the web's own structure search uses). Falls back to
-    /// the structure-index station names when the web is not ready.
-    func fetchWebStations(completion: @escaping ([WebStation]) -> Void) {
-        bridge?.settingsEvaluateJS(
-            "JSON.stringify((window.metroApp && window.metroApp.stations ? window.metroApp.stations : []).map(function(s){return {n:s.n,py:(s.py||''),ini:(s.ini||'')}}))") { result in
-            guard let s = result as? String, let data = s.data(using: .utf8),
-                  let list = try? JSONDecoder().decode([WebStation].self, from: data), !list.isEmpty else {
-                completion([])
-                return
-            }
-            completion(list)
-        }
-        if bridge == nil { completion([]) }
-    }
 }
 
-// MARK: - Briefing / trains / structure seed stores
+// MARK: - Briefing / trains seed stores
 //
 // Seeds are the verbatim JSON embedded in SettingsSeedData.swift (the
 // JSON files themselves are not bundle resources — build.sh copies only
@@ -1153,65 +1102,6 @@ final class TrainsStore: ObservableObject {
     /// Trains of one city (empty when the city has no bundled data).
     func trains(forCity key: String) -> [TrainEntry] {
         cities.first { $0.key == key }?.trains ?? []
-    }
-}
-
-struct StructEntry: Decodable {
-    let spatial: String?
-    let plan: String?
-    let sources: [String: String]?
-    let urls: [String: String]?
-}
-
-final class StructureStore: ObservableObject {
-    @Published var index: [String: StructEntry] = [:]
-    @Published var imageCache: [String: UIImage] = [:]
-    @Published var loadingKeys: Set<String> = []
-    @Published var downloadProgress: [String: DownloadProgressState] = [:]
-
-    init() {
-        guard let data = SettingsSeedData.structureIndexJSON.data(using: .utf8),
-              let idx = try? JSONDecoder().decode([String: StructEntry].self, from: data) else { return }
-        index = idx
-    }
-
-    func entry(city: String, station: String) -> StructEntry? { index["\(city):\(station)"] }
-
-    func stationsWithDiagrams(city: String) -> [String] {
-        index.keys.compactMap { k -> String? in
-            guard k.hasPrefix(city + ":") else { return nil }
-            return String(k.dropFirst(city.count + 1))
-        }.sorted()
-    }
-
-    /// Fetch a structure image: the jsDelivr URL returns base64 text
-    /// (same as the web's loadStructImg), decoded to a UIImage.
-    func image(for file: String, url: String, completion: @escaping (UIImage?) -> Void) {
-        if let img = imageCache[file] { completion(img); return }
-        guard let u = URL(string: url) else { completion(nil); return }
-        DispatchQueue.main.async { self.loadingKeys.insert(file); self.downloadProgress[file] = DownloadProgressState() }
-        Task { [weak self] in
-            let fetched = try? await ProgressDownloader.data(for: URLRequest(url: u)) { prog in
-                DispatchQueue.main.async { self?.downloadProgress[file] = prog }
-            }
-            let data = fetched?.0
-            let response = fetched?.1
-            DispatchQueue.main.async { self?.loadingKeys.remove(file); self?.downloadProgress.removeValue(forKey: file) }
-            guard let data = data, (response as? HTTPURLResponse)?.statusCode == 200,
-                  let text = String(data: data, encoding: .utf8) else {
-                DispatchQueue.main.async { completion(nil) }
-                return
-            }
-            let b64 = text.replacingOccurrences(of: "\\s+", with: "", options: .regularExpression)
-            guard let raw = Data(base64Encoded: b64), let img = UIImage(data: raw) else {
-                DispatchQueue.main.async { completion(nil) }
-                return
-            }
-            DispatchQueue.main.async {
-                self?.imageCache[file] = img
-                completion(img)
-            }
-        }
     }
 }
 
