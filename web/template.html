@@ -469,7 +469,7 @@
 			window.FZ_LATLNG = /*__FZ_LATLNG__*/{};
 			window.KM_LATLNG = /*__KM_LATLNG__*/{};
 			window.NC_LATLNG = /*__NC_LATLNG__*/{};
-			window.SOON_LOGOS = /*__SOON_LOGOS__*/{};
+			window.SOON_LOGOS = {};
 			window.BRIEFING_SEED = /*__BRIEFING_SEED__*/{};
 			window.TRAINS_SEED = /*__TRAINS_SEED__*/{};
 			window.FLOW_SEED = /*__FLOW_SEED__*/{};
@@ -1466,6 +1466,8 @@
 		html.dark .more-city-row { color: #fff; border-bottom-color: rgba(84,84,88,0.36); }
 		.more-city-name { display: flex; align-items: center; gap: 10px; }
 		.more-city-logo { width: 26px; height: 26px; border-radius: 50%; object-fit: contain; flex: none; }
+		.city-text-badge { width: 26px; height: 26px; border-radius: 50%; background: rgba(120,120,128,0.18); color: inherit; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+		.city-text-badge.small { width: 23px; height: 23px; font-size: 11px; }
 		.more-city-row.soon { color: #8e8e93; cursor: default; }
 		html.dark .more-city-row.soon { color: #8e8e93; }
 		.more-soon-icon { width: 26px; height: 26px; border-radius: 50%; background: rgba(0,0,0,0.08); color: #8e8e93; display: inline-flex; align-items: center; justify-content: center; flex: none; }
@@ -2595,7 +2597,7 @@
 
 			<div class="center" id="crosshair" v-if="showCrosshair"></div>
 			<div id="brandChip" class="glass" v-if="tab==='map' && !nativeApp" @click="showCityMenu">
-				<img v-if="cityLogo" :src="cityLogo" :alt="t('city.metro', {c: cityName})">
+				<span class="city-text-badge">{{ cityName.charAt(0) }}</span>
 				<span class="bj-city">{{ cityName }}</span>
 				<svg class="bj-chev" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z" fill="currentColor"/></svg>
 			</div>
@@ -2765,7 +2767,7 @@
 			<div id="transferPanel" v-show="showTransfer">
 				<div class="tr-head">
 					<div class="tr-city" @click="showCityMenu">
-						<img v-if="cityLogo" :src="cityLogo" :alt="t('city.metro', {c: cityName})">
+						<span class="city-text-badge">{{ cityName.charAt(0) }}</span>
 						<span>{{ cityName }}</span>
 						<svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z" fill="currentColor"/></svg>
 					</div>
@@ -2951,7 +2953,7 @@
 					 (26E117: it is now the FIRST card; the old App card moved
 					 into General); the credit line below is unchanged. -->
 				<div class="more-card">
-					<div class="more-row" @click="openSubPage('showCitySub')"><img class="more-city-logo" :src="cityLogo" alt=""><span>{{ cityName }}</span><span class="more-chev">›</span></div>
+					<div class="more-row" @click="openSubPage('showCitySub')"><span class="city-text-badge">{{ cityName.charAt(0) }}</span><span>{{ cityName }}</span><span class="more-chev">›</span></div>
 					<div class="more-row" @click="openSubPage('showGeneralSub')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_GENERAL__*/" alt=""><span>{{ t('more.general') }}</span><span class="more-chev">›</span></div>
 					<div class="more-row" @click="openSubPage('showLocSub')">
 						<img class="more-row-icon" src="data:image/png;base64,/*__SETICON_LOCATION__*/" alt="">
@@ -2990,12 +2992,12 @@
 					<div class="more-section">{{ t('more.switchCity') }}</div>
 					<div class="more-card">
 						<div v-for="c in cityList" :key="c.key">
-							<div class="more-city-row" @click="onCityRowTap(c.key)"><span class="more-city-name"><img class="more-city-logo" :src="cityLogoFor(c.key)" alt=""><span>{{ c.name }}</span></span><span class="more-city-dot" v-if="city === c.key"></span><span class="more-city-size" v-if="!nativeApp && mapSizeFor(c.key)">{{ fmtMapSize(mapSizeFor(c.key)) }}</span><span class="more-city-dl" v-if="!nativeApp && mapState[c.key] === 'ready'" @click.stop="deleteCityMap(c.key)">{{ t('map.delete') }}</span><span class="more-city-dl" v-else-if="!nativeApp && c.key !== 'bj' && mapState[c.key] !== 'ready'">{{ mapState[c.key] === 'loading' ? t('map.downloadingShort') + (downloadProgressText(mapBytesProgress[c.key]) ? ' ' + downloadProgressText(mapBytesProgress[c.key]) : '') : (mapState[c.key] === 'error' ? t('map.retry') : t('map.download')) }}</span><span class="more-city-dl-slot" v-if="nativeApp && (c.key !== 'bj' || mapState[c.key] === 'ready')" :data-city="c.key"></span></div>
+							<div class="more-city-row" @click="onCityRowTap(c.key)"><span class="more-city-name"><img class="more-city-logo" v-if="!useOriginalCityTextBadges" :src="cityLogoFor(c.key)" alt=""><span class="city-text-badge" v-else>{{ c.name.charAt(0) }}</span><span>{{ c.name }}</span></span><span class="more-city-dot" v-if="city === c.key"></span><span class="more-city-size" v-if="!nativeApp && mapSizeFor(c.key)">{{ fmtMapSize(mapSizeFor(c.key)) }}</span><span class="more-city-dl" v-if="!nativeApp && mapState[c.key] === 'ready'" @click.stop="deleteCityMap(c.key)">{{ t('map.delete') }}</span><span class="more-city-dl" v-else-if="!nativeApp && c.key !== 'bj' && mapState[c.key] !== 'ready'">{{ mapState[c.key] === 'loading' ? t('map.downloadingShort') + (downloadProgressText(mapBytesProgress[c.key]) ? ' ' + downloadProgressText(mapBytesProgress[c.key]) : '') : (mapState[c.key] === 'error' ? t('map.retry') : t('map.download')) }}</span><span class="more-city-dl-slot" v-if="nativeApp && (c.key !== 'bj' || mapState[c.key] === 'ready')" :data-city="c.key"></span></div>
 						</div>
 					</div>
 					<div class="more-section">{{ t('more.citiesSoon') }}</div>
 					<div class="more-card">
-						<div class="more-city-row soon" v-for="c in soonCityList" :key="'soon-'+c" @click="showSoonCity(c)"><span class="more-city-name"><img class="more-soon-logo" v-if="soonLogos[c]" :src="soonLogos[c]" alt=""><span class="more-soon-icon" v-else><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 V7 L12 13 L18 7 V18"/></svg></span><span>{{ c }}</span></span></div>
+						<div class="more-city-row soon" v-for="c in soonCityList" :key="'soon-'+c" @click="showSoonCity(c)"><span class="more-city-name"><span class="city-text-badge">{{ c.charAt(0) }}</span><span class="more-soon-icon" v-if="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 V7 L12 13 L18 7 V18"/></svg></span><span>{{ c }}</span></span></div>
 						<div class="more-soon-note" v-if="soonNote">{{ t('more.citiesSoonNote', {c: soonNote}) }}</div>
 					</div>
 				</div>
@@ -3053,7 +3055,7 @@
 						<div class="more-sub-title">{{ t('more.ranking') }}</div>
 					</div>
 					<div class="more-card">
-						<div class="rank-row" v-for="r in rankingList" :key="r.n" :class="{ top: r.r <= 3 }"><span class="rank-no">{{ r.r }}</span><img class="rank-logo" :class="{ grey: !r.k }" :src="rankLogoFor(r)" alt=""><span class="rank-main"><span class="rank-city">{{ r.k ? t('city.' + r.k) : r.n }}</span><span class="rank-src" v-if="r.note">{{ r.note }}</span></span><span class="rank-km">{{ t('ranking.km', {n: r.km}) }}</span></div>
+						<div class="rank-row" v-for="r in rankingList" :key="r.n" :class="{ top: r.r <= 3 }"><span class="rank-no">{{ r.r }}</span><span class="city-text-badge small">{{ (r.k ? t('city.' + r.k) : r.n).charAt(0) }}</span><span class="rank-main"><span class="rank-city">{{ r.k ? t('city.' + r.k) : r.n }}</span><span class="rank-src" v-if="r.note">{{ r.note }}</span></span><span class="rank-km">{{ t('ranking.km', {n: r.km}) }}</span></div>
 					</div>
 					<div class="more-up-note">{{ t('ranking.note') }}</div>
 				</div>
@@ -3067,7 +3069,7 @@
 					</div>
 					<div class="more-card">
 						<template v-for="f in flowCurrentList" :key="f.key">
-							<div class="rank-row flow-row" :class="{ top: f.r <= 3, cur: f.key === city }" ><span class="rank-no">{{ f.r }}</span><img class="rank-logo" :src="cityLogoFor(f.key)" alt=""><span class="rank-main"><span class="rank-city">{{ t('city.' + f.key) }}</span><span class="flow-cur-tag" v-if="f.key === city">{{ t('flow.current') }}</span></span><span class="flow-daily"><span class="flow-daily-num">{{ t('flow.wanDay', {n: f.dailyAvgWan}) }}</span><span class="flow-derived" v-if="f.dailyAvgDerived">{{ t('flow.derived') }}</span><div class="flow-daily-per">{{ f.dailyAvgPeriod }}</div></span></div>
+							<div class="rank-row flow-row" :class="{ top: f.r <= 3, cur: f.key === city }" ><span class="rank-no">{{ f.r }}</span><span class="city-text-badge small">{{ t('city.' + f.key).charAt(0) }}</span><span class="rank-main"><span class="rank-city">{{ t('city.' + f.key) }}</span><span class="flow-cur-tag" v-if="f.key === city">{{ t('flow.current') }}</span></span><span class="flow-daily"><span class="flow-daily-num">{{ t('flow.wanDay', {n: f.dailyAvgWan}) }}</span><span class="flow-derived" v-if="f.dailyAvgDerived">{{ t('flow.derived') }}</span><div class="flow-daily-per">{{ f.dailyAvgPeriod }}</div></span></div>
 							<div class="flow-detail">
 								<div class="flow-kv"><span class="flow-k">{{ t('flow.daily') }}</span><span class="flow-v">{{ t('flow.wanDay', {n: f.dailyAvgWan}) }}</span><span class="flow-derived" v-if="f.dailyAvgDerived">{{ t('flow.derived') }}</span><span class="flow-sub">{{ f.dailyAvgPeriod }}</span></div>
 								<div class="flow-kv" v-if="flowDailyFor(f.key)"><span class="flow-k">{{ t('flow.yesterday') }}</span><span class="flow-v">{{ t('flow.wanDay', {n: flowDailyFor(f.key).dailyWan}) }}</span><span class="flow-sub">{{ flowDailyDateText(flowDailyFor(f.key)) }}</span></div>
@@ -3308,7 +3310,7 @@
 					</div>
 					<div class="more-card">
 						<div class="more-city-row" @click="recommendCommonCityByLoc()"><span class="more-city-name"><span>{{ t('profile.commonCityLoc') }}</span></span><span class="more-chev">›</span></div>
-						<div class="more-city-row" v-for="c in cityList" :key="'ccp-' + c.key" @click="setCommonCity(c.key)"><span class="more-city-name"><img class="more-city-logo" :src="cityLogoFor(c.key)" alt=""><span>{{ c.name }}</span></span><span class="more-check" v-if="profile && profile.commonCity === c.key">✓</span></div>
+						<div class="more-city-row" v-for="c in cityList" :key="'ccp-' + c.key" @click="setCommonCity(c.key)"><span class="more-city-name"><img class="more-city-logo" v-if="!useOriginalCityTextBadges" :src="cityLogoFor(c.key)" alt=""><span class="city-text-badge" v-else>{{ c.name.charAt(0) }}</span><span>{{ c.name }}</span></span><span class="more-check" v-if="profile && profile.commonCity === c.key">✓</span></div>
 					</div>
 				</div>
 				</transition>
@@ -3338,6 +3340,7 @@
 						<div class="more-about-ver">{{ t('more.version', {v: '1.0.0'}) }}</div>
 					</div>
 					<div class="more-disclaimer">{{ t('more.about.disclaimer') }}</div>
+					<div class="more-disclaimer">{{ t('more.about.rightsContact') }}</div>
 					<div class="more-card">
 						<div class="more-row" @click="aboutRepo"><span>{{ t('more.repo') }}</span><span class="more-chev">›</span></div>
 						<div class="more-row" @click="aboutRepo"><span>{{ t('more.about.github') }}</span><span class="more-row-value">Andy-transport</span><span class="more-chev">›</span></div>
@@ -4066,6 +4069,7 @@ var I18N = {
   'more.rel.title': ['城轨通 {v} 功能介绍', '城軌通 {v} 功能介紹', 'Subway Pulse {v} — Features'],
   'app.name': ['城轨通', '城軌通', 'Subway Pulse'],
   'city.logoNote': ['城市标志为各运营方标识，仅用于识别；数据整理：城轨通', '城市標誌為各營運方標識，僅用於識別；資料整理：城軌通', 'City logos are operator marks, shown for identification only; data compiled by Subway Pulse'],
+  'more.about.rightsContact': ['本应用为独立开发者非官方工具，若相关运营方对城市识别标识有异议，请联系我们于24小时内替换。权利人联系邮箱：3836168282@qq.com', '本應用為獨立開發者非官方工具，若相關營運方對城市識別標識有異議，請聯絡我們於24小時內替換。權利人聯絡電郵：3836168282@qq.com', 'This app is an unofficial tool by an independent developer. If an operator objects to a city identification mark, please contact us and we will replace it within 24 hours. Rights-holder contact email: 3836168282@qq.com'],
   'more.about.disclaimer': ['非官方应用，线路、时刻与票价数据仅供参考，请以运营方公告为准', '非官方應用，線路、時刻與票價數據僅供參考，請以營運方公告為準', 'Unofficial app. Lines, timetables and fares are for reference only — please follow operator announcements.'],
   'more.new.1': ['iPhone Duo 折叠屏：展开后显示右侧边栏', 'iPhone Duo 摺疊螢幕：展開後顯示右側邊欄', 'iPhone Duo foldable: right sidebar when unfolded'],
   'more.new.2': ['iPad 悬浮底栏，大屏操作更顺手', 'iPad 懸浮底欄，大螢幕操作更順手', 'iPad floating bottom bar for easier large-screen use'],
@@ -4464,20 +4468,25 @@ var AIRPORT_INFO = {
 // schemes are used — none could be verified from a reliable
 // source, so every entry opens its App Store product page.
 // Airlines without a verifiable official app are left out.
+// One-click logo stop-loss switch (mirrors native CityLogoPolicy):
+// operator city logos appear only in second-level city/data-package
+// selection lists; flip to true to replace them with original text
+// badges everywhere in the next build.
+var CITY_LOGO_USE_ORIGINAL_TEXT_BADGES = false;
 var AIRLINE_APPS = [
-  { name: '中国国航', icon: 'airchina', url: 'https://apps.apple.com/cn/app/id361964929' },
-  { name: '东方航空', icon: 'chinaeastern', url: 'https://apps.apple.com/cn/app/id419275564' },
-  { name: '南方航空', icon: 'chinasouthern', url: 'https://apps.apple.com/cn/app/id460310138' },
-  { name: '海南航空', icon: 'hainan', url: 'https://apps.apple.com/cn/app/id465617429' },
-  { name: '厦门航空', icon: 'xiamen', url: 'https://apps.apple.com/cn/app/id903408156' },
-  { name: '四川航空', icon: 'sichuan', url: 'https://apps.apple.com/cn/app/id1396362214' },
-  { name: '春秋航空', icon: 'spring', url: 'https://apps.apple.com/cn/app/id460033035' },
-  { name: '吉祥航空', icon: 'juneyao', url: 'https://apps.apple.com/cn/app/id639531062' },
-  { name: '山东航空', icon: 'shandong', url: 'https://apps.apple.com/cn/app/id437502959' },
-  { name: '深圳航空', icon: 'shenzhen', url: 'https://apps.apple.com/cn/app/id437741433' },
-  { name: '长龙航空', icon: 'loong', url: 'https://apps.apple.com/cn/app/id1048828178' },
-  { name: '河北航空', icon: 'hebei', url: 'https://apps.apple.com/cn/app/id1441284761' },
-  { name: '西藏航空', icon: 'tibet', url: 'https://apps.apple.com/cn/app/id1632863748' }
+  { name: '中国国航', url: 'https://apps.apple.com/cn/app/id361964929' },
+  { name: '东方航空', url: 'https://apps.apple.com/cn/app/id419275564' },
+  { name: '南方航空', url: 'https://apps.apple.com/cn/app/id460310138' },
+  { name: '海南航空', url: 'https://apps.apple.com/cn/app/id465617429' },
+  { name: '厦门航空', url: 'https://apps.apple.com/cn/app/id903408156' },
+  { name: '四川航空', url: 'https://apps.apple.com/cn/app/id1396362214' },
+  { name: '春秋航空', url: 'https://apps.apple.com/cn/app/id460033035' },
+  { name: '吉祥航空', url: 'https://apps.apple.com/cn/app/id639531062' },
+  { name: '山东航空', url: 'https://apps.apple.com/cn/app/id437502959' },
+  { name: '深圳航空', url: 'https://apps.apple.com/cn/app/id437741433' },
+  { name: '长龙航空', url: 'https://apps.apple.com/cn/app/id1048828178' },
+  { name: '河北航空', url: 'https://apps.apple.com/cn/app/id1441284761' },
+  { name: '西藏航空', url: 'https://apps.apple.com/cn/app/id1632863748' }
 ];
 function systemLangValid(l) { return ['zh-Hans','zh-Hant','en','es-MX','ja','de','pt-BR'].indexOf(l) >= 0; }
 function savedLangPref() { try { var ip = window._metroInitLangPref; if (systemLangValid(ip)) return ip; var s = window.localStorage.getItem('metro-lang'); if (systemLangValid(s)) return s; } catch (e) {} return 'system'; } // explicit in-app choice (native-injected pref wins, then web localStorage); 'system' = follow iOS
@@ -5371,7 +5380,8 @@ function titlePy(py) {
 						csmIcon: (window.CSM_ICON || ''),
 						kmmIcon: (window.KMM_ICON || ''),
 						ncmIcon: (window.NCM_ICON || ''),
-					soonLogos: (window.SOON_LOGOS || {}),
+					soonLogos: {},
+					useOriginalCityTextBadges: CITY_LOGO_USE_ORIGINAL_TEXT_BADGES,
 						ttIcon: (window.TT_ICON || ''),
 						// Upcoming openings (build 70): 10 lines, each with its
 						// own official colour; dates are always "expected",
@@ -6658,7 +6668,7 @@ function titlePy(py) {
 						var x = _r.x, y = _r.y, w = _r.width, hh = _r.height;
 						if (!w || y + hh < 0 || y > window.innerHeight) { h.postMessage({ x: 0, y: 0, width: 0, height: 0, title: '', items: [] }); return; }
 						x += (this._edgeDragDx || 0);
-						h.postMessage({ x: x, y: y, width: w, height: hh, title: this.t('tr.airlines'), items: AIRLINE_APPS.map(function (a) { return { name: a.name, url: a.url, icon: a.icon || '' }; }) });
+						h.postMessage({ x: x, y: y, width: w, height: hh, title: this.t('tr.airlines'), items: AIRLINE_APPS.map(function (a) { return { name: a.name, url: a.url, icon: '' }; }) });
 					},
 					// 26H06: native city transit-app button on
 					// the route-detail summary card (left of
@@ -6673,7 +6683,7 @@ function titlePy(py) {
 						var x = _r.x, y = _r.y, w = _r.width, hh = _r.height;
 						if (!w || y + hh < 0 || y > window.innerHeight) { h.postMessage({ x: 0, y: 0, width: 0, height: 0, title: '', icon: '' }); return; }
 						x += (this._edgeDragDx || 0);
-						h.postMessage({ x: x, y: y, width: w, height: hh, title: this.transitLabel, icon: this.transitIcon || this.cityLogoFor(this.city) || '' });
+						h.postMessage({ x: x, y: y, width: w, height: hh, title: this.transitLabel, icon: this.transitIcon || '' });
 					},
 					switchCity(c, force, keepTab) {
 						// force (build 63): relaunch restore passes true so
@@ -12609,7 +12619,7 @@ function titlePy(py) {
 					// cities use their 'More cities' logo, shown grey
 					// via the .grey class. Rows whose city has no real
 					// logo asset are not in rankingList at all.
-					rankLogoFor(r) { return r.k ? this.cityLogoFor(r.k) : (this.soonLogos[r.n] || ''); },
+					rankLogoFor(r) { return ''; }, // ranking uses original text badges, not operator logos
 					// City key for an upcoming-line key (bj22->bj, gz12->gz…).
 					upcomingCityKey(key) {
 						var m = { bj22: 'bj', bjjx: 'bj', sh22: 'sh', gz12: 'gz', gz13: 'gz', sy6: 'sy', sy9: 'sy', sz13: 'sz', cq27: 'cq', cdS5: 'cd', tjZ2: 'tj' };
