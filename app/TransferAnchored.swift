@@ -263,7 +263,20 @@ extension TransferEngine {
 
         guard let f0 = toMin(d.first), let l0 = toMin(d.last) else { return nil }
         let f = svc(f0), l = svc(l0)
-        let last = l < f ? l + 1440 : l
+        var last = l < f ? l + 1440 : l
+        // Short-turn last （区间车） extends the estimated grid
+        // when it reaches the alighting station （红庙→燕郊
+        // 23:00; 18号线 →霍营东）.
+        if let sd = d.shortDir, let sl0 = toMin(d.shortLast),
+           let line = data.lines[seg.line],
+           let fi = line.stations.firstIndex(of: seg.from),
+           let ti = line.stations.firstIndex(of: seg.to),
+           let si = line.stations.firstIndex(of: sd),
+           ti > fi ? si >= ti : si <= ti {
+            var sl = svc(sl0)
+            if sl < f { sl += 1440 }
+            last = max(last, sl)
+        }
         let hwAt = shHeadwayContext(line: seg.line, station: seg.from,
                                     dir: d.dir, now: now)
         var byMin: [Int: DepCandidate] = [:]

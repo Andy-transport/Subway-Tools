@@ -715,7 +715,12 @@ extension TransferEngine {
         for d in dirs {
             guard let di = sts.firstIndex(of: d.dir) else { continue }
             if ti > fi ? di <= fi : di >= fi { continue }
-            guard let f = toMin(d.first), let l = toMin(d.last) else { return true }
+            guard let f = toMin(d.first), var l = toMin(d.last) else { return true }
+            if let sd = d.shortDir, let sl = toMin(d.shortLast),
+               let si = sts.firstIndex(of: sd),
+               ti > fi ? si >= ti : si <= ti {
+                l = max(l, sl)
+            }
             anyData = true
             let running = (l < f) ? (tMin >= f || tMin <= l) : (tMin >= f && tMin <= l)
             if running { return true }
@@ -854,7 +859,19 @@ extension TransferEngine {
         }
         for row in rows {
             if dirName.isEmpty || row.dir == dirName || row.dir == to {
-                return mode == "first" ? (row.first ?? "") : (row.last ?? "")
+                if mode == "first" { return row.first ?? "" }
+                var last = row.last ?? ""
+                // Short-turn last counts when it reaches `to`
+                // （红庙→燕郊 23:00, not the 21:30 full last).
+                if let sd = row.shortDir, let sl = row.shortLast,
+                   let l = data.lines[line],
+                   let fi = l.stations.firstIndex(of: from),
+                   let ti = l.stations.firstIndex(of: to),
+                   let si = l.stations.firstIndex(of: sd),
+                   ti > fi ? si >= ti : si <= ti, sl > last {
+                    last = sl
+                }
+                return last
             }
         }
         if let first = rows.first {

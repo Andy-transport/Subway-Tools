@@ -33,6 +33,12 @@ final class LineDiagramStore: ObservableObject {
     @Published var dataReady = false
     @Published var dataVersion = 0
     private var loadGeneration = 0
+    /// 建设图检索 state the loaded engine was built with;
+    /// toggling the plan map / 通用 switch reloads. Without
+    /// this the diagram kept the operating network only, so
+    /// plan-only lines （22号线/京雄快线） never resolved and
+    /// the 通长 page spun forever (user 2026-12-10).
+    private var planActive = false
 
     @Published var city: String = "bj"
     /// Line shown by the diagram, driven by the Search
@@ -80,6 +86,10 @@ final class LineDiagramStore: ObservableObject {
         let c = bridge.lineDiagramCurrentCity
         if c != city || engine == nil {
             cityDidChange(c)
+        } else if BjPlanData.isActive(city: c) != planActive {
+            // Plan-mode toggle only: swap the engine data,
+            // keep the shown line / direction untouched.
+            loadCity(c)
         } else {
             syncEngineLang()
         }
@@ -109,7 +119,10 @@ final class LineDiagramStore: ObservableObject {
             guard let self = self, gen == self.loadGeneration else { return }
             if let data = data {
                 let lang = self.bridge?.lineDiagramSettingsStore?.effectiveLanguage ?? .zhHans
-                self.engine = TransferEngine(data: data, lang: lang)
+                self.planActive = BjPlanData.isActive(city: c)
+                self.engine = TransferEngine(
+                    data: self.planActive ? BjPlanData.augmented(data) : data,
+                    lang: lang)
                 self.dataReady = true
                 self.dataVersion += 1
             } else {

@@ -1199,7 +1199,7 @@ struct RealMapStationCard: View {
                         Text(store.t("tt.to", ["d": engine.stNameStr(dir.dir)]))
                             .font(.subheadline.weight(.semibold))
                         if dir.first != nil || dir.last != nil {
-                            Text("\(store.t("tt.first")) \(dir.first ?? "—")  \(store.t("tt.last")) \(dir.last ?? "—")")
+                            Text("\(store.t("tt.first")) \(dir.first ?? "—")  \(store.t("tt.last")) \(dir.last ?? "—")\(dir.shortLast.map { "（\(store.t("tt.shortRouteTerminus", ["s": engine.stNameStr(dir.shortDir ?? "")])) \($0)）" } ?? "")")
                                 .font(.subheadline)
                                 .foregroundColor(.secondary)
                         } else {

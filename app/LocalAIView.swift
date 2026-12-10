@@ -120,6 +120,10 @@ struct LocalAIModelView: View {
                     if !viewModel.testOutput.isEmpty {
                         resultCard(title: store.t("localai.response"),
                                    text: viewModel.testOutput)
+                        Text(store.t("localai.disclaimer"))
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                            .multilineTextAlignment(.center)
                     }
                     if !viewModel.testError.isEmpty {
                         resultCard(title: store.t("localai.failed"),

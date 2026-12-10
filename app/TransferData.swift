@@ -272,6 +272,11 @@ struct TimetableDir {
     var dir: String
     var first: String?
     var last: String?
+    /// Short-turn (区间车) terminus + its last departure, where
+    /// published (e.g. Line 18 eastbound to 霍营东). Display +
+    /// operating-hours only; the full-train last stays `last`.
+    var shortDir: String? = nil
+    var shortLast: String? = nil
 }
 
 /// One direction's full-day departures (Beijing only,
@@ -506,7 +511,9 @@ enum TransferDataLoader {
                     byLine[line] = (dirs.arr ?? []).map {
                         TimetableDir(dir: $0["dir"]?.str ?? "",
                                      first: $0["first"]?.str,
-                                     last: $0["last"]?.str)
+                                     last: $0["last"]?.str,
+                                     shortDir: $0["shortDir"]?.str,
+                                     shortLast: $0["shortLast"]?.str)
                     }
                 }
                 d.timetable[name] = byLine

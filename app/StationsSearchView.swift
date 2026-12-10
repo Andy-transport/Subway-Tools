@@ -699,12 +699,19 @@ struct StationsSearchHomeView: View {
                 })
     }
 
-    /// Navy banner （开往X → / To X), in the menu block
-    /// above the diagram, inside the page ScrollView.
+    /// Banner （开往X → / To X) at the top of the diagram,
+    /// in the menu block above it inside the page
+    /// ScrollView. Per the strip-map standard (user
+    /// 2026-12-10: 通长上面按图标准改，颜色自动匹配线路色）
+    /// the banner background is the line colour itself,
+    /// auto-matched per line, with the line's auto-contrast
+    /// text colour on it; the badge sits on a white plate
+    /// so it stays visible against its own colour.
     private func diagramBanner(engine e: TransferEngine,
                                line: TransferEngine.TtLineInfo) -> some View {
         let dest = lineDiagramStore.destination(line)
         let destLabels = lineDiagramStore.stationLabels(dest)
+        let fg = transferColor(fromHex: line.text)
         return HStack(spacing: 14) {
             LineBadgeView(
                 parts: e.badgeParts(lineKey: line.key, lineName: line.name),
@@ -712,28 +719,31 @@ struct StationsSearchHomeView: View {
                 textHex: line.text,
                 large: true
             )
+            .padding(4)
+            .background(Color.white)
+            .cornerRadius(4)
             VStack(alignment: .leading, spacing: 2) {
                 if line.loop {
                     Text(lineDiagramStore.t(lineDiagramStore.reversed ? "ld.outer" : "ld.inner"))
                         .font(.title2.weight(.bold))
-                        .foregroundColor(.white)
+                        .foregroundColor(fg)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 } else {
                     HStack(spacing: 8) {
                         Text(lineDiagramStore.t("ld.to", ["name": destLabels.primary]))
                             .font(.title2.weight(.bold))
-                            .foregroundColor(.white)
+                            .foregroundColor(fg)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                         Image(systemName: "arrow.right")
                             .font(.title3.weight(.bold))
-                            .foregroundColor(.white)
+                            .foregroundColor(fg)
                     }
                     if !destLabels.secondary.isEmpty {
                         Text("To \(destLabels.secondary)")
                             .font(.subheadline.weight(.semibold))
-                            .foregroundColor(.white.opacity(0.85))
+                            .foregroundColor(fg.opacity(0.85))
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                     }
@@ -743,7 +753,7 @@ struct StationsSearchHomeView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 9)
-        .background(Color(red: 0.106, green: 0.165, blue: 0.357)) // signage navy #1B2A5B
+        .background(transferColor(fromHex: line.color)) // auto line colour
     }
 
     // MARK: Cross-line station search (query non-empty)
@@ -908,7 +918,7 @@ struct StationsSearchHomeView: View {
             // (Shanghai lastExt), same as the detail page.
             let d = e.effectiveDir(d0, line: lineKey, station: station, now: Date())
             guard d.first != nil || d.last != nil else { return nil }
-            return "\(store.t("tt.to", ["d": e.stNameStr(d.dir)])) \(store.t("tt.first")) \(d.first ?? "—") \(store.t("tt.last")) \(d.last ?? "—")"
+            return "\(store.t("tt.to", ["d": e.stNameStr(d.dir)])) \(store.t("tt.first")) \(d.first ?? "—") \(store.t("tt.last")) \(d.last ?? "—")\(d.shortLast.map { "（\(store.t("tt.shortRouteTerminus", ["s": e.stNameStr(d.shortDir ?? "")])) \($0)）" } ?? "")"
         }
         return parts.joined(separator: " · ")
     }
@@ -1179,7 +1189,7 @@ struct StationsDirRow: View {
                 Text(store.t("tt.to", ["d": engine.stNameStr(dir.dir)]))
                     .font(.subheadline.weight(.semibold))
                 if effDir.first != nil || effDir.last != nil {
-                    Text("\(store.t("tt.first")) \(effDir.first ?? "—")  \(store.t("tt.last")) \(effDir.last ?? "—")")
+                    Text("\(store.t("tt.first")) \(effDir.first ?? "—")  \(store.t("tt.last")) \(effDir.last ?? "—")\(effDir.shortLast.map { "（\(store.t("tt.shortRouteTerminus", ["s": engine.stNameStr(effDir.shortDir ?? "")])) \($0)）" } ?? "")")
                         .font(.subheadline)
                         .foregroundColor(.secondary)
                     opBadge
