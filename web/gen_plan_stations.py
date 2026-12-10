@@ -68,6 +68,7 @@ def main():
             stations[name] = {'n': name, 'x': a['x'], 'y': a['y'],
                               'en': names[1] if len(names) > 1 else '',
                               'lines': []}
+    adj = {}
     for e in rmp['graph']['edges']:
         s, t = info(e['source']), info(e['target'])
         if not s or not t:
@@ -94,9 +95,38 @@ def main():
         for nm in (sn, tn):
             if nm in stations and line not in stations[nm]['lines']:
                 stations[nm]['lines'].append(line)
+        adj.setdefault(sn, []).append((tn, line))
+        adj.setdefault(tn, []).append((sn, line))
     # 大兴机场 is the 大兴机场线/京雄快线 interchange.
     if '京雄快线' not in stations['大兴机场']['lines']:
         stations['大兴机场']['lines'].append('京雄快线')
+    # Insertions into existing operating lines: plan stations the
+    # drawing puts on an operating line but which are not in that
+    # line's operating station list (e.g. 红庙 on 14号线 between
+    # 金台路 and 大望路, 陶然桥, 八角游乐园, 运河商务区 on 6号线).
+    # Emit ins=[[line, neighbour, ...], ...] from the drawing's own
+    # adjacency so plan mode can badge/route the transfer. The RMP
+    # source uses one code for 房山线/燕房线, so 燕房线 stations
+    # reported as 房山线 are not insertions.
+    routes = json.load(open(os.path.join(ROOT, 'web/routes.json')))['lines']
+    by_name = {v['name']: v for v in routes.values()}
+    yanfang = set(by_name.get('燕房线', {}).get('stations', []))
+    for name, st in stations.items():
+        ins = []
+        for line in st['lines']:
+            ln = by_name.get(line)
+            if not ln or name in ln['stations']:
+                continue
+            if line == '房山线' and name in yanfang:
+                continue
+            nb = []
+            for n, l in adj.get(name, []):
+                if l == line and n in stations and n not in nb:
+                    nb.append(n)
+            if nb:
+                ins.append([line] + nb)
+        if ins:
+            st['ins'] = ins
     existing = {s['n']: s for s in json.load(open(os.path.join(ROOT, 'web/stations.json')))}
     out = []
     for name in sorted(stations):

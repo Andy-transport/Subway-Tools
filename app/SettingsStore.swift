@@ -338,6 +338,12 @@ final class SettingsStore: ObservableObject {
         if let v = d.object(forKey: "metro-plan-search") as? Bool {
             planSearch = v
         }
+        // Switch off = no 建设图 anywhere: a remembered plan
+        // map type falls back to 配线图 (menu entry hidden too).
+        if !planSearch && bjMapType == "plan" {
+            bjMapType = "track"
+            d.set("track", forKey: "metro-bj-maptype")
+        }
         // Login removed (26A18): drop any profile saved by older
         // builds instead of keeping it around unread.
         d.removeObject(forKey: "metro-profile")
@@ -351,7 +357,8 @@ final class SettingsStore: ObservableObject {
             if let v = result as? Bool { DispatchQueue.main.async { self?.nearbySmart = v } }
         }
         bridge?.settingsEvaluateJS("window.metroApp ? window.metroApp.bjMapType : null") { [weak self] result in
-            if let v = result as? String, ["track", "line", "plan"].contains(v) {
+            if let v = result as? String, ["track", "line", "plan"].contains(v),
+               !(v == "plan" && !(self?.planSearch ?? true)) {
                 DispatchQueue.main.async {
                     self?.bjMapType = v
                     UserDefaults.standard.set(v, forKey: "metro-bj-maptype")
@@ -534,7 +541,8 @@ final class SettingsStore: ObservableObject {
     }
 
     func setBjMapType(_ type: String) {
-        let t = (type == "line" || type == "plan") ? type : "track"
+        // 建设图 unreachable while the 建设图检索 switch is off.
+        let t = (type == "line" || (type == "plan" && planSearch)) ? type : "track"
         bjMapType = t
         UserDefaults.standard.set(t, forKey: "metro-bj-maptype")
         // Write the web's localStorage too, then run its picker so an
@@ -564,6 +572,11 @@ final class SettingsStore: ObservableObject {
             "try{window.localStorage.setItem('metro-plan-search','\(on ? "1" : "0")')}catch(e){};" +
             "window.__setPlanSearch && window.__setPlanSearch(\(on))",
             completion: nil)
+        // Off also closes the 建设图 itself: leave plan mode
+        // (the line-map menu entry hides with the switch).
+        if !on && bjMapType == "plan" {
+            setBjMapType("track")
+        }
     }
 
     func setShowRouteStructButton(_ on: Bool) {

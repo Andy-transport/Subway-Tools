@@ -1095,6 +1095,9 @@ struct NotesRootView: View {
     /// Result-page share sheet payload (保存为图片）; non-nil
     /// presents the system share sheet via .sheet(item:).
     @State private var sharePayload: NotesSharePayload?
+    /// 设备端模型 check sheet (user icon at the history
+    /// header's top right, 2026-12-10).
+    @State private var showLocalAI = false
 
     private var pageBackground: Color {
         colorScheme == .dark ? .black : .white
@@ -1126,6 +1129,10 @@ struct NotesRootView: View {
         .background(pageBackground)
         .sheet(item: $sharePayload) { payload in
             NotesActivityView(items: payload.items, subject: payload.subject)
+        }
+        .sheet(isPresented: $showLocalAI) {
+            LocalAIModelView()
+                .environmentObject(store)
         }
     }
 
@@ -1544,6 +1551,27 @@ struct NotesRootView: View {
                     .font(.title2.weight(.bold))
                     .foregroundColor(.primary)
                 Spacer()
+                // 设备端模型 check (user 2026-12-10): user-
+                // supplied grey-tile artwork, cut out locally
+                // (web/localai-icon.b64 -> LocalAIIcon.png),
+                // not redrawn. Sits left of the history menu.
+                Button {
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    showLocalAI = true
+                } label: {
+                    if let img = UIImage(named: "LocalAIIcon") {
+                        Image(uiImage: img)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 44, height: 44)
+                    } else {
+                        Image(systemName: "cpu")
+                            .font(.title3.weight(.semibold))
+                            .frame(width: 44, height: 44)
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(store.t("localai.title"))
                 Menu {
                     Picker("", selection: $store.historyMode) {
                         Label(store.t("notes.grid"), systemImage: "square.grid.2x2")

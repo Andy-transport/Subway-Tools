@@ -3561,11 +3561,23 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
     // type is always 'line' — switching away from Beijing
     // while the track layout shows lands on that city's line
     // map by construction (web switchCity installs it).
+    /// 建设图检索 switch （通用， default on). Off also hides
+    /// the 建设图 entry in this map-type menu (user
+    /// 2026-12-10: menu entry follows the Settings switch).
+    var planSearchOn: Bool {
+        if let store = settingsStore { return store.planSearch }
+        return (UserDefaults.standard.object(forKey: "metro-plan-search") as? Bool) ?? true
+    }
+
     func currentMapType() -> String {
         if mapGeoMode { return "geo" }
         if currentCity != "bj" { return "line" }
-        if let t = settingsStore?.bjMapType { return (t == "line" || t == "plan") ? t : "track" }
+        if let t = settingsStore?.bjMapType {
+            if t == "plan" && !planSearchOn { return "track" }
+            return (t == "line" || t == "plan") ? t : "track"
+        }
         let t = UserDefaults.standard.string(forKey: "metro-bj-maptype")
+        if t == "plan" && !planSearchOn { return "track" }
         return (t == "line" || t == "plan") ? t! : "track"
     }
 
@@ -3605,7 +3617,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
                 completionHandler: nil)
         }
         if currentCity == "bj" {
-            let t = (type == "line" || type == "plan") ? type : "track"
+            // 建设图 entry hidden while the switch is off; a
+            // stale menu action must not enter plan mode.
+            let t = (type == "line" || (type == "plan" && planSearchOn)) ? type : "track"
             if let store = settingsStore {
                 store.setBjMapType(t)
             } else {
@@ -3620,6 +3634,17 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
     }
 
     func cityMenu() -> UIMenu {
+        // Deferred so the menu rebuilds on every presentation:
+        // toggling 建设图检索 in Settings shows/hides the
+        // 建设图 entry at once, with no stale menu.
+        return UIMenu(title: "", children: [
+            UIDeferredMenuElement.uncached { [weak self] completion in
+                completion(self?.cityMenuActions() ?? [])
+            }
+        ])
+    }
+
+    func cityMenuActions() -> [UIAction] {
         let type = currentMapType()
         var actions: [UIAction] = []
         let line = UIAction(title: L("map.type.line"),
@@ -3635,14 +3660,18 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
                 self?.pickMapType("track")
             }
             actions.append(track)
-            // 规划图 (2026-12-06, user): Beijing planning map,
-            // view-only preview on this same map page.
-            let plan = UIAction(title: L("map.type.plan"),
-                                image: UIImage(systemName: "map"),
-                                state: type == "plan" ? .on : .off) { [weak self] _ in
-                self?.pickMapType("plan")
+            // 建设图 (2026-12-06, user): Beijing construction
+            // map on this same map page. Hidden while the
+            // 通用 建设图检索 switch is off (2026-12-10, user:
+            // the menu entry follows the Settings switch).
+            if planSearchOn {
+                let plan = UIAction(title: L("map.type.plan"),
+                                    image: UIImage(systemName: "map"),
+                                    state: type == "plan" ? .on : .off) { [weak self] _ in
+                    self?.pickMapType("plan")
+                }
+                actions.append(plan)
             }
-            actions.append(plan)
         }
         let geo = UIAction(title: L("map.type.geo"),
                            image: UIImage(named: "NavArrowIcon")?.withRenderingMode(.alwaysTemplate) ?? UIImage(systemName: "location.fill"),
@@ -3650,7 +3679,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
             self?.pickMapType("geo")
         }
         actions.append(geo)
-        return UIMenu(title: "", children: actions)
+        return actions
     }
 
     // Download one city's line map via the web (which switches to

@@ -62,9 +62,17 @@ enum BjPlanData {
     }
 
     private static var cachedPlanStations: [TransferStation]?
+    /// Insertions into existing operating lines from the plan
+    /// data's `ins` field: (station, line name, neighbours on
+    /// that line in the drawing) — e.g. 红庙 into 14号线
+    /// between 金台路 and 大望路. Without these the station
+    /// only carried its plan line (22号线) and could not
+    /// transfer to the operating line it sits on.
+    private static var cachedInsertions: [(String, String, [String])]?
     static func planStations() -> [TransferStation] {
         if let c = cachedPlanStations { return c }
         var out: [TransferStation] = []
+        var ins: [(String, String, [String])] = []
         if let url = TransferDataLoader.urlForPath("transfer/bj/stations-plan.json"),
            let data = try? Data(contentsOf: url),
            let root = TransferJSON.parse(data), let arr = root.arr {
@@ -74,9 +82,16 @@ enum BjPlanData {
                     n: n, py: item["py"]?.str ?? "", ini: item["ini"]?.str ?? "",
                     x: item["x"]?.num ?? 0, y: item["y"]?.num ?? 0,
                     en: item["en"]?.str ?? ""))
+                for entry in item["ins"]?.arr ?? [] {
+                    let parts = (entry.arr ?? []).compactMap { $0.str }
+                    if parts.count >= 2 {
+                        ins.append((n, parts[0], Array(parts.dropFirst())))
+                    }
+                }
             }
         }
         cachedPlanStations = out
+        cachedInsertions = ins
         return out
     }
 
@@ -116,6 +131,39 @@ enum BjPlanData {
         // mode; on the construction map it is the 6/22号线
         // station name, so plan mode needs it as a station.
         // (Already added above from stations-plan.json.)
+        // Insert plan stations into the operating lines the
+        // drawing puts them on （红庙→14号线， 运河商务区→6号线，
+        // 陶然桥→14号线， 八角游乐园→1号线， …) so badges and
+        // transfers work in plan mode. The direct edge between
+        // the two neighbours is replaced by the two edges via
+        // the inserted station.
+        _ = planStations()
+        for (station, lineName, neighbours) in cachedInsertions ?? [] {
+            guard let key = d.lineOrder.first(where: { d.lines[$0]?.name == lineName }),
+                  var line = d.lines[key],
+                  !line.stations.contains(station) else { continue }
+            let idx = neighbours.compactMap { line.stations.firstIndex(of: $0) }
+            if let first = idx.min() {
+                // Between two neighbours: after the earlier one.
+                // Single neighbour at the head: prepend (extension);
+                // otherwise after the neighbour.
+                let at = (neighbours.count == 1 && first == 0) ? 0 : first + 1
+                line.stations.insert(station, at: min(at, line.stations.count))
+            } else {
+                line.stations.append(station)
+            }
+            d.lines[key] = line
+            if neighbours.count == 2 {
+                d.edges.removeAll {
+                    $0.2 == key
+                        && (($0.0 == neighbours[0] && $0.1 == neighbours[1])
+                            || ($0.0 == neighbours[1] && $0.1 == neighbours[0]))
+                }
+            }
+            for nb in neighbours where d.stationByName[nb] != nil {
+                d.edges.append((station, nb, key))
+            }
+        }
         if d.lines["22"] == nil {
             d.lines["22"] = TransferLine(key: "22", name: "22号线",
                                          color: "F5C1CA", stations: line22,
