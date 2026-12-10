@@ -3333,7 +3333,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         return cityLogoImage(for: currentCity)
     }
 
-    // Circular logo for a given city, used only by the second-level
+    // City logo for a given city, used only by the second-level
     // city-selection popover. The top pill itself shows no operator
     // logo. CityLogoPolicy.useOriginalTextBadges swaps this for an
     // original text badge in one place.
@@ -3412,19 +3412,15 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         }
         guard let img = UIImage(named: name) else { return nil }
         let renderer = UIGraphicsImageRenderer(size: size)
-        return renderer.image { ctx in
-            // Circular clip (build 65): the Dalian logo is a square
-            // image and showed as a square in the pill; the user wants
-            // it round. The logo artwork itself is not redrawn or
-            // altered — only the outer shape is clipped to a circle
-            // (transparent corners). Aspect-fit so a non-square logo
-            // is never distorted; a square source fills the circle.
-            // Both the glass-configuration path and the setImage
-            // fallback path use this, so the pill logo is round in
-            // both. The pill's own capsule shape is unchanged.
+        return renderer.image { _ in
+            // No circular clip: redrawn logos are transparent and
+            // aspect-fit with padding (wide logos letterboxed); a
+            // circle cut them to a half-disc over a black block.
+            // White rounded backing matches CityLogoImage and keeps
+            // dark/white logo parts readable in both schemes.
             let rect = CGRect(origin: .zero, size: size)
-            ctx.cgContext.addEllipse(in: rect)
-            ctx.cgContext.clip()
+            UIColor.white.setFill()
+            UIBezierPath(roundedRect: rect, cornerRadius: size.width * 0.22).fill()
             let scale = min(size.width / img.size.width, size.height / img.size.height)
             let w = img.size.width * scale, h = img.size.height * scale
             let drawRect = CGRect(x: (size.width - w) / 2, y: (size.height - h) / 2, width: w, height: h)

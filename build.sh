@@ -804,7 +804,11 @@ test -f "$APP_ROOT/transfer/sh/stations.json" || { echo "ERROR: transfer/sh/stat
 echo "transfer data in app bundle:"
 find "$APP_ROOT/transfer" -name "*.json" | wc -l
 
-cp app/BeijingLogo.png app/ShenyangLogo.png app/ShanghaiLogo.png "build/Payload/Subway Tools.app/"
+# City logos decode from the same web/*.b64 sources the web inlines
+# (transparent redraws), so native and web never diverge.
+python3 -c "import base64; open('build/Payload/Subway Tools.app/BeijingLogo.png','wb').write(base64.b64decode(open('web/beijing-logo.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/ShenyangLogo.png','wb').write(base64.b64decode(open('web/shenyang/logo.b64').read()))"
+python3 -c "import base64; open('build/Payload/Subway Tools.app/ShanghaiLogo.png','wb').write(base64.b64decode(open('web/shanghai/logo.b64').read()))"
 # 26H08: traveler icon before the route-detail destination label
 # （前往{站}（高速）/ airport label) — same artwork the web inlines as
 # TRAVELER_ICON (dark) / TRAVELER_ICON_INK (light), 18px in web CSS.
