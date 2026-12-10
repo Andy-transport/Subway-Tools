@@ -3333,10 +3333,10 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         return cityLogoImage(for: currentCity)
     }
 
-    // Circular logo for a given city (build 65): the city switcher menu
-    // shows each city's rail-transit logo in front of its name, so the
-    // logo lookup takes the city instead of always using the current one.
-    // The artwork is untouched — only clipped to a circle, as in the pill.
+    // Circular logo for a given city, used only by the second-level
+    // city-selection popover. The top pill itself shows no operator
+    // logo. CityLogoPolicy.useOriginalTextBadges swaps this for an
+    // original text badge in one place.
     func cityLogoImage(for city: String) -> UIImage? {
         let name: String
         switch city {
@@ -3393,8 +3393,24 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         case "nc": name = "NanchangLogo"
         default: name = "BeijingLogo"
         }
-        guard let img = UIImage(named: name) else { return nil }
         let size = CGSize(width: 26, height: 26)
+        if CityLogoPolicy.useOriginalTextBadges {
+            let renderer = UIGraphicsImageRenderer(size: size)
+            return renderer.image { _ in
+                UIColor.secondarySystemFill.setFill()
+                UIBezierPath(ovalIn: CGRect(origin: .zero, size: size)).fill()
+                let text = String(L("city." + city).prefix(1)) as NSString
+                let attrs: [NSAttributedString.Key: Any] = [
+                    .font: UIFont.systemFont(ofSize: 12, weight: .semibold),
+                    .foregroundColor: UIColor.label,
+                ]
+                let textSize = text.size(withAttributes: attrs)
+                text.draw(at: CGPoint(x: (size.width - textSize.width) / 2,
+                                      y: (size.height - textSize.height) / 2),
+                          withAttributes: attrs)
+            }
+        }
+        guard let img = UIImage(named: name) else { return nil }
         let renderer = UIGraphicsImageRenderer(size: size)
         return renderer.image { ctx in
             // Circular clip (build 65): the Dalian logo is a square
@@ -3422,15 +3438,14 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         if #available(iOS 26.0, *) {
             var config = UIButton.Configuration.glass()
             config.title = name + "  ▾"
-            config.image = cityLogoImage()
-            config.imagePadding = 6
+            config.image = nil
             config.baseForegroundColor = accentColor()
             config.cornerStyle = .capsule
             config.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 6, bottom: 6, trailing: 12)
             cityPill.configuration = config
         } else {
             cityPill.setTitle(name + "  ▾", for: .normal)
-            cityPill.setImage(cityLogoImage(), for: .normal)
+            cityPill.setImage(nil, for: .normal)
             cityPill.setTitleColor(accentColor(), for: .normal)
             cityPill.backgroundColor = UIColor(white: 1, alpha: 0.72)
             cityPill.applyAppleCorner(radius: 18)

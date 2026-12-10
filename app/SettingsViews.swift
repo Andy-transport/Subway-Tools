@@ -48,19 +48,37 @@ func flowNum(_ v: Double?) -> String {
     return s
 }
 
+/// One-click logo stop-loss switch. Operator city logos are shown
+/// only in the second-level city/data-package selection lists.
+/// Flip this single flag to replace every remaining operator logo
+/// with an original text badge (city initial) in the next build.
+enum CityLogoPolicy {
+    static let useOriginalTextBadges = false
+}
+
 struct CityLogoImage: View {
     let imageName: String
     var size: CGFloat = 28
+    var label: String? = nil
+    /// Outside the second-level city/data-package lists, always use
+    /// the original text badge instead of an operator logo.
+    var forceTextBadge: Bool = false
+
+    private var badgeText: String {
+        let source = (label?.isEmpty == false ? label! : imageName)
+        return String(source.prefix(1))
+    }
 
     var body: some View {
-        if let img = UIImage(named: imageName) {
+        if !forceTextBadge && !CityLogoPolicy.useOriginalTextBadges,
+           let img = UIImage(named: imageName) {
             Image(uiImage: img)
                 .resizable().scaledToFit().frame(width: size, height: size)
                 .clipShape(Circle())
         } else {
-            Circle().fill(Color.secondary.opacity(0.25))
+            Circle().fill(Color.secondary.opacity(0.18))
                 .frame(width: size, height: size)
-                .overlay(Text("M").font(.system(size: size * 0.45, weight: .semibold)).foregroundColor(.secondary))
+                .overlay(Text(badgeText).font(.system(size: size * 0.45, weight: .semibold)).foregroundColor(.primary))
         }
     }
 }
@@ -115,7 +133,7 @@ struct SettingsHomeView: View {
             Section {
                 NavigationLink(value: SettingsRoute.city) {
                     HStack(spacing: 12) {
-                        CityLogoImage(imageName: SettingsData.cities.first(where: { $0.key == store.city })?.logoImageName ?? "BeijingLogo")
+                        CityLogoImage(imageName: SettingsData.cities.first(where: { $0.key == store.city })?.logoImageName ?? "BeijingLogo", label: SettingsData.cityName(store.city, lang: store.effectiveLanguage), forceTextBadge: true)
                         Text(SettingsData.cityName(store.city, lang: store.effectiveLanguage))
                     }
                 }
@@ -307,7 +325,7 @@ struct CityView: View {
                             store.setCity(city.key)
                         }) {
                             HStack(spacing: 12) {
-                                CityLogoImage(imageName: city.logoImageName)
+                                CityLogoImage(imageName: city.logoImageName, size: 26, label: store.effectiveLanguage.usesLatinNames ? city.nameEn : (store.effectiveLanguage == .zhHant ? city.nameHant : city.nameHans))
                                 Text(store.effectiveLanguage.usesLatinNames ? city.nameEn :
                                      (store.effectiveLanguage == .zhHant ? city.nameHant : city.nameHans))
                                     .foregroundColor(.primary)
@@ -339,13 +357,7 @@ struct CityView: View {
                         }
                     }) {
                         HStack(spacing: 12) {
-                            if let stem = city.logoStem, let img = UIImage(named: "SoonLogo_\(stem)") {
-                                Image(uiImage: img).resizable().scaledToFit().frame(width: 28, height: 28)
-                                    .clipShape(Circle()).grayscale(1.0).opacity(0.6)
-                            } else {
-                                Circle().fill(Color.secondary.opacity(0.25)).frame(width: 28, height: 28)
-                                    .overlay(Text("M").font(.system(size: 13, weight: .semibold)).foregroundColor(.secondary))
-                            }
+                            CityLogoImage(imageName: "", size: 26, label: city.name, forceTextBadge: true)
                             Text(city.name).foregroundColor(.secondary)
                         }
                     }
@@ -1077,19 +1089,10 @@ struct RankingView: View {
                 HStack(spacing: 12) {
                     Text("\(row.rank)").font(.headline).frame(width: 28, alignment: .trailing)
                         .foregroundColor(row.rank <= 3 ? .accentColor : .primary)
-                    if let key = row.cityKey.isEmpty ? nil : row.cityKey,
-                       let city = SettingsData.cities.first(where: { $0.key == key }) {
-                        CityLogoImage(imageName: city.logoImageName, size: 28)
-                    } else if let stem = SettingsData.soonCities.first(where: { $0.name == row.name })?.logoStem,
-                              let img = UIImage(named: "SoonLogo_\(stem)") {
-                        // Web rankLogoFor: cities without a supported key
-                        // show their More-cities logo, greyed.
-                        Image(uiImage: img).resizable().scaledToFit().frame(width: 28, height: 28)
-                            .clipShape(Circle()).grayscale(1.0).opacity(0.6)
-                    } else {
-                        Circle().fill(Color.secondary.opacity(0.25)).frame(width: 28, height: 28)
-                            .overlay(Text("M").font(.system(size: 13, weight: .semibold)).foregroundColor(.secondary))
-                    }
+                    CityLogoImage(imageName: SettingsData.cities.first(where: { $0.key == row.cityKey })?.logoImageName ?? "",
+                                  size: 26,
+                                  label: row.cityKey.isEmpty ? row.name : SettingsData.cityName(row.cityKey, lang: store.effectiveLanguage),
+                                  forceTextBadge: true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(row.cityKey.isEmpty ? row.name : SettingsData.cityName(row.cityKey, lang: store.effectiveLanguage))
                             .font(.headline)
@@ -1205,7 +1208,7 @@ struct FlowView: View {
         let f = entry.city
         Section {
                     HStack(spacing: 12) {
-                        CityLogoImage(imageName: SettingsData.cities.first(where: { $0.key == f.key })?.logoImageName ?? "BeijingLogo")
+                        CityLogoImage(imageName: SettingsData.cities.first(where: { $0.key == f.key })?.logoImageName ?? "BeijingLogo", size: 26, label: SettingsData.cityName(f.key, lang: store.effectiveLanguage), forceTextBadge: true)
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(spacing: 6) {
                                 Text(SettingsData.cityName(f.key, lang: store.effectiveLanguage)).font(.headline)
@@ -2444,6 +2447,9 @@ struct AboutView: View {
     private var footer: some View {
         VStack(spacing: 10) {
             Text(store.t("more.about.disclaimer"))
+                .font(.footnote).foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+            Text(store.t("more.about.rightsContact"))
                 .font(.footnote).foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
             HStack(spacing: 18) {

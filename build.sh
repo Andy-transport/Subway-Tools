@@ -548,6 +548,8 @@ test -f "build/Payload/Subway Tools.app/web/mainsign/cgoui/index.html" || { echo
 # are third-party artwork and must not enter the bundle, so decode
 # icons.json here with those entries filtered out.
 python3 -c "import base64,json,pathlib; app=pathlib.Path('build/Payload/Subway Tools.app'); [ (app/name).write_bytes(base64.b64decode(b64)) for name,b64 in json.loads(pathlib.Path('app/icons.json').read_text()).items() if not name.startswith('air-') ]"
+# Hard guard: no 12306 / airline artwork may enter the bundle.
+python3 -c "import pathlib,sys; app=pathlib.Path('build/Payload/Subway Tools.app'); bad=[p.name for p in app.glob('air-*.png')]+(['Rail12306Icon.png'] if (app/'Rail12306Icon.png').exists() else []); print('ERROR: third-party 12306/airline icons in bundle: '+', '.join(bad), file=sys.stderr) or sys.exit(1) if bad else None"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/Splash.png','wb').write(base64.b64decode(open('app/splash.b64').read()))"
 # 26H06: Liquid Glass settings preview photo (user's train photo).
 python3 -c "import base64; open('build/Payload/Subway Tools.app/GlassPreview.jpg','wb').write(base64.b64decode(open('app/glass-preview.b64').read()))"
@@ -912,9 +914,8 @@ python3 -c "import base64; open('build/Payload/Subway Tools.app/FuzhouLogo.png',
 python3 -c "import base64; open('build/Payload/Subway Tools.app/KunmingLogo.png','wb').write(base64.b64decode(open('web/kunming/logo.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/NanchangLogo.png','wb').write(base64.b64decode(open('web/nanchang/logo.b64').read()))"
 # Native Settings (26H08): test-line tile icons (web/seticon-*.b64 -> SetIcon*.png,
-# same artwork the web Settings rows use), formal-line glyph fallbacks
-# (app/settings-icon-*.b64 -> SettingsIcon*.png), and the More-cities logos
-# (web/upcoming-logos/*.b64 -> SoonLogo_<stem>.png).
+# same artwork the web Settings rows use) and formal-line glyph fallbacks
+# (app/settings-icon-*.b64 -> SettingsIcon*.png).
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconAbout.png','wb').write(base64.b64decode(open('web/seticon-about.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconAppearance.png','wb').write(base64.b64decode(open('web/seticon-appearance.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconBriefing.png','wb').write(base64.b64decode(open('web/seticon-briefing.b64').read()))"
@@ -952,7 +953,7 @@ python3 -c "import base64; open('build/Payload/Subway Tools.app/SettingsIconUpco
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SettingsIconRanking.png','wb').write(base64.b64decode(open('app/settings-icon-ranking.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SettingsIconBriefing.png','wb').write(base64.b64decode(open('app/settings-icon-briefing.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SettingsIconTrains.png','wb').write(base64.b64decode(open('app/settings-icon-trains.b64').read()))"
-for f in web/upcoming-logos/*.b64; do stem=$(basename "$f" .b64); python3 -c "import base64,sys; open('build/Payload/Subway Tools.app/SoonLogo_'+sys.argv[1]+'.png','wb').write(base64.b64decode(open(sys.argv[2]).read()))" "$stem" "$f"; done
+# SoonLogo_* operator logos are not packaged: unsupported-city rows use original text badges.
 python3 -c "import base64; [open('build/Payload/Subway Tools.app/TimetableIcon' + s + '.png','wb').write(base64.b64decode(open('web/timetable-icon' + s + '.b64').read())) for s in ['', '@2x', '@3x']]"
 # Tab icons from user artwork (2026-12-03): 乘车 train + 备忘录 note,
 # alpha-mask template PNGs extracted from the user's images.

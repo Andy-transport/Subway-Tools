@@ -1287,8 +1287,8 @@ func transferColor(fromHex hex: String) -> Color {
 /// App Store artwork the web inlines as transitIcon (web/*-icon.b64,
 /// decoded by build.sh to TransitIcon<CITY>.png; Beijing =
 /// yikatong-icon.b64). Falls back to the city logo when a city has
-/// no app icon (web slot post: transitIcon || cityLogoFor; Chengdu
-/// has no icon file, same as web). Sized 18pt on every page to
+/// no app icon (Chengdu has no icon file, same as web; the fallback
+/// is an original text badge, never an operator city logo). Sized 18pt on every page to
 /// match the 中国铁路 button icon slot (user request 2026-11-29);
 /// corner radius 0.23×size ≈ 4pt at 18pt.
 struct TransitAppIcon: View {
@@ -1301,7 +1301,7 @@ struct TransitAppIcon: View {
                 .frame(width: size, height: size)
                 .clipShape(RoundedRectangle(cornerRadius: size * 0.23))
         } else {
-            CityLogoImage(imageName: SettingsData.cities.first(where: { $0.key == city })?.logoImageName ?? "BeijingLogo", size: size)
+            CityLogoImage(imageName: SettingsData.cities.first(where: { $0.key == city })?.logoImageName ?? "BeijingLogo", size: size, label: SettingsData.cities.first(where: { $0.key == city })?.nameHans, forceTextBadge: true)
         }
     }
 }
@@ -1805,7 +1805,7 @@ struct TransferHomeView: View {
                 store.cityPickerOpen = true
             } label: {
                 HStack(spacing: 6) {
-                    CityLogoImage(imageName: SettingsData.cities.first(where: { $0.key == store.city })?.logoImageName ?? "BeijingLogo", size: 24)
+                    CityLogoImage(imageName: SettingsData.cities.first(where: { $0.key == store.city })?.logoImageName ?? "BeijingLogo", size: 24, label: settings.t("city." + store.city), forceTextBadge: true)
                     Text(settings.t("city." + store.city))
                         .font(.headline)
                         .foregroundColor(.primary)
@@ -2450,7 +2450,7 @@ struct TransferCityPickerView: View {
                         store.cityPickerOpen = false
                     }) {
                         HStack(spacing: 12) {
-                            CityLogoImage(imageName: city.logoImageName)
+                            CityLogoImage(imageName: city.logoImageName, size: 26, label: settings.effectiveLanguage.usesLatinNames ? city.nameEn : (settings.effectiveLanguage == .zhHant ? city.nameHant : city.nameHans))
                             Text(settings.effectiveLanguage.usesLatinNames ? city.nameEn :
                                  (settings.effectiveLanguage == .zhHant ? city.nameHant : city.nameHans))
                                 .foregroundColor(.primary)
