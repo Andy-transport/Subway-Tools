@@ -1554,7 +1554,10 @@ struct NotesRootView: View {
                 // 设备端模型 check (user 2026-12-10): user-
                 // supplied grey-tile artwork, cut out locally
                 // (web/localai-icon.b64 -> LocalAIIcon.png),
-                // not redrawn. Sits left of the history menu.
+                // not redrawn. Pattern kept as-is, clipped to a
+                // circle inside a circular Liquid Glass button
+                // (user 2026-12-11), matching the history menu
+                // beside it. Sits left of the history menu.
                 Button {
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
                     showLocalAI = true
@@ -1563,14 +1566,16 @@ struct NotesRootView: View {
                         Image(uiImage: img)
                             .resizable()
                             .scaledToFit()
-                            .frame(width: 44, height: 44)
+                            .frame(width: 32, height: 32)
+                            .clipShape(Circle())
                     } else {
                         Image(systemName: "cpu")
                             .font(.title3.weight(.semibold))
-                            .frame(width: 44, height: 44)
+                            .frame(width: 32, height: 32)
                     }
                 }
-                .buttonStyle(.plain)
+                .modifier(NativeGlassCircleButtonStyle())
+                .controlSize(.large)
                 .accessibilityLabel(store.t("localai.title"))
                 Menu {
                     Picker("", selection: $store.historyMode) {

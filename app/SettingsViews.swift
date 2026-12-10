@@ -49,7 +49,8 @@ func flowNum(_ v: Double?) -> String {
 }
 
 /// One-click logo stop-loss switch. Operator city logos are shown
-/// only in the second-level city/data-package selection lists.
+/// in the second-level city/data-package selection lists, on the
+/// Settings home city row and in the transfer-page header.
 /// Flip this single flag to replace every remaining operator logo
 /// with an original text badge (city initial) in the next build.
 enum CityLogoPolicy {
@@ -60,8 +61,8 @@ struct CityLogoImage: View {
     let imageName: String
     var size: CGFloat = 28
     var label: String? = nil
-    /// Outside the second-level city/data-package lists, always use
-    /// the original text badge instead of an operator logo.
+    /// Places outside the logo surfaces above always use the
+    /// original text badge instead of an operator logo.
     var forceTextBadge: Bool = false
 
     private var badgeText: String {
@@ -133,7 +134,7 @@ struct SettingsHomeView: View {
             Section {
                 NavigationLink(value: SettingsRoute.city) {
                     HStack(spacing: 12) {
-                        CityLogoImage(imageName: SettingsData.cities.first(where: { $0.key == store.city })?.logoImageName ?? "BeijingLogo", label: SettingsData.cityName(store.city, lang: store.effectiveLanguage), forceTextBadge: true)
+                        CityLogoImage(imageName: SettingsData.cities.first(where: { $0.key == store.city })?.logoImageName ?? "BeijingLogo", label: SettingsData.cityName(store.city, lang: store.effectiveLanguage))
                         Text(SettingsData.cityName(store.city, lang: store.effectiveLanguage))
                     }
                 }
