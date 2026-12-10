@@ -2767,7 +2767,7 @@
 			<div id="transferPanel" v-show="showTransfer">
 				<div class="tr-head">
 					<div class="tr-city" @click="showCityMenu">
-						<span class="city-text-badge">{{ cityName.charAt(0) }}</span>
+						<img v-if="!useOriginalCityTextBadges" :src="cityLogoFor(city)" alt=""><span class="city-text-badge" v-else>{{ cityName.charAt(0) }}</span>
 						<span>{{ cityName }}</span>
 						<svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z" fill="currentColor"/></svg>
 					</div>
@@ -2953,7 +2953,7 @@
 					 (26E117: it is now the FIRST card; the old App card moved
 					 into General); the credit line below is unchanged. -->
 				<div class="more-card">
-					<div class="more-row" @click="openSubPage('showCitySub')"><span class="city-text-badge">{{ cityName.charAt(0) }}</span><span>{{ cityName }}</span><span class="more-chev">›</span></div>
+					<div class="more-row" @click="openSubPage('showCitySub')"><img class="more-city-logo" v-if="!useOriginalCityTextBadges" :src="cityLogoFor(city)" alt=""><span class="city-text-badge" v-else>{{ cityName.charAt(0) }}</span><span>{{ cityName }}</span><span class="more-chev">›</span></div>
 					<div class="more-row" @click="openSubPage('showGeneralSub')"><img class="more-row-icon" src="data:image/png;base64,/*__SETICON_GENERAL__*/" alt=""><span>{{ t('more.general') }}</span><span class="more-chev">›</span></div>
 					<div class="more-row" @click="openSubPage('showLocSub')">
 						<img class="more-row-icon" src="data:image/png;base64,/*__SETICON_LOCATION__*/" alt="">
