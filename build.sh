@@ -544,7 +544,10 @@ mkdir -p "build/Payload/Subway Tools.app/web/mainsign" && cp -R web/mainsign/cgo
 test -f "build/Payload/Subway Tools.app/web/mainsign/cgoui/cgo-ui.classic.js" || { echo "ERROR: web/mainsign/cgoui/cgo-ui.classic.js missing" >&2; exit 1; }
 test -f "build/Payload/Subway Tools.app/web/mainsign/cgoui/LICENSE" || { echo "ERROR: web/mainsign/cgoui/LICENSE missing" >&2; exit 1; }
 test -f "build/Payload/Subway Tools.app/web/mainsign/cgoui/index.html" || { echo "ERROR: web/mainsign/cgoui/index.html missing" >&2; exit 1; }
-python3 app/decode_icons.py "build/Payload/Subway Tools.app"
+# App icons only: the 13 airline icons (air-*.png in app/icons.json)
+# are third-party artwork and must not enter the bundle, so decode
+# icons.json here with those entries filtered out.
+python3 -c "import base64,json,pathlib; app=pathlib.Path('build/Payload/Subway Tools.app'); [ (app/name).write_bytes(base64.b64decode(b64)) for name,b64 in json.loads(pathlib.Path('app/icons.json').read_text()).items() if not name.startswith('air-') ]"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/Splash.png','wb').write(base64.b64decode(open('app/splash.b64').read()))"
 # 26H06: Liquid Glass settings preview photo (user's train photo).
 python3 -c "import base64; open('build/Payload/Subway Tools.app/GlassPreview.jpg','wb').write(base64.b64decode(open('app/glass-preview.b64').read()))"
@@ -740,7 +743,7 @@ echo "== 3c. Native Transfer page data (26H08 full Swift port) =="
 # SAME files the web transfer page inlines: per-city routes.json
 # (lines + edges), stations.json (n/py/ini/x/y/en) and
 # transfers.json (virtual-transfer pairs; absent in 6 cities — the
-# web tolerates {}), plus Beijing's transfer-times / transfer-dist /
+# web tolerates {}), plus Beijing's transfer-dist /
 # transfer-carriage / transfer-doors / vt-exits tables. Copied
 # verbatim under transfer/<city>/; timetable/<city>.json and
 # latlng/latlng-<city>.json already ride in from 3b. No
@@ -776,7 +779,6 @@ for key, folder in CITIES:
     if os.path.exists(src):
         shutil.copy(src, os.path.join(dst, "transfers.json"))
 BJ_EXTRA = [
-    ("web/transfer-times-bj.json", "transfer-times.json"),
     ("web/transfer-dist-bj.json", "transfer-dist.json"),
     ("web/transfer-carriage-bj.json", "transfer-carriage.json"),
     ("web/transfer-doors-bj.json", "transfer-doors.json"),
@@ -795,13 +797,12 @@ if missing:
 print("transfer data copied for", len(CITIES), "cities")
 PYEOF
 test -f "$APP_ROOT/transfer/bj/routes.json" || { echo "ERROR: transfer/bj/routes.json missing - native transfer page would have no data" >&2; exit 1; }
-test -f "$APP_ROOT/transfer/bj/transfer-times.json" || { echo "ERROR: transfer/bj/transfer-times.json missing" >&2; exit 1; }
+test ! -f "$APP_ROOT/transfer/bj/transfer-times.json" || { echo "ERROR: transfer/bj/transfer-times.json must not be bundled (removed 2026-12-10)" >&2; exit 1; }
 test -f "$APP_ROOT/transfer/sh/stations.json" || { echo "ERROR: transfer/sh/stations.json missing" >&2; exit 1; }
 echo "transfer data in app bundle:"
 find "$APP_ROOT/transfer" -name "*.json" | wc -l
 
 cp app/BeijingLogo.png app/ShenyangLogo.png app/ShanghaiLogo.png "build/Payload/Subway Tools.app/"
-python3 -c "import base64; open('build/Payload/Subway Tools.app/Rail12306Icon.png','wb').write(base64.b64decode(open('app/rail12306-icon.b64').read()))" # 26H04: official 铁路12306 app icon shown inside the native 中国铁路 glass button (UIImage(named:) resolves the .png name)
 # 26H08: traveler icon before the route-detail destination label
 # （前往{站}（高速）/ airport label) — same artwork the web inlines as
 # TRAVELER_ICON (dark) / TRAVELER_ICON_INK (light), 18px in web CSS.
@@ -931,7 +932,6 @@ python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconMoreTools
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconPrivacy.png','wb').write(base64.b64decode(open('web/seticon-privacy.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconReserved.png','wb').write(base64.b64decode(open('web/seticon-reserved.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconReservedDark.png','wb').write(base64.b64decode(open('web/seticon-reserved-dark.b64').read()))"
-python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconRmp.png','wb').write(base64.b64decode(open('web/seticon-rmp.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconSiri.png','wb').write(base64.b64decode(open('web/seticon-siri.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconSiriDark.png','wb').write(base64.b64decode(open('web/seticon-siri-dark.b64').read()))"
 python3 -c "import base64; open('build/Payload/Subway Tools.app/SetIconSiriHeader.png','wb').write(base64.b64decode(open('app/seticon-siriheader.b64').read()))"

@@ -1448,12 +1448,14 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
 
         let config = WKWebViewConfiguration()
         // What's New seen-marker (user 2026-12-02 "每次更新都弹"):
-        // hand the web the REAL build string (CFBundleVersion) at
+        // hand the web the REAL train build string (MetroTrainBuild,
+        // e.g. "26A40"; CFBundleVersion is digits/dots only and
+        // carries the numeric form 26.1.40 — A=1, future B=2, ...) at
         // document start, so reportWhatsNew compares the stored
         // marker against the running build instead of a hard-coded
         // string that silently stops matching after a version bump
         // (the '26H06' hard-code is why 1.1.1 never popped).
-        let buildVersion = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""
+        let buildVersion = Bundle.main.infoDictionary?["MetroTrainBuild"] as? String ?? SettingsData.fallbackBuild
         let buildEscaped = buildVersion.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "'", with: "\\'")
         config.userContentController.addUserScript(WKUserScript(source: "window._metroBuildVersion = '\(buildEscaped)';", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         config.userContentController.add(self, name: "tabChanged")
@@ -3814,7 +3816,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
     var mapSpinner: UIActivityIndicatorView?
     var mapLoadingLabel: UILabel?
     var airportMenuSig = "" // 26H03 Item M: skip UIMenu rebuild when items unchanged
-    var railIcon: UIImage? // 26H04: cached 18pt rounded 铁路12306 icon for the 中国铁路 button
     func placeDepartButton(frame dict: [String: Any]) {
         let x = ((dict["x"] as? Double) ?? 0) + webOffset.x
         let y = ((dict["y"] as? Double) ?? 0) + webOffset.y
@@ -4010,36 +4011,16 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         }
         return cfg
     }
-    // 26H04: the official 铁路12306 app icon (bundled as
-    // Rail12306Icon.png, decoded by build.sh from
-    // app/rail12306-icon.b64), rendered once at 18pt with
-    // app-icon rounded corners — the source artwork is square,
-    // so the corners are clipped here. Always-original so the
-    // glass button never tints it.
-    func rail12306Icon() -> UIImage? {
-        if let cached = railIcon { return cached }
-        guard let src = UIImage(named: "Rail12306Icon") else { return nil }
-        let side: CGFloat = 18
-        let target = CGSize(width: side, height: side)
-        let rendered = UIGraphicsImageRenderer(size: target).image { _ in
-            let rect = CGRect(origin: .zero, size: target)
-            UIBezierPath(roundedRect: rect, cornerRadius: side * 0.22).addClip()
-            src.draw(in: rect)
-        }
-        let img = rendered.withRenderingMode(.alwaysOriginal)
-        railIcon = img
-        return img
-    }
     // 26H03 Item L: 中国铁路 button — native system UIButton
     // over the #railBtnSlot box at the right end of the
-    // route-detail badges row. 26H04: Liquid Glass capsule
-    // (extButtonConfig) with the 12306 app icon left of the
+    // route-detail badges row. Liquid Glass capsule
+    // (extButtonConfig) with an SF Symbol left of the
     // title. Shown only when the web reports a non-zero frame
     // (destination is a railway station); tap hands back to
     // the web's openRailApp (scheme-first 12306 jump).
     func makeRailButton() -> UIButton {
         var cfg = extButtonConfig()
-        cfg.image = rail12306Icon()
+        cfg.image = UIImage(systemName: "tram.fill") // SF Symbol only, no third-party 中国铁路12306 artwork
         let btn = UIButton(configuration: cfg)
         btn.translatesAutoresizingMaskIntoConstraints = true
         btn.accessibilityIdentifier = "railButton"
@@ -4109,15 +4090,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
                     let name = (item["name"] as? String) ?? ""
                     if name.isEmpty { continue }
                     let idx = i
-                    // 26H05: each airline's own app icon rides
-                    // in the menu (bundled air-<slug>.png).
-                    var img: UIImage? = nil
-                    if let slug = item["icon"] as? String, !slug.isEmpty,
-                       let raw = UIImage(named: "air-" + slug) {
-                        let sz = CGSize(width: 24, height: 24)
-                        let r = UIGraphicsImageRenderer(size: sz)
-                        img = r.image { _ in raw.draw(in: CGRect(origin: .zero, size: sz)) }.withRenderingMode(.alwaysOriginal)
-                    }
+                    // SF Symbol only: airline entries keep their
+                    // name text, no airline artwork in the bundle.
+                    let img = UIImage(systemName: "airplane")
                     actions.append(UIAction(title: name, image: img) { [weak self] _ in
                         self?.webView.evaluateJavaScript("window.metroApp && window.metroApp.openAirlineApp(\(idx))", completionHandler: nil)
                     })
@@ -6963,11 +6938,11 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
     @objc func dismissWhatsNewPage() {
         guard whatsNewShowing else { return }
         whatsNewShowing = false
-        // Write the RUNNING build (CFBundleVersion), matching the
+        // Write the RUNNING train build (MetroTrainBuild), matching the
         // value injected as window._metroBuildVersion — a
         // hard-coded literal here is what silently killed the
         // popup after the last version bump.
-        let buildVersion = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""
+        let buildVersion = Bundle.main.infoDictionary?["MetroTrainBuild"] as? String ?? SettingsData.fallbackBuild
         let buildEscaped = buildVersion.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "'", with: "\\'")
         webView.evaluateJavaScript("try{localStorage.setItem('metro-lastSeenVersion','\(buildEscaped)')}catch(e){}", completionHandler: nil)
         whatsNewView?.removeFromSuperview()

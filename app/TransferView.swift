@@ -1289,8 +1289,8 @@ func transferColor(fromHex hex: String) -> Color {
 /// yikatong-icon.b64). Falls back to the city logo when a city has
 /// no app icon (web slot post: transitIcon || cityLogoFor; Chengdu
 /// has no icon file, same as web). Sized 18pt on every page to
-/// match the 铁路12306 button icon (user request 2026-11-29);
-/// corner radius 0.23×size ≈ 4pt at 18pt, same ratio as that icon.
+/// match the 中国铁路 button icon slot (user request 2026-11-29);
+/// corner radius 0.23×size ≈ 4pt at 18pt.
 struct TransitAppIcon: View {
     let city: String
     var size: CGFloat = 18
@@ -2475,6 +2475,10 @@ struct TransferCityPickerView: View {
                     downloadButton(for: city.key)
                 }
             }
+            Section {
+                Text(settings.t("city.logoNote"))
+                    .font(.footnote).foregroundColor(.secondary)
+            }
         }
         .navigationTitle(settings.t("more.switchCity"))
         .navigationBarTitleDisplayMode(.inline)
@@ -2965,16 +2969,10 @@ struct RouteDetailView: View {
                                                                 fallback: "https://apps.apple.com/cn/app/id564818797")
                         } label: {
                             HStack(spacing: 5) {
-                                // 26H04: official 铁路12306 app icon
-                                // (Rail12306Icon.png, same asset the
-                                // AppDelegate slot button uses, 18pt
-                                // with app-icon corners).
-                                if let img = UIImage(named: "Rail12306Icon") {
-                                    Image(uiImage: img)
-                                        .resizable().scaledToFit()
-                                        .frame(width: 18, height: 18)
-                                        .clipShape(RoundedRectangle(cornerRadius: 4))
-                                }
+                                // SF Symbol only: no third-party
+                                // 中国铁路12306 artwork in the bundle.
+                                Image(systemName: "tram.fill")
+                                    .font(.subheadline)
                                 Text(store.t("tr.railway"))
                                     .font(.subheadline)
                             }
@@ -2989,7 +2987,13 @@ struct RouteDetailView: View {
                                 }
                             }
                         } label: {
-                            Text(store.t("tr.airlines"))
+                            // SF Symbol only: airline entries stay
+                            // name-text only, no airline artwork.
+                            HStack(spacing: 5) {
+                                Image(systemName: "airplane")
+                                Text(store.t("tr.airlines"))
+                            }
+                            .font(.subheadline)
                         }
                         .modifier(TransferSolidButtonStyle())
                     }

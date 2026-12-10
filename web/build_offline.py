@@ -189,13 +189,13 @@ transfers = (BASE / "transfers.json").read_text(encoding="utf-8")
 walk_b64 = (BASE / "walk-icon.b64").read_text(encoding="utf-8").strip()
 assert "</script" not in transfers, "transfers json must not contain </script"
 html = sub_once(r'/\*__METRO_TRANSFERS__\*/\{\}', lambda _: transfers, html, "transfers json")
-# L1. inline the Beijing transfer-time estimates (metroman-derived,
-# labelled 预估 in the UI; see transfer-times-bj.json + the method
-# note in ~/workspace/metroman-research). Placeholder in template:
-# /*__BJ_TRANSFER_TIMES__*/{} beside the transfers data field.
-bj_tt = (BASE / "transfer-times-bj.json").read_text(encoding="utf-8")
-assert "</script" not in bj_tt, "bj transfer times json must not contain </script"
-html = sub_once(r'/\*__BJ_TRANSFER_TIMES__\*/\{\}', lambda _: bj_tt, html, "bj transfer times json")
+# L1. Beijing per-pair transfer-time estimates are no longer
+# inlined or distributed (2026-12-10). The template placeholder
+# /*__BJ_TRANSFER_TIMES__*/{} is replaced with an empty object;
+# the page then falls back to the generic transfer time /
+# transfers.json walkMin / measured transfer-dist, with no
+# fabricated per-pair figure.
+html = sub_once(r'/\*__BJ_TRANSFER_TIMES__\*/\{\}', lambda _: '{}', html, "bj transfer times json (removed, empty)")
 # L1b (26E123). inline the Beijing MEASURED transfer distances
 # (user's infographic parse, confirmed entries only; see
 # transfer-dist-bj.json) and the virtual-transfer entrance guidance

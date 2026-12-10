@@ -7,7 +7,6 @@ import Foundation
 //   transfer/<city>/routes.json      (lines + edges)
 //   transfer/<city>/stations.json    (n/py/ini/x/y/en)
 //   transfer/<city>/transfers.json   (virtual-transfer pairs)
-//   transfer/bj/transfer-times.json  (per-pair {min, dist, nc, out})
 //   transfer/bj/transfer-dist.json   (per-pair metres)
 //   transfer/bj/transfer-carriage.json
 //   transfer/bj/transfer-doors.json
@@ -259,7 +258,9 @@ struct TransferInfo {
     var corridor: Bool = false
 }
 
-/// transfer-times-bj.json per-pair estimate {min, dist, nc?, out?}.
+/// Per-pair transfer estimate shape {min, dist, nc?, out?}.
+/// Retained for the user-supplied 复兴门 tidal override; no
+/// bundled per-pair estimate table is loaded (2026-12-10).
 struct TransferEst {
     var min: Int?
     var dist: Int?
@@ -381,6 +382,12 @@ final class TransferCityData {
     /// official per-train table Shanghai publishes.
     var shExpress16: [String: [String: [String: [String]]]] = [:]
     // Beijing-only registries (nil elsewhere).
+    /// Always nil since 2026-12-10: the former per-pair
+    /// transfer-time estimate table is no longer bundled or
+    /// loaded. Kept so callers optional-chain to their
+    /// fallbacks (flat 5-minute transfer, transfers.json
+    /// walkMin, measured transfer-dist) instead of crashing
+    /// or fabricating a per-pair figure.
     var bjTransferTimes: [String: [String: TransferEst]]?
     var bjTransferDist: [String: [String: Int]]?
     /// Beijing official inter-station distances (bjmoa.cn
@@ -645,20 +652,11 @@ enum TransferDataLoader {
         }
 
         if city == "bj" {
-            if let tj = loadJSON("transfer/bj/transfer-times.json"), let pairs = tj.obj {
-                var out: [String: [String: TransferEst]] = [:]
-                for (name, pv) in pairs {
-                    var m: [String: TransferEst] = [:]
-                    for (pair, ev) in pv.obj ?? [] {
-                        m[pair] = TransferEst(min: ev["min"]?.int,
-                                              dist: ev["dist"]?.int,
-                                              nc: ev["nc"]?.truthy ?? false,
-                                              out: ev["out"]?.truthy ?? false)
-                    }
-                    out[name] = m
-                }
-                d.bjTransferTimes = out
-            }
+            // bjTransferTimes intentionally stays nil: the former
+            // per-pair estimate table is not bundled or loaded
+            // (2026-12-10). Callers fall back to the generic
+            // 5-minute transfer / transfers.json walkMin /
+            // measured transfer-dist; nothing is fabricated.
             if let dj = loadJSON("transfer/bj/transfer-dist.json"), let pairs = dj.obj {
                 var out: [String: [String: Int]] = [:]
                 for (name, pv) in pairs {

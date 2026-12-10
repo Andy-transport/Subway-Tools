@@ -285,8 +285,14 @@ final class SettingsStore: ObservableObject {
     var shortVersion: String {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? SettingsData.fallbackShortVersion
     }
+    /// Train build ("26A40") for display and the version.json
+    /// compare. CFBundleVersion must be digits and dots only, so
+    /// the plist carries its numeric form (26.1.40) and the custom
+    /// MetroTrainBuild key keeps the train string. Mapping:
+    /// <year>.<train-letter index>.<number> — A=1, future B=2,
+    /// C=3, ... (e.g. 26B01 -> 26.2.1). Bump both keys together.
     var buildVersion: String {
-        Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? SettingsData.fallbackBuild
+        Bundle.main.infoDictionary?["MetroTrainBuild"] as? String ?? SettingsData.fallbackBuild
     }
 
     func t(_ key: String, vars: [String: String] = [:]) -> String {

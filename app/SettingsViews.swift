@@ -355,6 +355,10 @@ struct CityView: View {
                         .font(.footnote).foregroundColor(.secondary)
                 }
             }
+            Section {
+                Text(store.t("city.logoNote"))
+                    .font(.footnote).foregroundColor(.secondary)
+            }
         }
         .navigationTitle(store.t("more.switchCity"))
         .navigationBarTitleDisplayMode(.inline)
@@ -2015,7 +2019,7 @@ struct TrainDetailView: View {
     }
 }
 
-// MARK: - Toolbox （工具箱 BETA: ViTool / RMP; 预留检索 moved to the
+// MARK: - Toolbox （工具箱 BETA; 预留检索 moved to the
 // Settings home under 车型检索, user 2026-12-02)
 
 struct ToolboxView: View {
@@ -2027,13 +2031,6 @@ struct ToolboxView: View {
         List {
             // 设计工具 moved to the General page (user
             // 2026-12-06: 不放工具箱了，直接放通用）.
-            NavigationLink(value: SettingsRoute.tool(tool: .rmp)) {
-                HStack(spacing: 12) {
-                    SetIcon(name: "SetIconRmp")
-                    Text("RMP").foregroundColor(.primary)
-                    BetaBadge()
-                }
-            }
             // Native Central Go studio replica (user 2026-12-03):
             // reference-only rebuild of centralgo.site/vitool, no
             // site code. Icon is the user's grey gp artwork.
@@ -2050,300 +2047,15 @@ struct ToolboxView: View {
     }
 }
 
-enum ToolboxTool {
-    // The Central Go designer entry was removed 2026-12-07
-    // (copyright); only the open-source component library
-    // remains, explained on the 组件库 page in General.
-    case rmp
-    var url: URL { URL(string: "https://railmapgen.org/?app=rmp")! }
-    var title: String { "RMP" }
-}
+/// No web tools remain in the toolbox: the RMP entry and its
+/// third-party web-tool embed were removed.
+/// The empty type + page stay only so SettingsHosting's existing
+/// `.tool` route keeps compiling; nothing pushes it any more.
+enum ToolboxTool: Hashable {}
 
-/// Toolbox web tool page (RMP). The per-tool password gate was
-/// removed (user 2026-12-02); the toolbox entry gate was also
-/// removed (user 2026-12-03).
 struct ToolPageView: View {
     let tool: ToolboxTool
-    @StateObject private var coordinator = ToolWebCoordinator()
-
-    var body: some View {
-        ToolWebView(url: tool.url, coordinator: coordinator)
-            .overlay(alignment: .bottom) {
-                if let prog = coordinator.downloadProgress {
-                    HStack(spacing: 8) {
-                        ProgressView()
-                        Text(prog.text.isEmpty ? "下载中…" : "下载中… \(prog.text)")
-                            .font(.subheadline)
-                    }
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 10)
-                    .background(.ultraThinMaterial, in: Capsule())
-                    .padding(.bottom, 16)
-                }
-            }
-            .navigationTitle(tool.title)
-            .navigationBarTitleDisplayMode(.inline)
-    }
-}
-
-struct ToolWebView: UIViewRepresentable {
-    let url: URL
-    let coordinator: ToolWebCoordinator
-
-    func makeCoordinator() -> ToolWebCoordinator { coordinator }
-    func makeUIView(context: Context) -> WKWebView {
-        // 26H08 ViTool/RMP export fix: the bare WKWebView had no
-        // delegates at all, so every export (另存为 CGoVi / 导出 PNG /
-        // 导出 SVG …) silently did nothing — WKWebView does not handle
-        // downloads by itself. The coordinator adds WKDownloadDelegate
-        // for http(s) downloads plus a JS bridge for blob:/data:
-        // exports (WKDownload cannot fetch those), and both paths end
-        // in a share sheet so the file can be saved to Files/Photos.
-        let config = WKWebViewConfiguration()
-        let ucc = WKUserContentController()
-        let proxy = WeakScriptHandler()
-        proxy.target = context.coordinator
-        ucc.add(proxy, name: "toolDownload")
-        ucc.addUserScript(WKUserScript(source: ToolWebCoordinator.downloadScript,
-                                       injectionTime: .atDocumentStart,
-                                       forMainFrameOnly: false))
-        config.userContentController = ucc
-        let wv = WKWebView(frame: .zero, configuration: config)
-        wv.navigationDelegate = context.coordinator
-        wv.uiDelegate = context.coordinator
-        wv.load(URLRequest(url: url))
-        return wv
-    }
-    func updateUIView(_ uiView: WKWebView, context: Context) {}
-    static func dismantleUIView(_ uiView: WKWebView, coordinator: ToolWebCoordinator) {
-        uiView.configuration.userContentController.removeScriptMessageHandler(forName: "toolDownload")
-    }
-}
-
-/// WKUserContentController retains its script handlers; the proxy keeps
-/// the coordinator from being retained by the web view it serves.
-final class WeakScriptHandler: NSObject, WKScriptMessageHandler {
-    weak var target: WKScriptMessageHandler?
-    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-        target?.userContentController(userContentController, didReceive: message)
-    }
-}
-
-final class ToolWebCoordinator: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate, WKScriptMessageHandler {
-    @Published var downloadProgress: DownloadProgressState? = nil
-    private var progressObservation: NSKeyValueObservation?
-
-    /// Routes blob:/data: anchor exports to native code. Covers real
-    /// clicks (capture listener) and programmatic clicks on detached
-    /// anchors (prototype patch — the usual export-library pattern).
-    /// http(s) downloads are left alone: WKDownload handles them.
-    static let downloadScript = """
-    (function(){
-      if (window.__toolDownloadHook) return; window.__toolDownloadHook = true;
-      function send(name, dataUrl){
-        try { window.webkit.messageHandlers.toolDownload.postMessage({name: name || '', dataUrl: dataUrl}); } catch(e){}
-      }
-      function handle(a){
-        var href = a.getAttribute('href') || '';
-        var name = a.getAttribute('download') || '';
-        if (href.indexOf('data:') === 0) { send(name, href); return true; }
-        if (href.indexOf('blob:') === 0) {
-          fetch(href).then(function(r){ return r.blob(); }).then(function(b){
-            var fr = new FileReader();
-            fr.onload = function(){ send(name, fr.result); };
-            fr.readAsDataURL(b);
-          }).catch(function(){});
-          return true;
-        }
-        return false;
-      }
-      document.addEventListener('click', function(e){
-        var a = (e.target && e.target.closest) ? e.target.closest('a') : null;
-        if (a && handle(a)) { e.preventDefault(); e.stopPropagation(); }
-      }, true);
-      var origClick = HTMLAnchorElement.prototype.click;
-      HTMLAnchorElement.prototype.click = function(){
-        if (handle(this)) return;
-        return origClick.apply(this, arguments);
-      };
-      var origOpen = window.open;
-      window.open = function(u){
-        if (typeof u === 'string' && (u.indexOf('blob:') === 0 || u.indexOf('data:') === 0)) {
-          var a = document.createElement('a'); a.href = u; handle(a); return null;
-        }
-        return origOpen.apply(window, arguments);
-      };
-    })();
-    """
-
-
-    private var downloadDestinations: [ObjectIdentifier: URL] = [:]
-
-
-    // MARK: WKNavigationDelegate
-
-    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-        if navigationAction.shouldPerformDownload {
-            decisionHandler(.download)
-            return
-        }
-        if navigationAction.targetFrame == nil, let url = navigationAction.request.url {
-            webView.load(URLRequest(url: url))
-            decisionHandler(.cancel)
-            return
-        }
-        decisionHandler(.allow)
-    }
-
-    func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse, decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
-        decisionHandler(navigationResponse.canShowMIMEType ? .allow : .download)
-    }
-
-    func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
-        download.delegate = self
-        observeDownload(download)
-    }
-
-    func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) {
-        download.delegate = self
-        observeDownload(download)
-    }
-
-    private func observeDownload(_ download: WKDownload) {
-        DispatchQueue.main.async { self.downloadProgress = DownloadProgressState() }
-        progressObservation = download.progress.observe(\.completedUnitCount, options: [.initial, .new]) { [weak self] prog, _ in
-            let state = DownloadProgressState(loaded: Int(prog.completedUnitCount),
-                                              total: prog.totalUnitCount > 0 ? Int(prog.totalUnitCount) : 0)
-            DispatchQueue.main.async { self?.downloadProgress = state }
-        }
-    }
-
-    // MARK: WKUIDelegate
-
-    func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
-        if let url = navigationAction.request.url {
-            webView.load(URLRequest(url: url))
-        }
-        return nil
-    }
-
-    // MARK: WKDownloadDelegate
-
-    func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String, completionHandler: @escaping (URL?) -> Void) {
-        let dest = FileManager.default.temporaryDirectory.appendingPathComponent(Self.safeName(suggestedFilename, fallback: "export"))
-        try? FileManager.default.removeItem(at: dest)
-        downloadDestinations[ObjectIdentifier(download)] = dest
-        completionHandler(dest)
-    }
-
-    func downloadDidFinish(_ download: WKDownload) {
-        progressObservation = nil
-        DispatchQueue.main.async { self.downloadProgress = nil }
-        if let dest = downloadDestinations.removeValue(forKey: ObjectIdentifier(download)) {
-            presentShare(for: dest)
-        }
-    }
-
-    func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
-        downloadDestinations.removeValue(forKey: ObjectIdentifier(download))
-        progressObservation = nil
-        DispatchQueue.main.async { self.downloadProgress = nil }
-    }
-
-    // MARK: WKScriptMessageHandler (blob:/data: exports from JS)
-
-    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard message.name == "toolDownload",
-              let body = message.body as? [String: Any],
-              let dataUrl = body["dataUrl"] as? String,
-              let comma = dataUrl.firstIndex(of: ",") else { return }
-        let header = String(dataUrl[..<comma])
-        let payload = String(dataUrl[dataUrl.index(after: comma)...])
-        let data: Data?
-        if header.contains(";base64") {
-            data = Data(base64Encoded: payload)
-        } else {
-            data = payload.removingPercentEncoding?.data(using: .utf8)
-        }
-        guard let bytes = data, !bytes.isEmpty else { return }
-        var name = Self.safeName((body["name"] as? String) ?? "", fallback: "export")
-        if (name as NSString).pathExtension.isEmpty {
-            name += "." + Self.extensionFor(mime: Self.mime(fromHeader: header))
-        }
-        let dest = FileManager.default.temporaryDirectory.appendingPathComponent(name)
-        try? FileManager.default.removeItem(at: dest)
-        do {
-            try bytes.write(to: dest)
-            presentShare(for: dest)
-        } catch {}
-    }
-
-    // MARK: Helpers
-
-    private func presentSafari(for url: URL) {
-        DispatchQueue.main.async {
-            guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first,
-                  let root = scene.windows.first(where: { $0.isKeyWindow })?.rootViewController else { return }
-            var top = root
-            while let presented = top.presentedViewController { top = presented }
-            top.present(SFSafariViewController(url: url), animated: true)
-        }
-    }
-
-    private func presentShare(for fileURL: URL) {
-        DispatchQueue.main.async {
-            guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first,
-                  let root = scene.windows.first(where: { $0.isKeyWindow })?.rootViewController else { return }
-            var top = root
-            while let presented = top.presentedViewController { top = presented }
-            // Image exports share as UIImage so the sheet offers
-            // "Save Image" (a bare file URL never does); the file
-            // name rides along as the subject. Other files share
-            // as files, unchanged.
-            let ext = fileURL.pathExtension.lowercased()
-            let items: [Any]
-            if ["png", "jpg", "jpeg"].contains(ext),
-               let image = UIImage(contentsOfFile: fileURL.path) {
-                items = [image]
-            } else {
-                items = [fileURL]
-            }
-            let avc = UIActivityViewController(activityItems: items, applicationActivities: nil)
-            avc.setValue(fileURL.lastPathComponent, forKey: "subject")
-            if let pop = avc.popoverPresentationController {
-                pop.sourceView = top.view
-                pop.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.midY, width: 0, height: 0)
-                pop.permittedArrowDirections = []
-            }
-            top.present(avc, animated: true)
-        }
-    }
-
-    private static func safeName(_ raw: String, fallback: String) -> String {
-        let cleaned = raw.components(separatedBy: CharacterSet(charactersIn: "/\\:")).joined(separator: "-")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        return cleaned.isEmpty ? fallback : cleaned
-    }
-
-    private static func mime(fromHeader header: String) -> String {
-        var h = header
-        if h.hasPrefix("data:") { h = String(h.dropFirst(5)) }
-        return h.components(separatedBy: ";").first ?? ""
-    }
-
-    private static func extensionFor(mime: String) -> String {
-        switch mime.lowercased() {
-        case "image/png": return "png"
-        case "image/jpeg": return "jpg"
-        case "image/svg+xml": return "svg"
-        case "image/gif": return "gif"
-        case "application/zip": return "zip"
-        case "application/pdf": return "pdf"
-        case "text/plain": return "txt"
-        case "application/json": return "json"
-        default: return "bin"
-        }
-    }
+    var body: some View { EmptyView() }
 }
 
 // MARK: - Reserved structures （预留检索）
