@@ -71,7 +71,7 @@ xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.0 -O -parse-as-library -emi
 ls -la build/obj/*.swiftconstvalues || echo "WARNING: no .swiftconstvalues produced"
 xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.0 -O -parse-as-library -emit-const-values \
   -module-name Metro \
-  -framework UIKit -framework WebKit -framework AppIntents -framework UserNotifications -framework SwiftUI -framework PhotosUI -framework WidgetKit -framework LinkPresentation -Xlinker -weak_framework -Xlinker ActivityKit -Xlinker -weak_framework -Xlinker FoundationModels \
+  -framework UIKit -framework WebKit -framework AppIntents -framework UserNotifications -framework SwiftUI -framework PhotosUI -framework WidgetKit -framework LinkPresentation -framework StoreKit -Xlinker -weak_framework -Xlinker ActivityKit -Xlinker -weak_framework -Xlinker FoundationModels \
   $SWIFT_SOURCES -o "build/Payload/Subway Tools.app/Subway Tools"
 # The metadata processor locates the module's const values beside the
 # binary (Xcode leaves them in the products dir during its run); copy
