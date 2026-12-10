@@ -239,6 +239,7 @@ xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.1 -O -parse-as-library -app
   app/LiveActivity/TripAttributes.swift app/LiveActivity/LiveActivityWidget.swift app/LiveActivity/WidgetData.swift app/LiveActivity/FirstLastTrainWidget.swift app/LiveActivity/FirstLastConfigurableWidget.swift app/LiveActivity/SelectWidgetStationIntent.swift \
   -o "$APPEX_DIR/LiveActivityWidget"
 cp app/LiveActivity/LiveActivity-Info.plist "$APPEX_DIR/Info.plist"
+cp app/LiveActivity/PrivacyInfo.xcprivacy "$APPEX_DIR/PrivacyInfo.xcprivacy"
 # The system reads the intent definition (parameter display
 # names, dynamic-enumeration flags) from the widget appex
 # bundle to render the long-press edit panel; Xcode copies
@@ -414,6 +415,7 @@ xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.1 -O -parse-as-library -app
   app/LiveActivity/IntentHandler.swift app/LiveActivity/WidgetIntentData.swift app/LiveActivity/SelectWidgetStationIntent.swift \
   -o "$INTENTS_APPEX_DIR/WidgetIntents"
 cp app/LiveActivity/WidgetIntents-Info.plist "$INTENTS_APPEX_DIR/Info.plist"
+cp app/LiveActivity/WidgetIntents-PrivacyInfo.xcprivacy "$INTENTS_APPEX_DIR/PrivacyInfo.xcprivacy"
 # Same intent definition as the widget appex (see 2b): the
 # options handler's intent metadata rides in this bundle too.
 cp app/LiveActivity/WidgetConfig.intentdefinition "$INTENTS_APPEX_DIR/"
@@ -492,6 +494,7 @@ xcrun lipo -create "build/obj-watch/Subway Pulse Watch-arm64_32" \
   -o "$WATCH_DIR/Subway Pulse Watch"
 chmod +x "$WATCH_DIR/Subway Pulse Watch"
 cp app/Watch/Watch-Info.plist "$WATCH_DIR/Info.plist"
+cp app/Watch/PrivacyInfo.xcprivacy "$WATCH_DIR/PrivacyInfo.xcprivacy"
 cp -r app/Watch/zh-Hans.lproj app/Watch/zh-Hant.lproj "$WATCH_DIR/"
 test -f "$WATCH_DIR/Subway Pulse Watch" || { echo "ERROR: Watch app binary missing" >&2; exit 1; }
 test -f "$WATCH_DIR/Info.plist" || { echo "ERROR: Watch app Info.plist missing" >&2; exit 1; }
@@ -514,6 +517,17 @@ echo "Watch version parity verified: $WATCH_VER/$WATCH_BUILD"
 
 echo "== 3. bundle resources =="
 cp app/Info.plist "build/Payload/Subway Tools.app/Info.plist"
+# Privacy manifest (App Store required-reason API declaration):
+# UserDefaults only — CA92.1 (own defaults) + 1C8F.1 (App Group
+# shared with the widget extensions). No tracking, no collected
+# data types. Each bundle (app / both appex / Watch) carries its
+# own PrivacyInfo.xcprivacy; fail the build if any is missing.
+cp app/PrivacyInfo.xcprivacy "build/Payload/Subway Tools.app/PrivacyInfo.xcprivacy"
+for _pm in "build/Payload/Subway Tools.app/PrivacyInfo.xcprivacy" "$APPEX_DIR/PrivacyInfo.xcprivacy" "$INTENTS_APPEX_DIR/PrivacyInfo.xcprivacy" "$WATCH_DIR/PrivacyInfo.xcprivacy"; do
+  test -f "$_pm" || { echo "ERROR: PrivacyInfo.xcprivacy missing at $_pm" >&2; exit 1; }
+  plutil -lint "$_pm"
+done
+echo "PrivacyInfo.xcprivacy verified in app, both appex and Watch bundles"
 # Per-app language (iOS Settings > Subway tools > Language): the .lproj
 # folders make iOS offer the language choice; CFBundleLocalizations lists them.
 for _l in en zh-Hans zh-Hant es-MX ja de pt-BR; do cp -r "app/${_l}.lproj" "build/Payload/Subway Tools.app/"; done
