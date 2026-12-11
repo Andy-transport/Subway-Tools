@@ -867,7 +867,7 @@ struct LineDiagramContentView: View {
         // Chinese name and the coloured bar).
         let labels = store.stationLabels(name)
         let transferText: String? = isInterchange
-            ? store.t("ld.transferTo", ["name": mergedLineNames(others)]) : nil
+            ? store.t("ld.transferTo", ["name": mergedLineNames(others, station: name)]) : nil
         let alignment: Alignment
         let stackAlignment: HorizontalAlignment
         switch side {
@@ -1037,12 +1037,12 @@ struct LineDiagramContentView: View {
                         // Semibold Chinese, grey English below
                         // (font revert, user 2026-12-02).
                         VStack(alignment: .leading, spacing: 0) {
-                            Text(store.t("ld.transferTo", ["name": mergedLineNames(others)]))
+                            Text(store.t("ld.transferTo", ["name": mergedLineNames(others, station: name)]))
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundColor(.primary)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
-                            Text("Transfer to \(mergedLineNamesEn(others))")
+                            Text("Transfer to \(mergedLineNamesEn(others, station: name))")
                                 .font(.caption2)
                                 .foregroundColor(.secondary)
                                 .lineLimit(1)
@@ -1078,10 +1078,27 @@ struct LineDiagramContentView: View {
         .padding(.horizontal, 16)
     }
 
+    /// 管庄 / 花庄 / 环球度假区 sit on the 八通线 section
+    /// only, so their diagram transfer label reads just
+    /// 换乘八通线 (not the merged 1号线-八通线) — user
+    /// 2026-12-11. Display only; data keys unchanged.
+    private func isBatongOnlyLabel(_ other: LineBadgeInfo, station: String) -> Bool {
+        store.city == "bj"
+            && ["管庄", "花庄", "环球度假区"].contains(station)
+            && (other.key == "1" || other.name == "1号线")
+    }
+
     /// Merged transfer label names: 「10号线/5号线」 in Chinese,
     /// "Line 10 / Line 5" in English (user 2026-12-01).
-    private func mergedLineNames(_ others: [LineBadgeInfo]) -> String {
-        let names = others.map { store.engine?.lineName($0.name, $0.key) ?? $0.name }
+    private func mergedLineNames(_ others: [LineBadgeInfo], station: String) -> String {
+        let names = others.map { other -> String in
+            if isBatongOnlyLabel(other, station: station) {
+                if store.engine?.lang.usesLatinNames ?? false { return "Batong Line" }
+                if store.engine?.lang == .zhHant { return transferToHant("八通线") }
+                return "八通线"
+            }
+            return store.engine?.lineName(other.name, other.key) ?? other.name
+        }
         let sep = ((store.engine?.lang.usesLatinNames ?? false)) ? " / " : "/"
         return names.joined(separator: sep)
     }
@@ -1092,9 +1109,13 @@ struct LineDiagramContentView: View {
     /// subtitle ("Line 10", "Fangshan Line", "Capital Airport
     /// Express") — the localized mergedLineNames above leaked
     /// Chinese names into this line (user 2026-12-02).
-    private func mergedLineNamesEn(_ others: [LineBadgeInfo]) -> String {
-        others.map { store.engine?.badgeParts($0).bottom ?? $0.name }
-            .joined(separator: " / ")
+    private func mergedLineNamesEn(_ others: [LineBadgeInfo], station: String) -> String {
+        others.map { other in
+            isBatongOnlyLabel(other, station: station)
+                ? "Batong Line"
+                : (store.engine?.badgeParts(other).bottom ?? other.name)
+        }
+        .joined(separator: " / ")
     }
 
     @ViewBuilder

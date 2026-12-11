@@ -956,16 +956,26 @@ final class TransferEngine {
         for i in lo..<hi { pairs.append((line.stations[i], line.stations[i + 1])) }
         // Beijing official inter-station distances (bjmoa.cn
         // 路网车站站间距信息， harvested 2026-12-02; web twin in
-        // template.html segKm): when every pair of the segment
-        // has an official value, sum those (loops take the
-        // shorter official way round); any missing pair falls
-        // through to the pixel estimate below.
+        // template.html segKm): sum per pair — official value
+        // where published, pixel estimate only for the pairs
+        // without one (e.g. 大望路-金台路 / 大望路-红庙）.
+        // The former all-or-nothing fallback discarded every
+        // official value in the segment when one pair was
+        // missing and, with plan-mode mixed coordinates,
+        // produced ~243 km for 中关村->红庙 (2026-12-11).
+        // Loops take the shorter way round.
         if city == "bj", let dists = data.bjDistances?[seg.line] {
-            func offSum(_ ps: [(String, String)]) -> Double? {
+            func pairSum(_ ps: [(String, String)]) -> Double? {
                 var t = 0.0
                 for (n1, n2) in ps {
-                    guard let m = dists[n1 + "|" + n2] ?? dists[n2 + "|" + n1] else { return nil }
-                    t += Double(m) / 1000
+                    if let m = dists[n1 + "|" + n2] ?? dists[n2 + "|" + n1] {
+                        t += Double(m) / 1000
+                    } else {
+                        guard let p1 = pos(n1), let p2 = pos(n2) else { return nil }
+                        if (p1.x == 0 && p1.y == 0) || (p2.x == 0 && p2.y == 0) { return -1 }
+                        t += hypot(p2.x - p1.x, p2.y - p1.y)
+                            / shScaleFor(seg.line, (p1.x + p2.x) / 2, (p1.y + p2.y) / 2)
+                    }
                 }
                 return t
             }
@@ -977,13 +987,13 @@ final class TransferEngine {
                     rev.append((line.stations[j], line.stations[(j + 1) % n]))
                     j = (j + 1) % n
                 }
-                let f = offSum(pairs), r = offSum(rev)
-                if let f = f, let r = r { return min(f, r) }
-                if let f = f { return f }
-                if let r = r { return r }
-            } else if let v = offSum(pairs) {
-                return v
+                let f = pairSum(pairs), r = pairSum(rev)
+                if let f = f, let r = r, f >= 0, r >= 0 { return min(f, r) }
+                if let f = f, f >= 0 { return f }
+                if let r = r, r >= 0 { return r }
+                return f ?? r
             }
+            return pairSum(pairs)
         }
         if isLoopLine(seg.line) {
             let n = line.stations.count

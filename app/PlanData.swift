@@ -126,6 +126,80 @@ enum BjPlanData {
             d.stations.append(st)
             d.stationByName[st.n] = st
         }
+        // Plan-only stations carry construction-map coordinates
+        // (different origin/scale from the operating schematic
+        // in stations.json). Mixing the two spaces in segKm's
+        // pixel fallback produced absurd route distances
+        // (中关村->红庙 showed ~243 km, 2026-12-11): one
+        // interval without an official distance （大望路-红庙）
+        // made the whole segment fall back to pixels, and the
+        // 大望路 (operating space) -> 红庙 (plan space) jump
+        // alone was thousands of pixels. Re-express every
+        // plan-only station in operating space: inserted
+        // stations interpolate between their operating
+        // neighbours; 22号线/京雄快线 stations propagate from
+        // the nearest placed anchor along the line, scaling
+        // plan deltas by the px/km ratio (operating 44 /
+        // plan ~27.6, median over official-distance pairs).
+        // Station x/y is only used for distance estimates.
+        let planByName = Dictionary(uniqueKeysWithValues: planStations().map { ($0.n, $0) })
+        let planScale = 44.0 / 27.6
+        func place(_ name: String, _ x: Double, _ y: Double) {
+            guard var st = d.stationByName[name] else { return }
+            st.x = x; st.y = y
+            d.stationByName[name] = st
+            if let i = d.stations.firstIndex(where: { $0.n == name }) {
+                d.stations[i] = st
+            }
+        }
+        var placed = Set(base.stationByName.keys)
+        _ = planStations()
+        for (station, _, neighbours) in cachedInsertions ?? []
+        where !placed.contains(station) {
+            guard let ps = planByName[station] else { continue }
+            let ops = neighbours.compactMap { nb -> (String, TransferStation, TransferStation)? in
+                guard let op = base.stationByName[nb], let pp = planByName[nb]
+                else { return nil }
+                return (nb, op, pp)
+            }
+            if ops.count == 2 {
+                let (o1, p1) = (ops[0].1, ops[0].2)
+                let (o2, p2) = (ops[1].1, ops[1].2)
+                let dx = p2.x - p1.x, dy = p2.y - p1.y
+                let len2 = dx * dx + dy * dy
+                let f = len2 > 0
+                    ? min(1, max(0, ((ps.x - p1.x) * dx + (ps.y - p1.y) * dy) / len2))
+                    : 0.5
+                place(station, o1.x + (o2.x - o1.x) * f,
+                      o1.y + (o2.y - o1.y) * f)
+                placed.insert(station)
+            } else if ops.count == 1 {
+                let (o1, p1) = (ops[0].1, ops[0].2)
+                place(station, o1.x + (ps.x - p1.x) * planScale,
+                      o1.y + (ps.y - p1.y) * planScale)
+                placed.insert(station)
+            }
+        }
+        for chain in [line22, jingxiong] {
+            var progress = true
+            while progress {
+                progress = false
+                for i in chain.indices where !placed.contains(chain[i]) {
+                    guard let ps = planByName[chain[i]] else { continue }
+                    for j in [i - 1, i + 1] where chain.indices.contains(j)
+                        && placed.contains(chain[j]) {
+                        guard let anchor = d.stationByName[chain[j]],
+                              let pa = planByName[chain[j]] else { continue }
+                        place(chain[i],
+                              anchor.x + (ps.x - pa.x) * planScale,
+                              anchor.y + (ps.y - pa.y) * planScale)
+                        placed.insert(chain[i])
+                        progress = true
+                        break
+                    }
+                }
+            }
+        }
         // 运河商务区 is 通州北关's underlying name in normal
         // mode; on the construction map it is the 6/22号线
         // station name, so plan mode needs it as a station.
