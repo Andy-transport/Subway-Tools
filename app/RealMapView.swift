@@ -148,8 +148,9 @@ final class RealMapStore: ObservableObject {
     @Published var city: String = "bj"
     /// 建设地图 overlay (2026-12-12, user): Beijing + the
     /// 建设图检索 switch on + 建设地图 picked — the MapKit
-    /// （高德） basemap also draws 22号线/京雄快线 (dashed) and
-    /// their stations. Plain 地图 never shows them.
+    /// （高德） basemap also draws 22号线/京雄快线 (solid, like
+    /// operating lines — user 2026-12-12) and their stations.
+    /// Plain 地图 never shows them.
     @Published var planOverlay = false
     private var loadedPlanOverlay = false
     /// Tapped station (card open); nil = no card.
@@ -283,7 +284,8 @@ final class RealMapStore: ObservableObject {
         var id: String
         var colorHex: String
         var coords: [CLLocationCoordinate2D]
-        /// Construction line （建设地图）: drawn dashed.
+        /// Construction line （建设地图）: drawn solid, same
+        /// style as operating lines (user 2026-12-12).
         var plan: Bool = false
     }
 
@@ -590,8 +592,7 @@ struct RealMap17View: View {
                 MapPolyline(coordinates: path.coords)
                     .stroke(transferColor(fromHex: path.colorHex),
                             style: StrokeStyle(lineWidth: 3, lineCap: .round,
-                                               lineJoin: .round,
-                                               dash: path.plan ? [7, 5] : []))
+                                               lineJoin: .round))
             }
             // Route trace (same route the line-map page
             // marks): per-segment polylines in segment
@@ -742,7 +743,6 @@ struct RealMap16View: UIViewRepresentable {
             for path in store.linePaths() {
                 let line = RealMapPolyline(coordinates: path.coords, count: path.coords.count)
                 line.colorHex = path.colorHex
-                line.dashed = path.plan
                 map.addOverlay(line)
             }
             // Route trace over the network lines: halo first
