@@ -52,6 +52,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // against those titles, and without this call the system
         // keeps whatever list it cached at install time.
         SubwayToolsShortcuts.updateAppShortcutParameters()
+        SubwaySpotlightIndex.indexCurrentCityStations()
         return true
     }
 
@@ -8536,7 +8537,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         switch host {
         case "open":
             setWebTab(index: 0)
-        case "first-train", "last-train":
+        case "first-train", "last-train", "search":
             // The timetable merged into Search (2026-11-30):
             // land on the Search tab and resolve the station
             // natively (found opens its station detail there;

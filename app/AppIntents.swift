@@ -1,4 +1,5 @@
 import AppIntents
+import CoreSpotlight
 import CoreLocation
 import Foundation
 import SwiftUI
@@ -1600,6 +1601,63 @@ struct StationQuery: EntityStringQuery {
         f.dateFormat = "MM-dd HH:mm:ss"
         UserDefaults.standard.set("\(f.string(from: Date())) n=\(result.count)", forKey: "siriLastSuggested")
         return result
+    }
+}
+
+
+// MARK: - Siri AI / Apple Intelligence (2026-12-11, user "接")
+// Apple publishes no transit assistant schema; the applicable
+// Siri-AI surface is: (1) the system.search schema intent below
+// (natural-language in-app search), (2) StationEntity as an
+// IndexedEntity so Siri/Spotlight semantic search can find and
+// act on stations, (3) an OpenIntent so a found station opens
+// in-app. The existing AppShortcut phrases stay for classic Siri.
+@available(iOS 18.0, *)
+extension StationEntity: IndexedEntity {
+    var attributeSet: CSSearchableItemAttributeSet {
+        let attrs = defaultAttributeSet
+        attrs.keywords = [name, SubwayTimetable.cityName(cityKey), "地铁", "车站", "首班车", "末班车"]
+        attrs.contentDescription = "\(SubwayTimetable.cityName(cityKey))地铁车站\(name)，可查询首末班车与时刻表"
+        return attrs
+    }
+}
+
+struct OpenStationIntent: OpenIntent {
+    static var title: LocalizedStringResource = "打开车站"
+    static var openAppWhenRun: Bool = true
+    @Parameter(title: "车站")
+    var target: StationEntity
+    func perform() async throws -> some IntentResult {
+        SubwayDeepLink.open(SubwayDeepLink.url(host: "search", query: ["station": target.name]))
+        return .result()
+    }
+}
+
+@available(iOS 18.0, *)
+@AppIntent(schema: .system.search)
+struct SearchStationIntent: ShowInAppSearchResultsIntent {
+    static var searchScopes: [StringSearchScope] = [.general]
+    var criteria: StringSearchCriteria
+    func perform() async throws -> some IntentResult {
+        let term = criteria.term.trimmingCharacters(in: .whitespacesAndNewlines)
+        SubwayDeepLink.open(SubwayDeepLink.url(host: "search", query: ["station": term]))
+        return .result()
+    }
+}
+
+enum SubwaySpotlightIndex {
+    /// Index the current city's stations for Siri/Spotlight
+    /// semantic search (iOS 18+; no-op below).
+    static func indexCurrentCityStations() {
+        guard #available(iOS 18.0, *) else { return }
+        Task.detached(priority: .utility) {
+            SubwayTimetable.load()
+            let cur = SubwayTimetable.currentCity()
+            let entities = SubwayTimetable.allStations()
+                .filter { $0.city == cur }
+                .map { SubwayTimetable.stationEntity(city: $0.city, station: $0.station) }
+            try? await CSSearchableIndex.default().indexAppEntities(entities)
+        }
     }
 }
 

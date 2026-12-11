@@ -2,18 +2,6 @@ import UIKit
 import SwiftUI
 import Combine
 import LinkPresentation
-import StoreKit
-
-/// Region gate for the on-device AI entry (user-supplied
-/// 2026-12-11): hide it for the China App Store storefront.
-/// This follows the App Store account's storefront, so
-/// changing the system region does not bypass it. Sideload /
-/// TestFlight builds may have no current storefront; those
-/// return false so the entry remains visible for testing.
-func isChinaStorefront() async -> Bool {
-    guard let storefront = await Storefront.current else { return false }
-    return storefront.countryCode == "CHN"
-}
 
 // MARK: - Notes （备忘录）: saved via-station trip chains
 //
@@ -1107,14 +1095,6 @@ struct NotesRootView: View {
     /// Result-page share sheet payload (保存为图片）; non-nil
     /// presents the system share sheet via .sheet(item:).
     @State private var sharePayload: NotesSharePayload?
-    /// 设备端模型 check sheet (user icon at the history
-    /// header's top right, 2026-12-10).
-    @State private var showLocalAI = false
-    /// Start hidden until the storefront check completes, so
-    /// the AI entry never flashes in the China storefront.
-    /// A missing storefront (sideload / TestFlight) resolves
-    /// to false and reveals it for testing.
-    @State private var hideLocalAI = true
 
     private var pageBackground: Color {
         colorScheme == .dark ? .black : .white
@@ -1146,16 +1126,6 @@ struct NotesRootView: View {
         .background(pageBackground)
         .sheet(item: $sharePayload) { payload in
             NotesActivityView(items: payload.items, subject: payload.subject)
-        }
-        .sheet(isPresented: $showLocalAI) {
-            LocalAIModelView()
-                .environmentObject(store)
-        }
-        .task {
-            hideLocalAI = await isChinaStorefront()
-            if hideLocalAI {
-                showLocalAI = false
-            }
         }
     }
 
@@ -1574,34 +1544,6 @@ struct NotesRootView: View {
                     .font(.title2.weight(.bold))
                     .foregroundColor(.primary)
                 Spacer()
-                if !hideLocalAI {
-                    // 设备端模型 check (user 2026-12-10): user-
-                    // supplied grey-tile artwork, cut out locally
-                    // (web/localai-icon.b64 -> LocalAIIcon.png),
-                    // not redrawn. Pattern kept as-is, clipped to a
-                    // circle inside a circular Liquid Glass button
-                    // (user 2026-12-11), matching the history menu
-                    // beside it. Sits left of the history menu.
-                    Button {
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                        showLocalAI = true
-                    } label: {
-                        if let img = UIImage(named: "LocalAIIcon") {
-                            Image(uiImage: img)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 32, height: 32)
-                                .clipShape(Circle())
-                        } else {
-                            Image(systemName: "cpu")
-                                .font(.title3.weight(.semibold))
-                                .frame(width: 32, height: 32)
-                        }
-                    }
-                    .modifier(NativeGlassCircleButtonStyle())
-                    .controlSize(.large)
-                    .accessibilityLabel(store.t("localai.title"))
-                }
                 Menu {
                     Picker("", selection: $store.historyMode) {
                         Label(store.t("notes.grid"), systemImage: "square.grid.2x2")
