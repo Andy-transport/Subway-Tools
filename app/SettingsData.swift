@@ -151,7 +151,7 @@ enum SettingsData {
     /// Fallbacks for the version display (the bundle values win at runtime).
     static let fallbackShortVersion = "1.0.0"
     /// Train string matching MetroTrainBuild in Info.plist
-    /// (CFBundleVersion is its numeric form: 26A42 -> 26.1.42,
+    /// (CFBundleVersion is its numeric form: 26A43 -> 26.1.43,
     /// A=1, future B=2, ...). Keep in step at each bump.
-    static let fallbackBuild = "26A42"
+    static let fallbackBuild = "26A43"
 }
