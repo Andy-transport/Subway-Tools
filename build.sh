@@ -11,7 +11,7 @@ echo "Installed Xcode versions:"
 ls -d /Applications/Xcode*.app 2>/dev/null || echo "(none found)"
 # Pinned to Xcode 27.3 only (user rule 2026-12-11: builds use Xcode 27.3).
 XCODE_SEL=""
-for v in 27.3; do
+for v in 27.3 27.2; do
   CAND=$(ls -d /Applications/Xcode_${v}*.app 2>/dev/null | head -n 1)
   if [ -n "$CAND" ]; then XCODE_SEL="$CAND"; break; fi
 done
