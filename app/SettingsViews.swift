@@ -423,17 +423,9 @@ struct GeneralView: View {
     // City engine for the armed alert's line badge (same
     // flowLineChip lookup as the Siri page card).
     @State private var engine: TransferEngine?
-    // Local mirror of the armed state for the last-train
-    // notification switch. A derived Binding (get =
-    // lastTrainAlert != nil) made SwiftUI swallow the flip-on
-    // set call when the underlying value did not change, so
-    // the entry flow never ran (device report #234: 关闭之后
-    // 再打开不跳转）. A real @State + onChange fires reliably.
-    @State private var alertSwitch = false
     // In-app last-train picker sheet (2026-12-02, user: 不要
-    // 跳转快捷指令）: shown when the switch flips on with
-    // nothing armed (permission first); cancelling snaps the
-    // switch back off (sheet onDismiss below).
+    // 跳转快捷指令）: shown when the row is tapped
+    // (permission first).
     @State private var showAlertPicker = false
 
     var body: some View {
@@ -552,64 +544,34 @@ struct GeneralView: View {
                         Text(store.t("more.faretip")).foregroundColor(.primary)
                     }
                 }
-                // Last-train notification switch: on = an alert is
-                // armed; flipping off cancels it. Flipping on
-                // with nothing armed asks permission, then opens
-                // the in-app picker （线路 -> 车站 -> 方向，
-                // LastTrainAlertPickerView below) and arms the
-                // picked departure directly — no jump to
-                // Shortcuts (2026-12-02, user: 不要跳转快捷指令；
-                // the Siri/Shortcuts path still arms the same
-                // shared state). The switch is the only control
-                // on the row; the row itself no longer taps.
-                HStack(spacing: 12) {
-                    SetIcon(name: "SetIconLastTrain")
-                    VStack(alignment: .leading, spacing: 2) {
+                // Last-train notification row (2026-12-11,
+                // user: 去掉按钮，点进去的二级菜单保留，选择
+                // 之后在这块提示）: no switch — tapping the
+                // row asks permission, then opens the in-app
+                // picker （线路 -> 车站 -> 方向，
+                // LastTrainAlertPickerView below) and arms
+                // the picked departure directly — no jump to
+                // Shortcuts (2026-12-02, user: 不要跳转快捷
+                // 指令；the Siri path still arms the same
+                // shared state). The armed line + station
+                // show on the right of the row; turning off
+                // lives at the top of the picker.
+                Button(action: {
+                    store.requestNotifPermission { granted in
+                        if granted { showAlertPicker = true }
+                    }
+                }) {
+                    HStack(spacing: 12) {
+                        SetIcon(name: "SetIconLastTrain")
                         Text(store.t("siri.notif")).foregroundColor(.primary)
+                        Spacer()
                         if let alert = store.lastTrainAlert {
-                            HStack(spacing: 6) {
-                                alertLineBadge(alert.line)
-                                Text(alert.station).font(.subheadline).foregroundColor(.secondary)
-                                Text(store.t("siri.notif.current",
-                                             vars: ["dir": alert.dir, "time": alert.time]))
-                                    .font(.subheadline).foregroundColor(.secondary)
-                            }
+                            alertLineBadge(alert.line)
+                            Text(alert.station).foregroundColor(.secondary)
                         } else if store.notifStatus == .denied {
                             Text(store.t("siri.notif.denied")).font(.subheadline).foregroundColor(.secondary)
                         }
-                    }
-                    Spacer()
-                    Toggle("", isOn: $alertSwitch)
-                    .labelsHidden()
-                    .accessibilityLabel(store.t("siri.notif"))
-                    .onChange(of: alertSwitch) { on in
-                        // Act only on a real mismatch with the
-                        // store, so programmatic syncs (below)
-                        // and the snap-back echo are no-ops.
-                        if on {
-                            if store.lastTrainAlert == nil {
-                                // Permission first, then the
-                                // in-app picker (2026-12-02: no
-                                // jump to Shortcuts). Denied ->
-                                // switch back off; the row shows
-                                // siri.notif.denied. The switch
-                                // stays on while picking; the
-                                // sheet's onDismiss snaps it back
-                                // if nothing got armed.
-                                store.requestNotifPermission { granted in
-                                    if granted {
-                                        showAlertPicker = true
-                                    } else {
-                                        alertSwitch = false
-                                    }
-                                }
-                            }
-                        } else if store.lastTrainAlert != nil {
-                            store.cancelLastTrainAlert()
-                        }
-                    }
-                    .onChange(of: store.lastTrainAlert != nil) { armed in
-                        alertSwitch = armed
+                        Image(systemName: "chevron.right").font(.footnote).foregroundColor(.secondary)
                     }
                 }
             }
@@ -635,18 +597,13 @@ struct GeneralView: View {
             store.refreshFromWeb()
             store.refreshNotifStatus()
             store.refreshLastTrainAlert()
-            alertSwitch = store.lastTrainAlert != nil
             NativeCityDataCache.shared.load(store.city) { data in
                 if let data = data {
                     engine = TransferEngine(data: data, lang: store.effectiveLanguage)
                 }
             }
         }
-        .sheet(isPresented: $showAlertPicker, onDismiss: {
-            // Cancelled, or armed too close to departure to
-            // store anything: nothing armed -> switch back off.
-            if store.lastTrainAlert == nil { alertSwitch = false }
-        }) {
+        .sheet(isPresented: $showAlertPicker) {
             LastTrainAlertPickerView(engine: engine)
                 .environmentObject(store)
         }
@@ -675,8 +632,9 @@ struct GeneralView: View {
 /// SubwayTimetable.lastTrainsToday). Picking a direction arms
 /// that exact departure through the same SubwayNotify
 /// scheduling as the Siri path (SettingsStore.armLastTrainAlert)
-/// and dismisses; cancelling leaves nothing armed and the
-/// switch snaps back off (GeneralView sheet onDismiss).
+/// and dismisses; cancelling leaves the armed state
+/// unchanged. Turning off lives at the top of the line
+/// list (the General row has no switch since 2026-12-11).
 struct LastTrainAlertPickerView: View {
     @EnvironmentObject var store: SettingsStore
     @Environment(\.dismiss) private var dismiss
@@ -722,6 +680,26 @@ struct LastTrainAlertPickerView: View {
             ttKeys.contains($0) && !(e.data.lines[$0]?.stations.isEmpty ?? true)
         }
         List {
+            if let alert = store.lastTrainAlert {
+                Section {
+                    HStack(spacing: 6) {
+                        LineBadgeView(parts: e.badgeParts(lineKey: e.flowLineChip(alert.line).key,
+                                                          lineName: e.flowLineChip(alert.line).key.isEmpty ? alert.line : nil),
+                                      colorHex: e.flowLineChip(alert.line).color,
+                                      textHex: e.flowLineChip(alert.line).text)
+                        Text(alert.station).foregroundColor(.primary)
+                        Text(store.t("siri.notif.current",
+                                     vars: ["dir": alert.dir, "time": alert.time]))
+                            .font(.subheadline).foregroundColor(.secondary)
+                        Spacer()
+                        Button(store.t("siri.notif.off")) {
+                            store.cancelLastTrainAlert()
+                            dismiss()
+                        }
+                        .foregroundColor(.red)
+                    }
+                }
+            }
             ForEach(keys, id: \.self) { key in
                 if let line = e.data.lines[key] {
                     NavigationLink(destination: stationList(e, lineKey: key, line: line)) {
@@ -2152,32 +2130,8 @@ struct SiriView: View {
     /// City engine for the armed-alert line badge (same
     /// NativeCityDataCache load as FlowView); nil until loaded.
     @State private var engine: TransferEngine?
-    private let shortcutIDs = ["openApp", "firstTrain", "lastTrain", "lastTrainAlert", "nextTrainArrival", "planRoute",
+    private let featureIDs = ["openApp", "firstTrain", "lastTrain", "lastTrainAlert", "nextTrainArrival", "planRoute",
                                "planViaRoute", "nearestStation", "timetable", "lineMap"]
-    // iCloud shortcut links (user-provided 2026-11-29). Rows listed here open
-    // the link in the Shortcuts app; the rest keep the donate/editor flow.
-    // Note: firstTrain intentionally shares openApp's link and lineMap shares
-    // timetable's — as given by the user, do not "fix" without confirmation.
-    private let shortcutLinks: [String: String] = [
-        "openApp": "https://www.icloud.com/shortcuts/75791ed0b4d3496f864643527cbb98fe",
-        "firstTrain": "https://www.icloud.com/shortcuts/44042f220c974388b3e8220d9c18c13f",
-        "lastTrain": "https://www.icloud.com/shortcuts/b80d284f6a6a45868b500a2f9c0e1ac4",
-        "lastTrainAlert": "https://www.icloud.com/shortcuts/e38f6c1efb764b23ae0b2c5662590f2f",
-        "nextTrainArrival": "https://www.icloud.com/shortcuts/2f53116bd0504aca81122396b94c8350",
-        "planRoute": "https://www.icloud.com/shortcuts/14f826c227b849a8bcb20e2369b064f0",
-        "planViaRoute": "https://www.icloud.com/shortcuts/3b395e3a55474f988b3e32464d7e43f0",
-        "timetable": "https://www.icloud.com/shortcuts/6dd132381c5c4a1d8b4d60896b7fd89e",
-        "lineMap": "https://www.icloud.com/shortcuts/9e6dbbbb5c3e4972bd00a417f4d53ecf",
-    ]
-
-    private func openShortcutLink(_ id: String) {
-        guard let raw = shortcutLinks[id], let url = URL(string: raw) else {
-            store.addShortcut(id)
-            return
-        }
-        UIApplication.shared.open(url)
-    }
-
     private var headerIcon: UIImage? {
         if colorScheme == .dark, let dark = UIImage(named: "SetIconSiriHeaderDark") { return dark }
         return UIImage(named: "SetIconSiriHeader")
@@ -2195,11 +2149,6 @@ struct SiriView: View {
                     Text(store.t("siri.header")).font(.title.weight(.bold))
                         .padding(.top, 8)
                     Text(store.t("siri.cardIntro")).font(.body).foregroundColor(.secondary)
-                    NavigationLink(value: SettingsRoute.siriHelp) {
-                        Text(store.t("siri.learnMore"))
-                    }
-                    .font(.body).foregroundColor(.blue)
-                    .padding(.top, 2)
                 }
                 .padding(20)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -2221,17 +2170,18 @@ struct SiriView: View {
                 }
             }
             Section {
-                ForEach(shortcutIDs, id: \.self) { id in
-                    Button(action: { openShortcutLink(id) }) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(store.t("siri.\(id)")).font(.headline).foregroundColor(.primary)
-                            Text(store.t("siri.say", vars: ["p": store.t("siri.\(id).p")]))
-                                .font(.subheadline).foregroundColor(.secondary)
-                        }
-                        .padding(.vertical, 2)
+                ForEach(featureIDs, id: \.self) { id in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(store.t("siri.\(id)")).font(.headline)
+                        Text(store.t("siri.say", vars: ["p": store.t("siri.\(id).p")]))
+                            .font(.subheadline).foregroundColor(.secondary)
+                        Text(store.t("siri.help.\(id)")).font(.body)
                     }
-                    .disabled(!store.siriEnabled)
+                    .padding(.vertical, 2)
                 }
+            }
+            Section {
+                Text(store.t("siri.help.outro")).font(.body).foregroundColor(.secondary)
             }
             Section {
                 Button(action: { store.openLastTrainAlertShortcut() }) {
@@ -2296,8 +2246,8 @@ struct SiriView: View {
 
 struct SiriHelpView: View {
     @EnvironmentObject var store: SettingsStore
-    // Same order as the shortcut list on SiriView.
-    private let shortcutIDs = ["openApp", "firstTrain", "lastTrain", "lastTrainAlert", "nextTrainArrival", "planRoute",
+    // Same order as the feature list on SiriView.
+    private let featureIDs = ["openApp", "firstTrain", "lastTrain", "lastTrainAlert", "nextTrainArrival", "planRoute",
                                "planViaRoute", "nearestStation", "timetable", "lineMap"]
 
     var body: some View {
@@ -2305,7 +2255,7 @@ struct SiriHelpView: View {
             Section {
                 Text(store.t("siri.help.intro")).font(.body)
             }
-            ForEach(shortcutIDs, id: \.self) { id in
+            ForEach(featureIDs, id: \.self) { id in
                 Section {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(store.t("siri.\(id)")).font(.headline)

@@ -6,20 +6,21 @@
 set -e
 cd "$(dirname "$0")"
 
-echo "== 0. select Xcode (pinned to 27.2 only, user rule) =="
+echo "== 0. select Xcode (pinned to 27.3 only, user rule) =="
 echo "Installed Xcode versions:"
 ls -d /Applications/Xcode*.app 2>/dev/null || echo "(none found)"
-# Pinned to Xcode 27.2 only (user rule: all builds use SDK 27.2).
+# Pinned to Xcode 27.3 only (user rule 2026-12-11: builds use Xcode 27.3).
 XCODE_SEL=""
-for v in 27.2; do
+for v in 27.3; do
   CAND=$(ls -d /Applications/Xcode_${v}*.app 2>/dev/null | head -n 1)
   if [ -n "$CAND" ]; then XCODE_SEL="$CAND"; break; fi
 done
 if [ -n "$XCODE_SEL" ]; then
   echo "Selecting Xcode: $XCODE_SEL"
-  sudo xcode-select -s "$XCODE_SEL" || echo "xcode-select failed; continuing with default Xcode"
+  sudo xcode-select -s "$XCODE_SEL" || { echo "ERROR: xcode-select failed for $XCODE_SEL"; exit 1; }
 else
-  echo "No Xcode 27.x found; using default Xcode"
+  echo "ERROR: Xcode 27.3 not found on this runner; refusing to build with another Xcode."
+  exit 1
 fi
 echo "Xcode version:"; xcodebuild -version
 echo "iOS SDK version:"; xcrun -sdk iphoneos --show-sdk-version
