@@ -64,6 +64,11 @@ struct CityLogoImage: View {
     /// Places outside the logo surfaces above always use the
     /// original text badge instead of an operator logo.
     var forceTextBadge: Bool = false
+    /// Transfer-page city capsule (user 2026-12-12): circular
+    /// cut-out with no backing disc — the transparent logo sits
+    /// directly on the capsule glass, so it adapts to light/dark
+    /// mode by itself.
+    var circularAdaptive: Bool = false
 
     private var badgeText: String {
         let source = (label?.isEmpty == false ? label! : imageName)
@@ -73,15 +78,26 @@ struct CityLogoImage: View {
     var body: some View {
         if !forceTextBadge && !CityLogoPolicy.useOriginalTextBadges,
            let img = UIImage(named: imageName) {
-            // Redrawn logos are transparent, aspect-fit with padding
-            // (wide logos like Chongqing/Chengdu are letterboxed, not
-            // square). No circular clip — it cut wide logos to a
-            // half-disc. White rounded backing keeps dark/white logo
-            // parts readable in both colour schemes.
-            Image(uiImage: img)
-                .resizable().scaledToFit().frame(width: size, height: size)
-                .background(Color.white)
-                .clipShape(RoundedRectangle(cornerRadius: size * 0.22))
+            if circularAdaptive {
+                // No background: the logo asset is already cut out
+                // (near-white turned transparent), so clip it to a
+                // circle and let the capsule glass show through —
+                // light/dark adaptation comes from the capsule.
+                Image(uiImage: img)
+                    .resizable().scaledToFit()
+                    .frame(width: size, height: size)
+                    .clipShape(Circle())
+            } else {
+                // Redrawn logos are transparent, aspect-fit with padding
+                // (wide logos like Chongqing/Chengdu are letterboxed, not
+                // square). No circular clip — it cut wide logos to a
+                // half-disc. White rounded backing keeps dark/white logo
+                // parts readable in both colour schemes.
+                Image(uiImage: img)
+                    .resizable().scaledToFit().frame(width: size, height: size)
+                    .background(Color.white)
+                    .clipShape(RoundedRectangle(cornerRadius: size * 0.22))
+            }
         } else {
             Circle().fill(Color.secondary.opacity(0.18))
                 .frame(width: size, height: size)

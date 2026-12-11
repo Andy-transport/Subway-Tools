@@ -197,13 +197,11 @@ enum BjPlanData {
             d.lines[key] = line
         }
         d.edges = d.edges.map { (renamed($0.0), renamed($0.1), $0.2) }
-        d.transfers = Dictionary(uniqueKeysWithValues: d.transfers.map {
-            (renamed($0.key), {
-                var info = $0.value
-                info.other = info.other.map(renamed)
-                info.pairs = info.pairs?.map { $0.map(renamed) }
-                return info
-            }())
+        d.transfers = Dictionary(uniqueKeysWithValues: d.transfers.map { entry in
+            var info = entry.value
+            info.other = info.other.map(renamed)
+            info.pairs = info.pairs?.map { $0.map(renamed) }
+            return (renamed(entry.key), info)
         })
         d.transferOrder = d.transferOrder.map(renamed)
         d.timetable = Dictionary(uniqueKeysWithValues: d.timetable.map {
@@ -217,21 +215,20 @@ enum BjPlanData {
             })
         })
         d.fullTimetable = Dictionary(
-            uniqueKeysWithValues: d.fullTimetable.map {
-                (renamed($0.key), $0.value.mapValues { dirs in
-                    Dictionary(uniqueKeysWithValues: dirs.map {
-                        (renamed($0.key), {
-                            var f = $0.value
-                            f.terminusWeekday = f.terminusWeekday
-                                .mapValues(renamed)
-                            f.terminusWeekend = f.terminusWeekend
-                                .mapValues(renamed)
-                            f.legend = f.legend.map {
-                                (color: $0.color,
-                                 terminus: renamed($0.terminus))
-                            }
-                            return f
-                        }())
+            uniqueKeysWithValues: d.fullTimetable.map { stationEntry in
+                (renamed(stationEntry.key),
+                 stationEntry.value.mapValues { dirs in
+                    Dictionary(uniqueKeysWithValues: dirs.map { dirEntry in
+                        var f = dirEntry.value
+                        f.terminusWeekday = f.terminusWeekday
+                            .mapValues(renamed)
+                        f.terminusWeekend = f.terminusWeekend
+                            .mapValues(renamed)
+                        f.legend = f.legend.map {
+                            (color: $0.color,
+                             terminus: renamed($0.terminus))
+                        }
+                        return (renamed(dirEntry.key), f)
                     })
                 })
             })

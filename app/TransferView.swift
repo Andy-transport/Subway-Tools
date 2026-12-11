@@ -1841,7 +1841,7 @@ struct TransferHomeView: View {
                 store.cityPickerOpen = true
             } label: {
                 HStack(spacing: 6) {
-                    CityLogoImage(imageName: SettingsData.cities.first(where: { $0.key == store.city })?.logoImageName ?? "BeijingLogo", size: 24, label: settings.t("city." + store.city))
+                    CityLogoImage(imageName: SettingsData.cities.first(where: { $0.key == store.city })?.logoImageName ?? "BeijingLogo", size: 24, label: settings.t("city." + store.city), circularAdaptive: true)
                     Text(settings.t("city." + store.city))
                         .font(.headline)
                         .foregroundColor(.primary)
