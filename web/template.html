@@ -9567,33 +9567,36 @@ function titlePy(py) {
 						for (var i = lo; i < hi; i++) pairs.push([line.stations[i], line.stations[i + 1]]);
 						// Beijing official inter-station distances (bjmoa.cn
 						// 路网车站站间距信息， harvested 2026-12-02; Swift twin
-						// in TransferEngine.segKm): when every pair of the
-						// segment has an official value, sum those (loops
-						// take the shorter official way round); any missing
-						// pair falls through to the pixel estimate below.
+						// in TransferEngine.segKm): sum per pair — official
+						// value where published, pixel estimate only for
+						// pairs without one （大望路-金台路 / 大望路-红庙）.
+						// All-or-nothing fallback produced ~243 km for
+						// 中关村->红庙 in plan mode (2026-12-11).
 						if (self.city === 'bj' && self.bjDistances && self.bjDistances[seg.line]) {
 							var dists = self.bjDistances[seg.line];
-							var offSum = function(ps) {
+							var pairSum = function(ps) {
 								var t = 0;
 								for (var k2 = 0; k2 < ps.length; k2++) {
 									var m = dists[ps[k2][0] + '|' + ps[k2][1]];
 									if (m == null) m = dists[ps[k2][1] + '|' + ps[k2][0]];
-									if (m == null) return null;
-									t += m / 1000;
+									if (m != null) { t += m / 1000; continue; }
+									var q1 = pos(ps[k2][0]), q2 = pos(ps[k2][1]);
+									if (!q1 || !q2) return null;
+									if ((q1.x === 0 && q1.y === 0) || (q2.x === 0 && q2.y === 0)) return -1;
+									t += Math.hypot(q2.x - q1.x, q2.y - q1.y) / self.shScaleFor(seg.line, (q1.x + q2.x) / 2, (q1.y + q2.y) / 2);
 								}
 								return t;
 							};
 							if (self.isLoopLine(seg.line)) {
 								var n2 = line.stations.length, rev2 = [], j2 = hi;
 								while (j2 !== lo) { rev2.push([line.stations[j2], line.stations[(j2 + 1) % n2]]); j2 = (j2 + 1) % n2; }
-								var f2 = offSum(pairs), r2 = offSum(rev2);
-								if (f2 != null && r2 != null) return Math.min(f2, r2);
-								if (f2 != null) return f2;
-								if (r2 != null) return r2;
-							} else {
-								var v2 = offSum(pairs);
-								if (v2 != null) return v2;
+								var f2 = pairSum(pairs), r2 = pairSum(rev2);
+								if (f2 != null && r2 != null && f2 >= 0 && r2 >= 0) return Math.min(f2, r2);
+								if (f2 != null && f2 >= 0) return f2;
+								if (r2 != null && r2 >= 0) return r2;
+								return f2 != null ? f2 : r2;
 							}
+							return pairSum(pairs);
 						}
 						if (this.isLoopLine(seg.line)) {
 							var n = line.stations.length, rev = [], j = hi;
@@ -9620,6 +9623,10 @@ function titlePy(py) {
 					// no suburban entry and falls back to 38). Non-Shanghai
 					// cities keep the Beijing 44 units/km scale.
 					shScaleFor(lineKey, mx, my) {
+						// Beijing plan mode: stations carry construction-map
+						// coordinates (~27.6 px/km median over official-
+						// distance pairs), not the operating schematic's 44.
+						if (this.city === 'bj' && this.planSearchActive()) return 27.6;
 						if (this.city === 'hb') {
 							// Harbin px/km, solved from the real line lengths
 							// (L1 26.3km, L2 28.7km, L3 loop 32.2km) over the
