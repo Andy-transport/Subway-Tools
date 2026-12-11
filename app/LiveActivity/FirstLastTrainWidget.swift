@@ -480,7 +480,7 @@ struct FirstLastTrainView: View {
                         .foregroundColor(.white)
                         .padding(.horizontal, 6).padding(.vertical, dense ? 0.5 : 1)
                         .background(line.colorHex.isEmpty ? Color.secondary : colorFromHex(line.colorHex))
-                        .clipShape(Capsule())
+                        .clipShape(RoundedRectangle(cornerRadius: 2))
                 } else {
                     Text(line.name)
                         .font(badgeFont)
@@ -606,7 +606,7 @@ struct FirstLastTrainView: View {
                 .foregroundColor(.white)
                 .padding(.horizontal, 6).padding(.vertical, 1)
                 .background(line.colorHex.isEmpty ? Color.secondary : colorFromHex(line.colorHex))
-                .clipShape(Capsule())
+                .clipShape(RoundedRectangle(cornerRadius: 2))
             ForEach(Array(line.dirs.enumerated()), id: \.offset) { _, d in
                 dirRow(d, lineKey: line.key, colorHex: line.colorHex, compact: compact)
             }
@@ -636,7 +636,7 @@ struct FirstLastTrainView: View {
                     .foregroundColor(.white)
                     .padding(.horizontal, 5).padding(.vertical, dense ? 0.5 : 1)
                     .background(colorHex.isEmpty ? Color.secondary : colorFromHex(colorHex))
-                    .clipShape(Capsule())
+                    .clipShape(RoundedRectangle(cornerRadius: 2))
                     .lineLimit(1)
                     .fixedSize()
             }

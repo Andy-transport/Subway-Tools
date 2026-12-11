@@ -2051,6 +2051,7 @@ struct NotesRootView: View {
                                           colorHex: ln.color, textHex: ln.text)
                         }
                         .buttonStyle(.plain)
+                        .modifier(LineBadgeButtonShape())
                     }
                 }
                 .padding(.horizontal, 10)
@@ -2275,6 +2276,7 @@ struct NotesRootView: View {
                                               textHex: ln.text, locked: store.effectiveFromPin(leg: i) == ln.key)
                             }
                             .buttonStyle(.plain)
+                            .modifier(LineBadgeButtonShape())
                         }
                     }
                 }

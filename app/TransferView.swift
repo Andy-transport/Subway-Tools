@@ -1372,7 +1372,10 @@ struct LineBadgeView: View {
         let bg = transferColor(fromHex: colorHex)
         let fg = transferColor(fromHex: textHex)
         let numSize: CGFloat = large ? 25 : 22
-        let radius: CGFloat = large ? 2 : 1.5
+        // Official plate corner: one radius for every badge size
+        // (web .ln-badge = 2px), never a capsule (2026-12-11
+        // user: candidate badges showed mixed square/pill corners).
+        let radius: CGFloat = 2
         Group {
             if parts.named && parts.top.isEmpty {
                 // Named line （八通线 / 首都机场线 …): Chinese over
@@ -1433,13 +1436,30 @@ struct LineBadgeView: View {
         }
         .padding(.horizontal, large ? 8 : 7)
         .padding(.vertical, 2)
-        .background(bg)
-        .cornerRadius(radius)
+        .background(bg, in: RoundedRectangle(cornerRadius: radius))
+        .clipShape(RoundedRectangle(cornerRadius: radius))
+        .contentShape(RoundedRectangle(cornerRadius: radius))
         .overlay {
             if locked && lockedRing {
                 RoundedRectangle(cornerRadius: radius)
                     .strokeBorder(colorScheme == .dark ? Color.white : fg, lineWidth: 2)
             }
+        }
+    }
+}
+
+/// Badge-only buttons keep the official plate shape: without an
+/// explicit border shape the system button can morph/clip its
+/// label to the default capsule on newer iOS, which made some
+/// candidate-list badges render pill-shaped while others stayed
+/// square (2026-12-11 user screenshot). iOS 16 has no
+/// buttonBorderShape; the badge's own clipShape covers it there.
+struct LineBadgeButtonShape: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 17.0, *) {
+            content.buttonBorderShape(.roundedRectangle(radius: 2))
+        } else {
+            content
         }
     }
 }
@@ -1553,6 +1573,7 @@ struct TransferBadgeRows: View {
                                           locked: item.locked)
                         }
                         .buttonStyle(.plain)
+                        .modifier(LineBadgeButtonShape())
                     }
                 }
                 .frame(height: 36)

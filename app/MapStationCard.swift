@@ -212,10 +212,10 @@ struct MapStationBadgeView: View {
         .padding(.trailing, 8)
         .padding(.vertical, 2)
         .background(bg)
-        .cornerRadius(2.5)
+        .cornerRadius(2)
         .overlay {
             if line.pinned {
-                RoundedRectangle(cornerRadius: 2.5)
+                RoundedRectangle(cornerRadius: 2)
                     .stroke(Color.white, lineWidth: 3.5)
             }
         }

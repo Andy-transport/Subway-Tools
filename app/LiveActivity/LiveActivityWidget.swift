@@ -197,7 +197,7 @@ struct TripLineBadge: View {
             .frame(minWidth: squeezable ? textFloorWidth(name, style: .caption1, factor: 0.55) : nil)
             .padding(.horizontal, 6).padding(.vertical, 2)
             .background(plate)
-            .clipShape(RoundedRectangle(cornerRadius: 2.5))
+            .clipShape(RoundedRectangle(cornerRadius: 2))
             .fixedSize(horizontal: !squeezable, vertical: true)
     }
 }

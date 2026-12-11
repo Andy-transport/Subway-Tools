@@ -270,7 +270,7 @@ struct CGoClassicBadgeView: View {
         LineBadgeView(parts: parts, colorHex: colorHex, textHex: textHex,
                       large: large, lockedRing: false)
             .overlay {
-                RoundedRectangle(cornerRadius: large ? 2 : 1.5)
+                RoundedRectangle(cornerRadius: 2)
                     .strokeBorder(Color.white, lineWidth: large ? 2 : 1.6)
             }
     }
