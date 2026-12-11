@@ -3255,8 +3255,9 @@
 						<div class="more-row more-row-switch"><span>{{ t('siri.enable') }}<span class="siri-row-sub">{{ t('siri.enable.desc') }}</span></span><button class="more-switch" :class="{ on: siriEnabledOn }" @click="setSiriEnabled(!siriEnabledOn)" role="switch" :aria-checked="siriEnabledOn ? 'true' : 'false'"><span class="more-switch-knob"></span></button></div>
 					</div>
 					<div class="more-card" :style="siriEnabledOn ? '' : 'opacity:.45'">
-						<div class="more-row" v-for="sc in siriShortcuts" :key="sc.id" @click="addShortcut(sc.id)"><span>{{ t('siri.' + sc.id) }}<span class="siri-row-sub">{{ t('siri.say', {p: t('siri.' + sc.id + '.p')}) }}</span></span><span class="more-chev">›</span></div>
+						<div class="more-row" v-for="sc in siriFeatures" :key="sc.id"><span>{{ t('siri.' + sc.id) }}<span class="siri-row-sub">{{ t('siri.say', {p: t('siri.' + sc.id + '.p')}) }}</span><span class="siri-row-sub">{{ t('siri.help.' + sc.id) }}</span></span></div>
 					</div>
+					<div class="more-up-note">{{ t('siri.help.outro') }}</div>
 					<div class="more-card">
 						<div class="more-row" @click="requestNotif"><span>{{ t('siri.notif') }}<span class="siri-row-sub">{{ t('siri.notif.desc') }}</span></span><span class="more-chev">›</span></div>
 					</div>
@@ -3991,12 +3992,25 @@ var I18N = {
   'more.glass.desc': ['Liquid Glass 可动态适配背景内容。', 'Liquid Glass 可動態適配背景內容。', 'Liquid Glass adapts to the content behind it.'],
   'more.glass.hint2': ['“透明”更通透，“色调”可增加不透明度，提升内容和控制项的对比度。', '「透明」更通透，「色調」可增加不透明度，提升內容和控制項的對比度。', '“Clear” is more transparent; “Tinted” adds opacity for contrast.'],
   'more.siri': ['Siri', 'Siri', 'Siri'],
-  'siri.intro': ['点任意一条，打开「快捷指令」App 添加；也可以直接对 Siri 说下面的话。', '點任意一條，打開「快捷指令」App 添加；也可以直接對 Siri 說下面的話。', 'Tap any item to add it in the Shortcuts app, or just say the phrase to Siri.'],
+  'siri.intro': ['对 Siri 说话，就能查车站、首末班车和路线。', '對 Siri 說話，就能查車站、首末班車和路線。', 'Talk to Siri to look up stations, first/last trains and routes.'],
   'siri.header': ['Siri', 'Siri', 'Siri'],
   'siri.enable': ['Siri', 'Siri', 'Siri'],
-  'siri.enable.desc': ['关闭后 Siri 与快捷指令将无法使用城轨通功能', '關閉後 Siri 與快捷指令將無法使用城軌通功能', 'When off, Siri and Shortcuts cannot use Subway Pulse features'],
+  'siri.enable.desc': ['关闭后 Siri 将无法使用城轨通功能', '關閉後 Siri 將無法使用城軌通功能', 'When off, Siri cannot use Subway Pulse features'],
   'siri.disabled': ['Siri功能已关闭，请在城轨通设置中开启', 'Siri功能已關閉，請在城軌通設定中開啟', 'Siri is turned off. Turn it on in Subway Pulse settings.'],
-  'siri.cardIntro': ['点任意一条添加，或添加后直接对 Siri 说出下面的话。', '點任意一條添加，或添加後直接對 Siri 說出下面的話。', 'Tap any item to add it, or after adding, just say the phrase below to Siri.'],
+  'siri.cardIntro': ['对 Siri 说话，就能查车站、首末班车和路线。', '對 Siri 說話，就能查車站、首末班車和路線。', 'Talk to Siri to look up stations, first/last trains and routes.'],
+  'siri.nextTrainArrival': ['列车还有多久到站', '列車還有多久到站', 'Next Train Arrival'],
+  'siri.nextTrainArrival.p': ['城轨通列车还有多久到站', '城軌通列車還有多久到站', 'Subway Pulse, how long until the next train'],
+  'siri.help.openApp': ['直接打开城轨通 App。', '直接打開城軌通 App。', 'Opens the Subway Pulse app.'],
+  'siri.help.firstTrain': ['不打开 App，Siri 直接报出这个站各条线路、各方向的首班车时间。', '不打開 App，Siri 直接報出這個站各條線路、各方向的首班車時間。', 'Siri reads out the first-train times for every line and direction at that station, without opening the app.'],
+  'siri.help.lastTrain': ['不打开 App，Siri 直接报出这个站各条线路、各方向的末班车时间。', '不打開 App，Siri 直接報出這個站各條線路、各方向的末班車時間。', 'Siri reads out the last-train times for every line and direction at that station, without opening the app.'],
+  'siri.help.lastTrainAlert': ['先选线路、再选车站，为这个站开启末班车通知：先通知还剩几分钟，临近发车再提醒一次。', '先選線路、再選車站，為這個站開啟末班車通知：先通知還剩幾分鐘，臨近發車再提醒一次。', 'Pick a line, then a station, to turn on a last-train notification for that station: first a notification with the minutes remaining, then another reminder as departure approaches.'],
+  'siri.help.nextTrainArrival': ['先选线路、再选车站，报出这个站各方向下一班车还有多久到站（按时刻表估算，预估）。', '先選線路、再選車站，報出這個站各方向下一班車還有多久到站（按時刻表估算，預估）。', 'Pick a line, then a station, to hear how long until the next train in each direction at that station (estimated from the timetable).'],
+  'siri.help.planRoute': ['打开城轨通，查从出发站到到达站怎么走。', '打開城軌通，查從出發站到到達站怎麼走。', 'Opens Subway Pulse and plans how to get from the departure station to the destination.'],
+  'siri.help.planViaRoute': ['打开城轨通，规划一条依次经过你说的车站的完整行程：先说出发站，再一个一个说途径站（Siri 会逐个问），最后说到达站。', '打開城軌通，規劃一條依次經過你說的車站的完整行程：先說出發站，再一個一個說途經站（Siri 會逐個問），最後說到達站。', 'Opens Subway Pulse and plans a full trip through the stations you name, in order — departure first, then the via stations one at a time (Siri asks for each), and the destination last.'],
+  'siri.help.nearestStation': ['用定位报出离你最近的车站和距离；1.5 公里内没有车站时会直接告诉你。', '用定位報出離你最近的車站和距離；1.5 公里內沒有車站時會直接告訴你。', 'Uses your location to name the nearest station and its distance; if there is no station within 1.5 km, it tells you so.'],
+  'siri.help.timetable': ['报出一条线路的首末班车，或一个车站各方向的首末班车。', '報出一條線路的首末班車，或一個車站各方向的首末班車。', 'Reads out the first and last trains for a line, or for every direction at a station.'],
+  'siri.help.lineMap': ['打开城轨通的线路图页面。', '打開城軌通的線路圖頁面。', 'Opens the line map page in Subway Pulse.'],
+  'siri.help.outro': ['查不到或说错站名时，Siri 会再问你一遍，按提示回答就行。', '查不到或說錯站名時，Siri 會再問你一遍，按提示回答就行。', "If a station can't be found or the name was misheard, Siri will ask again — just answer the prompt."],
   'siri.learnMore': ['进一步了解...', '進一步瞭解...', 'Learn more...'],
   'siri.say': ['对 Siri 说「{p}」', '對 Siri 說「{p}」', 'Say “{p}” to Siri'],
   'siri.openApp': ['打开城轨通', '打開城軌通', 'Open Subway Pulse'],
@@ -5602,7 +5616,7 @@ function titlePy(py) {
 					profileNameDraft: '', profileAvatarDraft: '', logoutArm: false,
 					showTrainSub: false, trainQuery: '', trainItems: [],
 					showAppearanceSub: false,
-					showGeneralSub: false, showReservedSub: false, reservedQuery: '', showCommonCitySub: false, showSiriSub: false, showPrivacySub: false, showAgreementSub: false, showSdkSub: false, showDataSourcesSub: false, showCopyrightSub: false, nowTs: Date.now(), siriShortcuts: [{id: 'openApp'}, {id: 'firstTrain'}, {id: 'lastTrain'}, {id: 'planRoute'}, {id: 'planViaRoute'}, {id: 'nearestStation'}, {id: 'timetable'}, {id: 'lineMap'}, {id: 'diagram'}], cacheCleared: false,
+					showGeneralSub: false, showReservedSub: false, reservedQuery: '', showCommonCitySub: false, showSiriSub: false, showPrivacySub: false, showAgreementSub: false, showSdkSub: false, showDataSourcesSub: false, showCopyrightSub: false, nowTs: Date.now(), siriFeatures: [{id: 'openApp'}, {id: 'firstTrain'}, {id: 'lastTrain'}, {id: 'lastTrainAlert'}, {id: 'nextTrainArrival'}, {id: 'planRoute'}, {id: 'planViaRoute'}, {id: 'nearestStation'}, {id: 'timetable'}, {id: 'lineMap'}], cacheCleared: false,
 						lastTab: 'transfer',
 
 						sideMenu: [{
