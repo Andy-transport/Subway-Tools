@@ -487,11 +487,13 @@ struct GeneralView: View {
                         Text(store.langDisplayName()).foregroundColor(.secondary)
                     }
                 }
+                if !store.storefrontCHN {
                 NavigationLink(value: SettingsRoute.siri) {
                     HStack(spacing: 12) {
                         SetIcon(name: "SetIconSiri", darkName: "SetIconSiriDark")
                         Text(store.t("more.siri")).foregroundColor(.primary)
                     }
+                }
                 }
                 // 实时测速 (2026-12-06): native GPS speedometer.
                 // Entry lives on this secondary page — the
@@ -2207,6 +2209,18 @@ struct SiriView: View {
                 .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
             }
             Section {
+                Toggle(isOn: Binding(
+                    get: { store.siriEnabled },
+                    set: { store.setSiriEnabled($0) }
+                )) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(store.t("siri.enable")).font(.headline)
+                        Text(store.t("siri.enable.desc"))
+                            .font(.subheadline).foregroundColor(.secondary)
+                    }
+                }
+            }
+            Section {
                 ForEach(shortcutIDs, id: \.self) { id in
                     Button(action: { openShortcutLink(id) }) {
                         VStack(alignment: .leading, spacing: 2) {
@@ -2216,6 +2230,7 @@ struct SiriView: View {
                         }
                         .padding(.vertical, 2)
                     }
+                    .disabled(!store.siriEnabled)
                 }
             }
             Section {

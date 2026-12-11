@@ -1088,6 +1088,22 @@ struct LineDiagramContentView: View {
             && (other.key == "1" || other.name == "1号线")
     }
 
+
+    /// 4号线-大兴线 transfer label by section (user
+    /// 2026-12-11): stations north of 新宫 read just
+    /// 换乘4号线; 新宫 itself and stations south of it read
+    /// just 换乘大兴线 — never the merged 4号线-大兴线.
+    /// Display only; data keys unchanged.
+    private func daxingSectionLabel(_ other: LineBadgeInfo,
+                                    station: String) -> (cn: String, en: String)? {
+        guard store.city == "bj",
+              other.key == "4" || other.name == "4号线",
+              let sts = store.engine?.data.lines["4"]?.stations,
+              let bi = sts.firstIndex(of: "新宫"),
+              let si = sts.firstIndex(of: station) else { return nil }
+        return si >= bi ? ("大兴线", "Daxing Line") : ("4号线", "Line 4")
+    }
+
     /// Merged transfer label names: 「10号线/5号线」 in Chinese,
     /// "Line 10 / Line 5" in English (user 2026-12-01).
     private func mergedLineNames(_ others: [LineBadgeInfo], station: String) -> String {
@@ -1096,6 +1112,11 @@ struct LineDiagramContentView: View {
                 if store.engine?.lang.usesLatinNames ?? false { return "Batong Line" }
                 if store.engine?.lang == .zhHant { return transferToHant("八通线") }
                 return "八通线"
+            }
+            if let sec = daxingSectionLabel(other, station: station) {
+                if store.engine?.lang.usesLatinNames ?? false { return sec.en }
+                if store.engine?.lang == .zhHant { return transferToHant(sec.cn) }
+                return sec.cn
             }
             return store.engine?.lineName(other.name, other.key) ?? other.name
         }
@@ -1113,7 +1134,8 @@ struct LineDiagramContentView: View {
         others.map { other in
             isBatongOnlyLabel(other, station: station)
                 ? "Batong Line"
-                : (store.engine?.badgeParts(other).bottom ?? other.name)
+                : (daxingSectionLabel(other, station: station)?.en
+                   ?? store.engine?.badgeParts(other).bottom ?? other.name)
         }
         .joined(separator: " / ")
     }

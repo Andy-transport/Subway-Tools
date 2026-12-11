@@ -6,6 +6,24 @@ import SwiftUI
 import UIKit
 import UserNotifications
 
+// Siri switch (2026-12-11, user): Settings -> 通用 -> Siri
+// secondary-page toggle, default on. Off blocks every intent
+// below and clears the Spotlight station index.
+enum SiriGate {
+    static var enabled: Bool {
+        if UserDefaults.standard.bool(forKey: "metro-storefront-chn") { return false }
+        return UserDefaults.standard.object(forKey: "metro-siri-enabled") as? Bool ?? true
+    }
+    static func check() throws {
+        if !enabled { throw SiriDisabledError() }
+    }
+}
+struct SiriDisabledError: Error, CustomLocalizedStringResourceConvertible {
+    var localizedStringResource: LocalizedStringResource {
+        "Siri功能已关闭，请在城轨通设置中开启"
+    }
+}
+
 // 26H05 (test line, user 2026-11-29 "用swift代码定义一下Siri
 // 快捷指令" + deep links): the intents are back on the test
 // line (removed in 26F128), plus 打开线路图 below. Deep-link
@@ -901,7 +919,9 @@ enum SubwayTimetable {
                       let buckets = bjFull[matchedStation]?[lineKey]?[d.dir],
                       let full = fullNextDeparture(buckets: buckets,
                                                    serviceStart: serviceStart,
-                                                   now: now) {
+                                                   now: now,
+                                                   officialFirst: d.first,
+                                                   officialLast: effLast) {
                 // Beijing full-day table (bj-full.json): real
                 // departure, no 预估 label; 区间车 flagged.
                 var seg = "开往\(d.dir)方向下一班还有约\(full.mins)分钟（\(full.timeText)"
@@ -1071,7 +1091,9 @@ enum SubwayTimetable {
     /// Nil when the bucket has no upcoming departure — the
     /// caller then keeps the grid estimate.
     private static func fullNextDeparture(buckets: [String: [Int]],
-                                          serviceStart: Date, now: Date)
+                                          serviceStart: Date, now: Date,
+                                          officialFirst: String? = nil,
+                                          officialLast: String? = nil)
         -> (timeText: String, mins: Int, isLast: Bool, isShort: Bool)? {
         let cal = Calendar.current
         let wd = cal.component(.weekday, from: serviceStart)   // 1=Sun … 7=Sat
@@ -1084,7 +1106,27 @@ enum SubwayTimetable {
         }
         guard !raw.isEmpty else { return nil }
         func svc(_ m: Int) -> Int { m < 240 ? m + 1440 : m }
-        let deps = raw.map(svc).sorted()
+        func mins(_ s: String?) -> Int? {
+            guard let s else { return nil }
+            let p = s.split(separator: ":").compactMap { Int($0) }
+            return p.count == 2 ? p[0] * 60 + p[1] : nil
+        }
+        var deps = raw.map(svc).sorted()
+        // Truncated/shifted harvest lists (e.g. 人民大学 12号线
+        // weekday ending 19:03 vs official 23:36) must not
+        // answer — same coverage rule as the app; caller keeps
+        // the grid estimate.
+        if let f0 = mins(officialFirst), let l0 = mins(officialLast) {
+            let f = svc(f0)
+            var l = svc(l0)
+            if l < f { l += 1440 }
+            deps = deps.filter { $0 >= f - 90 && $0 <= l + 90 }
+            if deps.isEmpty
+                || (deps.min() ?? Int.max) > f + 60
+                || (deps.max() ?? Int.min) < l - 60 {
+                return nil
+            }
+        }
         let shortSvc = Set(short.map(svc))
         let nowSvc = now.timeIntervalSince(serviceStart) / 60
         guard let dep = deps.first(where: { Double($0) >= nowSvc }) else { return nil }
@@ -1628,6 +1670,7 @@ struct OpenStationIntent: OpenIntent {
     @Parameter(title: "车站")
     var target: StationEntity
     func perform() async throws -> some IntentResult {
+        try SiriGate.check()
         SubwayDeepLink.open(SubwayDeepLink.url(host: "search", query: ["station": target.name]))
         return .result()
     }
@@ -1639,6 +1682,7 @@ struct SearchStationIntent: ShowInAppSearchResultsIntent {
     static var searchScopes: [StringSearchScope] = [.general]
     var criteria: StringSearchCriteria
     func perform() async throws -> some IntentResult {
+        try SiriGate.check()
         let term = criteria.term.trimmingCharacters(in: .whitespacesAndNewlines)
         SubwayDeepLink.open(SubwayDeepLink.url(host: "search", query: ["station": term]))
         return .result()
@@ -1649,7 +1693,7 @@ enum SubwaySpotlightIndex {
     /// Index the current city's stations for Siri/Spotlight
     /// semantic search (iOS 18+; no-op below).
     static func indexCurrentCityStations() {
-        guard #available(iOS 18.0, *) else { return }
+        guard SiriGate.enabled, #available(iOS 18.0, *) else { return }
         Task.detached(priority: .utility) {
             SubwayTimetable.load()
             let cur = SubwayTimetable.currentCity()
@@ -1657,6 +1701,12 @@ enum SubwaySpotlightIndex {
                 .filter { $0.city == cur }
                 .map { SubwayTimetable.stationEntity(city: $0.city, station: $0.station) }
             try? await CSSearchableIndex.default().indexAppEntities(entities)
+        }
+    }
+    static func clear() {
+        guard #available(iOS 18.0, *) else { return }
+        Task.detached(priority: .utility) {
+            try? await CSSearchableIndex.default().deleteAllSearchableItems()
         }
     }
 }
@@ -1671,6 +1721,7 @@ struct OpenSubwayToolsIntent: AppIntent {
     static var openAppWhenRun: Bool = true
 
     func perform() async throws -> some IntentResult {
+        try SiriGate.check()
         SubwayDeepLink.open(SubwayDeepLink.url(host: "open"))
         return .result()
     }
@@ -1738,6 +1789,7 @@ struct FirstTrainIntent: AppIntent {
     }
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
+        try SiriGate.check()
         let text = SubwayTimetable.stationAnswer(station.name, city: station.cityKey, mode: .firstOnly)
         return .result(value: text, dialog: IntentDialog("\(text)"))
     }
@@ -1867,6 +1919,7 @@ struct LastTrainIntent: AppIntent {
     }
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
+        try SiriGate.check()
         let text = SubwayTimetable.stationAnswer(station.name, city: station.cityKey, mode: .lastOnly)
         await SubwayNotify.lastTrainAlerts(station: station.name, city: station.cityKey)
         return .result(value: text, dialog: IntentDialog("\(text)"))
@@ -1904,6 +1957,7 @@ struct LastTrainAlertIntent: AppIntent {
     }
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
+        try SiriGate.check()
         // The picked-line record has served its purpose (station
         // list filtering) — drop it so no later intent inherits
         // the filter.
@@ -1969,6 +2023,7 @@ struct NextTrainArrivalIntent: AppIntent {
     }
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
+        try SiriGate.check()
         // Same picked-line record lifecycle as LastTrainAlertIntent:
         // it filtered the station list; drop it so no later intent
         // inherits the filter.
@@ -2000,6 +2055,7 @@ struct PlanRouteIntent: AppIntent {
     }
 
     func perform() async throws -> some IntentResult {
+        try SiriGate.check()
         // The routing engine lives in the web layer; the deep link
         // lands on the transfer tab with both stations applied and
         // the search already run (handleDeepLink, host "route").
@@ -2056,6 +2112,7 @@ struct PlanViaRouteIntent: AppIntent {
     }
 
     func perform() async throws -> some IntentResult {
+        try SiriGate.check()
         let lang = SubwayTimetable.currentLanguage()
         var collected = vias
         if let via { collected.append(via) }
@@ -2128,6 +2185,7 @@ struct NearestStationIntent: AppIntent {
     static var openAppWhenRun: Bool = false
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
+        try SiriGate.check()
         let text: String
         let status = OneShotLocation.authorizationStatus
         if status == .denied || status == .restricted {
@@ -2153,6 +2211,7 @@ struct TimetableIntent: AppIntent {
     var query: String
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
+        try SiriGate.check()
         let text = SubwayTimetable.lineOrStationAnswer(query)
         return .result(value: text, dialog: IntentDialog("\(text)"))
     }
@@ -2167,6 +2226,7 @@ struct OpenLineMapIntent: AppIntent {
     static var openAppWhenRun: Bool = true
 
     func perform() async throws -> some IntentResult {
+        try SiriGate.check()
         SubwayDeepLink.open(SubwayDeepLink.url(host: "line-map"))
         return .result()
     }

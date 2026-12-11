@@ -65,13 +65,13 @@ SWIFT_SOURCES="app/AppDelegate.swift app/AppIntents.swift app/SearchConditionsVi
 xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.0 -O -parse-as-library -emit-const-values \
   -const-gather-protocols-list Metro_const_extract_protocols.json \
   -module-name Metro -c \
-  -framework UIKit -framework WebKit -framework AppIntents -framework CoreSpotlight -framework UserNotifications -Xlinker -weak_framework -Xlinker ActivityKit \
+  -framework UIKit -framework WebKit -framework AppIntents -framework CoreSpotlight -framework StoreKit -framework UserNotifications -Xlinker -weak_framework -Xlinker ActivityKit \
   app/AppIntents.swift -o build/obj/AppIntents-harvest.o \
   || echo "WARNING: AppIntents const-values harvest failed; continuing without Siri metadata"
 ls -la build/obj/*.swiftconstvalues || echo "WARNING: no .swiftconstvalues produced"
 xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.0 -O -parse-as-library -emit-const-values \
   -module-name Metro \
-  -framework UIKit -framework WebKit -framework AppIntents -framework CoreSpotlight -framework UserNotifications -framework SwiftUI -framework PhotosUI -framework WidgetKit -framework LinkPresentation -Xlinker -weak_framework -Xlinker ActivityKit \
+  -framework UIKit -framework WebKit -framework AppIntents -framework CoreSpotlight -framework StoreKit -framework UserNotifications -framework SwiftUI -framework PhotosUI -framework WidgetKit -framework LinkPresentation -Xlinker -weak_framework -Xlinker ActivityKit \
   $SWIFT_SOURCES -o "build/Payload/Subway Tools.app/Subway Tools"
 # The metadata processor locates the module's const values beside the
 # binary (Xcode leaves them in the products dir during its run); copy

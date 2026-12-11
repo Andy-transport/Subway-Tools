@@ -1091,6 +1091,7 @@ extension TransferEngine {
         var isFirst: Bool = false   // `time` is the first train (beforeFirst, or running on it)
         var isEstimate: Bool = true   // false = real full-table time (Beijing)
         var isShort: Bool = false     // 区间车 (full-table data only)
+        var terminus: String? = nil   // 区间车终点站 (when known)
     }
 
     /// Pick the timetable direction entry for riding `seg` from
@@ -1144,7 +1145,8 @@ extension TransferEngine {
                 return NextTrainEstimate(kind: .running, time: dep.time,
                                          mins: dep.mins, isLast: dep.isLast,
                                          isFirst: dep.isFirst,
-                                         isEstimate: false, isShort: dep.isShort)
+                                         isEstimate: false, isShort: dep.isShort,
+                                         terminus: dep.terminus)
             }
         }
         guard let f = toMin(d.first), let l = toMin(d.last) else { return nil }
@@ -1224,7 +1226,13 @@ extension TransferEngine {
                 s = t(est.isEstimate ? "trip.nextTrain" : "trip.nextTrainReal",
                       ["t": est.time, "n": String(est.mins)])
             }
-            if est.isShort { s += "（\(t("tt.shortRoute"))）" }
+            if est.isShort {
+                if let term = est.terminus, term != "始发空车" {
+                    s += "（\(t("tt.shortRouteTerminus", ["s": stNameStr(term)]))）"
+                } else {
+                    s += "（\(t("tt.shortRoute"))）"
+                }
+            }
             return s
         }
     }

@@ -166,6 +166,39 @@ extension TransferEngine {
         return OpStatus(running: false, label: t("tr.op.over"))
     }
 
+
+    /// Operating status with station/line context: where a
+    /// usable full-day table exists it decides, so the badge
+    /// agrees with the 全天时刻表 / next trains below it.
+    /// The first/last summary can disagree — e.g. 积水潭
+    /// 2号线内环 summary last 22:15 is the full-loop last,
+    /// while the full table still has departures to 22:55,
+    /// which made the badge claim 末班车已过 at 22:19 with
+    /// next trains listed underneath (user 2026-12-11).
+    /// Directions without a usable full table (fullNext nil,
+    /// incl. corrupt tables it rejects) keep the summary rule.
+    func opStatus(station: String, line: String, dir d: TimetableDir,
+                  now: Date = Date()) -> OpStatus {
+        guard let fn = fullNext(station: station, line: line,
+                                dir: d.dir, now: now) else {
+            return opStatus(d, now: now)
+        }
+        switch fn.kind {
+        case .before:
+            return OpStatus(running: false,
+                            label: t("tr.op.notyet", ["t": fn.first]))
+        case .over:
+            return OpStatus(running: false, label: t("tr.op.over"))
+        case .run:
+            let (_, nowSvc) = fullServiceContext(now: now)
+            if Double(fn.lastSvcMin) - nowSvc <= 30 {
+                return OpStatus(running: true, last: true,
+                                label: t("tr.op.last"))
+            }
+            return OpStatus(running: true, label: t("tr.op.running"))
+        }
+    }
+
     // MARK: Next trains (web nextTrains — up to 3 departures)
 
     struct NextTrainsResult {
@@ -259,6 +292,7 @@ extension TransferEngine {
         var last: String = ""
         var mins: Int = 0
         var deps: [Dep] = []
+        var lastSvcMin: Int = 0   // last departure, service-day minutes
     }
 
     func fullTimes(station: String, line: String, dir: String) -> FullDirTimes? {
@@ -315,7 +349,30 @@ extension TransferEngine {
                   now: Date = Date()) -> FullNext? {
         guard let ft = fullTimes(station: station, line: line, dir: dir) else { return nil }
         let (weekend, nowSvc) = fullServiceContext(now: now)
-        let (deps, short, term) = fullDepartures(ft, weekend: weekend)
+        let (allDeps, short, term) = fullDepartures(ft, weekend: weekend)
+        // Harvest sanity check (same rule as anchoredDeps): some
+        // bj-full lists are truncated/shifted — e.g. 人民大学
+        // 12号线往东坝北 weekday ends 19:03 against an official
+        // last of 23:36, which made the route-detail trip card
+        // claim 末班车已过·末班 19:03 at 22:05. A usable full
+        // list must cover the official first/last window;
+        // otherwise return nil so callers fall back to the
+        // first/last headway grid instead of corrupt minutes.
+        var deps = allDeps
+        if let entry = data.timetable[station]?[line]?
+            .first(where: { $0.dir == dir }),
+           let f0 = toMin(entry.first), let l0 = toMin(entry.last) {
+            func svc(_ m: Int) -> Int { m < 240 ? m + 1440 : m }
+            let f = svc(f0)
+            var l = svc(l0)
+            if l < f { l += 1440 }
+            deps = allDeps.filter { $0 >= f - 90 && $0 <= l + 90 }
+            if deps.isEmpty
+                || (deps.min() ?? Int.max) > f + 60
+                || (deps.max() ?? Int.min) < l - 60 {
+                return nil
+            }
+        }
         guard let first = deps.first, let last = deps.last else { return nil }
         func fmt(_ m: Int) -> String {
             let v = ((m % 1440) + 1440) % 1440
@@ -323,10 +380,11 @@ extension TransferEngine {
         }
         if nowSvc < Double(first) {
             return FullNext(kind: .before, first: fmt(first),
-                            mins: Int((Double(first) - nowSvc).rounded(.up)))
+                            mins: Int((Double(first) - nowSvc).rounded(.up)),
+                            lastSvcMin: last)
         }
         if nowSvc > Double(last) {
-            return FullNext(kind: .over, last: fmt(last))
+            return FullNext(kind: .over, last: fmt(last), lastSvcMin: last)
         }
         let upcoming = deps.filter { Double($0) >= nowSvc }.prefix(3).map { m in
             FullNext.Dep(time: fmt(m),
@@ -334,7 +392,7 @@ extension TransferEngine {
                          isLast: m == last, isShort: short.contains(m),
                          terminus: term[m], isFirst: m == first)
         }
-        return FullNext(kind: .run, deps: Array(upcoming))
+        return FullNext(kind: .run, deps: Array(upcoming), lastSvcMin: last)
     }
 
     /// Shanghai Fri/Sat extended last train for one direction

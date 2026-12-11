@@ -3406,9 +3406,13 @@ struct RouteDetailView: View {
         s += " · " + store.t("trd.toward", ["st": e.stNameStr(tr.direction)])
         if current { s += store.t("trd.currentTrain") }
         if let term = tr.terminus, term != tr.direction, term != "始发空车" {
-            s += " · " + store.t("trd.trainTerminus", ["st": e.stNameStr(term)])
+            // 区间车标明区间终点：区间车·终点X (not just 区间车).
+            s += " · " + (tr.isShort
+                ? store.t("tt.shortRouteTerminus", ["s": e.stNameStr(term)])
+                : store.t("trd.trainTerminus", ["st": e.stNameStr(term)]))
+        } else if tr.isShort {
+            s += " · " + store.t("trd.shortTrain")
         }
-        if tr.isShort { s += " · " + store.t("trd.shortTrain") }
         if tr.through { s += " · " + store.t("tr.throughTag") }
         if tr.estimated { s += " · " + store.t("trd.estimated") }
         return s

@@ -4,6 +4,7 @@ import CoreLocation
 import Network // 26E127 fix 7: NWPathMonitor for the cellular-download gate
 import ActivityKit
 import UserNotifications
+import StoreKit
 
 // 26F128 B: a UISwitch whose touches never scroll the web page
 // underneath. The switch floats over the WKWebView; a drag starting
@@ -52,7 +53,15 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // against those titles, and without this call the system
         // keeps whatever list it cached at install time.
         SubwayToolsShortcuts.updateAppShortcutParameters()
-        SubwaySpotlightIndex.indexCurrentCityStations()
+        // China-mainland storefront: Siri disabled outright —
+        // refresh the cached flag AppIntents gate on, then index
+        // stations only when Siri is allowed.
+        Task {
+            let chn = await Storefront.current?.countryCode == "CHN"
+            UserDefaults.standard.set(chn, forKey: "metro-storefront-chn")
+            if chn { SubwaySpotlightIndex.clear() }
+            else { SubwaySpotlightIndex.indexCurrentCityStations() }
+        }
         return true
     }
 
@@ -3108,6 +3117,8 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         NSLayoutConstraint.activate([
             cityPillLeadingConstraint!,
             cityPillFallbackTop!,
+            // City pill matches the right tools pill height (36).
+            cityPill.heightAnchor.constraint(equalToConstant: 36),
             mapExitButton.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 12),
             mapExitFallbackTop!,
             mapExitButton.widthAnchor.constraint(equalToConstant: 36),

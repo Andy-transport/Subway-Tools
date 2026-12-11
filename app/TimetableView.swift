@@ -472,7 +472,12 @@ struct TimetableStationView: View {
                             .padding(.horizontal, 16)
                             .padding(.bottom, 10)
                     }
-                    ForEach(engine.stationLines(station), id: \.key) { ln in
+                    // Unopened / no-data lines at this station
+                    // (e.g. 龙泽西 13号线) are not shown at all.
+                    ForEach(engine.stationLines(station).filter { ln in
+                        (engine.data.timetable[station]?[ln.key] ?? [])
+                            .contains { $0.first != nil || $0.last != nil }
+                    }, id: \.key) { ln in
                         stationLineBlock(line: ln, now: context.date)
                     }
                     reservedSection
@@ -732,7 +737,7 @@ struct TimetableDirRow: View {
 
     @ViewBuilder
     private var opBadge: some View {
-        let s = engine.opStatus(effDir, now: now)
+        let s = engine.opStatus(station: station, line: lineKey, dir: effDir, now: now)
         if !s.label.isEmpty {
             Text(s.label)
                 .font(.caption2.weight(.semibold))

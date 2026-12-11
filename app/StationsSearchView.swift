@@ -349,15 +349,21 @@ struct StationsSearchHomeView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            header
+        // Floating search bar (user 2026-12-11): the glass
+        // pill overlays the top and the list scrolls beneath
+        // it; scroll content carries a matching top inset so
+        // the first row rests clear of the pill.
+        ZStack(alignment: .top) {
             if store.dataReady, let e = store.engine {
                 content(engine: e)
             } else {
-                Spacer()
-                ProgressView()
-                Spacer()
+                VStack {
+                    Spacer()
+                    ProgressView()
+                    Spacer()
+                }
             }
+            header
         }
         .background(pageBackground)
         .navigationBarTitleDisplayMode(.inline)
@@ -424,6 +430,7 @@ struct StationsSearchHomeView: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 8)
             .modifier(NativeGlassSearchFieldBackground())
+            .shadow(color: .black.opacity(0.18), radius: 12, y: 4)
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
@@ -439,7 +446,8 @@ struct StationsSearchHomeView: View {
                     .foregroundColor(.accentColor)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 16)
-                    .padding(.vertical, 6)
+                    .padding(.top, 60)
+                    .padding(.bottom, 6)
             }
             // Root level only: the line-stations and station
             // detail levels are NavigationStack pushes now
@@ -458,6 +466,7 @@ struct StationsSearchHomeView: View {
         let lines = e.ttLineList()
         return ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
+                Color.clear.frame(height: store.pickFor == nil ? 56 : 0)
                 Text(store.t("tt.totalLines", ["n": String(lines.count)]))
                     .font(.footnote)
                     .foregroundColor(.secondary)
@@ -682,7 +691,7 @@ struct StationsSearchHomeView: View {
                 })
     }
 
-    /// Banner （开往X → / To X) at the top of the diagram,
+    /// Banner （开往X / To X, no arrow — user 2026-12-11) at the top of the diagram,
     /// in the menu block above it inside the page
     /// ScrollView. Per the strip-map standard (user
     /// 2026-12-10: 通长上面按图标准改，颜色自动匹配线路色）
@@ -702,9 +711,9 @@ struct StationsSearchHomeView: View {
                 textHex: line.text,
                 large: true
             )
-            .padding(4)
+            .padding(2)
             .background(Color.white)
-            .cornerRadius(4)
+            .cornerRadius(3)
             VStack(alignment: .leading, spacing: 2) {
                 if line.loop {
                     Text(lineDiagramStore.t(lineDiagramStore.reversed ? "ld.outer" : "ld.inner"))
@@ -719,9 +728,6 @@ struct StationsSearchHomeView: View {
                             .foregroundColor(fg)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
-                        Image(systemName: "arrow.right")
-                            .font(.title3.weight(.bold))
-                            .foregroundColor(fg)
                     }
                     if !destLabels.secondary.isEmpty {
                         Text("To \(destLabels.secondary)")
@@ -748,15 +754,15 @@ struct StationsSearchHomeView: View {
         // serving matched stations (dsst -> 东四十条 + 2/3号线）.
         // Endpoint pick mode stays station-only.
         let lines = store.pickFor == nil ? searchLineResults(engine: e, stations: list) : []
-        return VStack(spacing: 0) {
-            Text(store.t("search.found", ["n": String(list.count + lines.count)]))
-                .font(.footnote)
-                .foregroundColor(.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0) {
+        return ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                Color.clear.frame(height: store.pickFor == nil ? 56 : 0)
+                Text(store.t("search.found", ["n": String(list.count + lines.count)]))
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
                     if !list.isEmpty {
                         if !lines.isEmpty { searchSectionHeader(store.t("tt.stationSection")) }
                         ForEach(list, id: \.n) { st in
@@ -776,11 +782,10 @@ struct StationsSearchHomeView: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 24)
                     }
-                }
-                .padding(.bottom, 24)
             }
-            .scrollDismissesKeyboard(.interactively)
+            .padding(.bottom, 24)
         }
+        .scrollDismissesKeyboard(.interactively)
     }
 
     private func searchLineResults(engine e: TransferEngine,
@@ -943,7 +948,12 @@ struct StationsStationDetailView: View {
                             .padding(.horizontal, 16)
                             .padding(.bottom, 10)
                     }
-                    ForEach(engine.stationLines(station), id: \.key) { ln in
+                    // Unopened / no-data lines at this station
+                    // (e.g. 龙泽西 13号线) are not shown at all.
+                    ForEach(engine.stationLines(station).filter { ln in
+                        (engine.data.timetable[station]?[ln.key] ?? [])
+                            .contains { $0.first != nil || $0.last != nil }
+                    }, id: \.key) { ln in
                         stationLineBlock(line: ln, now: context.date)
                     }
                     reservedSection
@@ -1329,7 +1339,7 @@ struct StationsDirRow: View {
 
     @ViewBuilder
     private var opBadge: some View {
-        let s = engine.opStatus(effDir, now: now)
+        let s = engine.opStatus(station: station, line: lineKey, dir: effDir, now: now)
         if !s.label.isEmpty {
             Text(s.label)
                 .font(.caption2.weight(.semibold))
