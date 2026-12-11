@@ -168,7 +168,17 @@ final class NotesStore: ObservableObject {
     }
 
     var cityChains: [NoteChain] {
-        chains.filter { $0.city == city }
+        // Display-only filter (user 2026-12-12), same rule as
+        // the transfer search history: chains naming stations
+        // absent from the current map's data set — e.g.
+        // unopened 建设图 stations after switching to another
+        // map — disappear, and reappear back on the 建设图.
+        // Saved chains are never deleted by a map switch.
+        guard let e = engine else { return [] }
+        return chains.filter {
+            $0.city == city
+                && $0.stations.allSatisfy { e.data.stationByName[$0] != nil }
+        }
     }
 
     /// City chains narrowed by the history search field
@@ -244,7 +254,10 @@ final class NotesStore: ObservableObject {
     }
 
     func deleteSelected() {
-        chains.removeAll { selectedIDs.contains($0.id) }
+        // Only visible chains can be deleted; hidden
+        // unopened-station chains survive a map switch.
+        let visible = Set(cityChains.map { $0.id })
+        chains.removeAll { selectedIDs.contains($0.id) && visible.contains($0.id) }
         persistChains()
         exitSelectMode()
     }

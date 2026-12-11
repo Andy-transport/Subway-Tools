@@ -1208,7 +1208,18 @@ final class TransferStore: ObservableObject {
     }
 
     var historyForCity: [SearchHistoryEntry] {
-        history.filter { $0.city == city }
+        // Display-only filter (user 2026-12-12): entries naming
+        // stations absent from the current map's data set —
+        // e.g. unopened 建设图 stations after switching to
+        // 线路图/配线图/地图 — disappear, and reappear when
+        // switching back to the 建设图. Stored history is
+        // never deleted by a map switch.
+        guard let e = engine else { return [] }
+        return history.filter {
+            $0.city == city
+                && e.data.stationByName[$0.from] != nil
+                && e.data.stationByName[$0.to] != nil
+        }
     }
 
     func runHistory(_ item: SearchHistoryEntry) {
@@ -1237,7 +1248,11 @@ final class TransferStore: ObservableObject {
     }
 
     func clearSearchHistory() {
-        history = history.filter { $0.city != city }
+        // Clear only the entries visible on the current map;
+        // hidden unopened-station entries survive until the
+        // 建设图 shows them again.
+        let visible = Set(historyForCity)
+        history = history.filter { !visible.contains($0) }
         TransferHistory.save(history)
     }
 

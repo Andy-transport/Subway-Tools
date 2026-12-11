@@ -112,6 +112,8 @@ protocol SettingsBridge: AnyObject {
     func settingsPresentShortcut(_ id: String)
     func settingsRequestLocationPermission()
     func settingsClearCache()
+    /// 建设图检索 toggled: shell drops 建设地图 overlay at once.
+    func settingsPlanSearchChanged(_ on: Bool)
     func settingsOpenExternal(_ url: URL, fallback: URL?)
 }
 
@@ -577,6 +579,7 @@ final class SettingsStore: ObservableObject {
         if !on && bjMapType == "plan" {
             setBjMapType("track")
         }
+        bridge?.settingsPlanSearchChanged(on)
     }
 
     func refreshStorefront() {

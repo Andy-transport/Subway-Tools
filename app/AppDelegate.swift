@@ -374,6 +374,10 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
     var realMapActive = false
     // 地图 mode of the map tab, persisted across launches.
     var mapGeoMode = UserDefaults.standard.bool(forKey: "metro-map-geo")
+    // 建设地图 sub-mode of 地图 (2026-12-12, user): MapKit
+    // basemap + 22号线/京雄快线 overlay, Beijing only, entry
+    // hidden while the 建设图检索 switch is off.
+    var mapPlanGeoMode = UserDefaults.standard.bool(forKey: "metro-map-plangeo")
     var tabBar: UITabBar!
     // System containers (26A18): the embedded UITabBarController
     // and the map tab's container (holds the WKWebView + the
@@ -1162,6 +1166,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         "map.type.line": ["线路图", "線路圖", "Line Map"],
         "map.type.track": ["配线图", "配線圖", "Track Layout"],
         "map.type.plan": ["建设图", "建設圖", "Construction Map"],
+        "map.type.planmap": ["建设地图", "建設地圖", "Construction Map (Geo)"],
         "map.type.geo": ["地图", "地圖", "Map"],
         "tab.timetable": ["时刻表", "時刻表", "Timetable"],
         "tab.more": ["设置", "設定", "Settings"],
@@ -1537,7 +1542,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         let _initDarkAt = UserDefaults.standard.string(forKey: "metro-theme-dark-at") ?? "19:00"
         let _initLangPref = UserDefaults.standard.bool(forKey: "metro-lang-explicit") ? (UserDefaults.standard.string(forKey: "metro-lang") ?? "system") : "system"
         let _initDark = splashDarkResolved()
-        let _langScript = WKUserScript(source: "window._metroSystemLang = '\(Self.systemLang())'; window._metroIsPad = \(_isPadStr); window._metroInitCity = '\(_initCity)'; window._metroInitTheme = '\(_initTheme)'; window._metroInitLightAt = '\(_initLightAt)'; window._metroInitDarkAt = '\(_initDarkAt)'; window._metroInitLangPref = '\(_initLangPref)'; window._metroInitDark = \(_initDark); window._metroIsCellular = false; window._metroMapGeoMode = \(mapGeoMode);", injectionTime: .atDocumentStart, forMainFrameOnly: true)
+        let _langScript = WKUserScript(source: "window._metroSystemLang = '\(Self.systemLang())'; window._metroIsPad = \(_isPadStr); window._metroInitCity = '\(_initCity)'; window._metroInitTheme = '\(_initTheme)'; window._metroInitLightAt = '\(_initLightAt)'; window._metroInitDarkAt = '\(_initDarkAt)'; window._metroInitLangPref = '\(_initLangPref)'; window._metroInitDark = \(_initDark); window._metroIsCellular = false; window._metroMapGeoMode = \(mapGeoMode); window._metroMapPlanGeoMode = \(mapPlanGeoMode);", injectionTime: .atDocumentStart, forMainFrameOnly: true)
         config.userContentController.addUserScript(_langScript)
         webView = WKWebView(frame: view.bounds, configuration: config)
         webView.navigationDelegate = self
@@ -3532,7 +3537,10 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
     }
 
     func currentMapType() -> String {
-        if mapGeoMode { return "geo" }
+        if mapGeoMode {
+            return (mapPlanGeoMode && currentCity == "bj" && planSearchOn)
+                ? "planmap" : "geo"
+        }
         if currentCity != "bj" { return "line" }
         if let t = settingsStore?.bjMapType {
             if t == "plan" && !planSearchOn { return "track" }
@@ -3548,24 +3556,35 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
     // it; switching back to 线路图/配线图 may auto-download.
     func syncMapGeoModeToWeb() {
         guard webView != nil else { return }
-        webView.evaluateJavaScript("window.__setMapGeoMode ? window.__setMapGeoMode(\(mapGeoMode)) : (window._metroMapGeoMode = \(mapGeoMode));", completionHandler: nil)
+        webView.evaluateJavaScript("window.__setMapGeoMode ? window.__setMapGeoMode(\(mapGeoMode), \(mapPlanGeoMode)) : (window._metroMapGeoMode = \(mapGeoMode), window._metroMapPlanGeoMode = \(mapPlanGeoMode));", completionHandler: nil)
     }
 
     func pickMapType(_ type: String) {
-        if type == "geo" {
+        if type == "geo" || type == "planmap" {
             // 地图 = the native MapKit map as a view mode of
             // this tab (station card + set from/to unchanged).
+            // 建设地图 = same basemap with the construction
+            // lines overlaid; Beijing + switch on only, a
+            // stale menu action falls back to plain 地图.
             mapGeoMode = true
+            mapPlanGeoMode = type == "planmap" && currentCity == "bj" && planSearchOn
             UserDefaults.standard.set(true, forKey: "metro-map-geo")
+            UserDefaults.standard.set(mapPlanGeoMode, forKey: "metro-map-plangeo")
             syncMapGeoModeToWeb()
-            presentNativeRealMap()
+            if realMapActive {
+                realMapStore?.syncFromShell()
+            } else {
+                presentNativeRealMap()
+            }
             cityPill.menu = cityMenu()
             return
         }
         // 线路图 / 配线图: back to the web map.
         if mapGeoMode {
             mapGeoMode = false
+            mapPlanGeoMode = false
             UserDefaults.standard.set(false, forKey: "metro-map-geo")
+            UserDefaults.standard.set(false, forKey: "metro-map-plangeo")
             syncMapGeoModeToWeb()
             dismissNativeRealMap()
         }
@@ -3633,6 +3652,15 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
                     self?.pickMapType("plan")
                 }
                 actions.append(plan)
+                // 建设地图 (2026-12-12, user): MapKit basemap
+                // with 22号线/京雄快线 overlaid. Same switch
+                // gate as the 建设图 entry.
+                let planmap = UIAction(title: L("map.type.planmap"),
+                                       image: UIImage(systemName: "map.fill"),
+                                       state: type == "planmap" ? .on : .off) { [weak self] _ in
+                    self?.pickMapType("planmap")
+                }
+                actions.append(planmap)
             }
         }
         let geo = UIAction(title: L("map.type.geo"),
@@ -8611,7 +8639,9 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
             // 地图 (MapKit) view mode steps aside for it.
             if mapGeoMode {
                 mapGeoMode = false
+                mapPlanGeoMode = false
                 UserDefaults.standard.set(false, forKey: "metro-map-geo")
+                UserDefaults.standard.set(false, forKey: "metro-map-plangeo")
                 syncMapGeoModeToWeb()
                 if realMapActive { dismissNativeRealMap() }
                 cityPill.menu = cityMenu()

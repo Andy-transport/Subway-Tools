@@ -32,11 +32,53 @@ enum BjPlanData {
     static func isActive(city: String) -> Bool {
         guard city == "bj" else { return false }
         let d = UserDefaults.standard
-        guard d.string(forKey: "metro-bj-maptype") == "plan" else { return false }
-        if d.bool(forKey: "metro-map-geo") { return false }
         if let v = d.object(forKey: "metro-plan-search") as? Bool, !v { return false }
-        return true
+        // 建设地图 (2026-12-12, user): MapKit basemap with the
+        // construction lines overlaid — plan search/notes stay
+        // live there too; the plain 地图 mode hides them.
+        if d.bool(forKey: "metro-map-geo") {
+            return d.bool(forKey: "metro-map-plangeo")
+        }
+        return d.string(forKey: "metro-bj-maptype") == "plan"
     }
+
+    /// WGS-84 coordinates for the 22号线 / 京雄快线 stations
+    /// that have no operating lat/lng yet, for the 建设地图
+    /// overlay on the MapKit （高德） basemap. Sourced from
+    /// Wikidata/Wikipedia station coordinates (2026-12-12);
+    /// 神威大街/潮白大街/高楼/齐心庄/昝岗 have no published
+    /// coordinate and are interpolated along the line between
+    /// their located neighbours — approximate, map display
+    /// only. Operating interchange stations （管庄/北运河东/
+    /// 大兴机场） keep their bundled coordinates; 运河商务区
+    /// takes 通州北关's.
+    static let geoCoords: [String: (Double, Double)] = [
+        "红庙": (39.9145709, 116.4720611),
+        "慈云寺": (39.91426, 116.48381),
+        "甘露园": (39.91569, 116.51524),
+        "定福庄": (39.91491, 116.55805),
+        "永顺": (39.91201, 116.6357),
+        "芙蓉西路": (39.910322, 116.679352),
+        "潞源": (39.9089444, 116.7154694),
+        "潞源东": (39.9093028, 116.7325083),
+        "燕郊": (39.9410278, 116.8257222),
+        "神威大街": (39.96377, 116.86034),
+        "潮白大街": (39.98651, 116.89496),
+        "高楼": (40.00925, 116.92958),
+        "齐心庄": (40.03199, 116.9642),
+        "马坊物流港": (40.05157, 116.99401),
+        "马昌营": (40.1422, 117.0171),
+        "国农港": (40.148851, 117.062241),
+        "平谷": (40.14861, 117.08909),
+        "永清临空": (39.3344583, 116.4603836),
+        "霸州开发区": (39.172191, 116.335114),
+        "昝岗": (39.14361, 116.2915),
+        "雄安": (39.054723, 116.155846),
+        "雄州": (39.0114194, 116.0937278),
+        "大学": (39.014332, 115.993426),
+        "金融岛": (39.0104806, 115.9561483),
+        "雄安城际": (39.0101881, 115.9356489),
+    ]
 
     /// 京雄快线 interval fares (user-supplied matrix,
     /// 2026-12-10; also written into fare-info). Station
@@ -122,6 +164,100 @@ enum BjPlanData {
         d.bjVtExits = base.bjVtExits
         d.bjThroughFS9 = base.bjThroughFS9
         d.bjRestroom = base.bjRestroom
+        // Construction-map naming (user 2026-12-12): in plan
+        // mode 通州北关 is gone, replaced by 运河商务区 /
+        // Canal Business District everywhere (transfer, search,
+        // notes, 通长, station detail) — the drawing's name and
+        // translation. Normal mode keeps 通州北关 / Tongzhou
+        // Beiguan. Rename in this copy only; the shared cached
+        // operating data is never mutated. The old name stays
+        // as a search-only alias. Renaming before the plan
+        // stations/insertions below also dedupes: 运河商务区 is
+        // already on 6号线, so its `ins` insertion is skipped
+        // instead of listing both names as two stations.
+        let oldName = "通州北关"
+        let newName = "运河商务区"
+        func renamed(_ s: String) -> String { s == oldName ? newName : s }
+        d.stations = d.stations.map { st in
+            guard st.n == oldName else { return st }
+            var s = st
+            s.n = newName
+            s.py = "yunheshangwuqu"
+            s.ini = "yhswq"
+            s.en = "Canal Business District"
+            s.aliases = [TransferStationAlias(
+                n: oldName, py: "tongzhoubeiguan",
+                ini: "tzbg", en: "Tongzhou Beiguan")]
+            return s
+        }
+        d.stationByName = Dictionary(
+            uniqueKeysWithValues: d.stations.map { ($0.n, $0) })
+        for (key, var line) in d.lines {
+            line.stations = line.stations.map(renamed)
+            d.lines[key] = line
+        }
+        d.edges = d.edges.map { (renamed($0.0), renamed($0.1), $0.2) }
+        d.transfers = Dictionary(uniqueKeysWithValues: d.transfers.map {
+            (renamed($0.key), {
+                var info = $0.value
+                info.other = info.other.map(renamed)
+                info.pairs = info.pairs?.map { $0.map(renamed) }
+                return info
+            }())
+        })
+        d.transferOrder = d.transferOrder.map(renamed)
+        d.timetable = Dictionary(uniqueKeysWithValues: d.timetable.map {
+            (renamed($0.key), $0.value.mapValues { dirs in
+                dirs.map { dir in
+                    var t = dir
+                    t.dir = renamed(t.dir)
+                    t.shortDir = t.shortDir.map(renamed)
+                    return t
+                }
+            })
+        })
+        d.fullTimetable = Dictionary(
+            uniqueKeysWithValues: d.fullTimetable.map {
+                (renamed($0.key), $0.value.mapValues { dirs in
+                    Dictionary(uniqueKeysWithValues: dirs.map {
+                        (renamed($0.key), {
+                            var f = $0.value
+                            f.terminusWeekday = f.terminusWeekday
+                                .mapValues(renamed)
+                            f.terminusWeekend = f.terminusWeekend
+                                .mapValues(renamed)
+                            f.legend = f.legend.map {
+                                (color: $0.color,
+                                 terminus: renamed($0.terminus))
+                            }
+                            return f
+                        }())
+                    })
+                })
+            })
+        d.bjTransferDist = d.bjTransferDist.map { table in
+            Dictionary(uniqueKeysWithValues: table.map {
+                (renamed($0.key), Dictionary(
+                    uniqueKeysWithValues: $0.value.map {
+                        (renamed($0.key), $0.value)
+                    }))
+            })
+        }
+        d.bjDistances = d.bjDistances.map { table in
+            table.mapValues { pairs in
+                Dictionary(uniqueKeysWithValues: pairs.map {
+                    ($0.key.split(separator: "|")
+                        .map { renamed(String($0)) }
+                        .joined(separator: "|"), $0.value)
+                })
+            }
+        }
+        d.bjVtExits = d.bjVtExits.map { e in
+            var v = e
+            v.fromStation = renamed(v.fromStation)
+            v.toStation = renamed(v.toStation)
+            return v
+        }
         for st in planStations() where d.stationByName[st.n] == nil {
             d.stations.append(st)
             d.stationByName[st.n] = st
@@ -200,10 +336,8 @@ enum BjPlanData {
                 }
             }
         }
-        // 运河商务区 is 通州北关's underlying name in normal
-        // mode; on the construction map it is the 6/22号线
-        // station name, so plan mode needs it as a station.
-        // (Already added above from stations-plan.json.)
+        // 运河商务区 (renamed from 通州北关 above) is the
+        // 6/22号线 station on the construction map.
         // Insert plan stations into the operating lines the
         // drawing puts them on （红庙→14号线， 运河商务区→6号线，
         // 陶然桥→14号线， 八角游乐园→1号线， …) so badges and

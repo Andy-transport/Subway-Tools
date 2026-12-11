@@ -146,6 +146,12 @@ final class RealMapStore: ObservableObject {
     private var loadGeneration = 0
 
     @Published var city: String = "bj"
+    /// 建设地图 overlay (2026-12-12, user): Beijing + the
+    /// 建设图检索 switch on + 建设地图 picked — the MapKit
+    /// （高德） basemap also draws 22号线/京雄快线 (dashed) and
+    /// their stations. Plain 地图 never shows them.
+    @Published var planOverlay = false
+    private var loadedPlanOverlay = false
     /// Tapped station (card open); nil = no card.
     @Published var selected: String?
     /// Route marked on the line-map page, mirrored here so
@@ -207,7 +213,10 @@ final class RealMapStore: ObservableObject {
         guard let bridge = bridge else { return }
         syncRoute()
         let c = bridge.realMapCurrentCity
-        if c != city || engine == nil {
+        let d = UserDefaults.standard
+        planOverlay = c == "bj" && d.bool(forKey: "metro-map-plangeo")
+            && ((d.object(forKey: "metro-plan-search") as? Bool) ?? true)
+        if c != city || engine == nil || planOverlay != loadedPlanOverlay {
             city = c
             selected = nil
             loadCity(c)
@@ -233,7 +242,33 @@ final class RealMapStore: ObservableObject {
             guard let self = self, gen == self.loadGeneration else { return }
             if let data = data {
                 let lang = self.bridge?.realMapSettingsStore?.effectiveLanguage ?? .zhHans
-                self.engine = TransferEngine(data: data, lang: lang)
+                self.loadedPlanOverlay = self.planOverlay
+                if self.planOverlay {
+                    // Augmented copy carries 22号线/京雄快线;
+                    // give their stations real coordinates so
+                    // the lines/pins plot on the basemap.
+                    let aug = BjPlanData.augmented(data)
+                    for (name, coord) in BjPlanData.geoCoords {
+                        if var st = aug.stationByName[name] {
+                            st.lat = coord.0; st.lng = coord.1
+                            aug.stationByName[name] = st
+                            if let i = aug.stations.firstIndex(where: { $0.n == name }) {
+                                aug.stations[i] = st
+                            }
+                        }
+                    }
+                    if var st = aug.stationByName["运河商务区"],
+                       let op = data.stationByName["通州北关"] {
+                        st.lat = op.lat; st.lng = op.lng
+                        aug.stationByName["运河商务区"] = st
+                        if let i = aug.stations.firstIndex(where: { $0.n == "运河商务区" }) {
+                            aug.stations[i] = st
+                        }
+                    }
+                    self.engine = TransferEngine(data: aug, lang: lang)
+                } else {
+                    self.engine = TransferEngine(data: data, lang: lang)
+                }
                 self.dataReady = true
                 self.dataVersion += 1
             } else {
@@ -248,6 +283,8 @@ final class RealMapStore: ObservableObject {
         var id: String
         var colorHex: String
         var coords: [CLLocationCoordinate2D]
+        /// Construction line （建设地图）: drawn dashed.
+        var plan: Bool = false
     }
 
     struct StationPin: Identifiable {
@@ -280,7 +317,8 @@ final class RealMapStore: ObservableObject {
                 coords.append(first)
             }
             if coords.count >= 2 {
-                out.append(LinePath(id: k, colorHex: l.color, coords: coords))
+                out.append(LinePath(id: k, colorHex: l.color, coords: coords,
+                                    plan: k == "22" || k == "JX"))
             }
         }
         return out
@@ -550,7 +588,10 @@ struct RealMap17View: View {
         Map(position: $position, interactionModes: .all) {
             ForEach(store.linePaths()) { path in
                 MapPolyline(coordinates: path.coords)
-                    .stroke(transferColor(fromHex: path.colorHex), lineWidth: 3)
+                    .stroke(transferColor(fromHex: path.colorHex),
+                            style: StrokeStyle(lineWidth: 3, lineCap: .round,
+                                               lineJoin: .round,
+                                               dash: path.plan ? [7, 5] : []))
             }
             // Route trace (same route the line-map page
             // marks): per-segment polylines in segment
@@ -701,6 +742,7 @@ struct RealMap16View: UIViewRepresentable {
             for path in store.linePaths() {
                 let line = RealMapPolyline(coordinates: path.coords, count: path.coords.count)
                 line.colorHex = path.colorHex
+                line.dashed = path.plan
                 map.addOverlay(line)
             }
             // Route trace over the network lines: halo first

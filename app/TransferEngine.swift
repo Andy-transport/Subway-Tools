@@ -348,9 +348,10 @@ final class TransferEngine {
     }
 
     func stSub(_ st: TransferStation) -> String {
-        let base = st.en.isEmpty ? st.py : st.en
-        let aliasEn = st.aliases.map { $0.en }.filter { !$0.isEmpty }
-        return aliasEn.isEmpty ? base : ([base] + aliasEn).joined(separator: " · ")
+        // Alias English is search-only, never a subtitle
+        // (通州北关 shows Tongzhou Beiguan only; construction
+        // map keeps 运河商务区 / Canal Business District).
+        st.en.isEmpty ? st.py : st.en
     }
 
     // MARK: Time helpers

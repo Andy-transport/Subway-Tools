@@ -288,6 +288,16 @@ extension MapViewController: SettingsBridge {
     var settingsCurrentCity: String { currentCity }
 
     func settingsPickCity(_ key: String) { pickCity(key) }
+
+    func settingsPlanSearchChanged(_ on: Bool) {
+        if !on && mapPlanGeoMode {
+            mapPlanGeoMode = false
+            UserDefaults.standard.set(false, forKey: "metro-map-plangeo")
+            syncMapGeoModeToWeb()
+            realMapStore?.syncFromShell()
+        }
+        if cityPill != nil { cityPill.menu = cityMenu() }
+    }
     func settingsCitySwitched() { dismissNativeSettings() }
 
     var settingsThemePref: String {
