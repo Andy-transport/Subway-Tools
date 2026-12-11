@@ -301,6 +301,25 @@ final class RealMapStore: ObservableObject {
         var colorHexes: [String] = []
     }
 
+    /// Bend points for segments whose real alignment turns
+    /// between stations — a straight station-to-station chord
+    /// cuts the corner (user 2026-12-12: 6号线拐弯拐的不对).
+    /// Beijing Line 6 南锣鼓巷→东四 runs southeast past
+    /// 中国美术馆, then turns east along 东四西大街 into
+    /// 东四 (as on the Apple/高德 basemap); the chord drew a
+    /// single diagonal through 隆福寺. The bend reuses
+    /// 中国美术馆's bundled station coordinate — display
+    /// only, no station position is moved and no coordinate
+    /// is invented. Keyed city|line|from|to, both directions.
+    private func bendCoords(line: String, from: String, to: String)
+        -> [CLLocationCoordinate2D] {
+        guard city == "bj", line == "6",
+              Set([from, to]) == ["南锣鼓巷", "东四"],
+              let st = engine?.data.stationByName["中国美术馆"],
+              let la = st.lat, let lo = st.lng else { return [] }
+        return [realMapDisplayCoord(lat: la, lng: lo)]
+    }
+
     /// One polyline per line, stations in line order (loop lines
     /// close back to the first station). Stations without lat/lng
     /// are skipped (the segment just bridges them).
@@ -310,9 +329,14 @@ final class RealMapStore: ObservableObject {
         for k in e.data.lineOrder {
             guard let l = e.data.lines[k] else { continue }
             var coords: [CLLocationCoordinate2D] = []
+            var prevName: String?
             for name in l.stations {
                 if let st = e.data.stationByName[name], let la = st.lat, let lo = st.lng {
+                    if let prev = prevName {
+                        coords.append(contentsOf: bendCoords(line: k, from: prev, to: name))
+                    }
                     coords.append(realMapDisplayCoord(lat: la, lng: lo))
+                    prevName = name
                 }
             }
             if l.loop, let first = coords.first, coords.count > 2 {
@@ -399,11 +423,16 @@ final class RealMapStore: ObservableObject {
         var idx = 0
         for (si, seg) in r.segments.enumerated() {
             var coords: [CLLocationCoordinate2D] = []
+            var prevName: String?
             var j = idx
             while j < r.stations.count {
                 let name = r.stations[j]
                 if let st = e.data.stationByName[name], let la = st.lat, let lo = st.lng {
+                    if let prev = prevName {
+                        coords.append(contentsOf: bendCoords(line: seg.line, from: prev, to: name))
+                    }
                     coords.append(realMapDisplayCoord(lat: la, lng: lo))
+                    prevName = name
                 }
                 if name == seg.to { j += 1; break }
                 j += 1
