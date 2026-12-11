@@ -523,15 +523,14 @@ struct StationsSearchHomeView: View {
         let diagramLine = lineDiagramStore.dataReady
             ? lineDiagramStore.lines.first(where: { $0.key == lineKey })
             : nil
-        // Whole-page scroll (user 2026-12-08: 下面通长整体
-        // 往上面滑 + 上面的菜单栏也一起划上去，整页滚动 +
-        // 能显示整体通长）: ONE ScrollView owns the menu
-        // block (back/title, search, line info, 列表/通长，
-        // direction, banner) AND the fully-expanded list /
-        // diagram below it — no inner scroll window and no
-        // collapsing-header trick, so swiping up slides the
-        // whole page and the entire diagram scrolls through.
-        return ScrollView {
+        // Whole-page scroll (user 2026-12-08): ONE ScrollView
+        // owns the menu block (back/title, line info, 列表/
+        // 通长， direction, banner) AND the fully-expanded
+        // list / diagram below it. The search pill floats
+        // over it (user 2026-12-12), pinned below the
+        // back/title row while content scrolls beneath.
+        return ZStack(alignment: .top) {
+        ScrollView {
           VStack(spacing: 0) {
             // Menu header: back/title, search, badge row,
             // 列表/通长 + direction pickers and the navy
@@ -567,45 +566,7 @@ struct StationsSearchHomeView: View {
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
                 .padding(.bottom, 2)
-                // Line-page station search (user 2026-12-06):
-                // same glass field as the home search pill;
-                // filters this line's stations by name /
-                // pinyin / English. Shown in both modes — in
-                // diagram mode the filtered list replaces
-                // the diagram while searching (the diagram
-                // itself is not redrawn filtered). Moved to
-                // the very top of the header, right under
-                // the back/title row (user 2026-12-06:
-                // 搜索框放到最上面 — below the banner it sat
-                // directly above the ring diagram and
-                // crowded its top arc labels); it is inside
-                // the page ScrollView, so it slides up with
-                // the rest of the menu on scroll.
-                HStack(spacing: 6) {
-                    Image(systemName: "magnifyingglass")
-                        .foregroundColor(.secondary)
-                    TextField(store.t("search.ph"), text: $lineQuery)
-                        .autocorrectionDisabled()
-                        .textInputAutocapitalization(.never)
-                        .submitLabel(.search)
-                        .focused($lineSearchFocused)
-                        .onSubmit { lineSearchFocused = false }
-                    if !lineQuery.isEmpty {
-                        Button {
-                            lineQuery = ""
-                        } label: {
-                            Image(systemName: "xmark.circle.fill")
-                                .foregroundColor(.secondary)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 8)
-                .modifier(NativeGlassSearchFieldBackground())
-                .padding(.horizontal, 16)
-                .padding(.top, 6)
-                .padding(.bottom, 2)
+                Color.clear.frame(height: 46)
                 HStack(spacing: 8) {
                     if let info = info {
                         LineBadgeView(parts: e.badgeParts(lineKey: info.key, lineName: info.name),
@@ -671,6 +632,48 @@ struct StationsSearchHomeView: View {
                     .padding(.bottom, 24)
             }
           }
+        }
+                // Line-page station search (user 2026-12-06):
+                // same glass field as the home search pill;
+                // filters this line's stations by name /
+                // pinyin / English. Shown in both modes — in
+                // diagram mode the filtered list replaces
+                // the diagram while searching (the diagram
+                // itself is not redrawn filtered). Moved to
+                // the very top of the header, right under
+                // the back/title row (user 2026-12-06:
+                // 搜索框放到最上面 — below the banner it sat
+                // directly above the ring diagram and
+                // crowded its top arc labels). Floating
+                // (user 2026-12-12): the pill overlays the
+                // page below the back/title row and stays
+                // put while the menu/diagram scroll beneath
+                // it; scroll content reserves its height.
+                HStack(spacing: 6) {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundColor(.secondary)
+                    TextField(store.t("search.ph"), text: $lineQuery)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
+                        .submitLabel(.search)
+                        .focused($lineSearchFocused)
+                        .onSubmit { lineSearchFocused = false }
+                    if !lineQuery.isEmpty {
+                        Button {
+                            lineQuery = ""
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundColor(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .modifier(NativeGlassSearchFieldBackground())
+                .shadow(color: .black.opacity(0.18), radius: 12, y: 4)
+                .padding(.horizontal, 16)
+                .padding(.top, 54)
         }
         .scrollDismissesKeyboard(.interactively)
         .background(pageBackground)
