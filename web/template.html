@@ -1251,10 +1251,6 @@
 		#stationPanel .sp-list { padding-top: 64px; }
 		#stationPanel .sp-pick { margin-top: 64px; }
 		#stationPanel .sp-pick ~ .sp-list { padding-top: 8px; }
-		/* Line-detail search pill floats over the scrolling
-		   timetable content (user 2026-12-12), same glass
-		   shadow as the station panel pill. */
-		#timetablePanel .sp-search { box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18); }
 		.sp-search {
 			backdrop-filter: blur(18px) saturate(1.6);
 			-webkit-backdrop-filter: blur(18px) saturate(1.6);
@@ -3577,7 +3573,7 @@ var I18N = {
   'map.verInfo': ['{c}地铁线网图 , {d} , {l}条线 {s}站', '{c}地鐵線網圖 , {d} , {l}條線 {s}站', '{c} Metro network map, {d}, {l} lines, {s} stations'],
   'map.type.track': ['配线图', '配線圖', 'Track Layout'],
   'map.type.line': ['线路图', '線路圖', 'Line Map'],
-  'map.type.plan': ['建设图', '建設圖', 'Construction Map'],
+  'map.type.plan': ['建设图', '建設圖', 'Construction Map'], 'map.type.planmap': ['建设地图', '建設地圖', 'Construction Map (Geo)'],
   'map.type.geo': ['地图', '地圖', 'Map'],
   'map.downloadTitle': ['线路图下载', '線路圖下載', 'Line maps'],
   'map.downloadAll': ['下载全部线路图', '下載全部線路圖', 'Download all line maps'],
@@ -5699,9 +5695,7 @@ function titlePy(py) {
 						// label (st.en) when present; pinyin fallback otherwise.
 						// Alias English rides along; st.n never changes.
 						if (!st) return '';
-						var base = st.en || st.py || '';
-						var extra = (st.aliases || []).map(function(a) { return a.en || ''; }).filter(function(x) { return !!x; });
-						return extra.length ? [base].concat(extra).join(' · ') : base;
+						return st.en || st.py || '';
 					},
 					stNameStr(name) {
 						if (this.lang === 'zh-Hant') return toHant(name);
@@ -6178,12 +6172,22 @@ function titlePy(py) {
 					if (this._bjPlanRoutes) return this._bjPlanRoutes;
 					var base = window.METRO_ROUTES || { lines: {}, edges: [] };
 					var lines = {};
-					for (var k in base.lines) lines[k] = base.lines[k];
+					// Construction-map naming (user 2026-12-12):
+					// plan mode has no 通州北关 — it is 运河商务区
+					// (Canal Business District, as drawn) on
+					// 6/22号线. Clone + rename here so the
+					// operating data keeps 通州北关; the ins
+					// insertion below then dedupes itself.
+					var planRename = function(n) { return n === '通州北关' ? '运河商务区' : n; };
+					for (var k in base.lines) {
+						var bl = base.lines[k];
+						lines[k] = { name: bl.name, color: bl.color, stations: bl.stations.map(planRename), loop: bl.loop };
+					}
 					var l22 = ['红庙','慈云寺','甘露园','定福庄','管庄','永顺','运河商务区','芙蓉西路','北运河东','潞源','潞源东','燕郊','神威大街','潮白大街','高楼','齐心庄','马坊物流港','马昌营','国农港','平谷'];
 					var jx = ['大兴机场','永清临空','霸州开发区','昝岗','雄安','雄州','大学','金融岛','雄安城际'];
 					lines['22'] = { name: '22号线', color: 'F5C1CA', stations: l22 };
 					lines['JX'] = { name: '京雄快线', color: '004A9F', stations: jx };
-					var edges = (base.edges || []).slice();
+					var edges = (base.edges || []).map(function(e) { return [planRename(e[0]), planRename(e[1]), e[2]]; });
 					for (var i = 0; i + 1 < l22.length; i++) edges.push([l22[i], l22[i + 1], '22']);
 					for (var j = 0; j + 1 < jx.length; j++) edges.push([jx[j], jx[j + 1], 'JX']);
 					// Insert plan stations into the operating lines the
@@ -6214,7 +6218,7 @@ function titlePy(py) {
 					this._bjPlanRoutes = { lines: lines, edges: edges };
 					return this._bjPlanRoutes;
 				},
-				planSearchActive() { return this.city === 'bj' && this.bjMapType === 'plan' && this.planSearchOn && !window._metroMapGeoMode; },
+				planSearchActive() { return this.city === 'bj' && this.planSearchOn && ((this.bjMapType === 'plan' && !window._metroMapGeoMode) || (window._metroMapGeoMode && window._metroMapPlanGeoMode)); },
 				setPlanSearch(v) {
 					this.planSearchOn = !!v;
 					try { window.localStorage.setItem('metro-plan-search', this.planSearchOn ? '1' : '0'); } catch (e) {}
@@ -6239,9 +6243,12 @@ function titlePy(py) {
 				// 建设图检索 on = construction-map data set.
 				// Endpoints/routes that no longer exist are cleared;
 				// operating endpoints are preserved (native mirror).
-				setMapGeoMode(v) {
+				setMapGeoMode(v, planGeo) {
 					window._metroMapGeoMode = !!v;
-					if (this.city !== 'bj' || this.bjMapType !== 'plan') return;
+					window._metroMapPlanGeoMode = !!planGeo;
+					if (this.city !== 'bj') return;
+					if (this.bjMapType !== 'plan' && !planGeo && !this._wasPlanGeo) return;
+					this._wasPlanGeo = !!planGeo;
 					if (this.planSearchActive() && this.bjPlanStations.length) {
 						this.stations = this.bjPlanStations;
 						this.routes = this.bjPlanRoutes();
@@ -12633,8 +12640,10 @@ function titlePy(py) {
 						this.doSearch();
 					},
 					clearSearchHistory() {
-						var c = this.city;
-						this.searchHistory = (this.searchHistory || []).filter(function (h) { return h.city !== c; });
+						// Clear only entries visible on the current map;
+						// hidden unopened-station entries are kept.
+						var visible = this.historyForCity;
+						this.searchHistory = (this.searchHistory || []).filter(function (h) { return visible.indexOf(h) < 0; });
 						try { window.localStorage.setItem('metro-search-history', JSON.stringify(this.searchHistory)); } catch (e) {}
 					},
 					deleteHistoryItem(h) {
@@ -14786,7 +14795,11 @@ function titlePy(py) {
 					// 26E127 fix 11: walking-person icon for the native depart-time button — dark figure in light mode, light figure in dark mode (never a fixed grey).
 					departIconThemed() { return this.darkNow ? this.departIconDark : this.departIcon; },
 					pinIconThemed() { return this.darkNow ? this.pinIcon : this.pinIconInk; },
-					historyForCity() { var c = this.city; return (this.searchHistory || []).filter(function (h) { return h.city === c; }); },
+					// Display-only filter (user 2026-12-12): entries naming
+					// stations absent from the current map's data set (e.g.
+					// unopened 建设图 stations on other maps) disappear and
+					// reappear back on the 建设图; stored history is kept.
+					historyForCity() { var c = this.city; var names = {}; (this.stations || []).forEach(function (s) { names[s.n] = 1; }); return (this.searchHistory || []).filter(function (h) { return h.city === c && names[h.from] && names[h.to]; }); },
 					// 26H04: show the not-downloaded prompt on the map
 					// tab when the current city has no map (deleted /
 					// never downloaded), the launch cache scan has
@@ -14979,6 +14992,18 @@ function titlePy(py) {
 						if (this.city === 'fz') return this.fzTimetable;
 						if (this.city === 'km') return this.kmTimetable;
 						if (this.city === 'nc') return this.ncTimetable;
+						// Plan mode: 通州北关 is 运河商务区
+						// (see bjPlanRoutes) — rekey its
+						// timetable entry so the station
+						// detail finds it under the plan name.
+						if (this.planSearchActive && this.planSearchActive()) {
+							if (!this._bjPlanTimetable) {
+								var pt = {};
+								for (var pk in this.bjTimetable) pt[pk === '通州北关' ? '运河商务区' : pk] = this.bjTimetable[pk];
+								this._bjPlanTimetable = pt;
+							}
+							return this._bjPlanTimetable;
+						}
 						return this.bjTimetable;
 					},
 					// All lines for the current city, plus the timetable-only
@@ -16266,7 +16291,7 @@ function titlePy(py) {
 			window.__setAllowWifi = function(v) { if (window.metroApp) window.metroApp.setAllowWifi(v); };
 		window.__setPlanSearch = function(v) { if (window.metroApp) window.metroApp.setPlanSearch(v); };
 		window.__setSiriEnabled = function(v) { if (window.metroApp) window.metroApp.setSiriEnabled(v); };
-		window.__setMapGeoMode = function(v) { if (window.metroApp) window.metroApp.setMapGeoMode(v); else window._metroMapGeoMode = !!v; };
+		window.__setMapGeoMode = function(v, p) { if (window.metroApp) window.metroApp.setMapGeoMode(v, p); else { window._metroMapGeoMode = !!v; window._metroMapPlanGeoMode = !!p; } };
 		// 26H05: native Liquid Glass sliders -> web CSS vars.
 		window.__setGlass = function(tab, general, query) { if (window.metroApp) window.metroApp.setGlassFromNative(tab, general, query); };
 		// 26F130 (fold-in 8): the native search fields hand their
