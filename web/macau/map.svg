@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="svg8" viewBox="40 30 960 660" width="960" height="660">
+<style>text{font-family:sans-serif}</style>
+<!-- Macau LRT schematic (not to scale). Line colours are secondary-source values pending official verification; see NOTES.md. -->
+<path d="M 180 80 L 220 200 L 260 280 L 320 340 L 390 380 L 460 430 L 540 470 L 620 500 L 700 470 L 770 430 L 830 380 L 880 320 L 920 240" fill="none" stroke="#97CA3A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 620 500 L 560 620" fill="none" stroke="#8966C3" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 540 470 L 400 560" fill="none" stroke="#B82A3C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="180" cy="80" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="220" cy="200" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="260" cy="280" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="320" cy="340" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="390" cy="380" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="460" cy="430" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="540" cy="470" r="7" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="620" cy="500" r="7" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="700" cy="470" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="770" cy="430" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="830" cy="380" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="880" cy="320" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="920" cy="240" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="560" cy="620" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<circle cx="400" cy="560" r="4.5" fill="#ffffff" stroke="#333333" stroke-width="1.6"/>
+<text x="171" y="84" font-size="15" text-anchor="end" fill="#000000">媽閣</text>
+<text x="229" y="204" font-size="15" text-anchor="start" fill="#000000">海洋</text>
+<text x="269" y="284" font-size="15" text-anchor="start" fill="#000000">馬會</text>
+<text x="329" y="344" font-size="15" text-anchor="start" fill="#000000">運動場</text>
+<text x="390" y="368" font-size="15" text-anchor="middle" fill="#000000">排角</text>
+<text x="460" y="418" font-size="15" text-anchor="middle" fill="#000000">路氹西</text>
+<text x="540" y="456" font-size="15" text-anchor="middle" fill="#000000">蓮花</text>
+<text x="620" y="524" font-size="15" text-anchor="middle" fill="#000000">協和醫院</text>
+<text x="700" y="458" font-size="15" text-anchor="middle" fill="#000000">東亞運</text>
+<text x="770" y="418" font-size="15" text-anchor="middle" fill="#000000">路氹東</text>
+<text x="839" y="384" font-size="15" text-anchor="start" fill="#000000">科大</text>
+<text x="889" y="324" font-size="15" text-anchor="start" fill="#000000">機場</text>
+<text x="920" y="228" font-size="15" text-anchor="middle" fill="#000000">氹仔碼頭</text>
+<text x="560" y="642" font-size="15" text-anchor="middle" fill="#000000">石排灣</text>
+<text x="400" y="582" font-size="15" text-anchor="middle" fill="#000000">橫琴</text>
+<!-- 氹仔線 -->
+<!-- 石排灣線 -->
+<!-- 橫琴線 -->
+</svg>
