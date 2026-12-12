@@ -74,17 +74,6 @@ enum LineStationsViewMode: String {
     case diagram
 }
 
-/// Scroll offset probe for the line-stations page: the
-/// diagram's liquid-glass title capsule only appears once
-/// the page has scrolled up (user 2026-12-12: 安全区做得
-/// 不对 / 上滑出现要液态玻璃模式）.
-private struct LineScrollOffsetKey: PreferenceKey {
-    static var defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-        value = nextValue()
-    }
-}
-
 final class StationsSearchStore: ObservableObject {
     weak var bridge: StationsSearchBridge?
 
@@ -355,10 +344,6 @@ struct StationsSearchHomeView: View {
     /// English on the line-stations page.
     @State private var lineQuery = ""
     @FocusState private var lineSearchFocused: Bool
-    /// Diagram title capsule visibility, driven by the
-    /// line page's scroll offset (hysteresis in
-    /// lineStations so it does not flicker at the edge).
-    @State private var lineTitleVisible = false
     private var pageBackground: Color {
         colorScheme == .dark ? .black : .white
     }
@@ -387,7 +372,6 @@ struct StationsSearchHomeView: View {
         // detail keeps the query for the return.
         .onChange(of: store.lineKey) { _ in
             lineQuery = ""
-            lineTitleVisible = false
         }
         .navigationDestination(for: SearchRoute.self) { route in
             if let e = store.engine {
@@ -539,91 +523,40 @@ struct StationsSearchHomeView: View {
             ? lineDiagramStore.lines.first(where: { $0.key == lineKey })
             : nil
         // Whole-page scroll (user 2026-12-08): ONE ScrollView
-        // owns the menu block (back/title, line info, 列表/
-        // 通长， direction, banner) AND the fully-expanded
-        // list / diagram below it, search pill included
-        // (floating reverted 2026-12-12: 不悬浮了).
-        // Top safe area (user 2026-12-12: 这个页面划动的
-        // 时候上面加安全区）: a bare ScrollView as the
-        // navigation destination extends under the status
-        // bar, so the line-colour banner scrolled up behind
-        // the time/battery. The ZStack wrapper respects the
-        // top safe area and clips the scroll content below
-        // it; pageBackground fills the status-bar strip
-        // (white/black with the colour scheme). Bottom stays
-        // full-bleed via ignoresSafeArea below.
-        // Safe-area title (user 2026-12-12: 安全区写对应
-        // 的线路名称和开往哪里；修正同日: 安全区做得不对 /
-        // 上滑出现要液态玻璃模式）: NOT a permanent strip
-        // (that duplicated the header at rest). In diagram
-        // mode a liquid-glass capsule naming the line and
-        // where it is heading — 内环/外环 for loop lines,
-        // 开往<终点> otherwise — floats in the top safe
-        // area only once the page has scrolled up past the
-        // header, with the diagram scrolling beneath the
-        // glass. It follows the direction picker.
-        return ZStack(alignment: .top) {
-          ScrollView {
-          VStack(spacing: 0) {
-            // Scroll probe: reports the content's top edge
-            // in the scroll view's coordinate space (0 at
-            // rest, negative once scrolled up).
-            Color.clear
-                .frame(height: 0)
-                .background(
-                    GeometryReader { proxy in
-                        Color.clear.preference(
-                            key: LineScrollOffsetKey.self,
-                            value: proxy.frame(in: .named("lineStationsScroll")).minY)
-                    })
-            // Menu header: back/title, search, badge row,
-            // 列表/通长 + direction pickers and the navy
-            // banner — all inside the page ScrollView, so
-            // they slide up together with the diagram.
+        // owns the menu block (search, line info, 列表/通长，
+        // direction, banner) AND the fully-expanded list /
+        // diagram below it, search pill included (floating
+        // reverted 2026-12-12: 不悬浮了).
+        // Top bar like Settings (user 2026-12-12: 按钮不在
+        // 安全区那个地方 / 把这个的效果做成和设置一样）: the
+        // system navigation bar owns the back button and the
+        // title in the top safe area — 线路名称 · 开往哪里
+        // （内环/外环 for loop lines) in diagram mode, the
+        // line name in list mode — exactly like a Settings
+        // sub-page (navigationTitle + inline display mode,
+        // system back button, content scrolling beneath the
+        // bar). No custom back/title row in the scroll
+        // content and no floating title capsule any more;
+        // the title follows the direction picker. Bottom
+        // stays full-bleed via ignoresSafeArea below.
+        return ScrollView {
+        VStack(spacing: 0) {
+            // Menu header: search, badge row, 列表/通长 +
+            // direction pickers and the navy banner — all
+            // inside the page ScrollView, so they slide up
+            // together with the diagram, under the nav bar.
             VStack(spacing: 0) {
-                ZStack {
-                    Text(info.map { e.lineName($0.name, $0.key) } ?? "")
-                        .font(.headline)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .padding(.horizontal, 56)
-                        .frame(maxWidth: .infinity)
-                    HStack(spacing: 0) {
-                        Button {
-                            store.backToLines()
-                        } label: {
-                            // Same size as the other back buttons
-                            // (user 2026-12-05: 按钮改成和其他返回
-                            // 按钮一样大小）: 40pt glass circle with
-                            // a 30pt icon frame, like the route-
-                            // detail and notes-editor back buttons.
-                            Image(systemName: "chevron.left")
-                                .font(.body.weight(.semibold))
-                                .frame(width: 30, height: 30)
-                        }
-                        .modifier(NativeGlassCircleButtonStyle())
-                        .frame(width: 40, height: 40)
-                        .foregroundColor(.accentColor)
-                        Spacer()
-                    }
-                }
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
-                .padding(.bottom, 2)
                 // Line-page station search (user 2026-12-06):
                 // same glass field as the home search pill;
                 // filters this line's stations by name /
                 // pinyin / English. Shown in both modes — in
                 // diagram mode the filtered list replaces
                 // the diagram while searching (the diagram
-                // itself is not redrawn filtered). Moved to
-                // the very top of the header, right under
-                // the back/title row (user 2026-12-06:
-                // 搜索框放到最上面 — below the banner it sat
-                // directly above the ring diagram and
-                // crowded its top arc labels). In-flow
-                // again (user 2026-12-12: 不悬浮了) — it
-                // scrolls with the menu block.
+                // itself is not redrawn filtered). At the
+                // very top of the header, right under the
+                // navigation bar (user 2026-12-06: 搜索框放到
+                // 最上面）. In-flow (user 2026-12-12: 不悬浮
+                // 了） — it scrolls with the menu block.
                 HStack(spacing: 6) {
                     Image(systemName: "magnifyingglass")
                         .foregroundColor(.secondary)
@@ -647,7 +580,7 @@ struct StationsSearchHomeView: View {
                 .padding(.vertical, 8)
                 .modifier(NativeGlassSearchFieldBackground())
                 .padding(.horizontal, 16)
-                .padding(.top, 6)
+                .padding(.top, 8)
                 HStack(spacing: 8) {
                     if let info = info {
                         LineBadgeView(parts: e.badgeParts(lineKey: info.key, lineName: info.name),
@@ -712,81 +645,42 @@ struct StationsSearchHomeView: View {
                     }
                     .padding(.bottom, 24)
             }
-          }
-          }
-          .coordinateSpace(name: "lineStationsScroll")
-          .onPreferenceChange(LineScrollOffsetKey.self) { offset in
-              // Appear once scrolled up past the header
-              // title/search; hysteresis so the capsule
-              // does not flicker around the threshold.
-              if offset < -110 {
-                  if !lineTitleVisible { lineTitleVisible = true }
-              } else if offset > -70 {
-                  if lineTitleVisible { lineTitleVisible = false }
-              }
-          }
-          .scrollDismissesKeyboard(.interactively)
-          if store.lineViewMode == .diagram, !lineSearching,
-             lineTitleVisible, let info = info {
-            safeAreaTitle(engine: e, info: info, diagramLine: diagramLine)
-                .padding(.top, 6)
-                .padding(.horizontal, 16)
-                .allowsHitTesting(false)
-                .transition(.move(edge: .top).combined(with: .opacity))
-          }
         }
-        .animation(.smooth(duration: 0.25), value: lineTitleVisible)
+        }
+        .scrollDismissesKeyboard(.interactively)
         .background(pageBackground)
         .ignoresSafeArea(.container, edges: .bottom)
-        // Back button + title live in the scrolling menu
-        // header, so the system nav bar is hidden
-        // on this page. The edge-swipe fallback below keeps
-        // swipe-back working even if hiding the bar disables
-        // the system interactive pop gesture; if both fire,
-        // the second backToLines() is a no-op.
-        .toolbar(.hidden, for: .navigationBar)
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 24, coordinateSpace: .local)
-                .onEnded { v in
-                    if v.startLocation.x <= 16, v.translation.width >= 80,
-                       abs(v.translation.height) <= 60 {
-                        store.backToLines()
-                    }
-                })
+        // System nav bar, same as Settings sub-pages: back
+        // button + title in the top safe area, swipe-back
+        // from the system interactive pop gesture.
+        .navigationTitle(lineNavTitle(engine: e, info: info, diagramLine: diagramLine))
+        .navigationBarTitleDisplayMode(.inline)
     }
 
-    /// Liquid-glass title capsule for the diagram page,
-    /// shown in the top safe area only after scrolling up
-    /// (user 2026-12-12: 上滑出现要液态玻璃模式）:
-    /// 线路名称 · 开往哪里 (loop lines: 内环/外环） in a
-    /// glass capsule the diagram scrolls beneath — no
-    /// line badge (user 2026-12-12: 通长标题徽章去掉，
-    /// circled the badge in the title and said 去掉）.
-    /// The direction follows lineDiagramStore.reversed,
-    /// same source as the direction picker and the banner.
-    private func safeAreaTitle(engine e: TransferEngine,
-                               info: TransferEngine.TtLineInfo,
-                               diagramLine: TransferEngine.TtLineInfo?) -> some View {
-        let direction: String? = diagramLine.map { dline in
-            if dline.loop {
-                return lineDiagramStore.t(lineDiagramStore.reversed ? "ld.outer" : "ld.inner")
-            }
-            return lineDiagramStore.t("ld.to", [
+    /// Navigation-bar title for the line page, Settings
+    /// style (user 2026-12-12: 安全区写对应的线路名称和
+    /// 开往哪里 / 把这个的效果做成和设置一样）: diagram
+    /// mode names the line and where it is heading —
+    /// 内环/外环 for loop lines, 开往<终点> otherwise,
+    /// following the direction picker (same source as the
+    /// banner); list mode is just the line name. No line
+    /// badge (user 2026-12-12: 通长标题徽章去掉）.
+    private func lineNavTitle(engine e: TransferEngine,
+                              info: TransferEngine.TtLineInfo?,
+                              diagramLine: TransferEngine.TtLineInfo?) -> String {
+        guard let info = info else { return "" }
+        let name = e.lineName(info.name, info.key)
+        guard store.lineViewMode == .diagram, let dline = diagramLine else {
+            return name
+        }
+        let direction: String
+        if dline.loop {
+            direction = lineDiagramStore.t(lineDiagramStore.reversed ? "ld.outer" : "ld.inner")
+        } else {
+            direction = lineDiagramStore.t("ld.to", [
                 "name": lineDiagramStore.terminusLabel(lineDiagramStore.destination(dline))])
         }
-        return Text(direction.map { "\(e.lineName(info.name, info.key)) · \($0)" }
-             ?? e.lineName(info.name, info.key))
-            .font(.subheadline.weight(.semibold))
-            .foregroundColor(.primary)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 7)
-        // Liquid Glass capsule (adjustableGlass: system
-        // glassEffect on iOS 26+, following the glass
-        // slider; ultraThinMaterial below), same treatment
-        // as the search pill — content scrolls beneath it.
-        .adjustableGlass(in: Capsule())
+        return "\(name) · \(direction)"
     }
 
     /// Banner （开往X / To X, no arrow — user 2026-12-11) at the top of the diagram,

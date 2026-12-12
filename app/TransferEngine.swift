@@ -1154,14 +1154,6 @@ final class TransferEngine {
             // (TPL 12.5 km; SPV 1.6 km; HQL 2.2 km).
             let t: [String: Double] = ["TPL": 84.322, "SPV": 83.853, "HQL": 75.651]
             return t[lineKey] ?? 81.275
-        case "tyu":
-            // Schematic estimate (see web/taoyuan/NOTES.md).
-            let t: [String: Double] = ["A": 21.112]
-            return t[lineKey] ?? 21.112
-        case "tc":
-            // Schematic estimate (see web/taichung/NOTES.md).
-            let t: [String: Double] = ["1": 57.441]
-            return t[lineKey] ?? 57.441
         case "gz":
             let t: [String: Double] = ["1": 61.821, "2": 40.947, "3": 31.92, "4": 23.574, "5": 51.333,
                                        "6": 51.415, "7": 41.039, "8": 49.915, "9": 39.859, "10": 48.786,

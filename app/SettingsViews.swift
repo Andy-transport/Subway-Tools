@@ -89,7 +89,7 @@ struct CityLogoImage: View {
                     .frame(width: size, height: size)
                     .clipShape(Circle())
             } else {
-                // Redrawn logos are transparent, aspect-fit with padding
+                // Fidelity-pack logos are transparent, aspect-fit with padding
                 // (wide logos like Chongqing/Chengdu are letterboxed, not
                 // square). No circular clip — it cut wide logos to a
                 // half-disc. White rounded backing keeps dark/white logo

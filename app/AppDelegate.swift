@@ -991,18 +991,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
     // Darker variant is derived (x0.79), not official.
     let MacauAccent = UIColor(red: 151.0 / 255.0, green: 202.0 / 255.0, blue: 58.0 / 255.0, alpha: 1)
     let MacauAccentDark = UIColor(red: 119.0 / 255.0, green: 160.0 / 255.0, blue: 46.0 / 255.0, alpha: 1)
-    // Kaohsiung accent (line colour, see web/kaohsiung/NOTES.md).
-    let KaohsiungAccent = UIColor(red: 193.0 / 255.0, green: 39.0 / 255.0, blue: 45.0 / 255.0, alpha: 1)
-    let KaohsiungAccentDark = UIColor(red: 152.0 / 255.0, green: 31.0 / 255.0, blue: 36.0 / 255.0, alpha: 1)
-    // Taipei accent (line colour, see web/taipei/NOTES.md).
-    let TaipeiAccent = UIColor(red: 0.0 / 255.0, green: 112.0 / 255.0, blue: 189.0 / 255.0, alpha: 1)
-    let TaipeiAccentDark = UIColor(red: 0.0 / 255.0, green: 88.0 / 255.0, blue: 149.0 / 255.0, alpha: 1)
-    // Taoyuan accent (line colour, see web/taoyuan/NOTES.md).
-    let TaoyuanAccent = UIColor(red: 125.0 / 255.0, green: 91.0 / 255.0, blue: 166.0 / 255.0, alpha: 1)
-    let TaoyuanAccentDark = UIColor(red: 99.0 / 255.0, green: 72.0 / 255.0, blue: 131.0 / 255.0, alpha: 1)
-    // Taichung accent (line colour, see web/taichung/NOTES.md).
-    let TaichungAccent = UIColor(red: 142.0 / 255.0, green: 195.0 / 255.0, blue: 28.0 / 255.0, alpha: 1)
-    let TaichungAccentDark = UIColor(red: 112.0 / 255.0, green: 154.0 / 255.0, blue: 22.0 / 255.0, alpha: 1)
     let guangzhouYellow = UIColor(red: 237.0 / 255.0, green: 207.0 / 255.0, blue: 59.0 / 255.0, alpha: 1)
     let guangzhouYellowDark = UIColor(red: 187.0 / 255.0, green: 163.0 / 255.0, blue: 46.0 / 255.0, alpha: 1)
     let nanjingBlue = UIColor(red: 0.0 / 255.0, green: 154.0 / 255.0, blue: 206.0 / 255.0, alpha: 1)
@@ -1061,7 +1049,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
     // restore, the splashState post and the cityChanged post all
     // rejected the key and the app fell back to Beijing
     // (user 2026-12-06 "切换哪个城市，进去就显示哪个城市").
-    static let allCityKeys = ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx", "ly", "dg", "ty", "nt", "lz", "hhht", "tz", "gz", "nj", "wh", "hz", "zz", "xa", "su", "hf", "jn", "cs", "fz", "km", "nc", "chuzhou", "fs", "gy", "nn", "nb", "sx", "wlmq", "wz", "wuhu", "xm", "xz", "hk", "mo", "tc", "tyu", "tp", "kh"]
+    static let allCityKeys = ["bj", "sy", "sh", "hb", "dl", "jh", "cz", "cq", "cc", "sz", "cd", "qd", "sjz", "tj", "wx", "ly", "dg", "ty", "nt", "lz", "hhht", "tz", "gz", "nj", "wh", "hz", "zz", "xa", "su", "hf", "jn", "cs", "fz", "km", "nc", "chuzhou", "fs", "gy", "nn", "nb", "sx", "wlmq", "wz", "wuhu", "xm", "xz", "hk", "mo"]
     var currentCity = "bj"
     var currentTab = "transfer"
     // Splash gate (user 2026-11-15): the native tab bar + top pills sit
@@ -1224,10 +1212,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         "city.fs": ["佛山", "佛山", "Foshan"],
         "city.chuzhou": ["滁州", "滁州", "Chuzhou"],
         "city.mo": ["澳门", "澳門", "Macao"],
-        "city.kh": ["高雄", "高雄", "Kaohsiung"],
-        "city.tp": ["台北", "臺北", "Taipei"],
-        "city.tyu": ["桃园", "桃園", "Taoyuan"],
-        "city.tc": ["台中", "臺中", "Taichung"],
         "city.gz": ["广州", "廣州", "Guangzhou"],
         "city.nj": ["南京", "南京", "Nanjing"],
         "city.wh": ["武汉", "武漢", "Wuhan"],
@@ -3238,10 +3222,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         if currentCity == "fs" { return FoshanAccent }
         if currentCity == "chuzhou" { return ChuzhouAccent }
         if currentCity == "mo" { return MacauAccent }
-        if currentCity == "kh" { return KaohsiungAccent }
-        if currentCity == "tp" { return TaipeiAccent }
-        if currentCity == "tyu" { return TaoyuanAccent }
-        if currentCity == "tc" { return TaichungAccent }
         if currentCity == "gz" { return guangzhouYellow }
         if currentCity == "nj" { return nanjingBlue }
         if currentCity == "wh" { return wuhanBlue }
@@ -3295,10 +3275,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         if currentCity == "fs" { return FoshanAccentDark }
         if currentCity == "chuzhou" { return ChuzhouAccentDark }
         if currentCity == "mo" { return MacauAccentDark }
-        if currentCity == "kh" { return KaohsiungAccentDark }
-        if currentCity == "tp" { return TaipeiAccentDark }
-        if currentCity == "tyu" { return TaoyuanAccentDark }
-        if currentCity == "tc" { return TaichungAccentDark }
         if currentCity == "gz" { return guangzhouYellowDark }
         if currentCity == "nj" { return nanjingBlueDark }
         if currentCity == "wh" { return wuhanBlueDark }
@@ -3355,10 +3331,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         if currentCity == "fs" { return FoshanAccent }
         if currentCity == "chuzhou" { return ChuzhouAccent }
         if currentCity == "mo" { return MacauAccent }
-        if currentCity == "kh" { return KaohsiungAccent }
-        if currentCity == "tp" { return TaipeiAccent }
-        if currentCity == "tyu" { return TaoyuanAccent }
-        if currentCity == "tc" { return TaichungAccent }
         if currentCity == "gz" { return guangzhouYellowDark }
         if currentCity == "nj" { return nanjingBlue }
         if currentCity == "wh" { return wuhanBlue }
@@ -3420,10 +3392,6 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         case "fs": name = "FoshanLogo"
         case "chuzhou": name = "ChuzhouLogo"
         case "mo": name = "MacauLogo"
-        case "kh": name = "KaohsiungLogo"
-        case "tp": name = "TaipeiLogo"
-        case "tyu": name = "TaoyuanLogo"
-        case "tc": name = "TaichungLogo"
         case "gz": name = "GuangzhouLogo"
         case "nj": name = "NanjingLogo"
         case "wh": name = "WuhanLogo"
