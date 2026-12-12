@@ -50,7 +50,8 @@ func flowNum(_ v: Double?) -> String {
 
 /// One-click logo stop-loss switch. Operator city logos are shown
 /// in the second-level city/data-package selection lists, on the
-/// Settings home city row and in the transfer-page header.
+/// Settings home city row, in the transfer-page header and in the
+/// passenger-flow page header (user 2026-12-12 「加上图标」).
 /// Flip this single flag to replace every remaining operator logo
 /// with an original text badge (city initial) in the next build.
 enum CityLogoPolicy {
@@ -1092,16 +1093,13 @@ struct RankingView: View {
                 HStack(spacing: 12) {
                     Text("\(row.rank)").font(.headline).frame(width: 28, alignment: .trailing)
                         .foregroundColor(row.rank <= 3 ? .accentColor : .primary)
-                    CityLogoImage(imageName: SettingsData.cities.first(where: { $0.key == row.cityKey })?.logoImageName ?? "",
-                                  size: 26,
-                                  label: row.cityKey.isEmpty ? row.name : SettingsData.cityName(row.cityKey, lang: store.effectiveLanguage),
-                                  forceTextBadge: true)
+                    // 2026-12-12 user: 直接去掉图标 — ranking rows show
+                    // rank + city + km only, no city icon/badge.
                     VStack(alignment: .leading, spacing: 2) {
                         Text(row.cityKey.isEmpty ? row.name : SettingsData.cityName(row.cityKey, lang: store.effectiveLanguage))
                             .font(.headline)
-                        // 2026-12-05 user: ranking rows show rank + logo +
-                        // city + km only; the source line is not rendered
-                        // (row.source/date/note data kept in SettingsData).
+                        // Source line is not rendered (2026-12-05 user;
+                        // row.source/date/note data kept in SettingsData).
                     }
                     Spacer()
                     Text(store.t("ranking.km", vars: ["n": row.km])).font(.headline)
@@ -1211,7 +1209,7 @@ struct FlowView: View {
         let f = entry.city
         Section {
                     HStack(spacing: 12) {
-                        CityLogoImage(imageName: SettingsData.cities.first(where: { $0.key == f.key })?.logoImageName ?? "BeijingLogo", size: 26, label: SettingsData.cityName(f.key, lang: store.effectiveLanguage), forceTextBadge: true)
+                        CityLogoImage(imageName: SettingsData.cities.first(where: { $0.key == f.key })?.logoImageName ?? "BeijingLogo", size: 26, label: SettingsData.cityName(f.key, lang: store.effectiveLanguage))
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(spacing: 6) {
                                 Text(SettingsData.cityName(f.key, lang: store.effectiveLanguage)).font(.headline)
@@ -1358,9 +1356,16 @@ struct FlowView: View {
         }
     }
 
-    /// Long-image renderer copied from NotesView's
+    /// Long-image renderer based on NotesView's
     /// renderLongResultImage (measured height, slice + stitch
-    /// over 1200pt, scale 3 capped by 16000px height / 16MP).
+    /// over 1200pt). Sharpness (user 2026-12-12 「图片保存有点
+    /// 模糊」): a full Beijing flow page is roughly 6700pt tall,
+    /// so the old 16000px / 16MP caps pulled the scale down to
+    /// about 2.5 and text went soft on 3x screens. The flow
+    /// export now keeps scale 3 up to 24000px height / 32MP,
+    /// and slices are rendered and stitched one at a time so
+    /// the sharper canvas does not also hold every slice bitmap
+    /// in memory at once.
     @MainActor
     private func renderFlowLongImage(_ exportView: some View, width: CGFloat) -> UIImage? {
         let host = UIHostingController(rootView: exportView)
@@ -1376,8 +1381,8 @@ struct FlowView: View {
             r1.scale = 2
             return r1.uiImage
         }
-        let byHeight = 16000.0 / totalHeight
-        let byPixels = (16_000_000.0 / (width * totalHeight)).squareRoot()
+        let byHeight = 24000.0 / totalHeight
+        let byPixels = (32_000_000.0 / (width * totalHeight)).squareRoot()
         let renderScale = max(min(3.0, byHeight, byPixels), 0.25)
         if totalHeight <= 1200 {
             let r = ImageRenderer(content: exportView)
@@ -1385,33 +1390,37 @@ struct FlowView: View {
             r.scale = renderScale
             if let img = r.uiImage { return img }
         }
-        let sliceHeight: CGFloat = 1000
-        var slices: [(y: CGFloat, image: UIImage)] = []
-        var y: CGFloat = 0
-        while y < totalHeight {
-            let h = min(sliceHeight, totalHeight - y)
-            let sliceView = exportView
-                .frame(width: width, height: totalHeight, alignment: .top)
-                .offset(y: -y)
-                .frame(width: width, height: h, alignment: .top)
-                .clipped()
-            let r = ImageRenderer(content: sliceView)
-            r.proposedSize = ProposedViewSize(width: width, height: h)
-            r.scale = renderScale
-            guard let img = r.uiImage else { return nil }
-            slices.append((y, img))
-            y += h
-        }
         let format = UIGraphicsImageRendererFormat()
         format.scale = renderScale
         format.opaque = true
         let canvas = UIGraphicsImageRenderer(
             size: CGSize(width: width, height: totalHeight), format: format)
-        return canvas.image { _ in
-            for s in slices {
-                s.image.draw(at: CGPoint(x: 0, y: s.y))
+        var renderFailed = false
+        let image = canvas.image { _ in
+            let sliceHeight: CGFloat = 1000
+            var y: CGFloat = 0
+            while y < totalHeight {
+                let h = min(sliceHeight, totalHeight - y)
+                autoreleasepool {
+                    let sliceView = exportView
+                        .frame(width: width, height: totalHeight, alignment: .top)
+                        .offset(y: -y)
+                        .frame(width: width, height: h, alignment: .top)
+                        .clipped()
+                    let r = ImageRenderer(content: sliceView)
+                    r.proposedSize = ProposedViewSize(width: width, height: h)
+                    r.scale = renderScale
+                    guard let slice = r.uiImage else {
+                        renderFailed = true
+                        return
+                    }
+                    slice.draw(at: CGPoint(x: 0, y: y))
+                }
+                if renderFailed { break }
+                y += h
             }
         }
+        return renderFailed ? nil : image
     }
 
     /// Official-colour line badge for a flow line name (web

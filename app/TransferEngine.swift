@@ -146,53 +146,6 @@ final class TransferEngine {
         return out
     }
 
-    /// 暂缓开通 (user 2026-12-12: 展缓开通的车站标暂缓
-    /// 开通）: Beijing station-line pairs where the station
-    /// sits on the line but trains do not stop there yet.
-    /// Explicit list, never inferred from missing timetable
-    /// data (other cities have incomplete first/last data —
-    /// a missing row there is not a deferred station).
-    /// Operating pairs: 安贞门 on 8号线 (10号线 stops),
-    /// 经海路/同济南路/荣京东街 on 亦庄T1线. Plan-mode
-    /// insertions into operating lines （红庙/陶然桥 on
-    /// 14号线， 八角游乐园 on 1号线， 九号村/老观里 on
-    /// 亦庄T1线， 台湖西 on 亦庄线， 西二旗 on 18号线，
-    /// 龙泽西 on 13号线） only exist in the augmented
-    /// construction data, so normal mode never matches
-    /// them. 运河商务区 is excluded: it is the operating
-    /// 通州北关 renamed in plan mode, not deferred.
-    /// Remove a pair here when the station opens.
-    func isDeferred(station: String, lineKey: String) -> Bool {
-        guard city == "bj" else { return false }
-        switch (station, lineKey) {
-        case ("安贞门", "8"), ("经海路", "T1"),
-             ("同济南路", "T1"), ("荣京东街", "T1"),
-             ("九号村", "T1"), ("老观里", "T1"),
-             ("龙泽西", "13"):
-            return true
-        default:
-            break
-        }
-        // Plan insertions keyed by line name (the augmented
-        // data reuses the operating line keys, but the name
-        // is what stations-plan.json's `ins` carries).
-        let name = data.lines[lineKey]?.name ?? ""
-        switch (station, name) {
-        case ("红庙", "14号线"), ("陶然桥", "14号线"),
-             ("八角游乐园", "1号线"), ("台湖西", "亦庄线"),
-             ("西二旗", "18号线"):
-            return true
-        default:
-            return false
-        }
-    }
-
-    /// Deferred lines serving a station, for search-row
-    /// marking (e.g. 安贞门 -> [8号线]).
-    func deferredLines(station: String) -> [LineBadgeInfo] {
-        stationLines(station).filter { isDeferred(station: station, lineKey: $0.key) }
-    }
-
     func lineNameByKey(_ key: String) -> String {
         if let ln = data.lines[key] { return ln.name.isEmpty ? key : ln.name }
         return key
@@ -788,6 +741,20 @@ final class TransferEngine {
                 if let f = fastest, r.transfers < f.transfers { capRatio = 1.75; capAbs = 30 }
                 if Double(r.minutes) > Double(minMin) * capRatio, r.minutes - minMin >= capAbs { return false }
                 if let ftr = fewestTrRoute, r.transfers - minTr >= 2, r.minutes >= ftr.minutes { return false }
+                // Pointless transfer (user 2026-12-12 「北运河东
+                // 不可以换乘吗？」): a direct (0-transfer) route
+                // exists and this route transfers yet is no
+                // faster — e.g. 田村->北运河东 direct on 6号线
+                // (26 stops, ~52 min) vs transferring at
+                // 运河商务区 onto 22号线 for the last 2 stops
+                // (25 stops, ~55 min). 北运河东 is itself a
+                // 6/22 interchange, so staying on 6号线 to the
+                // destination is the transfer-free ride; the
+                // parallel-line hop only earns its place when
+                // it is actually faster. Pinned-line routes are
+                // re-added by the pin floor below.
+                if minTr == 0, r.transfers >= 1,
+                   let ftr = fewestTrRoute, r.minutes >= ftr.minutes { return false }
                 if let k = r.km, minKm != .greatestFiniteMagnitude, k > minKm * 1.5, k - minKm >= 10,
                    r.minutes >= minMin, r.transfers >= minTr { return false }
                 if let f = r.fare, minFare != Int.max, f > minFare,

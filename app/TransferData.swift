@@ -529,7 +529,8 @@ enum TransferDataLoader {
                                      first: $0["first"]?.str,
                                      last: $0["last"]?.str,
                                      shortDir: $0["shortDir"]?.str,
-                                     shortLast: $0["shortLast"]?.str)
+                                     shortLast: $0["shortLast"]?.str,
+                                     estimated: $0["est"]?.truthy ?? false)
                     }
                 }
                 d.timetable[name] = byLine

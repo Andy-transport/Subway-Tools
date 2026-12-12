@@ -301,35 +301,170 @@ final class RealMapStore: ObservableObject {
         var colorHexes: [String] = []
     }
 
-    /// Bend points for segments whose real alignment turns
-    /// between stations — a straight station-to-station chord
-    /// cuts the corner (user 2026-12-12: 6号线拐弯拐的不对).
-    /// Beijing Line 6 南锣鼓巷→东四: east out of 南锣鼓巷,
-    /// south along 北河沿大街, then east along 五四大街 /
-    /// 东四西大街 into 东四. The first fix bent at 中国美术馆
-    /// station, which made this segment exactly overlap
-    /// Line 8 南锣鼓巷→中国美术馆 and vanish under it
-    /// (user 2026-12-12: 6号线呢). The two bends are the
-    /// 北河沿大街 × 平安大街 and 北河沿大街 × 五四大街
-    /// street corners read off the basemap — display only,
-    /// no station position is moved. Ordered for the
-    /// direction of travel.
-    private func bendCoords(line: String, from: String, to: String)
+    // MARK: Octilinear （45°/135°) line drawing
+    //
+    // User 2026-12-12: 「这个图能不能改成和线路图差不多的
+    // 效果，不要都是直角改成45度135度」. Every inter-station
+    // segment is drawn schematic-style: at most one inserted
+    // bend point so both legs run horizontal, vertical or at
+    // 45°/135°, like the line diagram. Station positions are
+    // never moved (standing rule) — only the line between
+    // them bends, display only. Segments already within ~4°
+    // of an axis or a diagonal stay straight instead of
+    // growing a tiny kink next to a station.
+    //
+    // The two candidate bends (diagonal-first vs axis-first)
+    // are scored by continuity with the neighbouring
+    // segments, so a mostly-horizontal line stays horizontal
+    // through the bend instead of zig-zagging. The bend is
+    // chosen in line-order direction and reused reversed, so
+    // the route trace lies exactly on the line underneath
+    // whichever way the trip runs. Virtual-transfer walks
+    // stay straight dashed (they are walks, not lines).
+    //
+    // This supersedes the real-alignment L-bends added
+    // earlier the same day （6号线拐弯拐的不对 / 6号线呢）:
+    // Line 6 南锣鼓巷→东四 is near-perfect 45° as a straight
+    // diagonal now, and Line 8 南锣鼓巷→中国美术馆 gets a
+    // south-then-diagonal corner (below) so it does not run
+    // on top of Line 6's diagonal and hide it again.
+
+    private func stationDisplayCoord(_ name: String) -> CLLocationCoordinate2D? {
+        guard let st = engine?.data.stationByName[name],
+              let la = st.lat, let lo = st.lng else { return nil }
+        return realMapDisplayCoord(lat: la, lng: lo)
+    }
+
+    /// Unit direction in local metres (x east, y north).
+    private func mapDirection(from a: CLLocationCoordinate2D,
+                              to b: CLLocationCoordinate2D)
+        -> (x: Double, y: Double)? {
+        let mPerDegLng = 111_320 * cos((a.latitude + b.latitude) / 2 * .pi / 180)
+        let dx = (b.longitude - a.longitude) * mPerDegLng
+        let dy = (b.latitude - a.latitude) * 111_320
+        let len = hypot(dx, dy)
+        guard len > 1 else { return nil }
+        return (dx / len, dy / len)
+    }
+
+    /// The single bend making a→b horizontal/vertical/45°,
+    /// or nil when the chord is already near enough to one
+    /// of those directions to draw straight.
+    private func octilinearBend(from a: CLLocationCoordinate2D,
+                                to b: CLLocationCoordinate2D,
+                                prevDir: (x: Double, y: Double)?,
+                                nextDir: (x: Double, y: Double)?)
+        -> CLLocationCoordinate2D? {
+        let mPerDegLng = 111_320 * cos((a.latitude + b.latitude) / 2 * .pi / 180)
+        let dx = (b.longitude - a.longitude) * mPerDegLng
+        let dy = (b.latitude - a.latitude) * 111_320
+        let ax = abs(dx), ay = abs(dy)
+        guard ax >= 1, ay >= 1 else { return nil }
+        let short = min(ax, ay), long = max(ax, ay)
+        // Near-axis or near-diagonal: straight, no kink.
+        if short < 60 || short / long < 0.07 { return nil }
+        if abs(ax - ay) < 60 || abs(ax - ay) / long < 0.07 { return nil }
+        let sx: Double = dx >= 0 ? 1 : -1
+        let sy: Double = dy >= 0 ? 1 : -1
+        let diag = 0.7071067811865476
+        // (bend offset in metres, first leg dir, second leg dir)
+        let options: [(x: Double, y: Double,
+                       first: (x: Double, y: Double),
+                       second: (x: Double, y: Double))]
+        if ax > ay {
+            options = [(sx * ay, sy * ay, (sx * diag, sy * diag), (sx, 0)),
+                       (sx * (ax - ay), 0, (sx, 0), (sx * diag, sy * diag))]
+        } else {
+            options = [(sx * ax, sy * ax, (sx * diag, sy * diag), (0, sy)),
+                       (0, sy * (ay - ax), (0, sy), (sx * diag, sy * diag))]
+        }
+        var best = options[0]
+        var bestScore = -Double.infinity
+        for o in options {
+            var score = 0.0
+            if let p = prevDir { score += o.first.x * p.x + o.first.y * p.y }
+            if let n = nextDir { score += o.second.x * n.x + o.second.y * n.y }
+            if score > bestScore { bestScore = score; best = o }
+        }
+        return CLLocationCoordinate2D(latitude: a.latitude + best.y / 111_320,
+                                      longitude: a.longitude + best.x / mPerDegLng)
+    }
+
+    /// Hand-placed waypoint where the generic bend would
+    /// overlap another line: Line 8 南锣鼓巷→中国美术馆
+    /// runs south from 南锣鼓巷 first, then 45° into
+    /// 中国美术馆 — the diagonal-first bend would lie
+    /// exactly on Line 6's 南锣鼓巷→东四 diagonal.
+    private func specialBendCoords(line: String, from: String, to: String)
         -> [CLLocationCoordinate2D] {
-        guard city == "bj" else { return [] }
-        if line == "6", Set([from, to]) == ["南锣鼓巷", "东四"] {
-            let north = realMapDisplayCoord(lat: 39.9323, lng: 116.4003)
-            let south = realMapDisplayCoord(lat: 39.9233, lng: 116.4003)
-            return from == "南锣鼓巷" ? [north, south] : [south, north]
+        guard city == "bj", line == "8",
+              Set([from, to]) == ["南锣鼓巷", "中国美术馆"],
+              let nan = engine?.data.stationByName["南锣鼓巷"],
+              let mei = engine?.data.stationByName["中国美术馆"],
+              let nLat = nan.lat, let nLng = nan.lng,
+              let mLat = mei.lat, let mLng = mei.lng else { return [] }
+        let cornerLat = mLat + abs(mLng - nLng) * cos(nLat * .pi / 180)
+        return [realMapDisplayCoord(lat: cornerLat, lng: nLng)]
+    }
+
+    /// Bend points between two adjacent stations, ordered
+    /// for the direction of travel (endpoints excluded).
+    private func segmentBendCoords(line: String, fromName: String, toName: String,
+                                   from: CLLocationCoordinate2D,
+                                   to: CLLocationCoordinate2D)
+        -> [CLLocationCoordinate2D] {
+        // Canonicalise to line-order direction so the same
+        // segment always bends the same way.
+        var canonFromName = fromName, canonToName = toName
+        var canonFrom = from, canonTo = to
+        var reversed = false
+        var prevNeighbour: CLLocationCoordinate2D?
+        var nextNeighbour: CLLocationCoordinate2D?
+        if let l = engine?.data.lines[line],
+           let iF = l.stations.firstIndex(of: fromName),
+           let iT = l.stations.firstIndex(of: toName) {
+            let n = l.stations.count
+            let wrap = l.loop && n > 2 && Set([iF, iT]) == [0, n - 1]
+            if abs(iF - iT) == 1 || wrap {
+                let canonIsFrom = wrap ? iF == n - 1 : iF < iT
+                if !canonIsFrom {
+                    swap(&canonFromName, &canonToName)
+                    swap(&canonFrom, &canonTo)
+                    reversed = true
+                }
+                let iCF = canonIsFrom ? iF : iT
+                let iCT = canonIsFrom ? iT : iF
+                if iCF > 0 {
+                    prevNeighbour = stationDisplayCoord(l.stations[iCF - 1])
+                } else if l.loop {
+                    prevNeighbour = stationDisplayCoord(l.stations[n - 1])
+                }
+                if iCT < n - 1 {
+                    nextNeighbour = stationDisplayCoord(l.stations[iCT + 1])
+                } else if l.loop {
+                    nextNeighbour = stationDisplayCoord(l.stations[0])
+                }
+            }
         }
-        // Line 8 南锣鼓巷→中国美术馆: east along 平安大街,
-        // then south along 美术馆后街 — the straight chord
-        // crossed Line 6's 北河沿大街 leg, which the real
-        // alignments do not.
-        if line == "8", Set([from, to]) == ["南锣鼓巷", "中国美术馆"] {
-            return [realMapDisplayCoord(lat: 39.9323, lng: 116.4035)]
+        let waypoints = [canonFrom]
+            + specialBendCoords(line: line, from: canonFromName, to: canonToName)
+            + [canonTo]
+        var bends: [CLLocationCoordinate2D] = []
+        for j in 0..<(waypoints.count - 1) {
+            let a = waypoints[j], b = waypoints[j + 1]
+            let prevDir = j == 0
+                ? prevNeighbour.flatMap { mapDirection(from: $0, to: a) }
+                : mapDirection(from: waypoints[j - 1], to: a)
+            let nextDir = j == waypoints.count - 2
+                ? nextNeighbour.flatMap { mapDirection(from: b, to: $0) }
+                : mapDirection(from: b, to: waypoints[j + 2])
+            if let bend = octilinearBend(from: a, to: b,
+                                         prevDir: prevDir, nextDir: nextDir) {
+                bends.append(bend)
+            }
+            if j < waypoints.count - 2 { bends.append(b) }
         }
-        return []
+        return reversed ? Array(bends.reversed()) : bends
     }
 
     // Cached map model (user 2026-12-12: 高德地图放大稍微有点卡）:
@@ -367,17 +502,28 @@ final class RealMapStore: ObservableObject {
             guard let l = e.data.lines[k] else { continue }
             var coords: [CLLocationCoordinate2D] = []
             var prevName: String?
+            var prevCoord: CLLocationCoordinate2D?
+            var firstName: String?
+            var firstCoord: CLLocationCoordinate2D?
             for name in l.stations {
                 if let st = e.data.stationByName[name], let la = st.lat, let lo = st.lng {
-                    if let prev = prevName {
-                        coords.append(contentsOf: bendCoords(line: k, from: prev, to: name))
+                    let coord = realMapDisplayCoord(lat: la, lng: lo)
+                    if let prev = prevName, let pc = prevCoord {
+                        coords.append(contentsOf: segmentBendCoords(
+                            line: k, fromName: prev, toName: name, from: pc, to: coord))
                     }
-                    coords.append(realMapDisplayCoord(lat: la, lng: lo))
+                    coords.append(coord)
+                    if firstName == nil { firstName = name; firstCoord = coord }
                     prevName = name
+                    prevCoord = coord
                 }
             }
-            if l.loop, let first = coords.first, coords.count > 2 {
-                coords.append(first)
+            if l.loop, let fName = firstName, let fCoord = firstCoord,
+               let pName = prevName, let pCoord = prevCoord,
+               coords.count > 2, pName != fName {
+                coords.append(contentsOf: segmentBendCoords(
+                    line: k, fromName: pName, toName: fName, from: pCoord, to: fCoord))
+                coords.append(fCoord)
             }
             if coords.count >= 2 {
                 out.append(LinePath(id: k, colorHex: l.color, coords: coords,
@@ -477,15 +623,22 @@ final class RealMapStore: ObservableObject {
         for (si, seg) in r.segments.enumerated() {
             var coords: [CLLocationCoordinate2D] = []
             var prevName: String?
+            var prevCoord: CLLocationCoordinate2D?
             var j = idx
             while j < r.stations.count {
                 let name = r.stations[j]
                 if let st = e.data.stationByName[name], let la = st.lat, let lo = st.lng {
-                    if let prev = prevName {
-                        coords.append(contentsOf: bendCoords(line: seg.line, from: prev, to: name))
+                    let coord = realMapDisplayCoord(lat: la, lng: lo)
+                    // Same 45°/135° bends as the line underneath;
+                    // virtual-transfer walks stay straight.
+                    if let prev = prevName, let pc = prevCoord, !seg.virtual {
+                        coords.append(contentsOf: segmentBendCoords(
+                            line: seg.line, fromName: prev, toName: name,
+                            from: pc, to: coord))
                     }
-                    coords.append(realMapDisplayCoord(lat: la, lng: lo))
+                    coords.append(coord)
                     prevName = name
+                    prevCoord = coord
                 }
                 if name == seg.to { j += 1; break }
                 j += 1
@@ -1379,22 +1532,11 @@ struct RealMapStationCard: View {
             // extended last applied where one exists —
             // Shanghai lastExt, same as the station page).
             ForEach(lines, id: \.key) { line in
-                // 暂缓开通 (user 2026-12-12): deferred line
-                // at this station reads 暂缓开通, no times
-                // (trains pass without stopping).
-                if engine.isDeferred(station: name, lineKey: line.key) {
-                    HStack(spacing: 8) {
-                        Text(engine.lineName(line.name, line.key))
-                            .font(.caption.weight(.semibold))
-                            .foregroundColor(transferColor(fromHex: line.color))
-                        Text(store.t("tt.deferred"))
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundColor(.orange)
-                        Spacer()
-                    }
-                }
-                ForEach(engine.isDeferred(station: name, lineKey: line.key)
-                        ? [] : (engine.data.timetable[name]?[line.key] ?? []), id: \.dir) { dir0 in
+                // No 暂缓开通 label (user 2026-12-12 reversal):
+                // every line shows its first/last data —
+                // estimated rows （红庙 14号线 from 大望路/
+                // 金台路， 安贞门 8号线 etc.) carry 预估.
+                ForEach(engine.data.timetable[name]?[line.key] ?? [], id: \.dir) { dir0 in
                     let dir = engine.effectiveDir(dir0, line: line.key,
                                                   station: name, now: Date())
                     HStack(spacing: 8) {

@@ -74,6 +74,17 @@ enum LineStationsViewMode: String {
     case diagram
 }
 
+/// Scroll offset probe for the line-stations page: the
+/// diagram's liquid-glass title capsule only appears once
+/// the page has scrolled up (user 2026-12-12: 安全区做得
+/// 不对 / 上滑出现要液态玻璃模式）.
+private struct LineScrollOffsetKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
+    }
+}
+
 final class StationsSearchStore: ObservableObject {
     weak var bridge: StationsSearchBridge?
 
@@ -344,6 +355,10 @@ struct StationsSearchHomeView: View {
     /// English on the line-stations page.
     @State private var lineQuery = ""
     @FocusState private var lineSearchFocused: Bool
+    /// Diagram title capsule visibility, driven by the
+    /// line page's scroll offset (hysteresis in
+    /// lineStations so it does not flicker at the edge).
+    @State private var lineTitleVisible = false
     private var pageBackground: Color {
         colorScheme == .dark ? .black : .white
     }
@@ -370,7 +385,10 @@ struct StationsSearchHomeView: View {
         // A different line (or back to the line list) starts
         // with a clean line-page search; pushing a station
         // detail keeps the query for the return.
-        .onChange(of: store.lineKey) { _ in lineQuery = "" }
+        .onChange(of: store.lineKey) { _ in
+            lineQuery = ""
+            lineTitleVisible = false
+        }
         .navigationDestination(for: SearchRoute.self) { route in
             if let e = store.engine {
                 switch route {
@@ -529,25 +547,35 @@ struct StationsSearchHomeView: View {
         // 时候上面加安全区）: a bare ScrollView as the
         // navigation destination extends under the status
         // bar, so the line-colour banner scrolled up behind
-        // the time/battery. The VStack wrapper respects the
+        // the time/battery. The ZStack wrapper respects the
         // top safe area and clips the scroll content below
         // it; pageBackground fills the status-bar strip
         // (white/black with the colour scheme). Bottom stays
         // full-bleed via ignoresSafeArea below.
         // Safe-area title (user 2026-12-12: 安全区写对应
-        // 的线路名称和开往哪里）: in diagram mode a slim
-        // fixed strip sits in the top safe area (below the
-        // status bar, above the scroll view) naming the
-        // line and where it is heading — 内环/外环 for loop
-        // lines, 开往<终点> otherwise — so the line and
-        // direction stay readable after the banner has
-        // scrolled away. It follows the direction picker.
-        return VStack(spacing: 0) {
-          if store.lineViewMode == .diagram, let info = info {
-            safeAreaTitle(engine: e, info: info, diagramLine: diagramLine)
-          }
+        // 的线路名称和开往哪里；修正同日: 安全区做得不对 /
+        // 上滑出现要液态玻璃模式）: NOT a permanent strip
+        // (that duplicated the header at rest). In diagram
+        // mode a liquid-glass capsule naming the line and
+        // where it is heading — 内环/外环 for loop lines,
+        // 开往<终点> otherwise — floats in the top safe
+        // area only once the page has scrolled up past the
+        // header, with the diagram scrolling beneath the
+        // glass. It follows the direction picker.
+        return ZStack(alignment: .top) {
           ScrollView {
           VStack(spacing: 0) {
+            // Scroll probe: reports the content's top edge
+            // in the scroll view's coordinate space (0 at
+            // rest, negative once scrolled up).
+            Color.clear
+                .frame(height: 0)
+                .background(
+                    GeometryReader { proxy in
+                        Color.clear.preference(
+                            key: LineScrollOffsetKey.self,
+                            value: proxy.frame(in: .named("lineStationsScroll")).minY)
+                    })
             // Menu header: back/title, search, badge row,
             // 列表/通长 + direction pickers and the navy
             // banner — all inside the page ScrollView, so
@@ -686,8 +714,28 @@ struct StationsSearchHomeView: View {
             }
           }
           }
+          .coordinateSpace(name: "lineStationsScroll")
+          .onPreferenceChange(LineScrollOffsetKey.self) { offset in
+              // Appear once scrolled up past the header
+              // title/search; hysteresis so the capsule
+              // does not flicker around the threshold.
+              if offset < -110 {
+                  if !lineTitleVisible { lineTitleVisible = true }
+              } else if offset > -70 {
+                  if lineTitleVisible { lineTitleVisible = false }
+              }
+          }
           .scrollDismissesKeyboard(.interactively)
+          if store.lineViewMode == .diagram, !lineSearching,
+             lineTitleVisible, let info = info {
+            safeAreaTitle(engine: e, info: info, diagramLine: diagramLine)
+                .padding(.top, 6)
+                .padding(.horizontal, 16)
+                .allowsHitTesting(false)
+                .transition(.move(edge: .top).combined(with: .opacity))
+          }
         }
+        .animation(.smooth(duration: 0.25), value: lineTitleVisible)
         .background(pageBackground)
         .ignoresSafeArea(.container, edges: .bottom)
         // Back button + title live in the scrolling menu
@@ -707,12 +755,15 @@ struct StationsSearchHomeView: View {
                 })
     }
 
-    /// Fixed safe-area strip for the diagram page: line
-    /// badge + 线路名称 · 开往哪里 (loop lines: 内环/外环）,
-    /// centred on the page background so it reads in both
-    /// colour schemes, with a hairline under it. The
-    /// direction follows lineDiagramStore.reversed, same
-    /// source as the direction picker and the banner.
+    /// Liquid-glass title capsule for the diagram page,
+    /// shown in the top safe area only after scrolling up
+    /// (user 2026-12-12: 上滑出现要液态玻璃模式）:
+    /// 线路名称 · 开往哪里 (loop lines: 内环/外环） in a
+    /// glass capsule the diagram scrolls beneath — no
+    /// line badge (user 2026-12-12: 通长标题徽章去掉，
+    /// circled the badge in the title and said 去掉）.
+    /// The direction follows lineDiagramStore.reversed,
+    /// same source as the direction picker and the banner.
     private func safeAreaTitle(engine e: TransferEngine,
                                info: TransferEngine.TtLineInfo,
                                diagramLine: TransferEngine.TtLineInfo?) -> some View {
@@ -723,23 +774,19 @@ struct StationsSearchHomeView: View {
             return lineDiagramStore.t("ld.to", [
                 "name": lineDiagramStore.terminusLabel(lineDiagramStore.destination(dline))])
         }
-        return VStack(spacing: 0) {
-            HStack(spacing: 8) {
-                LineBadgeView(parts: e.badgeParts(lineKey: info.key, lineName: info.name),
-                              colorHex: info.color, textHex: info.text)
-                Text(direction.map { "\(e.lineName(info.name, info.key)) · \($0)" }
-                     ?? e.lineName(info.name, info.key))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(.primary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 7)
-            Divider()
-        }
-        .background(pageBackground)
+        return Text(direction.map { "\(e.lineName(info.name, info.key)) · \($0)" }
+             ?? e.lineName(info.name, info.key))
+            .font(.subheadline.weight(.semibold))
+            .foregroundColor(.primary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 7)
+        // Liquid Glass capsule (adjustableGlass: system
+        // glassEffect on iOS 26+, following the glass
+        // slider; ultraThinMaterial below), same treatment
+        // as the search pill — content scrolls beneath it.
+        .adjustableGlass(in: Capsule())
     }
 
     /// Banner （开往X / To X, no arrow — user 2026-12-11) at the top of the diagram,
@@ -914,27 +961,10 @@ struct StationsSearchHomeView: View {
                         .foregroundColor(.secondary)
                         .lineLimit(1)
                 }
-                // 暂缓开通 marking (user 2026-12-12): on a
-                // line page the deferred station reads
-                // 暂缓开通 instead of first/last times
-                // (trains pass without stopping); in plain
-                // search the deferred line is named, since
-                // another line at the station may be open
-                // （安贞门 10号线）.
-                if let lineKey = lineKey, e.isDeferred(station: st.n, lineKey: lineKey) {
-                    Text(store.t("tt.deferred"))
-                        .font(.footnote.weight(.semibold))
-                        .foregroundColor(.orange)
-                        .lineLimit(1)
-                } else if lineKey == nil, !e.deferredLines(station: st.n).isEmpty {
-                    Text(e.deferredLines(station: st.n)
-                        .map { e.lineName($0.name, $0.key) }
-                        .joined(separator: " / ") + " · " + store.t("tt.deferred"))
-                        .font(.footnote.weight(.semibold))
-                        .foregroundColor(.orange)
-                        .lineLimit(1)
-                }
-                if let lineKey = lineKey, !e.isDeferred(station: st.n, lineKey: lineKey) {
+                // No 暂缓开通 label (user 2026-12-12
+                // reversal): show the first/last data
+                // (estimated rows carry 预估）.
+                if let lineKey = lineKey {
                     let summary = firstLastSummary(engine: e, station: st.n, lineKey: lineKey)
                     if !summary.isEmpty {
                         Text(summary)
@@ -1019,13 +1049,13 @@ struct StationsStationDetailView: View {
                             .padding(.bottom, 10)
                     }
                     // Unopened / no-data lines at this station
-                    // are not shown — except 暂缓开通 lines
-                    // (user 2026-12-12), which show their
-                    // badge + 暂缓开通 instead of times.
+                    // are not shown; lines with first/last
+                    // data (incl. estimated, labelled 预估）
+                    // show it — no 暂缓开通 label (user
+                    // 2026-12-12 reversal).
                     ForEach(engine.stationLines(station).filter { ln in
-                        engine.isDeferred(station: station, lineKey: ln.key)
-                            || (engine.data.timetable[station]?[ln.key] ?? [])
-                                .contains { $0.first != nil || $0.last != nil }
+                        (engine.data.timetable[station]?[ln.key] ?? [])
+                            .contains { $0.first != nil || $0.last != nil }
                     }, id: \.key) { ln in
                         stationLineBlock(line: ln, now: context.date)
                     }
@@ -1104,11 +1134,7 @@ struct StationsStationDetailView: View {
         let dirs = engine.data.timetable[station]?[ln.key] ?? []
         return VStack(alignment: .leading, spacing: 6) {
             LineBadgeView(parts: engine.badgeParts(ln), colorHex: ln.color, textHex: ln.text)
-            if engine.isDeferred(station: station, lineKey: ln.key) {
-                Text(store.t("tt.deferred"))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(.orange)
-            } else if dirs.isEmpty {
+            if dirs.isEmpty {
                 Text(store.t("tt.nodata"))
                     .font(.subheadline)
                     .foregroundColor(.secondary)
@@ -1147,10 +1173,16 @@ struct StationsStationDetailView: View {
                 HStack(spacing: 6) {
                     Label(store.t("featured.tag"), systemImage: "star.fill")
                         .font(.caption.weight(.semibold))
-                        .foregroundColor(Color(red: 0.36, green: 0.26, blue: 0.0))
+                        // Dark mode needs a bright gold: the light-mode
+                        // dark-brown text was nearly invisible on black
+                        // (user 2026-12-12 「为什么这么暗？」).
+                        .foregroundColor(colorScheme == .dark
+                            ? Color(red: 1.0, green: 0.82, blue: 0.25)
+                            : Color(red: 0.36, green: 0.26, blue: 0.0))
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
-                        .background(Color(red: 0.96, green: 0.70, blue: 0.01).opacity(0.22),
+                        .background(Color(red: 0.96, green: 0.70, blue: 0.01)
+                                        .opacity(colorScheme == .dark ? 0.32 : 0.22),
                                     in: Capsule())
                 }
                 if !feature.isEmpty {
