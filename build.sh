@@ -783,6 +783,7 @@ for key, folder in CITIES:
         shutil.copy(src, os.path.join(dst, "transfers.json"))
 BJ_EXTRA = [
     ("web/transfer-dist-bj.json", "transfer-dist.json"),
+    ("web/transfer-form-bj.json", "transfer-form.json"),
     ("web/transfer-carriage-bj.json", "transfer-carriage.json"),
     ("web/transfer-doors-bj.json", "transfer-doors.json"),
     ("web/vt-exits-bj.json", "vt-exits.json"),
@@ -961,12 +962,18 @@ python3 -c "import base64; [open('build/Payload/Subway Tools.app/TimetableIcon' 
 # alpha-mask template PNGs extracted from the user's images.
 python3 -c "import base64; [open('build/Payload/Subway Tools.app/RideIcon' + s + '.png','wb').write(base64.b64decode(open('web/ride-icon' + s + '.b64').read())) for s in ['', '@2x', '@3x']]"
 python3 -c "import base64; [open('build/Payload/Subway Tools.app/NotesIcon' + s + '.png','wb').write(base64.b64decode(open('web/notes-icon' + s + '.b64').read())) for s in ['', '@2x', '@3x']]"
+# 线网地图 tab icon from user artwork (2026-12-12): stacked lines,
+# alpha-mask template PNG cut out from the user's image.
+python3 -c "import base64; [open('build/Payload/Subway Tools.app/MapTabIcon' + s + '.png','wb').write(base64.b64decode(open('web/map-tab-icon' + s + '.b64').read())) for s in ['', '@2x', '@3x']]"
 # Map locate arrow from user artwork (2026-12-04): navigation arrow,
 # alpha-mask template PNG extracted from the user's image.
 python3 -c "import base64; [open('build/Payload/Subway Tools.app/NavArrowIcon' + s + '.png','wb').write(base64.b64decode(open('web/navarrow-icon' + s + '.b64').read())) for s in ['', '@2x', '@3x']]"
 # 建设地图 menu icon from user artwork (2026-12-12): three bars,
 # alpha-mask template PNG cut out from the user's image.
 python3 -c "import base64; [open('build/Payload/Subway Tools.app/PlanGeoIcon' + s + '.png','wb').write(base64.b64decode(open('web/plangeo-icon' + s + '.b64').read())) for s in ['', '@2x', '@3x']]"
+# 配线图 menu icon from user artwork (2026-12-12): S-curve with
+# two station rings, alpha-mask template PNG cut out from the user's image.
+python3 -c "import base64; [open('build/Payload/Subway Tools.app/TrackIcon' + s + '.png','wb').write(base64.b64decode(open('web/track-icon' + s + '.b64').read())) for s in ['', '@2x', '@3x']]"
 
 echo "== 3a. app icon asset catalog (Assets.car, dark home-screen icon) =="
 # The loose icon files decoded in step 3 carry ~dark variants, but iOS
