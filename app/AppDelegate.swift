@@ -3352,8 +3352,8 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
     }
 
     // City logo for a given city, used only by the second-level
-    // city-selection popover. The top pill itself shows no operator
-    // logo. CityLogoPolicy.useOriginalTextBadges swaps this for an
+    // city-selection popover and the map-page city pill (user
+    // 2026-12-12: pill carries the city logo). CityLogoPolicy.useOriginalTextBadges swaps this for an
     // original text badge in one place.
     func cityLogoImage(for city: String) -> UIImage? {
         let name: String
@@ -3448,14 +3448,18 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
         if #available(iOS 26.0, *) {
             var config = UIButton.Configuration.glass()
             config.title = name + "  ▾"
-            config.image = nil
+            config.image = cityLogoImage()?.withRenderingMode(.alwaysOriginal)
+            config.imagePlacement = .leading
+            config.imagePadding = 6
             config.baseForegroundColor = accentColor()
             config.cornerStyle = .capsule
             config.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 6, bottom: 6, trailing: 12)
             cityPill.configuration = config
         } else {
             cityPill.setTitle(name + "  ▾", for: .normal)
-            cityPill.setImage(nil, for: .normal)
+            cityPill.setImage(cityLogoImage()?.withRenderingMode(.alwaysOriginal), for: .normal)
+            cityPill.imageEdgeInsets = UIEdgeInsets(top: 0, left: -6, bottom: 0, right: 6)
+            cityPill.titleEdgeInsets = UIEdgeInsets(top: 0, left: 6, bottom: 0, right: -6)
             cityPill.setTitleColor(accentColor(), for: .normal)
             cityPill.backgroundColor = UIColor(white: 1, alpha: 0.72)
             cityPill.applyAppleCorner(radius: 18)
