@@ -667,6 +667,8 @@ enum ExtraStrings {
             "upcoming.sz13": "Shenzhen Line 13 (south extension)",
             "upcoming.tjZ2": "Tianjin Line Z2",
             "wn.confirm": "Entendido",
+            "wn.introTitle": "Introducción",
+            "wn.next": "Siguiente",
             "wn.title": "Novedades",
         ],
         "ja": [
@@ -1330,6 +1332,8 @@ enum ExtraStrings {
             "upcoming.sz13": "Shenzhen Line 13 (south extension)",
             "upcoming.tjZ2": "Tianjin Line Z2",
             "wn.confirm": "わかりました",
+            "wn.introTitle": "はじめに",
+            "wn.next": "次へ",
             "wn.title": "新着情報",
         ],
         "de": [
@@ -1993,6 +1997,8 @@ enum ExtraStrings {
             "upcoming.sz13": "Shenzhen Line 13 (Südverlängerung)",
             "upcoming.tjZ2": "Tianjin Line Z2",
             "wn.confirm": "Verstanden",
+            "wn.introTitle": "Einführung",
+            "wn.next": "Weiter",
             "wn.title": "Neuigkeiten",
         ],
         "pt-BR": [
@@ -2656,6 +2662,8 @@ enum ExtraStrings {
             "upcoming.sz13": "Shenzhen Line 13 (south extension)",
             "upcoming.tjZ2": "Tianjin Line Z2",
             "wn.confirm": "Entendi",
+            "wn.introTitle": "Introdução",
+            "wn.next": "Avançar",
             "wn.title": "Novidades",
         ],
     ]

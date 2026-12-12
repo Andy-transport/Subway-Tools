@@ -456,6 +456,14 @@ enum SettingsStrings {
         "search.total": ["共 {n} 个车站", "共 {n} 個車站", "{n} stations"],
         "search.viewOnMap": ["在地图上查看", "在地圖上查看", "View on Map"],
         "search.widgetStationSet": ["已设为小组件车站", "已設為小組件車站", "Widget Station Set"],
+        "siri.ai.title": ["Siri AI", "Siri AI", "Siri AI"],
+        "siri.ai.desc": ["直接对 Siri 说话搜索车站、打开车站详情，不用说固定短语。", "直接對 Siri 說話搜尋車站、打開車站詳情，不用說固定短語。", "Ask Siri naturally to search for a station and open its details — no fixed phrase needed."],
+        "siri.ai.search": ["搜索车站", "搜尋車站", "Search Stations"],
+        "siri.ai.search.desc": ["对 Siri 说出站名，就能在城轨通里找到这个站。", "對 Siri 說出站名，就能在城軌通裡找到這個站。", "Say a station name to Siri to find it in Subway Pulse."],
+        "siri.ai.open": ["打开车站详情", "打開車站詳情", "Open Station Details"],
+        "siri.ai.open.desc": ["让 Siri 打开某个车站的详情页，查看线路和首末班车。", "讓 Siri 打開某個車站的詳情頁，查看線路和首末班車。", "Have Siri open a station's detail page to see its lines and first/last trains."],
+        "siri.shortcuts.title": ["Siri 快捷指令", "Siri 快捷指令", "Siri Shortcuts"],
+        "siri.shortcuts.desc": ["点任意一条进入快捷指令添加页面，添加后说出固定短语就能使用。", "點任意一條進入快捷指令加入頁面，加入後說出固定短語就能使用。", "Tap any item to open the Shortcuts add page; after adding, say the fixed phrase to use it."],
         "siri.cardIntro": ["对 Siri 说话，就能查车站、首末班车和路线。", "對 Siri 說話，就能查車站、首末班車和路線。", "Talk to Siri to look up stations, first/last trains and routes."],
         "siri.firstTrain": ["查询首班车", "查詢首班車", "First Train"],
         "siri.firstTrain.p": ["城轨通查询东四十条首班车", "城軌通查詢東四十條首班車", "Subway Pulse, first train at Dongsi Shitiao"],
@@ -830,6 +838,8 @@ enum SettingsStrings {
         "upcoming.sz13": ["深圳13号线南延", "深圳13號線南延", "Shenzhen Line 13 (south extension)"],
         "upcoming.tjZ2": ["天津Z2线", "天津Z2線", "Tianjin Line Z2"],
         "wn.confirm": ["知道了", "知道了", "Got It"],
+        "wn.introTitle": ["简介", "簡介", "Introduction"],
+        "wn.next": ["下一步", "下一步", "Next"],
         "wn.title": ["更新内容", "更新內容", "What’s New"],
     ]
 

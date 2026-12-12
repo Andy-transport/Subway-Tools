@@ -1095,6 +1095,10 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
     // area and never moves. pendingWhatsNew holds the web's payload
     // until the splash ends.
     var pendingWhatsNew: [String: Any]? = nil
+    // Remaining first-update popup pages (user 2026-12-12: two
+    // popups, introduction first, then update notes). The seen
+    // build is only recorded after the last page is confirmed.
+    var whatsNewQueue: [[String: Any]] = []
     var whatsNewShowing = false
     var whatsNewView: UIView? = nil
     // Location (build 63): find the nearest station. The permission
@@ -3656,7 +3660,7 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
                 // with 22号线/京雄快线 overlaid. Same switch
                 // gate as the 建设图 entry.
                 let planmap = UIAction(title: L("map.type.planmap"),
-                                       image: UIImage(systemName: "map.fill"),
+                                       image: UIImage(named: "PlanGeoIcon")?.withRenderingMode(.alwaysTemplate) ?? UIImage(systemName: "map.fill"),
                                        state: type == "planmap" ? .on : .off) { [weak self] _ in
                     self?.pickMapType("planmap")
                 }
@@ -6913,9 +6917,16 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
     }
 
     func showWhatsNewPage() {
-        guard let payload = pendingWhatsNew, !whatsNewShowing && !PrivacyGate.shared.isShowing else { return }
+        guard let posted = pendingWhatsNew, !whatsNewShowing && !PrivacyGate.shared.isShowing else { return }
         whatsNewShowing = true
         pendingWhatsNew = nil
+        var payload = posted
+        if let pages = posted["pages"] as? [[String: Any]], let first = pages.first {
+            payload = first
+            whatsNewQueue = Array(pages.dropFirst())
+        } else {
+            whatsNewQueue = []
+        }
         let dark = splashDarkResolved()
         let page = UIView()
         page.translatesAutoresizingMaskIntoConstraints = false
@@ -6988,6 +6999,18 @@ class MapViewController: UIViewController, WKNavigationDelegate, UITabBarControl
     // the 26E124 confirm wrote), then reveal the app.
     @objc func dismissWhatsNewPage() {
         guard whatsNewShowing else { return }
+        // Next popup page (introduction -> update notes): swap the
+        // card without recording the seen build or revealing the
+        // app; only the last page's confirm does that below.
+        if !whatsNewQueue.isEmpty {
+            let next = whatsNewQueue.removeFirst()
+            whatsNewView?.removeFromSuperview()
+            whatsNewView = nil
+            whatsNewShowing = false
+            pendingWhatsNew = next
+            showWhatsNewPage()
+            return
+        }
         whatsNewShowing = false
         // Write the RUNNING train build (MetroTrainBuild), matching the
         // value injected as window._metroBuildVersion — a

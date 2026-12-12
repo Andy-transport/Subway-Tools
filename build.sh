@@ -964,6 +964,9 @@ python3 -c "import base64; [open('build/Payload/Subway Tools.app/NotesIcon' + s 
 # Map locate arrow from user artwork (2026-12-04): navigation arrow,
 # alpha-mask template PNG extracted from the user's image.
 python3 -c "import base64; [open('build/Payload/Subway Tools.app/NavArrowIcon' + s + '.png','wb').write(base64.b64decode(open('web/navarrow-icon' + s + '.b64').read())) for s in ['', '@2x', '@3x']]"
+# 建设地图 menu icon from user artwork (2026-12-12): three bars,
+# alpha-mask template PNG cut out from the user's image.
+python3 -c "import base64; [open('build/Payload/Subway Tools.app/PlanGeoIcon' + s + '.png','wb').write(base64.b64decode(open('web/plangeo-icon' + s + '.b64').read())) for s in ['', '@2x', '@3x']]"
 
 echo "== 3a. app icon asset catalog (Assets.car, dark home-screen icon) =="
 # The loose icon files decoded in step 3 carry ~dark variants, but iOS

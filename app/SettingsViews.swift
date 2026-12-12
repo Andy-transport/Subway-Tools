@@ -2186,14 +2186,54 @@ struct SiriView: View {
                 }
             }
             Section {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(store.t("siri.ai.search")).font(.headline)
+                    Text(store.t("siri.ai.search.desc")).font(.body)
+                }
+                .padding(.vertical, 2)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(store.t("siri.ai.open")).font(.headline)
+                    Text(store.t("siri.ai.open.desc")).font(.body)
+                }
+                .padding(.vertical, 2)
+            } header: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(store.t("siri.ai.title"))
+                    Text(store.t("siri.ai.desc")).font(.footnote).textCase(nil)
+                }
+            }
+            Section {
+                // Old logic restored (user 2026-12-12): tapping a
+                // shortcut row enters the Shortcuts add page
+                // (store.addShortcut -> donate + shortcuts://
+                // create-shortcut). Siri AI rows above stay
+                // non-tappable; switch off disables adding.
                 ForEach(featureIDs, id: \.self) { id in
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(store.t("siri.\(id)")).font(.headline)
-                        Text(store.t("siri.say", vars: ["p": store.t("siri.\(id).p")]))
-                            .font(.subheadline).foregroundColor(.secondary)
-                        Text(store.t("siri.help.\(id)")).font(.body)
+                    Button(action: { store.addShortcut(id) }) {
+                        HStack(spacing: 8) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(store.t("siri.\(id)")).font(.headline)
+                                    .foregroundColor(.primary)
+                                Text(store.t("siri.say", vars: ["p": store.t("siri.\(id).p")]))
+                                    .font(.subheadline).foregroundColor(.secondary)
+                                Text(store.t("siri.help.\(id)")).font(.body)
+                                    .foregroundColor(.primary)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundColor(.secondary)
+                        }
+                        .padding(.vertical, 2)
+                        .contentShape(Rectangle())
                     }
-                    .padding(.vertical, 2)
+                    .disabled(!store.siriEnabled)
+                    .opacity(store.siriEnabled ? 1 : 0.45)
+                }
+            } header: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(store.t("siri.shortcuts.title"))
+                    Text(store.t("siri.shortcuts.desc")).font(.footnote).textCase(nil)
                 }
             }
             Section {
