@@ -139,6 +139,22 @@ def main():
                 ins.append([line] + nb)
         if ins:
             st['ins'] = ins
+    # 龙泽西/西二旗 correction (user 2026-12-12, construction
+    # geographic map circled): the drawing's future-split edges
+    # （龙泽西-龙泽 on bj13, 西二旗-龙泽西 on bj18) make the
+    # generic insertion put 龙泽西 between 龙泽 and 回龙观
+    # (13号线 backtracks west then east again — double yellow
+    # line on the map) and hang 西二旗 on 18号线 (purple spur
+    # 西二旗-龙泽西). In this app's model 龙泽西 is the future
+    # 13/18 interchange inserted into 13号线 between 西二旗
+    # and 龙泽 (its geographic position, west of 龙泽）; 西二旗
+    # is not an 18号线 station.
+    if '西二旗' in stations:
+        stations['西二旗']['lines'] = [
+            l for l in stations['西二旗']['lines'] if l != '18号线']
+        stations['西二旗'].pop('ins', None)
+    if '龙泽西' in stations:
+        stations['龙泽西']['ins'] = [['13号线', '西二旗', '龙泽']]
     existing = {s['n']: s for s in json.load(open(os.path.join(ROOT, 'web/stations.json')))}
     out = []
     for name in sorted(stations):
