@@ -2666,7 +2666,7 @@
 						<div class="sp-count" v-if="searchLineFiltered.length">{{ t('tt.stationSection') }}</div>
 						<div class="sp-row" v-for="st in filteredStations" :key="st.n" @click="goStation(st)">
 							<div class="sp-name">{{ stName(st) }}</div>
-							<div class="sp-py">{{ stSub(st) }}<span v-if="deferredLineLabel(st.n)" style="color:#e67e00;font-weight:600"> · {{ deferredLineLabel(st.n) }}</span></div>
+							<div class="sp-py">{{ stSub(st) }}</div>
 						</div>
 					</template>
 					<template v-if="searchLineFiltered.length">
@@ -2722,8 +2722,7 @@
 					<div class="tt-lines">
 						<div class="tt-station" v-for="blk in ttStationLines" :key="blk.line.key">
 							<div class="tt-st-name"><span class="tt-badge ln-badge" :class="{ named: badgeParts(blk.line).named }" :style="{ background: '#' + blk.line.color, color: blk.line.text }"><span class="ln-num">{{ badgeParts(blk.line).left }}</span><span class="ln-txt"><span class="ln-zh">{{ badgeParts(blk.line).top }}</span><span class="ln-en">{{ badgeParts(blk.line).bottom }}</span></span></span></div>
-							<div class="tt-time" v-if="blk.deferred" style="color:#e67e00;font-weight:600">{{ t('tt.deferred') }}</div>
-							<div v-else-if="blk.dirs.length">
+							<div v-if="blk.dirs.length">
 								<div class="tt-dir" v-for="d in blk.dirs" :key="d.dir">
 									<span class="tt-dir-name">{{ t('tt.to', {d: stNameStr(d.dir)}) }}</span>
 									<span class="tt-time" v-if="d.first || d.last">{{ t('tt.first') }} <b>{{ d.first || '—' }}</b>&nbsp;&nbsp;{{ t('tt.last') }} <b>{{ d.last || '—' }}</b><template v-if="d.shortLast">（{{ t('tt.shortRouteTerminus', {s: stNameStr(d.shortDir)}) }} <b>{{ d.shortLast }}</b>）</template><template v-if="d.est">（{{ t('tt.est') }}）</template></span>
@@ -2758,8 +2757,7 @@
 					<div class="tt-lines">
 						<div class="tt-station" v-for="st in ttLineStationFiltered" :key="st.n">
 							<div class="tt-st-name">{{ stNameStr(st.n) }}</div>
-							<div class="tt-time" v-if="st.deferred" style="color:#e67e00;font-weight:600">{{ t('tt.deferred') }}</div>
-							<div v-else-if="st.dirs.length">
+							<div v-if="st.dirs.length">
 								<div class="tt-dir" v-for="d in st.dirs" :key="d.dir">
 									<span class="tt-dir-name">{{ t('tt.to', {d: stNameStr(d.dir)}) }}</span>
 									<span class="tt-time" v-if="d.first || d.last">{{ t('tt.first') }} <b>{{ d.first || '—' }}</b>&nbsp;&nbsp;{{ t('tt.last') }} <b>{{ d.last || '—' }}</b><template v-if="d.shortLast">（{{ t('tt.shortRouteTerminus', {s: stNameStr(d.shortDir)}) }} <b>{{ d.shortLast }}</b>）</template><template v-if="d.est">（{{ t('tt.est') }}）</template></span>
@@ -3066,7 +3064,7 @@
 						<div class="more-sub-title">{{ t('more.ranking') }}</div>
 					</div>
 					<div class="more-card">
-						<div class="rank-row" v-for="r in rankingList" :key="r.n" :class="{ top: r.r <= 3 }"><span class="rank-no">{{ r.r }}</span><span class="city-text-badge small">{{ (r.k ? t('city.' + r.k) : r.n).charAt(0) }}</span><span class="rank-main"><span class="rank-city">{{ r.k ? t('city.' + r.k) : r.n }}</span><span class="rank-src" v-if="r.note">{{ r.note }}</span></span><span class="rank-km">{{ t('ranking.km', {n: r.km}) }}</span></div>
+						<div class="rank-row" v-for="r in rankingList" :key="r.n" :class="{ top: r.r <= 3 }"><span class="rank-no">{{ r.r }}</span><span class="rank-main"><span class="rank-city">{{ r.k ? t('city.' + r.k) : r.n }}</span><span class="rank-src" v-if="r.note">{{ r.note }}</span></span><span class="rank-km">{{ t('ranking.km', {n: r.km}) }}</span></div>
 					</div>
 					<div class="more-up-note">{{ t('ranking.note') }}</div>
 				</div>
@@ -8994,33 +8992,6 @@ function titlePy(py) {
 						}
 						return out;
 					},
-					// 暂缓开通 (user 2026-12-12): Beijing station-line
-					// pairs where trains pass without stopping.
-					// Explicit list, never inferred from missing
-					// timetable data; mirrors TransferEngine
-					// .isDeferred. Plan insertions only exist in
-					// the construction data, so normal mode never
-					// matches them. 运河商务区 excluded (operating
-					// 通州北关 renamed in plan mode).
-					isDeferredStationLine(name, key) {
-						if (this.city !== 'bj') return false;
-						var pairs = { '安贞门|8': 1, '经海路|T1': 1, '同济南路|T1': 1,
-							'荣京东街|T1': 1, '九号村|T1': 1, '老观里|T1': 1, '龙泽西|13': 1 };
-						if (pairs[name + '|' + key]) return true;
-						var L = this.routes && this.routes.lines ? this.routes.lines[key] : null;
-						var byName = { '红庙|14号线': 1, '陶然桥|14号线': 1, '八角游乐园|1号线': 1,
-							'台湖西|亦庄线': 1, '西二旗|18号线': 1 };
-						return !!(L && byName[name + '|' + L.name]);
-					},
-					deferredLineLabel(name) {
-						var self = this;
-						var lines = this.stationLines(name).filter(function(ln) {
-							return self.isDeferredStationLine(name, ln.key);
-						});
-						if (!lines.length) return '';
-						return lines.map(function(ln) { return self.lineName(ln.name, ln.key); }).join(' / ')
-							+ ' · ' + this.t('tt.deferred');
-					},
 					goStation(st) {
 						if (this.pickFor) {
 							if (this.pickFor === 'from') { this.fromStation = st; this.fromQuery = this.stName(st); this.fromLine = null; }
@@ -14271,6 +14242,17 @@ function titlePy(py) {
 								// fewest-transfer route and not
 								// faster than it — pointless.
 								if (fewestTrRoute && r.transfers - minTr >= 2 && r.minutes >= fewestTrRoute.minutes) return false;
+								// (4b) Pointless transfer (user 2026-12-12
+								// 「北运河东不可以换乘吗？」): a direct
+								// (0-transfer) route exists and this route
+								// transfers yet is no faster — e.g.
+								// 田村->北运河东 direct on 6号线 vs
+								// transferring at 运河商务区 onto 22号线
+								// for the last 2 stops. 北运河东 is itself
+								// a 6/22 interchange; the parallel-line hop
+								// only earns its place when actually
+								// faster. Pinned routes re-added below.
+								if (minTr === 0 && r.transfers >= 1 && fewestTrRoute && r.minutes >= fewestTrRoute.minutes) return false;
 								// (5) Distance, auxiliary: >1.5x the
 								// shortest distance AND >=10 km
 								// extra, with no time or transfer
@@ -15265,15 +15247,14 @@ function titlePy(py) {
 						if (!this.ttStation) return [];
 						var tt = this.timetableData;
 						var entry = tt[this.ttStation] || {};
-						// Unopened / no-data lines not shown — except
-						// 暂缓开通 lines (user 2026-12-12), which show
-						// their badge + 暂缓开通 instead of times.
-						var self = this;
+						// Unopened / no-data lines not shown; lines
+						// with first/last data (incl. estimated,
+						// labelled 预估） show it — no 暂缓开通
+						// label (user 2026-12-12 reversal).
 						return this.stationLines(this.ttStation).map(function(ln) {
-							return { line: ln, dirs: entry[ln.key] || [],
-								deferred: self.isDeferredStationLine(self.ttStation, ln.key) };
+							return { line: ln, dirs: entry[ln.key] || [] };
 						}).filter(function(blk) {
-							return blk.deferred || blk.dirs.some(function(d) { return d.first || d.last; });
+							return blk.dirs.some(function(d) { return d.first || d.last; });
 						});
 					},
 					ttLineInfo() {
@@ -15293,8 +15274,7 @@ function titlePy(py) {
 							var name = ln.stations[j];
 							var entry = tt[name];
 							var dirs = entry ? entry[ln.key] : null;
-							out.push({ n: name, dirs: dirs || [],
-								deferred: this.isDeferredStationLine(name, ln.key) });
+							out.push({ n: name, dirs: dirs || [] });
 						}
 						return out;
 					},
