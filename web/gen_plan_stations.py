@@ -44,7 +44,10 @@ LINE22 = ['红庙', '慈云寺', '甘露园', '定福庄', '管庄', '永顺', '
           '芙蓉西路', '北运河东', '潞源', '潞源东', '燕郊', '神威大街',
           '潮白大街', '高楼', '齐心庄', '马坊物流港', '马昌营', '国农港', '平谷']
 JINGXIONG = ['草桥', '大兴新城', '大兴机场', '永清临空', '霸州开发区',
-             '昝岗', '雄安', '雄州', '大学', '金融岛', '雄安城际']
+             '雄安', '雄州', '大学', '金融岛', '雄安城际']
+# 昝岗 is the branch （支线） station off 雄安站 (depot access
+# line), not a main-line stop (user 2026-12-12).
+JINGXIONG_BRANCH = ['昝岗']
 
 def main():
     rmp = json.load(open(SRC))
@@ -92,6 +95,8 @@ def main():
         # edges beyond 大兴机场 belong to 京雄快线.
         if line == '大兴机场线' and (sn in JINGXIONG[3:] or tn in JINGXIONG[3:]):
             line = '京雄快线'
+        if sn in JINGXIONG_BRANCH or tn in JINGXIONG_BRANCH:
+            line = '京雄快线支线'
         for nm in (sn, tn):
             if nm in stations and line not in stations[nm]['lines']:
                 stations[nm]['lines'].append(line)
@@ -100,6 +105,13 @@ def main():
     # 大兴机场 is the 大兴机场线/京雄快线 interchange.
     if '京雄快线' not in stations['大兴机场']['lines']:
         stations['大兴机场']['lines'].append('京雄快线')
+    # Branch junction: 雄安 carries the branch badge too, and
+    # 昝岗 belongs to the branch even if the drawing's branch
+    # edge colour was not classified above.
+    if '京雄快线支线' not in stations['雄安']['lines']:
+        stations['雄安']['lines'].append('京雄快线支线')
+    if '京雄快线支线' not in stations['昝岗']['lines']:
+        stations['昝岗']['lines'] = ['京雄快线支线']
     # Insertions into existing operating lines: plan stations the
     # drawing puts on an operating line but which are not in that
     # line's operating station list (e.g. 红庙 on 14号线 between

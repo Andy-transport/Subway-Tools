@@ -203,6 +203,9 @@ html = sub_once(r'/\*__BJ_TRANSFER_TIMES__\*/\{\}', lambda _: '{}', html, "bj tr
 bj_dist = (BASE / "transfer-dist-bj.json").read_text(encoding="utf-8")
 assert "</script" not in bj_dist, "bj transfer dist json must not contain </script"
 html = sub_once(r'/\*__BJ_TRANSFER_DIST__\*/\{\}', lambda _: bj_dist, html, "bj transfer dist json")
+bj_form = (BASE / "transfer-form-bj.json").read_text(encoding="utf-8")
+assert "</script" not in bj_form, "bj transfer form json must not contain </script"
+html = sub_once(r'/\*__BJ_TRANSFER_FORM__\*/\{\}', lambda _: bj_form, html, "bj transfer form json")
 bj_vtx = (BASE / "vt-exits-bj.json").read_text(encoding="utf-8")
 assert "</script" not in bj_vtx, "bj vt exits json must not contain </script"
 html = sub_once(r'/\*__BJ_VT_EXITS__\*/\[\]', lambda _: bj_vtx, html, "bj vt exits json")
