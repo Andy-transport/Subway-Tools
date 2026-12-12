@@ -3797,6 +3797,7 @@ struct RouteDetailView: View {
             return store.t("tr.transferNc", estVars(est))
         }
         if let d = e.transferDistFor(r, i) {
+            if let ft = e.transferFormDistText(r, i, dist: d) { return ft }
             return store.t("tr.transferDist", ["dist": String(d)])
         }
         if let est = est, est.out {

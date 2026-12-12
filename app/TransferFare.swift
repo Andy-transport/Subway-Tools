@@ -61,11 +61,33 @@ extension TransferEngine {
         // table here, so no fare is shown rather than a
         // mixed-coordinate estimate.
         let planSegs = r.segments.filter { !$0.virtual }
-        if planSegs.contains(where: { data.lines[$0.line]?.name == "京雄快线" }) {
-            guard planSegs.allSatisfy({ data.lines[$0.line]?.name == "京雄快线" }),
+        // Merged 大兴机场线-京雄快线 (construction mode only):
+        // rides touching the 京雄段 stations use the matrix;
+        // rides wholly on the airport section keep the flat
+        // airport fare; rides crossing 大兴机场 have no
+        // published through fare, so none is shown.
+        let jxStations: Set<String> = ["永清临空", "霸州开发区", "雄安",
+                                       "雄州", "大学", "金融岛",
+                                       "雄安城际", "昝岗"]
+        if planSegs.contains(where: {
+            ["大兴机场线-京雄快线", "大兴机场线-京雄快线支线"]
+                .contains(data.lines[$0.line]?.name ?? "")
+                && (jxStations.contains($0.from) || jxStations.contains($0.to))
+        }) {
+            guard planSegs.allSatisfy({
+                      ["大兴机场线-京雄快线", "大兴机场线-京雄快线支线"]
+                          .contains(data.lines[$0.line]?.name ?? "")
+                  }),
                   let from = planSegs.first?.from, let to = planSegs.last?.to
             else { return nil }
-            return BjPlanData.jingxiongFare(from: from, to: to)
+            if let f = BjPlanData.jingxiongFare(from: from, to: to) {
+                return f
+            }
+            let airport: Set<String> = ["草桥", "大兴新城", "大兴机场"]
+            if airport.contains(from), airport.contains(to) {
+                return (from == "大兴机场" || to == "大兴机场") ? 35 : 25
+            }
+            return nil
         }
         if planSegs.contains(where: { data.lines[$0.line]?.name == "22号线" }) {
             return nil

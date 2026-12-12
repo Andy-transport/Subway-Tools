@@ -2840,7 +2840,7 @@ private struct FlowLongActivityView: UIViewControllerRepresentable {
 /// serving the cached copy. Refresh therefore tries the
 /// alternate jsDelivr hosts and GitHub raw (all timestamped)
 /// before falling back to the main host.
-private func fetchBranchJSON<T: Decodable>(_ type: T.Type, path: String,
+func fetchBranchJSON<T: Decodable>(_ type: T.Type, path: String,
                                            forceRefresh: Bool,
                                            progress: @escaping (DownloadProgressState) -> Void = { _ in }) async -> T? {
     let repoPath = "Andy-transport/Subway-Tools"
@@ -2883,6 +2883,8 @@ struct NoticeAlertItem: Decodable, Identifiable, Equatable {
     let from: String
     let to: String?
     let source: String?
+    let lines: [String]?
+    let published: String?
 }
 
 /// 信息通知： the current city's service notices, fetched from

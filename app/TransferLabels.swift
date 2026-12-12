@@ -88,6 +88,45 @@ extension TransferEngine {
         return info[segs[i - 1].line + ">" + segs[i].line]
     }
 
+    /// Transfer form + estimated walk seconds for the boundary
+    /// before segment i (Beijing only, display only).
+    func transferFormFor(_ r: RouteOption, _ i: Int) -> BjTransferForm? {
+        if city != "bj" || i == 0 || i >= r.segments.count { return nil }
+        let segs = r.segments
+        if segs[i].virtual || segs[i - 1].virtual { return nil }
+        return data.bjTransferForm?[segs[i].from]?[segs[i - 1].line + ">" + segs[i].line]
+    }
+
+    func transferFormText(_ form: String) -> String {
+        let slugs = ["通道换乘": "corridor", "站厅换乘": "concourse",
+                     "节点换乘": "node", "同台换乘": "samePlatform",
+                     "虚拟换乘(出站)": "virtualOut", "扶梯换乘": "escalator",
+                     "平行站厅换乘": "parallelConcourse", "超长通道换乘": "longCorridor",
+                     "长通道(自动人行道)": "movingWalkway", "天桥换乘": "footbridge",
+                     "出站+通道换乘": "outCorridor", "跨层扶梯换乘": "crossEscalator",
+                     "通道换乘(平峰节点150m)": "corridorOffpeak",
+                     "扶梯+通道换乘": "escalatorCorridor", "站厅+同台换乘": "concoursePlatform",
+                     "双侧式站厅换乘": "doubleConcourse", "扶梯+站厅换乘": "escalatorConcourse",
+                     "扶梯+节点换乘": "escalatorNode"]
+        if let slug = slugs[form] { return t("tr.form." + slug) }
+        return form
+    }
+
+    func walkTimeText(_ sec: Int) -> String {
+        let m = sec / 60, s = sec % 60
+        if m > 0, s > 0 { return t("tr.walkTimeMS", ["m": String(m), "s": String(s)]) }
+        if m > 0 { return t("tr.walkTimeM", ["m": String(m)]) }
+        return t("tr.walkTimeS", ["s": String(s)])
+    }
+
+    /// "form · about N m · about T" when form data exists.
+    func transferFormDistText(_ r: RouteOption, _ i: Int, dist: Int) -> String? {
+        guard let f = transferFormFor(r, i) else { return nil }
+        return t("tr.transferFormDist", ["form": transferFormText(f.form),
+                                          "dist": String(dist),
+                                          "time": walkTimeText(f.sec)])
+    }
+
     func tdWalkDist(_ r: RouteOption, _ i: Int) -> String {
         let d = virtualDistFor(r, i)
         if !d.isEmpty { return d }
@@ -129,7 +168,10 @@ extension TransferEngine {
         if let est = est, est.nc {
             return gd != nil ? t("tr.transferNcDist", ["dist": String(gd!)]) : t("tr.transferNc", estVars(est))
         }
-        if let gd = gd { return t("tr.transferDist", ["dist": String(gd)]) }
+        if let gd = gd {
+            if let ft = transferFormDistText(r, i, dist: gd) { return ft }
+            return t("tr.transferDist", ["dist": String(gd)])
+        }
         if let est = est, est.out { return t("tr.transferOut", estVars(est)) }
         if let est = est { return t("tr.transferEst", estVars(est)) }
         return t("tr.inStation")

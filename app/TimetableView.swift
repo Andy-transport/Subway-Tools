@@ -715,7 +715,7 @@ struct TimetableDirRow: View {
                 Text(store.t("tt.to", ["d": engine.stNameStr(dir.dir)]))
                     .font(.subheadline.weight(.semibold))
                 if effDir.first != nil || effDir.last != nil {
-                    Text("\(store.t("tt.first")) \(effDir.first ?? "—")  \(store.t("tt.last")) \(effDir.last ?? "—")\(effDir.shortLast.map { "（\(store.t("tt.shortRouteTerminus", ["s": engine.stNameStr(effDir.shortDir ?? "")])) \($0)）" } ?? "")")
+                    Text("\(store.t("tt.first")) \(effDir.first ?? "—")  \(store.t("tt.last")) \(effDir.last ?? "—")\(effDir.shortLast.map { "（\(store.t("tt.shortRouteTerminus", ["s": engine.stNameStr(effDir.shortDir ?? "")])) \($0)）" } ?? "")\(effDir.estimated ? "（\(store.t("tt.est"))）" : "")")
                         .font(.subheadline)
                         .foregroundColor(.secondary)
                     opBadge

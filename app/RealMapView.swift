@@ -304,26 +304,63 @@ final class RealMapStore: ObservableObject {
     /// Bend points for segments whose real alignment turns
     /// between stations — a straight station-to-station chord
     /// cuts the corner (user 2026-12-12: 6号线拐弯拐的不对).
-    /// Beijing Line 6 南锣鼓巷→东四 runs southeast past
-    /// 中国美术馆, then turns east along 东四西大街 into
-    /// 东四 (as on the Apple/高德 basemap); the chord drew a
-    /// single diagonal through 隆福寺. The bend reuses
-    /// 中国美术馆's bundled station coordinate — display
-    /// only, no station position is moved and no coordinate
-    /// is invented. Keyed city|line|from|to, both directions.
+    /// Beijing Line 6 南锣鼓巷→东四: east out of 南锣鼓巷,
+    /// south along 北河沿大街, then east along 五四大街 /
+    /// 东四西大街 into 东四. The first fix bent at 中国美术馆
+    /// station, which made this segment exactly overlap
+    /// Line 8 南锣鼓巷→中国美术馆 and vanish under it
+    /// (user 2026-12-12: 6号线呢). The two bends are the
+    /// 北河沿大街 × 平安大街 and 北河沿大街 × 五四大街
+    /// street corners read off the basemap — display only,
+    /// no station position is moved. Ordered for the
+    /// direction of travel.
     private func bendCoords(line: String, from: String, to: String)
         -> [CLLocationCoordinate2D] {
-        guard city == "bj", line == "6",
-              Set([from, to]) == ["南锣鼓巷", "东四"],
-              let st = engine?.data.stationByName["中国美术馆"],
-              let la = st.lat, let lo = st.lng else { return [] }
-        return [realMapDisplayCoord(lat: la, lng: lo)]
+        guard city == "bj" else { return [] }
+        if line == "6", Set([from, to]) == ["南锣鼓巷", "东四"] {
+            let north = realMapDisplayCoord(lat: 39.9323, lng: 116.4003)
+            let south = realMapDisplayCoord(lat: 39.9233, lng: 116.4003)
+            return from == "南锣鼓巷" ? [north, south] : [south, north]
+        }
+        // Line 8 南锣鼓巷→中国美术馆: east along 平安大街,
+        // then south along 美术馆后街 — the straight chord
+        // crossed Line 6's 北河沿大街 leg, which the real
+        // alignments do not.
+        if line == "8", Set([from, to]) == ["南锣鼓巷", "中国美术馆"] {
+            return [realMapDisplayCoord(lat: 39.9323, lng: 116.4035)]
+        }
+        return []
     }
+
+    // Cached map model (user 2026-12-12: 高德地图放大稍微有点卡）:
+    // linePaths/stationPins/route paths used to be recomputed on
+    // every SwiftUI body pass — and the continuous camera-change
+    // handler triggered a body pass per zoom frame, redoing the
+    // GCJ-02 trig for every station plus an O(stations x lines)
+    // stationLines scan each frame. Cache per data/route version;
+    // the arrays only change when the city/route does.
+    private var cachedLinePaths: [LinePath] = []
+    private var cachedPins: [StationPin] = []
+    private var cachedModelVersion = -1
+    private var cachedRouteSegs: [RouteSegPath] = []
+    private var cachedRouteDots: [RouteDot] = []
+    private var cachedRouteModelVersion = -1
+    private var cachedCityRegion: MKCoordinateRegion?
+    private var cachedCityRegionVersion = -1
 
     /// One polyline per line, stations in line order (loop lines
     /// close back to the first station). Stations without lat/lng
     /// are skipped (the segment just bridges them).
     func linePaths() -> [LinePath] {
+        if cachedModelVersion == dataVersion { return cachedLinePaths }
+        let paths = computeLinePaths()
+        cachedLinePaths = paths
+        cachedPins = computeStationPins()
+        cachedModelVersion = dataVersion
+        return paths
+    }
+
+    private func computeLinePaths() -> [LinePath] {
         guard let e = engine else { return [] }
         var out: [LinePath] = []
         for k in e.data.lineOrder {
@@ -344,13 +381,19 @@ final class RealMapStore: ObservableObject {
             }
             if coords.count >= 2 {
                 out.append(LinePath(id: k, colorHex: l.color, coords: coords,
-                                    plan: k == "22" || k == "JX"))
+                                    plan: k == "22" || k == "JXB"))
             }
         }
         return out
     }
 
     func stationPins() -> [StationPin] {
+        if cachedModelVersion == dataVersion { return cachedPins }
+        _ = linePaths()
+        return cachedPins
+    }
+
+    private func computeStationPins() -> [StationPin] {
         guard let e = engine else { return [] }
         return e.data.stations.compactMap { st in
             guard let la = st.lat, let lo = st.lng else { return nil }
@@ -418,6 +461,16 @@ final class RealMapStore: ObservableObject {
     }
 
     func routeSegPaths() -> [RouteSegPath] {
+        let v = routeVersion &* 100000 &+ dataVersion
+        if cachedRouteModelVersion == v { return cachedRouteSegs }
+        let segs = computeRouteSegPaths()
+        cachedRouteSegs = segs
+        cachedRouteDots = computeRouteDots()
+        cachedRouteModelVersion = v
+        return segs
+    }
+
+    private func computeRouteSegPaths() -> [RouteSegPath] {
         guard let e = engine, let r = route else { return [] }
         var out: [RouteSegPath] = []
         var idx = 0
@@ -447,6 +500,13 @@ final class RealMapStore: ObservableObject {
     }
 
     func routeDots() -> [RouteDot] {
+        let v = routeVersion &* 100000 &+ dataVersion
+        if cachedRouteModelVersion == v { return cachedRouteDots }
+        _ = routeSegPaths()
+        return cachedRouteDots
+    }
+
+    private func computeRouteDots() -> [RouteDot] {
         guard let e = engine, let r = route, !r.stations.isEmpty else { return [] }
         // Dot ring colour = the last segment covering the
         // station (mirrors the web trace's dedupe).
@@ -511,6 +571,14 @@ final class RealMapStore: ObservableObject {
 
     /// Bounding region over all located stations, padded ~12%.
     func cityRegion() -> MKCoordinateRegion? {
+        if cachedCityRegionVersion == dataVersion { return cachedCityRegion }
+        let r = computeCityRegion()
+        cachedCityRegion = r
+        cachedCityRegionVersion = dataVersion
+        return r
+    }
+
+    private func computeCityRegion() -> MKCoordinateRegion? {
         guard let e = engine else { return nil }
         var minLat = Double.greatestFiniteMagnitude, maxLat = -Double.greatestFiniteMagnitude
         var minLng = Double.greatestFiniteMagnitude, maxLng = -Double.greatestFiniteMagnitude
@@ -603,8 +671,19 @@ struct RealMap17View: View {
     /// don't pile up (city-wide view shows dots only).
     @State private var showLabels = false
     /// Visible latitude span, for the tap-to-select threshold
-    /// (26 pt of screen, like the web map's mapTapAt).
-    @State private var spanLat: CLLocationDegrees = 0.5
+    /// (26 pt of screen, like the web map's mapTapAt). Kept in
+    /// a plain box, NOT @State: writing it on every continuous
+    /// camera-change frame re-evaluated the whole map body
+    /// (all polylines + hundreds of annotations) per zoom
+    /// frame — the zoom stutter (user 2026-12-12).
+    @State private var spanBox = RealMapSpanBox()
+    /// Last camera region the pin culling was computed for.
+    /// Only stations inside it (padded) get annotations, so
+    /// zooming at street level doesn't keep hundreds of
+    /// off-screen glass label chips alive. Updated only when
+    /// the camera moves/zooms well past the padded area, not
+    /// per frame.
+    @State private var cullRegion: MKCoordinateRegion?
 
     var body: some View {
         // MapReader + tap-to-select (user 2026-12-06: 「配线图
@@ -638,7 +717,7 @@ struct RealMap17View: View {
                             style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round,
                                                dash: seg.virtual ? [8, 6] : []))
             }
-            ForEach(store.stationPins().filter { showPins || store.selected == $0.name }) { pin in
+            ForEach(visiblePins()) { pin in
                 // Title-less Annotation: the titled form draws
                 // the title as its own label next to the content,
                 // and RealMapPinView draws the station name
@@ -692,16 +771,23 @@ struct RealMap17View: View {
         .onChange(of: store.dataVersion) { _, _ in fitCity() }
         .onMapCameraChange(frequency: .continuous) { context in
             let span = context.region.span.latitudeDelta
-            if span != spanLat { spanLat = span }
-            let pins = span < realMapPinSpanThreshold
+            spanBox.spanLat = span
+            // Hysteresis so hovering at a threshold during a
+            // pinch doesn't rebuild all annotations repeatedly.
+            let pins = showPins ? span < realMapPinSpanThreshold * 1.15
+                                : span < realMapPinSpanThreshold
             if pins != showPins { showPins = pins }
-            let show = span < realMapLabelSpanThreshold
+            let show = showLabels ? span < realMapLabelSpanThreshold * 1.15
+                                  : span < realMapLabelSpanThreshold
             if show != showLabels { showLabels = show }
+            if pins, needsRecull(context.region) {
+                cullRegion = context.region
+            }
         }
         .onTapGesture { location in
             if let coord = proxy.convert(location, from: .local) {
                 store.selectNearest(to: coord,
-                                    thresholdMeters: realMapTapThresholdMeters(spanLatitudeDelta: spanLat,
+                                    thresholdMeters: realMapTapThresholdMeters(spanLatitudeDelta: spanBox.spanLat,
                                                                                viewHeight: geo.size.height))
             }
         }
@@ -710,10 +796,43 @@ struct RealMap17View: View {
     }
 
     private func fitCity() {
+        cullRegion = nil
         if let r = store.cityRegion() {
             position = .region(r)
         }
     }
+
+    /// Pins to render: zoom gate + visible-area culling (the
+    /// selected station always renders). The cull bounds are
+    /// padded ~90% past the camera region the culling was
+    /// computed for, so pins are already there when panning.
+    private func visiblePins() -> [RealMapStore.StationPin] {
+        let all = store.stationPins()
+        guard showPins else {
+            return all.filter { store.selected == $0.name }
+        }
+        guard let c = cullRegion else { return all }
+        let padLat = c.span.latitudeDelta * 0.95
+        let padLng = c.span.longitudeDelta * 0.95
+        return all.filter {
+            store.selected == $0.name
+                || (abs($0.coord.latitude - c.center.latitude) <= padLat
+                    && abs($0.coord.longitude - c.center.longitude) <= padLng)
+        }
+    }
+
+    private func needsRecull(_ r: MKCoordinateRegion) -> Bool {
+        guard let c = cullRegion else { return true }
+        return abs(r.center.latitude - c.center.latitude) > c.span.latitudeDelta * 0.45
+            || abs(r.center.longitude - c.center.longitude) > c.span.longitudeDelta * 0.45
+            || r.span.latitudeDelta > c.span.latitudeDelta * 1.6
+            || r.span.latitudeDelta < c.span.latitudeDelta * 0.45
+    }
+}
+
+/// Non-observable holder for the visible span (see spanBox).
+final class RealMapSpanBox {
+    var spanLat: CLLocationDegrees = 0.5
 }
 
 // MARK: iOS 16 MKMapView fallback
@@ -1260,7 +1379,22 @@ struct RealMapStationCard: View {
             // extended last applied where one exists —
             // Shanghai lastExt, same as the station page).
             ForEach(lines, id: \.key) { line in
-                ForEach(engine.data.timetable[name]?[line.key] ?? [], id: \.dir) { dir0 in
+                // 暂缓开通 (user 2026-12-12): deferred line
+                // at this station reads 暂缓开通, no times
+                // (trains pass without stopping).
+                if engine.isDeferred(station: name, lineKey: line.key) {
+                    HStack(spacing: 8) {
+                        Text(engine.lineName(line.name, line.key))
+                            .font(.caption.weight(.semibold))
+                            .foregroundColor(transferColor(fromHex: line.color))
+                        Text(store.t("tt.deferred"))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundColor(.orange)
+                        Spacer()
+                    }
+                }
+                ForEach(engine.isDeferred(station: name, lineKey: line.key)
+                        ? [] : (engine.data.timetable[name]?[line.key] ?? []), id: \.dir) { dir0 in
                     let dir = engine.effectiveDir(dir0, line: line.key,
                                                   station: name, now: Date())
                     HStack(spacing: 8) {
@@ -1270,7 +1404,7 @@ struct RealMapStationCard: View {
                         Text(store.t("tt.to", ["d": engine.stNameStr(dir.dir)]))
                             .font(.subheadline.weight(.semibold))
                         if dir.first != nil || dir.last != nil {
-                            Text("\(store.t("tt.first")) \(dir.first ?? "—")  \(store.t("tt.last")) \(dir.last ?? "—")\(dir.shortLast.map { "（\(store.t("tt.shortRouteTerminus", ["s": engine.stNameStr(dir.shortDir ?? "")])) \($0)）" } ?? "")")
+                            Text("\(store.t("tt.first")) \(dir.first ?? "—")  \(store.t("tt.last")) \(dir.last ?? "—")\(dir.shortLast.map { "（\(store.t("tt.shortRouteTerminus", ["s": engine.stNameStr(dir.shortDir ?? "")])) \($0)）" } ?? "")\(dir.estimated ? "（\(store.t("tt.est"))）" : "")")
                                 .font(.subheadline)
                                 .foregroundColor(.secondary)
                         } else {

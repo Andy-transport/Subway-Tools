@@ -374,6 +374,7 @@ final class PrivacyGate {
         host.updateSideBarLayout()
         host.updatePillVisibility()
         host.presentNativeTransferIfNeeded()
+        host.checkNewServiceNotices()
     }
 
     // MARK: - Shared

@@ -277,6 +277,10 @@ struct TimetableDir {
     /// operating-hours only; the full-train last stays `last`.
     var shortDir: String? = nil
     var shortLast: String? = nil
+    /// Synthesised for a construction-map inserted station
+    /// （红庙 on 14号线） by averaging its two operating
+    /// neighbours — display must label it 预估.
+    var estimated: Bool = false
 }
 
 /// One direction's full-day departures (Beijing only,
@@ -390,6 +394,10 @@ final class TransferCityData {
     /// or fabricating a per-pair figure.
     var bjTransferTimes: [String: [String: TransferEst]]?
     var bjTransferDist: [String: [String: Int]]?
+    /// Beijing transfer form + estimated walk seconds per
+    /// directed pair (web/transfer-form-bj.json, user-supplied
+    /// 2026-12-12; display only, no source shown in-app).
+    var bjTransferForm: [String: [String: BjTransferForm]]?
     /// Beijing official inter-station distances (bjmoa.cn
     /// 路网车站站间距信息， harvested 2026-12-02;
     /// distances/bj.json): line key -> "A|B" -> metres.
@@ -407,6 +415,11 @@ final class TransferCityData {
     /// harvested 2026-12-06; only "high" confidence is shown).
     var bjRestroom: TransferJSON?
     init(city: String) { self.city = city }
+}
+
+struct BjTransferForm {
+    var form: String
+    var sec: Int
 }
 
 // MARK: Loader
@@ -674,6 +687,19 @@ enum TransferDataLoader {
                     out[lineKey] = m
                 }
                 d.bjDistances = out
+            }
+            if let fj = loadJSON("transfer/bj/transfer-form.json"), let pairs = fj.obj {
+                var out: [String: [String: BjTransferForm]] = [:]
+                for (name, pv) in pairs {
+                    var m: [String: BjTransferForm] = [:]
+                    for (pair, mv) in pv.obj ?? [] {
+                        if let f = mv["form"]?.str, let sec = mv["sec"]?.int {
+                            m[pair] = BjTransferForm(form: f, sec: sec)
+                        }
+                    }
+                    out[name] = m
+                }
+                d.bjTransferForm = out
             }
             d.bjCarriage = loadJSON("transfer/bj/transfer-carriage.json")
             d.bjDoors = loadJSON("transfer/bj/transfer-doors.json")

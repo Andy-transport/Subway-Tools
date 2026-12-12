@@ -420,14 +420,27 @@ final class NotesStore: ObservableObject {
         // Letter codes for named lines (case-insensitive):
         // xj=西郊线 yz=亦庄线 yzt1=亦庄T1线 cp=昌平线
         // fs=房山线 dae=大兴机场线 cae=首都机场线 yf=燕房线.
-        let codes: [String: String] = [
-            "xj": "西郊线", "yz": "亦庄线", "yzt1": "亦庄T1线",
-            "cp": "昌平线", "fs": "房山线", "dae": "大兴机场线",
-            "cae": "首都机场线", "yf": "燕房线", "jx": "京雄快线",
+        // dae/jx both resolve to the merged
+        // 大兴机场线-京雄快线 in construction mode (user
+        // 2026-12-12); normal mode keeps 大兴机场线 only.
+        let codes: [String: [String]] = [
+            "xj": ["西郊线"], "yz": ["亦庄线"], "yzt1": ["亦庄T1线"],
+            "cp": ["昌平线"], "fs": ["房山线"],
+            "dae": ["大兴机场线", "大兴机场线-京雄快线"],
+            "cae": ["首都机场线"], "yf": ["燕房线"],
+            "jx": ["京雄快线", "大兴机场线-京雄快线"],
+            "jxb": ["京雄快线支线", "大兴机场线-京雄快线支线"],
         ]
-        if let target = codes[t.lowercased()] {
+        if let targets = codes[t.lowercased()] {
             for key in e.data.lineOrder {
-                if e.data.lines[key]?.name == target { return key }
+                if targets.contains(e.data.lines[key]?.name ?? "") { return key }
+            }
+        }
+        // Typed 京雄快线 / 大兴机场线 in construction mode
+        // mean the merged line.
+        if typed == "京雄快线" || typed == "大兴机场线" {
+            for key in e.data.lineOrder {
+                if e.data.lines[key]?.name == "大兴机场线-京雄快线" { return key }
             }
         }
         // Case-insensitive key match for lines not in the

@@ -20,11 +20,18 @@ enum BjPlanData {
                          "潞源", "潞源东", "燕郊", "神威大街", "潮白大街",
                          "高楼", "齐心庄", "马坊物流港", "马昌营",
                          "国农港", "平谷"]
-    /// 京雄快线 as drawn (through 大兴机场）; the fare-info
-    /// matrix uses the user's station names （航站楼/永清）.
+    /// 京雄快线 main line as drawn (through 大兴机场）; the
+    /// fare-info matrix uses the user's station names
+    /// （航站楼/永清）. 昝岗 is NOT on the main line: it is the
+    /// branch （支线） station on the depot access line that
+    /// joins at the north side of 雄安站 (user 2026-12-12
+    /// 「昝岗是支线」; 雄安~昝岗 spacing 4.07 km, passenger
+    /// operation managed as part of the main line).
     static let jingxiong = ["大兴机场", "永清临空",
-                            "霸州开发区", "昝岗", "雄安", "雄州", "大学",
+                            "霸州开发区", "雄安", "雄州", "大学",
                             "金融岛", "雄安城际"]
+    /// 京雄快线支线： 雄安 — 昝岗 (branch, see above).
+    static let jingxiongBranch = ["雄安", "昝岗"]
 
     /// Plan-mode search is live only for Beijing while the
     /// 建设图 is the selected map type, the real-map (geo)
@@ -47,9 +54,11 @@ enum BjPlanData {
     /// overlay on the MapKit （高德） basemap. Sourced from
     /// Wikidata/Wikipedia station coordinates (2026-12-12);
     /// 神威大街/潮白大街/高楼/齐心庄/昝岗 have no published
-    /// coordinate and are interpolated along the line between
-    /// their located neighbours — approximate, map display
-    /// only. Operating interchange stations （管庄/北运河东/
+    /// coordinate and are interpolated — approximate, map
+    /// display only. 昝岗 sits north-east of 雄安站 at the
+    /// published 4.07 km branch spacing (depot access line
+    /// joining at 雄安站's north side), not between
+    /// 霸州开发区 and 雄安 on the main line. Operating interchange stations （管庄/北运河东/
     /// 大兴机场） keep their bundled coordinates; 运河商务区
     /// takes 通州北关's.
     static let geoCoords: [String: (Double, Double)] = [
@@ -72,7 +81,7 @@ enum BjPlanData {
         "平谷": (40.14861, 117.08909),
         "永清临空": (39.3344583, 116.4603836),
         "霸州开发区": (39.172191, 116.335114),
-        "昝岗": (39.14361, 116.2915),
+        "昝岗": (39.0787, 116.1918),
         "雄安": (39.054723, 116.155846),
         "雄州": (39.0114194, 116.0937278),
         "大学": (39.014332, 115.993426),
@@ -158,6 +167,7 @@ enum BjPlanData {
         d.fullTimetable = base.fullTimetable
         d.bjTransferTimes = base.bjTransferTimes
         d.bjTransferDist = base.bjTransferDist
+        d.bjTransferForm = base.bjTransferForm
         d.bjDistances = base.bjDistances
         d.bjCarriage = base.bjCarriage
         d.bjDoors = base.bjDoors
@@ -313,7 +323,7 @@ enum BjPlanData {
                 placed.insert(station)
             }
         }
-        for chain in [line22, jingxiong] {
+        for chain in [line22, jingxiong, jingxiongBranch] {
             var progress = true
             while progress {
                 progress = false
@@ -368,6 +378,49 @@ enum BjPlanData {
                 d.edges.append((station, nb, key))
             }
         }
+        // Inserted stations have no published first/last on
+        // the operating line they join （红庙 on 14号线 showed
+        // badges for 14+22 but only a 22号线 timetable row,
+        // user 2026-12-12 「为什么没有14」). Trains pass
+        // through, so estimate from the two neighbours'
+        // same-direction first/last (midpoint) and flag
+        // estimated — labelled 预估, never as official.
+        func mins(_ t: String?) -> Int? {
+            guard let t = t else { return nil }
+            let parts = t.split(separator: ":").compactMap { Int($0) }
+            guard parts.count == 2 else { return nil }
+            var m = parts[0] * 60 + parts[1]
+            if m < 240 { m += 1440 }
+            return m
+        }
+        func hhmm(_ m: Int) -> String {
+            let v = ((m % 1440) + 1440) % 1440
+            return String(format: "%02d:%02d", v / 60, v % 60)
+        }
+        for (station, lineName, neighbours) in cachedInsertions ?? []
+        where neighbours.count == 2 {
+            guard let key = d.lineOrder.first(where: { d.lines[$0]?.name == lineName }),
+                  d.timetable[station]?[key] == nil,
+                  let a = d.timetable[neighbours[0]]?[key],
+                  let b = d.timetable[neighbours[1]]?[key] else { continue }
+            var dirs: [TimetableDir] = []
+            for da in a {
+                guard let db = b.first(where: { $0.dir == da.dir }) else { continue }
+                let f = [mins(da.first), mins(db.first)].compactMap { $0 }
+                let l = [mins(da.last), mins(db.last)].compactMap { $0 }
+                guard f.count == 2 || l.count == 2 else { continue }
+                dirs.append(TimetableDir(
+                    dir: da.dir,
+                    first: f.count == 2 ? hhmm((f[0] + f[1] + 1) / 2) : nil,
+                    last: l.count == 2 ? hhmm((l[0] + l[1] + 1) / 2) : nil,
+                    estimated: true))
+            }
+            if !dirs.isEmpty {
+                var byLine = d.timetable[station] ?? [:]
+                byLine[key] = dirs
+                d.timetable[station] = byLine
+            }
+        }
         if d.lines["22"] == nil {
             d.lines["22"] = TransferLine(key: "22", name: "22号线",
                                          color: "F5C1CA", stations: line22,
@@ -377,14 +430,79 @@ enum BjPlanData {
                 d.edges.append((line22[i], line22[i + 1], "22"))
             }
         }
-        if d.lines["JX"] == nil {
-            d.lines["JX"] = TransferLine(key: "JX", name: "京雄快线",
-                                         color: "004A9F", stations: jingxiong,
-                                         loop: false)
-            d.lineOrder.append("JX")
-            for i in 0..<(jingxiong.count - 1) {
-                d.edges.append((jingxiong[i], jingxiong[i + 1], "JX"))
+        // 22号线 intermediate stations have no published
+        // first/last (only 红庙/平谷 termini, user-supplied
+        // 2026-12-10) — 管庄's card showed the 22 badge but
+        // no 22 timetable row (user 2026-12-12 「22呢」).
+        // Estimate both directions from the termini times
+        // plus running time by straight-line distance along
+        // the line (~0.85 min/km incl. stops; 红庙→平谷
+        // ≈57 min), flag estimated — labelled 预估, never
+        // as official. Termini keep their published rows.
+        var coord22 = geoCoords
+        coord22["管庄"] = (39.90808, 116.593139)
+        coord22["运河商务区"] = (39.917474, 116.655596)
+        coord22["北运河东"] = (39.902119, 116.701809)
+        var cumKm: [Double] = [0]
+        for i in 1..<line22.count {
+            let a = coord22[line22[i - 1]] ?? (0, 0)
+            let b = coord22[line22[i]] ?? a
+            let dy = (b.0 - a.0) * 111.0
+            let dx = (b.1 - a.1) * 85.0
+            cumKm.append(cumKm[i - 1] + (dx * dx + dy * dy).squareRoot())
+        }
+        let totalMin = cumKm[line22.count - 1] * 0.85
+        for (i, station) in line22.enumerated()
+        where d.timetable[station]?["22"] == nil {
+            let east = cumKm[i] * 0.85
+            let west = totalMin - east
+            var eastDir = TimetableDir(
+                dir: "平谷",
+                first: hhmm(300 + Int(east.rounded())),
+                last: hhmm(1290 + Int(east.rounded())),
+                estimated: true)
+            if let yj = line22.firstIndex(of: "燕郊"), i < yj {
+                eastDir.shortDir = "燕郊"
+                eastDir.shortLast = hhmm(1380 + Int(east.rounded()))
             }
+            let westDir = TimetableDir(
+                dir: "红庙",
+                first: hhmm(300 + Int(west.rounded())),
+                last: hhmm(1290 + Int(west.rounded())),
+                estimated: true)
+            var byLine = d.timetable[station] ?? [:]
+            byLine["22"] = [eastDir, westDir]
+            d.timetable[station] = byLine
+        }
+        // 大兴机场线 + 京雄快线合二为一 (user 2026-12-12):
+        // construction mode only — the 京雄快线 stations extend
+        // the operating 大兴机场线 (DAX) into one through line
+        // 草桥—大兴机场—雄安城际, displayed as
+        // 大兴机场线-京雄快线 (like 1号线-八通线). Normal mode
+        // keeps 大兴机场线 草桥—大兴机场 untouched; there is
+        // no separate 京雄快线 line any more.
+        if var dax = d.lines["DAX"] {
+            dax.name = "大兴机场线-京雄快线"
+            for st in jingxiong where !dax.stations.contains(st) {
+                dax.stations.append(st)
+            }
+            d.lines["DAX"] = dax
+            for i in 0..<(jingxiong.count - 1) {
+                d.edges.append((jingxiong[i], jingxiong[i + 1], "DAX"))
+            }
+        }
+        // 昝岗 branch （支线）: separate branch line off 雄安站,
+        // same colour/name family as the main line (the app's
+        // branch convention, e.g. 上海 10号线支线）. Through
+        // running at 雄安 is wired in TransferAnchored's
+        // through pairs, so routing counts no transfer there.
+        if d.lines["JXB"] == nil {
+            d.lines["JXB"] = TransferLine(key: "JXB", name: "大兴机场线-京雄快线支线",
+                                          color: "004A9F",
+                                          stations: jingxiongBranch,
+                                          loop: false)
+            d.lineOrder.append("JXB")
+            d.edges.append(("雄安", "昝岗", "JXB"))
         }
         return d
     }

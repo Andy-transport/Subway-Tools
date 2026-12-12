@@ -85,6 +85,14 @@ struct ThroughPair {
 extension TransferEngine {
 
     static let throughPairs: [String: [ThroughPair]] = [
+        // 大兴机场线-京雄快线 is one merged line in
+        // construction mode (user 2026-12-12), so no through
+        // pair at 大兴机场. 昝岗支线 joins at 雄安站 and is
+        // managed as part of the main line （纳入正线管理）:
+        // through, no transfer counted at the junction. JXB
+        // only exists in construction-augmented data, so
+        // normal mode never sees this pair.
+        "bj": [ThroughPair(a: "DAX", b: "JXB", station: "雄安", window: nil)],
         "sz": [ThroughPair(a: "2", b: "8", station: "莲塘", window: nil)],
         "su": [ThroughPair(a: "3", b: "11", station: "唯亭", window: nil)],
         "wx": [ThroughPair(a: "1", b: "S1", station: "堰桥", window: nil)],

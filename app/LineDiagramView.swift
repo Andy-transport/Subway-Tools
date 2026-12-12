@@ -180,6 +180,13 @@ final class LineDiagramStore: ObservableObject {
         }
     }
 
+    /// 暂缓开通 (user 2026-12-12): deferred station on
+    /// this line, marked after the station name in the
+    /// diagram (and after a deferred transfer line).
+    func isDeferred(_ name: String, lineKey: String) -> Bool {
+        engine?.isDeferred(station: name, lineKey: lineKey) ?? false
+    }
+
     /// Display name of a terminus in the current language.
     func terminusLabel(_ name: String) -> String {
         stationLabels(name).primary
@@ -867,7 +874,9 @@ struct LineDiagramContentView: View {
         // Chinese name and the coloured bar).
         let labels = store.stationLabels(name)
         let transferText: String? = isInterchange
-            ? store.t("ld.transferTo", ["name": mergedLineNames(others, station: name)]) : nil
+            ? store.t("ld.transferTo", ["name": mergedLineNames(others, station: name)])
+                + (others.contains { store.isDeferred(name, lineKey: $0.key) }
+                   ? "（" + store.t("tt.deferred") + "）" : "") : nil
         let alignment: Alignment
         let stackAlignment: HorizontalAlignment
         switch side {
@@ -890,7 +899,8 @@ struct LineDiagramContentView: View {
                 // set, scaled to ring sizes (font rule kept,
                 // user 2026-12-02).
                 VStack(alignment: stackAlignment, spacing: 0) {
-                    Text(labels.primary)
+                    Text(labels.primary + (store.isDeferred(name, lineKey: line.key)
+                         ? "（" + store.t("tt.deferred") + "）" : ""))
                         .font(.system(size: fontSize, weight: .semibold))
                         .foregroundColor(.primary)
                         .lineLimit(1)
@@ -957,7 +967,8 @@ struct LineDiagramContentView: View {
                 // Semibold name, grey English below (font revert,
                 // user 2026-12-02: do not change the fonts).
                 VStack(alignment: .trailing, spacing: 1) {
-                    Text(labels.primary)
+                    Text(labels.primary + (store.isDeferred(name, lineKey: line.key)
+                         ? "（" + store.t("tt.deferred") + "）" : ""))
                         .font(.body.weight(.semibold))
                         .foregroundColor(.primary)
                         .lineLimit(1)
@@ -1037,7 +1048,9 @@ struct LineDiagramContentView: View {
                         // Semibold Chinese, grey English below
                         // (font revert, user 2026-12-02).
                         VStack(alignment: .leading, spacing: 0) {
-                            Text(store.t("ld.transferTo", ["name": mergedLineNames(others, station: name)]))
+                            Text(store.t("ld.transferTo", ["name": mergedLineNames(others, station: name)])
+                                 + (others.contains { store.isDeferred(name, lineKey: $0.key) }
+                                    ? "（" + store.t("tt.deferred") + "）" : ""))
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundColor(.primary)
                                 .lineLimit(1)

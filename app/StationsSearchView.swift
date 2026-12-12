@@ -349,11 +349,11 @@ struct StationsSearchHomeView: View {
     }
 
     var body: some View {
-        // Floating search bar (user 2026-12-11): the glass
-        // pill overlays the top and the list scrolls beneath
-        // it; scroll content carries a matching top inset so
-        // the first row rests clear of the pill.
-        ZStack(alignment: .top) {
+        // Search bar in flow (user 2026-12-12: 不要悬浮了):
+        // fixed header above the list, content no longer
+        // scrolls beneath the pill.
+        VStack(spacing: 0) {
+            header
             if store.dataReady, let e = store.engine {
                 content(engine: e)
             } else {
@@ -363,7 +363,6 @@ struct StationsSearchHomeView: View {
                     Spacer()
                 }
             }
-            header
         }
         .background(pageBackground)
         .navigationBarTitleDisplayMode(.inline)
@@ -430,7 +429,6 @@ struct StationsSearchHomeView: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 8)
             .modifier(NativeGlassSearchFieldBackground())
-            .shadow(color: .black.opacity(0.18), radius: 12, y: 4)
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
@@ -446,7 +444,7 @@ struct StationsSearchHomeView: View {
                     .foregroundColor(.accentColor)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 16)
-                    .padding(.top, 60)
+                    .padding(.top, 2)
                     .padding(.bottom, 6)
             }
             // Root level only: the line-stations and station
@@ -466,7 +464,6 @@ struct StationsSearchHomeView: View {
         let lines = e.ttLineList()
         return ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
-                Color.clear.frame(height: store.pickFor == nil ? 56 : 0)
                 Text(store.t("tt.totalLines", ["n": String(lines.count)]))
                     .font(.footnote)
                     .foregroundColor(.secondary)
@@ -528,7 +525,28 @@ struct StationsSearchHomeView: View {
         // 通长， direction, banner) AND the fully-expanded
         // list / diagram below it, search pill included
         // (floating reverted 2026-12-12: 不悬浮了).
-        return ScrollView {
+        // Top safe area (user 2026-12-12: 这个页面划动的
+        // 时候上面加安全区）: a bare ScrollView as the
+        // navigation destination extends under the status
+        // bar, so the line-colour banner scrolled up behind
+        // the time/battery. The VStack wrapper respects the
+        // top safe area and clips the scroll content below
+        // it; pageBackground fills the status-bar strip
+        // (white/black with the colour scheme). Bottom stays
+        // full-bleed via ignoresSafeArea below.
+        // Safe-area title (user 2026-12-12: 安全区写对应
+        // 的线路名称和开往哪里）: in diagram mode a slim
+        // fixed strip sits in the top safe area (below the
+        // status bar, above the scroll view) naming the
+        // line and where it is heading — 内环/外环 for loop
+        // lines, 开往<终点> otherwise — so the line and
+        // direction stay readable after the banner has
+        // scrolled away. It follows the direction picker.
+        return VStack(spacing: 0) {
+          if store.lineViewMode == .diagram, let info = info {
+            safeAreaTitle(engine: e, info: info, diagramLine: diagramLine)
+          }
+          ScrollView {
           VStack(spacing: 0) {
             // Menu header: back/title, search, badge row,
             // 列表/通长 + direction pickers and the navy
@@ -667,9 +685,11 @@ struct StationsSearchHomeView: View {
                     .padding(.bottom, 24)
             }
           }
+          }
+          .scrollDismissesKeyboard(.interactively)
         }
-        .scrollDismissesKeyboard(.interactively)
         .background(pageBackground)
+        .ignoresSafeArea(.container, edges: .bottom)
         // Back button + title live in the scrolling menu
         // header, so the system nav bar is hidden
         // on this page. The edge-swipe fallback below keeps
@@ -685,6 +705,41 @@ struct StationsSearchHomeView: View {
                         store.backToLines()
                     }
                 })
+    }
+
+    /// Fixed safe-area strip for the diagram page: line
+    /// badge + 线路名称 · 开往哪里 (loop lines: 内环/外环）,
+    /// centred on the page background so it reads in both
+    /// colour schemes, with a hairline under it. The
+    /// direction follows lineDiagramStore.reversed, same
+    /// source as the direction picker and the banner.
+    private func safeAreaTitle(engine e: TransferEngine,
+                               info: TransferEngine.TtLineInfo,
+                               diagramLine: TransferEngine.TtLineInfo?) -> some View {
+        let direction: String? = diagramLine.map { dline in
+            if dline.loop {
+                return lineDiagramStore.t(lineDiagramStore.reversed ? "ld.outer" : "ld.inner")
+            }
+            return lineDiagramStore.t("ld.to", [
+                "name": lineDiagramStore.terminusLabel(lineDiagramStore.destination(dline))])
+        }
+        return VStack(spacing: 0) {
+            HStack(spacing: 8) {
+                LineBadgeView(parts: e.badgeParts(lineKey: info.key, lineName: info.name),
+                              colorHex: info.color, textHex: info.text)
+                Text(direction.map { "\(e.lineName(info.name, info.key)) · \($0)" }
+                     ?? e.lineName(info.name, info.key))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(.primary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 7)
+            Divider()
+        }
+        .background(pageBackground)
     }
 
     /// Banner （开往X / To X, no arrow — user 2026-12-11) at the top of the diagram,
@@ -752,7 +807,6 @@ struct StationsSearchHomeView: View {
         let lines = store.pickFor == nil ? searchLineResults(engine: e, stations: list) : []
         return ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
-                Color.clear.frame(height: store.pickFor == nil ? 56 : 0)
                 Text(store.t("search.found", ["n": String(list.count + lines.count)]))
                     .font(.footnote)
                     .foregroundColor(.secondary)
@@ -860,7 +914,27 @@ struct StationsSearchHomeView: View {
                         .foregroundColor(.secondary)
                         .lineLimit(1)
                 }
-                if let lineKey = lineKey {
+                // 暂缓开通 marking (user 2026-12-12): on a
+                // line page the deferred station reads
+                // 暂缓开通 instead of first/last times
+                // (trains pass without stopping); in plain
+                // search the deferred line is named, since
+                // another line at the station may be open
+                // （安贞门 10号线）.
+                if let lineKey = lineKey, e.isDeferred(station: st.n, lineKey: lineKey) {
+                    Text(store.t("tt.deferred"))
+                        .font(.footnote.weight(.semibold))
+                        .foregroundColor(.orange)
+                        .lineLimit(1)
+                } else if lineKey == nil, !e.deferredLines(station: st.n).isEmpty {
+                    Text(e.deferredLines(station: st.n)
+                        .map { e.lineName($0.name, $0.key) }
+                        .joined(separator: " / ") + " · " + store.t("tt.deferred"))
+                        .font(.footnote.weight(.semibold))
+                        .foregroundColor(.orange)
+                        .lineLimit(1)
+                }
+                if let lineKey = lineKey, !e.isDeferred(station: st.n, lineKey: lineKey) {
                     let summary = firstLastSummary(engine: e, station: st.n, lineKey: lineKey)
                     if !summary.isEmpty {
                         Text(summary)
@@ -902,7 +976,7 @@ struct StationsSearchHomeView: View {
             // (Shanghai lastExt), same as the detail page.
             let d = e.effectiveDir(d0, line: lineKey, station: station, now: Date())
             guard d.first != nil || d.last != nil else { return nil }
-            return "\(store.t("tt.to", ["d": e.stNameStr(d.dir)])) \(store.t("tt.first")) \(d.first ?? "—") \(store.t("tt.last")) \(d.last ?? "—")\(d.shortLast.map { "（\(store.t("tt.shortRouteTerminus", ["s": e.stNameStr(d.shortDir ?? "")])) \($0)）" } ?? "")"
+            return "\(store.t("tt.to", ["d": e.stNameStr(d.dir)])) \(store.t("tt.first")) \(d.first ?? "—") \(store.t("tt.last")) \(d.last ?? "—")\(d.shortLast.map { "（\(store.t("tt.shortRouteTerminus", ["s": e.stNameStr(d.shortDir ?? "")])) \($0)）" } ?? "")\(d.estimated ? "（\(store.t("tt.est"))）" : "")"
         }
         return parts.joined(separator: " · ")
     }
@@ -945,10 +1019,13 @@ struct StationsStationDetailView: View {
                             .padding(.bottom, 10)
                     }
                     // Unopened / no-data lines at this station
-                    // (e.g. 龙泽西 13号线) are not shown at all.
+                    // are not shown — except 暂缓开通 lines
+                    // (user 2026-12-12), which show their
+                    // badge + 暂缓开通 instead of times.
                     ForEach(engine.stationLines(station).filter { ln in
-                        (engine.data.timetable[station]?[ln.key] ?? [])
-                            .contains { $0.first != nil || $0.last != nil }
+                        engine.isDeferred(station: station, lineKey: ln.key)
+                            || (engine.data.timetable[station]?[ln.key] ?? [])
+                                .contains { $0.first != nil || $0.last != nil }
                     }, id: \.key) { ln in
                         stationLineBlock(line: ln, now: context.date)
                     }
@@ -1027,7 +1104,11 @@ struct StationsStationDetailView: View {
         let dirs = engine.data.timetable[station]?[ln.key] ?? []
         return VStack(alignment: .leading, spacing: 6) {
             LineBadgeView(parts: engine.badgeParts(ln), colorHex: ln.color, textHex: ln.text)
-            if dirs.isEmpty {
+            if engine.isDeferred(station: station, lineKey: ln.key) {
+                Text(store.t("tt.deferred"))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(.orange)
+            } else if dirs.isEmpty {
                 Text(store.t("tt.nodata"))
                     .font(.subheadline)
                     .foregroundColor(.secondary)
@@ -1178,7 +1259,7 @@ struct StationsDirRow: View {
                 Text(store.t("tt.to", ["d": engine.stNameStr(dir.dir)]))
                     .font(.subheadline.weight(.semibold))
                 if effDir.first != nil || effDir.last != nil {
-                    Text("\(store.t("tt.first")) \(effDir.first ?? "—")  \(store.t("tt.last")) \(effDir.last ?? "—")\(effDir.shortLast.map { "（\(store.t("tt.shortRouteTerminus", ["s": engine.stNameStr(effDir.shortDir ?? "")])) \($0)）" } ?? "")")
+                    Text("\(store.t("tt.first")) \(effDir.first ?? "—")  \(store.t("tt.last")) \(effDir.last ?? "—")\(effDir.shortLast.map { "（\(store.t("tt.shortRouteTerminus", ["s": engine.stNameStr(effDir.shortDir ?? "")])) \($0)）" } ?? "")\(effDir.estimated ? "（\(store.t("tt.est"))）" : "")")
                         .font(.subheadline)
                         .foregroundColor(.secondary)
                     opBadge
